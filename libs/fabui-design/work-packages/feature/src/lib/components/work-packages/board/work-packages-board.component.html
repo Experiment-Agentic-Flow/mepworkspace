@@ -7,10 +7,11 @@
           <h3>Unassigned</h3>
           <span class="package-count">{{ unassignedPackages().length }}</span>
         </div>
-        <button 
+        <button
           class="auto-assign-btn"
           (click)="onAutoAssignAll()"
-          title="Auto-assign all unassigned packages based on their workshop tags">
+          title="Auto-assign all unassigned packages based on their workshop tags"
+        >
           <modus-wc-icon name="auto_fix" decorative size="sm" class="notranslate"></modus-wc-icon>
           Auto-Assign
         </button>

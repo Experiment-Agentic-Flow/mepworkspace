@@ -186,7 +186,7 @@ describe(ModelsEffects.name, () => {
       const effects = TestBed.inject(ModelsEffects);
       effects.add3DModelAndTakeoffItems$.subscribe((result) => {
         emits.push(result);
-        
+
         // After receiving both actions, verify
         if (emits.length === 2) {
           expect(emits[0]).toEqual(ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }));
@@ -310,7 +310,7 @@ describe(ModelsEffects.name, () => {
       expect(emits[0]).toEqual({ type: 'NO_ACTION' });
     });
 
-     it('should emit deleteModelsFailure when deleteModels fails', () => {
+    it('should emit deleteModelsFailure when deleteModels fails', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const modelIds = ['model1', 'model2'];
       jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('delete-error'));

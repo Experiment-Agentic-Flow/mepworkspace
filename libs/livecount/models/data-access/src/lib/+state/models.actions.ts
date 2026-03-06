@@ -106,7 +106,6 @@ export const updateModelConversionInProgress = createAction(
   props<{ percentage: number }>()
 );
 
-
 export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
 
 export const disconnectDeleteModelsSignalR = createAction(ModelsActionTypes.disconnectDeleteModelsSignalR);

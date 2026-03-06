@@ -6,7 +6,6 @@ import { Observable, of } from 'rxjs';
   providedIn: 'root',
 })
 export class BidBreakdownService {
-
   getBidBreakdowns(): Observable<BidBreakdownDefinition[]> {
     // Mock data - replace with actual HTTP call when backend is ready
     const mockData: BidBreakdownDefinition[] = [

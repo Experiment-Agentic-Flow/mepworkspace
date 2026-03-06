@@ -1,10 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ViewerBreadcrumbComponent } from './viewer-breadcrumb.component';
-import {
-  ViewerStateMachineService,
-  ViewerState,
-} from '@hcworkspace/fabui-design/shared/data-access';
+import { ViewerStateMachineService, ViewerState } from '@hcworkspace/fabui-design/shared/data-access';
 
 describe('ViewerBreadcrumbComponent', () => {
   let component: ViewerBreadcrumbComponent;

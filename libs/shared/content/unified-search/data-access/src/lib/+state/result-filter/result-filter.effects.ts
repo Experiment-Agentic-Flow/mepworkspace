@@ -27,37 +27,41 @@ export class ResultFilterEffects extends ScopedEffects {
   }
 
   loadResultFilters$ = this.createScopedEffect(() =>
-    this.scopeActions$.pipe(ofType(
-      ResultFilterActions.loadResultFilters,
-      SearchActions.loadSearchResultsSuccess,
-      SearchActions.loadPagedSearchResultsSuccess,
-    )).pipe(
-      withLatestFrom(
-        this.searchProviderFacade.selectedSearchProvider$,
-        this.searchFacade.searchTerm$,
-        this.searchFilterFacade.combinedSelectedFilterCategories$
-      ),
-      filter(([_, selectedProvider]) => !!selectedProvider.searchAdapter.resultsFilteringSupported),
-      switchMap(([_, selectedProvider, searchTerm, combinedSelectedFilterCategories]) => {
-        return race(
-          this.scopeActions$.pipe(
-            ofType(ResultFilterActions.closeResultFilterPanel),
-            mapTo(ResultFilterActions.loadResultFiltersCancelled())
-          ),
-          selectedProvider.searchAdapter.loadResultFilters(searchTerm, combinedSelectedFilterCategories).pipe(
-            map((filterCategories) => {
-              return ResultFilterActions.loadResultFiltersSuccess({ filterCategories });
-            }),
-            catchError(() => {
-              return of(ResultFilterActions.loadResultFiltersFailure());
-            })
-          )
-        );
-      }),
-      catchError(() => {
-        return of(ResultFilterActions.loadResultFiltersFailure());
-      })
-    )
+    this.scopeActions$
+      .pipe(
+        ofType(
+          ResultFilterActions.loadResultFilters,
+          SearchActions.loadSearchResultsSuccess,
+          SearchActions.loadPagedSearchResultsSuccess
+        )
+      )
+      .pipe(
+        withLatestFrom(
+          this.searchProviderFacade.selectedSearchProvider$,
+          this.searchFacade.searchTerm$,
+          this.searchFilterFacade.combinedSelectedFilterCategories$
+        ),
+        filter(([_, selectedProvider]) => !!selectedProvider.searchAdapter.resultsFilteringSupported),
+        switchMap(([_, selectedProvider, searchTerm, combinedSelectedFilterCategories]) => {
+          return race(
+            this.scopeActions$.pipe(
+              ofType(ResultFilterActions.closeResultFilterPanel),
+              mapTo(ResultFilterActions.loadResultFiltersCancelled())
+            ),
+            selectedProvider.searchAdapter.loadResultFilters(searchTerm, combinedSelectedFilterCategories).pipe(
+              map((filterCategories) => {
+                return ResultFilterActions.loadResultFiltersSuccess({ filterCategories });
+              }),
+              catchError(() => {
+                return of(ResultFilterActions.loadResultFiltersFailure());
+              })
+            )
+          );
+        }),
+        catchError(() => {
+          return of(ResultFilterActions.loadResultFiltersFailure());
+        })
+      )
   );
 
   /* 

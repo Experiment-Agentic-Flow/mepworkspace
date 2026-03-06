@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ElectricaldomainBulkEditFeatureModule } from './electricaldomain-bulkedit-feature.module';
 
 describe('ElectricaldomainBulkEditFeatureModule', () => {
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ElectricaldomainBulkEditFeatureModule],
     }).compileComponents();

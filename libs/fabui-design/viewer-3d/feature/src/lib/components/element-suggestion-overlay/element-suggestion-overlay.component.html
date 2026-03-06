@@ -1,5 +1,10 @@
 @if (visible()) {
-  <div class="suggestion-overlay" [class.collapsed]="collapsed()" [class.compact]="isCompact()" [class.mobile]="isMobileViewport()">
+  <div
+    class="suggestion-overlay"
+    [class.collapsed]="collapsed()"
+    [class.compact]="isCompact()"
+    [class.mobile]="isMobileViewport()"
+  >
     <!-- Header with selection count -->
     <div class="overlay-header" (click)="toggleCollapsed()">
       <div class="header-left">
@@ -16,11 +21,7 @@
         } @else {
           <span class="header-count">{{ selectionLabel() }}</span>
         }
-        <modus-wc-icon
-          [name]="collapsed() ? 'chevron_up' : 'chevron_down'"
-          decorative
-          size="sm"
-          class="collapse-icon">
+        <modus-wc-icon [name]="collapsed() ? 'chevron_up' : 'chevron_down'" decorative size="sm" class="collapse-icon">
         </modus-wc-icon>
       </div>
     </div>
@@ -30,9 +31,12 @@
         <!-- Transient status message -->
         @if (statusMessage()) {
           <div class="status-section">
-            <div class="status-message" [class.status-info]="statusType() === 'info'"
-                 [class.status-success]="statusType() === 'success'"
-                 [class.status-error]="statusType() === 'error'">
+            <div
+              class="status-message"
+              [class.status-info]="statusType() === 'info'"
+              [class.status-success]="statusType() === 'success'"
+              [class.status-error]="statusType() === 'error'"
+            >
               {{ statusMessage() }}
             </div>
           </div>
@@ -41,21 +45,38 @@
         @if (isMobileViewport()) {
           <!-- Touch action buttons (mobile) -->
           <div class="touch-actions">
-            <button class="touch-action-btn" (click)="growBackward.emit(); $event.stopPropagation()" aria-label="Grow selection backward">
+            <button
+              class="touch-action-btn"
+              (click)="growBackward.emit(); $event.stopPropagation()"
+              aria-label="Grow selection backward"
+            >
               <modus-wc-icon name="arrow_left" decorative size="sm"></modus-wc-icon>
               <span class="touch-action-label">Grow</span>
             </button>
-            <button class="touch-action-btn" (click)="growForward.emit(); $event.stopPropagation()" aria-label="Grow selection forward">
+            <button
+              class="touch-action-btn"
+              (click)="growForward.emit(); $event.stopPropagation()"
+              aria-label="Grow selection forward"
+            >
               <modus-wc-icon name="arrow_right" decorative size="sm"></modus-wc-icon>
               <span class="touch-action-label">Grow</span>
             </button>
             @if (pathSelectionMode()) {
-              <button class="touch-action-btn touch-action-cancel" (click)="cancelPath.emit(); $event.stopPropagation()" aria-label="Cancel path selection">
+              <button
+                class="touch-action-btn touch-action-cancel"
+                (click)="cancelPath.emit(); $event.stopPropagation()"
+                aria-label="Cancel path selection"
+              >
                 <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
                 <span class="touch-action-label">Cancel</span>
               </button>
             } @else {
-              <button class="touch-action-btn" [class.touch-action-active]="pathSelectionMode()" (click)="pathToggle.emit(); $event.stopPropagation()" aria-label="Select path to element">
+              <button
+                class="touch-action-btn"
+                [class.touch-action-active]="pathSelectionMode()"
+                (click)="pathToggle.emit(); $event.stopPropagation()"
+                aria-label="Select path to element"
+              >
                 <modus-wc-icon name="polygon_line_tool" decorative size="sm"></modus-wc-icon>
                 <span class="touch-action-label">Path</span>
               </button>

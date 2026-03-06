@@ -34,7 +34,6 @@ export const environment: IEnvironment = {
     showDistributorStock: true,
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
-    allowBasicAccessForUsersWithoutLicense: true
+    allowBasicAccessForUsersWithoutLicense: true,
   },
 };
-

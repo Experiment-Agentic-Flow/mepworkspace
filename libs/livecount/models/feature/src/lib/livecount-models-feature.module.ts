@@ -61,7 +61,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SharedUserInterfaceMepChipsModule,
     NgSelectModule,
     FormsModule,
-    DxMenuModule
+    DxMenuModule,
   ],
   declarations: [
     ModelsContainerComponent,

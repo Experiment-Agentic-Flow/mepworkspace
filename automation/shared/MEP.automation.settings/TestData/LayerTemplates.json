@@ -7,7 +7,7 @@
     "layer1": "LCN Layer 1",
     "layer2": "LCN Layer 2",
     "layerTemplateName": "Test Layer Template",
-    "layerTemplateNames": [ "Commercial (Electrical)", "Commercial (Mechanical)", "Test Layer Template" ],
+    "layerTemplateNames": ["Commercial (Electrical)", "Commercial (Mechanical)", "Test Layer Template"],
     "style1": "Chilled Water",
     "style2": "Chilled Water",
     "newLayerTemplateDescription": "Template Description",

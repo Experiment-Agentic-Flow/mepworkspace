@@ -4,13 +4,10 @@
   [class.focused]="isFocused()"
   [class.highlighted]="isHighlighted()"
   [class.disabled]="disabled()"
-  (click)="onItemClick()">
-
+  (click)="onItemClick()"
+>
   <!-- Color indicator -->
-  <div
-    class="color-indicator"
-    [style.background-color]="workPackage().workPackageColor || '#6a6e79'">
-  </div>
+  <div class="color-indicator" [style.background-color]="workPackage().workPackageColor || '#6a6e79'"></div>
 
   <!-- WP info -->
   <div class="wp-info">
@@ -40,7 +37,8 @@
           icon-only
           aria-label="Exit focus"
           title="Exit focus"
-          (buttonClick)="onExitFocus($event)">
+          (buttonClick)="onExitFocus($event)"
+        >
           <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       } @else {
@@ -51,7 +49,8 @@
           icon-only
           aria-label="Focus on work package"
           title="Focus on work package"
-          (buttonClick)="onFocus($event)">
+          (buttonClick)="onFocus($event)"
+        >
           <modus-wc-icon name="collapse" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
@@ -63,7 +62,8 @@
           icon-only
           aria-label="Open in Focus page"
           title="Open in Focus page"
-          (buttonClick)="onOpenInFocus($event)">
+          (buttonClick)="onOpenInFocus($event)"
+        >
           <modus-wc-icon name="window_template" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
@@ -74,7 +74,8 @@
         icon-only
         aria-label="Edit work package"
         title="Edit work package"
-        (buttonClick)="onEdit($event)">
+        (buttonClick)="onEdit($event)"
+      >
         <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
       <modus-wc-button
@@ -84,7 +85,8 @@
         icon-only
         aria-label="Delete work package"
         title="Delete work package"
-        (buttonClick)="onDeleteClick($event)">
+        (buttonClick)="onDeleteClick($event)"
+      >
         <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     </div>
@@ -111,7 +113,8 @@
           (openInFocusRequested)="onAssemblyOpenInFocus($event)"
           (exitFocusRequested)="onAssemblyExitFocus()"
           (editRequested)="onAssemblyEdit($event)"
-          (deleteRequested)="onAssemblyDelete($event)">
+          (deleteRequested)="onAssemblyDelete($event)"
+        >
         </fabui-assembly-list-item>
       }
       @if (!assemblySubFocusId()) {
@@ -121,7 +124,8 @@
             color="primary"
             size="sm"
             [fullWidth]="true"
-            (buttonClick)="onCreateAssemblyInWp()">
+            (buttonClick)="onCreateAssemblyInWp()"
+          >
             <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
             Assembly
           </modus-wc-button>
@@ -132,12 +136,13 @@
 </div>
 
 <!-- Delete confirmation modal -->
-<modus-wc-modal
-  [attr.modal-id]="'delete-wp-' + workPackage().id"
-  (close)="onDeleteModalClose()">
+<modus-wc-modal [attr.modal-id]="'delete-wp-' + workPackage().id" (close)="onDeleteModalClose()">
   <span slot="header">Delete Work Package</span>
   <div slot="content">
-    <p>Are you sure you want to delete <strong>{{ workPackage().name }}</strong>?</p>
+    <p>
+      Are you sure you want to delete <strong>{{ workPackage().name }}</strong
+      >?
+    </p>
     <p class="delete-warning">
       All {{ assemblyCount() }} assemblies will become unassigned.
       @if (loosePartCount() > 0) {
@@ -146,18 +151,10 @@
     </p>
   </div>
   <div slot="footer" class="modal-footer">
-    <modus-wc-button
-      color="secondary"
-      variant="outlined"
-      size="md"
-      (buttonClick)="onDeleteCancel()">
+    <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="onDeleteCancel()">
       Cancel
     </modus-wc-button>
-    <modus-wc-button
-      color="danger"
-      variant="filled"
-      size="md"
-      (buttonClick)="onDeleteConfirm()">
+    <modus-wc-button color="danger" variant="filled" size="md" (buttonClick)="onDeleteConfirm()">
       Delete
     </modus-wc-button>
   </div>

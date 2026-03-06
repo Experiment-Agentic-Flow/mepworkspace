@@ -9,19 +9,19 @@ Modern Angular development guidance for the MEP workspace.
 
 ## Core Patterns at a Glance
 
-| Feature | Pattern | Example |
-|---------|---------|---------|
-| **Components** | Standalone by default | `@Component({ standalone: true, imports: [...] })` |
-| **State (Local)** | Signals for component state | `count = signal(0);` |
-| **State (Global)** | NgRx for shared state | Store, selectors, effects, actions, facade |
-| **Forms** | Fully typed reactive forms | `FormControl<string>()` with `FormGroup<...>` |
-| **Reactive Programming** | RxJS with `takeUntilDestroyed` | `.pipe(takeUntilDestroyed(this.destroyRef))` |
-| **Dependency Injection** | `inject()` function | `private http = inject(HttpClient);` |
-| **Control Flow** | Built-in directives | `@if`, `@for`, `@switch`, `@defer` (never `*ngIf`, `*ngFor`) |
-| **Component Inputs** | Required inputs for mandatory | `@Input({ required: true }) id: string;` |
-| **Optimization** | Defer blocks for lazy loading | `@defer (when condition) { <SkeletonComponent /> }` |
-| **Routing** | Lazy loading + standalone | Routes with `loadComponent` / `loadChildren` |
-| **Change Detection** | OnPush for performance | `changeDetection: ChangeDetectionStrategy.OnPush` |
+| Feature                  | Pattern                        | Example                                                      |
+| ------------------------ | ------------------------------ | ------------------------------------------------------------ |
+| **Components**           | Standalone by default          | `@Component({ standalone: true, imports: [...] })`           |
+| **State (Local)**        | Signals for component state    | `count = signal(0);`                                         |
+| **State (Global)**       | NgRx for shared state          | Store, selectors, effects, actions, facade                   |
+| **Forms**                | Fully typed reactive forms     | `FormControl<string>()` with `FormGroup<...>`                |
+| **Reactive Programming** | RxJS with `takeUntilDestroyed` | `.pipe(takeUntilDestroyed(this.destroyRef))`                 |
+| **Dependency Injection** | `inject()` function            | `private http = inject(HttpClient);`                         |
+| **Control Flow**         | Built-in directives            | `@if`, `@for`, `@switch`, `@defer` (never `*ngIf`, `*ngFor`) |
+| **Component Inputs**     | Required inputs for mandatory  | `@Input({ required: true }) id: string;`                     |
+| **Optimization**         | Defer blocks for lazy loading  | `@defer (when condition) { <SkeletonComponent /> }`          |
+| **Routing**              | Lazy loading + standalone      | Routes with `loadComponent` / `loadChildren`                 |
+| **Change Detection**     | OnPush for performance         | `changeDetection: ChangeDetectionStrategy.OnPush`            |
 
 ## Standalone Components
 
@@ -70,7 +70,7 @@ export class CounterComponent {
   doubled = computed(() => this.count() * 2);
 
   increment() {
-    this.count.update(v => v + 1);
+    this.count.update((v) => v + 1);
   }
 }
 ```
@@ -78,6 +78,7 @@ export class CounterComponent {
 ### Global State with NgRx
 
 Use NgRx for shared, app-wide state:
+
 - **Actions**: Define events that trigger state changes
 - **Api**: Facade wrapper exposing component methods outside this lib
 - **Store**: Centralized state container
@@ -195,6 +196,7 @@ export class MyComponent {
 ```
 
 **Never use manual unsubscribe:**
+
 ```typescript
 // ❌ Bad - prone to leaks
 this.subscription = this.data$.subscribe(...);
@@ -226,8 +228,8 @@ items$: Observable<Item[]>; // Rarely needed
 
 ```typescript
 // ❌ Bad - nested subscribe (pyramid of doom)
-this.service.getA().subscribe(a => {
-  this.service.getB(a.id).subscribe(b => {
+this.service.getA().subscribe((a) => {
+  this.service.getB(a.id).subscribe((b) => {
     // Handle b
   });
 });
@@ -235,15 +237,15 @@ this.service.getA().subscribe(a => {
 // ✅ Good - flatten with operators
 this.a$
   .pipe(
-    switchMap(a => this.service.getB(a.id)),
+    switchMap((a) => this.service.getB(a.id)),
     takeUntilDestroyed(this.destroyRef)
   )
-  .subscribe(b => { /* Handle b */ });
+  .subscribe((b) => {
+    /* Handle b */
+  });
 
 // ✅ Better - use async pipe or signal
-items$ = this.a$.pipe(
-  switchMap(a => this.service.getB(a.id))
-);
+items$ = this.a$.pipe(switchMap((a) => this.service.getB(a.id)));
 ```
 
 ### Operator Ordering
@@ -254,17 +256,17 @@ Apply operators in this order for clarity and performance:
 data$
   .pipe(
     // 1. Filter early
-    filter(item => item.active),
+    filter((item) => item.active),
     // 2. Transform
-    map(item => ({ ...item, name: item.name.toUpperCase() })),
+    map((item) => ({ ...item, name: item.name.toUpperCase() })),
     // 3. Flatten async calls
-    switchMap(item => this.api.enrich(item)),
+    switchMap((item) => this.api.enrich(item)),
     // 4. Share results
     shareReplay(1),
     // 5. Cleanup
     takeUntilDestroyed(this.destroyRef)
   )
-  .subscribe(result => this.handleResult(result));
+  .subscribe((result) => this.handleResult(result));
 ```
 
 ## Dependency Injection
@@ -320,12 +322,14 @@ export class EstimateComponent {
 ## Smart vs Dumb Components
 
 **Feature libraries** contain **smart (container) components**:
+
 - Manage state, fetch data
 - Handle business logic
 - Orchestrate child components
 - Inject services
 
 **UI libraries** contain **dumb (presentational) components**:
+
 - Receive data via `@Input`
 - Emit events via `@Output`
 - No service dependencies
@@ -337,7 +341,7 @@ export class EstimateComponent {
   selector: 'mep-estimate-list',
   template: `@for (e of estimates$ | async; track e.id) {
     <mep-estimate-card [estimate]="e" />
-  }`
+  }`,
 })
 export class EstimateListComponent {
   constructor(private facade: EstimateFacade) {}
@@ -347,7 +351,7 @@ export class EstimateListComponent {
 // ✅ Dumb - in ui/ lib
 @Component({
   selector: 'mep-estimate-card',
-  template: `<div>{{ estimate.name }}</div>`
+  template: `<div>{{ estimate.name }}</div>`,
 })
 export class EstimateCardComponent {
   @Input({ required: true }) estimate: Estimate;
@@ -379,11 +383,11 @@ export class EstimateCardComponent {
 
 ## Common Anti-Patterns
 
-| Anti-Pattern | Why It's Bad | Fix |
-|---|---|---|
-| Unmanaged subscriptions | Memory leaks | Use `takeUntilDestroyed()` |
-| Multiple `async` pipes | Multiple subscriptions & inefficient | Use signals or single `async` with `shareReplay` |
-| Hard-coded DOM in component | Reduces reusability | Move to dumb component in ui/ lib |
-| Service in template | Testability issues, change detection triggers | Use signals or observables with `async` pipe |
-| Nested `subscribe()` | Callback hell, harder to reason about | Use `switchMap`, `mergeMap`, or signal-based flow |
-| Required inputs with defaults | Contradictory | Either make optional with default, or require with @Input |
+| Anti-Pattern                  | Why It's Bad                                  | Fix                                                       |
+| ----------------------------- | --------------------------------------------- | --------------------------------------------------------- |
+| Unmanaged subscriptions       | Memory leaks                                  | Use `takeUntilDestroyed()`                                |
+| Multiple `async` pipes        | Multiple subscriptions & inefficient          | Use signals or single `async` with `shareReplay`          |
+| Hard-coded DOM in component   | Reduces reusability                           | Move to dumb component in ui/ lib                         |
+| Service in template           | Testability issues, change detection triggers | Use signals or observables with `async` pipe              |
+| Nested `subscribe()`          | Callback hell, harder to reason about         | Use `switchMap`, `mergeMap`, or signal-based flow         |
+| Required inputs with defaults | Contradictory                                 | Either make optional with default, or require with @Input |

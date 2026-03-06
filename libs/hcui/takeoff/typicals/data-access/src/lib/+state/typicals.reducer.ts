@@ -1,4 +1,3 @@
-
 import { Action, createReducer, on } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalDefinition } from '@hcworkspace/hcui/takeoff/typicals/model';

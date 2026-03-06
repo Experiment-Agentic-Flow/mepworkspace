@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { WorkPackageFilter, DueDateRange } from '@hcworkspace/fabui-design/work-packages/data-access';
@@ -17,6 +17,7 @@ const DASHBOARD_FILTER_MAP: Record<string, WorkPackageFilter> = {
   imports: [CommonModule, WorkPackagesComponent],
   templateUrl: './work-packages-page.component.html',
   styleUrls: ['./work-packages-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesPageComponent implements OnInit {
   private route = inject(ActivatedRoute);

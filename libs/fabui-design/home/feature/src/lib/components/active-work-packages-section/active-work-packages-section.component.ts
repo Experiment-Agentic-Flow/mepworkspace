@@ -1,12 +1,8 @@
 import { Component, ChangeDetectionStrategy, input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import {
-  ModusWcIcon,
-  ModusWcBadge,
-  ModusWcButton,
-  ModusWcTooltip,
-} from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcIcon, ModusWcBadge, ModusWcButton, ModusWcTooltip } from '@hcworkspace/fabui-design/ui-components';
+import { isPastDue } from '@hcworkspace/fabui-design/shared/util';
 import { STATUS_CONFIG } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access';
 
@@ -30,6 +26,6 @@ export class ActiveWorkPackagesSectionComponent {
   }
 
   isOverdue(wp: DashboardWorkPackage): boolean {
-    return new Date(wp.needByDate) < new Date() && wp.status !== 'Complete';
+    return isPastDue(wp.needByDate) && wp.status !== 'Complete';
   }
 }

@@ -142,7 +142,10 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     it('should create save takeoff with annotations SignalR connection on initialization', () => {
       const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
-      const createConnectionSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'createSaveTakeoffWithAnnotationsSignalRConnection');
+      const createConnectionSpy = jest.spyOn(
+        quantityTakeoffManagerFacadeStub,
+        'createSaveTakeoffWithAnnotationsSignalRConnection'
+      );
 
       component.ngOnInit();
 

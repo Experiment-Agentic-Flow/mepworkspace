@@ -47,7 +47,7 @@ export class MepGridColumnContextMenuService {
         // Must be somewhere inside the header area (works even if target is a separator div)
         const headerRow = (event.target as HTMLElement).closest<HTMLElement>('.dx-datagrid-headers .dx-header-row');
         if (!headerRow) return;
- 
+
         // Find the header cell whose right edge is within THRESHOLD of the click
         const matchedCell = Array.from(headerRow.querySelectorAll<HTMLTableCellElement>('td')).find(
           (cell) => Math.abs(cell.getBoundingClientRect().right - event.clientX) <= THRESHOLD

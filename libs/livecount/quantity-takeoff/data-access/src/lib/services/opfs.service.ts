@@ -162,7 +162,7 @@ export class OPFSService {
    * Clean up estimate directory by removing old processed data (items.json, elements/, metadata.json)
    * This is called before reprocessing to ensure a fresh start
    * Preserves any other files that might exist in the estimate directory
-   * 
+   *
    * @param estimateId The ID of the estimate to clean up
    * @returns Promise<boolean> indicating whether the cleanup was successful
    */
@@ -178,7 +178,7 @@ export class OPFSService {
 
       // Remove processable files/directories (failures are non-fatal)
       await this.removeEntryIfExists(estimateSubDirHandle, 'items.json', estimateId);
-      await this.removeEntryIfExists(estimateSubDirHandle, this.METADATA_FILE_NAME , estimateId);
+      await this.removeEntryIfExists(estimateSubDirHandle, this.METADATA_FILE_NAME, estimateId);
       await this.removeEntryIfExists(estimateSubDirHandle, this.elementsDir, estimateId, { recursive: true });
       return true;
     } catch (err) {

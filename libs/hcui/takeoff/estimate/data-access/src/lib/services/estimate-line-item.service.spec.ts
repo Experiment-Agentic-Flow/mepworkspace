@@ -81,9 +81,9 @@ describe('EstimateLineItemService', () => {
     };
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => { },
+      onBeforeSend: (method: any, options: any) => {},
       loadUrl: `summaryURI`,
-      errorHandler: (error) => { },
+      errorHandler: (error) => {},
     };
 
     jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
@@ -140,9 +140,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => { },
+      onBeforeSend: (method: any, options: any) => {},
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => { },
+      errorHandler: (error) => {},
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -172,9 +172,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => { },
+      onBeforeSend: (method: any, options: any) => {},
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => { },
+      errorHandler: (error) => {},
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -204,9 +204,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => { },
+      onBeforeSend: (method: any, options: any) => {},
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => { },
+      errorHandler: (error) => {},
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -225,11 +225,7 @@ describe('EstimateLineItemService', () => {
     expect(beforeSendOptions.data).toBeNull();
   });
 
-  const testCases = [
-    { propertyName: 'netPrice' },
-    { propertyName: 'labor' },
-    { propertyName: 'discountMultiplier' },
-  ];
+  const testCases = [{ propertyName: 'netPrice' }, { propertyName: 'labor' }, { propertyName: 'discountMultiplier' }];
   testCases.forEach((testCase) => {
     describe(testCase.propertyName, () => {
       it('should add updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
@@ -290,9 +286,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => { },
+      onBeforeSend: (method: any, options: any) => {},
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => { },
+      errorHandler: (error) => {},
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -577,9 +573,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => { },
+      onBeforeSend: (method: any, options: any) => {},
       loadUrl: `summaryURI`,
-      errorHandler: (error) => { },
+      errorHandler: (error) => {},
     };
 
     const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
@@ -1013,8 +1009,8 @@ describe('EstimateLineItemService', () => {
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       subject.replaceAssembly(requestData).subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
@@ -1037,14 +1033,16 @@ describe('EstimateLineItemService', () => {
       };
       const options: AspNetData.Options = {
         key: 'id',
-        onBeforeSend: (method: any, options: any) => { },
+        onBeforeSend: (method: any, options: any) => {},
         loadUrl: `auditTrailURI`,
-        errorHandler: (error) => { },
+        errorHandler: (error) => {},
       };
 
       jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-      
-      expect(() => estimateLineItemService.getAuditTrailDataSource('')).toThrow('Invalid options provided: estimate id was not provided!');
+
+      expect(() => estimateLineItemService.getAuditTrailDataSource('')).toThrow(
+        'Invalid options provided: estimate id was not provided!'
+      );
     });
 
     it('should check the value of the data source', () => {
@@ -1066,15 +1064,15 @@ describe('EstimateLineItemService', () => {
 
       const options: AspNetData.Options = {
         key: 'id',
-        onBeforeSend: (method: any, options: any) => { },
+        onBeforeSend: (method: any, options: any) => {},
         loadUrl: `auditTrailUri`,
-        errorHandler: (error) => { },
+        errorHandler: (error) => {},
       };
 
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-      
+
       estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: <any>{} };
       createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
@@ -1093,15 +1091,15 @@ describe('EstimateLineItemService', () => {
 
       const options: AspNetData.Options = {
         key: 'id',
-        onBeforeSend: (method: any, options: any) => { },
+        onBeforeSend: (method: any, options: any) => {},
         loadUrl: `auditTrailUri`,
-        errorHandler: (error) => { },
+        errorHandler: (error) => {},
       };
 
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-     
+
       estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: <any>{}, data: { values: '{"netPrice":1}' } as any };
       createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
@@ -1120,15 +1118,15 @@ describe('EstimateLineItemService', () => {
 
       const options: AspNetData.Options = {
         key: 'id',
-        onBeforeSend: (method: any, options: any) => { },
+        onBeforeSend: (method: any, options: any) => {},
         loadUrl: `auditTrailUri`,
-        errorHandler: (error) => { },
+        errorHandler: (error) => {},
       };
 
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-      
+
       estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: <any>{}, data: null } as any;
       createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
@@ -1149,7 +1147,7 @@ describe('EstimateLineItemService', () => {
             return store;
           };
           const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-          
+
           var datasourceConfig = estimateLineItemService.getAuditTrailDataSource('123');
 
           const updateItem = {
@@ -1191,15 +1189,15 @@ describe('EstimateLineItemService', () => {
 
       const options: AspNetData.Options = {
         key: 'id',
-        onBeforeSend: (method: any, options: any) => { },
+        onBeforeSend: (method: any, options: any) => {},
         loadUrl: `auditTrailUri`,
-        errorHandler: (error) => { },
+        errorHandler: (error) => {},
       };
 
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-      
+
       estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: {}, data: {} } as any;
       createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
@@ -1279,18 +1277,18 @@ describe('EstimateLineItemService', () => {
     });
 
     it('should dispatch auditTrailLoadedSuccess when datasource onChanged fires', () => {
-    const service = TestBed.inject(EstimateLineItemService);
-    const store = TestBed.inject(MockStore);
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const service = TestBed.inject(EstimateLineItemService);
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    const estimateId = 'testEstimateId';
+      const estimateId = 'testEstimateId';
 
-    const datasource: DataSource = service.getAuditTrailDataSource(estimateId);
+      const datasource: DataSource = service.getAuditTrailDataSource(estimateId);
 
-    // Trigger the 'changed' event that onChanged is wired to
-    (datasource as any)._fireChanged();
+      // Trigger the 'changed' event that onChanged is wired to
+      (datasource as any)._fireChanged();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(auditTrailLoadedSuccess());
-  });
+      expect(dispatchSpy).toHaveBeenCalledWith(auditTrailLoadedSuccess());
+    });
   });
 });

@@ -25,7 +25,8 @@
               [name]="priorityConfig[issue.priority].icon"
               decorative
               size="xs"
-              [style.--modus-wc-icon-color]="priorityConfig[issue.priority].borderColor">
+              [style.--modus-wc-icon-color]="priorityConfig[issue.priority].borderColor"
+            >
             </modus-wc-icon>
             <span class="issue-priority-label" [style.color]="priorityConfig[issue.priority].borderColor">
               {{ priorityConfig[issue.priority].label | uppercase }}:
@@ -39,7 +40,7 @@
                 @if (isOverdue(issue)) {
                   <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
                 }
-                Due {{ issue.dueDate | date:'MMM d' }}
+                Due {{ issue.dueDate | date: 'MMM d' }}
               </span>
             }
           </div>

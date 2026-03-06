@@ -14,9 +14,14 @@ import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/s
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
-import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
+import {
+  CalculateCurrentRequest,
+  CalculateTruePowerRequest,
+  GetIs30mARcdRequiredRequest,
+  GetIsAfddRequiredRequest,
+  LoadEntity,
+} from './load.models';
 import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-
 
 @Injectable()
 export class LoadEffects {
@@ -31,7 +36,7 @@ export class LoadEffects {
   getLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadActions.getLoadOptions),
-      switchMap(({projectId, loadId}) => 
+      switchMap(({ projectId, loadId }) =>
         this.loadService$.getLoadOptions(projectId, loadId).pipe(
           map((response: LoadEntity) =>
             LoadActions.getLoadOptionsSuccess({
@@ -53,13 +58,15 @@ export class LoadEffects {
     this.actions$.pipe(
       ofType(LoadActions.updateLoadOptions),
       switchMap((action) => {
-        return this.loadService$.getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.load, action.loadTypeChanged).pipe(
-          map((response: LoadEntity) => LoadActions.updateLoadOptionsSuccess({ load: response })),
-          catchError((error) => {
-            console.log(error);
-            return of(LoadActions.updateLoadOptionsFailure({ error }));
-          })
-        );
+        return this.loadService$
+          .getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.load, action.loadTypeChanged)
+          .pipe(
+            map((response: LoadEntity) => LoadActions.updateLoadOptionsSuccess({ load: response })),
+            catchError((error) => {
+              console.log(error);
+              return of(LoadActions.updateLoadOptionsFailure({ error }));
+            })
+          );
       })
     )
   );
@@ -69,15 +76,15 @@ export class LoadEffects {
       ofType(LoadActions.applyLoadChanges),
       switchMap((action) => {
         return this.loadService$.applyLoadChanges(action.projectId, action.loadId, action.load).pipe(
-            map((response: ApplyResponse) => {
+          map((response: ApplyResponse) => {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-              Activity: "Apply command has been called for load",
+              Activity: 'Apply command has been called for load',
               ComponentId: action.loadId,
-              ComponentType: "Load"
+              ComponentType: 'Load',
             };
             this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
-            return LoadActions.applyLoadChangesSuccess({ applyResponse: response })
+            return LoadActions.applyLoadChangesSuccess({ applyResponse: response });
           }),
           catchError((error) => {
             console.log(error);
@@ -91,28 +98,24 @@ export class LoadEffects {
   applyLoadChangesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadActions.applyLoadChangesSuccess),
-      switchMap(
-        action => {
-          return of(LoadActions.emitLoadTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
-        }
-      )
+      switchMap((action) => {
+        return of(LoadActions.emitLoadTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+      })
     )
   );
-  
+
   emitCableTriggeredEvents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadActions.emitLoadTriggeredEvents),
-      switchMap(
-        action => {
-          this.webViewService.postMessage({
-            type: 'eventsTriggered',
-            data: {
-              eventIds: action.eventIds
-            }
-          });
-          return of(LoadActions.emitLoadTriggeredEventsSuccess());
-        }
-      )
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds,
+          },
+        });
+        return of(LoadActions.emitLoadTriggeredEventsSuccess());
+      })
     )
   );
 
@@ -201,7 +204,8 @@ export class LoadEffects {
         this.loadFacade$.fetchedProjectId$,
         this.loadFacade$.fetchedLoadId$,
         this.loadFacade$.fetchedLoad$,
-        this.loadFacade$.truePowerOptions$),
+        this.loadFacade$.truePowerOptions$
+      ),
       switchMap(([, projectId, loadId, load, truePowerOptions]) => {
         let calculateTruePowerRequest = {} as CalculateTruePowerRequest;
 
@@ -215,25 +219,24 @@ export class LoadEffects {
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
           mergeMap((response: number | undefined) => {
             //console.log('New true power will be ' + response);
-            if(this.applyService.applyAfterChangeState)
-            {
+            if (this.applyService.applyAfterChangeState) {
               this.applyService.applyAfterChangeState = false;
-            return [
-              LoadActions.calculateTruePowerSuccess({ truePower: response! }),
-              LoadActions.applyLoadChanges({
-                projectId: projectId!,
-                loadId: loadId!,
-                load: {
-                  ...load,
-                  loading: {
-                    ...load?.loading,
-                    current: calculateTruePowerRequest.current,
-                    powerFactor: calculateTruePowerRequest.powerFactor,
-                    thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
-                  }
-                }
-              })
-            ];
+              return [
+                LoadActions.calculateTruePowerSuccess({ truePower: response! }),
+                LoadActions.applyLoadChanges({
+                  projectId: projectId!,
+                  loadId: loadId!,
+                  load: {
+                    ...load,
+                    loading: {
+                      ...load?.loading,
+                      current: calculateTruePowerRequest.current,
+                      powerFactor: calculateTruePowerRequest.powerFactor,
+                      thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
+                    },
+                  },
+                }),
+              ];
             }
             return [LoadActions.calculateTruePowerSuccess({ truePower: response! })];
           }),
@@ -277,8 +280,13 @@ export class LoadEffects {
   calculateCurrent$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(LoadActions.calculateCurrent),
-      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$,this.loadFacade$.fetchedProjectId$, this.loadFacade$.fetchedLoadId$, ),
-      switchMap(([, load, truePowerOpts, projectId, loadId, ]) => {
+      withLatestFrom(
+        this.loadFacade$.fetchedLoad$,
+        this.loadFacade$.truePowerOptions$,
+        this.loadFacade$.fetchedProjectId$,
+        this.loadFacade$.fetchedLoadId$
+      ),
+      switchMap(([, load, truePowerOpts, projectId, loadId]) => {
         let calculateCurrentRequest = {} as CalculateCurrentRequest;
 
         calculateCurrentRequest = {
@@ -309,9 +317,9 @@ export class LoadEffects {
                       current: response!,
                       powerFactor: calculateCurrentRequest.powerFactor,
                       thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
-                    }
-                  }
-                })
+                    },
+                  },
+                }),
               ];
             }
             return [LoadActions.calculateCurrentSuccess({ current: response! })];
@@ -367,16 +375,16 @@ export class LoadEffects {
   );
 
   // Set design current after load type id changes (waits for updateLoadOptionsSuccess and uses its payload)
-    preferredDesignCurrentOnLoadTypeChange$ = createEffect(() =>
+  preferredDesignCurrentOnLoadTypeChange$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadActions.setLoadTypeId),
-      map(a => a.id),
+      map((a) => a.id),
       filter((id): id is number => id != null),
-      switchMap(expectedId =>
+      switchMap((expectedId) =>
         this.actions$.pipe(
           ofType(LoadActions.updateLoadOptionsSuccess),
-          filter(a => a.load.currentState?.loadType?.id === expectedId),
-          map(a => a.load.options?.loadType?.preferredLoadCurrent),
+          filter((a) => a.load.currentState?.loadType?.id === expectedId),
+          map((a) => a.load.options?.loadType?.preferredLoadCurrent),
           filter((preferredLoadCurrent): preferredLoadCurrent is number => preferredLoadCurrent != null),
           withLatestFrom(this.loadFacade$.fetchedLoad$),
           filter(([preferredLoadCurrent, load]) => load?.loading?.current !== preferredLoadCurrent),

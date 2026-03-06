@@ -14,7 +14,8 @@ import { Component, PLATFORM_ID, ViewChild, SimpleChange } from '@angular/core';
       [maxWidth]="maxWidth"
       [maxHeight]="maxHeight"
       [closeOnBackdropClick]="closeOnBackdropClick"
-      (closed)="onClosed()">
+      (closed)="onClosed()"
+    >
       <div class="modal-content">Test Content</div>
       <div footer class="modal-footer-content">
         <button>Cancel</button>
@@ -50,7 +51,7 @@ function installMockDialog(modalId: string): HTMLDialogElement {
 describe('ModalComponent', () => {
   afterEach(() => {
     document.body.style.overflow = '';
-    document.querySelectorAll('dialog').forEach(d => d.remove());
+    document.querySelectorAll('dialog').forEach((d) => d.remove());
     TestBed.resetTestingModule();
   });
 

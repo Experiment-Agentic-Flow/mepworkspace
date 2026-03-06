@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   input,
   output,
@@ -31,6 +32,7 @@ import {
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { extractModusValue, extractModusExpandedState } from '@hcworkspace/fabui-design/shared/util';
 import { FSObject } from 'trimble-connect-sdk';
 import { Store } from '@ngrx/store';
 
@@ -72,6 +74,7 @@ export interface CreatedFor3DEvent {
   ],
   templateUrl: './work-package-create-dropdown.component.html',
   styleUrl: './work-package-create-dropdown.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageCreateDropdownComponent implements OnInit {
   private projectsFacade = inject(ProjectsFacade);
@@ -100,7 +103,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   readonly selectedProjectId = signal('');
   readonly projectOptions = computed(() => [
     { label: 'Select a project', value: '', disabled: true },
-    ...this.tcProjects().map(p => ({ label: p.name, value: p.id })),
+    ...this.tcProjects().map((p) => ({ label: p.name, value: p.id })),
   ]);
   readonly showProjectSelector = computed(() => !this.projectId());
 
@@ -139,7 +142,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
 
     const tcPid = this.trimbleConnectProjectId();
     if (tcPid) {
-      const found = projects.find(p => p.id === tcPid);
+      const found = projects.find((p) => p.id === tcPid);
       if (found) return found;
       // Mock TC ID doesn't match a real project — fall back to the first available project
       if (projects.length) return projects[0];
@@ -147,7 +150,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     }
     const pid = this.projectId() || this.selectedProjectId();
     if (!pid) return null;
-    return projects.find(p => p.id === pid) ?? null;
+    return projects.find((p) => p.id === pid) ?? null;
   });
 
   /** True when we have enough context to offer the "Create + Add 3D" flow */
@@ -163,7 +166,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   private readonly MODEL_EXTENSIONS = ['ifc', 'trb', 'rvt', 'nwd', 'nwc', 'dwg', 'skp'];
 
   readonly availableModels = computed(() => {
-    return this.tcFiles().filter(f => {
+    return this.tcFiles().filter((f) => {
       if (f.tp?.toLowerCase() !== 'file') return false;
       const ext = (f.nm || '').split('.').pop()?.toLowerCase() || '';
       return this.MODEL_EXTENSIONS.includes(ext);
@@ -172,15 +175,13 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
 
   readonly modelOptions = computed(() => [
     { label: 'Select a model', value: '', disabled: true },
-    ...this.availableModels().map(f => ({
+    ...this.availableModels().map((f) => ({
       label: `${f.nm || 'Unknown'} (${this.formatFileSize(f.sz)})`,
       value: f.id,
     })),
   ]);
 
-  readonly selectedModel = computed(() =>
-    this.availableModels().find(f => f.id === this.selectedModelId())
-  );
+  readonly selectedModel = computed(() => this.availableModels().find((f) => f.id === this.selectedModelId()));
 
   // Accordion state – only one section open at a time, null = all collapsed
   readonly activeSection = signal<'details' | 'dates' | 'tags' | null>('details');
@@ -202,21 +203,19 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   readonly filteredTagSuggestions = computed(() => {
     const q = this.tagInput().toLowerCase().trim();
     if (!q) return [];
-    return this.availableTags
-      .filter(tag => tag.toLowerCase().includes(q) && !this.tags().includes(tag))
-      .slice(0, 10);
+    return this.availableTags.filter((tag) => tag.toLowerCase().includes(q) && !this.tags().includes(tag)).slice(0, 10);
   });
 
   readonly tagExistsInAvailable = computed(() => {
     const q = this.tagInput().trim().toLowerCase();
     if (!q) return false;
-    return this.availableTags.some(tag => tag.toLowerCase() === q);
+    return this.availableTags.some((tag) => tag.toLowerCase() === q);
   });
 
   readonly tagAlreadyAdded = computed(() => {
     const q = this.tagInput().trim().toLowerCase();
     if (!q) return false;
-    return this.tags().some(tag => tag.toLowerCase() === q);
+    return this.tags().some((tag) => tag.toLowerCase() === q);
   });
 
   readonly statusBadgeColor = computed(() => STATUS_CONFIG[this.status()]?.color ?? 'secondary');
@@ -226,16 +225,12 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   readonly workshopSlug = signal('');
   readonly workshopOptions = computed(() => [
     { label: 'None', value: '' },
-    ...this.workshops().map(w => ({ label: w.name, value: w.slug })),
+    ...this.workshops().map((w) => ({ label: w.name, value: w.slug })),
   ]);
 
   readonly isValid = computed(() => {
     const hasProject = this.projectId() || this.selectedProjectId();
-    return (
-      !!hasProject &&
-      this.prefix().trim().length > 0 &&
-      this.numberSuffix().trim().length > 0
-    );
+    return !!hasProject && this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0;
   });
 
   ngOnInit(): void {
@@ -249,31 +244,28 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
 
     // Load Trimble Connect projects
     this.loadingProjects.set(true);
-    this.projectsFacade.allUserProjects$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(projects => {
-        this.tcProjects.set(projects || []);
-        this.loadingProjects.set(false);
+    this.projectsFacade.allUserProjects$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((projects) => {
+      this.tcProjects.set(projects || []);
+      this.loadingProjects.set(false);
 
-        // Auto-select the first project so the 3D flow is available immediately
-        if (projects?.length && !this.projectId() && !this.selectedProjectId()) {
-          this.selectedProjectId.set(projects[0].id);
-        }
-      });
+      // Auto-select the first project so the 3D flow is available immediately
+      if (projects?.length && !this.projectId() && !this.selectedProjectId()) {
+        this.selectedProjectId.set(projects[0].id);
+      }
+    });
     this.projectsFacade.loadCustomerProjects();
 
     // Subscribe to TC files for the model-select step
-    this.projectsFacade.filesAndFolders$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(files => {
-        this.tcFiles.set(files || []);
-        this.loadingTcFiles.set(false);
-      });
+    this.projectsFacade.filesAndFolders$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((files) => {
+      this.tcFiles.set(files || []);
+      this.loadingTcFiles.set(false);
+    });
 
     // Load workshops and pre-populate if only one exists
-    this.wpService.getWorkshops()
+    this.wpService
+      .getWorkshops()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(workshops => {
+      .subscribe((workshops) => {
         this.workshops.set(workshops);
         if (workshops.length === 1) {
           this.workshopSlug.set(workshops[0].slug);
@@ -294,16 +286,16 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   // FIELD HANDLERS
   // ============================================
 
-  onProjectChange(event: any): void {
-    const value = this.extractValue(event);
+  onProjectChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     if (value) {
       this.selectedProjectId.set(value);
       this.activeSection.set('details');
     }
   }
 
-  onPrefixInputChange(event: any): void {
-    const value = this.extractValue(event);
+  onPrefixInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.prefix.set(value);
     if (value.trim()) {
       const { next, padding } = this.wpService.getNextPackageNumber(value.trim());
@@ -311,12 +303,12 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     }
   }
 
-  onNumberChange(event: any): void {
-    this.numberSuffix.set(this.extractValue(event));
+  onNumberChange(event: CustomEvent<string> | Event): void {
+    this.numberSuffix.set(extractModusValue(event));
   }
 
-  onDateInputChange(event: any, which: 'start' | 'due'): void {
-    const value = this.extractValue(event);
+  onDateInputChange(event: CustomEvent<string> | Event, which: 'start' | 'due'): void {
+    const value = extractModusValue(event);
     if (which === 'start') {
       this.startDate.set(value);
     } else {
@@ -324,52 +316,35 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     }
   }
 
-  onStatusChange(event: any): void {
-    const value = this.extractValue(event) as WorkPackageStatus;
+  onStatusChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event) as WorkPackageStatus;
     if (value) {
       this.status.set(value);
     }
   }
 
-  onWorkshopChange(event: any): void {
-    this.workshopSlug.set(this.extractValue(event));
+  onWorkshopChange(event: CustomEvent<string> | Event): void {
+    this.workshopSlug.set(extractModusValue(event));
   }
 
-  onDescriptionChange(event: any): void {
-    this.description.set(this.extractValue(event));
+  onDescriptionChange(event: CustomEvent<string> | Event): void {
+    this.description.set(extractModusValue(event));
   }
 
-  onVdcDueDateChange(event: any): void {
-    this.vdcDueDate.set(this.extractValue(event));
+  onVdcDueDateChange(event: CustomEvent<string> | Event): void {
+    this.vdcDueDate.set(extractModusValue(event));
   }
 
-  onFabricationStartDateChange(event: any): void {
-    this.fabricationStartDate.set(this.extractValue(event));
-  }
-
-  /**
-   * Extract the string value from a Modus web component event.
-   * Modus WC Angular wrappers emit CustomEvents where the native
-   * input event is nested at event.detail, so the value lives at
-   * event.detail.target.value for text/date inputs, or
-   * event.detail (string) for select components.
-   */
-  private extractValue(event: any): string {
-    if (typeof event === 'string') return event;
-    return (
-      event?.detail?.target?.value ??
-      event?.target?.value ??
-      event?.detail?.value ??
-      (typeof event?.detail === 'string' ? event.detail : '')
-    );
+  onFabricationStartDateChange(event: CustomEvent<string> | Event): void {
+    this.fabricationStartDate.set(extractModusValue(event));
   }
 
   // ============================================
   // ACCORDION HANDLERS
   // ============================================
 
-  onSectionToggle(section: 'details' | 'dates' | 'tags', event: any): void {
-    const expanded = event?.detail?.expanded ?? event?.expanded ?? false;
+  onSectionToggle(section: 'details' | 'dates' | 'tags', event: CustomEvent<boolean | { expanded: boolean }>): void {
+    const expanded = extractModusExpandedState(event);
     if (expanded) {
       this.activeSection.set(section);
     } else if (this.activeSection() === section) {
@@ -383,8 +358,8 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   // TAG HANDLERS
   // ============================================
 
-  onTagInputChange(event: any): void {
-    const value = this.extractValue(event);
+  onTagInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.tagInput.set(value);
     this.showTagDropdown.set(value.trim().length > 0);
   }
@@ -414,7 +389,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   }
 
   removeTag(tag: string): void {
-    this.tags.set(this.tags().filter(t => t !== tag));
+    this.tags.set(this.tags().filter((t) => t !== tag));
   }
 
   selectTagSuggestion(tag: string): void {
@@ -429,8 +404,8 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   // MODEL HANDLERS
   // ============================================
 
-  onModelChange(event: any): void {
-    this.selectedModelId.set(this.extractValue(event));
+  onModelChange(event: CustomEvent<string> | Event): void {
+    this.selectedModelId.set(extractModusValue(event));
   }
 
   // ============================================

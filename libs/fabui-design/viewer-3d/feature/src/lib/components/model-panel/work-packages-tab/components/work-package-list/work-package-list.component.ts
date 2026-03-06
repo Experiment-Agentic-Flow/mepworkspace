@@ -1,24 +1,27 @@
-import { Component, input, output, signal, computed, HostListener, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
-  ModusWcTextInputComponent,
-  ModusWcIconComponent,
-} from '@hcworkspace/fabui-design/ui-components';
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  HostListener,
+  effect,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { ModusWcTextInputComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { WorkPackageListItemComponent } from '../work-package-list-item/work-package-list-item.component';
 
 @Component({
   selector: 'fabui-work-package-list',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcTextInputComponent,
-    ModusWcIconComponent,
-    WorkPackageListItemComponent,
-  ],
+  imports: [CommonModule, ModusWcTextInputComponent, ModusWcIconComponent, WorkPackageListItemComponent],
   templateUrl: './work-package-list.component.html',
   styleUrl: './work-package-list.component.scss',
-  host: { 'tabindex': '0', 'class': 'keyboard-navigable-list' },
+  host: { tabindex: '0', class: 'keyboard-navigable-list' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageListComponent {
   // Inputs
@@ -54,9 +57,7 @@ export class WorkPackageListComponent {
     if (!term) return this.workPackages();
 
     return this.workPackages().filter(
-      (wp) =>
-        wp.name.toLowerCase().includes(term) ||
-        wp.id.toLowerCase().includes(term)
+      (wp) => wp.name.toLowerCase().includes(term) || wp.id.toLowerCase().includes(term)
     );
   });
 
@@ -64,7 +65,7 @@ export class WorkPackageListComponent {
     effect(() => {
       const activeId = this.activeWorkPackageId();
       if (activeId) {
-        const idx = this.filteredWorkPackages().findIndex(wp => wp.id === activeId);
+        const idx = this.filteredWorkPackages().findIndex((wp) => wp.id === activeId);
         if (idx >= 0) this.focusedIndex.set(idx);
       }
     });
@@ -103,16 +104,11 @@ export class WorkPackageListComponent {
   }
 
   getAssemblyCount(workPackageId: string): number {
-    return this.allAssemblies().filter(
-      (a) => a.workPackageId === workPackageId
-    ).length;
+    return this.allAssemblies().filter((a) => a.workPackageId === workPackageId).length;
   }
 
-  onSearchChange(event: any): void {
-    const value =
-      typeof event === 'string'
-        ? event
-        : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onSearchChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.searchTerm.set(value);
     this.focusedIndex.set(-1);
   }

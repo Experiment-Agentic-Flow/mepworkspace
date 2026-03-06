@@ -15,7 +15,7 @@ import { BulkEditDataAccessConfig } from './config/bulkedit.config';
     StoreModule.forFeature(fromBulkEdit.BULKEDIT_FEATURE_KEY, fromBulkEdit.bulkEditReducer),
     EffectsModule.forFeature([BulkEditEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [BulkEditFacade],
 })
@@ -23,7 +23,7 @@ export class ElectricaldomainBulkEditDataAccessModule {
   static forRoot(config: BulkEditDataAccessConfig): ModuleWithProviders<ElectricaldomainBulkEditDataAccessModule> {
     return {
       ngModule: ElectricaldomainBulkEditDataAccessModule,
-      providers: [{ provide: BulkEditDataAccessConfig, useValue: config }]
+      providers: [{ provide: BulkEditDataAccessConfig, useValue: config }],
     };
-}
+  }
 }

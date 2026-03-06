@@ -35,20 +35,20 @@ Fixed the ApiErrorComponent to prevent runtime errors:
 export class ApiErrorComponent {
   // Added to fix "Cannot find a differ supporting object" error with NgFor
   apiError: any[] = [];
-  
+
   // Existing properties...
 }
 ```
 
 ## Comparison of Localization Implementations
 
-| Feature | HCUI | FABUI | Status |
-|---------|------|-------|--------|
-| **Transloco Loader** | Custom TranslocoHttpLoader | Custom TranslocoHttpLoader | ✅ Identical |
-| **Provider Method** | Modern functional API with `provideTransloco()` | Modern functional API with `provideTransloco()` | ✅ Identical |
-| **Language Support** | en-US, en-GB, de, fr | en-US, en-GB | ⚠️ FABUI missing de, fr |
-| **Asset Structure** | Centralized in app assets | Centralized in app assets | ✅ Identical |
-| **Scope Factories** | Feature-specific scope factories | Feature-specific scope factories | ✅ Identical |
+| Feature              | HCUI                                            | FABUI                                           | Status                  |
+| -------------------- | ----------------------------------------------- | ----------------------------------------------- | ----------------------- |
+| **Transloco Loader** | Custom TranslocoHttpLoader                      | Custom TranslocoHttpLoader                      | ✅ Identical            |
+| **Provider Method**  | Modern functional API with `provideTransloco()` | Modern functional API with `provideTransloco()` | ✅ Identical            |
+| **Language Support** | en-US, en-GB, de, fr                            | en-US, en-GB                                    | ⚠️ FABUI missing de, fr |
+| **Asset Structure**  | Centralized in app assets                       | Centralized in app assets                       | ✅ Identical            |
+| **Scope Factories**  | Feature-specific scope factories                | Feature-specific scope factories                | ✅ Identical            |
 
 ## Testing Checklist
 

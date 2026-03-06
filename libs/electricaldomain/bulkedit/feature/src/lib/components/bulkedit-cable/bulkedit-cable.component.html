@@ -1,85 +1,38 @@
 <div *transloco="let t">
   @defer (when bulkCablesLoadedSignal()) {
     @if (bulkCablesSignal().length === 0) {
-    <p>No cables found for this project.</p>
+      <p>No cables found for this project.</p>
     } @else {
-    <dx-data-grid
-      [dataSource]="gridDataSource()"
-      [showBorders]="true"
-      [columnAutoWidth]="true"
-      [rowAlternationEnabled]="true"
-      [allowColumnReordering]="true"
-      [allowColumnResizing]="true"
-      keyExpr="id"
-    >
-      <!--Features-->
-      <dxo-editing
-      [allowUpdating]="false"
-      [allowDeleting]="false"
-      [allowAdding]="false"
-      />
-      <dxo-filter-row [visible]="true" />
-      <dxo-header-filter [visible]="true" />
-      <dxo-search-panel
-      [visible]="true"
-      [width]="240"
-      placeholder="Search" />
-      <dxo-paging [pageSize]="20" />
-      <dxo-pager
-      [showPageSizeSelector]="true"
-      [allowedPageSizes]="[10, 20, 50]"
-      [showInfo]="true"
-      />
-      <dxo-sorting mode="multiple" />
-      <dxo-column-chooser
-      [enabled]="true"
-      mode="select" />
-      <dxo-selection mode="single" />
+      <dx-data-grid
+        [dataSource]="gridDataSource()"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [rowAlternationEnabled]="true"
+        [allowColumnReordering]="true"
+        [allowColumnResizing]="true"
+        keyExpr="id"
+      >
+        <!--Features-->
+        <dxo-editing [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" />
+        <dxo-filter-row [visible]="true" />
+        <dxo-header-filter [visible]="true" />
+        <dxo-search-panel [visible]="true" [width]="240" placeholder="Search" />
+        <dxo-paging [pageSize]="20" />
+        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true" />
+        <dxo-sorting mode="multiple" />
+        <dxo-column-chooser [enabled]="true" mode="select" />
+        <dxo-selection mode="single" />
 
-      <!--Columns-->
-      <dxi-column
-      dataField="id"
-      caption="ID"
-      [allowEditing]="false"
-      />
-      <dxi-column
-      dataField="name"
-      caption="Name"
-      [allowEditing]="false"
-      />
-      <dxi-column
-      dataField="description"
-      caption="Description"
-      [allowEditing]="false"
-      />
-      <dxi-column
-      dataField="cableTypeId"
-      caption="Cable Type"
-      [allowEditing]="false"
-      />
-      <dxi-column
-      dataField="installationMethodId"
-      caption="Installation Method"
-      [allowEditing]="false"
-      />
-      <dxi-column
-      dataField="length"
-      caption="Length"
-      [allowEditing]="false"
-      dataType="number"
-      />
-      <dxi-column
-      dataField="temperature"
-      caption="Temperature"
-      [allowEditing]="false"
-      dataType="number"
-      />
-      <dxi-column
-      dataField="sizeAuto"
-      caption="Size"
-      [allowEditing]="false"
-      />
-    </dx-data-grid>
+        <!--Columns-->
+        <dxi-column dataField="id" caption="ID" [allowEditing]="false" />
+        <dxi-column dataField="name" caption="Name" [allowEditing]="false" />
+        <dxi-column dataField="description" caption="Description" [allowEditing]="false" />
+        <dxi-column dataField="cableTypeId" caption="Cable Type" [allowEditing]="false" />
+        <dxi-column dataField="installationMethodId" caption="Installation Method" [allowEditing]="false" />
+        <dxi-column dataField="length" caption="Length" [allowEditing]="false" dataType="number" />
+        <dxi-column dataField="temperature" caption="Temperature" [allowEditing]="false" dataType="number" />
+        <dxi-column dataField="sizeAuto" caption="Size" [allowEditing]="false" />
+      </dx-data-grid>
     }
   } @loading {
     <div>

@@ -10,15 +10,13 @@ describe('CloseoutService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule
-      ],
+      imports: [HttpClientTestingModule],
       providers: [
         CloseoutService,
         { provide: CLOSEOUT_CONFIG_BASE_URI, useFactory: () => 'http://service/closeouts' },
-        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' }
-      ]
-    })
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
+      ],
+    });
 
     httpTestingController = TestBed.inject(HttpTestingController);
     closeoutService = TestBed.inject(CloseoutService);
@@ -34,7 +32,7 @@ describe('CloseoutService', () => {
     it('should get labor', () => {
       closeoutService.getLabor('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/labor/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/labor/est1');
       expect(req.request.method).toEqual('GET');
     });
   });
@@ -43,14 +41,19 @@ describe('CloseoutService', () => {
     it('should get total labor', () => {
       closeoutService.getTotalLabor('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/labor/completelabor/est1');
       expect(req.request.method).toEqual('GET');
     });
 
     it('should error on total labor', () => {
-      closeoutService.getTotalLabor('est1').subscribe((success) => { }, (error) => { });
+      closeoutService.getTotalLabor('est1').subscribe(
+        (success) => {},
+        (error) => {}
+      );
 
-      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/est1").error(new ErrorEvent('network error'))
+      const req = httpTestingController
+        .expectOne('http://service/closeouts/labor/completelabor/est1')
+        .error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();
     });
   });
@@ -59,14 +62,19 @@ describe('CloseoutService', () => {
     it('should get total labor using line item data', () => {
       closeoutService.getTotalLaborUsingLineItemData('est1', {}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/labor/completelabor/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/labor/completelabor/est1');
       expect(req.request.method).toEqual('POST');
     });
 
     it('should error on total labor', () => {
-      closeoutService.getTotalLabor('est1').subscribe((success) => { }, (error) => { });
+      closeoutService.getTotalLabor('est1').subscribe(
+        (success) => {},
+        (error) => {}
+      );
 
-      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/est1").error(new ErrorEvent('network error'))
+      const req = httpTestingController
+        .expectOne('http://service/closeouts/labor/completelabor/est1')
+        .error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();
     });
   });
@@ -75,7 +83,7 @@ describe('CloseoutService', () => {
     it('should save labor', () => {
       closeoutService.saveLabor({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/labor");
+      const req = httpTestingController.expectOne('http://service/closeouts/labor');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -84,7 +92,7 @@ describe('CloseoutService', () => {
     it('should save labor using line item data', () => {
       closeoutService.saveLaborUsingLineItemData({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/labor");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/labor');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -94,7 +102,7 @@ describe('CloseoutService', () => {
     it('should get equipment', () => {
       closeoutService.getEquipment('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/equipment/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/equipment/est1');
       expect(req.request.method).toEqual('GET');
     });
   });
@@ -103,7 +111,7 @@ describe('CloseoutService', () => {
     it('should save equipment', () => {
       closeoutService.saveEquipment({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/equipment");
+      const req = httpTestingController.expectOne('http://service/closeouts/equipment');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -113,7 +121,7 @@ describe('CloseoutService', () => {
     it('should get general expense', () => {
       closeoutService.getGeneralExpense('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/generalexpense/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/generalexpense/est1');
       expect(req.request.method).toEqual('GET');
     });
   });
@@ -122,7 +130,7 @@ describe('CloseoutService', () => {
     it('should save general expense', () => {
       closeoutService.saveGeneralExpense({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/generalexpense");
+      const req = httpTestingController.expectOne('http://service/closeouts/generalexpense');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -132,7 +140,7 @@ describe('CloseoutService', () => {
     it('should get subcontractor', () => {
       closeoutService.getSub('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/subcontractor/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/subcontractor/est1');
       expect(req.request.method).toEqual('GET');
     });
   });
@@ -141,17 +149,17 @@ describe('CloseoutService', () => {
     it('should save subcontractor', () => {
       closeoutService.saveSub({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/subcontractor");
+      const req = httpTestingController.expectOne('http://service/closeouts/subcontractor');
       expect(req.request.method).toEqual('POST');
     });
   });
-  
+
   // FINAL PRICING
   describe('getFinalPricing()', () => {
     it('should get final pricing', () => {
       closeoutService.getFinalPricing('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing/est1');
       expect(req.request.method).toEqual('GET');
     });
   });
@@ -160,14 +168,19 @@ describe('CloseoutService', () => {
     it('should get final pricing using line item data', () => {
       closeoutService.getFinalPricingUsingLineItemData('est1', {}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/finalpricing/est1');
       expect(req.request.method).toEqual('POST');
     });
 
     it('should error on final pricing', () => {
-      closeoutService.getFinalPricingUsingLineItemData('est1', {}).subscribe((success) => { }, (error) => { });
+      closeoutService.getFinalPricingUsingLineItemData('est1', {}).subscribe(
+        (success) => {},
+        (error) => {}
+      );
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/est1").error(new ErrorEvent('network error'))
+      const req = httpTestingController
+        .expectOne('http://service/closeouts/v2/finalpricing/est1')
+        .error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();
     });
   });
@@ -176,7 +189,7 @@ describe('CloseoutService', () => {
     it('should save final pricing', () => {
       closeoutService.saveFinalPricing({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -185,7 +198,7 @@ describe('CloseoutService', () => {
     it('should adjust rental equipment', () => {
       closeoutService.adjustRentalEquipment({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/rentalequipment");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing/rentalequipment');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -194,7 +207,7 @@ describe('CloseoutService', () => {
     it('should adjust rental equipment using line item data', () => {
       closeoutService.adjustRentalEquipmentUsingLineItemData({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/rentalequipment");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/finalpricing/rentalequipment');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -203,7 +216,7 @@ describe('CloseoutService', () => {
     it('should adjust general expense', () => {
       closeoutService.adjustGeneralExpense({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/generalexpense");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing/generalexpense');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -212,7 +225,7 @@ describe('CloseoutService', () => {
     it('should adjust general expense using line item data', () => {
       closeoutService.adjustGeneralExpenseUsingLineItemData({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/generalexpense");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/finalpricing/generalexpense');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -221,7 +234,7 @@ describe('CloseoutService', () => {
     it('should adjust subcontractor', () => {
       closeoutService.adjustSubContractor({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/subcontractor");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing/subcontractor');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -230,7 +243,7 @@ describe('CloseoutService', () => {
     it('should adjust sub contractors using line item data', () => {
       closeoutService.adjustSubContractorUsingLineItemData({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/subcontractor");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/finalpricing/subcontractor');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -238,7 +251,7 @@ describe('CloseoutService', () => {
   describe('adjustQuotesPricingUsingLineItemData()', () => {
     it('should adjust quotes pricing using line item data', () => {
       closeoutService.adjustQuotesPricingUsingLineItemData({}).subscribe();
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/quotes");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/finalpricing/quotes');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -247,7 +260,7 @@ describe('CloseoutService', () => {
     it('should update material pricing', () => {
       closeoutService.updateMaterialPricing({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/material");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing/material');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -265,11 +278,10 @@ describe('CloseoutService', () => {
     it('should update labor pricing', () => {
       closeoutService.updateLaborPricing({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/labor");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing/labor');
       expect(req.request.method).toEqual('POST');
     });
   });
-
 
   describe('updateLaborPricingUsingLineItemData()', () => {
     it('should update labor pricing using line item data', () => {
@@ -284,7 +296,7 @@ describe('CloseoutService', () => {
     it('should update totals', () => {
       closeoutService.updateFinalPricingTotals({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/totals");
+      const req = httpTestingController.expectOne('http://service/closeouts/finalpricing/totals');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -293,7 +305,7 @@ describe('CloseoutService', () => {
     it('should update totals using line item data', () => {
       closeoutService.updateFinalPricingTotalsUsingLineItemData({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/totals");
+      const req = httpTestingController.expectOne('http://service/closeouts/v2/finalpricing/totals');
       expect(req.request.method).toEqual('POST');
     });
   });
@@ -303,7 +315,7 @@ describe('CloseoutService', () => {
     it('should get breakdown', () => {
       closeoutService.getBreakdown('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/breakdown/est1");
+      const req = httpTestingController.expectOne('http://service/closeouts/breakdown/est1');
       expect(req.request.method).toEqual('GET');
     });
   });
@@ -321,7 +333,7 @@ describe('CloseoutService', () => {
     it('should save breakdown', () => {
       closeoutService.saveBreakdown({}).subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/breakdown");
+      const req = httpTestingController.expectOne('http://service/closeouts/breakdown');
       expect(req.request.method).toEqual('POST');
     });
   });

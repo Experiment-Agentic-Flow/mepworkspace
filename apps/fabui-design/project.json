@@ -8,16 +8,12 @@
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/fabui-design",
         "index": "apps/fabui-design/src/index.html",
         "browser": "apps/fabui-design/src/main.ts",
-        "polyfills": [
-          "zone.js"
-        ],
+        "polyfills": ["zone.js"],
         "tsConfig": "apps/fabui-design/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
@@ -94,13 +90,9 @@
           "node_modules/@trimble-oss/moduswebcomponents/modus-icons.css",
           "apps/fabui-design/src/styles.scss"
         ],
-        "scripts": [
-          "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
-        ],
+        "scripts": ["node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/fabui-design/src/styles"
-          ]
+          "includePaths": ["apps/fabui-design/src/styles"]
         },
         "allowedCommonJsDependencies": [
           "lodash",
@@ -187,36 +179,22 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "polyfills": [
-          "zone.js",
-          "zone.js/testing"
-        ],
+        "polyfills": ["zone.js", "zone.js/testing"],
         "tsConfig": "apps/fabui-design/tsconfig.spec.json",
         "jestConfig": "apps/fabui-design/jest.config.ts",
-        "styles": [
-          "apps/fabui-design/src/styles.scss"
-        ],
+        "styles": ["apps/fabui-design/src/styles.scss"],
         "scripts": [],
-        "assets": [
-          "apps/fabui-design/src/assets"
-        ],
+        "assets": ["apps/fabui-design/src/assets"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/fabui-design/src/styles"
-          ]
+          "includePaths": ["apps/fabui-design/src/styles"]
         }
       },
-      "outputs": [
-        "{workspaceRoot}/testreports/fabui-design"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/fabui-design"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/fabui-design/**/*.ts",
-          "apps/fabui-design/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/fabui-design/**/*.ts", "apps/fabui-design/**/*.html"]
       }
     }
   }

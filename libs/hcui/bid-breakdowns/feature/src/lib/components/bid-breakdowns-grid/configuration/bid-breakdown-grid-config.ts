@@ -1,10 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import {
-  createGridOptions,
-  MEPGridOptions
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import DataSource from 'devextreme/data/data_source';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
@@ -21,23 +18,21 @@ export class BidBreakdownGridConfig {
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
       editing: {
-        allowUpdating: false
+        allowUpdating: false,
       },
       sorting: {
-        mode: 'multiple'
+        mode: 'multiple',
       },
       scrolling: {
         mode: 'virtual',
         showScrollbar: 'always',
-        rowRenderingMode: 'virtual'
+        rowRenderingMode: 'virtual',
       },
       stateStoring: {
         enabled: true,
         type: 'localStorage',
       },
-      currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(
-        this.applicationSettingsApi.region()
-      )
+      currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
     });
 
     return options;

@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.ts, **/*.html"
+applyTo: '**/*.ts, **/*.html'
 ---
 
 > Security guidelines for the MEP Workspace Angular monorepo
@@ -8,14 +8,14 @@ For comprehensive security patterns load the skill: `.github/skills/security-pra
 
 ## Quick Reference — Security Alert Patterns
 
-| Pattern | Issue | Severity |
-|---------|-------|----------|
-| Hardcoded access tokens (`accessToken: "..."`) | Hardcoded credential | Critical |
-| Hardcoded passwords (`password: "..."`) | Hardcoded credential | Critical |
+| Pattern                                          | Issue                                        | Severity |
+| ------------------------------------------------ | -------------------------------------------- | -------- |
+| Hardcoded access tokens (`accessToken: "..."`)   | Hardcoded credential                         | Critical |
+| Hardcoded passwords (`password: "..."`)          | Hardcoded credential                         | Critical |
 | Security bypass methods (`bypassSecurityTrust*`) | Security bypass — ensure proper sanitization | Critical |
-| Direct innerHTML assignments | Potential XSS vulnerability | High |
-| String literals that might contain secrets | Possible hardcoded secret | Warning |
-| Unmanaged subscriptions (`.subscribe()`) | Memory leak risk | Medium |
+| Direct innerHTML assignments                     | Potential XSS vulnerability                  | High     |
+| String literals that might contain secrets       | Possible hardcoded secret                    | Warning  |
+| Unmanaged subscriptions (`.subscribe()`)         | Memory leak risk                             | Medium   |
 
 ## Core Rules (Always Apply)
 

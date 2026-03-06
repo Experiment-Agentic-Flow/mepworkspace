@@ -235,12 +235,16 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
       service = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       service.getDataSourceConfiguration(null);
-      
+
       // Mock the dataSource items for update operations
       // Note: id is now an array since rowKey expects an array
       service.dataSource.items = jest.fn().mockReturnValue([
         { id: ['test-id-123'], itemId: 'test-id-123', itemDescription: 'Original Description' },
-        { id: ['b03ebd33-6c1e-4e9a-9c3a-1234567890ab'], itemId: 'b03ebd33-6c1e-4e9a-9c3a-1234567890ab', itemDescription: 'Assembly Description' },
+        {
+          id: ['b03ebd33-6c1e-4e9a-9c3a-1234567890ab'],
+          itemId: 'b03ebd33-6c1e-4e9a-9c3a-1234567890ab',
+          itemDescription: 'Assembly Description',
+        },
         { id: ['"single-id-string"'], itemId: '"single-id-string"', itemDescription: 'Single ID Description' },
         { id: ['mixed-format-id'], itemId: 'mixed-format-id', itemDescription: 'Mixed Format' },
         { id: ['plain-string-id'], itemId: 'plain-string-id', itemDescription: 'Plain String' },
@@ -253,8 +257,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         headers: {},
         data: {
           key: '["test-id-123"]',
-          values: '{"itemDescription":"Updated Description"}'
-        }
+          values: '{"itemDescription":"Updated Description"}',
+        },
       };
 
       // Act
@@ -275,8 +279,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         headers: {},
         data: {
           key: '["b03ebd33-6c1e-4e9a-9c3a-1234567890ab"]', // JSON string array
-          values: '{"itemDescription":"New Assembly Description"}' // JSON string
-        }
+          values: '{"itemDescription":"New Assembly Description"}', // JSON string
+        },
       };
 
       // Act
@@ -295,8 +299,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         headers: {},
         data: {
           key: 'b03ebd33-6c1e-4e9a-9c3a-1234567890ab', // Plain string (from cache)
-          values: { itemDescription: 'Updated Assembly Description' } // Object (from cache)
-        }
+          values: { itemDescription: 'Updated Assembly Description' }, // Object (from cache)
+        },
       };
 
       // Act
@@ -315,8 +319,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         headers: {},
         data: {
           key: '"single-id-string"', // JSON string but not array
-          values: '{"itemDescription":"Test Description"}'
-        }
+          values: '{"itemDescription":"Test Description"}',
+        },
       };
 
       // Act
@@ -332,11 +336,11 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       // Arrange
       const originalData = {
         key: '["test-id"]',
-        values: '{"otherProperty":"Some Value"}'
+        values: '{"otherProperty":"Some Value"}',
       };
       const options = {
         headers: {},
-        data: { ...originalData }
+        data: { ...originalData },
       };
 
       // Act
@@ -353,8 +357,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         headers: {},
         data: {
           key: '["mixed-format-id"]',
-          values: { itemDescription: 'Mixed Format Description' }
-        }
+          values: { itemDescription: 'Mixed Format Description' },
+        },
       };
 
       // Act
@@ -373,8 +377,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         headers: {},
         data: {
           key: 'plain-string-id',
-          values: '{"itemDescription":"Plain Key Description"}'
-        }
+          values: '{"itemDescription":"Plain Key Description"}',
+        },
       };
 
       // Act
@@ -392,9 +396,9 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       const options = {
         headers: {},
         data: {
-          key: 'test-id'
+          key: 'test-id',
           // values is missing
-        }
+        },
       };
 
       // Act
@@ -404,6 +408,5 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       expect(options.method).toBeUndefined(); // Method not set when values missing
       expect(options.data.key).toBe('test-id'); // Original data preserved
     });
-
   });
 });

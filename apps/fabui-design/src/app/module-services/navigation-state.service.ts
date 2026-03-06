@@ -97,16 +97,12 @@ export class NavigationStateService implements StateService {
           text: 'Developer Tools',
           link: undefined, // No direct link when it has sub-items - only expandable
           icon: 'labs.svg',
-          items: [
-            this.settingsMenu(),
-            this.uiComponentsDemo(),
-          ],
+          items: [this.settingsMenu(), this.uiComponentsDemo()],
           dataProductId: 'developerTools',
         },
       ],
     };
   }
-
 
   private settingsMenu(): Menu {
     return {

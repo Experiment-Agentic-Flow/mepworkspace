@@ -22,14 +22,11 @@ export class IssuesService {
    * Fetches the current user's Trimble Connect projects.
    */
   getUserProjects(): Observable<TCProject[]> {
-    return this.httpClient
-      .get<TCProject[]>(`${this.connectURI}/projects`)
-      .pipe(
-        catchError((err) => {
-          console.warn('Failed to fetch user TC projects:', err?.status, err?.message);
-          return of([]);
-        })
-      );
+    return this.httpClient.get<TCProject[]>(`${this.connectURI}/projects`).pipe(
+      catchError(() => {
+        return of([]);
+      })
+    );
   }
 
   /**
@@ -61,15 +58,12 @@ export class IssuesService {
     }
 
     const requests = projects.map((project) =>
-      this.httpClient
-        .get<ToDo[]>(`${this.connectURI}/todos?projectId=${project.tcProjectId}`)
-        .pipe(
-          map((todos) => this.mapToDashboardIssues(todos, project)),
-          catchError((err) => {
-            console.warn(`Failed to fetch todos for project "${project.projectName}" (${project.tcProjectId}):`, err?.status, err?.message);
-            return of([] as DashboardIssue[]);
-          })
-        )
+      this.httpClient.get<ToDo[]>(`${this.connectURI}/todos?projectId=${project.tcProjectId}`).pipe(
+        map((todos) => this.mapToDashboardIssues(todos, project)),
+        catchError(() => {
+          return of([] as DashboardIssue[]);
+        })
+      )
     );
 
     return forkJoin(requests).pipe(

@@ -3,12 +3,7 @@ import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import { ModelsQuery } from './models.selectors';
-import {
-  AddModelDetails,
-  Model3D,
-  Template,
-  Update3DModelRequest,
-} from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { map, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -64,7 +59,7 @@ export class ModelsFacade {
   ) {}
 
   loadModels(estimateId: string, includeFileDownloadURL: boolean) {
-    this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL: includeFileDownloadURL}));
+    this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL: includeFileDownloadURL }));
   }
 
   addModelsButtonClicked() {
@@ -126,5 +121,4 @@ export class ModelsFacade {
   disconnectDeleteModelsSignalR() {
     this.store.dispatch(ModelsActions.disconnectDeleteModelsSignalR());
   }
-
 }

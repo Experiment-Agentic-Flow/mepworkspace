@@ -1,10 +1,4 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -25,22 +19,28 @@ import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-
 @Component({
   selector: 'fabui-work-packages-filter-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModusWcButton, ModusWcCheckbox, ModusWcIconComponent, ModusWcInputLabelComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ModusWcButton,
+    ModusWcCheckbox,
+    ModusWcIconComponent,
+    ModusWcInputLabelComponent,
+  ],
   templateUrl: './work-packages-filter-panel.component.html',
   styleUrls: ['./work-packages-filter-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesFilterPanelComponent {
-  @Input() filter: WorkPackageFilter = {};
-  @Input() projects: Project[] = [];
-  @Input() workshops: Workshop[] = [];
+  filter = input<WorkPackageFilter>({});
+  projects = input<Project[]>([]);
+  workshops = input<Workshop[]>([]);
 
-  @Output() filterChange = new EventEmitter<WorkPackageFilter>();
-  @Output() close = new EventEmitter<void>();
+  filterChange = output<WorkPackageFilter>();
+  close = output<void>();
 
   // Expanded sections
-  expandedSections = signal<Set<string>>(
-    new Set(['status', 'project', 'workshop', 'material', 'tags'])
-  );
+  expandedSections = signal<Set<string>>(new Set(['status', 'project', 'workshop', 'material', 'tags']));
 
   // Filter options
   statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
@@ -59,20 +59,15 @@ export class WorkPackagesFilterPanelComponent {
   selectedMaterials = signal<Set<Material>>(new Set());
   selectedTags = signal<Set<string>>(new Set());
 
-  ngOnInit(): void {
-    this.syncFromFilter();
-  }
-
-  ngOnChanges(): void {
-    this.syncFromFilter();
-  }
-
-  private syncFromFilter(): void {
-    this.selectedStatuses.set(new Set(this.filter.statuses || []));
-    this.selectedProjects.set(new Set(this.filter.projectIds || []));
-    this.selectedWorkshops.set(new Set(this.filter.workshopSlugs || []));
-    this.selectedMaterials.set(new Set(this.filter.materials || []));
-    this.selectedTags.set(new Set(this.filter.tags || []));
+  constructor() {
+    effect(() => {
+      const f = this.filter();
+      this.selectedStatuses.set(new Set(f.statuses || []));
+      this.selectedProjects.set(new Set(f.projectIds || []));
+      this.selectedWorkshops.set(new Set(f.workshopSlugs || []));
+      this.selectedMaterials.set(new Set(f.materials || []));
+      this.selectedTags.set(new Set(f.tags || []));
+    });
   }
 
   toggleSection(section: string): void {
@@ -167,7 +162,7 @@ export class WorkPackagesFilterPanelComponent {
 
   private emitFilter(): void {
     const filter: WorkPackageFilter = {
-      ...this.filter,
+      ...this.filter(),
       statuses: Array.from(this.selectedStatuses()),
       projectIds: Array.from(this.selectedProjects()),
       workshopSlugs: Array.from(this.selectedWorkshops()),

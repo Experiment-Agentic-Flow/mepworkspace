@@ -8,7 +8,8 @@
         size="md"
         include-search
         include-clear
-        (inputChange)="onSearchChange($event)">
+        (inputChange)="onSearchChange($event)"
+      >
       </modus-wc-text-input>
     </div>
   }
@@ -51,7 +52,8 @@
           (assemblyExitFocusRequested)="assemblyExitFocusRequested.emit()"
           (assemblyEditRequested)="assemblyEditRequested.emit($event)"
           (assemblyDeleteRequested)="assemblyDeleteRequested.emit($event)"
-          (createAssemblyRequested)="createAssemblyInWpRequested.emit($event)">
+          (createAssemblyRequested)="createAssemblyInWpRequested.emit($event)"
+        >
         </fabui-work-package-list-item>
       }
     }

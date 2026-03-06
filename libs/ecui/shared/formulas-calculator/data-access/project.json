@@ -14,9 +14,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/shared/formulas-calculator/data-access/**/*.ts"
-        ]
+        "lintFilePatterns": ["libs/ecui/shared/formulas-calculator/data-access/**/*.ts"]
       }
     },
     "test": {

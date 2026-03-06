@@ -118,9 +118,7 @@ export class DashboardService {
   });
 
   readonly activeWorkPackages = computed<DashboardWorkPackage[]>(() => {
-    const wps = this.allWorkPackages().filter((wp) =>
-      ACTIVE_WP_STATUSES.includes(wp.status)
-    );
+    const wps = this.allWorkPackages().filter((wp) => ACTIVE_WP_STATUSES.includes(wp.status));
 
     const projects = this.wpService.projects();
 
@@ -146,9 +144,7 @@ export class DashboardService {
     private wpService: WorkPackagesService,
     private issuesService: IssuesService
   ) {
-    this.authFacade.userName$
-      .pipe(takeUntilDestroyed())
-      .subscribe((name) => this.userName.set(name || ''));
+    this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => this.userName.set(name || ''));
   }
 
   loadDashboardData(): void {
@@ -161,9 +157,10 @@ export class DashboardService {
 
   private loadIssues(): void {
     const localProjectMap = new Map(
-      SHARED_PROJECTS
-        .filter((p) => p.trimbleConnectProjectId)
-        .map((p) => [p.trimbleConnectProjectId!, { tcProjectId: p.trimbleConnectProjectId!, projectName: p.name, projectColor: p.color }])
+      SHARED_PROJECTS.filter((p) => p.trimbleConnectProjectId).map((p) => [
+        p.trimbleConnectProjectId!,
+        { tcProjectId: p.trimbleConnectProjectId!, projectName: p.name, projectColor: p.color },
+      ])
     );
 
     this.issuesService.getAllUserIssues(localProjectMap).subscribe((issues) => {

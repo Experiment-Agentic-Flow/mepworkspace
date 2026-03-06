@@ -40,7 +40,7 @@ export class DrawingCompareService {
 
       return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareManualURI}`, {
         params: parameters,
-      });    
+      });
     }
   }
 
@@ -52,7 +52,7 @@ export class DrawingCompareService {
         features: features,
         percent: percent,
         matrix: baseMatrix,
-        rotation: rotation
+        rotation: rotation,
       };
       return this.httpClient.post(`${this.drawingCompareBaseUri}/auto`, request);
     } else {
@@ -61,8 +61,10 @@ export class DrawingCompareService {
       if (baseMatrix) {
         paramString += `&matrix=${baseMatrix}`;
       }
-      
-      return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareAutoURI}${paramString}`);
+
+      return this.httpClient.get(
+        `${this.annotationsConfig.drawingCompareSettings.drawingCompareAutoURI}${paramString}`
+      );
     }
   }
 }

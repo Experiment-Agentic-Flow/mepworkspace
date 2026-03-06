@@ -94,8 +94,6 @@ describe('ModelComponent', () => {
       expect(component.modelConversionProgressText()).toContain('80%');
     });
 
-    
-
     it('should return formatted progress text with separator when modelConversionInProgress is 100', () => {
       modelConversionInProgressSignal.set(100);
       fixture.detectChanges();

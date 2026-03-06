@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EVENT_ED_COMPONENT_CHANGE_CABLE, languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import {
+  EVENT_ED_COMPONENT_CHANGE_CABLE,
+  languageEnglish,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { CableTypeUi } from './cable-type.ui';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -40,9 +43,9 @@ describe('CableTypeUi', () => {
           material: 'Cooper',
           codes: ['4D1', 'H07Z1-U - 1', 'EN 50525-3-31', 'Z1D'],
           available: true,
-        }
-      ]
-    }
+        },
+      ],
+    },
   };
   let cableFacade: Partial<CableFacade> = {
     cableTypeId$: of(123),
@@ -53,28 +56,29 @@ describe('CableTypeUi', () => {
     projectIdSignal: signal<string | undefined>('proj1'),
     cableIdSignal: signal<string | undefined>('cable1'),
   };
-  let aptrinsicService : jest.Mocked<AptrinsicService>;
+  let aptrinsicService: jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
-
     aptrinsicService = {
-        aptrinsicTrack: jest.fn()
+      aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
 
     await TestBed.configureTestingModule({
-      imports: [CableTypeUi,
+      imports: [
+        CableTypeUi,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: [languageEnglish],
             defaultLang: languageEnglish,
-          }
-        })],
+          },
+        }),
+      ],
       providers: [
         { provide: CableFacade, useValue: cableFacade },
         { provide: AptrinsicService, useValue: aptrinsicService },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTypeUi);
@@ -168,15 +172,13 @@ describe('CableTypeUi', () => {
   });
 
   describe('onUpdateCableType', () => {
-
     it('should call onUpdateCableType with the correct event', () => {
-
       // Arrange
       const event = { value: 100 } as any;
 
       // Act
       component.onUpdateCableType(event, cableTypeOpts);
-       
+
       // Assert
       expect(cableFacade.typeIdChanged).toHaveBeenCalledWith(100);
     });

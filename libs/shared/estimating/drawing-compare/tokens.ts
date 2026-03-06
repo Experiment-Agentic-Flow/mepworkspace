@@ -1,5 +1,9 @@
 import { InjectionToken, inject } from '@angular/core';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE, PLATFORM_SERVICES_AZURE_URI_FACTORY } from '@hcworkspace/shared/platform/tokens';
+import {
+  ENVIRONMENT_REGION,
+  ENVIRONMENT_TYPE,
+  PLATFORM_SERVICES_AZURE_URI_FACTORY,
+} from '@hcworkspace/shared/platform/tokens';
 
 export const DRAWING_COMPARE_BASE_URI = new InjectionToken<string>('DRAWING_COMPARE_BASE_URI', {
   providedIn: 'root',

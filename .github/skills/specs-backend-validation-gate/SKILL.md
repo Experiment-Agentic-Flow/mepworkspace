@@ -17,6 +17,7 @@ Validate that Technical Context includes real backend dependency evidence when b
 ### If backend services are required
 
 Technical Context must include **Backend Service Dependencies** with:
+
 - Real service URLs (no placeholders)
 - Real endpoint paths/methods from Swagger/OpenAPI
 - Real schema fields and types
@@ -43,6 +44,7 @@ Backend validation is skipped and workflow can proceed.
 ## Optional User Override Path
 
 If orchestrator interaction is enabled:
+
 - Ask whether to continue without verified backend contracts.
 - If continue, record override metadata and warnings.
 - If stop, terminate with remediation report.

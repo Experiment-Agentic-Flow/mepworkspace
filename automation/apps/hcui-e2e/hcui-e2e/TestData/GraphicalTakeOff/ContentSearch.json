@@ -30,7 +30,7 @@
     "MeasureType": "Count Based",
     "Quantity": "2.00",
     "Area": "",
-    "Size": "2\" D x 1\/2\"",
+    "Size": "2\" D x 1/2\"",
     "Manufacturer": "Crouse-Hinds",
     "Price": "2,712.57",
     "PriceUnit": "100",
@@ -53,7 +53,7 @@
     "MeasureType": "Count Based",
     "Quantity": "1.00",
     "Area": "",
-    "Size": "2\" D x 1\/2\"",
+    "Size": "2\" D x 1/2\"",
     "Manufacturer": "Crouse-Hinds",
     "Price": "2,712.57",
     "PriceUnit": "100",
@@ -142,7 +142,7 @@
   },
   // 6 length and count based Assembly in the Audit Trail grid after graphical take off
   {
-    "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper",
+    "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",
     "MeasureType": "Length Based",
     "Quantity": "15.08",
@@ -166,7 +166,7 @@
   },
   // 7 length and count based Assembly in the Audit Trail grid after undo and commit graphical take off
   {
-    "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper",
+    "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",
     "MeasureType": "Length Based",
     "Quantity": "15.08",
@@ -330,7 +330,7 @@
   },
   // 14 length and count based Assembly in the Audit Trail grid after graphical take off in Split Window
   {
-    "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper",
+    "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",
     "MeasureType": "Length Based",
     "Quantity": "8.94",

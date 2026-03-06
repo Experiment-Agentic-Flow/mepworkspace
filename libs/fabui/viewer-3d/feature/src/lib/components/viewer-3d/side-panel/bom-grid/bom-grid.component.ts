@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, Output, Renderer2, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  Renderer2,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -16,7 +27,7 @@ import StateStoring = DevExpress.common.grids.StateStoring;
 
 // Storage keys for data persistence
 const STORAGE_KEYS = {
-  GRID_STATE: 'dataGridStorage'
+  GRID_STATE: 'dataGridStorage',
 } as const;
 
 const MEASUREMENT_FORMAT_OPTIONS: Intl.NumberFormatOptions = {
@@ -57,7 +68,7 @@ export class BomGridComponent {
   readonly stateStoring: StateStoring = {
     type: 'localStorage',
     enabled: true,
-    storageKey: STORAGE_KEYS.GRID_STATE
+    storageKey: STORAGE_KEYS.GRID_STATE,
   };
 
   constructor() {
@@ -126,7 +137,9 @@ export class BomGridComponent {
 
       this.renderer.setProperty(closeButton, 'textContent', 'X');
       this.renderer.setAttribute(closeButton, 'aria-label', 'Close column chooser');
-      this.closeButtonUnlistenFn = this.renderer.listen(closeButton, 'click', () => this.dataGrid?.instance.hideColumnChooser());
+      this.closeButtonUnlistenFn = this.renderer.listen(closeButton, 'click', () =>
+        this.dataGrid?.instance.hideColumnChooser()
+      );
     }, 100);
   }
 
@@ -158,11 +171,7 @@ export class BomGridComponent {
   onGridOptionChanged(event: DxDataGridTypes.OptionChangedEvent): void {
     this.gridOptionChanged.emit(event);
 
-    if (
-      event.fullName?.includes('.groupIndex') ||
-      event.name === 'columns' ||
-      event.name === 'grouping'
-    ) {
+    if (event.fullName?.includes('.groupIndex') || event.name === 'columns' || event.name === 'grouping') {
       this.scheduleGroupPanelCloseButtons();
     }
   }

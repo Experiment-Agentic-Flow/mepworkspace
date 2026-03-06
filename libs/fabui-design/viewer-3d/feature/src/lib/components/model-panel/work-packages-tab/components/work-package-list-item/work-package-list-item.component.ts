@@ -1,10 +1,11 @@
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
   ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import { formatDate as formatDateHelper } from '@hcworkspace/fabui-design/shared/util';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyListItemComponent } from '../../../assemblies-tab/components/assembly-list/assembly-list-item.component';
 
@@ -20,6 +21,7 @@ import { AssemblyListItemComponent } from '../../../assemblies-tab/components/as
   ],
   templateUrl: './work-package-list-item.component.html',
   styleUrl: './work-package-list-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageListItemComponent {
   // Inputs
@@ -50,7 +52,7 @@ export class WorkPackageListItemComponent {
 
   // Computed
   readonly containedAssemblies = computed(() =>
-    this.allAssemblies().filter(a => a.workPackageId === this.workPackage().id)
+    this.allAssemblies().filter((a) => a.workPackageId === this.workPackage().id)
   );
 
   readonly loosePartCount = computed(() => {
@@ -70,19 +72,12 @@ export class WorkPackageListItemComponent {
 
   formatDateRange(): string {
     const wp = this.workPackage();
-    const start = this.formatDate(wp.startDate);
-    const end = this.formatDate(wp.deliveryDate);
+    const start = formatDateHelper(wp.startDate);
+    const end = formatDateHelper(wp.deliveryDate);
     if (start && end) return `${start} - ${end}`;
     if (start) return `From ${start}`;
     if (end) return `Due ${end}`;
     return 'No dates set';
-  }
-
-  private formatDate(date: Date | undefined | null): string {
-    if (!date) return '';
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   onItemClick(): void {

@@ -23,9 +23,7 @@
   }
 
   &.panel-closing {
-    transition-timing-function:
-      var(--fab-motion-ease-exit, ease-in),
-      var(--fab-motion-ease-exit, ease-in);
+    transition-timing-function: var(--fab-motion-ease-exit, ease-in), var(--fab-motion-ease-exit, ease-in);
   }
 
   &.embedded {

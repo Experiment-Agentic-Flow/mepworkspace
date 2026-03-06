@@ -1,14 +1,8 @@
 import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ModusWcIcon,
-  ModusWcBadge,
-} from '@hcworkspace/fabui-design/ui-components';
-import {
-  DashboardIssue,
-  PRIORITY_CONFIG,
-  ISSUE_STATUS_DISPLAY,
-} from '@hcworkspace/fabui-design/home/data-access';
+import { ModusWcIcon, ModusWcBadge } from '@hcworkspace/fabui-design/ui-components';
+import { isPastDue } from '@hcworkspace/fabui-design/shared/util';
+import { DashboardIssue, PRIORITY_CONFIG, ISSUE_STATUS_DISPLAY } from '@hcworkspace/fabui-design/home/data-access';
 
 @Component({
   selector: 'fabui-issues-section',
@@ -26,7 +20,6 @@ export class IssuesSectionComponent {
   readonly statusDisplay = ISSUE_STATUS_DISPLAY;
 
   isOverdue(issue: DashboardIssue): boolean {
-    if (!issue.dueDate) return false;
-    return new Date(issue.dueDate) < new Date() && issue.status !== 'RESOLVED' && issue.status !== 'CLOSED';
+    return isPastDue(issue.dueDate) && issue.status !== 'RESOLVED' && issue.status !== 'CLOSED';
   }
 }

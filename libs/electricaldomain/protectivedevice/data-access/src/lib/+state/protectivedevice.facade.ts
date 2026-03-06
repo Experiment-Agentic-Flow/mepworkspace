@@ -1,6 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  CircuitProtectionDeviceType,
+  DeviceDataId,
+  NavigationServiceAction,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
@@ -20,7 +24,9 @@ export class ProtectivedeviceFacade {
   getCurrentlySelectedDevice$ = this.store.pipe(select(ProtectivedeviceSelectors.getCurrentlySelectedDeviceResponse));
   deviceCombinationEntity$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombinationEntity));
   deviceCombination$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombination));
-  getBulkCombinationOptionsResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getBulkCombinationOptionsResponse));
+  getBulkCombinationOptionsResponse$ = this.store.pipe(
+    select(ProtectivedeviceSelectors.getBulkCombinationOptionsResponse)
+  );
 
   inputEnabledSignal = this.store.selectSignal(ProtectivedeviceSelectors.selectIsInputEnabled);
   isApplyingSignal = this.store.selectSignal(ProtectivedeviceSelectors.selectIsApplying);
@@ -36,12 +42,31 @@ export class ProtectivedeviceFacade {
   }
 
   applyCombinationChanges(projectId: string, ownerId: string, locationId: string, triggeredFrom?: string): void {
-    this.store.dispatch(ProtectivedeviceActions.applyCombinationChanges({ projectId, ownerId, locationId, triggeredFrom }));
+    this.store.dispatch(
+      ProtectivedeviceActions.applyCombinationChanges({ projectId, ownerId, locationId, triggeredFrom })
+    );
   }
 
-  changeDevice(projectId: string, ownerId: string, locationId: string,
-    deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
-    this.store.dispatch(ProtectivedeviceActions.changeDevice({ projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
+  changeDevice(
+    projectId: string,
+    ownerId: string,
+    locationId: string,
+    deviceDataId: DeviceDataId,
+    deviceType: CircuitProtectionDeviceType,
+    isAutoRating: boolean,
+    rating: number
+  ): void {
+    this.store.dispatch(
+      ProtectivedeviceActions.changeDevice({
+        projectId,
+        ownerId,
+        locationId,
+        deviceDataId,
+        deviceType,
+        isAutoRating,
+        rating,
+      })
+    );
     this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
@@ -64,7 +89,11 @@ export class ProtectivedeviceFacade {
     this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
-  getBulkCombinationOptions(projectId: string, ownerId: string, navigationAction: NavigationServiceAction = NavigationServiceAction.Cancel): void {
+  getBulkCombinationOptions(
+    projectId: string,
+    ownerId: string,
+    navigationAction: NavigationServiceAction = NavigationServiceAction.Cancel
+  ): void {
     this.store.dispatch(ProtectivedeviceActions.getBulkCombinationOptions({ projectId, ownerId }));
     this.navigationService.action = navigationAction;
     this.navigationService.getBulkCombinationOptionsHasBeenCalled = true;
@@ -77,8 +106,15 @@ export class ProtectivedeviceFacade {
       case NavigationServiceAction.Remove:
         return;
       case NavigationServiceAction.Select:
-        this.changeDevice(projectId, ownerId, locationId,
-          this.navigationService.deviceDataId, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
+        this.changeDevice(
+          projectId,
+          ownerId,
+          locationId,
+          this.navigationService.deviceDataId,
+          this.navigationService.deviceType,
+          this.navigationService.isAutoRating,
+          this.navigationService.rating
+        );
         break;
       case NavigationServiceAction.Reload:
       default:
@@ -87,7 +123,15 @@ export class ProtectivedeviceFacade {
     }
   }
 
-  updateIsExemptFromEarthFaultSelectivityChecks(isExemptFromEarthFaultSelectivityChecks: boolean, deviceType: CircuitProtectionDeviceType): void {
-    this.store.dispatch(ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({ isExemptFromEarthFaultSelectivityChecks, deviceType }));
-  };
+  updateIsExemptFromEarthFaultSelectivityChecks(
+    isExemptFromEarthFaultSelectivityChecks: boolean,
+    deviceType: CircuitProtectionDeviceType
+  ): void {
+    this.store.dispatch(
+      ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({
+        isExemptFromEarthFaultSelectivityChecks,
+        deviceType,
+      })
+    );
+  }
 }

@@ -18,7 +18,9 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    0 1px 4px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   pointer-events: auto;
   animation: overlaySlideUp 0.25s ease-out;
@@ -127,8 +129,12 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 // ---- Status Message ----
@@ -235,7 +241,7 @@
   }
 
   &.active {
-    background: rgba(0, 99, 163, 0.10);
+    background: rgba(0, 99, 163, 0.1);
     border-radius: 6px;
     padding: 4px 8px;
     margin: -4px -8px;
@@ -330,7 +336,7 @@
 }
 
 .touch-action-cancel {
-  background: rgba(218, 33, 44, 0.10);
+  background: rgba(218, 33, 44, 0.1);
   color: var(--modus-wc-color-danger, #da212c);
 
   .touch-action-label {
@@ -338,7 +344,7 @@
   }
 
   &:active {
-    background: rgba(218, 33, 44, 0.20);
+    background: rgba(218, 33, 44, 0.2);
   }
 }
 
@@ -357,7 +363,9 @@
   .suggestion-overlay {
     background: rgba(30, 30, 30, 0.65);
     border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.25);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.35),
+      0 1px 4px rgba(0, 0, 0, 0.25);
   }
 
   .overlay-header {
@@ -391,7 +399,7 @@
   }
 
   .shortcut-item.active {
-    background: rgba(0, 99, 163, 0.20);
+    background: rgba(0, 99, 163, 0.2);
   }
 
   .header-path-hint kbd {
@@ -439,7 +447,7 @@
     }
 
     &:active {
-      background: rgba(218, 33, 44, 0.30);
+      background: rgba(218, 33, 44, 0.3);
     }
   }
 }

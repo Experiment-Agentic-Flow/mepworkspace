@@ -13,7 +13,7 @@ describe('ChatBotComponent', () => {
   let fixture: ComponentFixture<ChatBotComponent>;
 
   const toastServiceStub = {
-    error: jest.fn()
+    error: jest.fn(),
   } as Partial<MepToastService>;
 
   const chatBotApiStub = {
@@ -24,11 +24,11 @@ describe('ChatBotComponent', () => {
     isInitializeSessionFailure$: EMPTY,
     userEmail$: EMPTY,
     userName$: EMPTY,
-    sessionResponse$: EMPTY
+    sessionResponse$: EMPTY,
   } as Partial<ChatBotApi>;
 
   const translocoServiceStub = {
-    translate: jest.fn((key) => key)
+    translate: jest.fn((key) => key),
   } as Partial<TranslocoService>;
 
   beforeEach(async () => {
@@ -39,8 +39,8 @@ describe('ChatBotComponent', () => {
         { provide: MepToastService, useValue: toastServiceStub },
         { provide: ChatBotApi, useValue: chatBotApiStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ChatBotComponent);
@@ -60,8 +60,6 @@ describe('ChatBotComponent', () => {
   });
 
   describe('spinner visibility delay', () => {
-
-
     it('should not emit true when loading finishes before 1 second', () => {
       const emissions: boolean[] = [];
       const sub = component.isSpinnerVisible$.subscribe((value) => emissions.push(value));
@@ -117,11 +115,7 @@ describe('ChatBotComponent', () => {
 
       component.ngOnInit();
 
-      expect(createDirectLineSpy).toHaveBeenCalledWith(
-        'test@test.com',
-        'Tester',
-        mockSessionResponse
-      );
+      expect(createDirectLineSpy).toHaveBeenCalledWith('test@test.com', 'Tester', mockSessionResponse);
     });
 
     it('should call handleError if combineLatest emits error', () => {
@@ -146,9 +140,9 @@ describe('ChatBotComponent', () => {
       window.WebChat = {
         createDirectLine: jest.fn(() => ({
           connectionStatus$: of(2), // DirectLineStatus.Online
-          postActivity: jest.fn(() => of({}))
+          postActivity: jest.fn(() => of({})),
         })),
-        renderWebChat: jest.fn()
+        renderWebChat: jest.fn(),
       };
 
       const email = 'test@test.com';
@@ -168,9 +162,9 @@ describe('ChatBotComponent', () => {
       window.WebChat = {
         createDirectLine: jest.fn(() => ({
           connectionStatus$: throwError(() => error),
-          postActivity: postSpy
+          postActivity: postSpy,
         })),
-        renderWebChat: jest.fn()
+        renderWebChat: jest.fn(),
       };
 
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
@@ -199,7 +193,7 @@ describe('ChatBotComponent', () => {
         name: 'startConversation',
         locale: 'en',
         localTimezone: expect.any(String),
-        value: { userName: 'Tester', email: 'a@b.com', product: 'TestApp' }
+        value: { userName: 'Tester', email: 'a@b.com', product: 'TestApp' },
       });
     });
 
@@ -207,7 +201,7 @@ describe('ChatBotComponent', () => {
       const error = new Error('postActivity failed');
 
       const directLineMock = {
-        postActivity: jest.fn(() => throwError(() => error))
+        postActivity: jest.fn(() => throwError(() => error)),
       };
       fixture.componentRef.setInput('applicationName', 'TestApp');
 
@@ -221,7 +215,7 @@ describe('ChatBotComponent', () => {
         name: 'startConversation',
         locale: 'en',
         localTimezone: expect.any(String),
-        value: { userName: 'Tester', email: 'test@test.com', product: 'TestApp' }
+        value: { userName: 'Tester', email: 'test@test.com', product: 'TestApp' },
       });
 
       expect(consoleSpy).toHaveBeenCalledWith('Error posting startConversation event:', error);

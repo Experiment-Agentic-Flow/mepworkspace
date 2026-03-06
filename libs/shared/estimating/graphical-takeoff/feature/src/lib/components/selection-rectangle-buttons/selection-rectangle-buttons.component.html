@@ -1,17 +1,24 @@
-  @if (displayButtonPanel) {
-    <div *transloco="let t; read: 'sharedGraphicalTakeoffFeature.selectionRectangleButtons'">
-      <div class="button-container" [ngClass]="{'success': isDesignationCreated}" [ngStyle]="buttonPanelPosition">
-        @if (isDesignationCreated) {
-          <span class="schedule-title" title="{{aiScheduleTitle()}}">{{aiScheduleTitle()}}</span>
+@if (displayButtonPanel) {
+  <div *transloco="let t; read: 'sharedGraphicalTakeoffFeature.selectionRectangleButtons'">
+    <div class="button-container" [ngClass]="{ success: isDesignationCreated }" [ngStyle]="buttonPanelPosition">
+      @if (isDesignationCreated) {
+        <span class="schedule-title" title="{{ aiScheduleTitle() }}">{{ aiScheduleTitle() }}</span>
+      }
+      <i
+        class="ticons ticons-trash_outline delete-icon"
+        title="{{ isDesignationCreated ? t('removeAndClear') : t('cancel') }}"
+        (click)="onCancelButtonClicked($event)"
+        id="delete-check-box"
+      ></i>
+      @if (!isDesignationCreated) {
+        @if (isLoading) {
+          <div class="spinner-container" [mepSpinner]="isLoading" [mepSpinnerSize]="'small'"></div>
+        } @else {
+          <div class="confirm-button" (click)="onOkButtonClicked($event)" id="confirm-selection">
+            {{ t('confirm') }}
+          </div>
         }
-        <i class="ticons ticons-trash_outline delete-icon" title="{{ isDesignationCreated ? t('removeAndClear') : t('cancel') }}" (click)="onCancelButtonClicked($event)" id="delete-check-box"></i>
-        @if (!isDesignationCreated) {
-          @if (isLoading) {
-            <div class="spinner-container" [mepSpinner]="isLoading" [mepSpinnerSize]="'small'"></div>
-          } @else {
-            <div class="confirm-button" (click)="onOkButtonClicked($event)" id="confirm-selection">{{ t('confirm') }}</div>
-          }
-        }
-      </div>
+      }
     </div>
-  }
+  </div>
+}

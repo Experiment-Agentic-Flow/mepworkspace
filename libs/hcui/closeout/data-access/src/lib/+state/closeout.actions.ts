@@ -129,7 +129,10 @@ export class LoadTotalLabor implements Action {
 
 export class LoadTotalLaborUsingLineItemData implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLaborUsingLineItemData;
-  constructor(public estimateId: string, public payload: BreakdownsPayload) {}
+  constructor(
+    public estimateId: string,
+    public payload: BreakdownsPayload
+  ) {}
 }
 
 export class LaborLoaded implements Action {

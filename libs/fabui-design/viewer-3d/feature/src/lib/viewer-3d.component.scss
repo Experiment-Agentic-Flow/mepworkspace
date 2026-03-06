@@ -44,7 +44,7 @@
     min-height: 0;
   }
   // No transition by default - prevents animation on page load
-  
+
   &.animations-enabled {
     // Enable transitions only after initial render
     transition: margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
@@ -53,7 +53,7 @@
   &.panel-closing {
     transition-timing-function: var(--fab-motion-ease-exit, ease-in);
   }
-  
+
   // Hover preview mode cursor style
   &.hover-preview-mode {
     cursor: crosshair;
@@ -111,22 +111,22 @@
   font-weight: 500;
   box-shadow: var(--fab-shadow-lg);
   pointer-events: none;
-  
+
   i.modus-icons {
     font-size: var(--modus-wc-font-size-lg);
     color: var(--modus-wc-color-warning);
   }
-  
+
   .hint {
     font-size: var(--modus-wc-font-size-xs);
     font-weight: 400;
     color: var(--modus-wc-color-gray-6);
     margin-left: 4px;
   }
-  
+
   &.has-preview {
     border-color: var(--modus-wc-color-success);
-    
+
     i.modus-icons {
       color: var(--modus-wc-color-success);
     }
@@ -136,12 +136,12 @@
 // Override SidePanel to use flexbox layout instead of absolute positioning
 // This makes the panel push the viewer instead of overlaying it
 .viewer-page-container {
-  modus-wc-side-panel {
+  fabui-side-panel {
     // Make the component host element a flex item
     display: contents; // Make host element transparent to flexbox - children participate directly
-    
-    /* TODO(modus-upstream): Requires layout-mode="inline" or position="relative" option for modus-wc-side-panel to participate in flex flow */
-    ::ng-deep .modus-side-panel {
+
+    /* TODO(modus-upstream): Requires layout-mode="inline" or position="relative" option for fabui-side-panel to participate in flex flow */
+    ::ng-deep .fabui-side-panel {
       position: relative !important; // Override absolute positioning
       top: auto !important;
       right: auto !important;
@@ -150,23 +150,23 @@
       display: flex !important; // Ensure it's a flex container
       flex-direction: column !important;
       flex-shrink: 0; // Don't shrink, maintain its width/height
-      
+
       &.mode-docked {
         &.position-right {
           position: relative !important; // Part of flex flow, pushes viewer
           height: 100%;
         }
-        
+
         &.position-left {
           position: relative !important; // Part of flex flow, pushes viewer
           height: 100%;
         }
-        
+
         &.position-bottom {
           position: relative !important; // Part of flex flow, pushes viewer
           width: 100% !important;
         }
-        
+
         &.position-top {
           position: relative !important; // Part of flex flow, pushes viewer
           width: 100% !important;
@@ -180,13 +180,12 @@
 // The model panel is now absolutely positioned and doesn't participate in flex layout
 .viewer-row-container {
   position: relative; // Needed for absolute positioning of model panel
-  
+
   // Allow model panel to overflow (for sliding animation)
   fabui-model-panel {
     overflow: visible;
   }
 }
-
 
 tc-fab-viewer-3d,
 fabui-fab-viewer-iframe {
@@ -197,7 +196,7 @@ fabui-fab-viewer-iframe {
   min-height: 0;
   overflow: hidden; // IMPORTANT: Must be hidden for proper canvas coordinate calculation
   position: relative;
-  
+
   // =============================================================================
   // NOTE: fab-3d-viewer now handles its own theming via the theme attribute.
   // CSS variable overrides removed to let the component manage dark mode.
@@ -271,7 +270,7 @@ fabui-fab-viewer-iframe {
   &.active {
     background-color: var(--modus-wc-color-primary-light, #e8f4fc);
     color: var(--modus-wc-color-primary, #0063a3);
-    
+
     &:hover {
       background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
     }
@@ -292,7 +291,7 @@ fabui-fab-viewer-iframe {
   min-height: 100vh;
   padding: 2rem;
   background-color: var(--fab-color-surface-page);
-  
+
   p {
     font-size: 1.125rem;
     color: var(--fab-color-text-secondary);
@@ -332,7 +331,7 @@ fabui-fab-viewer-iframe {
   margin-bottom: 1.5rem;
   border-radius: 50%;
   background-color: var(--fab-color-surface-secondary);
-  
+
   i.modus-icons {
     font-size: 40px;
     color: var(--fab-color-text-tertiary);
@@ -392,22 +391,22 @@ fabui-fab-viewer-iframe {
     background-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
     border-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
     box-shadow var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
-  
+
   &:hover {
     background-color: var(--fab-color-surface-secondary);
     border-color: var(--modus-wc-color-primary, #0063a3);
   }
-  
+
   &:focus {
     outline: none;
     box-shadow: var(--fab-shadow-focus-ring);
     border-color: var(--modus-wc-color-primary, #0063a3);
   }
-  
+
   &:active {
     background-color: var(--fab-color-border-default);
   }
-  
+
   i.modus-icons {
     font-size: 18px;
     color: var(--modus-wc-color-primary, #0063a3);
@@ -441,7 +440,9 @@ fabui-fab-viewer-iframe {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .loading-model-name {

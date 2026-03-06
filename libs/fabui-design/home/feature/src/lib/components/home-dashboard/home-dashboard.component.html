@@ -12,7 +12,7 @@
     @if (dashboardService.loading()) {
       <div class="loading-state">
         <div class="metrics-skeleton">
-          @for (i of [1,2,3,4]; track i) {
+          @for (i of [1, 2, 3, 4]; track i) {
             <div class="skeleton-card"></div>
           }
         </div>
@@ -25,22 +25,18 @@
         </div>
       </div>
     } @else {
-      <fabui-dashboard-metrics
-        [metrics]="dashboardService.metrics()"
-        (metricClick)="onMetricClick($event)" />
+      <fabui-dashboard-metrics [metrics]="dashboardService.metrics()" (metricClick)="onMetricClick($event)" />
 
       <div class="sections-grid">
         <fabui-active-projects-section
           [projects]="dashboardService.activeProjects()"
-          [totalCount]="dashboardService.activeProjectCount()" />
+          [totalCount]="dashboardService.activeProjectCount()"
+        />
 
         <div class="right-column">
-          <fabui-active-work-packages-section
-            [workPackages]="dashboardService.activeWorkPackages()" />
+          <fabui-active-work-packages-section [workPackages]="dashboardService.activeWorkPackages()" />
 
-          <fabui-issues-section
-            [issues]="dashboardService.issues()"
-            [loading]="dashboardService.issuesLoading()" />
+          <fabui-issues-section [issues]="dashboardService.issues()" [loading]="dashboardService.issuesLoading()" />
         </div>
       </div>
     }

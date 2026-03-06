@@ -2,7 +2,7 @@
   <div class="viewer-page-container" [class.embedded]="embedded()">
     <div class="viewer-row-container">
       @if (!embedded()) {
-        <fabui-model-panel 
+        <fabui-model-panel
           #modelPanel
           [mode]="'docked'"
           [position]="'right'"
@@ -12,24 +12,26 @@
           (modelVisibilityChanged)="onModelVisibilityChanged($event)"
           (resizeChanged)="onModelPanelResizeChanged($event)"
           (colorByModeChanged)="onColorByModeChanged($event)"
-          (openInFocusRequested)="onOpenInFocusPage($event)" />
+          (openInFocusRequested)="onOpenInFocusPage($event)"
+        />
       }
-      
-      <div class="viewer-main-area"
-           #viewerMainArea
-           tabindex="-1"
-           [class.animations-enabled]="viewerAnimationsEnabled()"
-           [class.panel-closing]="modelPanelClosing()"
-           [style.margin-right.px]="viewerRightMargin()"
-           style="outline: none;">
 
-        <div class="focus-frame"
-             [class.focus-active]="!embedded() && viewerStateMachine.isFocusMode()"
-             [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()">
-
+      <div
+        class="viewer-main-area"
+        #viewerMainArea
+        tabindex="-1"
+        [class.animations-enabled]="viewerAnimationsEnabled()"
+        [class.panel-closing]="modelPanelClosing()"
+        [style.margin-right.px]="viewerRightMargin()"
+        style="outline: none"
+      >
+        <div
+          class="focus-frame"
+          [class.focus-active]="!embedded() && viewerStateMachine.isFocusMode()"
+          [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()"
+        >
           @if (!embedded() && hasLoadedModel() && !isModelLoading()) {
-            <fabui-viewer-breadcrumb
-              (navigated)="onBreadcrumbNavigated($event)" />
+            <fabui-viewer-breadcrumb (navigated)="onBreadcrumbNavigated($event)" />
           }
 
           <div class="focus-frame-canvas">
@@ -41,7 +43,8 @@
                 (modelLoaded)="onIframeModelLoaded($event)"
                 (modelError)="onIframeModelError($event)"
                 (loadingProgress)="onIframeLoadingProgress($event)"
-                (viewerReady)="onIframeViewerReady()" />
+                (viewerReady)="onIframeViewerReady()"
+              />
             } @else {
               <tc-fab-viewer-3d
                 #viewer
@@ -52,7 +55,8 @@
                 use-connect-toolbar="true"
                 toolbar-preset="full"
                 toolbar-position="floating"
-                fit-to-view="true">
+                fit-to-view="true"
+              >
               </tc-fab-viewer-3d>
             }
 
@@ -96,7 +100,8 @@
                 (growForward)="growSelection('forward')"
                 (growBackward)="growSelection('backward')"
                 (pathToggle)="togglePathSelectionMode()"
-                (cancelPath)="cancelPathSelectionMode()">
+                (cancelPath)="cancelPathSelectionMode()"
+              >
               </fabui-element-suggestion-overlay>
 
               @if (!hasLoadedModel() && !isModelLoading()) {
@@ -116,7 +121,8 @@
                       size="sm"
                       custom-class="panel-reference-button"
                       (buttonClick)="openProjectDataPanel()"
-                      aria-label="Open Project Data panel">
+                      aria-label="Open Project Data panel"
+                    >
                       <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
                       Open Project Data
                     </modus-wc-button>
@@ -128,7 +134,6 @@
         </div>
       </div>
     </div>
-    
   </div>
 } @else {
   <div class="feature-disabled-message">

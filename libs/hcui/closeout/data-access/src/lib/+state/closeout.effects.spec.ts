@@ -19,7 +19,7 @@ import {
   LaborPricingModel,
   MaterialPricingModel,
   RentalEquipmentPricingModel,
-  SubContractorsPricingModel
+  SubContractorsPricingModel,
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
@@ -96,10 +96,7 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
-      ],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
@@ -1798,5 +1795,4 @@ describe('CloseoutEffects', () => {
       );
     });
   });
-  
 });

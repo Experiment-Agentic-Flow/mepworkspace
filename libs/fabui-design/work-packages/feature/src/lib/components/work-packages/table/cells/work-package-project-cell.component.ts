@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
 
@@ -7,8 +7,8 @@ import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './work-package-project-cell.component.html',
-  styleUrls: ['./work-package-project-cell.component.scss']
+  styleUrls: ['./work-package-project-cell.component.scss'],
 })
 export class WorkPackageProjectCellComponent {
-  @Input() project?: Project;
+  project = input<Project | undefined>(undefined);
 }

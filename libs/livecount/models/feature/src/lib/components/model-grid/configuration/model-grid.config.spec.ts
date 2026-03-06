@@ -6,7 +6,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-
 describe('ModelGridConfig', () => {
   let hasModelVersionsFeatureFlag = true;
 
@@ -45,9 +44,12 @@ describe('ModelGridConfig', () => {
     featureFlagsApiStub.getFlagStatus.mockClear();
 
     TestBed.configureTestingModule({
-      providers: [ModelGridConfig, { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock },
+      providers: [
+        ModelGridConfig,
+        { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub }],
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+      ],
     });
   });
 

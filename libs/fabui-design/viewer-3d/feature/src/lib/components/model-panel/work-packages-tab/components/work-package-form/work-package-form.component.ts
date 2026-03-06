@@ -1,4 +1,14 @@
-import { Component, input, output, signal, computed, OnInit, effect, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  OnInit,
+  effect,
+  untracked,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -15,46 +25,21 @@ import {
   ModusWcSelectComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { WorkPackageStatus, AVAILABLE_TAGS, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
-  WorkPackageStatus,
-  AVAILABLE_TAGS,
-  Workshop,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
-
-/** Emitted on create — contains all data. */
-export interface WorkPackageFormData {
-  name: string;
-  status: WorkPackageStatus;
-  startDate: string;
-  endDate?: string;
-  vdcDueDate: string;
-  fabricationStartDate: string;
-  color: string;
-  description: string;
-  tags: string[];
-  workshopSlug?: string;
-  assemblyIds: string[];
-  looseElementIds: string[];
-}
-
-/** Emitted when saving a single section in edit mode. */
-export interface WorkPackageDetailsData {
-  name: string;
-  status: WorkPackageStatus;
-  startDate: string;
-  endDate: string;
-  vdcDueDate: string;
-  fabricationStartDate: string;
-  color: string;
-  description: string;
-  tags: string[];
-}
-export interface WorkPackageAssemblyData {
-  assemblyIds: string[];
-}
-export interface WorkPackageLooseData {
-  looseElementIds: string[];
-}
+  EditableWorkPackage,
+  WorkPackageFormData,
+  WorkPackageDetailsData,
+  WorkPackageAssemblyData,
+  WorkPackageLooseData,
+} from './work-package-form.models';
+import {
+  dateToInputString,
+  getMostRecentWorkPackagePrefix,
+  getNextWorkPackageNumberForPrefix,
+  parseWorkPackageName,
+} from './work-package-form.utils';
 
 @Component({
   selector: 'fabui-work-package-form',
@@ -76,12 +61,13 @@ export interface WorkPackageLooseData {
   ],
   templateUrl: './work-package-form.component.html',
   styleUrl: './work-package-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageFormComponent implements OnInit {
   // Inputs
   readonly nextColor = input<string>('#aa1818');
   readonly loading = input<boolean>(false);
-  readonly editingWorkPackage = input<IFabItem | null>(null);
+  readonly editingWorkPackage = input<EditableWorkPackage | null>(null);
   readonly existingCount = input<number>(0);
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly allWorkPackages = input<IFabItem[]>([]);
@@ -175,7 +161,7 @@ export class WorkPackageFormComponent implements OnInit {
   readonly workshopSlug = signal('');
   readonly workshopOptions = computed(() => [
     { label: 'None', value: '' },
-    ...this.workshops().map(w => ({ label: w.name, value: w.slug })),
+    ...this.workshops().map((w) => ({ label: w.name, value: w.slug })),
   ]);
 
   readonly availableTags = AVAILABLE_TAGS;
@@ -184,20 +170,20 @@ export class WorkPackageFormComponent implements OnInit {
     const input = this.tagInput().toLowerCase().trim();
     if (!input) return [];
     return this.availableTags
-      .filter(tag => tag.toLowerCase().includes(input) && !this.tags().includes(tag))
+      .filter((tag) => tag.toLowerCase().includes(input) && !this.tags().includes(tag))
       .slice(0, 10);
   });
 
   readonly tagExistsInAvailable = computed(() => {
     const query = this.tagInput().trim().toLowerCase();
     if (!query) return false;
-    return this.availableTags.some(tag => tag.toLowerCase() === query);
+    return this.availableTags.some((tag) => tag.toLowerCase() === query);
   });
 
   readonly tagAlreadyAdded = computed(() => {
     const query = this.tagInput().trim().toLowerCase();
     if (!query) return false;
-    return this.tags().some(tag => tag.toLowerCase() === query);
+    return this.tags().some((tag) => tag.toLowerCase() === query);
   });
 
   // Assembly checklist state
@@ -224,10 +210,7 @@ export class WorkPackageFormComponent implements OnInit {
   });
 
   /** Require prefix and number for creation. Due date is optional at creation time. */
-  readonly isCreateValid = computed(() =>
-    this.prefix().trim().length > 0 &&
-    this.numberSuffix().trim().length > 0
-  );
+  readonly isCreateValid = computed(() => this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0);
 
   /** Filtered assembly checklist (only unassigned or belonging to this WP). */
   readonly filteredAssemblies = computed(() => {
@@ -240,8 +223,7 @@ export class WorkPackageFormComponent implements OnInit {
       .map((assembly) => ({ assembly, checked: selected.has(assembly.id) }))
       .filter((item) => {
         if (!search) return true;
-        return item.assembly.name.toLowerCase().includes(search) ||
-               item.assembly.id.toLowerCase().includes(search);
+        return item.assembly.name.toLowerCase().includes(search) || item.assembly.id.toLowerCase().includes(search);
       });
   });
 
@@ -266,16 +248,20 @@ export class WorkPackageFormComponent implements OnInit {
     effect(() => {
       const wp = this.editingWorkPackage();
       if (wp) {
-        this.initFromName(wp.name);
+        const parsedName = parseWorkPackageName(wp.name);
+        this.prefix.set(parsedName.prefix);
+        if (parsedName.suffix.length > 0) {
+          this.numberSuffix.set(parsedName.suffix);
+        }
         this.userSetNumber = true;
-        this.startDate.set(this.dateToString(wp.startDate));
-        this.endDate.set(this.dateToString(wp.deliveryDate));
+        this.startDate.set(dateToInputString(wp.startDate));
+        this.endDate.set(dateToInputString(wp.deliveryDate));
         this.color.set(wp.workPackageColor || this.nextColor());
         this.description.set(wp.description || '');
-        this.status.set((wp as any).status || 'Draft');
-        this.vdcDueDate.set(this.dateToString((wp as any).vdcDueDate));
-        this.fabricationStartDate.set(this.dateToString((wp as any).fabricationStartDate));
-        this.tags.set((wp as any).tags ? [...(wp as any).tags] : []);
+        this.status.set(wp.status || 'Draft');
+        this.vdcDueDate.set(dateToInputString(wp.vdcDueDate));
+        this.fabricationStartDate.set(dateToInputString(wp.fabricationStartDate));
+        this.tags.set(wp.tags ? [...wp.tags] : []);
       }
     });
 
@@ -284,7 +270,7 @@ export class WorkPackageFormComponent implements OnInit {
       const p = this.prefix();
       const wps = this.allWorkPackages();
       if (!this.userSetNumber && !this.editingWorkPackage() && p.trim()) {
-        const { next, padding } = this.getNextNumberForPrefix(p.trim(), wps);
+        const { next, padding } = getNextWorkPackageNumberForPrefix(p.trim(), wps);
         this.numberSuffix.set(String(next).padStart(padding, '0'));
       }
     });
@@ -326,11 +312,9 @@ export class WorkPackageFormComponent implements OnInit {
       }
 
       const current = untracked(() => this.selectedAssemblyIds());
-      
+
       if (this.isCreateMode()) {
-        const same =
-          detected.size === current.size &&
-          [...detected].every((id) => current.has(id));
+        const same = detected.size === current.size && [...detected].every((id) => current.has(id));
 
         if (!same) {
           this.selectedAssemblyIds.set(detected);
@@ -354,8 +338,8 @@ export class WorkPackageFormComponent implements OnInit {
 
         if (changed) {
           this.selectedAssemblyIds.set(newSet);
-          // If we merged selections, the viewer's visual selection is now out of sync 
-          // (it only shows the newly clicked item). We must force the viewer to select 
+          // If we merged selections, the viewer's visual selection is now out of sync
+          // (it only shows the newly clicked item). We must force the viewer to select
           // everything in our merged set.
           // Use untracked to avoid triggering recursive effects.
           untracked(() => {
@@ -363,7 +347,7 @@ export class WorkPackageFormComponent implements OnInit {
             setTimeout(() => this.syncSelectionToFacade(), 10);
           });
         } else if (detected.size > 0 && detected.size < current.size) {
-          // The user clicked an already-selected item without Cmd/Ctrl, 
+          // The user clicked an already-selected item without Cmd/Ctrl,
           // which cleared the rest of the selection in the viewer.
           // We need to restore the full selection in the viewer.
           untracked(() => {
@@ -403,7 +387,7 @@ export class WorkPackageFormComponent implements OnInit {
   ngOnInit(): void {
     if (!this.editingWorkPackage()) {
       // Default prefix for work packages
-      const lastPrefix = this.getMostRecentPrefix();
+      const lastPrefix = getMostRecentWorkPackagePrefix(this.allWorkPackages());
       this.prefix.set(lastPrefix || 'WP');
       // Auto-increment will set the number via the effect
     }
@@ -413,30 +397,28 @@ export class WorkPackageFormComponent implements OnInit {
   // FORM FIELD HANDLERS
   // ============================================
 
-  onPrefixInputChange(event: any): void {
-    const value = event?.detail?.target?.value ?? event?.target?.value ?? '';
+  onPrefixInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.prefix.set(value);
     this.userSetNumber = false;
   }
 
-  onPrefixItemSelect(event: any): void {
-    const item = event?.detail ?? event;
+  onPrefixItemSelect(event: CustomEvent<{ value?: string; label?: string }>): void {
+    const item = event.detail;
     const value = item?.value ?? item?.label ?? '';
     this.prefix.set(value);
     this.userSetNumber = false;
   }
 
-  onNumberChange(event: any): void {
-    const raw = event?.target?.value ?? event?.detail?.target?.value ?? '';
+  onNumberChange(event: CustomEvent<string> | Event): void {
+    const raw = extractModusValue(event);
     this.numberSuffix.set(raw);
     this.userSetNumber = true;
   }
 
   /** Handle date change from modus-wc-text-input type="date". */
-  onDateInputChange(event: any, which: 'start' | 'end'): void {
-    const value = typeof event === 'string'
-      ? event
-      : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onDateInputChange(event: CustomEvent<string> | Event, which: 'start' | 'end'): void {
+    const value = extractModusValue(event);
     if (which === 'start') {
       this.startDate.set(value);
     } else {
@@ -444,36 +426,30 @@ export class WorkPackageFormComponent implements OnInit {
     }
   }
 
-  onDescriptionChange(event: any): void {
-    const value = typeof event === 'string' ? event : event.detail ?? event.target?.value ?? '';
+  onDescriptionChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.description.set(value);
   }
 
-  onStatusChange(event: any): void {
-    const target = (event as InputEvent).target as HTMLSelectElement | null;
-    const value = (target?.value ?? (event as CustomEvent).detail?.value) as WorkPackageStatus;
+  onStatusChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event) as WorkPackageStatus;
     if (value) {
       this.status.set(value);
     }
   }
 
-  onWorkshopChange(event: any): void {
-    const target = (event as InputEvent).target as HTMLSelectElement | null;
-    const value = target?.value ?? (event as CustomEvent).detail?.value ?? '';
+  onWorkshopChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.workshopSlug.set(value);
   }
 
-  onVdcDueDateChange(event: any): void {
-    const value = typeof event === 'string'
-      ? event
-      : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onVdcDueDateChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.vdcDueDate.set(value);
   }
 
-  onFabricationStartDateChange(event: any): void {
-    const value = typeof event === 'string'
-      ? event
-      : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onFabricationStartDateChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.fabricationStartDate.set(value);
   }
 
@@ -481,8 +457,8 @@ export class WorkPackageFormComponent implements OnInit {
   // TAG HANDLERS
   // ============================================
 
-  onTagInputChange(event: any): void {
-    const value = event?.target?.value ?? '';
+  onTagInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.tagInput.set(value);
     this.showTagDropdown.set(value.trim().length > 0);
   }
@@ -512,7 +488,7 @@ export class WorkPackageFormComponent implements OnInit {
   }
 
   removeTag(tag: string): void {
-    this.tags.set(this.tags().filter(t => t !== tag));
+    this.tags.set(this.tags().filter((t) => t !== tag));
   }
 
   selectTagSuggestion(tag: string): void {
@@ -523,14 +499,18 @@ export class WorkPackageFormComponent implements OnInit {
     }
   }
 
-  onAssemblySearchChange(event: any): void {
-    const value = typeof event === 'string' ? event : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onAssemblySearchChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.assemblySearch.set(value);
   }
 
   onAssemblyToggle(assembly: IFabItem): void {
     const current = new Set(this.selectedAssemblyIds());
-    if (current.has(assembly.id)) { current.delete(assembly.id); } else { current.add(assembly.id); }
+    if (current.has(assembly.id)) {
+      current.delete(assembly.id);
+    } else {
+      current.add(assembly.id);
+    }
     this.selectedAssemblyIds.set(current);
   }
 
@@ -553,8 +533,12 @@ export class WorkPackageFormComponent implements OnInit {
   // LOOSE ELEMENT HANDLERS
   // ============================================
 
-  onClearLooseSelection(): void { this.clearSelectionRequested.emit(); }
-  onRemoveLooseElement(elementId: string): void { this.removeElementRequested.emit(elementId); }
+  onClearLooseSelection(): void {
+    this.clearSelectionRequested.emit();
+  }
+  onRemoveLooseElement(elementId: string): void {
+    this.removeElementRequested.emit(elementId);
+  }
 
   // ============================================
   // SAVE / CREATE ACTIONS
@@ -606,7 +590,9 @@ export class WorkPackageFormComponent implements OnInit {
     this.looseElementsSubmitted.emit({ looseElementIds: [...this.selectedElementIds()] });
   }
 
-  onCancel(): void { this.cancelRequested.emit(); }
+  onCancel(): void {
+    this.cancelRequested.emit();
+  }
 
   /** Reset form fields for the next WP while preserving prefix + bumped number. */
   resetForNextCreate(nextColor: string): void {
@@ -626,74 +612,5 @@ export class WorkPackageFormComponent implements OnInit {
     this.looseSectionExpanded.set(false);
     this.datesSectionExpanded.set(false);
     this.tagsSectionExpanded.set(false);
-  }
-
-  // ============================================
-  // HELPERS
-  // ============================================
-
-  private dateToString(date: Date | undefined | null): string {
-    if (!date) return '';
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return '';
-    return d.toISOString().split('T')[0];
-  }
-
-  // ============================================
-  // PREFIX + NUMBER HELPERS
-  // ============================================
-
-  /** Parse a name like "WP-003" into prefix and number suffix */
-  private initFromName(name: string): void {
-    if (!name) return;
-    const dashIdx = name.lastIndexOf('-');
-    if (dashIdx > 0) {
-      this.prefix.set(name.substring(0, dashIdx));
-      const suffixStr = name.substring(dashIdx + 1);
-      if (suffixStr.length > 0) {
-        this.numberSuffix.set(suffixStr);
-      }
-    } else {
-      this.prefix.set(name);
-    }
-  }
-
-  /** Get the prefix from the most recently created work package */
-  private getMostRecentPrefix(): string | null {
-    const wps = this.allWorkPackages();
-    if (wps.length === 0) return null;
-
-    for (let i = wps.length - 1; i >= 0; i--) {
-      const name = wps[i].name;
-      if (!name) continue;
-      const dashIdx = name.lastIndexOf('-');
-      if (dashIdx > 0) {
-        return name.substring(0, dashIdx);
-      }
-    }
-    return null;
-  }
-
-  /** Scan existing WPs for names matching the prefix pattern and return next number + padding */
-  private getNextNumberForPrefix(prefix: string, workPackages: IFabItem[]): { next: number; padding: number } {
-    const lowerPrefix = prefix.toLowerCase();
-    let maxNumber = 0;
-    let detectedPadding = 3;
-
-    for (const wp of workPackages) {
-      if (!wp.name) continue;
-      const name = wp.name.toLowerCase();
-
-      if (name.startsWith(lowerPrefix + '-')) {
-        const suffix = wp.name.substring(prefix.length + 1);
-        const num = parseInt(suffix, 10);
-        if (!isNaN(num) && num > maxNumber) {
-          maxNumber = num;
-          detectedPadding = Math.max(suffix.length, 3);
-        }
-      }
-    }
-
-    return { next: maxNumber + 1, padding: detectedPadding };
   }
 }

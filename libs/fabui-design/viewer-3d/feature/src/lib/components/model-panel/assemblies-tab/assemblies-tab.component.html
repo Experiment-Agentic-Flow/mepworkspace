@@ -8,10 +8,7 @@
 
     @if (showSuccessToast() && lastCreatedName()) {
       <div class="inline-success">
-        <modus-wc-alert
-          variant="success"
-          [alertTitle]="lastCreatedName() + ' created'"
-          icon="check_circle">
+        <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
         </modus-wc-alert>
       </div>
     }
@@ -29,38 +26,28 @@
       [preview]="currentPreview()"
       [editingAssembly]="editingAssembly()"
       (formSubmitted)="onFormSubmitted($event)"
-      (cancelRequested)="onCancelCreate()">
+      (cancelRequested)="onCancelCreate()"
+    >
     </fabui-assembly-form>
 
     <!-- Validation error alert -->
     @if (creationError()) {
       <div class="inline-alert">
-        <modus-wc-alert
-          variant="error"
-          [alertTitle]="creationError()!"
-          icon="warning">
-        </modus-wc-alert>
+        <modus-wc-alert variant="error" [alertTitle]="creationError()!" icon="warning"> </modus-wc-alert>
       </div>
     }
 
     <!-- WP conflict warning -->
     @if (wpConflictWarning()) {
       <div class="inline-alert">
-        <modus-wc-alert
-          variant="warning"
-          [alertTitle]="wpConflictWarning()!"
-          icon="warning">
-        </modus-wc-alert>
+        <modus-wc-alert variant="warning" [alertTitle]="wpConflictWarning()!" icon="warning"> </modus-wc-alert>
       </div>
     }
 
     <!-- Inline instruction alert -->
     @if (selectedElementIds().length === 0 && !creationError() && !wpConflictWarning()) {
       <div class="inline-alert">
-        <modus-wc-alert
-          variant="info"
-          alert-title="Select parts in the 3D viewer to create an assembly"
-          icon="cursor">
+        <modus-wc-alert variant="info" alert-title="Select parts in the 3D viewer to create an assembly" icon="cursor">
         </modus-wc-alert>
       </div>
     }
@@ -74,7 +61,8 @@
       (selectAllRequested)="onSelectAll()"
       (deselectAllRequested)="onDeselectAll()"
       (elementToggled)="onElementToggled($event)"
-      (addMoreToggled)="onAddMoreToggled($event)">
+      (addMoreToggled)="onAddMoreToggled($event)"
+    >
     </fabui-selection-section>
   } @else {
     <!-- Default state: "Create New Assembly" button (disabled in focus mode) -->
@@ -85,7 +73,8 @@
         size="md"
         [fullWidth]="true"
         [disabled]="viewerFocusedAssemblyId() !== null"
-        (buttonClick)="onShowCreateForm()">
+        (buttonClick)="onShowCreateForm()"
+      >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
         Assembly
       </modus-wc-button>
@@ -106,7 +95,7 @@
     (deleteRequested)="onAssemblyDelete($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"
     (showAllRequested)="onShowAllAssemblies()"
-    (colorizeAllRequested)="onColorizeAllAssemblies()">
+    (colorizeAllRequested)="onColorizeAllAssemblies()"
+  >
   </fabui-assembly-list>
 </div>
-

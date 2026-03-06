@@ -1,4 +1,4 @@
-import { Component, signal, output, computed, input, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FilterPanelComponent,
@@ -119,12 +119,10 @@ const DYNAMIC_SECTIONS: { id: string; title: string; field: keyof Project }[] = 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
   standalone: true,
-  imports: [
-    CommonModule,
-    FilterPanelComponent,
-  ],
+  imports: [CommonModule, FilterPanelComponent],
   templateUrl: './projects-filter-panel-content.component.html',
-  styleUrls: ['./projects-filter-panel-content.component.scss']
+  styleUrls: ['./projects-filter-panel-content.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectsFilterPanelContentComponent {
   readonly projects = input<Project[]>([]);
@@ -185,8 +183,8 @@ export class ProjectsFilterPanelContentComponent {
       const filteredProjects = this.getProjectsExcludingFilter(def.id);
       const counts = this.countByField(filteredProjects, FILTER_FIELD_MAP[def.id]);
       const options = def.options
-        .map(opt => ({ ...opt, count: counts[opt.value] || 0 }))
-        .filter(opt => opt.count > 0);
+        .map((opt) => ({ ...opt, count: counts[opt.value] || 0 }))
+        .filter((opt) => opt.count > 0);
 
       if (options.length > 0) {
         sections.push({
@@ -217,8 +215,8 @@ export class ProjectsFilterPanelContentComponent {
       if (uniqueValues.length > 0) {
         const counts = this.countByField(filteredProjects, def.field);
         const options = uniqueValues
-          .map(v => ({ value: v, label: v, count: counts[v] || 0 }))
-          .filter(opt => opt.count > 0);
+          .map((v) => ({ value: v, label: v, count: counts[v] || 0 }))
+          .filter((opt) => opt.count > 0);
 
         if (options.length > 0) {
           sections.push({
@@ -260,8 +258,10 @@ export class ProjectsFilterPanelContentComponent {
     const sectionValues = currentState[event.sectionId] || [];
 
     const updatedValues = event.selected
-      ? sectionValues.includes(event.value) ? sectionValues : [...sectionValues, event.value]
-      : sectionValues.filter(v => v !== event.value);
+      ? sectionValues.includes(event.value)
+        ? sectionValues
+        : [...sectionValues, event.value]
+      : sectionValues.filter((v) => v !== event.value);
 
     this.filterState.set({ ...currentState, [event.sectionId]: updatedValues });
     this.emitFilterChange();
@@ -269,10 +269,10 @@ export class ProjectsFilterPanelContentComponent {
 
   onFilterPanelSelectAll(event: FilterSelectAllEvent): void {
     const config = this.filterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     if (!section) return;
 
-    const newValues = event.selectAll ? section.options.map(opt => opt.value) : [];
+    const newValues = event.selectAll ? section.options.map((opt) => opt.value) : [];
     this.filterState.set({ ...this.filterState(), [event.sectionId]: newValues });
     this.emitFilterChange();
   }
@@ -317,7 +317,7 @@ export class ProjectsFilterPanelContentComponent {
     if (externalState && stateKey) {
       const val = externalState[stateKey];
       if (val && val !== 'all') {
-        return Array.isArray(val) ? val as string[] : [val as string];
+        return Array.isArray(val) ? (val as string[]) : [val as string];
       }
     }
     return [];
@@ -337,7 +337,7 @@ export class ProjectsFilterPanelContentComponent {
 
       const values = state[sectionId] || [];
       if (values.length > 0) {
-        projects = projects.filter(p => {
+        projects = projects.filter((p) => {
           const fieldValue = p[field];
           return fieldValue != null && values.includes(String(fieldValue));
         });
@@ -382,7 +382,7 @@ export class ProjectsFilterPanelContentComponent {
     const toDate = this.dueDateTo();
     let selectedDueDate: string | string[] = 'all';
     if (fromDate || toDate) {
-      const dates = [fromDate || '', toDate || ''].filter(d => d);
+      const dates = [fromDate || '', toDate || ''].filter((d) => d);
       if (dates.length > 0) {
         selectedDueDate = dates;
       }

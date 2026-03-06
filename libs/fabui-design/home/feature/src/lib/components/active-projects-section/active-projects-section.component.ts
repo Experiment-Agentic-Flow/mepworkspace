@@ -1,11 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
-import {
-  ModusWcIcon,
-  ModusWcBadge,
-  ModusWcButton,
-} from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcIcon, ModusWcBadge, ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
 import { DashboardProject } from '@hcworkspace/fabui-design/home/data-access';
 
 @Component({

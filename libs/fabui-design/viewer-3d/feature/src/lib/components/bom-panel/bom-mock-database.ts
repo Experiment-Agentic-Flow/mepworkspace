@@ -83,14 +83,86 @@ export const MOCK_WORK_PACKAGES: WorkPackage[] = [
 // ============================================================================
 
 export const MOCK_SPOOLS: Spool[] = [
-  { id: 'sp-001', name: 'SP-001', spoolNumber: 'SP-001', workPackageId: 'wp-001', itemIds: [], totalWeight: 0, itemCount: 0, status: 'in-progress' },
-  { id: 'sp-002', name: 'SP-002', spoolNumber: 'SP-002', workPackageId: 'wp-001', itemIds: [], totalWeight: 0, itemCount: 0, status: 'pending' },
-  { id: 'sp-003', name: 'SP-003', spoolNumber: 'SP-003', workPackageId: 'wp-001', itemIds: [], totalWeight: 0, itemCount: 0, status: 'completed' },
-  { id: 'sp-004', name: 'SP-004', spoolNumber: 'SP-004', workPackageId: 'wp-002', itemIds: [], totalWeight: 0, itemCount: 0, status: 'in-progress' },
-  { id: 'sp-005', name: 'SP-005', spoolNumber: 'SP-005', workPackageId: 'wp-002', itemIds: [], totalWeight: 0, itemCount: 0, status: 'pending' },
-  { id: 'sp-006', name: 'SP-006', spoolNumber: 'SP-006', workPackageId: 'wp-003', itemIds: [], totalWeight: 0, itemCount: 0, status: 'in-progress' },
-  { id: 'sp-007', name: 'SP-007', spoolNumber: 'SP-007', workPackageId: 'wp-003', itemIds: [], totalWeight: 0, itemCount: 0, status: 'pending' },
-  { id: 'sp-008', name: 'SP-008', spoolNumber: 'SP-008', workPackageId: 'wp-006', itemIds: [], totalWeight: 0, itemCount: 0, status: 'in-progress' },
+  {
+    id: 'sp-001',
+    name: 'SP-001',
+    spoolNumber: 'SP-001',
+    workPackageId: 'wp-001',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'in-progress',
+  },
+  {
+    id: 'sp-002',
+    name: 'SP-002',
+    spoolNumber: 'SP-002',
+    workPackageId: 'wp-001',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'pending',
+  },
+  {
+    id: 'sp-003',
+    name: 'SP-003',
+    spoolNumber: 'SP-003',
+    workPackageId: 'wp-001',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'completed',
+  },
+  {
+    id: 'sp-004',
+    name: 'SP-004',
+    spoolNumber: 'SP-004',
+    workPackageId: 'wp-002',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'in-progress',
+  },
+  {
+    id: 'sp-005',
+    name: 'SP-005',
+    spoolNumber: 'SP-005',
+    workPackageId: 'wp-002',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'pending',
+  },
+  {
+    id: 'sp-006',
+    name: 'SP-006',
+    spoolNumber: 'SP-006',
+    workPackageId: 'wp-003',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'in-progress',
+  },
+  {
+    id: 'sp-007',
+    name: 'SP-007',
+    spoolNumber: 'SP-007',
+    workPackageId: 'wp-003',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'pending',
+  },
+  {
+    id: 'sp-008',
+    name: 'SP-008',
+    spoolNumber: 'SP-008',
+    workPackageId: 'wp-006',
+    itemIds: [],
+    totalWeight: 0,
+    itemCount: 0,
+    status: 'in-progress',
+  },
 ];
 
 // ============================================================================
@@ -98,12 +170,60 @@ export const MOCK_SPOOLS: Spool[] = [
 // ============================================================================
 
 export const MOCK_ASSEMBLIES: BOMAssembly[] = [
-  { id: 'asm-001', name: 'ASM-001 Header Assembly', itemIds: [], totalWeight: 0, totalCost: 0, itemCount: 0, status: 'approved' },
-  { id: 'asm-002', name: 'ASM-002 Manifold Assembly', itemIds: [], totalWeight: 0, totalCost: 0, itemCount: 0, status: 'validated' },
-  { id: 'asm-003', name: 'ASM-003 Pump Skid', itemIds: [], totalWeight: 0, totalCost: 0, itemCount: 0, status: 'pending' },
-  { id: 'asm-004', name: 'ASM-004 Steel Frame A', itemIds: [], totalWeight: 0, totalCost: 0, itemCount: 0, status: 'fabricated' },
-  { id: 'asm-005', name: 'ASM-005 Steel Frame B', itemIds: [], totalWeight: 0, totalCost: 0, itemCount: 0, status: 'approved' },
-  { id: 'asm-006', name: 'ASM-006 Valve Station 1', itemIds: [], totalWeight: 0, totalCost: 0, itemCount: 0, status: 'validated' },
+  {
+    id: 'asm-001',
+    name: 'ASM-001 Header Assembly',
+    itemIds: [],
+    totalWeight: 0,
+    totalCost: 0,
+    itemCount: 0,
+    status: 'approved',
+  },
+  {
+    id: 'asm-002',
+    name: 'ASM-002 Manifold Assembly',
+    itemIds: [],
+    totalWeight: 0,
+    totalCost: 0,
+    itemCount: 0,
+    status: 'validated',
+  },
+  {
+    id: 'asm-003',
+    name: 'ASM-003 Pump Skid',
+    itemIds: [],
+    totalWeight: 0,
+    totalCost: 0,
+    itemCount: 0,
+    status: 'pending',
+  },
+  {
+    id: 'asm-004',
+    name: 'ASM-004 Steel Frame A',
+    itemIds: [],
+    totalWeight: 0,
+    totalCost: 0,
+    itemCount: 0,
+    status: 'fabricated',
+  },
+  {
+    id: 'asm-005',
+    name: 'ASM-005 Steel Frame B',
+    itemIds: [],
+    totalWeight: 0,
+    totalCost: 0,
+    itemCount: 0,
+    status: 'approved',
+  },
+  {
+    id: 'asm-006',
+    name: 'ASM-006 Valve Station 1',
+    itemIds: [],
+    totalWeight: 0,
+    totalCost: 0,
+    itemCount: 0,
+    status: 'validated',
+  },
 ];
 
 // ============================================================================
@@ -138,7 +258,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-001',
     assemblyId: 'asm-001',
     assemblyName: 'ASM-001 Header Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-001'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-001'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00001'],
     status: 'approved',
     lastModified: createDate(5),
@@ -168,7 +290,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-001',
     assemblyId: 'asm-001',
     assemblyName: 'ASM-001 Header Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-002'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-002'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00002'],
     status: 'approved',
     lastModified: createDate(3),
@@ -198,7 +322,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-002',
     assemblyId: 'asm-001',
     assemblyName: 'ASM-001 Header Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-003'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-003'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00003'],
     status: 'validated',
     lastModified: createDate(7),
@@ -228,7 +354,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-004',
     assemblyId: 'asm-002',
     assemblyName: 'ASM-002 Manifold Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-004'], importDate: createDate(12) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-004'], importDate: createDate(12) },
+    ],
     revitElementIds: ['revit-00004'],
     status: 'pending',
     lastModified: createDate(1),
@@ -256,7 +384,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-002 Branch Lines',
     spoolId: 'sp-004',
     spoolName: 'SP-004',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-005'], importDate: createDate(12) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-005'], importDate: createDate(12) },
+    ],
     revitElementIds: ['revit-00005'],
     status: 'validated',
     lastModified: createDate(4),
@@ -286,7 +416,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-006',
     assemblyId: 'asm-003',
     assemblyName: 'ASM-003 Pump Skid',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-006'], importDate: createDate(10) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-006'], importDate: createDate(10) },
+    ],
     revitElementIds: ['revit-00006'],
     status: 'fabricated',
     lastModified: createDate(2),
@@ -314,7 +446,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-001 Main Header',
     spoolId: 'sp-003',
     spoolName: 'SP-003',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-007'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-007'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00007'],
     status: 'shipped',
     lastModified: createDate(10),
@@ -342,7 +476,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-001 Main Header',
     spoolId: 'sp-003',
     spoolName: 'SP-003',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-008'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-008'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00008'],
     status: 'installed',
     lastModified: createDate(20),
@@ -374,7 +510,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-001',
     assemblyId: 'asm-001',
     assemblyName: 'ASM-001 Header Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-009'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-009'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00009'],
     status: 'approved',
     lastModified: createDate(5),
@@ -404,7 +542,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-001',
     assemblyId: 'asm-001',
     assemblyName: 'ASM-001 Header Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-010'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-010'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00010'],
     status: 'approved',
     lastModified: createDate(5),
@@ -433,7 +573,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-004',
     assemblyId: 'asm-002',
     assemblyName: 'ASM-002 Manifold Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-011'], importDate: createDate(12) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-011'], importDate: createDate(12) },
+    ],
     revitElementIds: ['revit-00011'],
     status: 'validated',
     lastModified: createDate(6),
@@ -460,7 +602,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-001 Main Header',
     spoolId: 'sp-002',
     spoolName: 'SP-002',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-012'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-012'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00012'],
     status: 'pending',
     lastModified: createDate(2),
@@ -488,7 +632,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-002 Branch Lines',
     spoolId: 'sp-005',
     spoolName: 'SP-005',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-013'], importDate: createDate(12) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-013'], importDate: createDate(12) },
+    ],
     revitElementIds: ['revit-00013'],
     status: 'validated',
     lastModified: createDate(4),
@@ -518,7 +664,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-004',
     assemblyId: 'asm-002',
     assemblyName: 'ASM-002 Manifold Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-014'], importDate: createDate(12) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-014'], importDate: createDate(12) },
+    ],
     revitElementIds: ['revit-00014'],
     status: 'approved',
     lastModified: createDate(8),
@@ -549,7 +697,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-008',
     assemblyId: 'asm-006',
     assemblyName: 'ASM-006 Valve Station 1',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-015'], importDate: createDate(8) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-015'], importDate: createDate(8) },
+    ],
     revitElementIds: ['revit-00015'],
     status: 'approved',
     fabricationDrawingUrl: '/drawings/valves/GV-4.pdf',
@@ -579,7 +729,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-008',
     assemblyId: 'asm-006',
     assemblyName: 'ASM-006 Valve Station 1',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-016'], importDate: createDate(8) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-016'], importDate: createDate(8) },
+    ],
     revitElementIds: ['revit-00016'],
     status: 'validated',
     fabricationDrawingUrl: '/drawings/valves/GV-6.pdf',
@@ -609,7 +761,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-006',
     assemblyId: 'asm-003',
     assemblyName: 'ASM-003 Pump Skid',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-017'], importDate: createDate(10) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-017'], importDate: createDate(10) },
+    ],
     revitElementIds: ['revit-00017'],
     status: 'fabricated',
     fabricationDrawingUrl: '/drawings/valves/BV-4.pdf',
@@ -637,7 +791,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-003 Equipment Tie-ins',
     spoolId: 'sp-007',
     spoolName: 'SP-007',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-018'], importDate: createDate(10) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-018'], importDate: createDate(10) },
+    ],
     revitElementIds: ['revit-00018'],
     status: 'pending',
     fabricationDrawingUrl: '/drawings/valves/CV-4.pdf',
@@ -669,7 +825,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-001',
     assemblyId: 'asm-001',
     assemblyName: 'ASM-001 Header Assembly',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-019'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-019'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00019'],
     status: 'approved',
     lastModified: createDate(5),
@@ -696,7 +854,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-001 Main Header',
     spoolId: 'sp-002',
     spoolName: 'SP-002',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-020'], importDate: createDate(15) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-020'], importDate: createDate(15) },
+    ],
     revitElementIds: ['revit-00020'],
     status: 'validated',
     lastModified: createDate(7),
@@ -725,7 +885,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     spoolName: 'SP-006',
     assemblyId: 'asm-003',
     assemblyName: 'ASM-003 Pump Skid',
-    sourceModels: [{ modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-021'], importDate: createDate(10) }],
+    sourceModels: [
+      { modelId: 'model-001', modelName: 'Process Model', elementIds: ['elem-021'], importDate: createDate(10) },
+    ],
     revitElementIds: ['revit-00021'],
     status: 'fabricated',
     lastModified: createDate(2),
@@ -738,7 +900,7 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     globalId: 'GID-STR-001',
     partNumber: 'W14X30',
     name: 'W14x30 Beam',
-    description: 'W14x30 A992 Steel beam, 20\' length',
+    description: "W14x30 A992 Steel beam, 20' length",
     category: 'Structural Framing',
     familyName: 'Structural Steel',
     quantity: 4,
@@ -754,7 +916,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-004',
     assemblyName: 'ASM-004 Steel Frame A',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-022'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-022'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00022'],
     status: 'approved',
     fabricationDrawingUrl: '/drawings/structural/W14X30.pdf',
@@ -766,7 +930,7 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     globalId: 'GID-STR-002',
     partNumber: 'W16X40',
     name: 'W16x40 Beam',
-    description: 'W16x40 A992 Steel beam, 24\' length',
+    description: "W16x40 A992 Steel beam, 24' length",
     category: 'Structural Framing',
     familyName: 'Structural Steel',
     quantity: 2,
@@ -782,7 +946,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-004',
     assemblyName: 'ASM-004 Steel Frame A',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-023'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-023'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00023'],
     status: 'fabricated',
     fabricationDrawingUrl: '/drawings/structural/W16X40.pdf',
@@ -794,7 +960,7 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     globalId: 'GID-STR-003',
     partNumber: 'HSS6X6',
     name: 'HSS 6x6x3/8 Column',
-    description: 'HSS 6x6x3/8 A500 Gr B column, 15\' length',
+    description: "HSS 6x6x3/8 A500 Gr B column, 15' length",
     category: 'Structural Column',
     familyName: 'Structural Steel',
     quantity: 6,
@@ -810,7 +976,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-004',
     assemblyName: 'ASM-004 Steel Frame A',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-024'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-024'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00024'],
     status: 'shipped',
     fabricationDrawingUrl: '/drawings/structural/HSS6X6.pdf',
@@ -822,7 +990,7 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     globalId: 'GID-STR-004',
     partNumber: 'HSS8X8',
     name: 'HSS 8x8x1/2 Column',
-    description: 'HSS 8x8x1/2 A500 Gr B column, 18\' length',
+    description: "HSS 8x8x1/2 A500 Gr B column, 18' length",
     category: 'Structural Column',
     familyName: 'Structural Steel',
     quantity: 4,
@@ -838,7 +1006,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-005',
     assemblyName: 'ASM-005 Steel Frame B',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-025'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-025'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00025'],
     status: 'installed',
     fabricationDrawingUrl: '/drawings/structural/HSS8X8.pdf',
@@ -865,7 +1035,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'Carbon Steel', type: 'Stand' },
     workPackageId: 'wp-005',
     workPackageName: 'WP-005 Pipe Supports',
-    sourceModels: [{ modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-026'], importDate: createDate(18) }],
+    sourceModels: [
+      { modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-026'], importDate: createDate(18) },
+    ],
     revitElementIds: ['revit-00026'],
     status: 'approved',
     lastModified: createDate(9),
@@ -889,7 +1061,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'Carbon Steel', type: 'Stand' },
     workPackageId: 'wp-005',
     workPackageName: 'WP-005 Pipe Supports',
-    sourceModels: [{ modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-027'], importDate: createDate(18) }],
+    sourceModels: [
+      { modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-027'], importDate: createDate(18) },
+    ],
     revitElementIds: ['revit-00027'],
     status: 'validated',
     lastModified: createDate(6),
@@ -913,7 +1087,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'Carbon Steel', type: 'Hanger' },
     workPackageId: 'wp-005',
     workPackageName: 'WP-005 Pipe Supports',
-    sourceModels: [{ modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-028'], importDate: createDate(18) }],
+    sourceModels: [
+      { modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-028'], importDate: createDate(18) },
+    ],
     revitElementIds: ['revit-00028'],
     status: 'pending',
     lastModified: createDate(2),
@@ -937,7 +1113,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'Carbon Steel', type: 'Clamp' },
     workPackageId: 'wp-005',
     workPackageName: 'WP-005 Pipe Supports',
-    sourceModels: [{ modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-029'], importDate: createDate(18) }],
+    sourceModels: [
+      { modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-029'], importDate: createDate(18) },
+    ],
     revitElementIds: ['revit-00029'],
     status: 'approved',
     lastModified: createDate(11),
@@ -961,7 +1139,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'Carbon Steel', type: 'Clamp' },
     workPackageId: 'wp-005',
     workPackageName: 'WP-005 Pipe Supports',
-    sourceModels: [{ modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-030'], importDate: createDate(18) }],
+    sourceModels: [
+      { modelId: 'model-003', modelName: 'Support Model', elementIds: ['elem-030'], importDate: createDate(18) },
+    ],
     revitElementIds: ['revit-00030'],
     status: 'validated',
     lastModified: createDate(4),
@@ -986,7 +1166,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'A325', grade: 'A325' },
     workPackageId: 'wp-004',
     workPackageName: 'WP-004 Structural Steel',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-031'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-031'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00031'],
     status: 'approved',
     lastModified: createDate(12),
@@ -1009,7 +1191,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'A325', grade: 'A325' },
     workPackageId: 'wp-004',
     workPackageName: 'WP-004 Structural Steel',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-032'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-032'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00032'],
     status: 'shipped',
     lastModified: createDate(15),
@@ -1032,7 +1216,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'A563', grade: 'A563' },
     workPackageId: 'wp-004',
     workPackageName: 'WP-004 Structural Steel',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-033'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-033'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00033'],
     status: 'shipped',
     lastModified: createDate(15),
@@ -1055,7 +1241,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'F436', grade: 'F436' },
     workPackageId: 'wp-004',
     workPackageName: 'WP-004 Structural Steel',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-034'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-034'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00034'],
     status: 'shipped',
     lastModified: createDate(15),
@@ -1078,7 +1266,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     properties: { material: 'A325', grade: 'A325' },
     workPackageId: 'wp-004',
     workPackageName: 'WP-004 Structural Steel',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-035'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-035'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00035'],
     status: 'approved',
     lastModified: createDate(12),
@@ -1106,7 +1296,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-004',
     assemblyName: 'ASM-004 Steel Frame A',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-036'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-036'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00036'],
     status: 'installed',
     lastModified: createDate(25),
@@ -1132,7 +1324,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-005',
     assemblyName: 'ASM-005 Steel Frame B',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-037'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-037'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00037'],
     status: 'installed',
     lastModified: createDate(25),
@@ -1158,7 +1352,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-004',
     assemblyName: 'ASM-004 Steel Frame A',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-038'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-038'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00038'],
     status: 'fabricated',
     lastModified: createDate(8),
@@ -1184,7 +1380,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-004',
     assemblyName: 'ASM-004 Steel Frame A',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-039'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-039'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00039'],
     status: 'approved',
     lastModified: createDate(10),
@@ -1210,7 +1408,9 @@ export const MOCK_BOM_ITEMS: BOMItem[] = [
     workPackageName: 'WP-004 Structural Steel',
     assemblyId: 'asm-005',
     assemblyName: 'ASM-005 Steel Frame B',
-    sourceModels: [{ modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-040'], importDate: createDate(20) }],
+    sourceModels: [
+      { modelId: 'model-002', modelName: 'Structural Model', elementIds: ['elem-040'], importDate: createDate(20) },
+    ],
     revitElementIds: ['revit-00040'],
     status: 'validated',
     lastModified: createDate(6),
@@ -1229,11 +1429,11 @@ export function getMockBOMData(): {
   spools: Spool[];
 } {
   // Calculate work package stats
-  const workPackages = MOCK_WORK_PACKAGES.map(wp => {
-    const wpItems = MOCK_BOM_ITEMS.filter(item => item.workPackageId === wp.id);
+  const workPackages = MOCK_WORK_PACKAGES.map((wp) => {
+    const wpItems = MOCK_BOM_ITEMS.filter((item) => item.workPackageId === wp.id);
     return {
       ...wp,
-      itemIds: wpItems.map(i => i.id),
+      itemIds: wpItems.map((i) => i.id),
       totalWeight: Math.round(wpItems.reduce((sum, i) => sum + (i.totalWeight || 0), 0) * 100) / 100,
       totalCost: Math.round(wpItems.reduce((sum, i) => sum + (i.totalCost || 0), 0) * 100) / 100,
       itemCount: wpItems.length,
@@ -1241,11 +1441,11 @@ export function getMockBOMData(): {
   });
 
   // Calculate assembly stats
-  const assemblies = MOCK_ASSEMBLIES.map(asm => {
-    const asmItems = MOCK_BOM_ITEMS.filter(item => item.assemblyId === asm.id);
+  const assemblies = MOCK_ASSEMBLIES.map((asm) => {
+    const asmItems = MOCK_BOM_ITEMS.filter((item) => item.assemblyId === asm.id);
     return {
       ...asm,
-      itemIds: asmItems.map(i => i.id),
+      itemIds: asmItems.map((i) => i.id),
       totalWeight: Math.round(asmItems.reduce((sum, i) => sum + (i.totalWeight || 0), 0) * 100) / 100,
       totalCost: Math.round(asmItems.reduce((sum, i) => sum + (i.totalCost || 0), 0) * 100) / 100,
       itemCount: asmItems.length,
@@ -1253,11 +1453,11 @@ export function getMockBOMData(): {
   });
 
   // Calculate spool stats
-  const spools = MOCK_SPOOLS.map(sp => {
-    const spItems = MOCK_BOM_ITEMS.filter(item => item.spoolId === sp.id);
+  const spools = MOCK_SPOOLS.map((sp) => {
+    const spItems = MOCK_BOM_ITEMS.filter((item) => item.spoolId === sp.id);
     return {
       ...sp,
-      itemIds: spItems.map(i => i.id),
+      itemIds: spItems.map((i) => i.id),
       totalWeight: Math.round(spItems.reduce((sum, i) => sum + (i.totalWeight || 0), 0) * 100) / 100,
       itemCount: spItems.length,
     };
@@ -1276,21 +1476,21 @@ export function getMockBOMData(): {
 // ============================================================================
 
 export function getMockBOMItemById(id: string): BOMItem | undefined {
-  return MOCK_BOM_ITEMS.find(item => item.id === id);
+  return MOCK_BOM_ITEMS.find((item) => item.id === id);
 }
 
 export function getMockBOMItemsByCategory(category: BOMCategory): BOMItem[] {
-  return MOCK_BOM_ITEMS.filter(item => item.category === category);
+  return MOCK_BOM_ITEMS.filter((item) => item.category === category);
 }
 
 export function getMockBOMItemsByWorkPackage(workPackageId: string): BOMItem[] {
-  return MOCK_BOM_ITEMS.filter(item => item.workPackageId === workPackageId);
+  return MOCK_BOM_ITEMS.filter((item) => item.workPackageId === workPackageId);
 }
 
 export function getMockBOMItemsBySpool(spoolId: string): BOMItem[] {
-  return MOCK_BOM_ITEMS.filter(item => item.spoolId === spoolId);
+  return MOCK_BOM_ITEMS.filter((item) => item.spoolId === spoolId);
 }
 
 export function getMockBOMItemsByStatus(status: BOMItemStatus): BOMItem[] {
-  return MOCK_BOM_ITEMS.filter(item => item.status === status);
+  return MOCK_BOM_ITEMS.filter((item) => item.status === status);
 }

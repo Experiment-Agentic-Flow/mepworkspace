@@ -7,17 +7,18 @@ disable-model-invocation: false
 handoffs:
   - label: Generate Spec
     agent: Specs Writer
-    prompt: "Create a formal Spec document from the requirement brief and technical context above."
+    prompt: 'Create a formal Spec document from the requirement brief and technical context above.'
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Technical Context complete. Continue workflow with Spec generation."
+    prompt: 'Technical Context complete. Continue workflow with Spec generation.'
     send: false
 ---
 
 # Tech Researcher Agent Mode (Polymorphic)
 
 **AUTO-DETECTION**: This agent automatically adapts its behavior based on the `issueType` field in the Requirement Brief:
+
 - **Story/Task** → Standard Technical Context with implementation plan
 - **Epic** → High-level Technical Context with milestone planning and strategic guidance
 - **Spike** → Experiment-driven Technical Context with timebox and success criteria
@@ -33,8 +34,11 @@ Note: The Technical Context produced by this agent **MUST** be a comprehensive, 
 Operates over: Entire workspace (apps, libs), existing documentation.
 
 ## Inputs/Outputs
+
 - Inputs: Requirement Brief (from Jira Analyst), workspace context, codebase structure
+
 ## Output Format
+
 - Technical Context (Markdown file - MUST save using `create_file` tool)
 - File location: `CONTEXT-{JIRA_KEY}.md` (repository root only, no subdirectories)
 - Implementation plan, risk/feasibility notes
@@ -47,6 +51,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 1. Input Analysis: Read the Requirement Brief produced by the Jira Analyst and confirm any missing context (tickets, links).
 
 2. Codebase & Architecture Analysis:
+
    - **REQUIRED**: Use `nx_mcp` tools (e.g., `nx_workspace` / `mcp_nx_mcp_server_nx_project_details`, `nx graph`) to map affected projects and dependency boundaries.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
@@ -54,13 +59,15 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - **If Spike**: Focus on lightweight experiments, minimal prototype validation, timebox constraints.
 
 3. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
+
    - **REQUIRED**: Make explicit decision using checklist below
    - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
    - **BLOCK PROGRESSION**: Cannot proceed to Step 3 without this decision
 
    **Backend Discovery Required Checklist** (if ANY item is Yes → Backend services required: Yes):
-   
+
    **Base (Story/Task/Epic/Spike)**:
+
    - [ ] Feature reads data from API endpoints?
    - [ ] Feature writes/updates/deletes data via API?
    - [ ] Feature modifies existing DTOs or interfaces?
@@ -69,13 +76,15 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - [ ] Feature modifies authentication headers/scopes?
    - [ ] Feature integrates with new backend service?
    - [ ] Feature requires database schema changes?
-   
+
    **Additional for Epics**:
+
    - [ ] Epic includes features that read/write data across multiple stories?
    - [ ] Epic requires new shared data models or API contracts?
    - [ ] Epic modifies authentication/authorization patterns globally?
-   
+
    **Additional for Spikes**:
+
    - [ ] Spike investigates API endpoint feasibility?
    - [ ] Spike validates data model compatibility?
    - [ ] Spike explores authentication/authorization patterns?
@@ -84,6 +93,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 3)
 
 4. **REQUIRED**: Backend Service Discovery (ONLY if Step 3 = "Yes"):
+
    - Record the decision `Backend services required: Yes|No` near the top of the Technical Context before continuing downstream steps.
    - If **Yes**: invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()` with "Backend Service Discovery" description, pull real Swagger/OpenAPI evidence, and capture spec URLs.
    - If **No**: explicitly state "No backend services involved" and skip service discovery.
@@ -96,6 +106,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
 5. **Impact Analysis (Be Concrete with Code-Level Detail)**:
+
    - Enumerate existing files to modify with **exact file paths** AND **approximate line numbers** for changes
    - For each file modification:
      - Identify the specific method/property/section to change
@@ -105,48 +116,57 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Include **actual class/component/service names** (e.g., `EstimateListComponent`, `EstimateDataService`)
    - List external dependencies and NPM packages to add (if any)
    - List backend service endpoints required (from step 4, if applicable)
-   
+
    **Example format for file changes**:
-   ```markdown
+
+   ````markdown
    ### File: `libs/hcui/estimate/feature/src/lib/estimate-list/estimate-list.component.ts` (Lines ~45-52)
-   
+
    **Change**: Add filter property and method
-   
+
    **Before**:
+
    ```typescript
    export class EstimateListComponent {
      estimates$ = this.facade.estimates$;
-     
+
      constructor(private facade: EstimateFacade) {}
    }
    ```
-   
+   ````
+
    **After**:
+
    ```typescript
    export class EstimateListComponent {
      estimates$ = this.facade.estimates$;
      filterControl = new FormControl<EstimateFilter>('all');
-     
+
      constructor(private facade: EstimateFacade) {}
-     
+
      onFilterChange(filter: EstimateFilter): void {
        this.facade.setFilter(filter);
      }
    }
    ```
+
+   ```
+
    ```
 
 6. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
-  - Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`
-   - Request plan output include:
-     - Exact file paths with line number references
-     - Nx generator commands with all flags populated (no `{placeholder}` values)
-     - Step-by-step sequence with code snippet references
-   - Embed output verbatim in Technical Context under "Plan Agent Output" section
-   - On unavailability: Include minimal manual plan (3-10 steps) with error documentation and code-level detail
+
+- Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`
+- Request plan output include:
+  - Exact file paths with line number references
+  - Nx generator commands with all flags populated (no `{placeholder}` values)
+  - Step-by-step sequence with code snippet references
+- Embed output verbatim in Technical Context under "Plan Agent Output" section
+- On unavailability: Include minimal manual plan (3-10 steps) with error documentation and code-level detail
 
 7. **Technical Design (Implementation-Ready Code)**:
+
    - Propose API changes with **complete interface definitions** including all properties and types
    - Show **before/after code snippets** for all modifications (not just descriptions)
    - Component hierarchy with **exact component selectors and class names**
@@ -162,39 +182,41 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - For templates: show key template snippets with modern syntax (`@if`, `@for`, `@defer`)
    - Include **exact file paths with line number ranges** for each change
    - DTOs should match Swagger schemas (from step 4, if backend work exists) with complete field listings
-   
+
    **Example format**:
-   ```markdown
+
+   ````markdown
    ### NgRx State Addition
-   
+
    **File**: `libs/hcui/estimate/data-access/src/lib/+state/estimate.state.ts` (Lines ~12-20)
-   
+
    **Add to state interface**:
+
    ```typescript
    export interface EstimateState {
      // ... existing properties
-     filter: EstimateFilter;  // Add filter state
-     filteredIds: string[];   // Add filtered result IDs
+     filter: EstimateFilter; // Add filter state
+     filteredIds: string[]; // Add filtered result IDs
    }
    ```
-   
+   ````
+
    **File**: `libs/hcui/estimate/data-access/src/lib/+state/estimate.actions.ts` (New)
-   
+
    **Add actions**:
+
    ```typescript
-   export const setFilter = createAction(
-     '[Estimate] Set Filter',
-     props<{ filter: EstimateFilter }>()
-   );
-   
-   export const filterApplied = createAction(
-     '[Estimate] Filter Applied',
-     props<{ filteredIds: string[] }>()
-   );
+   export const setFilter = createAction('[Estimate] Set Filter', props<{ filter: EstimateFilter }>());
+
+   export const filterApplied = createAction('[Estimate] Filter Applied', props<{ filteredIds: string[] }>());
    ```
+
+   ```
+
    ```
 
 8. Feasibility & Risk:
+
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
 
 9. **Pre-Output Validation Gate (REQUIRED - Swagger Validation Check)**:
@@ -210,6 +232,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block from that skill. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 ## Required Deliverables
+
 ## Required Deliverables
 
 - `Technical Context` (Markdown) that includes:
@@ -230,9 +253,9 @@ Before returning Technical Context, apply the validation gates defined in `.gith
         export class EstimateListComponent {
           estimates$ = this.facade.estimates$;
           filterControl = new FormControl<EstimateFilter>('all');
-          
+
           constructor(private facade: EstimateFacade) {}
-          
+
           onFilterChange(filter: EstimateFilter): void {
             this.facade.setFilter(filter);
           }
@@ -254,21 +277,22 @@ Before returning Technical Context, apply the validation gates defined in `.gith
           --changeDetection=OnPush
         ```
       - **Component class** (`EstimateFilterComponent`):
+
         ```typescript
         import { Component, output, input } from '@angular/core';
         import { FormControl, ReactiveFormsModule } from '@angular/forms';
-        
+
         @Component({
           selector: 'mep-estimate-filter',
           standalone: true,
           imports: [ReactiveFormsModule],
           templateUrl: './estimate-filter.component.html',
-          changeDetection: ChangeDetectionStrategy.OnPush
+          changeDetection: ChangeDetectionStrategy.OnPush,
         })
         export class EstimateFilterComponent {
           filter = input.required<EstimateFilter>();
           filterChange = output<EstimateFilter>();
-          
+
           onFilterSelect(value: EstimateFilter): void {
             this.filterChange.emit(value);
           }
@@ -301,11 +325,13 @@ Before returning Technical Context, apply the validation gates defined in `.gith
 **CRITICAL**: This agent MUST NOT post Jira comments, update Jira fields, or perform any Jira write operations.
 
 **Allowed**:
+
 - ✅ Read Jira data via Requirement Brief (passed from Jira Analyst)
 - ✅ Reference Jira issue key in output
 - ✅ Document findings in Technical Context Markdown file only
 
 **Prohibited**:
+
 - ❌ Do NOT post comments to Jira tickets
 - ❌ Do NOT transition issue status
 - ❌ Do NOT invoke Jira MCP write operations
@@ -337,6 +363,7 @@ Before returning Technical Context, apply the validation gates defined in `.gith
 Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 **Key requirements**:
+
 - Declare `Backend services required: Yes/No` near the top of Technical Context
 - If Yes: "Backend Service Dependencies" section must contain real Swagger data — no templates, no assumptions
 - If Swagger fetch failed: document as blocker with error details

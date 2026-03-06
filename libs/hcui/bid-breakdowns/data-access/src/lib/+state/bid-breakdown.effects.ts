@@ -7,7 +7,6 @@ import * as BidBreakdownActions from './bid-breakdown.actions';
 
 @Injectable()
 export class BidBreakdownEffects {
-
   private readonly actions$ = inject(Actions);
   private readonly bidBreakdownService = inject(BidBreakdownService);
 
@@ -16,9 +15,7 @@ export class BidBreakdownEffects {
       ofType(BidBreakdownActions.loadBidBreakdowns),
       switchMap(() =>
         this.bidBreakdownService.getBidBreakdowns().pipe(
-          map((bidBreakdownDefinitions) =>
-            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions })
-          ),
+          map((bidBreakdownDefinitions) => BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions })),
           catchError((error) => {
             console.error('Error loading bid breakdowns', error);
             return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));

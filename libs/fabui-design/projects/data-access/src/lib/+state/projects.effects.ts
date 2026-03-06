@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as ProjectsActions from './projects.actions';
+import { ProjectsService } from '../services/projects.service';
 
 @Injectable()
 export class ProjectsEffects {

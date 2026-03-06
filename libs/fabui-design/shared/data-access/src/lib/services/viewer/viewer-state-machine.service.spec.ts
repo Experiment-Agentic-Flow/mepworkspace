@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ViewerStateMachineService } from './viewer-state-machine.service';
-import {
-  ViewerState,
-  VIEWER_STATE_CONFIGS,
-} from '../../models/viewer-state.model';
+import { ViewerState, VIEWER_STATE_CONFIGS } from '../../models/viewer-state.model';
 import { IFabItem } from '../../models/assembly.model';
 
 describe('ViewerStateMachineService', () => {
@@ -292,9 +289,7 @@ describe('ViewerStateMachineService', () => {
 
   describe('updateExpansionMaps', () => {
     it('should populate assembly expansion map', () => {
-      const assemblies: IFabItem[] = [
-        { id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['a', 'b'] },
-      ];
+      const assemblies: IFabItem[] = [{ id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['a', 'b'] }];
       service.updateExpansionMaps(assemblies, []);
 
       service.enterAssemblyMode();
@@ -430,9 +425,7 @@ describe('ViewerStateMachineService', () => {
     });
 
     it('should use effective selectionMode in interceptSelection', () => {
-      const assemblies: IFabItem[] = [
-        { id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['a', 'b'] },
-      ];
+      const assemblies: IFabItem[] = [{ id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['a', 'b'] }];
       service.updateExpansionMaps(assemblies, []);
       service.enterAssemblyMode();
 

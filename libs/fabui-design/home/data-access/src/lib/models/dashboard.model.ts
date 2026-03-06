@@ -45,7 +45,10 @@ export interface DashboardIssue {
   createdOn?: string;
 }
 
-export const PRIORITY_CONFIG: Record<IssuePriority, { label: string; color: string; borderColor: string; icon: string; sortOrder: number }> = {
+export const PRIORITY_CONFIG: Record<
+  IssuePriority,
+  { label: string; color: string; borderColor: string; icon: string; sortOrder: number }
+> = {
   CRITICAL: { label: 'Critical', color: 'danger', borderColor: '#da212c', icon: 'warning', sortOrder: 0 },
   HIGH: { label: 'High', color: 'warning', borderColor: '#e49325', icon: 'warning', sortOrder: 1 },
   NORMAL: { label: 'Normal', color: 'secondary', borderColor: '#90939f', icon: 'info', sortOrder: 2 },

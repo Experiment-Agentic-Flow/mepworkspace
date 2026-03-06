@@ -1,10 +1,4 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -13,6 +7,10 @@ import {
   ModusWcIconComponent,
   ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import {
+  formatDateCompact as formatDateCompactHelper,
+  isPastDue as isPastDueHelper,
+} from '@hcworkspace/fabui-design/shared/util';
 import {
   WorkPackage,
   WorkPackageStatus,
@@ -38,51 +36,57 @@ const WORKSHOP_TAGS = ['Threaded', 'Welded', 'Solvent Weld', 'Pro Press', 'Solde
   ],
   templateUrl: './work-package-card.component.html',
   styleUrls: ['./work-package-card.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageCardComponent {
-  @Input() workPackage!: WorkPackage;
-  @Input() project?: Project;
-  @Input() isSelected = false;
-  @Input() showCheckbox = true; // Set to false in Prioritize view
-  
-  // Multi-workshop support: indicates which instance this is (e.g., 1 of 2)
-  @Input() instanceIndex = 0; // 0-based index of this instance
-  @Input() totalInstances = 1; // Total number of instances across workshops
-  @Input() isSiblingHighlighted = false; // True when a sibling card is being highlighted
-  
-  // Unassigned column support for split/merge
-  @Input() isInUnassignedColumn = false; // True when in unassigned column
-  @Input() canMerge = false; // True when this is a split WP that can be merged
+  workPackage = input.required<WorkPackage>();
+  project = input<Project | undefined>(undefined);
+  isSelected = input(false);
+  showCheckbox = input(true); // Set to false in Prioritize view
 
-  @Output() selectChange = new EventEmitter<void>();
-  @Output() statusChange = new EventEmitter<WorkPackageStatus>();
-  @Output() cardClick = new EventEmitter<{ shiftKey: boolean; ctrlKey: boolean }>();
-  @Output() highlightSiblings = new EventEmitter<string>(); // Emits work package ID to highlight siblings
-  @Output() splitRequested = new EventEmitter<string>(); // Emits work package ID to split
-  @Output() mergeRequested = new EventEmitter<string>(); // Emits work package ID to start merge
+  // Multi-workshop support: indicates which instance this is (e.g., 1 of 2)
+  instanceIndex = input(0); // 0-based index of this instance
+  totalInstances = input(1); // Total number of instances across workshops
+  isSiblingHighlighted = input(false); // True when a sibling card is being highlighted
+
+  // Unassigned column support for split/merge
+  isInUnassignedColumn = input(false); // True when in unassigned column
+  canMerge = input(false); // True when this is a split WP that can be merged
+
+  selectChange = output<void>();
+  statusChange = output<WorkPackageStatus>();
+  cardClick = output<{ shiftKey: boolean; ctrlKey: boolean }>();
+  highlightSiblings = output<string>(); // Emits work package ID to highlight siblings
+  splitRequested = output<string>(); // Emits work package ID to split
+  mergeRequested = output<string>(); // Emits work package ID to start merge
 
   showStatusDropdown = signal(false);
 
   get statusConfig() {
-    return STATUS_CONFIG[this.workPackage?.status] || STATUS_CONFIG['Draft'];
+    const wp = this.workPackage();
+    return STATUS_CONFIG[wp?.status] || STATUS_CONFIG['Draft'];
   }
 
   get percentage(): number {
-    if (!this.workPackage?.totalItems) return 0;
-    return Math.round((this.workPackage.completedItems / this.workPackage.totalItems) * 100);
+    const wp = this.workPackage();
+    if (!wp?.totalItems) return 0;
+    return Math.round((wp.completedItems / wp.totalItems) * 100);
   }
 
   get displayMaterials(): Material[] {
-    return this.workPackage?.materials?.slice(0, 2) || [];
+    const wp = this.workPackage();
+    return wp?.materials?.slice(0, 2) || [];
   }
 
   get materialsOverflow(): number {
-    return Math.max(0, (this.workPackage?.materials?.length || 0) - 2);
+    const wp = this.workPackage();
+    return Math.max(0, (wp?.materials?.length || 0) - 2);
   }
 
   /** Get workshop-type tags (indicate which workshop WP should go to) */
   get workshopTags(): string[] {
-    return this.workPackage?.tags?.filter(tag => WORKSHOP_TAGS.includes(tag)) || [];
+    const wp = this.workPackage();
+    return wp?.tags?.filter((tag) => WORKSHOP_TAGS.includes(tag)) || [];
   }
 
   get displayWorkshopTags(): string[] {
@@ -95,7 +99,8 @@ export class WorkPackageCardComponent {
 
   /** Get general tags (non-workshop categorization) */
   get generalTags(): string[] {
-    return this.workPackage?.tags?.filter(tag => !WORKSHOP_TAGS.includes(tag)) || [];
+    const wp = this.workPackage();
+    return wp?.tags?.filter((tag) => !WORKSHOP_TAGS.includes(tag)) || [];
   }
 
   get displayTags(): string[] {
@@ -112,37 +117,37 @@ export class WorkPackageCardComponent {
 
   /** Check if this card has multiple instances (appears in multiple workshop columns) */
   get isMultiWorkshop(): boolean {
-    return this.totalInstances > 1;
+    return this.totalInstances() > 1;
   }
 
   /** Get the badge text (e.g., "1/2") */
   get multiWorkshopBadge(): string {
-    return `${this.instanceIndex + 1}/${this.totalInstances}`;
+    return `${this.instanceIndex() + 1}/${this.totalInstances()}`;
   }
 
   onMultiWorkshopBadgeClick(event: Event): void {
     event.stopPropagation();
-    this.highlightSiblings.emit(this.workPackage.id);
+    this.highlightSiblings.emit(this.workPackage().id);
   }
 
   /** Check if this WP can be split (only unassigned, non-split WPs) */
   get canSplit(): boolean {
-    return this.isInUnassignedColumn && !this.workPackage.isSplit;
+    return this.isInUnassignedColumn() && !this.workPackage().isSplit;
   }
 
   /** Check if this WP is a split portion */
   get isSplitWP(): boolean {
-    return !!this.workPackage.isSplit;
+    return !!this.workPackage().isSplit;
   }
 
   onSplitClick(event: Event): void {
     event.stopPropagation();
-    this.splitRequested.emit(this.workPackage.id);
+    this.splitRequested.emit(this.workPackage().id);
   }
 
   onMergeClick(event: Event): void {
     event.stopPropagation();
-    this.mergeRequested.emit(this.workPackage.id);
+    this.mergeRequested.emit(this.workPackage().id);
   }
 
   onCheckboxClick(event: Event): void {
@@ -158,7 +163,7 @@ export class WorkPackageCardComponent {
   onStatusSelect(status: WorkPackageStatus, event: Event): void {
     event.stopPropagation();
     this.showStatusDropdown.set(false);
-    if (this.workPackage.status !== status) {
+    if (this.workPackage().status !== status) {
       this.statusChange.emit(status);
     }
   }
@@ -171,17 +176,9 @@ export class WorkPackageCardComponent {
     });
   }
 
-  formatDate(date: Date | string | undefined): string {
-    if (!date) return '';
-    const d = typeof date === 'string' ? new Date(date) : date;
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  }
+  formatDate = formatDateCompactHelper;
 
-  isPastDue(dueDate: Date | string | undefined): boolean {
-    if (!dueDate) return false;
-    const d = typeof dueDate === 'string' ? new Date(dueDate) : dueDate;
-    return d < new Date();
-  }
+  isPastDue = isPastDueHelper;
 
   statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
     value: value as WorkPackageStatus,

@@ -102,5 +102,5 @@ export const environment: IEnvironment = {
   get requestSupplierToName() {
     return 'Supplier To Name';
   },
- featureCompanyDetails: true,
+  featureCompanyDetails: true,
 };

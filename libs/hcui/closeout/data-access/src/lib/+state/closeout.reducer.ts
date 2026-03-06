@@ -434,9 +434,7 @@ const reducer = createReducer(
     const updatedMap = new Map(updatedAllocations.map((allocation) => [allocation.id, allocation]));
 
     // Update existing allocations or keep them unchanged
-    const costAllocations = state.costAllocations.map((allocation) =>
-      updatedMap.get(allocation.id) ?? allocation
-    );
+    const costAllocations = state.costAllocations.map((allocation) => updatedMap.get(allocation.id) ?? allocation);
 
     // Add any new allocations that don't exist in the current state
     const existingIds = new Set(state.costAllocations.map((a) => a.id));
