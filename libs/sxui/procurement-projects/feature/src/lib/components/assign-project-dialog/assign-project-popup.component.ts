@@ -1,15 +1,15 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-assign-project-popup',
   templateUrl: './assign-project-popup.component.html',
   styleUrls: ['./assign-project-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AssignProjectPopupComponent implements OnDestroy {
   @Input() popupVisible: boolean;
@@ -17,7 +17,7 @@ export class AssignProjectPopupComponent implements OnDestroy {
   readonly translationBaseSelector: string = 'procurementProjects.projectDetails.assignProjectPopup';
   showSpinner = false;
   assignProjectForm: FormGroup;
-  projectList: ProjectResponse[] = [];
+  projectList: Project[] = [];
 
   @Output() closePopup = new EventEmitter();
   @Output() createProject = new EventEmitter();
@@ -26,8 +26,8 @@ export class AssignProjectPopupComponent implements OnDestroy {
 
   constructor(
     private formBuilder: FormBuilder,
-    private projectFacade: SxuiProjectsFacade) {
-  }
+    private projectFacade: SxuiProjectsFacade
+  ) {}
 
   get saveDisabled() {
     return this.assignProjectForm.invalid;

@@ -303,12 +303,13 @@
   border: 1px solid;
   width: auto;
   font-size: $font-size-14;
+  padding: 4px 16px 4px 8px;
 
   &:not(:disabled) {
     color: #0063a3;
   }
 
-  svg {
+  svg-icon {
     padding-right: $spacing-02;
   }
 }

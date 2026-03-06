@@ -246,6 +246,69 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(objectFactory.buildPolygon).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).not.toHaveBeenCalled();
     });
+
+    it('should remove the additional cursor point and set polygon position', () => {
+      // click 3 points with mouse moves in between
+      spyResults.canvas.getPointer = points[0];
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[1];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[2];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      // move the mouse without clicking
+      spyResults.canvas.getPointer = points[3];
+      spyResults.PolarUtils.getPolarCoords = points[3];
+      tool.onMouseMove(event);
+
+      tool.endRun();
+
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(
+        [
+          expect.objectContaining({
+            points: [points[0], points[1], points[2]],
+          }),
+        ],
+        { actionType: ActionType.createGroup }
+      );
+      expect(polygonUtils.setPolygonPositionBasedOnPoints).toHaveBeenCalledWith(
+        expect.objectContaining({
+          points: [points[0], points[1], points[2]],
+        })
+      );
+    });
+
+    it('should save polygon and move to main canvas', () => {
+      spyResults.canvas.getPointer = points[0];
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[1];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[2];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      tool.endRun();
+
+      expect(utilities.moveToMainCanvas).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: AnnotationType.polygon,
+          groupType: AnnotationGroupType.polygon,
+        })
+      );
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(
+        [expect.objectContaining({ type: AnnotationType.polygon })],
+        { actionType: ActionType.createGroup }
+      );
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
   });
 
   describe('cancelRun', () => {
@@ -361,26 +424,29 @@ describe('PolygonAnnotationToolHandler', () => {
       spyResults.canvas.getPointer = points[0];
       tool.onMouseUp(event);
 
-      expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(undefined, false);
-      expect(calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(undefined, false);
+      expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+      expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
 
       spyResults.canvas.getPointer = points[1];
       tool.onMouseMove(event);
       tool.onMouseUp(event);
 
-      expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(undefined, false);
-      expect(calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(undefined, false);
+      expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+      expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
 
       spyResults.canvas.getPointer = points[2];
       tool.onMouseMove(event);
       tool.onMouseUp(event);
+
+      expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
+      expect(calculate.setAndRenderPolygonArea).toHaveBeenCalled();
 
       expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(
         expect.objectContaining({
           groupId: 'testGuid',
           groupType: AnnotationGroupType.polygon,
           type: AnnotationType.polygon,
-          points: [points[0], points[1]],
+          points: [points[0], points[1], points[2]],
           strokeDashArray: [0, 0],
           objectCaching: false,
         }),
@@ -391,7 +457,7 @@ describe('PolygonAnnotationToolHandler', () => {
           groupId: 'testGuid',
           groupType: AnnotationGroupType.polygon,
           type: AnnotationType.polygon,
-          points: [points[0], points[1]],
+          points: [points[0], points[1], points[2]],
           strokeDashArray: [0, 0],
           objectCaching: false,
         }),
@@ -472,14 +538,22 @@ describe('PolygonAnnotationToolHandler', () => {
           strokeDashArray: [0, 0],
           workspaceId: undefined,
         },
-        [points[0], points[1]]
+        [points[0]]
+      );
+      expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(
+        expect.objectContaining({ type: AnnotationType.polygon }),
+        false
+      );
+      expect(calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(
+        expect.objectContaining({ type: AnnotationType.polygon }),
+        false
       );
       expect(canvas.add).toHaveBeenCalledWith(
         expect.objectContaining({
           groupId: 'testGuid',
           groupType: AnnotationGroupType.polygon,
           type: AnnotationType.polygon,
-          points: [points[0], points[1]],
+          points: [points[0], points[1], points[2]],
           strokeDashArray: [0, 0],
           objectCaching: false,
         })
@@ -494,7 +568,7 @@ describe('PolygonAnnotationToolHandler', () => {
           groupId: 'testGuid',
           groupType: AnnotationGroupType.polygon,
           type: AnnotationType.polygon,
-          points: [points[0], points[1], points[2], { x: 10, y: 20 }],
+          points: [points[0], points[1], points[2], points[3]],
           strokeDashArray: [0, 0],
           objectCaching: false,
         })
@@ -543,9 +617,7 @@ describe('PolygonAnnotationToolHandler', () => {
 
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([
-        expect.objectContaining({ type: AnnotationType.polygon }),
-      ]);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
     });
 
     it('should reset the run if only one point and line remain after undo', () => {
@@ -577,6 +649,54 @@ describe('PolygonAnnotationToolHandler', () => {
 
       expect(cancelRunSpy).toHaveBeenCalledWith({ isExternal: false });
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
+    });
+
+    it('should recalculate polygon perimeter and area after undo when polygon exists', () => {
+      spyResults.canvas.getPointer = points[0];
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[1];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[2];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[3];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      jest.spyOn(calculate, 'setAndRenderPolygonPerimeter').mockClear();
+      jest.spyOn(calculate, 'setAndRenderPolygonArea').mockClear();
+
+      tool.undoInRun();
+
+      expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(
+        expect.objectContaining({ type: AnnotationType.polygon }),
+        false
+      );
+      expect(calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(
+        expect.objectContaining({ type: AnnotationType.polygon }),
+        false
+      );
+    });
+
+    it('should not recalculate polygon perimeter and area when resetting run after undo', () => {
+      spyResults.canvas.getPointer = points[0];
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[1];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      jest.spyOn(calculate, 'setAndRenderPolygonPerimeter').mockClear();
+      jest.spyOn(calculate, 'setAndRenderPolygonArea').mockClear();
+
+      tool.undoInRun();
+
+      expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+      expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
     });
   });
 });

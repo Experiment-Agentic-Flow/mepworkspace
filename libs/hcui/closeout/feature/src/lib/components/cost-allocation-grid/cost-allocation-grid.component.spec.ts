@@ -159,6 +159,16 @@ describe('CostAllocationGridComponent', () => {
       expect(component.gridOptions.showFiltersCount).toBe(true);
     });
 
+    it('should enable showContextMenu', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.showContextMenu).toBe(true);
+    });
+
+    it('should enable showSortMenuItems', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.showSortMenuItems).toBe(true);
+    });
+
     it('should emit itemCountChanged with the number of allocations', () => {
       const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
       fixture.componentRef.setInput('costAllocations', mockCostAllocations);
@@ -213,32 +223,45 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('selectionChanged output', () => {
-    it('should emit selectionChanged with count of selected rows', () => {
+  describe('selectedItemsChanged output', () => {
+    it('should emit selectedItemsChanged with the matching CostAllocation objects for the selected row keys', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
-      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['1', '2', '3'] } as any);
+      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['alloc-1', 'alloc-2'] } as any);
 
-      expect(emitSpy).toHaveBeenCalledWith(3);
+      expect(emitSpy).toHaveBeenCalledWith(mockCostAllocations);
     });
 
-    it('should emit 0 when selection is empty', () => {
+    it('should emit only the allocations matching the selected row keys', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
+
+      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['alloc-1'] } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith([mockCostAllocations[0]]);
+    });
+
+    it('should emit an empty array when selection is empty', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      component.ngOnInit();
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
       component.gridOptions.onSelectionChanged?.({ selectedRowKeys: [] } as any);
 
-      expect(emitSpy).toHaveBeenCalledWith(0);
+      expect(emitSpy).toHaveBeenCalledWith([]);
     });
 
-    it('should emit 0 when selectedRowKeys is undefined', () => {
+    it('should emit an empty array when selectedRowKeys is undefined', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
       component.gridOptions.onSelectionChanged?.({} as any);
 
-      expect(emitSpy).toHaveBeenCalledWith(0);
+      expect(emitSpy).toHaveBeenCalledWith([]);
     });
   });
 
@@ -457,7 +480,7 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-      
+
       component.mepGrid = mockMepGrid;
       mockRouter.currentNavigation.set(null);
     });
@@ -471,12 +494,82 @@ describe('CostAllocationGridComponent', () => {
         },
       };
       mockRouter.currentNavigation.set(mockNavigation);
-      
+
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
         expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
         expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
+        done();
+      }, 10);
+    });
+
+    it('should auto-select matching cost items when selectedCostItemIds are present', (done) => {
+      const costAllocationsWithQuotes: CostAllocation[] = [
+        { id: 'alloc-q1', description: 'Quote 1', costGroupName: 'Quotes', costItemId: 'quote-1', cost: 100, wbsCostAllocations: [] } as any,
+        { id: 'alloc-q2', description: 'Quote 2', costGroupName: 'Quotes', costItemId: 'quote-2', cost: 200, wbsCostAllocations: [] } as any,
+        { id: 'alloc-l1', description: 'Labor 1', costGroupName: 'IndirectLabor', costItemId: 'labor-1', cost: 300, wbsCostAllocations: [] } as any,
+      ];
+      fixture.componentRef.setInput('costAllocations', costAllocationsWithQuotes);
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+            selectedCostItemIds: ['quote-1'],
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        setTimeout(() => {
+          expect(mockMepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['alloc-q1'], false);
+          done();
+        }, 10);
+      }, 10);
+    });
+
+    it('should not auto-select when selectedCostItemIds is empty', (done) => {
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+            selectedCostItemIds: [],
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockMepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
+        done();
+      }, 10);
+    });
+
+    it('should not auto-select when no selectedCostItemIds in navigation state', (done) => {
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockMepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
         done();
       }, 10);
     });
@@ -711,6 +804,38 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
       expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
       expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+  });
+  
+  describe('refreshGridDimensions', () => {
+    it('should call updateDimensions on the dxGrid instance', () => {
+      const updateDimensionsMock = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            updateDimensions: updateDimensionsMock,
+          },
+        },
+      } as any;
+
+      component.refreshGridDimensions();
+
+      expect(updateDimensionsMock).toHaveBeenCalled();
+    });
+
+    it('should not throw when mepGrid is undefined', () => {
+      component.mepGrid = undefined as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+
+    it('should not throw when dxGrid is undefined', () => {
+      component.mepGrid = {} as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+
+    it('should not throw when dxGrid instance is undefined', () => {
+      component.mepGrid = { dxGrid: {} } as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
     });
   });
 });

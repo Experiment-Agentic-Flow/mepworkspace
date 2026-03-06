@@ -1,4 +1,3 @@
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   DRAFT,
   Estimate,
@@ -7,9 +6,10 @@ import {
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesState, initialState, reducer } from './estimates.reducer';
 
@@ -111,7 +111,7 @@ describe('Estimates Reducer', () => {
           id: 'project-id2',
           name: 'project2',
         },
-      ] as ProjectResponse[];
+      ] as Project[];
       const state = {
         loaded: true,
       } as EstimatesState;

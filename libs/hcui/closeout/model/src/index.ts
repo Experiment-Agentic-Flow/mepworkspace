@@ -1,4 +1,5 @@
 export * from './lib/models/wbs-cost-allocation.model';
+export * from './lib/models/update-wbs-cost-allocation.model';
 export * from './lib/models/cost-allocation.model';
 export * from './lib/models/cost-group-type.enum';
 export * from './lib/models/cost-allocation-status.enum';

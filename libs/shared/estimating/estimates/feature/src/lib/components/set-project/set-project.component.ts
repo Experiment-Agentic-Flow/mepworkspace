@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { Project, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
 import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -18,12 +18,12 @@ export class SetProjectComponent implements OnDestroy {
   @Output() onClose = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
-  private existingProjects: ProjectResponse[];
+  private existingProjects: Project[];
   private selectedEstimate: Estimate;
 
   isDrawingsWithoutConnectEnabled = true;
   filterProjectsText: string;
-  filteredProjects: ProjectResponse[];
+  filteredProjects: Project[];
   selectedExistingProjectId = '';
   isSelectProjectButtonEnabled = false;
 

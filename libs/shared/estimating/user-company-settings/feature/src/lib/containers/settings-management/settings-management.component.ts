@@ -33,7 +33,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
   userSettings$ = this.sharedUserCompanySettingsFacade.userCompanySettings$;
-  popupVisible: boolean;
   private readonly isTruEst_DEV_Company_Details: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Company_Details
   );

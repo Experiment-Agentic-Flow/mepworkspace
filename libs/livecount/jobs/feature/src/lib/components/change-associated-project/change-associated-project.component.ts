@@ -5,7 +5,7 @@ import { AUX_OUTLET_NAME } from '@hcworkspace/shared/application/navigation/mode
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'change-associated-project',
@@ -14,7 +14,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
   standalone: false,
 })
 export class ChangeAssociatedProjectComponent {
-  selectedProject: ProjectResponse;
+  selectedProject: Project;
   selectedEstimate: Estimate;
   creatingNewProject = false;
 
@@ -34,7 +34,7 @@ export class ChangeAssociatedProjectComponent {
     this.projectsFacade.loadCustomerProjects();
   }
 
-  onSelectionChanged(event: ProjectResponse) {
+  onSelectionChanged(event: Project) {
     this.selectedProject = event;
   }
 
