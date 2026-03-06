@@ -66,34 +66,33 @@ export class AutoCountSidePanelComponent {
   );
 
   readonly automatedSearchResults = computed(() => {
-    const groups = (this.searches()?.filter((search) => Boolean(search.isAutomated)) || [])
-      .reduce((groups, search) => {
-        let category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
+    const groups = (this.searches()?.filter((search) => Boolean(search.isAutomated)) || []).reduce((groups, search) => {
+      let category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
 
-        // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
-        // Squash here for grouping purposes while maintaining compatibility with both enums
-        if (category === ScheduleCategory.SwitchesAndSensors) {
-          category = AutocountAICategory.SwitchesAndSensors;
-        }
+      // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
+      // Squash here for grouping purposes while maintaining compatibility with both enums
+      if (category === ScheduleCategory.SwitchesAndSensors) {
+        category = AutocountAICategory.SwitchesAndSensors;
+      }
 
-        if (category === ScheduleCategory.OutletsAndReceptacles) {
-          category = AutocountAICategory.OutletsAndReceptacles;
-        }
+      if (category === ScheduleCategory.OutletsAndReceptacles) {
+        category = AutocountAICategory.OutletsAndReceptacles;
+      }
 
-        let existingGroup = groups.find((group) => group.category === category);
-        if (!existingGroup) {
-          existingGroup = {
-            category: category,
-            categoryLabel: this.translateCategory(category),
-            searches: [],
-          };
-          groups.push(existingGroup);
-        }
+      let existingGroup = groups.find((group) => group.category === category);
+      if (!existingGroup) {
+        existingGroup = {
+          category: category,
+          categoryLabel: this.translateCategory(category),
+          searches: [],
+        };
+        groups.push(existingGroup);
+      }
 
-        existingGroup.searches.push(search);
+      existingGroup.searches.push(search);
 
-        return groups;
-      }, [] as SearchGroup[]);
+      return groups;
+    }, [] as SearchGroup[]);
 
     // Sort searches alphabetically by name within each group
     groups.forEach((group) => {
@@ -141,14 +140,11 @@ export class AutoCountSidePanelComponent {
     return this.allActiveDrawings().filter((d) => d.isDigitalDrawing && d.id !== selectedDrawingId);
   });
 
-  readonly enableAISymbolSuggestion = this.sharedGraphicalTakeoffFeatures.aiSymbolSuggestion();
-
   constructor(
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
-    private translocoService: TranslocoService,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+    private translocoService: TranslocoService
   ) {
     effect(() => {
       const searches = this.searches();
@@ -210,10 +206,6 @@ export class AutoCountSidePanelComponent {
     );
   }
 
-  onSuggestSymbolClicked() {
-    this.autocountFacade.drawAISymbolRequest();
-  }
-
   onToggleEditingSearchName(isEditing: boolean, searchId: string) {
     this.currentlyEditingSearchId.set(isEditing ? searchId : undefined);
   }
@@ -221,23 +213,23 @@ export class AutoCountSidePanelComponent {
   private translateCategory(category: AutocountAICategory | ScheduleCategory): string {
     switch (category) {
       case AutocountAICategory.OutletsAndReceptacles:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.OutletsAndReceptacles`);
       case AutocountAICategory.SwitchesAndSensors:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.SwitchesAndSensors`);
       case AutocountAICategory.OldAutomatedSearch:
         return this.translocoService.translate(`${featureScopeName}.panel.AISymbolRecognition`);
       case AutocountAICategory.Communications:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.Communications`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.Communications`);
       case AutocountAICategory.FireAlarm:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.FireAlarm`);
       case AutocountAICategory.LightingFixtures:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.LightingFixtures`);
       case AutocountAICategory.MotorizedAndHVACEquipment:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.MotorizedAndHVACEquipment`);
       case AutocountAICategory.MotorsAndControls:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.MotorsAndControls`);
       case AutocountAICategory.PowerDistributionEquipment:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
+        return this.translocoService.translate(`${featureScopeName}.aiSymbol.PowerDistributionEquipment`);
       case AutocountAICategory.Undefined:
         return '';
     }

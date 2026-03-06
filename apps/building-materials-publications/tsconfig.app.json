@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc",
+    "types": [],
+    "resolveJsonModule": true,
+    "target": "ES2022",
+    "useDefineForClassFields": false
+  },
+  "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/test.ts"],
+  "include": ["src/**/*.ts"]
+}
