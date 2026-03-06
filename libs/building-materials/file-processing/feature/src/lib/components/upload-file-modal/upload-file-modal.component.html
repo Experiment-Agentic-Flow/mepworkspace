@@ -20,7 +20,7 @@
       required="true"
       custom-class="file-upload-content-label"
     ></modus-wc-input-label>
-    @if (!!selectedFile()) {
+    @if (selectedFile()) {
       <mep-uploaded-file-info
         [uploadedFile]="selectedFile()"
         [uploadStatus]="uploadFileStatus()"
