@@ -15,7 +15,8 @@ export class CostAllocationWbsGridConfig {
 
   getGridOptions(
     dataSource: WbsCostAllocation[],
-    onCreateNewTag: () => void
+    onCreateNewTag: () => void,
+    onRowUpdating?: (e: any) => void
   ): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
@@ -53,6 +54,10 @@ export class CostAllocationWbsGridConfig {
         buttonAction: onCreateNewTag,
       },
     });
+
+    if (onRowUpdating) {
+      options.onRowUpdating = onRowUpdating;
+    }
 
     return options;
   }

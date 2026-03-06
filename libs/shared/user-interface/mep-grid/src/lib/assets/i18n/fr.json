@@ -32,5 +32,12 @@
     "lessThanOrEqual": "Inférieur ou égal à",
     "greaterThanOrEqual": "Supérieur ou égal à",
     "between": "Entre"
+  },
+  "contextMenu": {
+    "sortAscending": "Trier par ordre croissant",
+    "sortDescending": "Trier par ordre décroissant",
+    "clearSorting": "Effacer le tri",
+    "fitContent": "Ajuster le contenu",
+    "fitContentAllColumns": "Ajuster le contenu (toutes les colonnes)"
   }
 }
