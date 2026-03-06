@@ -7,7 +7,6 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { HOME_PAGE_FEATURE_KEY } from '@hcworkspace/materials-gpt/home-page/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -33,7 +32,7 @@ export class Storage implements Action {
 }
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [MEP_AUTHENTICATE_FEATURE_KEY, HOME_PAGE_FEATURE_KEY];
+    const keys = [MEP_AUTHENTICATE_FEATURE_KEY];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
