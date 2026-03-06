@@ -868,42 +868,17 @@ export class WorkPackagesService {
     const tags = wp.tags.map((t) => t.toLowerCase());
     const materials = wp.materials;
 
-    // Rule 1: Hanger/Support tags → Hangers
-    if (tags.some((t) => t.includes('hanger') || t.includes('support'))) {
-      workshops.add('hangers');
+    const sheetMaterials: Material[] = ['Aluminum'];
+    const pipeMaterials: Material[] = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Alloy', 'PVC'];
+
+    if (tags.some((t) => t.includes('duct') || t.includes('hvac') || t.includes('sheet')) ||
+        materials.some((m) => sheetMaterials.includes(m))) {
+      workshops.add('sheet-shop');
     }
 
-    // Rule 2: Copper material → Copper
-    if (materials.includes('Copper')) {
-      workshops.add('copper');
-    }
-
-    // Rule 3: PVC material → PVC
-    if (materials.includes('PVC')) {
-      workshops.add('pvc');
-    }
-
-    // Rule 4: Threading tags → Threaded
-    if (tags.some((t) => t.includes('threaded') || t.includes('thread'))) {
-      workshops.add('threaded');
-    }
-
-    // Rule 5: Welding tags → Welded
-    if (tags.some((t) => t.includes('welded') || t.includes('weld'))) {
-      workshops.add('welded');
-    }
-
-    // Rule 6: Duct/HVAC with Aluminum → Duct
-    if (materials.includes('Aluminum') && tags.some((t) => t.includes('hvac') || t.includes('duct'))) {
-      workshops.add('duct');
-    }
-
-    // Rule 7: Default for Carbon/Stainless/Malleable/Alloy → Threaded
-    if (workshops.size === 0) {
-      const defaultMaterials: Material[] = ['Carbon', 'Stainless', 'Malleable', 'Alloy'];
-      if (materials.some((m) => defaultMaterials.includes(m))) {
-        workshops.add('threaded');
-      }
+    if (tags.some((t) => t.includes('pipe') || t.includes('threaded') || t.includes('welded') || t.includes('hanger')) ||
+        materials.some((m) => pipeMaterials.includes(m))) {
+      workshops.add('pipe-shop');
     }
 
     // If still no assignments, keep unassigned

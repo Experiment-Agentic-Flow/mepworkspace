@@ -70,6 +70,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   /** When set, filters work packages to this project only */
   readonly projectId = input<string | undefined>();
 
+  /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
+  readonly trimbleConnectProjectId = input<string | undefined>();
+
   /** When true, hides the page header and toolbar panel for embedding in another page */
   readonly embedded = input<boolean>(false);
 

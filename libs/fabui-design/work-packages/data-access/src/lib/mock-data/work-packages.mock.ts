@@ -87,45 +87,45 @@ interface WorkshopConfig {
 const WORKSHOP_CONFIGS: WorkshopConfig[] = [
   {
     tag: 'Threaded',
-    slug: 'threaded',
+    slug: 'pipe-shop',
     materials: ['Carbon', 'Stainless', 'Malleable'],
     namePrefixes: ['Threaded Pipe', 'Gas Piping', 'Black Iron', 'Galvanized', 'Steam Piping'],
   },
   {
     tag: 'Welded',
-    slug: 'welded',
+    slug: 'pipe-shop',
     materials: ['Carbon', 'Stainless', 'Alloy'],
     namePrefixes: ['Welded Pipe', 'Process Piping', 'High Pressure', 'Industrial', 'Structural Steel'],
   },
   {
     tag: 'Soldered',
-    slug: 'copper',
+    slug: 'pipe-shop',
     materials: ['Copper'],
     namePrefixes: ['Copper Piping', 'Domestic Water', 'Medical Gas', 'Refrigerant', 'Hydronic'],
   },
   {
     tag: 'Pro Press',
-    slug: 'copper',
+    slug: 'pipe-shop',
     materials: ['Copper', 'Stainless'],
     namePrefixes: ['Pro Press', 'Press Fit', 'Quick Connect', 'Mechanical Joint'],
   },
   {
     tag: 'Solvent Weld',
-    slug: 'pvc',
+    slug: 'pipe-shop',
     materials: ['PVC'],
     namePrefixes: ['PVC Drain', 'Waste Line', 'Vent Piping', 'Drainage', 'Storm Drain'],
   },
   {
-    tag: 'Hangers',
-    slug: 'hangers',
-    materials: ['Carbon', 'Stainless', 'Aluminum'],
-    namePrefixes: ['Pipe Support', 'Hanger', 'Trapeze', 'Clevis', 'Strut Support'],
+    tag: 'Ductwork',
+    slug: 'sheet-shop',
+    materials: ['Aluminum'],
+    namePrefixes: ['Duct Section', 'HVAC Duct', 'Sheet Metal', 'Plenum', 'Transition Piece'],
   },
   {
-    tag: 'Support',
-    slug: 'hangers',
-    materials: ['Carbon', 'Stainless'],
-    namePrefixes: ['Support Structure', 'Bracket', 'Anchor', 'Guide', 'Restraint'],
+    tag: 'Hangers',
+    slug: 'pipe-shop',
+    materials: ['Carbon', 'Stainless', 'Aluminum'],
+    namePrefixes: ['Pipe Support', 'Hanger', 'Trapeze', 'Clevis', 'Strut Support'],
   },
 ];
 

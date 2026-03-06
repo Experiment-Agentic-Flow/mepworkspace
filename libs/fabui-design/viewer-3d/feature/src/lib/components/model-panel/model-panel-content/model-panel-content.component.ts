@@ -362,10 +362,13 @@ export class ModelPanelContentComponent {
         }
       });
 
-    // If the project load fails (e.g. 502/CORS), reset loading state
-    this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure), takeUntilDestroyed()).subscribe(() => {
-      this.loadingProjects.set(false);
-    });
+    // Handle project load failure
+    this.actions$
+      .pipe(ofType(ProjectsActions.loadProjectsFailure), takeUntilDestroyed())
+      .subscribe(() => {
+        this.loadingProjects.set(false);
+        console.warn('[ModelPanel] Trimble Connect project load failed — check authentication and network.');
+      });
 
     // Load projects on component creation if not already loaded
     setTimeout(() => {
@@ -376,27 +379,37 @@ export class ModelPanelContentComponent {
     }, 0);
 
     // Subscribe to Trimble Connect files/folders from NgRx store
-    this.projectsFacade.filesAndFolders$.pipe(takeUntilDestroyed()).subscribe(async (files) => {
-      this.tcFiles.set(files || []);
-      this.loadingTCFiles.set(false);
+    this.projectsFacade.filesAndFolders$
+      .pipe(takeUntilDestroyed())
+      .subscribe(async (files) => {
+        this.tcFiles.set(files || []);
+        this.loadingTCFiles.set(false);
 
-      // Check conversion status for files that need conversion
-      if (files && files.length > 0) {
-        this.checkConversionStatusForFiles(files);
-      }
+        // Check conversion status for files that need conversion
+        if (files && files.length > 0) {
+          this.checkConversionStatusForFiles(files);
+        }
 
-      // Load thumbnails for model files
-      if (files && files.length > 0) {
-        const modelFiles = files.filter((f) => {
-          const ext = this.getFileExtension(f.nm || '');
-          return ['trb', 'ifc', 'rvt'].includes(ext) && f.tp?.toLowerCase() === 'file';
-        });
+        // Load thumbnails for model files
+        if (files && files.length > 0) {
+          const modelFiles = files.filter(f => {
+            const ext = this.getFileExtension(f.nm || '');
+            return ['trb', 'ifc', 'rvt'].includes(ext) && f.tp?.toLowerCase() === 'file';
+          });
 
-        modelFiles.forEach((file) => {
-          this.loadThumbnail(file.id);
-        });
-      }
-    });
+          modelFiles.forEach(file => {
+            this.loadThumbnail(file.id);
+          });
+        }
+      });
+
+    // Handle file load failure
+    this.actions$
+      .pipe(ofType(ProjectsActions.getFilesAndFoldersFailure), takeUntilDestroyed())
+      .subscribe(() => {
+        this.loadingTCFiles.set(false);
+        console.warn('[ModelPanel] Trimble Connect file load failed — check project selection and permissions.');
+      });
   }
 
   /**
@@ -416,14 +429,14 @@ export class ModelPanelContentComponent {
   loadProjectFiles(projectId: string): void {
     this.loadingTCFiles.set(true);
 
-    // First, set the selected project in the NgRx store
+    // Set the selected project in the NgRx store, then fetch files
     this.store.dispatch(ProjectsActions.selectProject(projectId));
 
-    // Wait a bit for the store to update, then fetch the files
     setTimeout(() => {
       this.projectsFacade.getFilesAndFolders();
     }, 100);
   }
+
 
   /**
    * Get model files from TC files (filter for 3D model file types)

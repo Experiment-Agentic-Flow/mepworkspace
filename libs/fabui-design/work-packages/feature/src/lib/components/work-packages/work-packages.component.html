@@ -38,6 +38,7 @@
             @if (showCreateDropdown()) {
               <fabui-wp-create-dropdown
                 [projectId]="projectId()"
+                [trimbleConnectProjectId]="trimbleConnectProjectId()"
                 (created)="onWorkPackageCreated($event)"
                 (createdFor3D)="onWorkPackageCreatedFor3D($event)"
                 (cancelled)="onCreateDropdownCancelled()"
@@ -61,6 +62,7 @@
         @if (showCreateDropdown()) {
           <fabui-wp-create-dropdown
             [projectId]="projectId()"
+            [trimbleConnectProjectId]="trimbleConnectProjectId()"
             (created)="onWorkPackageCreated($event)"
             (createdFor3D)="onWorkPackageCreatedFor3D($event)"
             (cancelled)="onCreateDropdownCancelled()"
