@@ -66,7 +66,7 @@ export class ProjectListControlsComponent {
 
   readonly sortOptions = computed(() => {
     //const orderLabel = this.sortOrder() === 'desc' ? ' (desc)' : ' (asc)';
-    const orderLabel = this.sortOrder() === 'desc' ? ' (desc)' : '';
+    const orderLabel = this.sortOrder() === 'desc' ? '' : '';
     return PROJECT_SORT_FIELDS.map((value) => ({
       label: `${this.sortFieldLabels[value]}${orderLabel}`,
       value,

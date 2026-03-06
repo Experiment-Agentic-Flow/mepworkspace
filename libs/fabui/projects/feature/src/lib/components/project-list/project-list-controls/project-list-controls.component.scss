@@ -40,4 +40,9 @@
     flex-grow: 1;
 
   }
+  @media (max-width: 768px) {
+    &.view-mode-group {
+      display: none;
+    }
+  }
 }

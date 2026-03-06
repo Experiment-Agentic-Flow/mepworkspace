@@ -27,7 +27,6 @@ import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
-//import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { FabuiLayoutComponent } from './layout/fabui-layout.component';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -89,7 +88,7 @@ import {
     TranslocoModule,
     TranslocoLocaleModule,
     FabuiLayoutComponent, // FAB UI-specific Modus 2.0 layout
-    //ConnectionInterruptedComponent, // Network connection status
+    ConnectionInterruptedComponent, // Network connection status
     //---
     FabuiApiMessagesDataAccessModule.forRoot(apiMessagesConfig),
     FabuiProjectsDataAccessModule,

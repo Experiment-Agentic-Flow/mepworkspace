@@ -78,9 +78,11 @@
 
   background-color: var(--modus-wc-color-base-page);
 
+  /*
   & .dx-scrollable-scrollbar {
     display: none;
   }
+  */
 
   & .dx-list-items {
     padding: 1rem;
@@ -174,9 +176,11 @@
 
   background-color: transparent;
 
+  /*
   & .dx-scrollable-scrollbar {
     display: none;
   }
+  */
 
   & .dx-list-items {
     display: grid;
@@ -265,4 +269,23 @@
     text-overflow: ellipsis;
   }
 
+}
+
+.PROJECTS__PROJECT-LIST--TOOLBAR {
+  .sort-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    modus-wc-button {
+      position: absolute;
+      left: 0.25rem;
+    }
+    modus-wc-button .modus-wc-btn-sm {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    modus-wc-select .modus-wc-select {
+      padding-left: 3rem;
+    }
+  }
 }
