@@ -92,6 +92,7 @@
           } @else {
             <icon-button
               [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
+              [pressedIcon]="item.pressedIcon"
               (onButton)="onToolbarButton(item.id)">
             </icon-button>
           }
@@ -99,18 +100,12 @@
         <!-- Spacer to push right-side icons to the end -->
         <div class="flex-grow-1"></div>
         <!-- Right toolbar: search, print, export, settings -->
-        <icon-button
-          [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
-          [disabled]="findState.toggleToolbarItem.disabled"
-          (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
-        </icon-button>
-        @if (findState.findIsExpanded) {
+         @if (findState.findIsExpanded) {
           <div class="find-input-wrapper">
             <text-input
               #findTextInput
               [id]="'find-text-input'"
               [textInput]="findState.findLogic"
-              [placeHolder]="findState.textInputPlaceHolder"
               [isCssMedium]="true"
               [inheritBackground]="false"
               [isCssNoBorder]="false"
@@ -125,16 +120,22 @@
               backgroundColor="white"
               divWidth="300px"
               leftIcon="search"
+              [leftIconFontSize]="16"
             ></text-input>
           </div>
           @for (item of findState.toolbarItems; track item) {
             <icon-button
-              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [pressedColor]="'#df1010'"
               (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
             </icon-button>
           }
           <div class="toolbar-divider"></div>
         }
+        <icon-button
+          [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
+          [disabled]="findState.toggleToolbarItem.disabled"
+          (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
+        </icon-button>
         <icon-button
           [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false"
           (onButton)="onToolbarButton('print')" [pressed]="false">

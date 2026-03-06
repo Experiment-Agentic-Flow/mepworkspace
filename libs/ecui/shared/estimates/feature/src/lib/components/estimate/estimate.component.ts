@@ -407,7 +407,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     ToolbarItem.createSeparator(),
 
-    new ToolbarItem('combineLikeItems', 'combine_items.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
+    new ToolbarItem('combineLikeItems', 'combine_items.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true).withPressedIcon('combine_items_blue.svg'),
     new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'updateLinked.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
 

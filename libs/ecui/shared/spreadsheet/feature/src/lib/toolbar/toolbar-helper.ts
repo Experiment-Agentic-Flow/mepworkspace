@@ -11,6 +11,7 @@ export class ToolbarItem {
   checked: boolean = false;
   toolTip: string = "";
   isSeparator: boolean = false;
+  pressedIcon: string;
   constructor(
     public id: string, 
     public icon: string, 
@@ -23,6 +24,11 @@ export class ToolbarItem {
     const toolbarItem = new ToolbarItem('', '', '');
     toolbarItem.isSeparator = true;
     return toolbarItem;
+  }
+
+  withPressedIcon(pressedIcon: string): ToolbarItem {
+    this.pressedIcon = pressedIcon;
+    return this;
   }
 }
 

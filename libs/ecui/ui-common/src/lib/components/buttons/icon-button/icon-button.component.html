@@ -1,4 +1,4 @@
-<div class="icon-button centerVertical" id="{{id}}Button" [title]="state.title" [tabindex]="state.disabled ? -1 : 0" [style.cursor]="state.disabled ? 'default': 'pointer'"
+<div class="icon-button centerVertical" id="{{id}}Button" [class.is-pressed]="pressed" [title]="state.title" [tabindex]="state.disabled ? -1 : 0" [style.cursor]="state.disabled ? 'default': 'pointer'"
     (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked($event)" (keyup)="onKeyUp($event)">
     @if (state.showHighlight)
     { 
