@@ -110,6 +110,7 @@ export class SummaryGridComponent implements OnInit {
   private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations_EditPriceLabor
   );
+  private readonly isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DxLoaderReplacement);
 
   gridOptions: MEPGridOptions;
   groupByColumns$;
@@ -219,7 +220,7 @@ export class SummaryGridComponent implements OnInit {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = dataSourceConfig.dataSource;
+        this.gridOptions.dataSource = this.isDxLoaderReplacementEnabled() ? this.estimateLineItemSummaryService.getSummaryDataSource(selectedEstimateId) : dataSourceConfig.dataSource;
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
