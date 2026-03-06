@@ -62,10 +62,8 @@ export class BidBreakdownGridComponent {
   }
 
   private readonly onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinitionView>) => {
-    const original = this.data().find((definition) => definition.id === e.data.id);
-    if (original) {
-      this.bidBreakdownFacade.selectBidBreakdownDefinition(original);
-    }
+    const selectedBidBreakdownDefinition = this.data().find((definition) => definition.id === e.data.id);
+    this.bidBreakdownFacade.selectBidBreakdownDefinition(selectedBidBreakdownDefinition);
     this.router.navigate([`/${BID_BREAKDOWN_VIEW_PATH}`]);
   };
 }

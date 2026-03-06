@@ -3,8 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { BidBreakdownsComponent } from './bid-breakdowns.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('BidBreakdownsComponent', () => {
   let component: BidBreakdownsComponent;
@@ -39,7 +40,7 @@ describe('BidBreakdownsComponent', () => {
     spyOnAllFunctions(bidBreakdownFacade);
 
     await TestBed.configureTestingModule({
-      imports: [BidBreakdownsComponent],
+      imports: [BidBreakdownsComponent, MockModule(SharedUserInterfaceMepSpinnerModule)],
       providers: [{ provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
     }).compileComponents();
 

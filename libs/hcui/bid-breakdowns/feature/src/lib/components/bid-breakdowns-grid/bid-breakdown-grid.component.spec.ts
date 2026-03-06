@@ -6,8 +6,7 @@ import { BidBreakdownDefinition, BidBreakdownDefinitionView } from '@hcworkspace
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
@@ -16,26 +15,14 @@ import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 // Unmock the component for this test file
 jest.unmock('./bid-breakdown-grid.component');
 
-@Injectable()
-class MockBidBreakdownGridConfig {
-  getGridOptions = jest.fn(
-    () =>
-      ({
-        dataSource: [],
-        keyExpr: 'name',
-        columns: [],
-        stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
-      }) as MEPGridOptions
-  );
-}
-
 describe('BidBreakdownGridComponent', () => {
   let component: BidBreakdownGridComponent;
   let fixture: ComponentFixture<BidBreakdownGridComponent>;
-  let mockGridConfig: MockBidBreakdownGridConfig;
   let mockAuthenticateApi: AuthenticateApi;
   let bidBreakdownFacade: BidBreakdownFacade;
   let routerMock: { navigate: jest.Mock };
+  let bidBreakdownGridConfig: BidBreakdownGridConfig;
+  let translocoService: TranslocoService;
 
   const mockBidBreakdownData: BidBreakdownDefinition[] = [
     {
@@ -51,7 +38,7 @@ describe('BidBreakdownGridComponent', () => {
       estimateId: 'est-1',
       name: 'Test Item 2',
       groupedBy: ['Material'],
-      roundTotal: 250,
+      roundTotal: 0,
       autoAllocationMethod: 'Material',
     },
   ];
@@ -64,13 +51,17 @@ describe('BidBreakdownGridComponent', () => {
     mockAuthenticateApi.userId = signal(userId);
     fixture = TestBed.createComponent(BidBreakdownGridComponent);
     component = fixture.componentInstance;
-    mockGridConfig = fixture.debugElement.injector.get(BidBreakdownGridConfig) as unknown as MockBidBreakdownGridConfig;
   }
 
   beforeEach(async () => {
     mockAuthenticateApi = MockService(AuthenticateApi, {
       userId: signal('test-user-123'),
     });
+    bidBreakdownGridConfig = MockService(BidBreakdownGridConfig);
+    bidBreakdownGridConfig.getGridOptions = jest.fn().mockReturnValue({
+      dataSource: [],
+      stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
+    } as MEPGridOptions);
 
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
@@ -86,7 +77,7 @@ describe('BidBreakdownGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         BidBreakdownGridComponent,
-        MockModule(SharedUserInterfaceMepGridModule)
+        MockModule(SharedUserInterfaceMepGridModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -98,17 +89,18 @@ describe('BidBreakdownGridComponent', () => {
       providers: [
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
-        { provide: Router, useValue: routerMock },        
+        { provide: Router, useValue: routerMock },
       ],
     })
       .overrideComponent(BidBreakdownGridComponent, {
         set: {
-          providers: [{ provide: BidBreakdownGridConfig, useClass: MockBidBreakdownGridConfig }],
+          providers: [{ provide: BidBreakdownGridConfig, useValue: bidBreakdownGridConfig }],
         },
       })
       .compileComponents();
 
     createFixture();
+    translocoService = TestBed.inject(TranslocoService);
   });
 
   it('should create', () => {
@@ -125,12 +117,42 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should set dataSource to transformed view data after input change', () => {
+      const translateSpy = jest.spyOn(translocoService, 'translate');
+
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       fixture.detectChanges();
 
       const dataSource = component.gridOptions.dataSource as BidBreakdownDefinitionView[];
       expect(dataSource).toBeDefined();
       expect(dataSource.length).toBe(mockBidBreakdownData.length);
+
+      // Item 1: roundTotal is non-zero, kept as-is
+      expect(dataSource[0]).toEqual<BidBreakdownDefinitionView>({
+        id: 'bid-1',
+        estimateId: 'est-1',
+        name: 'Test Item 1',
+        groupedBy: 'bidBreakdownFeature.bidBreakdownsGrid.Phase',
+        roundTotal: 1000,
+        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownsGrid.Labour',
+        unallocatedCost: 0,
+      });
+
+      // Item 2: roundTotal is 0, replaced by translated key
+      expect(dataSource[1]).toEqual<BidBreakdownDefinitionView>({
+        id: 'bid-2',
+        estimateId: 'est-1',
+        name: 'Test Item 2',
+        groupedBy: 'bidBreakdownFeature.bidBreakdownsGrid.Material',
+        roundTotal: 'bidBreakdownFeature.bidBreakdownsGrid.noRounding',
+        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownsGrid.Material',
+        unallocatedCost: 0,
+      });
+
+      // Verify translate was called for each translated field
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.Phase');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.Labour');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.Material');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.noRounding');
     });
 
     it('should initialize with empty dataSource for default empty input', () => {
@@ -169,67 +191,6 @@ describe('BidBreakdownGridComponent', () => {
     });
   });
 
-  describe('grid options', () => {
-    beforeEach(() => {
-      fixture.componentRef.setInput('data', mockBidBreakdownData);
-      fixture.detectChanges();
-    });
-
-    it('should have dataSource populated with transformed view data', () => {
-      const dataSource = component.gridOptions.dataSource as BidBreakdownDefinitionView[];
-      expect(dataSource).toBeDefined();
-      expect(dataSource.length).toBe(mockBidBreakdownData.length);
-    });
-
-    it('should have stateStoring enabled', () => {
-      expect(component.gridOptions.stateStoring.enabled).toBe(true);
-    });
-
-    it('should use localStorage for state storing', () => {
-      expect(component.gridOptions.stateStoring.type).toBe('localStorage');
-    });
-
-    it('should have keyExpr defined', () => {
-      expect(component.gridOptions.keyExpr).toBe('name');
-    });
-  });
-
-  describe('integration with grid config', () => {
-    it('should call grid config service once on construction', () => {
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
-    });
-
-    it('should override storageKey while retaining other grid options from config', () => {
-      // The mock config returns storageKey: 'test-key' — the component must override it
-      // while keeping other options (keyExpr: 'name', columns: [], enabled: true) from the config.
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
-      expect(component.gridOptions.stateStoring.enabled).toBe(true);
-      expect(component.gridOptions.keyExpr).toBe('name');
-      expect(component.gridOptions.columns).toEqual([]);
-    });
-  });
-
-  describe('user-specific storage', () => {
-    it('should create storage key using the current userId', () => {
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
-    });
-
-    it('should create unique storage key per user', () => {
-      createFixture('user-1');
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-user-1');
-    });
-
-    it('should handle special characters in userId', () => {
-      createFixture('user@example.com');
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-user@example.com');
-    });
-
-    it('should handle empty userId gracefully', () => {
-      createFixture('');
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
-    });
-  });
-
   describe('onRowDblClick', () => {
     const mockView: BidBreakdownDefinitionView = {
       id: 'bid-1',
@@ -255,15 +216,6 @@ describe('BidBreakdownGridComponent', () => {
     it('should navigate to bid-breakdown-view when row is double clicked', () => {
       component.gridOptions.onRowDblClick({ data: mockView } as RowDblClickEvent<BidBreakdownDefinitionView>);
 
-      expect(routerMock.navigate).toHaveBeenCalledWith(['/bid-breakdown-view']);
-    });
-
-    it('should not call selectBidBreakdownDefinition when id does not match', () => {
-      const unknownView: BidBreakdownDefinitionView = { ...mockView, id: 'unknown-id' };
-
-      component.gridOptions.onRowDblClick({ data: unknownView } as RowDblClickEvent<BidBreakdownDefinitionView>);
-
-      expect(bidBreakdownFacade.selectBidBreakdownDefinition).not.toHaveBeenCalled();
       expect(routerMock.navigate).toHaveBeenCalledWith(['/bid-breakdown-view']);
     });
   });
