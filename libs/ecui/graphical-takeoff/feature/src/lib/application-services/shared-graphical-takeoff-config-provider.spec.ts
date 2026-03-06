@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, take } from 'rxjs';
-import {
-  SharedGraphicalTakeoffConfig,
-  SharedGraphicalTakeoffFeatures,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffConfig, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { GraphicalTakeoffCalculatorToggler } from './graphical-takeoff-calculator-toggler';

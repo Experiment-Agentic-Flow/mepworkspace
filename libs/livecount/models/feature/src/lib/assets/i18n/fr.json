@@ -74,17 +74,17 @@
       "selectTemplate": "Sélectionner le modèle...",
       "templateEdited": "Édité"
     },
-    "addModelSuccessMessage": "Les éléments de relevé ont été créés avec succès",
-    "addModelFailureMessage": "Échec de la création des éléments de relevé"
-  },
-  "saveTemplate": {
-    "title": "Enregistrer le modèle",
-    "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
-    "textInputLabel": "Nom du modèle",
-    "continueWithoutSavingBtn": "Continuer sans enregistrer",
-    "saveTemplateBtn": "Enregistrer le modèle"
-  },
-  "deleteTemplate": {
+      "addModelSuccessMessage":"Les éléments de relevé ont été créés avec succès",
+      "addModelFailureMessage":"Échec de la création des éléments de relevé"
+    },
+    "saveTemplate": {
+      "title": "Enregistrer le modèle",
+      "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
+      "textInputLabel": "Nom du modèle",
+      "continueWithoutSavingBtn": "Continuer sans enregistrer",
+      "saveTemplateBtn": "Enregistrer le modèle"
+    },
+    "deleteTemplate": {
     "dialog": {
       "title": "Supprimer le modèle",
       "description": "Êtes-vous sûr de vouloir supprimer le '{{templateName}}' modèle? Cela ne peut pas être annulé.",
@@ -94,35 +94,37 @@
     "deleteSuccess": "Votre modèle '{{templateName}}' a été supprimé.",
     "deleteFail": "Échec de la suppression"
   },
-  "templateOptions": {
-    "buttonText": "Options de modèle",
-    "headerText": "Options de modèle",
-    "saveAs": "Enregistrer comme nouveau modèle",
-    "saveChanges": "Enregistrer les changements",
-    "discardChanges": "Annuler les modifications pour toutes les étapes"
-  },
-  "discardChangesDialog": {
-    "title": "Annuler les modifications pour toutes les étapes",
-    "message": "Êtes-vous sûr de vouloir annuler les modifications apportées au {{templateName}} modèle? Cela ne peut pas être annulé.",
-    "cancel": "Annuler",
-    "discard": "Annuler les modifications"
-  },
-  "saveAs": {
-    "copy": "Copie",
-    "label": "Entrez un nom pour votre nouveau modèle",
-    "placeholder": "Entrez le nom du modèle",
-    "saveButton": "Enregistrer",
-    "cancelButton": "Annuler",
-    "successMessage": "Votre modèle {{templateName}} a été enregistré",
-    "failMessage": "Échec de l'enregistrement"
-  },
-  "saveChanges": {
+    "templateOptions": {
+      "buttonText": "Options de modèle",
+      "headerText": "Options de modèle",
+      "saveAs":"Enregistrer comme nouveau modèle",
+      "saveChanges":"Enregistrer les changements",
+      "discardChanges": "Annuler les modifications pour toutes les étapes"
+    },
+    "discardChangesDialog": {
+      "title": "Annuler les modifications pour toutes les étapes",
+      "message": "Êtes-vous sûr de vouloir annuler les modifications apportées au {{templateName}} modèle? Cela ne peut pas être annulé.",
+      "cancel": "Annuler",
+      "discard": "Annuler les modifications"
+    
+  },  
+    "saveAs": {
+      "copy": "Copie",
+      "label": "Entrez un nom pour votre nouveau modèle",
+      "placeholder": "Entrez le nom du modèle",
+      "saveButton": "Enregistrer",
+      "cancelButton": "Annuler",
+      "successMessage": "Votre modèle {{templateName}} a été enregistré",
+      "failMessage": "Échec de l'enregistrement"
+    },
+    "saveChanges": {
     "successMessage": "Les modifications ont été enregistrées dans le modèle {{templateName}}",
     "failMessage": "Échec de l'enregistrement"
-  },
-
-  "validations": {
-    "modelNameRequiredMessage": "Le nom du modèle est requis"
-  },
-  "modelSelectionDisabledFileTooltip": "e fichier doit être converti au format TrimBIM avant de pouvoir être ajouté à un travail. Pour vérifier l'état ou initier la conversion, ouvrez ce fichier dans Trimble Connect ou dans le Gestionnaire de documents de LiveCount."
-}
+    },
+    
+    "validations": {
+      "modelNameRequiredMessage": "Le nom du modèle est requis"
+    },
+    "modelSelectionDisabledFileTooltip": "e fichier doit être converti au format TrimBIM avant de pouvoir être ajouté à un travail. Pour vérifier l'état ou initier la conversion, ouvrez ce fichier dans Trimble Connect ou dans le Gestionnaire de documents de LiveCount."
+  }
+  

@@ -1,350 +1,275 @@
-import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { CostTypeDto, CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
-import { Transition } from './transition';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { EMPTY, empty, of } from 'rxjs';
-import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
-import { FormulaDto } from '@hcworkspace/ecui/shared/formulas/model';
-import { FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import {
-  Estimate,
-  EstimateLoader,
-  EstimateDataSource,
-  EstimateItem,
-  EstimateDataAccess,
-  EstimateChangeNotifier,
-  CostItem,
-  CostType,
-} from '@hcworkspace/ecui/shared/estimates/feature';
-import { ViewState } from '@hcworkspace/ecui/ui-common';
-import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
+import { WbsHierarchy } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { CostTypeDto, CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { Transition } from "./transition";
+import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
+import { EMPTY, empty, of } from "rxjs";
+import { TestBed } from "@angular/core/testing";
+import { RouterTestingModule } from "@angular/router/testing";
+import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
+import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
+import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
+import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
+import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem, EstimateDataAccess, EstimateChangeNotifier, CostItem, CostType } from "@hcworkspace/ecui/shared/estimates/feature";
+import { ViewState } from "@hcworkspace/ecui/ui-common";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { ViewInfoLoader } from '../../../views/view-info-loader';
-import { TypeId } from '../../../data/TypeId';
-import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { StateService } from '../../../application-services/state.service';
+import { TypeId } from "../../../data/TypeId";
+import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
+import { StateService } from "../../../application-services/state.service";
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { StoreModule } from "@ngrx/store";
+import { EffectsModule } from "@ngrx/effects";
+import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 describe('transition', () => {
-  let estimate: Estimate;
-  let transition: Transition;
-  const esSvc = <any>{
-    update: (value: MEPEstimateDto) => of(value),
-  };
-  const eiSvc = <any>{
-    // batchdelete(request: any) { return of(request) },
-    delete: (id: any) => of(true),
-    // batchaddOldTakeoffService(request: any) { return of(request) },
-    add: (dto: any) => of(dto),
-    addEstimateItems: (value: string[]) => of([]),
-  };
-  const totalSvc = <any>{
-    updateEstimateTotalsById(item: any) {
-      return of(true);
-    },
-    createEstimateTotals(item: any) {
-      return of(item);
-    },
-    deleteEstimateTotalsById(id: string) {
-      return of(true);
-    },
-  };
-  const wbsLoadSave = <any>{
-    updateWbsEstimateIntersects(item: any) {
-      return of(true);
-    },
-    addOrUpdateWbsEstimateIntersects(item: any) {
-      return of(item);
-    },
-    deleteWbsEstimateIntersects(id: string) {
-      return of(true);
-    },
-    get wbsItemIntersectsUpdated$() {
-      return of(undefined);
-    },
-    get wbsItemIntersectsUpdateFailed$() {
-      return of(undefined);
-    },
-    get wbsItemIntersectsDeleted$() {
-      return of(undefined);
-    },
-    get wbsItemIntersectsDeleteFailed$() {
-      return of(undefined);
-    },
-  };
-  const ecNotifier = new EstimateChangeNotifier();
+    let estimate: Estimate;
+    let transition: Transition;
+    const esSvc = <any> {
+      update: (value: MEPEstimateDto) => of(value)
+    };    
+    const eiSvc = <any>{
+      // batchdelete(request: any) { return of(request) },
+        delete: (id: any) => of(true),
+      // batchaddOldTakeoffService(request: any) { return of(request) },
+        add: (dto: any) => of(dto),
+        addEstimateItems: (value: string[]) => of([])
+    };
+    const totalSvc = <any>{
+        updateEstimateTotalsById(item: any) { return of(true); },
+        createEstimateTotals(item: any) { return of(item); },
+        deleteEstimateTotalsById(id: string) { return of(true); }
+    };
+    const wbsLoadSave = <any>{
+        updateWbsEstimateIntersects(item: any) { return of(true); },
+        addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
+        deleteWbsEstimateIntersects(id: string) { return of(true); },
+        get wbsItemIntersectsUpdated$() {return of(undefined)},
+        get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
+        get wbsItemIntersectsDeleted$() {return of(undefined)},
+        get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+    };
+    const ecNotifier = new EstimateChangeNotifier();
 
-  const formulaServiceStub = <any>{
-    getFormulas() {
-      return of([new FormulaDto()]);
-    },
-    getById(id: string) {
-      return of(new FormulaDto());
-    },
-  };
+    const formulaServiceStub = <any>{
+        getFormulas() { return of([new FormulaDto()]); },
+        getById(id: string) { return of(new FormulaDto()); }
+      };
 
-  const formulaRepositoryStub = <any>{
-    getFormulas() {
-      return of([new FormulaDto()]);
-    },
-    getById(id: string) {
-      return of(new FormulaDto());
-    },
-  };
+      const formulaRepositoryStub = <any>{
+        getFormulas() { return of([new FormulaDto()]); },
+        getById(id: string) { return of(new FormulaDto()); }
+      };
 
-  const stateServiceStub = <any>{
-    get userSettings$() {
-      return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: '' } } });
-    },
-    saveUserSettings: () => {},
-    get isUserSettingsLoaded$() {
-      return of(EMPTY);
-    },
-  };
-
-  const userAppSettingManagerStub = <any>{
-    getSettingByKeys(key) {
-      return of();
-    },
-
-    setSettingByKeys(value, key) {},
-
-    getSettings() {
-      return of({});
-    },
-  };
-
-  const createEstimateWithLaborCostType = (enableRateTables: boolean) => {
-    const localEstimate = new Estimate('unit-test', 'Unit Test Estimate');
-    localEstimate.enableRateTables = enableRateTables;
-
-    const laborCostType = new CostType(localEstimate, localEstimate.getNewRecordId(), 'Labor', 'LAB');
-    laborCostType.costCategory = CostCategory.Labor;
-    laborCostType.displayNameCode = 'Code';
-    laborCostType.displayNameLabEqDatabaseName = 'Database';
-    laborCostType.displayNameLabEqRateTableName = 'Rate Table';
-    laborCostType.displayNameLabEqRateTableColumnName = 'Rate Column';
-    localEstimate.costTypes.add(laborCostType);
-
-    return { estimate: localEstimate, laborCostType };
-  };
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-        FormulasModule,
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-      ],
-      providers: [
-        TranslocoHelper.provide(),
-        { provide: FormulaService, useFactory: () => formulaServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-        {
-          provide: LaborEquipDatabasesConfig,
-          useValue: { laborEquipDatabasesURI: 'http://localhost:49792/laborequipdatabases' },
+      const stateServiceStub = <any>{
+        get userSettings$() {
+          return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
         },
-      ],
-    }).compileComponents();
-  });
+        saveUserSettings: () => {},
+        get isUserSettingsLoaded$() {
+          return of(EMPTY);
+        }
+      };
 
-  beforeEach(() => {
-    estimate = new Estimate('', '');
-    //settingsServiceFacade = Inject(SettingsServiceFacade);
-    const trans: TranslocoService = TestBed.inject(TranslocoService);
-    const settings: StateService = TestBed.inject(StateService);
-    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const vil = new ViewInfoLoader(trans, service, settings);
-    const el = new EstimateLoader();
-    transition = new Transition(new ViewState(), el, undefined, trans, vil, undefined);
-  });
+      const userAppSettingManagerStub = <any>{
+        getSettingByKeys(key) {
+          return of();
+        },
+  
+        setSettingByKeys(value, key) {},
+  
+        getSettings() {
+          return of({});
+        },
+      };
 
-  it('should be created', () => {
-    expect(transition).toBeTruthy();
-    // Just for coverage
-    transition.setUpViewManagerForEstimate(undefined, TypeId.TotalsPageRowItem);
-  });
+      const createEstimateWithLaborCostType = (enableRateTables: boolean) => {
+        const localEstimate = new Estimate("unit-test", "Unit Test Estimate");
+        localEstimate.enableRateTables = enableRateTables;
 
-  it('should get-set-CostTypes', () => {
-    EstimateDataSource.buildMockEstimate(estimate);
-    transition.setCostTypes([]);
-    let got = transition.getCostTypes(estimate);
-    expect(got.length).toBe(0);
+        const laborCostType = new CostType(localEstimate, localEstimate.getNewRecordId(), "Labor", "LAB");
+        laborCostType.costCategory = CostCategory.Labor;
+        laborCostType.displayNameCode = "Code";
+        laborCostType.displayNameLabEqDatabaseName = "Database";
+        laborCostType.displayNameLabEqRateTableName = "Rate Table";
+        laborCostType.displayNameLabEqRateTableColumnName = "Rate Column";
+        localEstimate.costTypes.add(laborCostType);
 
-    transition.setCostTypes(undefined);
-    got = transition.getCostTypes(estimate);
-    expect(got.length).toBe(0);
+        return { estimate: localEstimate, laborCostType };
+      };
 
-    const ct = new CostTypeDto();
-    ct.id = '1';
-    ct.name = 'name';
-    ct.code = 'code';
-    const est = new Estimate('2', 'estName');
-    const costTypes = [ct];
-    transition.setCostTypes(costTypes);
-    got = transition.getCostTypes(est);
-    expect(got.length).toBe(1);
-  });
+    beforeEach(async() => {
+        await TestBed.configureTestingModule({
+            imports: [RouterTestingModule, 
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              FormulasModule, StoreModule.forRoot({}), EffectsModule.forRoot([])
+            ],
+            providers: [
+                TranslocoHelper.provide(),
+                { provide: FormulaService, useFactory: () => formulaServiceStub },
+                { provide: StateService, useFactory: () => stateServiceStub },
+                { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+                { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+                { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
+            ]
+        }).compileComponents();
+    });
 
-  it('should get-set-estimate', () => {
-    EstimateDataSource.buildMockEstimate(estimate);
-    transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
-    const got = transition.estimate;
-    expect(got === estimate).toBeTruthy();
-  });
+    beforeEach(() => {
+        estimate = new Estimate("", "");
+        //settingsServiceFacade = Inject(SettingsServiceFacade);
+        const trans:TranslocoService = TestBed.inject(TranslocoService);
+        const settings:StateService = TestBed.inject(StateService);
+        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+        const vil = new ViewInfoLoader(trans, service, settings);
+        const el = new EstimateLoader();
+        transition = new Transition(new ViewState(), el, undefined, trans, vil, undefined);
+    });
 
-  // it('should initialize', () => {
-  //     transition.initialize();
-  //     transition.getWbsItems();
-  //     expect(this.allFields).toBeTruthy();
-  // });
+    it('should be created', () => {
+        expect(transition).toBeTruthy();
+        // Just for coverage
+        transition.setUpViewManagerForEstimate(undefined, TypeId.TotalsPageRowItem);
+    });
 
-  // TODO: - skip this for build failure
-  xit('should setupFieldInfos', () => {
-    EstimateDataSource.buildMockEstimate(estimate);
-    transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
-    const costType = new CostTypeDto();
-    transition.setCostTypes([costType]);
-    transition.setupFieldInfos(estimate);
+    it('should get-set-CostTypes', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
+        transition.setCostTypes([]);
+        let got = transition.getCostTypes(estimate);
+        expect(got.length).toBe(0);
 
-    expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
-  });
+        transition.setCostTypes(undefined);
+        got = transition.getCostTypes(estimate);
+        expect(got.length).toBe(0);
 
-  it('should load New Wbs Types', () => {
-    EstimateDataSource.buildMockEstimate(estimate);
-    transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
+        const ct = new CostTypeDto();
+        ct.id= '1';
+        ct.name = 'name';
+        ct.code = 'code';
+        const est = new Estimate('2', 'estName');
+        const costTypes = [ct];
+        transition.setCostTypes(costTypes);
+        got = transition.getCostTypes(est);
+        expect(got.length).toBe(1);
+    });
 
-    const wbsHierarchy = new WbsHierarchy();
-    wbsHierarchy.name = 'test wbs';
-    transition.loadNewWbsHierarchy(wbsHierarchy, TypeId.EstimateItem);
+    it('should get-set-estimate', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
+        const got = transition.estimate;
+        expect(got === estimate).toBeTruthy();
+    });
 
-    expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
-  });
+    // it('should initialize', () => {
+    //     transition.initialize();
+    //     transition.getWbsItems();
+    //     expect(this.allFields).toBeTruthy();
+    // });
 
-  it('should include labor rate table fields when rate tables are enabled', () => {
-    const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(true);
+    // TODO: - skip this for build failure
+    xit('should setupFieldInfos', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
+        const costType = new CostTypeDto();
+        transition.setCostTypes([ costType]);
+        transition.setupFieldInfos(estimate);
 
-    transition.setupFieldInfos(localEstimate);
+        expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
+    });
 
-    const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map((field) => field.fieldName);
-    const rateTableNameField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('labEqRateTableName')
-    );
-    const rateTableColumnField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('labEqRateTableColumnName')
-    );
+    it('should load New Wbs Types', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
 
-    expect(fieldNames).toContain(rateTableNameField);
-    expect(fieldNames).toContain(rateTableColumnField);
-  });
+        const wbsHierarchy = new WbsHierarchy();
+        wbsHierarchy.name = "test wbs";
+        transition.loadNewWbsHierarchy(wbsHierarchy, TypeId.EstimateItem);
 
-  it('should omit labor rate table fields when rate tables are disabled', () => {
-    const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(false);
+        expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
+    });
 
-    transition.setupFieldInfos(localEstimate);
+    it('should include labor rate table fields when rate tables are enabled', () => {
+      const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(true);
 
-    const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map((field) => field.fieldName);
-    const rateTableNameField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('labEqRateTableName')
-    );
-    const rateTableColumnField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('labEqRateTableColumnName')
-    );
-    const costCodeField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('code')
-    );
+      transition.setupFieldInfos(localEstimate);
 
-    expect(fieldNames).not.toContain(rateTableNameField);
-    expect(fieldNames).not.toContain(rateTableColumnField);
-    expect(fieldNames).toContain(costCodeField);
-  });
+      const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableColumnName"));
 
-  it('should include isActive field when alternates are enabled', () => {
-    const { estimate: estimate, laborCostType } = createEstimateWithLaborCostType(false);
-    estimate.enableAlternates = true;
+      expect(fieldNames).toContain(rateTableNameField);
+      expect(fieldNames).toContain(rateTableColumnField);
+    });
 
-    transition.setupFieldInfos(estimate);
+    it('should omit labor rate table fields when rate tables are disabled', () => {
+      const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(false);
 
-    const isActiveField = (transition as any).allEstimateItemFields.find((field) => field.fieldName == 'isActive');
+      transition.setupFieldInfos(localEstimate);
 
-    expect(isActiveField).not.toBe(undefined);
-  });
+      const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableColumnName"));
+      const costCodeField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("code"));
 
-  it('should not include isActive field when alternates are disabled', () => {
-    const { estimate: estimate, laborCostType } = createEstimateWithLaborCostType(false);
-    estimate.enableAlternates = false;
+      expect(fieldNames).not.toContain(rateTableNameField);
+      expect(fieldNames).not.toContain(rateTableColumnField);
+      expect(fieldNames).toContain(costCodeField);
+    });
 
-    transition.setupFieldInfos(estimate);
+    it('should include isActive field when alternates are enabled', () => {
+      const { estimate: estimate, laborCostType } = createEstimateWithLaborCostType(false);
+      estimate.enableAlternates = true;
 
-    const isActiveField = (transition as any).allEstimateItemFields.find((field) => field.fieldName == 'isActive');
+      transition.setupFieldInfos(estimate);
 
-    expect(isActiveField).toBe(undefined);
-  });
+      const isActiveField = (transition as any).allEstimateItemFields.find((field) => field.fieldName == 'isActive');
 
-  it('should omit labor rate table fields when rate tables are disabled', () => {
-    const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(false);
+      expect(isActiveField).not.toBe(undefined);
+    });
 
-    transition.setupFieldInfos(localEstimate);
+    it('should not include isActive field when alternates are disabled', () => {
+      const { estimate: estimate, laborCostType } = createEstimateWithLaborCostType(false);
+      estimate.enableAlternates = false;
 
-    const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map((field) => field.fieldName);
-    const rateTableNameField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('labEqRateTableName')
-    );
-    const rateTableColumnField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('labEqRateTableColumnName')
-    );
-    const costCodeField = FieldPath.makeObjectPath(
-      EstimateItem.nameof('costItemsByCode'),
-      laborCostType.code,
-      CostItem.nameof('code')
-    );
+      transition.setupFieldInfos(estimate);
 
-    expect(fieldNames).not.toContain(rateTableNameField);
-    expect(fieldNames).not.toContain(rateTableColumnField);
-    expect(fieldNames).toContain(costCodeField);
-  });
+      const isActiveField = (transition as any).allEstimateItemFields.find((field) => field.fieldName == 'isActive');
 
-  it('should handle estimatePartAdded', () => {
-    EstimateDataSource.buildMockEstimate(estimate);
-    transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
-    const wbsHierarchy = new WbsHierarchy();
-    transition.setWbsHierarchies([wbsHierarchy], '');
-    const costType = new CostTypeDto();
-    transition.setCostTypes([costType]);
+      expect(isActiveField).toBe(undefined);
+    });
 
-    const estimateItem = new EstimateItem(estimate, '');
-    transition.setEstimateItems([estimateItem]);
+    it('should omit labor rate table fields when rate tables are disabled', () => {
+      const { estimate: localEstimate, laborCostType } = createEstimateWithLaborCostType(false);
 
-    expect(transition.estimateViewRecManager.estimate === estimate);
-  });
+      transition.setupFieldInfos(localEstimate);
+
+      const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableColumnName"));
+      const costCodeField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("code"));
+
+      expect(fieldNames).not.toContain(rateTableNameField);
+      expect(fieldNames).not.toContain(rateTableColumnField);
+      expect(fieldNames).toContain(costCodeField);
+    });
+
+    it('should handle estimatePartAdded', () => {
+      EstimateDataSource.buildMockEstimate(estimate);
+      transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
+      const wbsHierarchy = new WbsHierarchy();
+      transition.setWbsHierarchies([ wbsHierarchy],'');
+      const costType = new CostTypeDto();
+      transition.setCostTypes([ costType]);
+
+      const estimateItem = new EstimateItem(estimate, "");
+      transition.setEstimateItems([estimateItem]);
+
+      expect(transition.estimateViewRecManager.estimate === estimate);
+    });
 });

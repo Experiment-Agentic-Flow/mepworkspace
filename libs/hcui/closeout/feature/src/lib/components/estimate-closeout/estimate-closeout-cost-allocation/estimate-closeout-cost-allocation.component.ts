@@ -1,14 +1,4 @@
-import {
-  AfterViewInit,
-  Component,
-  DestroyRef,
-  ElementRef,
-  inject,
-  signal,
-  computed,
-  input,
-  ViewChild,
-} from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, debounceTime } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -64,15 +54,11 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
 
   constructor() {
     const savedSize = this.localStorageService.get<number>(this.storageKey);
-    this.bottomPanelSize =
-      savedSize ?? this.defaultBottomPanelSize() ?? Math.floor(window.innerHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
+    this.bottomPanelSize = savedSize ?? this.defaultBottomPanelSize() ?? Math.floor(window.innerHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
     this.gridAreaSize = window.innerHeight - this.bottomPanelSize;
 
     fromEvent(window, 'resize')
-      .pipe(
-        debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS),
-        takeUntilDestroyed(this.destroyRef)
-      )
+      .pipe(debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.applyLatestSplitSize();
         this.refreshGrid();

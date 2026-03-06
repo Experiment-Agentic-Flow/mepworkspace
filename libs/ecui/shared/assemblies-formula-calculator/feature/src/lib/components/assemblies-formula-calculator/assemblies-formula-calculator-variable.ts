@@ -8,8 +8,7 @@ export class AssembliesFormulaCalculatorVariable {
 
   readonly variable: Variable;
   readonly textInputLogic: TextInputLogic;
-  readonly choicesSearchProvider: CodeNumberAndNameSearchProvider<VariableChoice> =
-    new CodeNumberAndNameSearchProvider<VariableChoice>();
+  readonly choicesSearchProvider: CodeNumberAndNameSearchProvider<VariableChoice> = new CodeNumberAndNameSearchProvider<VariableChoice>();
 
   constructor(variable: Variable) {
     this.variable = variable;

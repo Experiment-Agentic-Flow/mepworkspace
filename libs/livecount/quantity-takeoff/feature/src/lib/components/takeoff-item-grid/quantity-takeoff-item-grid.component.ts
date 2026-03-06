@@ -186,7 +186,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           }
           return;
         }
-
+        
         // When columns are added/removed/reordered through the Manage Properties feature,
         // this flag is set to true, and we need to apply those changes before continuing
         if (this.areManagePropertyChangesPending) {

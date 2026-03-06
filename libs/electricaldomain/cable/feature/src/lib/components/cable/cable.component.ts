@@ -12,11 +12,7 @@ import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@js
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
-import {
-  customerConfigRoute,
-  languageEnglish,
-  noExternalNavRequired,
-} from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { customerConfigRoute, languageEnglish, noExternalNavRequired } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
@@ -24,44 +20,44 @@ import { GainsightHelperService } from 'libs/electricaldomain/common/data-access
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { Observable, switchMap } from 'rxjs';
-import { CableFacade } from '../../../../../data-access/src/lib/+state/cable.facade';
-import { CableEntity, ViewCable } from '../../../../../data-access/src/lib/+state/cable.models';
+import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
+import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+state/cable.models";
 import { loader, providerUiConfig } from '../../transloco.scope';
 
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable',
-  imports: [
-    CommonModule,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
-    RouterModule,
-    TranslocoDirective,
-    UiconfigDirective,
-  ],
-  templateUrl: './cable.component.html',
-  styleUrls: ['./cable.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'cable',
-      loader: loader,
-    }),
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-    provideUiConfig(...providerUiConfig),
-    LocaleService,
-    {
-      provide: LOCALE_ID,
-      useFactory: (localeService: LocaleService) => localeService.getLocale(),
-      deps: [LocaleService],
-    },
-  ],
+    selector: 'mep-cable',
+    imports: [CommonModule,
+        MatToolbarModule,
+        MatSidenavModule,
+        MatListModule,
+        RouterModule,
+        TranslocoDirective,
+        UiconfigDirective
+    ],
+    templateUrl: './cable.component.html',
+    styleUrls: ['./cable.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'cable',
+            loader: loader,
+        }),
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+        provideUiConfig(...providerUiConfig),
+        LocaleService,
+        {
+            provide: LOCALE_ID,
+            useFactory: (localeService: LocaleService) => localeService.getLocale(),
+            deps: [LocaleService]
+        }
+    ]
 })
+
 export class CableComponent {
   private readonly gainsightHelperService = inject(GainsightHelperService);
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
@@ -79,17 +75,9 @@ export class CableComponent {
   isApplyEnabled$: Observable<boolean>;
   private noExternalNavRequired: boolean = false;
 
-  constructor(
-    private cableFacade: CableFacade,
-    private readonly store: Store<CableEntity>,
-    route: ActivatedRoute,
-    private translocoService: TranslocoService,
-    private saveService: ProtectivedeviceSaveService,
-    private uiConfigReaderService: UiConfigReaderService,
-    private protectivedDeviceFacade: ProtectivedeviceFacade,
-    private router: Router,
-    private applyService: ApplyStateService
-  ) {
+  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
+    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService,
+    private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router, private applyService: ApplyStateService) {
     this.noExternalNavRequired = this.router.currentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.cable$ = this.cableFacade.fetchedCable$;
     this.isApplying$ = cableFacade.applying$;
@@ -105,14 +93,14 @@ export class CableComponent {
     translocoService.setDefaultLang(languageEnglish);
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     if (!translocoService.isLang(lang)) {
-      console.log('Language does not exist:', lang);
+      console.log("Language does not exist:", lang);
       lang = languageEnglish;
     }
     translocoService.setActiveLang(lang);
 
     //TODO: Move this to service?
-    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? '';
-    if (configKey.length > 0) {
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if(configKey.length > 0){
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
 
@@ -124,14 +112,11 @@ export class CableComponent {
           this.projectId = params['projectId'] ?? '';
           this.cableId = params['cableId'] ?? '';
           return this.cableFacade.fetchedCable$;
-        })
-      )
+        }
+      ))
       .subscribe((cable) => {
         if (!cable) {
-          if (
-            this.uiConfigReaderService.getUiConfig('cable.navigation.protection')?.visible &&
-            !this.noExternalNavRequired
-          ) {
+          if (this.uiConfigReaderService.getUiConfig('cable.navigation.protection')?.visible && !this.noExternalNavRequired) {
             this.protectivedDeviceFacade.getCombinationOptionsForConductor(this.projectId, this.cableId);
           }
           this.store.dispatch(getCableOptions({ projectId: this.projectId, cableId: this.cableId }));
@@ -142,7 +127,7 @@ export class CableComponent {
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
-    console.log('Saving cable..');
+    console.log("Saving cable..")
     console.log(cable);
     this.store.dispatch(applyCableChanges({ projectId: projectId, cableId: cableId, cable: cable }));
 

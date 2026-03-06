@@ -4,5 +4,5 @@ export enum CostGroupType {
   Overhead = 'Overhead',
   Prelims = 'Prelims',
   Quotes = 'Quotes',
-  SubContractor = 'Subcontractor',
+  SubContractor = 'Subcontractor'
 }

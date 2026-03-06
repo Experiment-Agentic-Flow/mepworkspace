@@ -147,14 +147,20 @@ export class QuantityTakeoffManagerFacade {
   }
 
   createSaveTakeoffWithAnnotationsSignalRConnection() {
-    this.store.dispatch(quantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection());
+    this.store.dispatch(
+      quantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection()
+    );
   }
 
   disconnectSaveTakeoffWithAnnotationsSignalR() {
     this.store.dispatch(quantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR());
   }
 
-  updateTakeoffEntry(itemToUpdate: ConnectFileItem, propertyName: string, parentToUpdate?: ConnectFileItem) {
+  updateTakeoffEntry(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ) {
     this.store.dispatch(
       quantityTakeoffManagerAction.updateTakeoffEntry({
         itemToUpdate,

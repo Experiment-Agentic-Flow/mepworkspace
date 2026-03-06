@@ -36,9 +36,12 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
+
 
 /**
  * Interface for the fresh data object used in reprocessing checks
@@ -495,7 +498,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
   }
 
-  /**
+   /**
    * Download connect models from provided model list and save them to OPFS
    * Only downloads models that don't already exist, preserving existing connect-files
    * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl
@@ -661,7 +664,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Fetch fresh data from server APIs
    * Applies error fallbacks to ensure graceful degradation
    */
-  private fetchFreshData(hasModels: boolean, connectFileIds: string[]): Observable<FreshData> {
+  private fetchFreshData(
+    hasModels: boolean,
+    connectFileIds: string[]
+  ): Observable<FreshData> {
     return forkJoin({
       psetDefinitions: hasModels
         ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(catchError(() => of([])))
@@ -789,7 +795,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Determine if reprocessing is needed based on metadata comparison
    * Returns true if any data has changed or metadata doesn't exist
    */
-  private shouldReprocess(existingMetadata: ProcessingMetadata | null, currentChecksums: DataChecksums): boolean {
+  private shouldReprocess(
+    existingMetadata: ProcessingMetadata | null,
+    currentChecksums: DataChecksums
+  ): boolean {
     // First-time processing: no metadata exists
     if (!existingMetadata) {
       return true;

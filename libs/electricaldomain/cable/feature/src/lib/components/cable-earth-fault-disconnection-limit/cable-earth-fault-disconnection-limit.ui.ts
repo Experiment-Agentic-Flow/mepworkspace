@@ -64,8 +64,7 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
     this.cableFacade.updateEarthFaultDisconnectionLimit(this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
       ComponentId: this.cableFacade.cableIdSignal(),
-      MaxDisconnectionTimeMode: modeName,
-    });
+      MaxDisconnectionTimeMode: modeName });
   }
 
   updateDisconnectionTime(): void {

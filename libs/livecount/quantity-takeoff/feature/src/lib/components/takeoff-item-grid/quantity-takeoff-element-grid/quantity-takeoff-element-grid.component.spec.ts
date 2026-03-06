@@ -122,12 +122,11 @@ describe('TakeoffElementGridComponent', () => {
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
         {
-          provide: FeatureFlagsApi,
-          useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false) },
+          provide: FeatureFlagsApi,useValue: {getFlagStatus: jest.fn().mockReturnValue(() => false),},
         },
         provideMockStore(),
         provideMockActions(() => actions$),
-        provideZoneChangeDetection(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -566,10 +565,10 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(component.gridOptions.selection).not.toEqual(
         expect.objectContaining({
-          mode: 'multiple',
-          selectAllMode: 'page',
-          allowSelectAll: true,
-          showCheckBoxesMode: 'onClick',
+         mode: 'multiple',
+         selectAllMode: 'page',
+         allowSelectAll: true,
+         showCheckBoxesMode: 'onClick',
         })
       );
     });

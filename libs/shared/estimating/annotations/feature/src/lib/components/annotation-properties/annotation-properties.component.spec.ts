@@ -83,7 +83,7 @@ describe('AnnotationPropertiesComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
-        provideZoneChangeDetection(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

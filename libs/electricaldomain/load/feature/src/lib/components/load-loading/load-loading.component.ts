@@ -6,28 +6,31 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { LoadFacade, Loading, LoadingOptions, TruePowerOptions } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
-import {
-  decimalPlaceFormatter,
-  isNumberValid,
-  numberValidationErrorShort,
-  numberValidationErrorShortWithIntegerCheck,
-} from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort, numberValidationErrorShortWithIntegerCheck } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { distinctUntilChanged, filter } from 'rxjs';
 
+
 @Component({
-  selector: 'mep-load-loading',
-  templateUrl: './load-loading.component.html',
-  styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatTooltipModule, ReactiveFormsModule, TranslocoDirective],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-    }),
-  ],
+    selector: 'mep-load-loading',
+    templateUrl: './load-loading.component.html',
+    styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    imports: [
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatTooltipModule,
+        ReactiveFormsModule,
+        TranslocoDirective
+    ],
+    providers: [
+        provideTranslocoScope({
+            scope: 'load',
+            loader: loader,
+        }),
+    ]
 })
 export class LoadLoadingComponent implements OnInit {
   static validationGroup = 'Loading';
@@ -57,78 +60,69 @@ export class LoadLoadingComponent implements OnInit {
   constructor(
     private readonly loadFacade: LoadFacade,
     private translocoService: TranslocoService,
-    private applyService: ApplyStateService
-  ) {
+    private applyService: ApplyStateService) 
+    {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
     this.isValidTruePower = true;
-    this.truePowerPlaceholder = this.translocoService.translate('load.loading.truePower');
+    this.truePowerPlaceholder = this.translocoService.translate("load.loading.truePower");
 
     this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
 
     this.initializeFormating();
+    
+    this.loadFacade.fetchedLoadingOptions$.pipe(
+      filter((loadingOptions): loadingOptions is LoadingOptions => loadingOptions != null),
+      distinctUntilChanged(),
+      takeUntilDestroyed()).subscribe(loadingOptions => {
+      //console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
 
-    this.loadFacade.fetchedLoadingOptions$
-      .pipe(
-        filter((loadingOptions): loadingOptions is LoadingOptions => loadingOptions != null),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
-      .subscribe((loadingOptions) => {
-        //console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
+      this.loadingOptions = loadingOptions;
 
-        this.loadingOptions = loadingOptions;
+      //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
 
-        //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
+      this.ValidateLoading();
+    });
 
-        this.ValidateLoading();
-      });
+    this.loadFacade.fetchedLoad$.pipe(
+      filter((loading): loading is { loading: Loading } => loading != null),
+      distinctUntilChanged(),
+      takeUntilDestroyed()).subscribe(load => {
+      //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
+      this.loading = load.loading ? { ...load.loading } : null;
+      this.initializeDesignCurrent();
 
-    this.loadFacade.fetchedLoad$
-      .pipe(
-        filter((loading): loading is { loading: Loading } => loading != null),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
-      .subscribe((load) => {
-        //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
-        this.loading = load.loading ? { ...load.loading } : null;
-        this.initializeDesignCurrent();
+      this.ValidateLoading();
+      
+      //console.log("%cLoading %o", "background: black; color: LightGreen", this.loading);
+    });
 
-        this.ValidateLoading();
+    this.loadFacade.truePowerOptions$.pipe(
+      filter((truePowerOpts): truePowerOpts is TruePowerOptions => truePowerOpts != null),
+      distinctUntilChanged(),
+      takeUntilDestroyed()).subscribe(truePowerOpts => {
+      //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
 
-        //console.log("%cLoading %o", "background: black; color: LightGreen", this.loading);
-      });
+      this.truePowerOptions = truePowerOpts;
+      this.initializeCalculatedTruePower();
 
-    this.loadFacade.truePowerOptions$
-      .pipe(
-        filter((truePowerOpts): truePowerOpts is TruePowerOptions => truePowerOpts != null),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
-      .subscribe((truePowerOpts) => {
-        //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
+      //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
 
-        this.truePowerOptions = truePowerOpts;
-        this.initializeCalculatedTruePower();
+      this.isValidTruePower = this.truePowerOptions ? this.hasVoltage() && isNumberValid(this.calculatedTruePower, this.truePowerOptions) 
+                                                    : this.hasVoltage();
 
-        //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
+      this.truePowerPlaceholder = 
+        this.isValidTruePower 
+        ? this.translocoService.translate("load.loading.truePower")
+        : this.translocoService.translate("load.general.notApplicable");
 
-        this.isValidTruePower = this.truePowerOptions
-          ? this.hasVoltage() && isNumberValid(this.calculatedTruePower, this.truePowerOptions)
-          : this.hasVoltage();
-
-        this.truePowerPlaceholder = this.isValidTruePower
-          ? this.translocoService.translate('load.loading.truePower')
-          : this.translocoService.translate('load.general.notApplicable');
-
-        this.loadFacade.updateDetailsValidationErrors(
-          this.isValidTruePower,
-          LoadLoadingComponent.validationGroup,
-          this.truePowerInputName
-        );
-      });
+      this.loadFacade.updateDetailsValidationErrors(
+        this.isValidTruePower,
+        LoadLoadingComponent.validationGroup,
+        this.truePowerInputName
+      );        
+    });
   }
 
   initializeFormating(): void {
@@ -151,38 +145,32 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   initializeDesignCurrent(): void {
-    if (!this.loading || !this.loadingOptions) {
-      return;
-    }
+    if (!this.loading || !this.loadingOptions) { return; }
 
     if (this.formatDesignCurrent) {
       this.designCurrent = decimalPlaceFormatter(this.loading.current, this.loadingOptions.current.decimalPlaces);
-    } else {
+    }
+    else {
       this.designCurrent = this.loading.current;
     }
   }
 
   initializeCalculatedTruePower(): void {
-    if (!this.truePowerOptions) {
-      return;
-    }
+    if (!this.truePowerOptions) { return; }
 
     if (this.formatCalculatedTruePower) {
-      this.calculatedTruePower = decimalPlaceFormatter(
-        this.truePowerOptions.calculatedTruePower,
-        this.truePowerOptions.decimalPlaces
-      );
-    } else {
+      this.calculatedTruePower = decimalPlaceFormatter(this.truePowerOptions.calculatedTruePower, this.truePowerOptions.decimalPlaces);
+    }
+    else {
       this.calculatedTruePower = this.truePowerOptions.calculatedTruePower;
     }
   }
 
   ValidateLoading(): void {
-    if (!this.loadingOptions || !this.loading) {
-      return;
-    }
+    if (!this.loadingOptions || !this.loading) { return; }
 
     if (this.loadingOptions.current) {
+
       this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions.current);
     }
 
@@ -193,6 +181,7 @@ export class LoadLoadingComponent implements OnInit {
     );
 
     if (this.loadingOptions.powerFactor) {
+
       this.isValidPowerFactor = isNumberValid(this.loading.powerFactor, this.loadingOptions.powerFactor);
     }
 
@@ -203,6 +192,7 @@ export class LoadLoadingComponent implements OnInit {
     );
 
     if (this.loadingOptions.thirdHarmonic) {
+
       this.isValidThirdHarmonic = isNumberValid(this.loading.thirdHarmonic, this.loadingOptions.thirdHarmonic);
     }
 
@@ -228,11 +218,10 @@ export class LoadLoadingComponent implements OnInit {
     //console.log(this.truePowerOptions?.voltage);
     return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
   }
-
+  
   onDesignCurrentEditing(model: NgModel): void {
-    if (!this.loadingOptions?.current) {
-      return;
-    }
+    
+    if (!this.loadingOptions?.current) { return; }
 
     this.isValidDesignCurrent = isNumberValid(model.value, this.loadingOptions.current);
 
@@ -244,13 +233,12 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   onDesignCurrentEditComplete(designCurrent: number | null): void {
-    if (!this.loadingOptions?.current || !designCurrent) {
-      return;
-    }
+    
+    if (!this.loadingOptions?.current || !designCurrent) { return; }
 
     this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
-
-    if (this.applyService.mouseOverApplyState) {
+    
+    if(this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }
 
@@ -258,25 +246,24 @@ export class LoadLoadingComponent implements OnInit {
       this.formatDesignCurrent = false;
       this.formatCalculatedTruePower = true;
     }
-    this.loadFacade.updateDesignCurrent(designCurrent!);
+      this.loadFacade.updateDesignCurrent(designCurrent!);
   }
 
   get truePower(): number | null {
-    if (!this.calculatedTruePower) {
-      return null;
-    }
+    if (!this.calculatedTruePower) { return null; }
 
-    return this.hasVoltage() ? this.calculatedTruePower : null;
+    return this.hasVoltage()
+      ? this.calculatedTruePower
+      : null;
   }
 
-  set truePower(truePower: number | null) {
+  set truePower(truePower: number | null){
     this.calculatedTruePower = truePower ?? 0;
   }
 
   onTruePowerEditing(model: NgModel) {
-    if (!this.truePowerOptions) {
-      return;
-    }
+    
+    if (!this.truePowerOptions) { return; }
 
     this.isValidTruePower = isNumberValid(model.value, this.truePowerOptions);
 
@@ -288,14 +275,13 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   onTruePowerEditComplete(truePower: number | null) {
-    if (!this.truePowerOptions || !truePower) {
-      return;
-    }
+    
+    if (!this.truePowerOptions || !truePower) { return; }    
     this.loadFacade.updateTruePower(truePower!);
 
     this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
-    if (this.applyService.mouseOverApplyState) {
+    if(this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }
 
@@ -303,12 +289,12 @@ export class LoadLoadingComponent implements OnInit {
       this.formatDesignCurrent = true;
       this.formatCalculatedTruePower = false;
     }
+
   }
 
   onPowerFactorEditing(model: NgModel) {
-    if (!this.loadingOptions?.powerFactor) {
-      return;
-    }
+    
+    if (!this.loadingOptions?.powerFactor) { return; }
 
     this.isValidPowerFactor = isNumberValid(model.value, this.loadingOptions.powerFactor);
 
@@ -320,26 +306,25 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   onPowerFactorEditComplete(powerFactor: number | null) {
-    if (!this.loadingOptions?.powerFactor || !powerFactor) {
-      return;
-    }
+    
+    if (!this.loadingOptions?.powerFactor || !powerFactor) { return; }
     this.loadFacade.updatePowerFactor(powerFactor!);
 
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
-
-    if (this.applyService.mouseOverApplyState) {
+    
+    if(this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }
 
     if (this.isValidPowerFactor) {
       this.formatCalculatedTruePower = true;
     }
+      
   }
 
   onThirdHarmonicEditing(model: NgModel) {
-    if (!this.loadingOptions?.thirdHarmonic) {
-      return;
-    }
+    
+    if (!this.loadingOptions?.thirdHarmonic) { return; }
 
     this.isValidThirdHarmonic = isNumberValid(model.value, this.loadingOptions.thirdHarmonic);
 
@@ -351,9 +336,8 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   onThirdHarmonicEditComplete(thirdHarmonic: number | null) {
-    if (!this.loadingOptions?.thirdHarmonic || !thirdHarmonic) {
-      return;
-    }
+    
+    if (!this.loadingOptions?.thirdHarmonic || !thirdHarmonic) { return; }
 
     this.loadFacade.updateThirdHarmonic(thirdHarmonic!);
     this.isValidThirdHarmonic = isNumberValid(thirdHarmonic, this.loadingOptions.thirdHarmonic);
@@ -362,7 +346,7 @@ export class LoadLoadingComponent implements OnInit {
   getStringError(propertyName: string, numberOpts: NumberOptions): string {
     return numberValidationErrorShort(propertyName, numberOpts);
   }
-
+  
   getStringErrorWithIntegerCheck(propertyName: string, value: number, numberOpts: NumberOptions): string {
     return numberValidationErrorShortWithIntegerCheck(propertyName, value, numberOpts, this.translocoService);
   }

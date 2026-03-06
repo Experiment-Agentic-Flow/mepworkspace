@@ -192,11 +192,7 @@ describe('Models Reducer', () => {
     });
 
     it('should set isModelsOperationInProgress as false on takeoffItem add error', () => {
-      const state = {
-        model3DTakeoffItemsAdded: true,
-        isModelsOperationInProgress: true,
-        modelConversionInProgress: 50,
-      };
+      const state = { model3DTakeoffItemsAdded: true, isModelsOperationInProgress: true, modelConversionInProgress: 50 };
       const action = ModelsActions.addModelError({ error: 'error' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
@@ -508,7 +504,7 @@ describe('Models Reducer', () => {
       const state = {
         modelsList: [
           { id: '123', name: 'failed-model' },
-          { id: '456', name: 'good-model' },
+          { id: '456', name: 'good-model' }
         ],
         modelConversionInProgress: 50,
       };
@@ -574,15 +570,15 @@ describe('Models Reducer', () => {
         ...initialState,
         modelsList: [
           { id: '123', name: 'model-1' },
-          { id: '456', name: 'model-2' },
+          { id: '456', name: 'model-2' }
         ],
         modelConversionInProgress: 95,
       };
       const action = ModelsActions.updateModelConversionInProgress({ percentage: 100 });
       const result: ModelsState = modelsReducer(<any>state, action);
-
+      
       expect(result.modelConversionInProgress).toBe(100);
-
+      
       // Should not affect other state properties
       expect(result.modelsList.length).toBe(2);
       expect(result.isModelsOperationInProgress).toBe(false);

@@ -48,21 +48,18 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   gridOptions: MEPGridOptions;
 
   ngOnInit(): void {
-    const costAllocationsSource: CostAllocationSource[] = this.costAllocations().map(
-      (allocation) =>
-        ({
-          id: allocation.id,
-          description: allocation.description,
-          costGroupName: allocation.costGroupName,
-          cost: allocation.cost,
-          workBreakdown1: AllocationStatus.NotAllocated,
-          workBreakdown2: AllocationStatus.NotAllocated,
-          workBreakdown3: AllocationStatus.NotAllocated,
-          workBreakdown4: AllocationStatus.NotAllocated,
-          workBreakdown5: AllocationStatus.NotAllocated,
-          workBreakdown6: AllocationStatus.NotAllocated,
-        }) as CostAllocationSource
-    );
+    const costAllocationsSource: CostAllocationSource[] = this.costAllocations().map(allocation => ({
+      id: allocation.id,
+      description: allocation.description,
+      costGroupName: allocation.costGroupName,
+      cost: allocation.cost,
+      workBreakdown1: AllocationStatus.NotAllocated,
+      workBreakdown2: AllocationStatus.NotAllocated,
+      workBreakdown3: AllocationStatus.NotAllocated,
+      workBreakdown4: AllocationStatus.NotAllocated,
+      workBreakdown5: AllocationStatus.NotAllocated,
+      workBreakdown6: AllocationStatus.NotAllocated,
+    } as CostAllocationSource));
 
     this.gridOptions = this.gridConfig.getGridOptions(costAllocationsSource);
     this.gridOptions.showSelectedItemsCount = true;
@@ -71,14 +68,15 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.showSortMenuItems = true;
     this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
-
+      
       // Emit the full selected CostAllocation objects
       const selectedIds = e.selectedRowKeys || [];
-      const selectedAllocations = this.costAllocations().filter((allocation) => selectedIds.includes(allocation.id));
+      const selectedAllocations = this.costAllocations().filter(allocation => 
+        selectedIds.includes(allocation.id)
+      );
       this.selectedItemsChanged.emit(selectedAllocations);
     };
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) =>
-      this.handleReadOnlyCellClick(e);
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
   }
 
@@ -164,15 +162,15 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
   }
-
+  
   refreshGridDimensions(): void {
     this.mepGrid?.dxGrid?.instance?.updateDimensions();
   }
 
   private autoSelectCostItems(costGroupName: string, costItemIds: string[]): void {
     const matchingIds = this.costAllocations()
-      .filter((ca) => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
-      .map((ca) => ca.id);
+      .filter(ca => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
+      .map(ca => ca.id);
 
     if (matchingIds.length > 0) {
       // Defer selection to allow the grid to re-render after the filter is applied

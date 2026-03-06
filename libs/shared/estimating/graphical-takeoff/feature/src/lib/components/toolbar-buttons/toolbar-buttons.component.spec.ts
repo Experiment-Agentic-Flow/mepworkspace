@@ -28,7 +28,9 @@ describe('ToolbarButtonsComponent', () => {
         MockComponent(SvgIconComponent),
         MockComponent(KeyboardShortcutsComponent),
       ],
-      providers: [{ provide: UserSettingsApi, useValue: mockUserSettingsApi }, provideZoneChangeDetection()],
+      providers: [{ provide: UserSettingsApi, useValue: mockUserSettingsApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

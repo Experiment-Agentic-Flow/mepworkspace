@@ -135,32 +135,32 @@ export class ModelsEffects {
   );
 
   add3DModelAndTakeoffItems$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.addModel),
-      concatMap((_action) => {
-        const model = _action.model;
-        return this.modelsService.addModel(model).pipe(
-          concatMap((addModelResponse) => {
-            const isSuccess = addModelResponse != null;
-            const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
-
-            // If model already converted, clear progress after showing 100%
-            if (addModelResponse?.isModelConverted === true) {
-              return concat(
-                of(addSuccessAction),
-                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
-              );
-            }
-
-            return of(addSuccessAction);
-          }),
-          catchError((error) => {
-            return of(ModelsActions.addModelError(error));
-          })
-        );
-      })
-    )
-  );
+  this.actions$.pipe(
+    ofType(ModelsActions.addModel),
+    concatMap((_action) => {
+      const model = _action.model;
+      return this.modelsService.addModel(model).pipe(
+        concatMap((addModelResponse) => {
+          const isSuccess = addModelResponse != null;
+          const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
+          
+          // If model already converted, clear progress after showing 100%
+          if (addModelResponse?.isModelConverted === true) {
+            return concat(
+              of(addSuccessAction),
+              of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+            );
+          }
+          
+          return of(addSuccessAction);
+        }),
+        catchError((error) => {
+          return of(ModelsActions.addModelError(error));
+        })
+      );
+    })
+  )
+);
 
   updateModels$ = createEffect(() =>
     this.actions$.pipe(

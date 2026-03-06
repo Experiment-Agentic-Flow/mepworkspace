@@ -8,12 +8,7 @@ import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/l
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import {
-  checkAndCoerceNumber,
-  getClientApplicationName,
-  isConnectionType3Phase,
-  phaseCountFromConnectionType,
-} from '../../../../../common/data-access/src/lib/common.functions';
+import { checkAndCoerceNumber, getClientApplicationName, isConnectionType3Phase, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
 import {
   ApplyResponse,
   FaultLevels,
@@ -25,17 +20,7 @@ import {
 } from '../../../../../common/data-access/src/lib/common.models';
 import * as SupplyActions from './supply.actions';
 import { SupplyFacade } from './supply.facade';
-import {
-  FaultCurrent,
-  GetFaultLevelsRequest,
-  NominalVoltage,
-  PowerFactor,
-  Re,
-  SupplyEntity,
-  ViewSupply,
-  Xe,
-  Ze,
-} from './supply.models';
+import { FaultCurrent, GetFaultLevelsRequest, NominalVoltage, PowerFactor, Re, SupplyEntity, ViewSupply, Xe, Ze } from './supply.models';
 import { SupplyService } from './supply.services';
 import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
@@ -92,10 +77,10 @@ export class SupplyEffects {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
               ComponentId: action.supplyId,
-              ComponentType: 'Supply',
+              ComponentType: "Supply"
             };
             this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
-            return SupplyActions.updateSupplySuccess({ applyResponse: response });
+            return SupplyActions.updateSupplySuccess({ applyResponse: response }) 
           }),
           catchError((error) => {
             console.log(error);
@@ -110,24 +95,28 @@ export class SupplyEffects {
   applySupplyChangesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.updateSupplySuccess),
-      switchMap((action) => {
-        return of(SupplyActions.emitSupplyTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
-      })
+      switchMap(
+        action => {
+          return of(SupplyActions.emitSupplyTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+        }
+      )
     )
   );
 
   emitSupplyTriggeredEvents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.emitSupplyTriggeredEvents),
-      switchMap((action) => {
-        this.webViewService.postMessage({
-          type: 'eventsTriggered',
-          data: {
-            eventIds: action.eventIds,
-          },
-        });
-        return of(SupplyActions.emitSupplyTriggeredEventsSuccess());
-      })
+      switchMap(
+        action => {
+          this.webViewService.postMessage({
+            type: 'eventsTriggered',
+            data: {
+              eventIds: action.eventIds
+            }
+          });
+          return of(SupplyActions.emitSupplyTriggeredEventsSuccess());
+        }
+      )
     )
   );
 
@@ -158,136 +147,103 @@ export class SupplyEffects {
   getFaultLevels$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.getFaultLevels),
-      withLatestFrom(
-        this.supplyFacade.fetchedSupply$.pipe(
-          pairwise() // Gets previous and current supply states
-        )
-      ),
+      withLatestFrom(this.supplyFacade.fetchedSupply$.pipe(
+        pairwise() // Gets previous and current supply states
+      )),
       withLatestFrom(this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$),
       withLatestFrom(this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$),
       withLatestFrom(this.supplyFacade.phaseFaultLevelsOptions$),
       withLatestFrom(this.supplyFacade.earthFaultLevelsOptions$),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
-      switchMap(
-        ([
-          [
-            [
-              [
-                [
-                  [[action, [previousSupply, currentSupply]], nominalThreePhaseVoltageOptions],
-                  nominalSinglePhaseVoltageOptions,
-                ],
-                phaseFaultLevelsOptions,
-              ],
-              earthFaultLevelsOptions,
-            ],
-            projectId,
-          ],
-          supplyId,
-        ]) => {
-          if (
-            !previousSupply ||
-            !currentSupply ||
-            currentSupply.connectionType === undefined ||
-            !nominalThreePhaseVoltageOptions ||
-            !nominalSinglePhaseVoltageOptions ||
-            !phaseFaultLevelsOptions ||
-            !earthFaultLevelsOptions
-          ) {
-            return of(SupplyActions.getFaultLevelsFailure({ error: new Error('Undefined properties') }));
-          }
+      switchMap(([[[[[[[action, [previousSupply, currentSupply]],
+        nominalThreePhaseVoltageOptions], nominalSinglePhaseVoltageOptions],
+        phaseFaultLevelsOptions], earthFaultLevelsOptions],
+        projectId], supplyId]) => {
 
-          let getFaultLevelsRequest = {
-            type: action.typeOfFaultLevel,
-            changedProperty: action.changedProperty,
-            phase: phaseCountFromConnectionType(currentSupply.connectionType),
-            nominalVoltage: isConnectionType3Phase(currentSupply.connectionType)
-              ? checkAndCoerceNumber(currentSupply.nominalThreePhaseVoltage, nominalThreePhaseVoltageOptions)
-              : checkAndCoerceNumber(currentSupply.nominalSinglePhaseVoltage, nominalSinglePhaseVoltageOptions),
-          } as GetFaultLevelsRequest;
-
-          if (action.typeOfFaultLevel === CommonConstants.Phase) {
-            getFaultLevelsRequest = {
-              ...getFaultLevelsRequest,
-              faultCurrent: checkAndCoerceNumber(
-                currentSupply.phaseFaultLevels?.faultCurrent,
-                phaseFaultLevelsOptions.faultCurrent
-              ),
-              powerFactor: checkAndCoerceNumber(
-                currentSupply.phaseFaultLevels?.powerFactor,
-                phaseFaultLevelsOptions.powerFactor
-              ),
-              ze: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.ze, phaseFaultLevelsOptions.ze),
-              re: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.re, phaseFaultLevelsOptions.re),
-              xe: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.xe, phaseFaultLevelsOptions.xe),
-            };
-          } else if (action.typeOfFaultLevel === CommonConstants.Earth) {
-            getFaultLevelsRequest = {
-              ...getFaultLevelsRequest,
-              faultCurrent: checkAndCoerceNumber(
-                currentSupply.earthFaultLevels?.faultCurrent,
-                earthFaultLevelsOptions.faultCurrent
-              ),
-              powerFactor: checkAndCoerceNumber(
-                currentSupply.earthFaultLevels?.powerFactor,
-                earthFaultLevelsOptions.powerFactor
-              ),
-              ze: checkAndCoerceNumber(currentSupply.earthFaultLevels?.ze, earthFaultLevelsOptions.ze),
-              re: checkAndCoerceNumber(currentSupply.earthFaultLevels?.re, earthFaultLevelsOptions.re),
-              xe: checkAndCoerceNumber(currentSupply.earthFaultLevels?.xe, earthFaultLevelsOptions.xe),
-            };
-          } else {
-            return of(SupplyActions.getFaultLevelsFailure({ error: new Error('Invalid action.typeOfFaultLevel') }));
-          }
-
-          console.log('getFaultLevels -> request:');
-          console.log(getFaultLevelsRequest);
-          return this.supplyService.getFaultLevels(getFaultLevelsRequest).pipe(
-            map((response: FaultLevels) => {
-              console.log('getFaultLevels -> response:');
-              console.log(response);
-
-              // Aptrinsic tracking is done only for fault level changes (i.e. FaultCurrent, PowerFactor, Ze, Re, Xe)
-              if (action.changedProperty !== NominalVoltage) {
-                const { oldValue, newValue } = this.getOldAndNewFaultLevelValues(
-                  action.typeOfFaultLevel,
-                  action.changedProperty,
-                  previousSupply,
-                  response
-                );
-                const aptrinsicParams = {
-                  AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                  SupplyId: supplyId,
-                  Activity: 'Change to Supply Fault Levels',
-                  TypeOfFaultLevel: action.typeOfFaultLevel,
-                  ChangedProperty: action.changedProperty,
-                  OldValue: oldValue,
-                  NewValue: newValue,
-                };
-                this.aptrinsicService.aptrinsicTrack('ED_Supply_Changes_FaultLevels', aptrinsicParams);
-              }
-
-              return SupplyActions.getFaultLevelsSuccess({
-                typeOfFaultLevel: action.typeOfFaultLevel,
-                faultLevels: response,
-                withUlteriorGetEarthFaultLevels: action.withUlteriorGetEarthFaultLevels,
-              });
-            }),
-            catchError((error) => {
-              console.log(error.error.errors);
-              alert(error.message);
-              return of(SupplyActions.getFaultLevelsFailure({ error }));
-            })
-          );
+        if (!previousSupply || !currentSupply || currentSupply.connectionType === undefined ||
+          !nominalThreePhaseVoltageOptions || !nominalSinglePhaseVoltageOptions ||
+          !phaseFaultLevelsOptions || !earthFaultLevelsOptions) {
+          return of(SupplyActions.getFaultLevelsFailure({ error: new Error('Undefined properties') }));
         }
-      )
+
+        let getFaultLevelsRequest = {
+          type: action.typeOfFaultLevel,
+          changedProperty: action.changedProperty,
+          phase: phaseCountFromConnectionType(currentSupply.connectionType),
+          nominalVoltage: isConnectionType3Phase(currentSupply.connectionType)
+            ? checkAndCoerceNumber(currentSupply.nominalThreePhaseVoltage, nominalThreePhaseVoltageOptions)
+            : checkAndCoerceNumber(currentSupply.nominalSinglePhaseVoltage, nominalSinglePhaseVoltageOptions)
+        } as GetFaultLevelsRequest;
+
+        if (action.typeOfFaultLevel === CommonConstants.Phase) {
+          getFaultLevelsRequest = {
+            ...getFaultLevelsRequest,
+            faultCurrent: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.faultCurrent, phaseFaultLevelsOptions.faultCurrent),
+            powerFactor: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.powerFactor, phaseFaultLevelsOptions.powerFactor),
+            ze: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.ze, phaseFaultLevelsOptions.ze),
+            re: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.re, phaseFaultLevelsOptions.re),
+            xe: checkAndCoerceNumber(currentSupply.phaseFaultLevels?.xe, phaseFaultLevelsOptions.xe),
+          };
+        } else if (action.typeOfFaultLevel === CommonConstants.Earth) {
+          getFaultLevelsRequest = {
+            ...getFaultLevelsRequest,
+            faultCurrent: checkAndCoerceNumber(currentSupply.earthFaultLevels?.faultCurrent, earthFaultLevelsOptions.faultCurrent),
+            powerFactor: checkAndCoerceNumber(currentSupply.earthFaultLevels?.powerFactor, earthFaultLevelsOptions.powerFactor),
+            ze: checkAndCoerceNumber(currentSupply.earthFaultLevels?.ze, earthFaultLevelsOptions.ze),
+            re: checkAndCoerceNumber(currentSupply.earthFaultLevels?.re, earthFaultLevelsOptions.re),
+            xe: checkAndCoerceNumber(currentSupply.earthFaultLevels?.xe, earthFaultLevelsOptions.xe)
+          };
+        } else {
+          return of(SupplyActions.getFaultLevelsFailure({ error: new Error('Invalid action.typeOfFaultLevel') }));
+        }
+
+        console.log("getFaultLevels -> request:");
+        console.log(getFaultLevelsRequest);
+        return this.supplyService.getFaultLevels(getFaultLevelsRequest).pipe(
+          map((response: FaultLevels) => {
+            console.log("getFaultLevels -> response:");
+            console.log(response);
+
+            // Aptrinsic tracking is done only for fault level changes (i.e. FaultCurrent, PowerFactor, Ze, Re, Xe)
+            if (action.changedProperty !== NominalVoltage) {
+              const { oldValue, newValue } = this.getOldAndNewFaultLevelValues(
+                action.typeOfFaultLevel,
+                action.changedProperty,
+                previousSupply,
+                response
+              );
+              const aptrinsicParams = {
+                AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+                SupplyId: supplyId,
+                Activity: "Change to Supply Fault Levels",
+                TypeOfFaultLevel: action.typeOfFaultLevel,
+                ChangedProperty: action.changedProperty,
+                OldValue: oldValue,
+                NewValue: newValue
+              };
+              this.aptrinsicService.aptrinsicTrack("ED_Supply_Changes_FaultLevels", aptrinsicParams);
+            }
+
+            return SupplyActions.getFaultLevelsSuccess({
+              typeOfFaultLevel: action.typeOfFaultLevel,
+              faultLevels: response,
+              withUlteriorGetEarthFaultLevels: action.withUlteriorGetEarthFaultLevels,
+            });
+          }),
+          catchError((error) => {
+            console.log(error.error.errors);
+            alert(error.message);
+            return of(SupplyActions.getFaultLevelsFailure({ error }));
+          })
+        );
+      })
     )
   );
 
   /**
-   * Extract old/new values for Aptrinsic tracking based on fault level type and property.
-   */
+  * Extract old/new values for Aptrinsic tracking based on fault level type and property.
+  */
   private getOldAndNewFaultLevelValues(
     typeOfFaultLevel: string,
     changedProperty: string,
@@ -380,9 +336,7 @@ export class SupplyEffects {
 
   callSupplyActionsUpdateSupplyOptionsWithUlteriorGetFaultLevels$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        SupplyActions.update3PhaseVoltageSuccess,
-        SupplyActions.update1PhaseVoltageSuccess,
+      ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess,
         SupplyActions.setFaultLevelPowerFactor
       ),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
@@ -615,5 +569,5 @@ export class SupplyEffects {
     private readonly actions$: Actions,
     private readonly supplyService: SupplyService,
     private supplyFacade: SupplyFacade
-  ) {}
+  ) { }
 }

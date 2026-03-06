@@ -8,11 +8,7 @@ import { MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-
 import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  TakeoffAnnotationGroup,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -180,7 +176,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        provideZoneChangeDetection(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

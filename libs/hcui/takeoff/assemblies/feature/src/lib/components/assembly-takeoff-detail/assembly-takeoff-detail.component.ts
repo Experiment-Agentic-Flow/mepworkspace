@@ -19,7 +19,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() assemblyCategory: AssemblyCategory;
   private isDestroyed$ = new Subject<void>();
   private initialItemId: string;
-  private initialCatalog: string;
+  private initialCatalog: string ;
   private initialDescription: string;
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
@@ -191,8 +191,14 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     // Rule 2: Check uniqueness for custom assemblies or modified catalog assemblies that are being updated to custom
     return this.assemblyTakeoffService
-      .assemblyItemExists(this.estimatesApi.selectedEstimateId(), currentDescription, this.initialItemId)
-      .pipe(map((exists: boolean) => (exists ? { notUniqueDescription: true } : null)));
+      .assemblyItemExists(
+        this.estimatesApi.selectedEstimateId(), 
+        currentDescription, 
+        this.initialItemId
+      )
+      .pipe(
+        map((exists: boolean) => exists ? { notUniqueDescription: true } : null)
+      );
   }
 
   private allAbsoluteAssembly(control: AbstractControl) {

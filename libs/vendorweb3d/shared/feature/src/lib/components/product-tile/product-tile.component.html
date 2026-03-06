@@ -32,14 +32,7 @@
             </div>
           }
           <div class="manufacturer-block">
-            <div
-              mepCheckTruncation
-              (isTruncated)="manufacturerTooltip = $event"
-              id="manufacturer-text-{{ item.id }}"
-              class="manufacturers"
-            >
-              {{ item.alternateManufacturer || item.manufacturer }}
-            </div>
+            <div mepCheckTruncation (isTruncated)="manufacturerTooltip = $event" id="manufacturer-text-{{ item.id }}" class="manufacturers">{{ item.alternateManufacturer || item.manufacturer }}</div>
             @if (manufacturerTooltip) {
               <dx-tooltip
                 target="#manufacturer-text-{{ item.id }}"
@@ -53,9 +46,7 @@
             }
 
             @if (item?.brand) {
-              <div mepCheckTruncation (isTruncated)="brandTooltip = $event" id="brand-text-{{ item.id }}" class="brand">
-                {{ item.brand }}
-              </div>
+              <div mepCheckTruncation (isTruncated)="brandTooltip = $event" id="brand-text-{{ item.id }}" class="brand">{{ item.brand }}</div>
               @if (brandTooltip) {
                 <dx-tooltip
                   target="#brand-text-{{ item.id }}"
@@ -70,9 +61,7 @@
             }
           </div>
         </div>
-        <div mepCheckTruncation (isTruncated)="descriptionTooltip = $event" id="item-{{ item.id }}" class="description">
-          {{ item.description }}
-        </div>
+        <div mepCheckTruncation (isTruncated)="descriptionTooltip = $event" id="item-{{ item.id }}" class="description">{{ item.description }}</div>
         @if (descriptionTooltip) {
           <dx-tooltip
             [target]="'#item-' + item.id"
@@ -105,13 +94,8 @@
       </div>
     </div>
     <div class="product-line">
-      <span>Product Line: </span>
-      <div
-        mepCheckTruncation
-        (isTruncated)="productLineTooltip = $event"
-        class="product-line-text"
-        id="product-line-text-{{ item.id }}"
-      >
+      <span>Product Line:                 </span>
+      <div mepCheckTruncation (isTruncated)="productLineTooltip = $event" class="product-line-text" id="product-line-text-{{ item.id }}">
         {{ item.productLine }}
       </div>
       @if (productLineTooltip) {

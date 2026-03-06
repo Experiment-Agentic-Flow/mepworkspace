@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
-  tpaasUrl:
+    tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20agents%20mep_buildingmaterials_local&response_type=code&redirect_uri=',
   type: 'dev',
   features: {

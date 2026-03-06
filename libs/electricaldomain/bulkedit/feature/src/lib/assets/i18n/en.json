@@ -1,7 +1,7 @@
 {
-  "window": {
-    "headerTitle": "Bulk Edit",
-    "applyBtn": "Apply",
-    "applyingState": "Applying"
-  }
+    "window": {
+        "headerTitle": "Bulk Edit",
+        "applyBtn": "Apply",
+        "applyingState": "Applying"
+    }
 }

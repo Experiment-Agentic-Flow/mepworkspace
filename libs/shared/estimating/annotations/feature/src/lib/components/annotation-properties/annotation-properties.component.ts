@@ -1,5 +1,15 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, Input, OnDestroy, signal, Signal, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  Input,
+  OnDestroy,
+  signal,
+  Signal,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -68,11 +78,9 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     distinctUntilChanged()
   );
 
-  private readonly sectionsOrder = this.userSettingsApi.linkedSetting(annotationDetailsSectionsOrder_settingsKey, [
-    STYLE_SECTION_ID,
-    LAYER_SECTION_ID,
-    ANNOTATION_PROPERTIES_SECTION_ID,
-  ]);
+  private readonly sectionsOrder = this.userSettingsApi.linkedSetting(annotationDetailsSectionsOrder_settingsKey,
+    [STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID]
+  );
 
   private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
     { id: STYLE_SECTION_ID, collapsed: false },
@@ -109,6 +117,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             templateRef: this.annotationDetailsPropertiesTemplate,
             collapsed: section.collapsed,
           };
+        
       }
     });
   });
@@ -122,7 +131,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     effect(() => {
       const sectionsOrder = this.sectionsOrder();
       if (sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
-        // remove custom section since the custom panel no longer exists, this code remains for backwards compatibility reasons. Will be removed when MEPTW-6303 is completed.
+        // remove custom section since the custom panel no longer exists, this code remains for backwards compatibility reasons. Will be removed when MEPTW-6303 is completed.        
         this.sectionsOrder.set(sectionsOrder.filter((x) => x !== ANNOTATION_CUSTOM_SECTION_ID));
       }
     });

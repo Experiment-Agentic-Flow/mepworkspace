@@ -155,7 +155,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.updateModelConversionInProgress, (state, action) => ({
     ...state,
     modelConversionInProgress: action.percentage,
-  }))
+  })),
 );
 
 // // If you want to combine reducers, export a root reducer function instead:

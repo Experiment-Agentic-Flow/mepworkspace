@@ -7,9 +7,8 @@ import { ViewCable } from './cable.models';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
-export interface CableState extends CableEntity {
-  //, ButtonStatus {
-  projectId?: string | undefined;
+export interface CableState extends CableEntity { //, ButtonStatus {
+  projectId?: string| undefined;
   cableId?: string;
   loaded: boolean; // has the Cable list been loaded
   error?: string | null; // last known error (if any)
@@ -33,13 +32,13 @@ export const initialCableState: CableState = {
   isApplying: false,
   isCpcChecked: true,
   bulkCables: [],
-  bulkCablesLoaded: false,
+  bulkCablesLoaded: false
 };
 
 const reducer = createReducer(
   initialCableState,
 
-  on(CableActions.getBulkCables, (state) => ({
+    on(CableActions.getBulkCables, (state) => ({
     ...state,
     bulkCablesLoaded: false,
     error: null,
@@ -55,11 +54,13 @@ const reducer = createReducer(
     bulkCablesLoaded: true,
   })),
 
-  on(CableActions.getCableOptions, (state) => ({
-    ...state,
-    loaded: false,
-    error: null,
-  })),
+  on(CableActions.getCableOptions,
+    (state) => ({
+      ...state,
+      loaded: false,
+      error: null,
+     })
+  ),
   on(CableActions.getCableOptionsSuccess, (state, { projectId, cableId, cable }) => ({
     ...state,
     projectId: projectId,
@@ -273,7 +274,7 @@ const reducer = createReducer(
       ...state.cableEntity,
       currentState: {
         ...state.cableEntity?.currentState,
-        cableLength: { ...state.cableEntity?.currentState?.cableLength!, length: length },
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, length: length }
       },
     },
   })),
@@ -284,24 +285,18 @@ const reducer = createReducer(
       ...state.cableEntity,
       currentState: {
         ...state.cableEntity?.currentState,
-        cableLength: {
-          ...state.cableEntity?.currentState?.cableLength!,
-          overrideDesignAllowance: overrideDesignAllowance,
-        },
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, overrideDesignAllowance: overrideDesignAllowance }
       },
     },
   })),
 
   on(CableActions.setShouldOverrideDesignAllowance, (state, { shouldOverrideDesignAllowance }) => ({
-    ...state,
+  		  ...state,
     cableEntity: {
       ...state.cableEntity,
       currentState: {
         ...state.cableEntity?.currentState,
-        cableLength: {
-          ...state.cableEntity?.currentState?.cableLength!,
-          shouldOverrideDesignAllowance: shouldOverrideDesignAllowance,
-        },
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, shouldOverrideDesignAllowance: shouldOverrideDesignAllowance }
       },
     },
   })),
@@ -312,10 +307,7 @@ const reducer = createReducer(
       ...state.cableEntity,
       currentState: {
         ...state.cableEntity?.currentState,
-        cableLength: {
-          ...state.cableEntity?.currentState?.cableLength!,
-          overrideDesignAllowanceType: overrideDesignAllowanceType,
-        },
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, overrideDesignAllowanceType: overrideDesignAllowanceType }
       },
     },
   })),
@@ -815,32 +807,31 @@ const reducer = createReducer(
 
   on(CableActions.setApplyingStatus, (state, { isApplying }) => ({ ...state, isApplying: isApplying })),
 
-  on(
-    CableActions.validityChecked,
-    (state: CableState, { isValid, validationSection, validationGroup, controlName }) => {
-      if (isValid) {
-        return {
-          ...state,
-          validationErrors: {
-            ...state.validationErrors,
-            [validationSection]: (({ [`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) =>
-              remainingDictionary)(state.validationErrors[validationSection] ?? {}),
-          },
-        };
-      } else {
-        return {
-          ...state,
-          validationErrors: {
-            ...state.validationErrors,
-            [validationSection]: {
-              ...(state.validationErrors[validationSection] ?? {}),
-              [`${validationGroup}.${controlName}`]: true,
-            },
-          },
-        };
-      }
+  on(CableActions.validityChecked, (state: CableState, { isValid, validationSection, validationGroup, controlName }) => {
+    if (isValid) {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: (
+            ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+          )(state.validationErrors[validationSection] ?? {}),
+        },
+      })
     }
-  )
+    else {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: {
+            ...(state.validationErrors[validationSection] ?? {}),
+            [`${validationGroup}.${controlName}`]: true,
+          },
+        },
+      })
+    }
+  }),
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

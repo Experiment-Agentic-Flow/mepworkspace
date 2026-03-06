@@ -1,6 +1,6 @@
-import { exportEstimateOutput, getEstimateFieldsToExport } from './estimate-data-importer-exporter.test-utils';
-import { collectDeepDifferences } from './object-difference-collector.test-utils';
-import { EstimateComponent } from '../estimate.component';
+import { exportEstimateOutput, getEstimateFieldsToExport } from "./estimate-data-importer-exporter.test-utils";
+import { collectDeepDifferences } from "./object-difference-collector.test-utils";
+import { EstimateComponent } from "../estimate.component";
 
 /**
  * Validates that the actual EstimateItem matches all fields specified in expectedValues.
@@ -10,8 +10,9 @@ import { EstimateComponent } from '../estimate.component';
 export function validateEstimateCalculations(
   estimateComponent: EstimateComponent,
   expectedDataScenarioId: string,
-  ignoreEstimateItemIds: boolean = false
+  ignoreEstimateItemIds: boolean = false,
 ): void {
+
   const { keysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
   const keysToIgnore = [
     // These ids are generated at runtime
@@ -21,35 +22,41 @@ export function validateEstimateCalculations(
     // These ids can be generated at runtime for items with unnamed wbs items
     '**.wbsItemsByCode.*.id',
     '**.wbsItemsByCode.*.parentWbsItemId',
-    '$.footer.id',
+    '$.footer.id'
   ];
   if (ignoreEstimateItemIds) {
     keysToIgnore.push('**.items.*.id');
   }
 
   const expectedRaw = require(`./${expectedDataScenarioId}.json`);
-  const differences: string[] = collectDeepDifferences(expectedRaw, output, keysToRemove, keysToIgnore);
+  const differences: string[] = collectDeepDifferences(
+    expectedRaw,
+    output,
+    keysToRemove,
+    keysToIgnore
+  );
 
   const maxReportedDifferences = 200;
   const reportedDifferences = differences.slice(0, maxReportedDifferences);
   const omittedDifferencesCount = differences.length - reportedDifferences.length;
 
-  expect(differences)
-    .withContext(
-      differences.length > 0
-        ? `Estimate calculation mismatches (${differences.length}, showing ${reportedDifferences.length}${
-            omittedDifferencesCount > 0 ? `, omitted ${omittedDifferencesCount}` : ''
-          }):\n${reportedDifferences.join('\n')}`
-        : 'Estimate calculation outputs match expected fixture'
-    )
-    .toEqual([]);
+  expect(differences).withContext(
+    differences.length > 0
+      ? `Estimate calculation mismatches (${differences.length}, showing ${reportedDifferences.length}${
+        omittedDifferencesCount > 0 ? `, omitted ${omittedDifferencesCount}` : ''
+      }):\n${reportedDifferences.join('\n')}`
+      : 'Estimate calculation outputs match expected fixture'
+  ).toEqual([]);
 }
 
 /**
  * Serialises the post-load view-model state of an estimate to a JSON file in the test-reports directory, for inspection and regression tracking.
  * Intended for use inside Karma/Jasmine tests to capture the computed state of `EstimateComponent.estimate`
  **/
-export function exportEstimateOutputToTestReportsFile(description: string, estimateComponent: EstimateComponent): void {
+export function exportEstimateOutputToTestReportsFile(
+  description: string,
+  estimateComponent: EstimateComponent
+): void {
   const json = exportEstimateOutput(estimateComponent);
 
   // Log to console as a fallback (visible in Karma terminal output / debug page).

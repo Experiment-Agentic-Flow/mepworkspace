@@ -28,14 +28,17 @@ data-access/
 ```typescript
 import { provideState } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
-import {
-  bidBreakdownReducer,
+import { 
+  bidBreakdownReducer, 
   BID_BREAKDOWN_FEATURE_KEY,
-  BidBreakdownEffects,
+  BidBreakdownEffects 
 } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideState(BID_BREAKDOWN_FEATURE_KEY, bidBreakdownReducer), provideEffects(BidBreakdownEffects)],
+  providers: [
+    provideState(BID_BREAKDOWN_FEATURE_KEY, bidBreakdownReducer),
+    provideEffects(BidBreakdownEffects),
+  ],
 };
 ```
 
@@ -101,7 +104,6 @@ interface BidBreakdownState {
 This functionality was extracted from `@hcworkspace/hcui/closeout/data-access`. Use the new facade instead:
 
 **Before:**
-
 ```typescript
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 // ...
@@ -110,7 +112,6 @@ closeoutFacade.bidBreakdowns();
 ```
 
 **After:**
-
 ```typescript
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 // ...

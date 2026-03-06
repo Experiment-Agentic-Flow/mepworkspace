@@ -1076,7 +1076,9 @@ describe('Closeout Reducer', () => {
     it('updateCostAllocationSuccess should add new allocations not present in current state', () => {
       const stateWithAllocations = {
         ...initialCloseoutState,
-        costAllocations: [{ id: 'ca-1', estimateId: 'est-1', cost: 100, wbsCostAllocations: [] }] as any,
+        costAllocations: [
+          { id: 'ca-1', estimateId: 'est-1', cost: 100, wbsCostAllocations: [] },
+        ] as any,
       };
       const newAllocation = { id: 'ca-2', estimateId: 'est-1', cost: 500, wbsCostAllocations: [] };
 

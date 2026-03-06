@@ -66,7 +66,7 @@ export class CostAllocationWbsGridColumnDefinition {
       editorOptions: {
         format: '#0.000',
         step: 0,
-        validationMessageMode: 'auto',
+        validationMessageMode: 'auto'
       },
       validationRules: [
         createRangeRule({

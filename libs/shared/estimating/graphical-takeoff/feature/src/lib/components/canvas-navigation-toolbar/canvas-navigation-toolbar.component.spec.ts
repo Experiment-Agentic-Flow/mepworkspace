@@ -48,9 +48,8 @@ describe('CanvasNavigationToolbarComponent', () => {
         MockComponent(ToolbarButtonsComponent),
         MockComponent(SvgIconComponent),
       ],
-      providers: [
-        { provide: NavigationToolbarButtonsConfig, useValue: navigationToolbarButtonsConfig },
-        provideZoneChangeDetection(),
+      providers: [{ provide: NavigationToolbarButtonsConfig, useValue: navigationToolbarButtonsConfig },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

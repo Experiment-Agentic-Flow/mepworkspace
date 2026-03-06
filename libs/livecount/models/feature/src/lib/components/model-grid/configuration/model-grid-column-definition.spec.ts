@@ -7,17 +7,18 @@ import { ModelGridColumnDefinition } from './model-grid-column-definition';
 describe('ModelGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        MockModule(NgSelectModule),
+      imports: [MockModule(NgSelectModule), 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en',
-          },
+             defaultLang: 'en',
+          }
         }),
       ],
-      providers: [ModelGridColumnDefinition],
+      providers: [
+        ModelGridColumnDefinition,
+      ],
     });
   });
 
@@ -52,8 +53,8 @@ describe('ModelGridColumnDefinition', () => {
           width: '12%',
           cssClass: 'read-only-cell',
         },
-      },
-      {
+      }
+        ,{
         propertyName: 'status',
         expected: {
           dataField: 'status',
@@ -139,4 +140,5 @@ describe('ModelGridColumnDefinition', () => {
       expect(result).toBe(1);
     });
   });
+
 });

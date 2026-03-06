@@ -5,7 +5,11 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { ArchitecturalItemTypes, OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ArchitecturalItemTypes,
+  OriginType,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
@@ -59,11 +63,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const row = {
-        id: '1',
-        itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.objectType,
-      } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowSelected(row);
@@ -260,7 +260,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.resetIsTakeoffItemDeleted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetIsTakeoffItemDeleted());
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.resetIsTakeoffItemDeleted()
+      );
     });
   });
 
@@ -507,7 +509,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.disconnectDeleteTakeoffEntrySignalR();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntrySignalR());
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntrySignalR()
+      );
     });
   });
 
@@ -559,10 +563,10 @@ describe('QuantityTakeoffManagerFacade', () => {
 
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.updateTakeoffEntry({
-          itemToUpdate,
-          propertyName,
-          parentToUpdate: undefined,
+        QuantityTakeoffManagerAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
         })
       );
     });
@@ -592,10 +596,10 @@ describe('QuantityTakeoffManagerFacade', () => {
 
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.updateTakeoffEntry({
-          itemToUpdate,
-          propertyName,
-          parentToUpdate,
+        QuantityTakeoffManagerAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate 
         })
       );
     });

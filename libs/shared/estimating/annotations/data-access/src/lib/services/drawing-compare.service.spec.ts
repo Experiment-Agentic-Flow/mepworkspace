@@ -20,7 +20,7 @@ describe('DrawingCompareService', () => {
   beforeEach(() => {
     featureFlagSignal = signal(false);
     mockFeatureFlagsApi = {
-      getFlagStatus: jest.fn().mockReturnValue(featureFlagSignal),
+      getFlagStatus: jest.fn().mockReturnValue(featureFlagSignal)
     } as any;
 
     TestBed.configureTestingModule({
@@ -29,7 +29,7 @@ describe('DrawingCompareService', () => {
         DrawingCompareService,
         { provide: AnnotationsConfig, useFactory: () => config },
         { provide: DRAWING_COMPARE_BASE_URI, useValue: mockDrawingCompareBaseUri },
-        { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
+        { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi }
       ],
     });
   });
@@ -83,13 +83,15 @@ describe('DrawingCompareService', () => {
           ])
           .subscribe();
 
-        const request = httpTestingController.expectOne(mockDrawingCompareBaseUri + '/manual');
+        const request = httpTestingController.expectOne(
+          mockDrawingCompareBaseUri + '/manual'
+        );
         expect(request.request.method).toEqual('POST');
         expect(request.request.body).toEqual({
           x1: 100,
           y1: 200,
           x2: 300,
-          y2: 400,
+          y2: 400
         });
       });
 
@@ -110,7 +112,9 @@ describe('DrawingCompareService', () => {
           ])
           .subscribe();
 
-        const request = httpTestingController.expectOne(mockDrawingCompareBaseUri + '/manual');
+        const request = httpTestingController.expectOne(
+          mockDrawingCompareBaseUri + '/manual'
+        );
         expect(request.request.method).toEqual('POST');
         expect(request.request.body).toEqual({
           x1: 10,
@@ -120,7 +124,7 @@ describe('DrawingCompareService', () => {
           x3: 50,
           y3: 60,
           x4: 70,
-          y4: 80,
+          y4: 80
         });
       });
     });
@@ -200,7 +204,7 @@ describe('DrawingCompareService', () => {
           features: 5,
           percent: 10,
           matrix: null,
-          rotation: -90,
+          rotation: -90
         });
       });
 
@@ -218,7 +222,7 @@ describe('DrawingCompareService', () => {
           features: 3,
           percent: 15,
           matrix: 'matrixValue',
-          rotation: 180,
+          rotation: 180
         });
       });
     });

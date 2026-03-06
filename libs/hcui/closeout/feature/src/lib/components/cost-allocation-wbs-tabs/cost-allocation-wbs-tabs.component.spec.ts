@@ -457,11 +457,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       component.ngAfterViewInit();
 
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
-        expect.any(Array),
-        expect.any(Function),
-        expect.any(Function)
-      );
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(expect.any(Array), expect.any(Function), expect.any(Function));
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -678,14 +674,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          {
-            tagId: 'node-1',
-            allocatedPercentage: 42,
-            allocatedCost: 1500,
-            tagName: '',
-            categoryId: '',
-            containsTakeoffs: false,
-          },
+          { tagId: 'node-1', allocatedPercentage: 42, allocatedCost: 1500, tagName: '', categoryId: '', containsTakeoffs: false },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -701,14 +690,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          {
-            tagId: 'other-tag',
-            allocatedPercentage: 99,
-            allocatedCost: 9000,
-            tagName: '',
-            categoryId: '',
-            containsTakeoffs: false,
-          },
+          { tagId: 'other-tag', allocatedPercentage: 99, allocatedCost: 9000, tagName: '', categoryId: '', containsTakeoffs: false },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -724,14 +706,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       const selectedAllocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          {
-            tagId: 'node-1',
-            allocatedPercentage: 33,
-            allocatedCost: 330,
-            tagName: '',
-            categoryId: '',
-            containsTakeoffs: false,
-          },
+          { tagId: 'node-1', allocatedPercentage: 33, allocatedCost: 330, tagName: '', categoryId: '', containsTakeoffs: false },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);

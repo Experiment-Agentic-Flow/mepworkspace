@@ -23,7 +23,7 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
       [attr.data-test-field]="cell.column.dataField"
       [title]="getCellTooltip(cell)"
       [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell),
+        'cell-value-manually-changed': isCellManuallyChanged(cell)
       }"
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"

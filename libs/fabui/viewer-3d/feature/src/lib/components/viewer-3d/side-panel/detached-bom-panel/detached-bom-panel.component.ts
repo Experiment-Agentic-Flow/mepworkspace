@@ -13,21 +13,12 @@ const BOM_SYNC_CHANNEL = 'bom-sync-channel';
 const MAIN_WINDOW_NOTIFY_DELAY_MS = 500;
 const WINDOW_CLOSE_DELAY_MS = 100;
 const STORAGE_KEYS = {
-  IS_DETACHED: 'bom-panel-is-detached',
+  IS_DETACHED: 'bom-panel-is-detached'
 } as const;
 const GRID_STATE_CHANGE_PATTERNS = [
-  'columns',
-  'sorting',
-  'searchPanel',
-  'grouping',
-  'filterRow',
-  'headerFilter',
-  '.visible',
-  '.visibleIndex',
-  '.width',
-  '.sortOrder',
-  '.sortIndex',
-  '.groupIndex',
+  'columns', 'sorting', 'searchPanel', 'grouping',
+  'filterRow', 'headerFilter', '.visible', '.visibleIndex',
+  '.width', '.sortOrder', '.sortIndex', '.groupIndex',
 ];
 
 type BOMDataRequestPayload = { request: 'current-data' };
@@ -144,20 +135,26 @@ export class DetachedBOMPanelComponent implements OnInit {
 
   private setupFacadeIntegration(): void {
     // Listen to facade for BOM data updates
-    this.viewer3DFacade.billOfMaterials$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((items) => {
-      this.items.set(items ?? []);
-      this.error.set(null);
-    });
+    this.viewer3DFacade.billOfMaterials$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(items => {
+        this.items.set(items ?? []);
+        this.error.set(null);
+      });
 
     // Listen to loading state
-    this.viewer3DFacade.loading$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((loading) => {
-      this.loading.set(loading);
-    });
+    this.viewer3DFacade.loading$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(loading => {
+        this.loading.set(loading);
+      });
 
     // Listen to error state
-    this.viewer3DFacade.error$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((error) => {
-      this.error.set(error?.message ?? null);
-    });
+    this.viewer3DFacade.error$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(error => {
+        this.error.set(error?.message ?? null);
+      });
   }
 
   private notifyMainWindow(): void {
@@ -168,7 +165,7 @@ export class DetachedBOMPanelComponent implements OnInit {
       this.sendBroadcastMessage({
         type: 'DATA_UPDATE',
         payload: { request: 'current-data' },
-        timestamp: Date.now(),
+        timestamp: Date.now()
       });
     }, MAIN_WINDOW_NOTIFY_DELAY_MS);
   }
@@ -247,7 +244,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     const fullName = event.fullName;
     if (!fullName) return false;
 
-    return GRID_STATE_CHANGE_PATTERNS.some((pattern) => fullName.includes(pattern));
+    return GRID_STATE_CHANGE_PATTERNS.some(pattern => fullName.includes(pattern));
   }
 
   private scheduleGridStateBroadcast(): void {
@@ -262,7 +259,7 @@ export class DetachedBOMPanelComponent implements OnInit {
         this.sendBroadcastMessage({
           type: 'GRID_STATE_CHANGE',
           payload: currentState,
-          timestamp: Date.now(),
+          timestamp: Date.now()
         });
       } catch (error) {
         console.warn('Failed to send grid state change:', this.getErrorMessage(error));

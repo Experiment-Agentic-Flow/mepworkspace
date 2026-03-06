@@ -2,19 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  Annotation,
-  AnnotationSettingsTagTextLabel,
-  TagsState,
-} from '../../../../../feature/src/lib/models/annotation-settings';
+import { Annotation, AnnotationSettingsTagTextLabel, TagsState } from '../../../../../feature/src/lib/models/annotation-settings';
 import { GlobalConstants } from '../../../../../feature/src/lib/constants/global-constants';
-import {
-  AnnotationSettingsLabelsManager,
-  addText,
-  loadCableTrayLabels,
-  loadConduitSettingsLabels,
-  onLoadImage,
-} from './annotation-settings-labels-manager';
+import { AnnotationSettingsLabelsManager, addText, loadCableTrayLabels, loadConduitSettingsLabels, onLoadImage } from './annotation-settings-labels-manager';
 
 describe('AnnotationSettingsLabelsManager', () => {
   let manager: AnnotationSettingsLabelsManager;
@@ -24,13 +14,13 @@ describe('AnnotationSettingsLabelsManager', () => {
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022'),
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
-    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
-  ];
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022')
+ ];
 
-  const sizeData = data.find((d) => d.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) as Annotation;
-  const elevationData = data.find((d) => d.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) as Annotation;
-  const itemNoData = data.find((d) => d.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) as Annotation;
-  const spoolData = data.find((d) => d.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME) as Annotation;
+  const sizeData = data.find(d => d.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) as Annotation;
+  const elevationData = data.find(d => d.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) as Annotation;
+  const itemNoData = data.find(d => d.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) as Annotation;
+  const spoolData = data.find(d => d.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME) as Annotation;
 
   let canvasMock: HTMLCanvasElement;
   let contextMock: CanvasRenderingContext2D;
@@ -115,7 +105,7 @@ describe('AnnotationSettingsLabelsManager', () => {
   it('should correctly load image and labels to the canvas', () => {
     // Arrange
     const clearRectSpy = jest.spyOn(contextMock, 'clearRect');
-    const drawImageSpy = jest.spyOn(contextMock, 'drawImage').mockImplementation(() => {});
+    const drawImageSpy = jest.spyOn(contextMock, 'drawImage').mockImplementation(() => { });
     const imageMock = new Image();
     imageMock.src = 'assets/img/CableTraySpool.jpg';
 
@@ -131,7 +121,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     // Arrange
     tabName = GlobalConstants.CONDUIT_SETTINGS_TAB_NAME;
     const clearRectSpy = jest.spyOn(contextMock, 'clearRect');
-    const drawImageSpy = jest.spyOn(contextMock, 'drawImage').mockImplementation(() => {});
+    const drawImageSpy = jest.spyOn(contextMock, 'drawImage').mockImplementation(() => { });
     const imageMock = new Image();
     imageMock.src = 'assets/img/CableTraySpool.jpg';
 
@@ -153,7 +143,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenCalledWith(tagLabel.xLocation, tagLabel.yLocation);
-    expect(rotateSpy).toHaveBeenCalledWith((tagLabel.angle * Math.PI) / 180);
+    expect(rotateSpy).toHaveBeenCalledWith(tagLabel.angle * Math.PI / 180);
     expect(contextMock?.font).toEqual('10px sans-serif');
     expect(contextMock?.fillStyle).toEqual('#000000');
     expect(fillTextSpy).toHaveBeenCalledWith(tagLabel.labelName, 0, 0);
@@ -174,6 +164,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray size labels to the canvas for null tag state', () => {
@@ -190,6 +181,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray size labels to the canvas for empty data', () => {
@@ -205,6 +197,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(4);
     expect(fillTextSpy).toHaveBeenCalledTimes(4);
     expect(restoreSpy).toHaveBeenCalledTimes(4);
+
   });
 
   it('should load cable tray size labels to the canvas for size-change and above', () => {
@@ -225,6 +218,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray size labels to the canvas for size-change and center', () => {
@@ -245,6 +239,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray size labels to the canvas for size-change and below', () => {
@@ -265,6 +260,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray size labels to the canvas for size-change and invalid placement', () => {
@@ -282,6 +278,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray size labels to the canvas for direction and above', () => {
@@ -302,6 +299,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray size labels to the canvas for direction and center', () => {
@@ -322,6 +320,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray size labels to the canvas for direction and below', () => {
@@ -342,6 +341,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray size labels to the canvas for direction and invalid placement', () => {
@@ -359,6 +359,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray size labels to the canvas for invalid occurrence', () => {
@@ -375,6 +376,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray elevation labels to the canvas for empty data', () => {
@@ -390,7 +392,9 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(2);
     expect(fillTextSpy).toHaveBeenCalledTimes(2);
     expect(restoreSpy).toHaveBeenCalledTimes(2);
+
   });
+
 
   it('should load cable tray elevation labels to the canvas for elevation-change and above', () => {
     // Arrange
@@ -408,6 +412,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray elevation labels to the canvas for elevation-change and center', () => {
@@ -426,6 +431,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray elevation labels to the canvas for elevation-change and below', () => {
@@ -444,6 +450,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray elevation labels to the canvas for direction and invalid placement', () => {
@@ -461,6 +468,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray elevation labels to the canvas for invalid occurrence', () => {
@@ -477,6 +485,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray elevation labels to the canvas for direction and above', () => {
@@ -495,6 +504,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray elevation labels to the canvas for direction and center', () => {
@@ -513,6 +523,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray elevation labels to the canvas for direction and below', () => {
@@ -531,6 +542,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray item no labels to the canvas for empty data', () => {
@@ -546,6 +558,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(3);
     expect(fillTextSpy).toHaveBeenCalledTimes(3);
     expect(restoreSpy).toHaveBeenCalledTimes(3);
+
   });
 
   it('should load cable tray item no labels to the canvas for above', () => {
@@ -564,6 +577,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray item no labels to the canvas for center', () => {
@@ -582,6 +596,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray item no labels to the canvas for below', () => {
@@ -600,6 +615,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray item no labels to the canvas for invalid placement', () => {
@@ -616,6 +632,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load cable tray spool no labels to the canvas for empty data', () => {
@@ -625,13 +642,15 @@ describe('AnnotationSettingsLabelsManager', () => {
     // Act
     loadCableTrayLabels(contextMock, tagsState, []);
 
-    //
+    //  
     expect(saveSpy).toHaveBeenCalledTimes(3);
     expect(translateSpy).toHaveBeenCalledTimes(3);
     expect(rotateSpy).toHaveBeenCalledTimes(3);
     expect(fillTextSpy).toHaveBeenCalledTimes(3);
     expect(restoreSpy).toHaveBeenCalledTimes(3);
+
   });
+
 
   it('should load cable tray spool no labels to the canvas for above', () => {
     //  Arrange
@@ -649,6 +668,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray spool no labels to the canvas for center', () => {
@@ -667,6 +687,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable tray spool no labels to the canvas for below', () => {
@@ -685,6 +706,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load cable spool no labels to the canvas for invalid placement', () => {
@@ -701,6 +723,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load conduit settings size labels to the canvas for empty data', () => {
@@ -716,6 +739,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(4);
     expect(fillTextSpy).toHaveBeenCalledTimes(4);
     expect(restoreSpy).toHaveBeenCalledTimes(4);
+
   });
 
   it('should load conduit settings size labels to the canvas for size-change and above', () => {
@@ -736,6 +760,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings size labels to the canvas for size-change and center', () => {
@@ -756,6 +781,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings size labels to the canvas for size-change and below', () => {
@@ -763,7 +789,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.BELOW;
-
+  
     // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
@@ -776,6 +802,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings size labels to the canvas for size-change and invalid placement', () => {
@@ -793,6 +820,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load conduit settings size labels to the canvas for direction and above', () => {
@@ -813,6 +841,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings size labels to the canvas for direction and center', () => {
@@ -833,6 +862,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings size labels to the canvas for direction and below', () => {
@@ -853,6 +883,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings size labels to the canvas for direction and invalid placement', () => {
@@ -870,6 +901,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load conduit settings size labels to the canvas for invalid occurrence', () => {
@@ -886,7 +918,9 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
+
 
   it('should load conduit settings elevation labels to the canvas for empty data', () => {
     // Arrange
@@ -901,6 +935,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(2);
     expect(fillTextSpy).toHaveBeenCalledTimes(2);
     expect(restoreSpy).toHaveBeenCalledTimes(2);
+
   });
 
   it('should load conduit settings elevation labels to the canvas for elevation-change and above', () => {
@@ -919,6 +954,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings elevation labels to the canvas for elevation-change and center', () => {
@@ -937,6 +973,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings elevation labels to the canvas for elevation-change and below', () => {
@@ -955,6 +992,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and invalid placement', () => {
@@ -972,6 +1010,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load conduit settings elevation labels to the canvas for invalid occurrence', () => {
@@ -988,6 +1027,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and above', () => {
@@ -1006,6 +1046,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and center', () => {
@@ -1024,6 +1065,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and below', () => {
@@ -1042,13 +1084,14 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings item no labels to the canvas for empty data', () => {
     //  Arrange
     tagsState.itemNumberTag = true;
 
-    // Act
+    // Act  
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
     // Assert
@@ -1057,6 +1100,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(3);
     expect(fillTextSpy).toHaveBeenCalledTimes(3);
     expect(restoreSpy).toHaveBeenCalledTimes(3);
+
   });
 
   it('should load conduit settings item no labels to the canvas for above', () => {
@@ -1075,6 +1119,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings item no labels to the canvas for center', () => {
@@ -1093,6 +1138,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings item no labels to the canvas for below', () => {
@@ -1111,6 +1157,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings item no labels to the canvas for invalid placement', () => {
@@ -1127,6 +1174,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
 
   it('should load conduit settings spool no labels to the canvas for empty data', () => {
@@ -1142,6 +1190,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(3);
     expect(fillTextSpy).toHaveBeenCalledTimes(3);
     expect(restoreSpy).toHaveBeenCalledTimes(3);
+
   });
 
   it('should load conduit settings spool no labels to the canvas for above', () => {
@@ -1160,6 +1209,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings spool no labels to the canvas for center', () => {
@@ -1178,6 +1228,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit settings spool no labels to the canvas for below', () => {
@@ -1196,12 +1247,14 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalled();
     expect(fillTextSpy).toHaveBeenCalled();
     expect(restoreSpy).toHaveBeenCalled();
+
   });
 
   it('should load conduit spool no labels to the canvas for invalid placement', () => {
     // Arrange
     tagsState.spoolTag = true;
     spoolData.location = 'invalid';
+
 
     // Act
     loadConduitSettingsLabels(contextMock, tagsState, [spoolData]);
@@ -1212,5 +1265,7 @@ describe('AnnotationSettingsLabelsManager', () => {
     expect(rotateSpy).toHaveBeenCalledTimes(0);
     expect(fillTextSpy).toHaveBeenCalledTimes(0);
     expect(restoreSpy).toHaveBeenCalledTimes(0);
+
   });
+
 });
