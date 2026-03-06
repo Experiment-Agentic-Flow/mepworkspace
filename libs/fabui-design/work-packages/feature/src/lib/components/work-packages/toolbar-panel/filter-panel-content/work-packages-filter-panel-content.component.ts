@@ -160,12 +160,8 @@ export class WorkPackagesFilterPanelContentComponent {
     
     // Workshop Filter
     const workshopOptions = [
-      { value: 'threaded', label: 'Threaded' },
-      { value: 'copper', label: 'Copper' },
-      { value: 'welded', label: 'Welded' },
-      { value: 'hangers', label: 'Hangers' },
-      { value: 'pvc', label: 'PVC' },
-      { value: 'duct', label: 'Duct' },
+      { value: 'pipe-shop', label: 'Pipe Shop' },
+      { value: 'sheet-shop', label: 'Sheet Shop' },
     ];
     
     sections.push({

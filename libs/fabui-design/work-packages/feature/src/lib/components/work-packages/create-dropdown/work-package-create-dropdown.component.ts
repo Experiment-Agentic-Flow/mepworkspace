@@ -82,6 +82,9 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   /** Pre-set TC project ID (hides the project selector when embedded in project details) */
   readonly projectId = input<string | undefined>();
 
+  /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
+  readonly trimbleConnectProjectId = input<string | undefined>();
+
   readonly created = output<CreateWorkPackageFormData>();
   readonly createdFor3D = output<CreatedFor3DEvent>();
   readonly cancelled = output<void>();
@@ -132,6 +135,10 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   readonly loadingTcFiles = signal(false);
 
   readonly activeProject = computed(() => {
+    const tcPid = this.trimbleConnectProjectId();
+    if (tcPid) {
+      return this.tcProjects().find(p => p.id === tcPid) ?? null;
+    }
     const pid = this.projectId() || this.selectedProjectId();
     if (!pid) return null;
     return this.tcProjects().find(p => p.id === pid) ?? null;

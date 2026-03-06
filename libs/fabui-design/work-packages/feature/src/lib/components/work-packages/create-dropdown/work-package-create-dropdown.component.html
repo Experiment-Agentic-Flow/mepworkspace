@@ -82,17 +82,10 @@
                   </div>
                 }
               </div>
-              <div class="form-row">
-                <div class="form-field">
-                  <modus-wc-text-input label="Start Date" type="date" [value]="startDate()"
-                    size="md" (inputChange)="onDateInputChange($event, 'start')">
-                  </modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input label="Due Date" type="date" [value]="dueDate()"
-                    size="md" (inputChange)="onDateInputChange($event, 'due')">
-                  </modus-wc-text-input>
-                </div>
+              <div class="form-field">
+                <modus-wc-text-input label="Due Date" type="date" [value]="dueDate()"
+                  size="md" (inputChange)="onDateInputChange($event, 'due')">
+                </modus-wc-text-input>
               </div>
               <div class="form-field">
                 <modus-wc-select
