@@ -64,6 +64,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions = this.gridConfig.getGridOptions(costAllocationsSource);
     this.gridOptions.showSelectedItemsCount = true;
     this.gridOptions.showFiltersCount = true;
+    this.gridOptions.showContextMenu = true;
+    this.gridOptions.showSortMenuItems = true;
     this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
       

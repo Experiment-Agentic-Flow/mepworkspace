@@ -159,6 +159,16 @@ describe('CostAllocationGridComponent', () => {
       expect(component.gridOptions.showFiltersCount).toBe(true);
     });
 
+    it('should enable showContextMenu', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.showContextMenu).toBe(true);
+    });
+
+    it('should enable showSortMenuItems', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.showSortMenuItems).toBe(true);
+    });
+
     it('should emit itemCountChanged with the number of allocations', () => {
       const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
       fixture.componentRef.setInput('costAllocations', mockCostAllocations);
