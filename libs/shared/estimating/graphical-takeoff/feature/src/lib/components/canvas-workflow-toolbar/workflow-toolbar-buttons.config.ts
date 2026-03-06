@@ -59,7 +59,7 @@ export class WorkflowToolbarButtonsConfig {
     dataTestId: 'annotationDetails',
     dataProductId: 'annotationDetailsToolbarButton',
   };
-  
+
   readonly autoCount: ToolbarButtonData = {
     ...this.config.autoCount,
     dataProductId: 'autoCountRightToolbarButton',

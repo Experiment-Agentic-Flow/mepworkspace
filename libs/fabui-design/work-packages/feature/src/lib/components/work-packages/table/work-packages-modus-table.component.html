@@ -23,12 +23,8 @@
             <modus-wc-icon [name]="getSortIcon('projectId')" decorative size="sm" class="sort-icon"></modus-wc-icon>
           </th>
         }
-        <th class="col-status">
-          STATUS
-        </th>
-        <th class="col-workshop">
-          WORKSHOP
-        </th>
+        <th class="col-status">STATUS</th>
+        <th class="col-workshop">WORKSHOP</th>
         <th class="col-date sortable" (click)="onSort('dueDate')">
           DUE DATE
           <modus-wc-icon [name]="getSortIcon('dueDate')" decorative size="sm" class="sort-icon"></modus-wc-icon>
@@ -37,12 +33,8 @@
           PROGRESS
           <modus-wc-icon [name]="getSortIcon('progress')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
-        <th class="col-material">
-          MATERIAL
-        </th>
-        <th class="col-tags">
-          TAGS
-        </th>
+        <th class="col-material">MATERIAL</th>
+        <th class="col-tags">TAGS</th>
       </tr>
     </thead>
     <tbody>
@@ -54,17 +46,17 @@
             <td class="col-color-stripe">
               <div class="color-stripe skeleton"></div>
             </td>
-            
+
             <!-- Checkbox Skeleton -->
             <td class="col-checkbox">
               <div class="skeleton-checkbox"></div>
             </td>
-            
+
             <!-- Package ID Skeleton -->
             <td class="col-package-id">
               <div class="skeleton-text skeleton-id"></div>
             </td>
-            
+
             <!-- Project Name Skeleton -->
             @if (!hideProjectColumn()) {
               <td class="col-project">
@@ -74,24 +66,24 @@
                 </div>
               </td>
             }
-            
+
             <!-- Status Skeleton -->
             <td class="col-status">
               <div class="skeleton-badge"></div>
             </td>
-            
+
             <!-- Workshop Skeleton -->
             <td class="col-workshop">
               <div class="skeleton-chips">
                 <div class="skeleton-chip"></div>
               </div>
             </td>
-            
+
             <!-- Due Date Skeleton -->
             <td class="col-date">
               <div class="skeleton-text skeleton-date"></div>
             </td>
-            
+
             <!-- Progress Skeleton -->
             <td class="col-progress">
               <div class="progress-cell">
@@ -99,7 +91,7 @@
                 <div class="skeleton-text skeleton-percent"></div>
               </div>
             </td>
-            
+
             <!-- Materials Skeleton -->
             <td class="col-material">
               <div class="skeleton-chips">
@@ -107,7 +99,7 @@
                 <div class="skeleton-chip small"></div>
               </div>
             </td>
-            
+
             <!-- Tags Skeleton -->
             <td class="col-tags">
               <div class="skeleton-chips">
@@ -120,8 +112,8 @@
       } @else {
         <!-- Actual Data Rows -->
         @for (wp of sortedWorkPackages(); track trackByWpId($index, wp)) {
-          <tr 
-            class="wp-row" 
+          <tr
+            class="wp-row"
             [class.selected]="isSelected(wp)"
             [class.highlight-new]="highlightedWpId() === wp.id"
             [attr.data-wp-id]="wp.id"
@@ -131,7 +123,7 @@
             <td class="col-color-stripe" [style.--project-color]="getProject(wp.projectId)?.color || '#6b7280'">
               <div class="color-stripe"></div>
             </td>
-            
+
             <!-- Checkbox -->
             <td class="col-checkbox" (click)="$event.stopPropagation()">
               <modus-wc-checkbox
@@ -140,26 +132,29 @@
                 aria-label="Select row"
               ></modus-wc-checkbox>
             </td>
-            
+
             <!-- Package ID -->
             <td class="col-package-id">
               <a class="package-id-link">{{ wp.id }}</a>
             </td>
-            
+
             <!-- Project Name -->
             @if (!hideProjectColumn()) {
               <td class="col-project">
                 <div class="project-cell">
-                  <span class="project-dot" [style.background-color]="getProject(wp.projectId)?.color || '#6b7280'"></span>
+                  <span
+                    class="project-dot"
+                    [style.background-color]="getProject(wp.projectId)?.color || '#6b7280'"
+                  ></span>
                   <span class="project-name">{{ getProject(wp.projectId)?.name || 'Unknown Project' }}</span>
                 </div>
               </td>
             }
-            
+
             <!-- Status -->
             <td class="col-status" (click)="$event.stopPropagation()">
               <div class="status-cell">
-                <button 
+                <button
                   class="status-badge"
                   [style.background-color]="getStatusConfig(wp.status).bgColor"
                   [style.color]="getStatusConfig(wp.status).textColor"
@@ -172,16 +167,16 @@
                     <modus-wc-icon name="package_pickup" decorative size="sm" class="notranslate"></modus-wc-icon>
                   </span>
                 }
-                
+
                 @if (activeStatusDropdown() === wp.id) {
                   <div class="status-dropdown">
                     @for (option of statusOptions; track option.value) {
-                      <button 
+                      <button
                         class="status-option"
                         [class.active]="option.value === wp.status"
                         (click)="selectStatus(wp, option.value, $event)"
                       >
-                        <span 
+                        <span
                           class="status-badge-small"
                           [style.background-color]="option.bgColor"
                           [style.color]="option.textColor"
@@ -194,19 +189,21 @@
                 }
               </div>
             </td>
-            
+
             <!-- Workshop -->
             <td class="col-workshop">
               <div class="workshop-chips">
                 @for (assignment of wp.workshopAssignments; track assignment.workshopSlug) {
-                  <span class="workshop-chip">{{ getWorkshop(assignment.workshopSlug)?.name || assignment.workshopSlug }}</span>
+                  <span class="workshop-chip">{{
+                    getWorkshop(assignment.workshopSlug)?.name || assignment.workshopSlug
+                  }}</span>
                 }
                 @if (!wp.workshopAssignments?.length) {
                   <span class="workshop-chip unassigned">Unassigned</span>
                 }
               </div>
             </td>
-            
+
             <!-- Due Date -->
             <td class="col-date">
               <span class="date-text" [class.past-due]="isPastDue(wp.dueDate)">
@@ -216,13 +213,13 @@
                 {{ formatDate(wp.dueDate) }}
               </span>
             </td>
-            
+
             <!-- Progress -->
             <td class="col-progress">
               <div class="progress-cell">
                 <div class="progress-bar">
-                  <div 
-                    class="progress-fill" 
+                  <div
+                    class="progress-fill"
                     [style.width.%]="getProgress(wp)"
                     [class.complete]="getProgress(wp) === 100"
                   ></div>
@@ -230,15 +227,12 @@
                 <span class="progress-text">{{ getProgress(wp) }}%</span>
               </div>
             </td>
-            
+
             <!-- Materials -->
             <td class="col-material">
               <div class="material-chips">
                 @for (material of wp.materials?.slice(0, 3); track material) {
-                  <span 
-                    class="material-chip"
-                    [style.background-color]="getMaterialColor(material)"
-                  >
+                  <span class="material-chip" [style.background-color]="getMaterialColor(material)">
                     {{ material }}
                   </span>
                 }
@@ -247,7 +241,7 @@
                 }
               </div>
             </td>
-            
+
             <!-- Tags -->
             <td class="col-tags">
               <div class="tag-chips">
@@ -264,14 +258,14 @@
       }
     </tbody>
   </table>
-  
+
   <!-- Loading More Indicator -->
   @if (loadingMore()) {
     <div class="loading-more">
       <modus-wc-loader size="sm"></modus-wc-loader>
       <span>Loading more...</span>
     </div>
-  } @else if (!loading() && sortedWorkPackages().length < totalCount) {
+  } @else if (!loading() && sortedWorkPackages().length < totalCount()) {
     <!-- Scroll to load more hint -->
     <div class="load-more-hint">
       <span>Scroll for more</span>

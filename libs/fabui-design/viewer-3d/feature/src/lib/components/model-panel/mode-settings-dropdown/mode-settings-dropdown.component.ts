@@ -1,11 +1,4 @@
-import {
-  Component,
-  input,
-  output,
-  ElementRef,
-  HostListener,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, ElementRef, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcSwitchComponent,
@@ -14,11 +7,7 @@ import {
   ModusWcButtonGroup,
   ModusWcButton,
 } from '@hcworkspace/fabui-design/ui-components';
-import {
-  ModeSettingsOverride,
-  SelectionMode,
-  ViewerStateConfig,
-} from '@hcworkspace/fabui-design/shared/data-access';
+import { ModeSettingsOverride, SelectionMode, ViewerStateConfig } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-mode-settings-dropdown',
@@ -33,6 +22,7 @@ import {
   ],
   templateUrl: './mode-settings-dropdown.component.html',
   styleUrl: './mode-settings-dropdown.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModeSettingsDropdownComponent {
   private readonly elRef = inject(ElementRef);

@@ -13,8 +13,8 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 class MockDxSelectBoxComponent {
   instance = {
     element: () => ({
-      getBoundingClientRect: () => ({ width: 500 }) // Mock width value
-    })
+      getBoundingClientRect: () => ({ width: 500 }), // Mock width value
+    }),
   };
 }
 describe('SysqueSelectBoxComponent', () => {
@@ -25,11 +25,8 @@ describe('SysqueSelectBoxComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [SysqueSelectBoxComponent, MockComponent(DxSelectBoxComponent), MockDirective(DxTemplateDirective)],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        { provide: DxSelectBoxComponent, useClass: MockDxSelectBoxComponent },
-        provideZoneChangeDetection()
-      ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [{ provide: DxSelectBoxComponent, useClass: MockDxSelectBoxComponent }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSelectBoxComponent);
@@ -46,16 +43,16 @@ describe('SysqueSelectBoxComponent', () => {
     component.onValueChanged(null);
     expect(spy).toHaveBeenLastCalledWith(null);
   });
-  
+
   it('should close', () => {
     component.dxSelectBox = {
       instance: {
-        close: jest.fn()
-      }
-      } as any;
-    
+        close: jest.fn(),
+      },
+    } as any;
+
     component.onFocusOut();
-    
+
     expect(component.dxSelectBox.instance.close).toHaveBeenCalled();
   });
 
@@ -67,7 +64,7 @@ describe('SysqueSelectBoxComponent', () => {
     const width = component.getSelectBoxWidth();
 
     // Assert
-    expect(width).toBe(500); 
+    expect(width).toBe(500);
   });
 
   it('should return undefined if dxSelectBox or instance is not available', () => {
@@ -89,5 +86,4 @@ describe('SysqueSelectBoxComponent', () => {
     // Assert
     expect(widthWithoutInstance).toBeUndefined();
   });
-
 });

@@ -10,7 +10,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
   imports: [CommonModule, TranslocoDirective, DxDataGridModule],
   templateUrl: './bulkedit-cable.component.html',
   styleUrls: ['./bulkedit-cable.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BulkEditCableComponent implements OnInit {
   private readonly cableFacade = inject(CableFacade);
@@ -34,7 +34,7 @@ export class BulkEditCableComponent implements OnInit {
 
   ngOnInit(): void {
     const projectId = this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
-    if(projectId) {
+    if (projectId) {
       this.cableFacade.getBulkCables(projectId);
     }
   }

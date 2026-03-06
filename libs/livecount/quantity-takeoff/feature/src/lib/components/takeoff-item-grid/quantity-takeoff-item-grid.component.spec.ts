@@ -242,7 +242,9 @@ describe(TakeoffItemGridComponent.name, () => {
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
         {
-          provide: FeatureFlagsApi, useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false),},},
+          provide: FeatureFlagsApi,
+          useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false) },
+        },
         provideMockStore({ initialState: {} }),
         provideZoneChangeDetection(),
       ],
@@ -1799,7 +1801,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.loaderEnabled).toBeFalse();
         });
 
-         it('should not call end custom loading when loader is not enabled', () => {
+        it('should not call end custom loading when loader is not enabled', () => {
           const endLoadingSpy = jest.fn();
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
@@ -4176,7 +4178,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should call reloadAnnotationGroups on successful add takeoff entry', fakeAsync(() => {
       mockDxGridInstance();
-      
+
       // Mock takeoffItems with reload method
       component.takeoffItems = {
         reload: jest.fn().mockResolvedValue(undefined),

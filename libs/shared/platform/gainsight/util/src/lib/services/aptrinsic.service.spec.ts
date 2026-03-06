@@ -173,10 +173,10 @@ describe('Aptrinsic Service', () => {
         )
         .mockImplementation(() => {});
 
-        const context = { foo: 'bar' };
-        aptrinsicService.aptrinsicSetGlobalContext(context);
+      const context = { foo: 'bar' };
+      aptrinsicService.aptrinsicSetGlobalContext(context);
 
-        expect(aptrinsicSpy).toHaveBeenCalledWith('set', 'globalContext', context);
+      expect(aptrinsicSpy).toHaveBeenCalledWith('set', 'globalContext', context);
     });
 
     it('should NOT call window set globalContext when gainsight has not been initialised', () => {

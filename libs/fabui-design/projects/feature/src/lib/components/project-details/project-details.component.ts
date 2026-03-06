@@ -1,10 +1,29 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, HostListener, OnInit, OnDestroy, signal, viewChild, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  HostListener,
+  OnInit,
+  OnDestroy,
+  signal,
+  viewChild,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTabsComponent, ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcButtonGroupComponent,
+  ModusWcTextInputComponent,
+  ModusWcBadgeComponent,
+  ModusWcIconComponent,
+  ModusWcTabsComponent,
+  ModusWcCheckboxComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { WorkPackagesComponent } from '@hcworkspace/fabui-design/work-packages/feature';
@@ -93,7 +112,20 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, CountBadgeComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent, WorkPackagesComponent],
+  imports: [
+    CommonModule,
+    ModusWcButtonComponent,
+    ModusWcButtonGroupComponent,
+    ModusWcBadgeComponent,
+    ModusWcIconComponent,
+    ModusWcTextInputComponent,
+    ModusWcTabsComponent,
+    ModusWcCheckboxComponent,
+    CountBadgeComponent,
+    LabelBadgeComponent,
+    ProjectDetailsToolbarPanelComponent,
+    WorkPackagesComponent,
+  ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   animations: [
@@ -104,6 +136,7 @@ interface FilterOption {
       ]),
     ]),
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
@@ -115,19 +148,19 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   toolbarPanelClosing = signal<boolean>(false);
   toolbarPanelWidth = signal<number>(320);
   readonly toolbarWidth = 48; // Width of the floating toolbar
-  
+
   // Mobile viewport detection
   isMobileViewport = signal<boolean>(false);
   private mediaQuery: MediaQueryList | null = null;
   private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
-  
+
   // State
   projectSlug = signal<string>('');
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
   activeTab = signal<'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('corsa-views');
-  
+
   // Feature flags
   showCorsaViews = signal(true); // Show Corsa Views feature
   showFilesTab = signal(true); // Show Files tab
@@ -149,7 +182,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   activeTabIndex = computed(() => {
     const currentTab = this.activeTab();
-    const index = this.tabs().findIndex(t => t.id === currentTab);
+    const index = this.tabs().findIndex((t) => t.id === currentTab);
     return index >= 0 ? index : 0;
   });
 
@@ -362,11 +395,11 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   });
 
   completedWorkPackages = computed(() => {
-    return this.projectWorkPackages().filter(wp => wp.status === 'Complete').length;
+    return this.projectWorkPackages().filter((wp) => wp.status === 'Complete').length;
   });
 
   activeWorkPackages = computed(() => {
-    return this.projectWorkPackages().filter(wp => wp.status === 'In Progress' || wp.status === 'At Risk').length;
+    return this.projectWorkPackages().filter((wp) => wp.status === 'In Progress' || wp.status === 'At Risk').length;
   });
 
   progressPercentage = computed(() => this.project()?.completion || 0);
@@ -388,7 +421,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   projectType = computed(() => this.project()?.projectType || 'Not specified');
   materialType = computed(() => this.project()?.materialType || 'mixed');
   buildingType = computed(() => this.project()?.buildingType || 'Not specified');
-  
+
   // Dates
   createdDate = computed(() => {
     const date = this.project()?.createdAt || this.project()?.startDate;
@@ -453,11 +486,11 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
     this.projectSlug.set(slug);
     this.dataAccessFacade.getProjects();
-    
+
     // Initialize mobile viewport detection
     this.initMobileDetection();
   }
-  
+
   ngOnDestroy(): void {
     // Clean up media query listener
     if (this.mediaQuery && this.mediaQueryHandler) {
@@ -466,7 +499,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       this.mediaQueryHandler = null;
     }
   }
-  
+
   /**
    * Initialize mobile viewport detection
    */
@@ -474,14 +507,14 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     if (typeof window === 'undefined') {
       return;
     }
-    
+
     this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
     this.isMobileViewport.set(this.mediaQuery.matches);
-    
+
     this.mediaQueryHandler = (e: MediaQueryListEvent) => {
       this.isMobileViewport.set(e.matches);
     };
-    
+
     this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
 
@@ -1311,7 +1344,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // ============================================================
   // Toolbar Panel Event Handlers
   // ============================================================
-  
+
   onToolbarPanelOpened(): void {
     this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(true);

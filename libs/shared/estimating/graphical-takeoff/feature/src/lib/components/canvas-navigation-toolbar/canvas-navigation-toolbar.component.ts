@@ -6,7 +6,7 @@ import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-take
   selector: 'mep-canvas-navigation-toolbar',
   templateUrl: './canvas-navigation-toolbar.component.html',
   styleUrls: ['./canvas-navigation-toolbar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CanvasNavigationToolbarComponent {
   readonly isInDrawingCompareMode = input(false);

@@ -52,7 +52,9 @@
   border-radius: 4px;
   padding: 0.375rem 0.625rem;
   background: var(--modus-wc-color-base-100, #fff);
-  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+  transition:
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 
   &:hover {
     box-shadow: var(--fab-shadow-sm);
@@ -147,7 +149,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {

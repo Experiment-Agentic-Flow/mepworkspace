@@ -6,13 +6,10 @@
   [class.colorized]="assembly().isColorized === true"
   [class.highlighted]="isHighlighted()"
   [class.disabled]="disabled()"
-  (click)="onItemClick()">
-
+  (click)="onItemClick()"
+>
   <!-- Color indicator -->
-  <div
-    class="color-indicator"
-    [style.background-color]="assembly().assemblyColor || '#6a6e79'">
-  </div>
+  <div class="color-indicator" [style.background-color]="assembly().assemblyColor || '#6a6e79'"></div>
 
   <!-- Assembly info -->
   <div class="assembly-info">
@@ -25,9 +22,7 @@
       @if (isModelSourced()) {
         <modus-wc-badge variant="text" color="tertiary" size="sm">Revit</modus-wc-badge>
       }
-      <modus-wc-badge
-        [color]="getStatusBadgeColor()"
-        size="sm">
+      <modus-wc-badge [color]="getStatusBadgeColor()" size="sm">
         {{ getStatusLabel() }}
       </modus-wc-badge>
     </div>
@@ -45,7 +40,8 @@
             icon-only
             aria-label="Exit focus"
             title="Exit focus"
-            (buttonClick)="onExitFocus($event)">
+            (buttonClick)="onExitFocus($event)"
+          >
             <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
           </modus-wc-button>
         } @else {
@@ -56,7 +52,8 @@
             icon-only
             aria-label="Focus on assembly"
             title="Focus on assembly"
-            (buttonClick)="onFocus($event)">
+            (buttonClick)="onFocus($event)"
+          >
             <modus-wc-icon name="collapse" decorative size="sm"></modus-wc-icon>
           </modus-wc-button>
         }
@@ -69,7 +66,8 @@
           icon-only
           aria-label="Open in Focus page"
           title="Open in Focus page"
-          (buttonClick)="onOpenInFocus($event)">
+          (buttonClick)="onOpenInFocus($event)"
+        >
           <modus-wc-icon name="window_template" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
@@ -81,7 +79,8 @@
           icon-only
           aria-label="Edit assembly"
           title="Edit assembly"
-          (buttonClick)="onEdit($event)">
+          (buttonClick)="onEdit($event)"
+        >
           <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
         @if (showDeleteAction()) {
@@ -92,7 +91,8 @@
             icon-only
             aria-label="Delete assembly"
             title="Delete assembly"
-            (buttonClick)="onDeleteClick($event)">
+            (buttonClick)="onDeleteClick($event)"
+          >
             <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
           </modus-wc-button>
         }
@@ -103,27 +103,22 @@
 
 <!-- Delete confirmation modal (only for non-model-sourced assemblies with delete enabled) -->
 @if (!isModelSourced() && showDeleteAction()) {
-  <modus-wc-modal
-    [attr.modal-id]="'delete-assembly-' + assembly().id"
-    (close)="onDeleteModalClose()">
+  <modus-wc-modal [attr.modal-id]="'delete-assembly-' + assembly().id" (close)="onDeleteModalClose()">
     <span slot="header">Delete Assembly</span>
     <div slot="content">
-      <p>Are you sure you want to delete <strong>{{ assembly().name }}</strong>?</p>
-      <p class="delete-warning">This action cannot be undone. All {{ assembly().itemIds?.length || 0 }} parts will be unassigned.</p>
+      <p>
+        Are you sure you want to delete <strong>{{ assembly().name }}</strong
+        >?
+      </p>
+      <p class="delete-warning">
+        This action cannot be undone. All {{ assembly().itemIds?.length || 0 }} parts will be unassigned.
+      </p>
     </div>
     <div slot="footer" class="modal-footer">
-      <modus-wc-button
-        color="secondary"
-        variant="outlined"
-        size="md"
-        (buttonClick)="onDeleteCancel()">
+      <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="onDeleteCancel()">
         Cancel
       </modus-wc-button>
-      <modus-wc-button
-        color="danger"
-        variant="filled"
-        size="md"
-        (buttonClick)="onDeleteConfirm()">
+      <modus-wc-button color="danger" variant="filled" size="md" (buttonClick)="onDeleteConfirm()">
         Delete
       </modus-wc-button>
     </div>

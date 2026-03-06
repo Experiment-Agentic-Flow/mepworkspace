@@ -274,9 +274,7 @@ describe('ContentSearchService', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.searchProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider' }]);
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         componentRegistryServiceStub.registerComponent = jest.fn().mockName('registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -301,9 +299,7 @@ describe('ContentSearchService', () => {
       it('should register the default search bar component when no custom search bar has been specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         componentRegistryServiceStub.registerComponent = jest.fn().mockName('registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -328,9 +324,7 @@ describe('ContentSearchService', () => {
       it('should register the default search filter component when no custom search results component has been specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -360,9 +354,7 @@ describe('ContentSearchService', () => {
       it('should register the search filter component configuration', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -394,9 +386,7 @@ describe('ContentSearchService', () => {
       it('should register the custom search filter component when specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -430,9 +420,7 @@ describe('ContentSearchService', () => {
       it('should register the custom results component when specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -464,9 +452,7 @@ describe('ContentSearchService', () => {
       it('should register the default results component when no custom search results component has been specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -496,9 +482,7 @@ describe('ContentSearchService', () => {
       it('should register the results component configuration', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -530,9 +514,7 @@ describe('ContentSearchService', () => {
       it('should register the custom result filter panel component when specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
@@ -562,9 +544,7 @@ describe('ContentSearchService', () => {
       it('should register the default result filter component when no custom search results component has been specified', () => {
         const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         providerfacadeStub.addSearchProvider = () => 'provider-id';
-        const componentRegistryServiceStub = TestBed.inject(
-          ComponentRegistryService
-        ) as ComponentRegistryService;
+        const componentRegistryServiceStub = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
         const registerSpy = jest.spyOn(componentRegistryServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);

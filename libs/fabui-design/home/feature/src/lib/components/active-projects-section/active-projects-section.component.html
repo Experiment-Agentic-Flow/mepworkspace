@@ -13,14 +13,11 @@
         size="sm"
         icon-only
         title="New Project"
-        (buttonClick)="navigateToCreateProject()">
+        (buttonClick)="navigateToCreateProject()"
+      >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
-      <modus-wc-button
-        variant="outlined"
-        color="primary"
-        size="sm"
-        (buttonClick)="navigateToProjects()">
+      <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="navigateToProjects()">
         All Projects
       </modus-wc-button>
     </div>
@@ -41,15 +38,17 @@
 
           <div class="card-progress">
             <div class="progress-info">
-              <span class="progress-label">{{ project.completedWorkPackages }} / {{ project.totalWorkPackages }} WPs</span>
+              <span class="progress-label"
+                >{{ project.completedWorkPackages }} / {{ project.totalWorkPackages }} WPs</span
+              >
               <span class="progress-percentage">{{ project.completion }}%</span>
             </div>
             <div class="progress-bar-track">
               <div
                 class="progress-bar-fill"
                 [style.width.%]="project.completion"
-                [style.background-color]="project.color">
-              </div>
+                [style.background-color]="project.color"
+              ></div>
             </div>
           </div>
         </div>

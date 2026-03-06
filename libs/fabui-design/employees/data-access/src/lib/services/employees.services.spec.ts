@@ -27,9 +27,7 @@ describe('EmployeesService', () => {
   });
 
   it('requests employees from the configured endpoint', () => {
-    const expected: Employee[] = [
-      { id: '1', firstName: 'Ada', lastName: 'Lovelace' },
-    ];
+    const expected: Employee[] = [{ id: '1', firstName: 'Ada', lastName: 'Lovelace' }];
 
     service.getEmployees().subscribe((employees) => {
       expect(employees).toEqual(expected);

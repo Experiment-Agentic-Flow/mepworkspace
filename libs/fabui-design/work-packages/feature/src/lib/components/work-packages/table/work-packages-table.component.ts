@@ -1,18 +1,7 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  ViewChild,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, ViewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import {
-  WorkPackage,
-  WorkPackageStatus,
-  STATUS_CONFIG,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, STATUS_CONFIG } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageStatusCellComponent } from './cells/work-package-status-cell.component';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
@@ -36,24 +25,25 @@ import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshop
   ],
   templateUrl: './work-packages-table.component.html',
   styleUrls: ['./work-packages-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesTableComponent {
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
 
-  @Input() workPackages: WorkPackage[] = [];
-  @Input() projects: Project[] = [];
-  @Input() workshops: Workshop[] = [];
-  @Input() selectedIds: Set<string> = new Set();
-  @Input() currentPage = 1;
-  @Input() pageSize = 25;
-  @Input() totalCount = 0;
+  workPackages = input<WorkPackage[]>([]);
+  projects = input<Project[]>([]);
+  workshops = input<Workshop[]>([]);
+  selectedIds = input<Set<string>>(new Set());
+  currentPage = input(1);
+  pageSize = input(25);
+  totalCount = input(0);
 
-  @Output() selectionChange = new EventEmitter<Set<string>>();
-  @Output() statusChange = new EventEmitter<{ id: string; status: WorkPackageStatus }>();
-  @Output() priorityChange = new EventEmitter<{ id: string; priority: number }>();
-  @Output() workshopChange = new EventEmitter<{ id: string; workshopSlug: string }>();
-  @Output() pageChange = new EventEmitter<number>();
-  @Output() pageSizeChange = new EventEmitter<number>();
+  selectionChange = output<Set<string>>();
+  statusChange = output<{ id: string; status: WorkPackageStatus }>();
+  priorityChange = output<{ id: string; priority: number }>();
+  workshopChange = output<{ id: string; workshopSlug: string }>();
+  pageChange = output<number>();
+  pageSizeChange = output<number>();
 
   readonly pageSizes = [25, 50, 100];
   readonly statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
@@ -65,11 +55,11 @@ export class WorkPackagesTableComponent {
   editingRowId = signal<string | null>(null);
 
   getProject(projectId: string): Project | undefined {
-    return this.projects.find((p) => p.id === projectId);
+    return this.projects().find((p) => p.id === projectId);
   }
 
   getWorkshop(slug: string): Workshop | undefined {
-    return this.workshops.find((w) => w.slug === slug);
+    return this.workshops().find((w) => w.slug === slug);
   }
 
   onSelectionChanged(e: { selectedRowKeys: string[] }): void {

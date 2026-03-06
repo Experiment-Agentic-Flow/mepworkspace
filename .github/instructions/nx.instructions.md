@@ -1,6 +1,7 @@
 ---
 applyTo: '**'
 ---
+
 You are in an nx workspace using Nx 21.2.1 and npm as the package manager.
 
 You have access to the Nx MCP server and the tools it provides. Use them. Follow these guidelines in order to best help the user:

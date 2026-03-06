@@ -137,7 +137,7 @@ export const FILTERS_TEST_DATA_MOCK = {
       value: 'Manufacturer1',
       count: null,
     },
-    ],
+  ],
   alternateManufacturers: [
     {
       name: 'AltManufacturer1',

@@ -7,12 +7,9 @@
  * a focus-frame border around the viewer area.
  */
 
-import { Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ViewerStateMachineService,
-  ViewerState,
-} from '@hcworkspace/fabui-design/shared/data-access';
+import { ViewerStateMachineService, ViewerState } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-viewer-breadcrumb',
@@ -20,14 +17,17 @@ import {
   imports: [CommonModule],
   templateUrl: './viewer-breadcrumb.component.html',
   styleUrl: './viewer-breadcrumb.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewerBreadcrumbComponent {
   private stateMachine = inject(ViewerStateMachineService);
 
   readonly isVisible = computed(() => {
-    return this.stateMachine.isFocusMode()
-      || this.stateMachine.isCreationMode()
-      || this.stateMachine.assemblySubFocusId() !== null;
+    return (
+      this.stateMachine.isFocusMode() ||
+      this.stateMachine.isCreationMode() ||
+      this.stateMachine.assemblySubFocusId() !== null
+    );
   });
 
   readonly isFocusMode = computed(() => this.stateMachine.isFocusMode());

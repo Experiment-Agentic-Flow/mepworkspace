@@ -4,10 +4,10 @@ import { WorkflowToolbarButtonsConfig } from './workflow-toolbar-buttons.config'
 import { SharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
-    selector: 'mep-canvas-workflow-toolbar',
-    templateUrl: './canvas-workflow-toolbar.component.html',
-    styleUrls: ['./canvas-workflow-toolbar.component.scss'],
-    standalone: false
+  selector: 'mep-canvas-workflow-toolbar',
+  templateUrl: './canvas-workflow-toolbar.component.html',
+  styleUrls: ['./canvas-workflow-toolbar.component.scss'],
+  standalone: false,
 })
 export class CanvasWorkflowToolbarComponent {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);

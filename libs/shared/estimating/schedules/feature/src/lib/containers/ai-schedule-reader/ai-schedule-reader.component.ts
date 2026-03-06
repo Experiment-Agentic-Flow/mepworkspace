@@ -120,10 +120,8 @@ export class AiScheduleReaderComponent {
     });
 
     // Listen for AI designation failures or no results and stop spinner
-    merge(
-      this.schedulesFacade.getAiDesignationsFailed$,
-      this.schedulesFacade.getAiDesignationsNoResultsFound$
-    ).pipe(takeUntilDestroyed())
+    merge(this.schedulesFacade.getAiDesignationsFailed$, this.schedulesFacade.getAiDesignationsNoResultsFound$)
+      .pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.noResultsFound = true;
       });

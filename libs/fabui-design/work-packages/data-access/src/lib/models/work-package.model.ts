@@ -184,13 +184,13 @@ export const STATUS_CONFIG: Record<WorkPackageStatus, StatusConfig> = {
  * Material color mapping for badges
  */
 export const MATERIAL_COLORS: Record<Material, string> = {
-  Carbon: '#374151',      // Dark gray
-  Stainless: '#6b7280',   // Medium gray
-  Copper: '#ea580c',      // Orange
-  Malleable: '#0284c7',   // Blue
-  Aluminum: '#64748b',    // Slate
-  PVC: '#16a34a',         // Green
-  Alloy: '#7c3aed',       // Purple
+  Carbon: '#374151', // Dark gray
+  Stainless: '#6b7280', // Medium gray
+  Copper: '#ea580c', // Orange
+  Malleable: '#0284c7', // Blue
+  Aluminum: '#64748b', // Slate
+  PVC: '#16a34a', // Green
+  Alloy: '#7c3aed', // Purple
 };
 
 /**

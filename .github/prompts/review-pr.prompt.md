@@ -62,6 +62,7 @@ Retrieve comprehensive PR information:
 - **Commit History**: Commit count, commit messages, author info
 
 **Related Information**:
+
 - PR URL: `https://bitbucket.org/trimbleprojectmep/MP/mepworkspace/pull-requests/${PR_ID}`
 - Compare view: `https://bitbucket.org/trimbleprojectmep/MP/mepworkspace/compare/commits/${TARGET_COMMIT}..${SOURCE_COMMIT}`
 
@@ -70,12 +71,14 @@ Retrieve comprehensive PR information:
 Examine the actual code modifications in detail:
 
 **File-Level Analysis**:
+
 - Identify all changed files and their paths
 - Categorize changes (new files, deletions, modifications)
 - Calculate change magnitude per file (large refactors vs. small tweaks)
 - Flag significant deletions or removals
 
 **Code Quality**:
+
 - Check for lint violations, formatting inconsistencies
 - Identify duplicate code or similar patterns
 - Look for overly complex logic (cyclomatic complexity)
@@ -83,6 +86,7 @@ Examine the actual code modifications in detail:
 - Check proper TypeScript types and strict null checks
 
 **Security Review** (See [security-practices](../instructions/security.instructions.md)):
+
 - XSS vulnerabilities (unsafe innerHTML, dangerouslySetInnerHTML, bypassSecurityTrustHtml)
 - CSRF token handling and validation
 - Authentication/authorization logic correctness
@@ -95,12 +99,14 @@ Examine the actual code modifications in detail:
 Evaluate the PR against workspace architecture standards:
 
 **Nx Project Graph**:
+
 - Verify affected projects and their dependencies
 - Check for forbidden import violations
 - Validate library layering (feature → ui → data-access)
 - Assess domain boundary compliance
 
 **Angular 20+ Patterns** (See [angular-patterns](../skills/angular-patterns/SKILL.md)):
+
 - Standalone component usage consistency
 - Signal vs Observable usage (prefer signals for local state)
 - Control flow syntax (new @if, @for, @switch vs *ngIf, *ngFor)
@@ -109,6 +115,7 @@ Evaluate the PR against workspace architecture standards:
 - Angular version compatibility (targeting Angular 20+)
 
 **Code Organization**:
+
 - Public API surface (barrel exports in index.ts)
 - Component/service file structure
 - Module exports and re-exports
@@ -119,17 +126,20 @@ Evaluate the PR against workspace architecture standards:
 Assess the test quality and coverage:
 
 **Test Presence**:
+
 - Are unit tests added/updated alongside code changes?
 - Is coverage for new/modified code adequate?
 - Are e2e tests added for user-facing features?
 
 **Test Quality**:
+
 - Tests are meaningful, not just increasing coverage percentage
 - Tests validate behavior, not implementation details
 - Proper test isolation (no side effects between tests)
 - Clear test names that describe the scenario
 
 **Coverage Gaps**:
+
 - Missing edge case coverage
 - Untested error paths
 - Conditional logic not fully tested
@@ -185,6 +195,7 @@ Provide a structured review summary with actionable feedback:
 Use this checklist to ensure comprehensive review:
 
 ### Code Quality
+
 - [ ] Code follows workspace naming conventions (PascalCase components, Service suffix, etc.)
 - [ ] No console.log or debug code in production files
 - [ ] Proper error handling (not silently failing)
@@ -193,6 +204,7 @@ Use this checklist to ensure comprehensive review:
 - [ ] Proper null/undefined checks
 
 ### Angular/Nx Architecture
+
 - [ ] Follows domain layering (feature → ui → data-access)
 - [ ] No forbidden imports across domain boundaries
 - [ ] Uses standalone components where applicable
@@ -200,6 +212,7 @@ Use this checklist to ensure comprehensive review:
 - [ ] RxJS subscriptions properly managed (no memory leaks)
 
 ### Security
+
 - [ ] No XSS vulnerabilities
 - [ ] Proper CSRF token handling
 - [ ] No hardcoded secrets, API keys, or credentials
@@ -208,6 +221,7 @@ Use this checklist to ensure comprehensive review:
 - [ ] No sensitive data in error messages or logs
 
 ### Testing
+
 - [ ] Unit tests added for new code
 - [ ] Tests are meaningful and maintainable
 - [ ] Edge cases and error paths covered
@@ -215,13 +229,15 @@ Use this checklist to ensure comprehensive review:
 - [ ] Coverage at acceptable levels (>70% target)
 
 ### Performance
+
 - [ ] No obvious performance regressions
-- [ ] Large arrays use trackBy in *ngFor
+- [ ] Large arrays use trackBy in \*ngFor
 - [ ] OnPush change detection where applicable
 - [ ] No unnecessary subscriptions or memory leaks
 - [ ] Bundle size impact assessed
 
 ### Documentation & Commits
+
 - [ ] PR title is descriptive
 - [ ] PR description explains the why, not just the what
 - [ ] Commit messages follow conventional commits

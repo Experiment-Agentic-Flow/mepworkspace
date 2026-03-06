@@ -516,5 +516,4 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.disconnectDeleteModelsSignalR());
     });
   });
-
 });

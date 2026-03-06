@@ -11,7 +11,7 @@ export const PRODUCT_DETAILS_MOCK = {
       fileName: 'file2',
       image: 'image2',
       fileType: 'itm',
-      applicationVersion: null
+      applicationVersion: null,
     },
   ],
   id: 1,

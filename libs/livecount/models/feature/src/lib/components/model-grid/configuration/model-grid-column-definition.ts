@@ -1,9 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import {
-  createColumnOptions,
-  createRequiredRule,
-  MEPColumnOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-template/thumbnail-cell-template.component';
 
@@ -13,9 +9,9 @@ import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-templ
 export class ModelGridColumnDefinition implements OnDestroy {
   isAlive = true;
   statusItems = [
-    { id: "0", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.none') },
-    { id: "1", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.inProgress') },
-    { id: "2", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.complete') },
+    { id: '0', value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.none') },
+    { id: '1', value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.inProgress') },
+    { id: '2', value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.complete') },
   ];
 
   constructor(private translocoService: TranslocoService) {}
@@ -99,7 +95,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
   }
 
   sortingMethod(value1, value2) {
-    if (!value1 && value2) return -1;                          
+    if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;
     if (value1 && !value2) return 1;
     // Determines whether two strings are equivalent in the current locale

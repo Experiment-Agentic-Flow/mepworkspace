@@ -38,10 +38,7 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
 const getSuggestedTags = createSelector(getWbsState, (state) => state.suggestedTags);
-const getSelectedTags = createSelector(
-  getWbsState,
-  (state) => state.selectedTags
-);
+const getSelectedTags = createSelector(getWbsState, (state) => state.selectedTags);
 
 const getAllWbsNodes = createSelector(getWbsState, (state) =>
   SortingService.sortDataByProperty(state.activeNodes.concat(state.deletedNodes), 'nodeName')

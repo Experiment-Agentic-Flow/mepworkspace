@@ -169,10 +169,7 @@ export interface ModeSettingsOverride {
  * value is the set of states reachable from it.
  */
 export const VALID_TRANSITIONS: Record<ViewerState, ViewerState[]> = {
-  [ViewerState.Default]: [
-    ViewerState.WorkPackageMode,
-    ViewerState.AssemblyMode,
-  ],
+  [ViewerState.Default]: [ViewerState.WorkPackageMode, ViewerState.AssemblyMode],
   [ViewerState.WorkPackageMode]: [
     ViewerState.Default,
     ViewerState.WorkPackageFocus,
@@ -185,22 +182,13 @@ export const VALID_TRANSITIONS: Record<ViewerState, ViewerState[]> = {
     ViewerState.AssemblyCreation,
     ViewerState.WorkPackageCreation,
   ],
-  [ViewerState.WorkPackageCreation]: [
-    ViewerState.WorkPackageMode,
-    ViewerState.WorkPackageFocus,
-  ],
+  [ViewerState.WorkPackageCreation]: [ViewerState.WorkPackageMode, ViewerState.WorkPackageFocus],
   [ViewerState.AssemblyMode]: [
     ViewerState.Default,
     ViewerState.AssemblyFocus,
     ViewerState.AssemblyCreation,
     ViewerState.WorkPackageMode,
   ],
-  [ViewerState.AssemblyFocus]: [
-    ViewerState.WorkPackageFocus,
-    ViewerState.AssemblyMode,
-  ],
-  [ViewerState.AssemblyCreation]: [
-    ViewerState.AssemblyMode,
-    ViewerState.WorkPackageFocus,
-  ],
+  [ViewerState.AssemblyFocus]: [ViewerState.WorkPackageFocus, ViewerState.AssemblyMode],
+  [ViewerState.AssemblyCreation]: [ViewerState.AssemblyMode, ViewerState.WorkPackageFocus],
 };

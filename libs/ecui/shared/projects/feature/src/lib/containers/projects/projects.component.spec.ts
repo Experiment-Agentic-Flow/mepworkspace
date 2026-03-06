@@ -31,73 +31,72 @@ describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
 
-  beforeEach(
-    async() => {
-      const authFacadeStub = {
-        get sessionToken$() {
-          return of({ uuid: 'uid' });
-        },
-      };
-      const activatedRouteStub = <any>{
-        get params() {
-          return of({ projectId: '1' });
-        },
-        get snapshot() {
-          return {
-            queryParamMap: {
-              get: (name: string) => 'false',
-            },
-          };
-        },
-      };
-      // Stubbing it out to avoid other dependencies
-      const projectEstimateServiceStub = <any>{
-        deleteEstimatesForProject(projectId: string) {
-          return Promise.resolve(projectId);
-        },
-      };
-
-      await TestBed.configureTestingModule({
-        imports: [
-          MockComponent(ComboTitleComponent),
-          RouterTestingModule,
-          HttpClientTestingModule,
-          FormsModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule,
-          FormatDatePipe,
-        ],
-        declarations: [          
-          ProjectsComponent,
-          NonDeletedPipe,
-          MockComponent(PrimaryButtonComponent),
-          MockComponent(MoreMenuComponent),
-          MockComponent(IconButtonComponent),
-          MockComponent(SpinnerComponent),
-          MockComponent(SortingColumnHeaderComponent),
-          MockComponent(BsConfirmModalComponent),
-        ],
-        providers: [
-            { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-          {
-            provide: ProjectConfig,
-            useValue: {
-              projectURI: 'http://service/projects',
-            },
+  beforeEach(async () => {
+    const authFacadeStub = {
+      get sessionToken$() {
+        return of({ uuid: 'uid' });
+      },
+    };
+    const activatedRouteStub = <any>{
+      get params() {
+        return of({ projectId: '1' });
+      },
+      get snapshot() {
+        return {
+          queryParamMap: {
+            get: (name: string) => 'false',
           },
-          ProjectServiceStub.provide(),
-          { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
-          provideZoneChangeDetection()
-        ],
-      }).compileComponents();
-    });
+        };
+      },
+    };
+    // Stubbing it out to avoid other dependencies
+    const projectEstimateServiceStub = <any>{
+      deleteEstimatesForProject(projectId: string) {
+        return Promise.resolve(projectId);
+      },
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [
+        MockComponent(ComboTitleComponent),
+        RouterTestingModule,
+        HttpClientTestingModule,
+        FormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+        FormatDatePipe,
+      ],
+      declarations: [
+        ProjectsComponent,
+        NonDeletedPipe,
+        MockComponent(PrimaryButtonComponent),
+        MockComponent(MoreMenuComponent),
+        MockComponent(IconButtonComponent),
+        MockComponent(SpinnerComponent),
+        MockComponent(SortingColumnHeaderComponent),
+        MockComponent(BsConfirmModalComponent),
+      ],
+      providers: [
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        {
+          provide: ProjectConfig,
+          useValue: {
+            projectURI: 'http://service/projects',
+          },
+        },
+        ProjectServiceStub.provide(),
+        { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectsComponent);

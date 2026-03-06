@@ -91,9 +91,9 @@ export class EstimateAssembliesDataSourceBuilderService {
       const rowKey = item.id;
       const updateKey = this.parseKeyValues(options.data.key);
       if (
-          updateKey.length === rowKey.length &&
-          updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
-        ) {
+        updateKey.length === rowKey.length &&
+        updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
+      ) {
         updateItem = item;
         break;
       }

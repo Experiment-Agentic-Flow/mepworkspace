@@ -1,8 +1,38 @@
-import { Component, signal, output, input, ViewChild, computed, AfterViewInit, OnDestroy, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+  output,
+  input,
+  ViewChild,
+  computed,
+  AfterViewInit,
+  OnDestroy,
+  inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStaticToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction, StaticToolbarDockPosition } from '@hcworkspace/fabui-design/shared/feature';
-import { AssemblyFacade, IFabItem, ViewerStateMachineService, ViewerIntegrationService, ViewerState, ModeSettingsOverride, VIEWER_STATE_CONFIGS } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  ModusWcSidePanelComponent,
+  ModusWcFloatingToolbarComponent,
+  ModusWcStaticToolbarComponent,
+  FloatingToolbarItem,
+  PanelMode,
+  MOBILE_BREAKPOINT,
+  PanelPosition,
+  SidePanelHeaderAction,
+  StaticToolbarDockPosition,
+} from '@hcworkspace/fabui-design/shared/feature';
+import {
+  AssemblyFacade,
+  IFabItem,
+  Project,
+  ViewerStateMachineService,
+  ViewerIntegrationService,
+  ViewerState,
+  ModeSettingsOverride,
+  VIEWER_STATE_CONFIGS,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
 import { ModeSettingsDropdownComponent } from './mode-settings-dropdown/mode-settings-dropdown.component';
@@ -37,7 +67,8 @@ import { firstValueFrom, map } from 'rxjs';
   host: {
     '[class.position-left]': 'position() === "left"',
     '[class.position-right]': 'position() === "right"',
-  }
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   private readonly panelAnimationMs = 200;
@@ -49,29 +80,31 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
   @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
 
-  private assemblyCount = toSignal(this.assemblyFacade.allAssemblies$.pipe(map(a => a.length)), { initialValue: 0 });
-  private workPackageCount = toSignal(this.assemblyFacade.allWorkPackages$.pipe(map(wp => wp.length)), { initialValue: 0 });
-  
+  private assemblyCount = toSignal(this.assemblyFacade.allAssemblies$.pipe(map((a) => a.length)), { initialValue: 0 });
+  private workPackageCount = toSignal(this.assemblyFacade.allWorkPackages$.pipe(map((wp) => wp.length)), {
+    initialValue: 0,
+  });
+
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
-  
+
   // Mobile viewport detection
   isMobileViewport = signal<boolean>(false);
   private mediaQuery: MediaQueryList | null = null;
   private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
-  
+
   // Tracks when the open animation has completed so overflow can be set to visible
   panelFullyOpen = signal<boolean>(false);
   private openAnimationTimer: ReturnType<typeof setTimeout> | null = null;
-  
+
   // Window resize listener for responsive max width
   private resizeListener?: () => void;
-  
+
   constructor() {
     // Initialize viewport width
     if (typeof window !== 'undefined') {
       this.viewportWidth.set(window.innerWidth);
-      
+
       // Set up resize listener
       this.resizeListener = () => {
         this.viewportWidth.set(window.innerWidth);
@@ -79,30 +112,30 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       window.addEventListener('resize', this.resizeListener);
     }
   }
-  
+
   ngAfterViewInit(): void {
     // Enable animations after initial render to prevent slide-in on page load
     // Use requestAnimationFrame to ensure DOM has painted first
     requestAnimationFrame(() => {
       this.animationsEnabled.set(true);
     });
-    
+
     // Initialize mobile detection
     this.initMobileDetection();
   }
-  
+
   ngOnDestroy(): void {
     // Clean up animation timer
     if (this.openAnimationTimer) {
       clearTimeout(this.openAnimationTimer);
       this.openAnimationTimer = null;
     }
-    
+
     // Clean up resize listener
     if (this.resizeListener && typeof window !== 'undefined') {
       window.removeEventListener('resize', this.resizeListener);
     }
-    
+
     // Clean up media query listener
     if (this.mediaQuery && this.mediaQueryHandler) {
       this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
@@ -110,7 +143,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       this.mediaQueryHandler = null;
     }
   }
-  
+
   /**
    * Initialize mobile viewport detection
    */
@@ -118,56 +151,56 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     if (typeof window === 'undefined') {
       return;
     }
-    
+
     this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
     this.isMobileViewport.set(this.mediaQuery.matches);
-    
+
     this.mediaQueryHandler = (e: MediaQueryListEvent) => {
       this.isMobileViewport.set(e.matches);
     };
-    
+
     this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
-  
+
   // Inputs
   mode = input<PanelMode>('floating');
   position = input<PanelPosition>('right');
   panelId = input<string>('model-panel');
-  
+
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
   isClosing = signal<boolean>(false);
-  
+
   // Active view state
   activeView = signal<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
-  
+
   // Track panel width for dynamic sliding transform
   panelWidth = signal<number>(374);
-  
+
   // Track viewport width for responsive max width calculation
   viewportWidth = signal<number>(typeof window !== 'undefined' ? window.innerWidth : 1920);
-  
+
   // Computed max width as 70vw
   maxWidth70vw = computed(() => Math.floor(this.viewportWidth() * 0.7));
-  
+
   // Model visibility states - lifted to panel level to persist across view switches
   // (modelId -> visible)
   modelVisibilityState = signal<Map<string, boolean>>(new Map());
-  
+
   // Loading states for each model - lifted to panel level to persist across view switches
   // (modelId -> isLoading)
   modelLoadingState = signal<Map<string, boolean>>(new Map());
-  
+
   // Active filter count from content component
   activeFilterCount = signal<number>(0);
-  
+
   // Filter state - persisted at parent level to survive component recreation
   filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
-  
+
   // Assembly UI state - persisted at parent level to survive component recreation
   assemblyShowCreateForm = signal<boolean>(false);
   assemblyBatchModeEnabled = signal<boolean>(false);
-  
+
   // Color-by mode - exposed so the viewer overlay button can read/write it
   colorByMode = signal<ColorByMode>('default');
 
@@ -190,7 +223,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   currentStateDefaults = computed(() => {
     return VIEWER_STATE_CONFIGS[this.viewerStateMachine.currentState()];
   });
-  
+
   /**
    * Style object for the panel-slider element.
    * Animates width between 0 and panelWidth for the "reveal" effect.
@@ -199,23 +232,23 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     const open = this.isOpen() && !this.isClosing();
     return { width: open ? `${this.panelWidth()}px` : '0px' };
   });
-  
+
   /** Maps panel position to the static toolbar's dockPosition input. */
   toolbarDockPosition = computed<StaticToolbarDockPosition>(() => {
     return this.position(); // PanelPosition ('left'|'right') is a subset of StaticToolbarDockPosition
   });
-  
+
   // Show panel if open OR closing (to allow closing animation)
   shouldShowPanel = computed(() => {
     return this.isOpen() || this.isClosing();
   });
-  
+
   // Output events
   opened = output<void>(); // Emitted when panel opens
   closing = output<void>(); // Emitted when panel starts closing
   closed = output<void>(); // Emitted when panel closes
   modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();
-  projectSelected = output<any>();
+  projectSelected = output<Project>();
   layoutChanged = output<PanelPosition>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
   bomDetached = output<void>(); // Emitted when BOM panel is detached
@@ -225,7 +258,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   // Panel title based on active view, with item counts for assemblies/WPs
   panelTitle = computed(() => {
     switch (this.activeView()) {
-      case 'models': return 'Project Data';
+      case 'models':
+        return 'Project Data';
       case 'assemblies': {
         const count = this.assemblyCount();
         return count > 0 ? `Assemblies (${count})` : 'Assemblies';
@@ -234,10 +268,14 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         const count = this.workPackageCount();
         return count > 0 ? `Work Packages (${count})` : 'Work Packages';
       }
-      case 'filters': return 'Filters';
-      case 'bom': return 'Bill of Materials';
-      case 'appearance': return 'Appearance';
-      default: return 'Project Data';
+      case 'filters':
+        return 'Filters';
+      case 'bom':
+        return 'Bill of Materials';
+      case 'appearance':
+        return 'Appearance';
+      default:
+        return 'Project Data';
     }
   });
 
@@ -248,21 +286,21 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       icon: 'master_data',
       label: 'Project Data',
       tooltip: 'Project Data',
-      active: this.isOpen() && this.activeView() === 'models'
+      active: this.isOpen() && this.activeView() === 'models',
     },
     {
       id: 'assemblies',
       icon: 'bolt',
       label: 'Assemblies',
       tooltip: 'Assemblies',
-      active: this.isOpen() && this.activeView() === 'assemblies'
+      active: this.isOpen() && this.activeView() === 'assemblies',
     },
     {
       id: 'work-packages',
       icon: 'package',
       label: 'Work Packages',
       tooltip: 'Work Packages',
-      active: this.isOpen() && this.activeView() === 'workPackages'
+      active: this.isOpen() && this.activeView() === 'workPackages',
     },
     {
       id: 'filters',
@@ -270,22 +308,22 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       label: 'Filters',
       tooltip: this.activeFilterCount() > 0 ? 'Filters are active' : 'Filters',
       active: this.isOpen() && this.activeView() === 'filters',
-      badge: this.activeFilterCount() > 0 ? 1 : undefined // Use badge as flag for indicator (1 = active, undefined = inactive)
+      badge: this.activeFilterCount() > 0 ? 1 : undefined, // Use badge as flag for indicator (1 = active, undefined = inactive)
     },
     {
       id: 'bom',
       icon: 'clipboard_planning',
       label: 'Bill of Materials',
       tooltip: 'Bill of Materials',
-      active: this.isOpen() && this.activeView() === 'bom'
+      active: this.isOpen() && this.activeView() === 'bom',
     },
     {
       id: 'appearance',
       icon: 'brush',
       label: 'Appearance',
       tooltip: 'Appearance',
-      active: this.isOpen() && this.activeView() === 'appearance'
-    }
+      active: this.isOpen() && this.activeView() === 'appearance',
+    },
   ]);
 
   // Header actions for SidePanel
@@ -297,10 +335,10 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       actions.push({
         icon: 'settings',
         title: 'Mode Settings',
-        action: () => this.showModeSettings.update(v => !v),
+        action: () => this.showModeSettings.update((v) => !v),
       });
     }
-    
+
     // For BOM view, add detach and refresh buttons
     if (this.activeView() === 'bom') {
       actions.push({
@@ -308,24 +346,24 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         title: 'Open in new window',
         action: () => {
           this.bomComponent?.detachPanel();
-        }
+        },
       });
-      
+
       actions.push({
         icon: 'refresh',
         title: 'Refresh',
         action: () => {
           this.bomComponent?.loadBOM();
-        }
+        },
       });
     }
-    
+
     // "Done" button — exits the current focus/creation mode, keeps the panel open
     if (this.viewerStateMachine.isFocusMode() || this.viewerStateMachine.isCreationMode()) {
       actions.push({
         icon: 'check',
         title: 'Done',
-        action: () => this.exitCurrentMode()
+        action: () => this.exitCurrentMode(),
       });
     }
 
@@ -398,7 +436,9 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       this.contentComponent?.initialize();
     }, 0);
     // After open animation completes, allow overflow for resize handle
-    if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); }
+    if (this.openAnimationTimer) {
+      clearTimeout(this.openAnimationTimer);
+    }
     this.openAnimationTimer = setTimeout(() => {
       this.panelFullyOpen.set(true);
       this.openAnimationTimer = null;
@@ -414,14 +454,19 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     this.contentComponent?.resetViewerState();
 
     // Cancel any pending open-animation timer and re-enable clipping
-    if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
+    if (this.openAnimationTimer) {
+      clearTimeout(this.openAnimationTimer);
+      this.openAnimationTimer = null;
+    }
     this.panelFullyOpen.set(false);
 
     this.closing.emit();
 
     if (this.isMobileViewport()) {
       this.isOpen.set(false);
-      setTimeout(() => { this.closed.emit(); }, this.panelAnimationMs);
+      setTimeout(() => {
+        this.closed.emit();
+      }, this.panelAnimationMs);
     } else {
       // Desktop mode: use existing animation flow via panel-slider width transition
       this.isClosing.set(true);
@@ -441,7 +486,10 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     this.contentComponent?.resetViewerState();
 
     // Re-enable clipping before starting close animation
-    if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
+    if (this.openAnimationTimer) {
+      clearTimeout(this.openAnimationTimer);
+      this.openAnimationTimer = null;
+    }
     this.panelFullyOpen.set(false);
 
     this.closing.emit();

@@ -162,8 +162,7 @@ export class EstimateLineItemService {
   }
 
   getAuditTrailDataSource(estimateId: string) {
-    if (!estimateId)
-      throw new Error('Invalid options provided: estimate id was not provided!');
+    if (!estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
 
     let errorHandler: (error) => void;
     const options: AspNetData.Options = {
@@ -203,7 +202,7 @@ export class EstimateLineItemService {
       estimateId: estimateId,
     };
     const store = AspNetData.createStore(options);
-    
+
     var datasource = new DataSource({
       store: store,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
@@ -293,8 +292,8 @@ export class EstimateLineItemService {
     } else {
       this.toastService.error(error.message);
     }
-    }
-    
+  }
+
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {

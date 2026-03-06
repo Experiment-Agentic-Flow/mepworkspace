@@ -8,5 +8,5 @@ export default jestConfigBuilder('livecount/connect-viewer/feature', {
       functions: 98,
       lines: 98,
     },
-  }
+  },
 });

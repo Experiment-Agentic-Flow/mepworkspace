@@ -96,11 +96,21 @@
       "@hcworkspace/ecui/shared/formula-engine/data-access-testing": [
         "libs/ecui/shared/formula-engine/data-access/src/index-testing.ts"
       ],
-      "@hcworkspace/ecui/shared/assemblies-formula-calculator/data-access": ["libs/ecui/shared/assemblies-formula-calculator/data-access/src/index.ts"],
-      "@hcworkspace/ecui/shared/assemblies-formula-calculator/feature": ["libs/ecui/shared/assemblies-formula-calculator/feature/src/index.ts"],
-      "@hcworkspace/ecui/shared/assemblies-formula-calculator/model": ["libs/ecui/shared/assemblies-formula-calculator/model/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/data-access": ["libs/ecui/shared/formulas-calculator/data-access/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/feature": ["libs/ecui/shared/formulas-calculator/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/assemblies-formula-calculator/data-access": [
+        "libs/ecui/shared/assemblies-formula-calculator/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/assemblies-formula-calculator/feature": [
+        "libs/ecui/shared/assemblies-formula-calculator/feature/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/assemblies-formula-calculator/model": [
+        "libs/ecui/shared/assemblies-formula-calculator/model/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/formulas-calculator/data-access": [
+        "libs/ecui/shared/formulas-calculator/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/formulas-calculator/feature": [
+        "libs/ecui/shared/formulas-calculator/feature/src/index.ts"
+      ],
       "@hcworkspace/ecui/shared/formulas-calculator/model": ["libs/ecui/shared/formulas-calculator/model/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access-testing": [

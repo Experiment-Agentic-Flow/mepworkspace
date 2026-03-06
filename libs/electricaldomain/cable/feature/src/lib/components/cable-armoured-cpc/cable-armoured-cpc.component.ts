@@ -1,7 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import {
+  CableFacade,
+  GenericCpcConductor,
+  GenericCpcConductorOptions,
+} from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -11,11 +15,11 @@ import { Observable } from 'rxjs';
 defineCustomElements();
 
 @Component({
-    selector: 'mep-cable-armoured-cpc',
-    imports: [CommonModule, FormsModule, TranslocoDirective],
-    templateUrl: './cable-armoured-cpc.component.html',
-    styleUrls: ['./cable-armoured-cpc.component.scss'],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-cable-armoured-cpc',
+  imports: [CommonModule, FormsModule, TranslocoDirective],
+  templateUrl: './cable-armoured-cpc.component.html',
+  styleUrls: ['./cable-armoured-cpc.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableArmouredCpcComponent {
   armouredCpc$: Observable<GenericCpcConductor | undefined>;
@@ -31,11 +35,12 @@ export class CableArmouredCpcComponent {
     this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
-  updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {
+  updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean): void {
     armouredCpc.isUsed = isChecked;
     this.cableFacade.updateArmouredCpc(armouredCpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
       ComponentId: this.cableFacade.cableIdSignal(),
-      IsArmouredSelected : isChecked });
+      IsArmouredSelected: isChecked,
+    });
   }
 }

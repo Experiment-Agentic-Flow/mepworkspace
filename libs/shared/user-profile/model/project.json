@@ -4,9 +4,7 @@
   "sourceRoot": "libs/shared/user-profile/model/src",
   "prefix": "mep",
   "projectType": "library",
-  "tags": [
-    "domain:shared type:model scope:shared"
-  ],
+  "tags": ["domain:shared type:model scope:shared"],
   "// targets": "to see all targets run: nx show project shared-user-profile-model --web",
   "targets": {}
 }

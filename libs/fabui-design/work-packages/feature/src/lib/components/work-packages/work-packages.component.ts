@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   OnInit,
   OnDestroy,
@@ -18,11 +19,7 @@ import {
   PaginationOptions,
   CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import {
-  WorkPackage,
-  WorkPackageStatus,
-  Material,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -60,6 +57,7 @@ const TOOLBAR_WIDTH = 48;
   ],
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
   @ViewChild(WorkPackagesModusTableComponent) private wpTable?: WorkPackagesModusTableComponent;
@@ -248,7 +246,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   // Computed: Work packages filtered for board/Prioritize view (only released to shop)
   boardWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.isReleasedToShop);
+    return this.workPackages().filter((wp) => wp.isReleasedToShop);
   });
 
   // ============================================
@@ -332,18 +330,18 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   onLoadMore(): void {
     if (this.isLoading() || this.isLoadingMore()) return;
-    
+
     // Check if there are more items to load
     if (this.workPackages().length >= this.totalCount()) return;
-    
+
     // Load next page and append to existing data
-    this.currentPage.update(p => p + 1);
+    this.currentPage.update((p) => p + 1);
     this.loadMoreWorkPackages();
   }
 
   private loadMoreWorkPackages(): void {
     this.isLoadingMore.set(true);
-    
+
     const pagination = {
       page: this.currentPage(),
       pageSize: this.pageSize(),
@@ -353,7 +351,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
-        this.workPackages.update(existing => [...existing, ...response.items]);
+        this.workPackages.update((existing) => [...existing, ...response.items]);
         this.totalCount.set(response.totalCount);
         this.isLoadingMore.set(false);
       });
@@ -403,11 +401,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.loadWorkPackages();
 
         if (result.successCount > 0) {
-          this.toastService.success(`Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`);
+          this.toastService.success(
+            `Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`
+          );
         } else if (result.skippedCount > 0) {
           this.toastService.warning(`No packages released. ${result.skippedCount} package(s) skipped.`);
         }
-        console.log(`Released ${result.successCount} packages, skipped ${result.skippedCount}`);
       });
   }
 
@@ -428,7 +427,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Put ${result.successCount} package(s) on hold`);
         }
-        console.log(`Put ${result.successCount} packages on hold`);
       });
   }
 
@@ -445,7 +443,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Unreleased ${result.successCount} package(s) from shop`);
         }
-        console.log(`Unreleased ${result.successCount} packages from shop`);
       });
   }
 
@@ -499,7 +496,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
         }
-        console.log(`Auto-assigned ${result.successCount} packages`);
       });
   }
 
@@ -533,8 +529,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.toastService.success(`Work package "${created.name}" created`);
 
         // Prepend the new WP so it's immediately visible at the top of the table
-        this.workPackages.update(existing => [created, ...existing]);
-        this.totalCount.update(n => n + 1);
+        this.workPackages.update((existing) => [created, ...existing]);
+        this.totalCount.update((n) => n + 1);
 
         // Wait for Angular change detection + DOM render, then scroll to the new row
         requestAnimationFrame(() => {
@@ -592,7 +588,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (splitWPs.length > 0) {
           this.toastService.success(`Split work package into ${splitWPs.length} portion(s)`);
         }
-        console.log(`Split work package into ${splitWPs.length} portions`);
       });
   }
 
@@ -605,7 +600,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
         if (mergedWP) {
           this.toastService.success(`Merged ${wpIds.length} work package(s) successfully`);
-          console.log(`Merged ${wpIds.length} work packages into ${mergedWP.id}`);
         }
       });
   }

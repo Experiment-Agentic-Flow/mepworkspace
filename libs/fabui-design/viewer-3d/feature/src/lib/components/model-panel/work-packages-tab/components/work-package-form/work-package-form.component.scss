@@ -131,7 +131,9 @@
 
 .checklist-search {
   padding: 0 4px 8px;
-  modus-wc-text-input { width: 100%; }
+  modus-wc-text-input {
+    width: 100%;
+  }
 }
 
 .checklist-items {
@@ -149,7 +151,9 @@
   border-radius: var(--fab-radius-sm);
   cursor: pointer;
   transition: background 0.1s ease;
-  &:hover { background: var(--fab-color-surface-secondary); }
+  &:hover {
+    background: var(--fab-color-surface-secondary);
+  }
 
   modus-wc-checkbox {
     pointer-events: none; // Let the parent div handle clicks
@@ -247,12 +251,18 @@
     border-radius: var(--fab-radius-md);
     background: var(--fab-color-surface-page);
 
-    &::-webkit-scrollbar { width: 6px; }
-    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
     &::-webkit-scrollbar-thumb {
       background: var(--fab-color-border-default);
       border-radius: 3px;
-      &:hover { background: var(--modus-wc-color-base-400, #9ca3af); }
+      &:hover {
+        background: var(--modus-wc-color-base-400, #9ca3af);
+      }
     }
   }
 }
@@ -265,8 +275,12 @@
   padding: 6px 8px;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
   transition: background 0.15s ease;
-  &:last-child { border-bottom: none; }
-  &:hover { background: var(--modus-wc-color-base-100, #fff); }
+  &:last-child {
+    border-bottom: none;
+  }
+  &:hover {
+    background: var(--modus-wc-color-base-100, #fff);
+  }
 
   .element-info {
     flex: 1;
@@ -306,7 +320,9 @@
   background: var(--fab-color-surface-primary);
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-md);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.15),
+    0 4px 10px rgba(0, 0, 0, 0.1);
   z-index: var(--fab-z-modal, 1050);
   max-height: 200px;
   overflow-y: auto;

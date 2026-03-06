@@ -1,8 +1,4 @@
-import {
-  ViewerState,
-  VIEWER_STATE_CONFIGS,
-  VALID_TRANSITIONS,
-} from './viewer-state.model';
+import { ViewerState, VIEWER_STATE_CONFIGS, VALID_TRANSITIONS } from './viewer-state.model';
 
 describe('ViewerState Model', () => {
   const allStates = Object.values(ViewerState);

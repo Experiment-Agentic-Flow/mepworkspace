@@ -18,7 +18,9 @@ function fileWriterMiddleware(logger) {
       return next();
     }
     let body = '';
-    request.on('data', (chunk) => { body += chunk; });
+    request.on('data', (chunk) => {
+      body += chunk;
+    });
     request.on('end', () => {
       try {
         const { filename, content } = JSON.parse(body);

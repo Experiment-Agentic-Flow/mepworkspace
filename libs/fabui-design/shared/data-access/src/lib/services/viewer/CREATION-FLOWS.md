@@ -347,15 +347,18 @@ User clicks "Close" on the focus bar
 Both tab components have `effect()` blocks that watch `sm.isCreationMode()`:
 
 ```typescript
-effect(() => {
-  const inCreation = sm.isCreationMode();
-  if (!inCreation && this.showForm()) {
-    // Clean up form UI without re-transitioning the state machine
-    this.showForm.set(false);
-    this.editingItem.set(null);
-    this.dismissSuccessToast();
-  }
-}, { allowSignalWrites: true });
+effect(
+  () => {
+    const inCreation = sm.isCreationMode();
+    if (!inCreation && this.showForm()) {
+      // Clean up form UI without re-transitioning the state machine
+      this.showForm.set(false);
+      this.editingItem.set(null);
+      this.dismissSuccessToast();
+    }
+  },
+  { allowSignalWrites: true }
+);
 ```
 
 This ensures that when the state machine exits creation mode from an external path (focus bar, "Done" button, panel close), the tab's form UI is properly cleaned up even though the tab's own cancel method wasn't called directly.
@@ -364,20 +367,20 @@ This ensures that when the state machine exits creation mode from an external pa
 
 ## State Machine Signals Summary
 
-| Signal | Type | Purpose |
-|--------|------|---------|
-| `currentState` | `ViewerState` | The active state |
-| `context` | `ViewerStateContext` | Focused IDs, names, WP origin flag |
-| `stateConfig` | `ViewerStateConfig` | Derived config for current state |
-| `colorByMode` | `ColorByMode` | What colorization scheme to apply |
-| `selectionMode` | `SelectionMode` | How clicks are interpreted |
-| `silentFilterActive` | `boolean` | Whether non-focused elements should be hidden |
-| `transparencyRuleActive` | `boolean` | Whether assigned elements should be ghosted |
-| `isFocusMode` | `boolean` | WP Focus or Assembly Focus |
-| `isCreationMode` | `boolean` | WP Creation or Assembly Creation |
-| `focusedWorkPackageId` | `string \| null` | The currently focused WP |
-| `focusedAssemblyId` | `string \| null` | The currently focused assembly |
-| `focusedItemName` | `string \| null` | Display name for the focus bar |
-| `pendingAssemblyWpId` | `string \| null` | WP to auto-assign next created assembly to |
-| `bomGroupingMode` | `BomGroupingMode` | How the BOM should group its rows |
-| `breadcrumbs` | `BreadcrumbItem[]` | Navigation trail for current state depth |
+| Signal                   | Type                 | Purpose                                       |
+| ------------------------ | -------------------- | --------------------------------------------- |
+| `currentState`           | `ViewerState`        | The active state                              |
+| `context`                | `ViewerStateContext` | Focused IDs, names, WP origin flag            |
+| `stateConfig`            | `ViewerStateConfig`  | Derived config for current state              |
+| `colorByMode`            | `ColorByMode`        | What colorization scheme to apply             |
+| `selectionMode`          | `SelectionMode`      | How clicks are interpreted                    |
+| `silentFilterActive`     | `boolean`            | Whether non-focused elements should be hidden |
+| `transparencyRuleActive` | `boolean`            | Whether assigned elements should be ghosted   |
+| `isFocusMode`            | `boolean`            | WP Focus or Assembly Focus                    |
+| `isCreationMode`         | `boolean`            | WP Creation or Assembly Creation              |
+| `focusedWorkPackageId`   | `string \| null`     | The currently focused WP                      |
+| `focusedAssemblyId`      | `string \| null`     | The currently focused assembly                |
+| `focusedItemName`        | `string \| null`     | Display name for the focus bar                |
+| `pendingAssemblyWpId`    | `string \| null`     | WP to auto-assign next created assembly to    |
+| `bomGroupingMode`        | `BomGroupingMode`    | How the BOM should group its rows             |
+| `breadcrumbs`            | `BreadcrumbItem[]`   | Navigation trail for current state depth      |

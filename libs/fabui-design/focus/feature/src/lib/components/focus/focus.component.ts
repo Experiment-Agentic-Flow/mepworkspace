@@ -1,6 +1,14 @@
 import {
-  Component, ElementRef, OnDestroy, OnInit, AfterViewInit,
-  signal, computed, ViewChild, inject,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  AfterViewInit,
+  signal,
+  computed,
+  ViewChild,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -34,13 +42,9 @@ import { firstValueFrom } from 'rxjs';
 
 type SplitAxis = 'x' | 'y' | 'both';
 
-const MOCK_ASSEMBLY_IDS = [
-  'asm-001', 'asm-002', 'asm-003', 'asm-004', 'asm-005', 'asm-006',
-];
+const MOCK_ASSEMBLY_IDS = ['asm-001', 'asm-002', 'asm-003', 'asm-004', 'asm-005', 'asm-006'];
 
-const MOCK_WP_IDS = [
-  'wp-001', 'wp-002', 'wp-003', 'wp-004', 'wp-005', 'wp-006',
-];
+const MOCK_WP_IDS = ['wp-001', 'wp-002', 'wp-003', 'wp-004', 'wp-005', 'wp-006'];
 
 @Component({
   selector: 'fabui-focus',
@@ -58,6 +62,7 @@ const MOCK_WP_IDS = [
   ],
   templateUrl: './focus.component.html',
   styleUrls: ['./focus.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('focusContainer', { static: true }) containerRef!: ElementRef<HTMLElement>;
@@ -91,21 +96,21 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly focusedAssembly = computed(() => {
     const id = this.focusedAssemblyId();
     if (!id) return null;
-    return this.storeAssemblies().find(a => a.id === id) ?? null;
+    return this.storeAssemblies().find((a) => a.id === id) ?? null;
   });
 
   /** The focused WP IFabItem from the store (for WP focus view). */
   readonly focusedWorkPackage = computed(() => {
     const id = this.focusedWpId();
     if (!id) return null;
-    return this.storeWorkPackages().find(wp => wp.id === id) ?? null;
+    return this.storeWorkPackages().find((wp) => wp.id === id) ?? null;
   });
 
   /** Assemblies belonging to the focused WP. */
   readonly wpContainedAssemblies = computed(() => {
     const wpId = this.focusedWpId();
     if (!wpId) return [];
-    return this.storeAssemblies().filter(a => a.workPackageId === wpId);
+    return this.storeAssemblies().filter((a) => a.workPackageId === wpId);
   });
 
   readonly wpAssemblyCount = computed(() => this.wpContainedAssemblies().length);
@@ -125,7 +130,9 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly assemblyCreationWpId = signal<string | null>(null);
   readonly selectedElementIds = toSignal(this.assemblyFacade.selectedElementIds$, { initialValue: [] as string[] });
   readonly usedAssemblyColors = computed(() =>
-    this.storeAssemblies().map(a => a.assemblyColor).filter((c): c is string => !!c)
+    this.storeAssemblies()
+      .map((a) => a.assemblyColor)
+      .filter((c): c is string => !!c)
   );
   readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
 
@@ -146,16 +153,14 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly boundTouchEnd = this.onMouseUp.bind(this);
 
   constructor() {
-    this.assemblyFacade.createAssemblySuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(({ result }) => {
-        if (!result.success || !result.assembly) return;
+    this.assemblyFacade.createAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(({ result }) => {
+      if (!result.success || !result.assembly) return;
 
-        const targetWpId = this.assemblyCreationWpId();
-        if (targetWpId && result.assembly.id) {
-          this.assemblyFacade.assignAssemblyToWorkPackage(result.assembly.id, targetWpId);
-        }
-      });
+      const targetWpId = this.assemblyCreationWpId();
+      if (targetWpId && result.assembly.id) {
+        this.assemblyFacade.assignAssemblyToWorkPackage(result.assembly.id, targetWpId);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -194,11 +199,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name);
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
-    await this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      assemblies,
-      workPackages,
-    );
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
   }
 
   async backToWpLevel(): Promise<void> {
@@ -214,11 +215,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewerStateMachine.clearAssemblySubFocus();
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
-    await this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      assemblies,
-      workPackages,
-    );
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
   }
 
   // --- Event handlers for reused components ---
@@ -249,7 +246,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     // elements hidden. Only ghost the already-assigned elements within the WP.
     const assignedIds = new Set<string>();
     for (const a of this.storeAssemblies()) {
-      if (a.itemIds) a.itemIds.forEach(id => assignedIds.add(id));
+      if (a.itemIds) a.itemIds.forEach((id) => assignedIds.add(id));
     }
     this.viewerStateMachine.setAssignedElementIds(assignedIds);
 
@@ -259,7 +256,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     // Manually ghost assigned elements while keeping the WP filter active
     const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
     if (focusedIds && assignedIds.size > 0) {
-      const ghostIds = focusedIds.filter(id => assignedIds.has(id));
+      const ghostIds = focusedIds.filter((id) => assignedIds.has(id));
       if (ghostIds.length > 0) {
         await this.viewerIntegration.setElementsGhosted(ghostIds);
       }
@@ -289,11 +286,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewerStateMachine.setAssignedElementIds(new Set());
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
-    await this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      assemblies,
-      workPackages,
-    );
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
   }
 
   // --- Context application ---

@@ -8,7 +8,11 @@ import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { SchedulesPartialState } from './schedules.reducer';
-import { AiDesignationsOrchestrationRequest, Designation, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import {
+  AiDesignationsOrchestrationRequest,
+  Designation,
+  ScheduleCategory,
+} from '@hcworkspace/shared/estimating/schedules/model';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +35,7 @@ export class SchedulesFacade {
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
   currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulesActions.createAiDesignationsSuccess));
-  createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulesActions.createAiDesignationsFailed));  
+  createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulesActions.createAiDesignationsFailed));
   getAiDesignationsNoResultsFound$ = this.actions$.pipe(ofType(SchedulesActions.getAiDesignationsNoResultsFound));
   getAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulesActions.getAiDesignationsFailed));
   loadSchedulesSuccess$ = this.actions$.pipe(ofType(SchedulesActions.loadSchedulesSuccess));
@@ -54,9 +58,7 @@ export class SchedulesFacade {
   }
 
   aiDesignationsKeyChanged(scheduleId: string, designationId: string, newKey: string) {
-    this.store.dispatch(
-      SchedulesActions.aiDesignationKeyChanged({ scheduleId, designationId, newKey })
-    );
+    this.store.dispatch(SchedulesActions.aiDesignationKeyChanged({ scheduleId, designationId, newKey }));
   }
 
   aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
@@ -65,7 +67,7 @@ export class SchedulesFacade {
     );
   }
 
-  deleteAllSchedules(){
+  deleteAllSchedules() {
     this.store.dispatch(SchedulesActions.deleteAllSchedules());
   }
 
@@ -99,11 +101,9 @@ export class SchedulesFacade {
       designations: Designation[];
       contentList: ContentList;
       drawingId: string;
-    }>,
+    }>
   ) {
-    this.store.dispatch(
-      SchedulesActions.createAiDesignationsAndContentList({ estimateId, listCategories, schedules })
-    );
+    this.store.dispatch(SchedulesActions.createAiDesignationsAndContentList({ estimateId, listCategories, schedules }));
   }
 
   updateScheduleCategory(scheduleId: string, newCategory: ScheduleCategory) {

@@ -1,18 +1,23 @@
-import { Component, signal, output, computed, input, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { 
-  FilterPanelConfig, 
-  FilterChangeEvent, 
-  FilterSelectAllEvent, 
-  ActiveFilterChip, 
-  ActiveFiltersBarComponent, 
+import {
+  FilterPanelConfig,
+  FilterChangeEvent,
+  FilterSelectAllEvent,
+  ActiveFilterChip,
+  ActiveFiltersBarComponent,
   FilterSectionComponent,
   FilterDateSectionComponent,
 } from '@hcworkspace/fabui-design/shared/feature';
-import { ModusWcTextInputComponent, ModusWcCollapseComponent, ModusWcInputLabelComponent, ModusWcRadioComponent } from '@hcworkspace/fabui-design/ui-components';
-import { 
-  WorkPackageFilter, 
-  WorkPackageStatus, 
+import {
+  ModusWcTextInputComponent,
+  ModusWcCollapseComponent,
+  ModusWcInputLabelComponent,
+  ModusWcRadioComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import {
+  WorkPackageFilter,
+  WorkPackageStatus,
   DueDateRange,
   Material,
   STATUS_CONFIG,
@@ -39,102 +44,105 @@ import {
     FilterDateSectionComponent,
   ],
   templateUrl: './work-packages-filter-panel-content.component.html',
-  styleUrls: ['./work-packages-filter-panel-content.component.scss']
+  styleUrls: ['./work-packages-filter-panel-content.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesFilterPanelContentComponent {
   // Inputs
   readonly currentFilter = input<WorkPackageFilter>({});
-  
+
   // Outputs
   readonly filterChange = output<WorkPackageFilter>();
   readonly closeRequested = output<void>();
-  
+
   // Internal filter state - tracks selected values per section
   private filterState = signal<Record<string, string[]>>({});
   private initialized = false;
-  
+
   // Main search term for filtering sections
   readonly mainSearchTerm = signal<string>('');
-  
+
   // Package ID search filter
   readonly packageIdSearch = signal<string>('');
-  
+
   // Released to Shop filter: 'yes' | 'no' | undefined (all)
   readonly releasedToShopFilter = signal<'yes' | 'no' | undefined>(undefined);
-  
+
   // Assignment status filter: 'assigned' | 'unassigned' | undefined (all)
   readonly assignmentFilter = signal<'assigned' | 'unassigned' | undefined>(undefined);
-  
+
   // Due date range preset (from dashboard navigation)
   readonly dueDateRangeFilter = signal<DueDateRange | undefined>(undefined);
-  
+
   // Date range state for Due Date filter
   readonly needByDateFrom = signal<string | null>(null);
   readonly needByDateTo = signal<string | null>(null);
-  
-  
+
   constructor() {
     // Initialize internal state from currentFilter input
-    effect(() => {
-      const filter = this.currentFilter();
-      if (filter && !this.initialized) {
-        this.initialized = true;
-        const initialState: Record<string, string[]> = {};
-        
-        initialState['project'] = filter.projectIds || [];
-        initialState['status'] = filter.statuses || [];
-        initialState['material'] = filter.materials || [];
-        initialState['workshop'] = filter.workshopSlugs || [];
-        initialState['tags'] = filter.tags || [];
-        
-        this.filterState.set(initialState);
-        
-        // Initialize package ID search if present
-        if (filter.packageIdSearch) {
-          this.packageIdSearch.set(filter.packageIdSearch);
+    effect(
+      () => {
+        const filter = this.currentFilter();
+        if (filter && !this.initialized) {
+          this.initialized = true;
+          const initialState: Record<string, string[]> = {};
+
+          initialState['project'] = filter.projectIds || [];
+          initialState['status'] = filter.statuses || [];
+          initialState['material'] = filter.materials || [];
+          initialState['workshop'] = filter.workshopSlugs || [];
+          initialState['tags'] = filter.tags || [];
+
+          this.filterState.set(initialState);
+
+          // Initialize package ID search if present
+          if (filter.packageIdSearch) {
+            this.packageIdSearch.set(filter.packageIdSearch);
+          }
+
+          // Initialize due date range preset if present (from dashboard navigation)
+          if (filter.dueDateRange) {
+            this.dueDateRangeFilter.set(filter.dueDateRange);
+          }
+
+          // Initialize date range if present
+          if (filter.needByDateFrom) {
+            const fromDate = new Date(filter.needByDateFrom);
+            this.needByDateFrom.set(!isNaN(fromDate.getTime()) ? filter.needByDateFrom : null);
+          }
+          if (filter.needByDateTo) {
+            const toDate = new Date(filter.needByDateTo);
+            this.needByDateTo.set(!isNaN(toDate.getTime()) ? filter.needByDateTo : null);
+          }
+
+          // Initialize released to shop filter
+          if (filter.isReleasedToShop !== undefined) {
+            this.releasedToShopFilter.set(filter.isReleasedToShop ? 'yes' : 'no');
+          }
+
+          // Initialize assignment filter
+          if (filter.isAssigned !== undefined) {
+            this.assignmentFilter.set(filter.isAssigned ? 'assigned' : 'unassigned');
+          }
         }
-        
-        // Initialize due date range preset if present (from dashboard navigation)
-        if (filter.dueDateRange) {
-          this.dueDateRangeFilter.set(filter.dueDateRange);
-        }
-        
-        // Initialize date range if present
-        if (filter.needByDateFrom) {
-          const fromDate = new Date(filter.needByDateFrom);
-          this.needByDateFrom.set(!isNaN(fromDate.getTime()) ? filter.needByDateFrom : null);
-        }
-        if (filter.needByDateTo) {
-          const toDate = new Date(filter.needByDateTo);
-          this.needByDateTo.set(!isNaN(toDate.getTime()) ? filter.needByDateTo : null);
-        }
-        
-        // Initialize released to shop filter
-        if (filter.isReleasedToShop !== undefined) {
-          this.releasedToShopFilter.set(filter.isReleasedToShop ? 'yes' : 'no');
-        }
-        
-        // Initialize assignment filter
-        if (filter.isAssigned !== undefined) {
-          this.assignmentFilter.set(filter.isAssigned ? 'assigned' : 'unassigned');
-        }
-      }
-    }, { allowSignalWrites: true });
+      },
+      { allowSignalWrites: true }
+    );
   }
-  
+
   // Filter panel configuration - computed from current filter state
   filterConfig = computed<FilterPanelConfig>(() => {
     const state = this.filterState();
-    
+
     // Build filter sections
     const sections = [];
-    
+
     // Project Filter
-    const projectOptions = MOCK_PROJECTS.map(project => ({
+    const projectOptions = MOCK_PROJECTS.map((project) => ({
       value: project.id,
       label: project.name,
     }));
-    
+
     sections.push({
       id: 'project',
       title: 'Project',
@@ -143,55 +151,55 @@ export class WorkPackagesFilterPanelContentComponent {
       expanded: false,
       showSearch: projectOptions.length > 8,
     });
-    
+
     // Status Filter
     const statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
       value: value,
       label: config.label,
     }));
-    
+
     sections.push({
       id: 'status',
       title: 'Status',
       options: statusOptions,
       selectedValues: state['status'] || [],
-      expanded: false
+      expanded: false,
     });
-    
+
     // Workshop Filter
     const workshopOptions = [
       { value: 'pipe-shop', label: 'Pipe Shop' },
       { value: 'sheet-shop', label: 'Sheet Shop' },
     ];
-    
+
     sections.push({
       id: 'workshop',
       title: 'Workshop',
       options: workshopOptions,
       selectedValues: state['workshop'] || [],
-      expanded: false
+      expanded: false,
     });
-    
+
     // Material Filter
     const materialOptions: Material[] = ['Carbon', 'Stainless', 'Copper', 'PVC', 'Aluminum', 'Alloy', 'Malleable'];
     sections.push({
       id: 'material',
       title: 'Materials',
-      options: materialOptions.map(m => ({
+      options: materialOptions.map((m) => ({
         value: m,
         label: m,
       })),
       selectedValues: state['material'] || [],
-      expanded: false
+      expanded: false,
     });
-    
+
     // Tags Filter - uses getAllTags() to get all available tags
     const allTags = getAllTags();
     if (allTags.length > 0) {
       sections.push({
         id: 'tags',
         title: 'Tags',
-        options: allTags.map(tag => ({
+        options: allTags.map((tag) => ({
           value: tag,
           label: tag,
         })),
@@ -200,29 +208,29 @@ export class WorkPackagesFilterPanelContentComponent {
         showSearch: allTags.length > 8, // Show search if more than 8 tags
       });
     }
-    
+
     return {
       sections,
       showActiveFiltersBar: true,
       showMainSearch: true,
       mainSearchPlaceholder: 'Search filters...',
       chipColors: {
-        'project': 'primary',
-        'status': 'secondary',
-        'workshop': 'tertiary',
-        'material': 'tertiary',
-        'tags': 'tertiary',
-        'needByDate': 'tertiary',
-        'packageId': 'primary',
-      }
+        project: 'primary',
+        status: 'secondary',
+        workshop: 'tertiary',
+        material: 'tertiary',
+        tags: 'tertiary',
+        needByDate: 'tertiary',
+        packageId: 'primary',
+      },
     };
   });
-  
+
   // Computed: All active chips (including date range and package ID chips)
   readonly allActiveChips = computed<ActiveFilterChip[]>(() => {
     const config = this.filterConfig();
     const chips: ActiveFilterChip[] = [];
-    
+
     // Add Package ID search chip if present
     const packageId = this.packageIdSearch();
     if (packageId && packageId.trim()) {
@@ -231,45 +239,49 @@ export class WorkPackagesFilterPanelContentComponent {
         sectionId: 'packageId',
         value: packageId,
         displayLabel: `Package ID: ${packageId}`,
-        color: config.chipColors?.['packageId'] || 'primary'
+        color: config.chipColors?.['packageId'] || 'primary',
       });
     }
-    
+
     // Add chips from filter panel sections
-    config.sections.forEach(section => {
-      section.selectedValues.forEach(value => {
-        const option = section.options.find(opt => opt.value === value);
+    config.sections.forEach((section) => {
+      section.selectedValues.forEach((value) => {
+        const option = section.options.find((opt) => opt.value === value);
         const displayLabel = option?.label || value;
-        
+
         chips.push({
           id: `${section.id}-${value}`,
           sectionId: section.id,
           value: value,
           displayLabel: displayLabel,
-          color: config.chipColors?.[section.id] || 'tertiary'
+          color: config.chipColors?.[section.id] || 'tertiary',
         });
       });
     });
-    
+
     // Add date range chips (only if dates are valid)
     const fromDate = this.needByDateFrom();
     const toDate = this.needByDateTo();
-    
+
     if (fromDate) {
       const fromDateObj = new Date(fromDate);
       // Only create chip if date is valid
       if (!isNaN(fromDateObj.getTime())) {
-        const formattedFrom = fromDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const formattedFrom = fromDateObj.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
         chips.push({
           id: 'needByDate-from',
           sectionId: 'needByDate',
           value: 'from',
           displayLabel: `From: ${formattedFrom}`,
-          color: config.chipColors?.['needByDate'] || 'tertiary'
+          color: config.chipColors?.['needByDate'] || 'tertiary',
         });
       }
     }
-    
+
     if (toDate) {
       const toDateObj = new Date(toDate);
       // Only create chip if date is valid
@@ -280,18 +292,18 @@ export class WorkPackagesFilterPanelContentComponent {
           sectionId: 'needByDate',
           value: 'to',
           displayLabel: `To: ${formattedTo}`,
-          color: config.chipColors?.['needByDate'] || 'tertiary'
+          color: config.chipColors?.['needByDate'] || 'tertiary',
         });
       }
     }
-    
+
     // Add due date range preset chip (from dashboard navigation)
     const dueDateRange = this.dueDateRangeFilter();
     if (dueDateRange) {
       const dueDateLabels: Record<string, string> = {
-        'overdue': 'Overdue',
+        overdue: 'Overdue',
         'this-week': 'Due This Week',
-        'today': 'Due Today',
+        today: 'Due Today',
         'next-week': 'Due Next Week',
         'this-month': 'Due This Month',
         '7days': 'Due in 7 Days',
@@ -303,10 +315,10 @@ export class WorkPackagesFilterPanelContentComponent {
         sectionId: 'dueDateRange',
         value: dueDateRange,
         displayLabel: dueDateLabels[dueDateRange] ?? dueDateRange,
-        color: config.chipColors?.['needByDate'] || 'tertiary'
+        color: config.chipColors?.['needByDate'] || 'tertiary',
       });
     }
-    
+
     // Add Released to Shop chip if not "all"
     const releasedFilter = this.releasedToShopFilter();
     if (releasedFilter !== undefined) {
@@ -315,10 +327,10 @@ export class WorkPackagesFilterPanelContentComponent {
         sectionId: 'releasedToShop',
         value: releasedFilter,
         displayLabel: releasedFilter === 'yes' ? 'Released to Shop' : 'Not Released',
-        color: 'secondary'
+        color: 'secondary',
       });
     }
-    
+
     // Add Assignment chip if not "all"
     const assignmentValue = this.assignmentFilter();
     if (assignmentValue !== undefined) {
@@ -327,163 +339,161 @@ export class WorkPackagesFilterPanelContentComponent {
         sectionId: 'assignment',
         value: assignmentValue,
         displayLabel: assignmentValue === 'assigned' ? 'Assigned' : 'Unassigned',
-        color: 'secondary'
+        color: 'secondary',
       });
     }
-    
+
     return chips;
   });
-  
+
   // Computed: Visible sections based on search
   readonly visibleSections = computed(() => {
     const config = this.filterConfig();
     const search = this.mainSearchTerm().toLowerCase().trim();
-    
+
     if (!search || !config.showMainSearch) {
-      return config.sections.map(s => ({ ...s, visible: s.visible !== false }));
+      return config.sections.map((s) => ({ ...s, visible: s.visible !== false }));
     }
-    
-    return config.sections.map(section => {
+
+    return config.sections.map((section) => {
       const titleMatch = section.title.toLowerCase().includes(search);
-      const optionMatch = section.options.some(opt => 
-        opt.label.toLowerCase().includes(search) ||
-        opt.value.toLowerCase().includes(search)
+      const optionMatch = section.options.some(
+        (opt) => opt.label.toLowerCase().includes(search) || opt.value.toLowerCase().includes(search)
       );
-      
+
       return {
         ...section,
-        visible: (section.visible !== false) && (titleMatch || optionMatch)
+        visible: section.visible !== false && (titleMatch || optionMatch),
       };
     });
   });
-  
+
   // Computed: Should show Package ID search based on main search
   readonly showPackageIdSection = computed(() => {
     const search = this.mainSearchTerm().toLowerCase().trim();
     if (!search) return true;
     return 'package id'.includes(search) || 'package'.includes(search) || 'id'.includes(search);
   });
-  
+
   // Computed: Project section (respects search filter)
   readonly projectSection = computed(() => {
-    const section = this.visibleSections().find(s => s.id === 'project');
+    const section = this.visibleSections().find((s) => s.id === 'project');
     return section?.visible !== false ? section : null;
   });
-  
+
   // Computed: Status section (respects search filter)
   readonly statusSection = computed(() => {
-    const section = this.visibleSections().find(s => s.id === 'status');
+    const section = this.visibleSections().find((s) => s.id === 'status');
     return section?.visible !== false ? section : null;
   });
-  
+
   // Computed: Workshop section (respects search filter)
   readonly workshopSection = computed(() => {
-    const section = this.visibleSections().find(s => s.id === 'workshop');
+    const section = this.visibleSections().find((s) => s.id === 'workshop');
     return section?.visible !== false ? section : null;
   });
-  
+
   // Computed: Material section (respects search filter)
   readonly materialSection = computed(() => {
-    const section = this.visibleSections().find(s => s.id === 'material');
+    const section = this.visibleSections().find((s) => s.id === 'material');
     return section?.visible !== false ? section : null;
   });
-  
+
   // Computed: Tags section (respects search filter)
   readonly tagsSection = computed(() => {
-    const section = this.visibleSections().find(s => s.id === 'tags');
+    const section = this.visibleSections().find((s) => s.id === 'tags');
     return section?.visible !== false ? section : null;
   });
-  
+
   // Computed: Should show Due Date section based on search
   readonly showNeedByDateSection = computed(() => {
     const search = this.mainSearchTerm().toLowerCase().trim();
     if (!search) return true;
     return 'due date'.includes(search) || 'date'.includes(search) || 'due'.includes(search);
   });
-  
+
   // Computed: Should show Released to Shop section based on search
   readonly showReleasedToShopSection = computed(() => {
     const search = this.mainSearchTerm().toLowerCase().trim();
     if (!search) return true;
     return 'released'.includes(search) || 'shop'.includes(search) || 'release'.includes(search);
   });
-  
+
   // Computed: Should show Assignment section based on search
   readonly showAssignmentSection = computed(() => {
     const search = this.mainSearchTerm().toLowerCase().trim();
     if (!search) return true;
     return 'assigned'.includes(search) || 'unassigned'.includes(search) || 'assignment'.includes(search);
   });
-  
+
   // Computed: Check if date range filter is active (only valid dates)
   readonly hasDateRangeFilter = computed(() => {
     const fromDate = this.needByDateFrom();
     const toDate = this.needByDateTo();
-    
+
     // Check if dates exist and are valid
     const fromValid = fromDate && !isNaN(new Date(fromDate).getTime());
     const toValid = toDate && !isNaN(new Date(toDate).getTime());
-    
+
     return !!(fromValid || toValid);
   });
-  
-  
+
   // Event handlers
   onFilterChange(event: FilterChangeEvent): void {
     const currentState = this.filterState();
     const sectionValues = currentState[event.sectionId] || [];
-    
+
     if (event.selected) {
       // Add value to array (allow multiple selections)
       if (!sectionValues.includes(event.value)) {
         this.filterState.set({
           ...currentState,
-          [event.sectionId]: [...sectionValues, event.value]
+          [event.sectionId]: [...sectionValues, event.value],
         });
       }
     } else {
       // Remove value from array
       this.filterState.set({
         ...currentState,
-        [event.sectionId]: sectionValues.filter(v => v !== event.value)
+        [event.sectionId]: sectionValues.filter((v) => v !== event.value),
       });
     }
-    
+
     // Emit filter change
     this.emitFilterChange();
   }
-  
+
   onSelectAll(event: FilterSelectAllEvent): void {
     const config = this.filterConfig();
-    const section = config.sections.find(s => s.id === event.sectionId);
+    const section = config.sections.find((s) => s.id === event.sectionId);
     const currentState = this.filterState();
-    
+
     if (section) {
       if (event.selectAll) {
         this.filterState.set({
           ...currentState,
-          [event.sectionId]: section.options.map(opt => opt.value)
+          [event.sectionId]: section.options.map((opt) => opt.value),
         });
       } else {
         this.filterState.set({
           ...currentState,
-          [event.sectionId]: []
+          [event.sectionId]: [],
         });
       }
-      
+
       // Emit filter change
       this.emitFilterChange();
     }
   }
-  
+
   onChipRemoved(chip: ActiveFilterChip): void {
     this.onFilterChange({
       sectionId: chip.sectionId,
       value: chip.value,
-      selected: false
+      selected: false,
     });
   }
-  
+
   onClearAll(): void {
     this.filterState.set({});
     this.packageIdSearch.set('');
@@ -494,45 +504,45 @@ export class WorkPackagesFilterPanelContentComponent {
     this.assignmentFilter.set(undefined);
     this.emitFilterChange();
   }
-  
+
   // Released to Shop filter handlers
   onReleasedToShopChange(value: 'yes' | 'no' | 'all'): void {
     this.releasedToShopFilter.set(value === 'all' ? undefined : value);
     this.emitFilterChange();
   }
-  
+
   // Assignment filter handlers
   onAssignmentChange(value: 'assigned' | 'unassigned' | 'all'): void {
     this.assignmentFilter.set(value === 'all' ? undefined : value);
     this.emitFilterChange();
   }
-  
+
   // Package ID search change handler
   onPackageIdSearchChange(value: string): void {
     this.packageIdSearch.set(value);
     this.emitFilterChange();
   }
-  
+
   // Clear Package ID search
   onClearPackageIdSearch(): void {
     this.packageIdSearch.set('');
     this.emitFilterChange();
   }
-  
+
   // Date range change handler (shared component already emits ISO dates)
   onNeedByDateChanged(event: { dateFrom: string | null; dateTo: string | null }): void {
     this.needByDateFrom.set(event.dateFrom);
     this.needByDateTo.set(event.dateTo);
     this.emitFilterChange();
   }
-  
+
   // Clear Due Date range
   onClearNeedByDate(): void {
     this.needByDateFrom.set(null);
     this.needByDateTo.set(null);
     this.emitFilterChange();
   }
-  
+
   // Handle chip removal (including date range and package ID chips)
   onChipRemovedCustom(chip: ActiveFilterChip): void {
     if (chip.sectionId === 'packageId') {
@@ -564,24 +574,24 @@ export class WorkPackagesFilterPanelContentComponent {
       this.onChipRemoved(chip);
     }
   }
-  
+
   // Emit filter state to parent
   private emitFilterChange(): void {
     const state = this.filterState();
-    
+
     // Convert released to shop filter value
     const releasedFilter = this.releasedToShopFilter();
     const isReleasedToShop = releasedFilter === 'yes' ? true : releasedFilter === 'no' ? false : undefined;
-    
+
     // Convert assignment filter value
     const assignmentValue = this.assignmentFilter();
     const isAssigned = assignmentValue === 'assigned' ? true : assignmentValue === 'unassigned' ? false : undefined;
-    
+
     const filter: WorkPackageFilter = {
       projectIds: state['project']?.length ? state['project'] : undefined,
-      statuses: state['status']?.length ? state['status'] as WorkPackageStatus[] : undefined,
+      statuses: state['status']?.length ? (state['status'] as WorkPackageStatus[]) : undefined,
       workshopSlugs: state['workshop']?.length ? state['workshop'] : undefined,
-      materials: state['material']?.length ? state['material'] as Material[] : undefined,
+      materials: state['material']?.length ? (state['material'] as Material[]) : undefined,
       tags: state['tags']?.length ? state['tags'] : undefined,
       packageIdSearch: this.packageIdSearch() || undefined,
       dueDateRange: this.dueDateRangeFilter(),
@@ -590,7 +600,7 @@ export class WorkPackagesFilterPanelContentComponent {
       isReleasedToShop,
       isAssigned,
     };
-    
+
     this.filterChange.emit(filter);
   }
 }

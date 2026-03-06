@@ -21,7 +21,8 @@
   font-size: var(--modus-wc-font-size-sm);
 
   // Remove all borders from cells
-  th, td {
+  th,
+  td {
     border: none !important;
     border-left: none !important;
     border-right: none !important;
@@ -240,7 +241,7 @@
   align-items: center;
   justify-content: center;
   color: var(--modus-wc-color-success, #1e8e3e);
-  
+
   .modus-icons {
     font-size: 16px;
   }

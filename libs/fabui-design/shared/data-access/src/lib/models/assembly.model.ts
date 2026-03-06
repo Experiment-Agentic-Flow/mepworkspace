@@ -163,7 +163,7 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
-  
+
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization
   fabDataWorkPackage?: FabDataWorkPackage;
@@ -179,7 +179,7 @@ export interface IFabItem {
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
-  
+
   // Optional description (used for work packages and other items)
   description?: string;
 
@@ -405,10 +405,5 @@ export function isCategory(item: IFabItem): boolean {
  * Check if item can contain assemblies
  */
 export function canContainAssemblies(item: IFabItem): boolean {
-  return (
-    item?.fabItemType === 'category' ||
-    item?.fabItemType === 'domain' ||
-    item?.fabItemType === 'model'
-  );
+  return item?.fabItemType === 'category' || item?.fabItemType === 'domain' || item?.fabItemType === 'model';
 }
-

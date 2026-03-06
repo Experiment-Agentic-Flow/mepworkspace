@@ -8,7 +8,8 @@ export const environment: IEnvironment = {
   production: true,
   region: 'EU',
   type: 'prod',
-  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu%20iam&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationmep-eu.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: '629ceee9-0906-4c02-a148-9753602f7a26',

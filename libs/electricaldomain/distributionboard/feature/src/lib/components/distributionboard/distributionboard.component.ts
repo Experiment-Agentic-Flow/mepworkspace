@@ -37,7 +37,7 @@ defineCustomElements();
     UiconfigDirective,
   ],
   templateUrl: './distributionboard.component.html',
-  styleUrls: ['../../../../../../common/styles/common.styles.scss','./distributionboard.component.scss'],
+  styleUrls: ['../../../../../../common/styles/common.styles.scss', './distributionboard.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideTranslocoScope({
@@ -61,7 +61,7 @@ export class DistributionBoardComponent {
   hasBoardLoadingMethodValidationErrorsSignal: Signal<boolean>;
 
   isApplyEnabledSignal: Signal<boolean>;
-  
+
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
 
   /**
@@ -74,7 +74,7 @@ export class DistributionBoardComponent {
     translocoService: TranslocoService,
     private uiConfigReaderService: UiConfigReaderService,
     private applyService: ApplyStateService,
-    private gainsightHelperService : GainsightHelperService
+    private gainsightHelperService: GainsightHelperService
   ) {
     this.distributionBoard$ = distributionBoardFacade.distributionBoard$;
     this.isApplying$ = distributionBoardFacade.applying$;
@@ -109,15 +109,15 @@ export class DistributionBoardComponent {
           console.log('Route params changed:', params);
           console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
           return this.distributionBoardFacade.distributionBoard$;
-        }
-      ))
+        })
+      )
       .subscribe((db) => {
         if (!db) {
           this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });
-      this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
+    this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
   }
 
   saveDb(db: ViewDistributionBoard): void {

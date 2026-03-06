@@ -17,7 +17,8 @@
       [loading]="loading()"
       [editingAssembly]="editingAssemblyInWp()"
       (formSubmitted)="onAssemblyFormSubmitted($event)"
-      (cancelRequested)="onCancelAssemblyForm()">
+      (cancelRequested)="onCancelAssemblyForm()"
+    >
     </fabui-assembly-form>
   } @else if (showForm()) {
     <!-- Create / Edit WP header -->
@@ -29,10 +30,7 @@
 
     @if (showSuccessToast() && lastCreatedName()) {
       <div class="inline-success">
-        <modus-wc-alert
-          variant="success"
-          [alertTitle]="lastCreatedName() + ' created'"
-          icon="check_circle">
+        <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
         </modus-wc-alert>
       </div>
     }
@@ -54,15 +52,20 @@
       (cancelRequested)="onCancelForm()"
       (clearSelectionRequested)="onClearSelection()"
       (removeElementRequested)="onRemoveElement($event)"
-      (selectionSyncRequested)="onSelectionSync($event)">
+      (selectionSyncRequested)="onSelectionSync($event)"
+    >
     </fabui-work-package-form>
   } @else {
     <!-- Create button (disabled in focus mode) -->
     <div class="create-button-section">
       <modus-wc-button
-        variant="filled" color="primary" size="md" [fullWidth]="true"
+        variant="filled"
+        color="primary"
+        size="md"
+        [fullWidth]="true"
         [disabled]="viewerFocusedWpId() !== null"
-        (buttonClick)="onShowCreateForm()">
+        (buttonClick)="onShowCreateForm()"
+      >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
         Work Package
       </modus-wc-button>
@@ -100,7 +103,7 @@
     (assemblyExitFocusRequested)="onAssemblyExitFocusInWp()"
     (assemblyEditRequested)="onAssemblyEditInWp($event)"
     (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
-    (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)">
+    (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)"
+  >
   </fabui-work-package-list>
 </div>
-

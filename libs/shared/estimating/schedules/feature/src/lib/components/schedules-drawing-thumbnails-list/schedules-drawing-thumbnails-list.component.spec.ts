@@ -22,7 +22,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
   let selectionRectanglesSignal: WritableSignal<any[]>;
 
   beforeEach(() => {
-    selectionRectanglesSignal = signal([]);  
+    selectionRectanglesSignal = signal([]);
     selectedDrawingSignal = signal(null);
     // Create spy for DrawingsFacade
     drawingsFacadeMock = MockService(DrawingsFacade, {
@@ -35,15 +35,15 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      selectionRectangles: selectionRectanglesSignal
+      selectionRectangles: selectionRectanglesSignal,
     });
 
-    TestBed.configureTestingModule({      
+    TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [
-        CommonModule, 
-        DxListModule, 
-        SchedulesDrawingThumbnailsListComponent, 
+        CommonModule,
+        DxListModule,
+        SchedulesDrawingThumbnailsListComponent,
         TranslocoModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -51,14 +51,14 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
-        })
+        }),
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'schedules' },
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
         { provide: SchedulesFacade, useValue: schedulesFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -271,10 +271,10 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         { id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing,
         { id: '2', numberText: 'B-101', isDigitalDrawing: true } as Drawing,
       ];
-      
+
       const drawingsSubject = new BehaviorSubject<Drawing[]>(mockDrawings);
       const schedulesSubject = new BehaviorSubject<any[]>([]);
-      
+
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       const schedulesFacade = TestBed.inject(SchedulesFacade);
 
@@ -290,12 +290,10 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         instance: {
           scrollTop: jest.fn().mockReturnValue(mockScrollTop),
           scrollTo: mockScrollToSpy,
-        }
+        },
       } as any;
 
-      drawingsSubject.next([
-        { id: '3', numberText: 'C-101', isDigitalDrawing: true } as Drawing,
-      ]);
+      drawingsSubject.next([{ id: '3', numberText: 'C-101', isDigitalDrawing: true } as Drawing]);
 
       setTimeout(() => {
         expect(mockScrollToSpy).toHaveBeenCalledWith(mockScrollTop);
@@ -316,7 +314,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         instance: {
           scrollTop: mockScrollTopGetter,
           scrollTo: mockScrollToSpy,
-        }
+        },
       } as any;
 
       (component as any).preserveScrollPosition();
@@ -336,7 +334,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         instance: {
           scrollTop: jest.fn().mockReturnValue(undefined),
           scrollTo: mockScrollToSpy,
-        }
+        },
       } as any;
 
       (component as any).preserveScrollPosition();
@@ -351,7 +349,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       initComponent();
 
       component.listComponent = {
-        instance: null
+        instance: null,
       } as any;
 
       expect(() => {
@@ -377,7 +375,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
   describe('scroll position preservation', () => {
     it('should preserve scroll position when disabling unselected drawings', (done) => {
       selectedDrawingSignal.set(<any>{ id: '1' });
-      
+
       initComponent();
       component.drawings = [
         { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: false } as any,
@@ -390,7 +388,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         instance: {
           scrollTop: jest.fn().mockReturnValue(mockScrollTop),
           scrollTo: mockScrollToSpy,
-        }
+        },
       } as any;
 
       component.disableUnselectedDrawings();
@@ -403,7 +401,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
     it('should disable unselected drawings even if already disabled (to support drawing changes)', () => {
       selectedDrawingSignal.set(<any>{ id: '1' });
-      
+
       initComponent();
       component.drawingsDisabled = true;
       component.drawings = [
@@ -417,7 +415,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         instance: {
           scrollTop: mockScrollTopSpy,
           scrollTo: mockScrollToSpy,
-        }
+        },
       } as any;
 
       component.disableUnselectedDrawings();
@@ -441,7 +439,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         instance: {
           scrollTop: jest.fn().mockReturnValue(mockScrollTop),
           scrollTo: mockScrollToSpy,
-        }
+        },
       } as any;
 
       component.enableAllDrawings();
@@ -465,7 +463,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         instance: {
           scrollTop: mockScrollTopSpy,
           scrollTo: jest.fn(),
-        }
+        },
       } as any;
 
       component.enableAllDrawings();
@@ -496,7 +494,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
     it('should enable all drawings when all selection rectangles are successful', () => {
       selectedDrawingSignal.set(<any>{ id: '1' });
-      
+
       initComponent();
       component.drawings = [
         { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: true } as any,
@@ -513,7 +511,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
     it('should enable all drawings when selection rectangles array is empty', () => {
       selectedDrawingSignal.set(<any>{ id: '1' });
-      
+
       initComponent();
       component.drawings = [
         { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: true } as any,
@@ -530,7 +528,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
     it('should disable drawings when rectangles are not all are successful', () => {
       selectedDrawingSignal.set(<any>{ id: '1' });
-      
+
       initComponent();
       component.drawings = [
         { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: false } as any,
@@ -539,7 +537,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
       selectionRectanglesSignal.set([
         { id: 'rect-1', status: 'Success' },
-        { id: 'rect-2', status: 'InProgress' }
+        { id: 'rect-2', status: 'InProgress' },
       ]);
       fixture.detectChanges();
 

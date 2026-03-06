@@ -12,11 +12,15 @@
   />
 }
 
-<div class="page-container" 
-     [class.with-toolbar-panel]="!embedded() && toolbarPanelOpen() && !isMobileViewport()"
-     [class.panel-closing]="!embedded() && toolbarPanelClosing() && !isMobileViewport()"
-     [class.embedded]="embedded()"
-     [style.margin-right.px]="embedded() ? 0 : (isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth))">
+<div
+  class="page-container"
+  [class.with-toolbar-panel]="!embedded() && toolbarPanelOpen() && !isMobileViewport()"
+  [class.panel-closing]="!embedded() && toolbarPanelClosing() && !isMobileViewport()"
+  [class.embedded]="embedded()"
+  [style.margin-right.px]="
+    embedded() ? 0 : isMobileViewport() ? 0 : toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth
+  "
+>
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
     <!-- Page Header - hidden when embedded -->
@@ -28,10 +32,7 @@
             <p class="subtitle">Manage and prioritize fabrication work packages</p>
           </div>
           <div class="header-actions">
-            <modus-wc-button
-              color="primary"
-              [pressed]="showCreateDropdown()"
-              (buttonClick)="onCreateWorkPackage()">
+            <modus-wc-button color="primary" [pressed]="showCreateDropdown()" (buttonClick)="onCreateWorkPackage()">
               <modus-wc-icon name="add" decorative></modus-wc-icon>
               New Work Package
             </modus-wc-button>
@@ -55,7 +56,8 @@
           color="primary"
           size="sm"
           [pressed]="showCreateDropdown()"
-          (buttonClick)="onCreateWorkPackage()">
+          (buttonClick)="onCreateWorkPackage()"
+        >
           <modus-wc-icon name="add" decorative></modus-wc-icon>
           New Work Package
         </modus-wc-button>
@@ -103,12 +105,7 @@
           <h3>No work packages found</h3>
           <p>Try adjusting your filters or create a new work package.</p>
           @if (filter() | json) {
-            <modus-wc-button 
-              variant="borderless" 
-              (buttonClick)="clearFilters()"
-            >
-              Clear Filters
-            </modus-wc-button>
+            <modus-wc-button variant="borderless" (buttonClick)="clearFilters()"> Clear Filters </modus-wc-button>
           }
         </div>
       } @else {

@@ -226,7 +226,7 @@ describe('ModelsOrchestratorEffects', () => {
     it('should directly dispatch updateJobModelFileDownloadUrl action for model conversion success', (done) => {
       const userId = 'test-user-id';
       const transactionId = Guid.create().toString();
-      
+
       // Configure the shared mock hub for this test
       mockSignalRHub.on.mockImplementation((eventName) => {
         if (eventName === 'ModelConversionCompleted') {
@@ -281,7 +281,7 @@ describe('ModelsOrchestratorEffects', () => {
         error: 'Conversion failed',
         details: 'Invalid model format',
       };
-      
+
       // Configure the shared mock hub for this test
       mockSignalRHub.on.mockImplementation((eventName) => {
         if (eventName === 'ModelConversionFailed') {
@@ -316,7 +316,7 @@ describe('ModelsOrchestratorEffects', () => {
 
     it('should dispatch updateModelConversionInProgress action when ModelConversionProgressUpdated event is received with known stage', (done) => {
       const mockProgressUpdate = { currentStage: 2 }; // Stage 2 = DownloadingModel (10%)
-      
+
       // Configure the shared mock hub for this test
       mockSignalRHub.on.mockImplementation((eventName) => {
         if (eventName === 'ModelConversionProgressUpdated') {
@@ -351,7 +351,7 @@ describe('ModelsOrchestratorEffects', () => {
 
     it('should dispatch updateModelConversionInProgress action with 0% when ModelConversionProgressUpdated event has unknown stage', (done) => {
       const mockProgressUpdate = { currentStage: 999 }; // Unknown stage should default to 0%
-      
+
       // Configure the shared mock hub for this test
       mockSignalRHub.on.mockImplementation((eventName) => {
         if (eventName === 'ModelConversionProgressUpdated') {
@@ -386,7 +386,7 @@ describe('ModelsOrchestratorEffects', () => {
 
     it('should dispatch updateModelConversionInProgress action with correct percentage for stage 1 (Started)', (done) => {
       const mockProgressUpdate = { currentStage: 1 }; // Stage 1 = Started (0%)
-      
+
       // Configure the shared mock hub for this test
       mockSignalRHub.on.mockImplementation((eventName) => {
         if (eventName === 'ModelConversionProgressUpdated') {
@@ -421,7 +421,7 @@ describe('ModelsOrchestratorEffects', () => {
 
     it('should dispatch updateModelConversionInProgress action with correct percentage for stage 5 (Completed)', (done) => {
       const mockProgressUpdate = { currentStage: 5 }; // Stage 5 = Completed (100%)
-      
+
       // Configure the shared mock hub for this test
       mockSignalRHub.on.mockImplementation((eventName) => {
         if (eventName === 'ModelConversionProgressUpdated') {

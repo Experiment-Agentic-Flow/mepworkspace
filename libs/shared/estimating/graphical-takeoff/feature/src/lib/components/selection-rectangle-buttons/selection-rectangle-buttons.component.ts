@@ -20,7 +20,7 @@ export class SelectionRectangleButtonsComponent {
   buttonsList: { id: string; label: string; action: string }[] = [];
   isLoading: boolean = false;
   isDesignationCreated: boolean = false;
-  
+
   selectionRectangle = input<SelectionRectangle>();
   aiScheduleSuccess = input<boolean>(false);
   noResultsFoundCounter = input<number>(0);
@@ -53,7 +53,7 @@ export class SelectionRectangleButtonsComponent {
           StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE,
           this.rectangleId()
         );
-         
+
         this.isDesignationCreated = true;
         // Lock all rectangles when a designation is created successfully
         this.selectionRectangleService.lockAllSelectionRectangles();

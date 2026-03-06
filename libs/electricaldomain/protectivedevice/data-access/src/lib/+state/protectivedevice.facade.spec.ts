@@ -5,7 +5,11 @@ import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  CircuitProtectionDeviceType,
+  DeviceDataId,
+  NavigationServiceAction,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
@@ -15,11 +19,12 @@ import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { GetFilteredRequest } from './protectivedevice.models';
 import {
   PROTECTIVEDEVICE_FEATURE_KEY,
-  ProtectivedeviceState, protectivedeviceReducer
+  ProtectivedeviceState,
+  protectivedeviceReducer,
 } from './protectivedevice.reducer';
 
 jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
-  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({})),
 }));
 
 interface TestSchema {
@@ -38,7 +43,7 @@ describe('ProtectivedeviceFacade', () => {
   const locationId = 'locationId';
   const testComponent = 'testComponent';
   aptrinsicService = {
-      aptrinsicTrack: jest.fn(),
+    aptrinsicTrack: jest.fn(),
   } as unknown as jest.Mocked<AptrinsicService>;
 
   describe('used in NgModule', () => {
@@ -47,19 +52,17 @@ describe('ProtectivedeviceFacade', () => {
         imports: [
           StoreModule.forFeature(PROTECTIVEDEVICE_FEATURE_KEY, protectivedeviceReducer),
           EffectsModule.forFeature([ProtectivedeviceEffects]),
-          HttpClientModule
+          HttpClientModule,
         ],
-        providers: [ProtectivedeviceFacade, 
-        { provide: AptrinsicService, useValue: aptrinsicService }],
+        providers: [ProtectivedeviceFacade, { provide: AptrinsicService, useValue: aptrinsicService }],
       })
-      class CustomFeatureModule { }
+      class CustomFeatureModule {}
 
       @NgModule({
         imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-        providers: [ProtectivedeviceDataAccessConfig, 
-        { provide: AptrinsicService, useValue: aptrinsicService }],
+        providers: [ProtectivedeviceDataAccessConfig, { provide: AptrinsicService, useValue: aptrinsicService }],
       })
-      class RootModule { }
+      class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.inject(Store);
@@ -90,8 +93,9 @@ describe('ProtectivedeviceFacade', () => {
 
       facade.getCombinationOptions(projectId, ownerId, locationId);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getCombinationOptions(
-        { projectId, ownerId, locationId }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId })
+      );
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
@@ -99,13 +103,13 @@ describe('ProtectivedeviceFacade', () => {
       {
         desc: 'should applyCombinationChanges when triggeredFrom is not provided',
         triggeredFrom: undefined,
-        expectedPayload: { projectId, ownerId, locationId }
+        expectedPayload: { projectId, ownerId, locationId },
       },
       {
         desc: 'should applyCombinationChanges when triggeredFrom is provided',
         triggeredFrom: testComponent,
-        expectedPayload: { projectId, ownerId, locationId, triggeredFrom: testComponent }
-      }
+        expectedPayload: { projectId, ownerId, locationId, triggeredFrom: testComponent },
+      },
     ])('$desc', ({ triggeredFrom, expectedPayload }) => {
       it('$desc', () => {
         const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -116,9 +120,7 @@ describe('ProtectivedeviceFacade', () => {
           facade.applyCombinationChanges(projectId, ownerId, locationId);
         }
 
-        expect(dispatchSpy).toHaveBeenCalledWith(
-          ProtectivedeviceActions.applyCombinationChanges(expectedPayload)
-        );
+        expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.applyCombinationChanges(expectedPayload));
       });
     });
 
@@ -132,8 +134,17 @@ describe('ProtectivedeviceFacade', () => {
 
       facade.changeDevice(projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.changeDevice(
-        { projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.changeDevice({
+          projectId,
+          ownerId,
+          locationId,
+          deviceDataId,
+          deviceType,
+          isAutoRating,
+          rating,
+        })
+      );
     });
 
     it('should addDevice', () => {
@@ -143,8 +154,9 @@ describe('ProtectivedeviceFacade', () => {
 
       facade.addDevice(projectId, ownerId, locationId, deviceType);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.addDevice(
-        { projectId, ownerId, locationId, deviceType }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.addDevice({ projectId, ownerId, locationId, deviceType })
+      );
       expect(navigationService.action).toBe(NavigationServiceAction.Add);
     });
 
@@ -155,7 +167,9 @@ describe('ProtectivedeviceFacade', () => {
 
       facade.removeDevice(projectId, ownerId, locationId, deviceType);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.removeDevice({ projectId, ownerId, locationId, deviceType }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.removeDevice({ projectId, ownerId, locationId, deviceType })
+      );
       expect(navigationService.action).toBe(NavigationServiceAction.Remove);
     });
 
@@ -166,8 +180,9 @@ describe('ProtectivedeviceFacade', () => {
 
       facade.getCombinationOptionsForConductor(projectId, cableId);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getCombinationOptionsForConductor(
-        { projectId, conductorId: cableId }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.getCombinationOptionsForConductor({ projectId, conductorId: cableId })
+      );
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
@@ -179,15 +194,17 @@ describe('ProtectivedeviceFacade', () => {
       navigationService.getBulkCombinationOptionsHasBeenCalled = false;
 
       facade.getBulkCombinationOptions(projectId, ownerId);
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getBulkCombinationOptions(
-        { projectId, ownerId }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.getBulkCombinationOptions({ projectId, ownerId })
+      );
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
       expect(navigationService.getBulkCombinationOptionsHasBeenCalled).toBe(true);
 
       navigationService.getBulkCombinationOptionsHasBeenCalled = false;
       facade.getBulkCombinationOptions(projectId, ownerId, navigationAction);
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getBulkCombinationOptions(
-        { projectId, ownerId }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.getBulkCombinationOptions({ projectId, ownerId })
+      );
       expect(navigationService.action).toBe(navigationAction);
       expect(navigationService.getBulkCombinationOptionsHasBeenCalled).toBe(true);
     });
@@ -292,7 +309,7 @@ describe('ProtectivedeviceFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({
           isExemptFromEarthFaultSelectivityChecks: isExempt,
-          deviceType
+          deviceType,
         })
       );
     });

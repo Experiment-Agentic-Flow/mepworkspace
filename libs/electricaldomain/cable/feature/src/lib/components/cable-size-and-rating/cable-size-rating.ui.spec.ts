@@ -1,7 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableSizeRatingUi } from '../cable-size-and-rating/cable-size-rating.ui';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import {
+  CableFacade,
+  CableSize,
+  CableSizeOptions,
+  CableSizeSelectionOptions,
+} from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
@@ -12,23 +17,25 @@ describe('CableSizeRatingUi', () => {
   let fixture: ComponentFixture<CableSizeRatingUi>;
   let size: CableSize = {
     id: 20,
-    isAuto: false
-  }
+    isAuto: false,
+  };
 
   let sizeOpts: CableSizeOptions = {
     id: {
-      availableOptions: [{
-        available: true,
-        rating: 20,
-        size: 200,
-        value: 20
-      }]
+      availableOptions: [
+        {
+          available: true,
+          rating: 20,
+          size: 200,
+          value: 20,
+        },
+      ],
     },
     isAuto: {
       available: true,
-      notAvailableReason: ''
-    }
-  }
+      notAvailableReason: '',
+    },
+  };
   let cableFacade: Partial<CableFacade> = {
     size$: of(size),
     fetchedSizeOptions$: of(sizeOpts),
@@ -38,24 +45,27 @@ describe('CableSizeRatingUi', () => {
     cableIdSignal: signal<string | undefined>('test-cable-id'),
     updateSizeId: jest.fn(),
     sizeIdSignal: signal<number | undefined>(undefined),
-  }
-  let aptrinsicService : jest.Mocked<AptrinsicService>;
+  };
+  let aptrinsicService: jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
-    
     aptrinsicService = {
-        aptrinsicTrack: jest.fn()
+      aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
-      
+
     await TestBed.configureTestingModule({
-      imports: [CableSizeRatingUi, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
+      imports: [
+        CableSizeRatingUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
       providers: [
         { provide: CableFacade, useValue: cableFacade },
         { provide: AptrinsicService, useValue: aptrinsicService },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableSizeRatingUi);
@@ -77,31 +87,31 @@ describe('CableSizeRatingUi', () => {
     expect(component.getDisplayedSelectedSizeId(undefined, {} as CableSizeOptions)).toBe(-1);
   });
 
-    it('should return auto size option value when isAuto and calculatedPhaseSize match', () => {
+  it('should return auto size option value when isAuto and calculatedPhaseSize match', () => {
     const setting: CableSize = { id: 2, isAuto: true } as CableSize;
     const opts: CableSizeOptions = {
       id: {
         availableOptions: [
           { value: 1, size: 10, rating: 100, available: true },
           { value: 2, size: 16, rating: 120, available: true },
-        ]
+        ],
       } as CableSizeSelectionOptions,
-      calculatedPhaseSize: 10
+      calculatedPhaseSize: 10,
     } as CableSizeOptions;
 
     expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(1);
   });
 
-    it('should return setting.id if no auto size option matches calculatedPhaseSize', () => {
+  it('should return setting.id if no auto size option matches calculatedPhaseSize', () => {
     const setting: CableSize = { id: 2, isAuto: true } as CableSize;
     const opts: CableSizeOptions = {
       id: {
         availableOptions: [
           { value: 1, size: 10, rating: 100, available: true },
           { value: 2, size: 16, rating: 120, available: true },
-        ]
+        ],
       } as CableSizeSelectionOptions,
-      calculatedPhaseSize: 25
+      calculatedPhaseSize: 25,
     } as CableSizeOptions;
 
     expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(1);
@@ -114,9 +124,9 @@ describe('CableSizeRatingUi', () => {
         availableOptions: [
           { value: 1, size: 10, rating: 100, available: true },
           { value: 2, size: 16, rating: 120, available: true },
-        ]
+        ],
       } as CableSizeSelectionOptions,
-      calculatedPhaseSize: 10
+      calculatedPhaseSize: 10,
     } as CableSizeOptions;
 
     expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(2);
@@ -129,7 +139,7 @@ describe('CableSizeRatingUi', () => {
         availableOptions: [
           { value: 1, size: 10, rating: 100, available: true },
           { value: 2, size: 16, rating: 120, available: true },
-        ]
+        ],
       } as CableSizeSelectionOptions,
       calculatedPhaseSize: null,
     } as CableSizeOptions;
@@ -149,16 +159,18 @@ describe('CableSizeRatingUi', () => {
 
   it('should send Gainsight event and update facade when onUpdateAuto is called', () => {
     const updateSizeIsAutoSpy = jest.spyOn(cableFacade, 'updateSizeIsAuto');
-    
+
     component.onUpdateAuto(true);
 
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', IsSizingManual: true });
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+      ComponentId: 'test-cable-id',
+      IsSizingManual: true,
+    });
     expect(updateSizeIsAutoSpy).toHaveBeenCalledWith(false);
   });
 
   describe('onUpdateSizeId', () => {
     it('should send Gainsight event when user selects a new size in Manual mode', () => {
-
       // Arrange
       const event = { value: 10 } as any;
       const setting: CableSize = { isAuto: false } as any;
@@ -166,9 +178,9 @@ describe('CableSizeRatingUi', () => {
         id: {
           availableOptions: [
             { value: 9, size: '50', available: true, rating: '50' },
-            { value: 10, size: '70', available: true, rating: '70' }
-          ]
-        }
+            { value: 10, size: '70', available: true, rating: '70' },
+          ],
+        },
       } as any;
 
       // Set current state to 9 (old value)
@@ -189,7 +201,6 @@ describe('CableSizeRatingUi', () => {
     });
 
     it('should early return if setting or opts are undefined', () => {
-
       component.onUpdateSizeId({} as any, undefined, undefined);
       component.onUpdateSizeId({} as any, null, null);
       component.onUpdateSizeId({} as any, {} as any, undefined);
@@ -198,7 +209,6 @@ describe('CableSizeRatingUi', () => {
     });
 
     it('should not send Gainsight event when mode is not Manual', () => {
-
       // Arrange
       const event = { value: 10 } as any;
       const setting: CableSize = { isAuto: true } as any;
@@ -206,9 +216,9 @@ describe('CableSizeRatingUi', () => {
         id: {
           availableOptions: [
             { value: 9, size: '50', available: true, rating: '50' },
-            { value: 10, size: '70', available: true, rating: '70' }
-          ]
-        }
+            { value: 10, size: '70', available: true, rating: '70' },
+          ],
+        },
       } as any;
 
       // Set current state to 9 (old value)
@@ -230,15 +240,15 @@ describe('CableSizeRatingUi', () => {
         id: {
           availableOptions: [
             { value: 9, size: '50', available: true, rating: '50' },
-            { value: 10, size: '70', available: true, rating: '70' }
-          ]
-        }
+            { value: 10, size: '70', available: true, rating: '70' },
+          ],
+        },
       } as any;
       jest.spyOn(component, 'currentStateSizeIdSignal').mockReturnValue(undefined);
 
       // Act
       component.onUpdateSizeId(event, setting, opts);
-      
+
       // Assert
       expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
       expect(cableFacade.updateSizeId).not.toHaveBeenCalled();

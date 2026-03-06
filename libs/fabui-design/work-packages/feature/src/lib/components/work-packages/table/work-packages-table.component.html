@@ -1,7 +1,7 @@
 <dx-data-grid
   #dataGrid
   id="workPackagesGrid"
-  [dataSource]="workPackages"
+  [dataSource]="workPackages()"
   [showBorders]="true"
   [showRowLines]="true"
   [allowColumnResizing]="true"
@@ -11,20 +11,13 @@
   (onSelectionChanged)="onSelectionChanged($event)"
 >
   <!-- Selection -->
-  <dxo-selection
-    mode="multiple"
-    showCheckBoxesMode="always"
-  />
+  <dxo-selection mode="multiple" showCheckBoxesMode="always" />
 
   <!-- Sorting -->
   <dxo-sorting mode="multiple" />
 
   <!-- Paging -->
-  <dxo-paging
-    [enabled]="true"
-    [pageSize]="pageSize"
-    [pageIndex]="currentPage - 1"
-  />
+  <dxo-paging [enabled]="true" [pageSize]="pageSize()" [pageIndex]="currentPage() - 1" />
 
   <!-- Pager -->
   <dxo-pager
@@ -44,24 +37,12 @@
   <dxo-load-panel [enabled]="true" />
 
   <!-- Columns -->
-  
+
   <!-- Work Package Name -->
-  <dxi-column
-    dataField="name"
-    caption="Work Package"
-    [width]="250"
-    [allowSorting]="true"
-    cellTemplate="nameTemplate"
-  />
+  <dxi-column dataField="name" caption="Work Package" [width]="250" [allowSorting]="true" cellTemplate="nameTemplate" />
 
   <!-- Status -->
-  <dxi-column
-    dataField="status"
-    caption="Status"
-    [width]="140"
-    [allowSorting]="true"
-    cellTemplate="statusTemplate"
-  />
+  <dxi-column dataField="status" caption="Status" [width]="140" [allowSorting]="true" cellTemplate="statusTemplate" />
 
   <!-- Project -->
   <dxi-column
@@ -73,21 +54,10 @@
   />
 
   <!-- Priority -->
-  <dxi-column
-    dataField="priority"
-    caption="Priority"
-    [width]="80"
-    [allowSorting]="true"
-    alignment="center"
-  />
+  <dxi-column dataField="priority" caption="Priority" [width]="80" [allowSorting]="true" alignment="center" />
 
   <!-- Progress -->
-  <dxi-column
-    caption="Progress"
-    [width]="150"
-    [allowSorting]="false"
-    cellTemplate="progressTemplate"
-  />
+  <dxi-column caption="Progress" [width]="150" [allowSorting]="false" cellTemplate="progressTemplate" />
 
   <!-- Materials -->
   <dxi-column
@@ -99,21 +69,10 @@
   />
 
   <!-- Tags -->
-  <dxi-column
-    dataField="tags"
-    caption="Tags"
-    [width]="180"
-    [allowSorting]="false"
-    cellTemplate="tagsTemplate"
-  />
+  <dxi-column dataField="tags" caption="Tags" [width]="180" [allowSorting]="false" cellTemplate="tagsTemplate" />
 
   <!-- Workshops -->
-  <dxi-column
-    caption="Workshops"
-    [width]="200"
-    [allowSorting]="false"
-    cellTemplate="workshopsTemplate"
-  />
+  <dxi-column caption="Workshops" [width]="200" [allowSorting]="false" cellTemplate="workshopsTemplate" />
 
   <!-- Due Date -->
   <dxi-column
@@ -148,47 +107,32 @@
 
   <!-- Project Template -->
   <div *dxTemplate="let data of 'projectTemplate'">
-    <fabui-work-package-project-cell
-      [project]="getProject(data.data.projectId)"
-    />
+    <fabui-work-package-project-cell [project]="getProject(data.data.projectId)" />
   </div>
 
   <!-- Progress Template -->
   <div *dxTemplate="let data of 'progressTemplate'">
-    <fabui-work-package-progress-cell
-      [completedItems]="data.data.completedItems"
-      [totalItems]="data.data.totalItems"
-    />
+    <fabui-work-package-progress-cell [completedItems]="data.data.completedItems" [totalItems]="data.data.totalItems" />
   </div>
 
   <!-- Materials Template -->
   <div *dxTemplate="let data of 'materialsTemplate'">
-    <fabui-work-package-materials-cell
-      [materials]="data.data.materials"
-    />
+    <fabui-work-package-materials-cell [materials]="data.data.materials" />
   </div>
 
   <!-- Tags Template -->
   <div *dxTemplate="let data of 'tagsTemplate'">
-    <fabui-work-package-tags-cell
-      [tags]="data.data.tags"
-    />
+    <fabui-work-package-tags-cell [tags]="data.data.tags" />
   </div>
 
   <!-- Workshops Template -->
   <div *dxTemplate="let data of 'workshopsTemplate'">
-    <fabui-work-package-workshops-cell
-      [assignments]="data.data.workshopAssignments"
-      [workshops]="workshops"
-    />
+    <fabui-work-package-workshops-cell [assignments]="data.data.workshopAssignments" [workshops]="workshops()" />
   </div>
 
   <!-- Due Date Template -->
   <div *dxTemplate="let data of 'dueDateTemplate'">
-    <span 
-      class="due-date"
-      [class.past-due]="isPastDue(data.data.dueDate)"
-    >
+    <span class="due-date" [class.past-due]="isPastDue(data.data.dueDate)">
       {{ formatDate(data.data.dueDate) }}
     </span>
   </div>

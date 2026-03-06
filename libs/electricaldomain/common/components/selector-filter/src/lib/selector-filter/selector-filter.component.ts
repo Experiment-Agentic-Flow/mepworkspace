@@ -32,12 +32,12 @@ export class SelectorFilterComponent<T> {
   //This can be made more efficient by only emitting the updated filter option rather than the whole list.
   @Output() filterUpdated: EventEmitter<FilterOptions<T>> = new EventEmitter<FilterOptions<T>>();
 
-  private static readonly FILTER_MAP : Record<string, string> = {
+  private static readonly FILTER_MAP: Record<string, string> = {
     CategoryFilter: 'Category',
     ManufacturerFilter: 'Manufacturer',
     FamilyFilter: 'Family',
     TypeFilter: 'Type',
-    ProtectionFilter: 'Protection'
+    ProtectionFilter: 'Protection',
   };
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly translocoService: TranslocoService = inject(TranslocoService);
@@ -92,13 +92,12 @@ export class SelectorFilterComponent<T> {
   }
 
   private buildGainsightPayload(selectedValue: string, isSelected: boolean): Record<string, any> {
-
     const basePayload = { IsSelected: isSelected };
     const filterType = SelectorFilterComponent.FILTER_MAP[this.filterId] || 'Unknown';
     return {
       ...basePayload,
       FilterType: filterType,
-      FilterValue: selectedValue
+      FilterValue: selectedValue,
     };
   }
 

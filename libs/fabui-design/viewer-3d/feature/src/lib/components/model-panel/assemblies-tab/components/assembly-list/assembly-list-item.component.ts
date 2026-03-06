@@ -1,6 +1,11 @@
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcBadgeComponent,
+  ModusWcIconComponent,
+  ModusWcModalComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
@@ -9,6 +14,7 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
   imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcModalComponent],
   templateUrl: './assembly-list-item.component.html',
   styleUrl: './assembly-list-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyListItemComponent {
   // Inputs
@@ -52,7 +58,7 @@ export class AssemblyListItemComponent {
   getStatusBadgeColor(): string {
     const status = this.assembly().fabDataAssembly?.assemblyStatus;
     if (!status) return 'tertiary';
-    
+
     switch (status) {
       case AssemblyStatusType.None:
         return 'tertiary';

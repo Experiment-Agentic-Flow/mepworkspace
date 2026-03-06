@@ -41,7 +41,6 @@ class TestHostComponent {
   imageFill = '#ffffff';
 }
 
-
 describe('MepInfographicComponent', () => {
   let component: MepInfographicComponent;
   let fixture: ComponentFixture<MepInfographicComponent>;

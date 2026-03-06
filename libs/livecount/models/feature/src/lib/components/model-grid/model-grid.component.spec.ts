@@ -121,7 +121,7 @@ describe('ModelGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(DxPopupComponent),
         MockComponent(AddModelsComponent),
-        MockDirective(SpinnerDirective)
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: ModelsFacade, useFactory: () => modelsFacade },
@@ -132,7 +132,7 @@ describe('ModelGridComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

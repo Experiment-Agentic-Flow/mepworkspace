@@ -136,8 +136,8 @@ export const searchReducer = createReducer(
     selectedSchedule: {
       path: '',
       schedulePath: '',
-      manufProductLine: null
-    }
+      manufProductLine: null,
+    },
   })),
   on(searchActions.loadProducts, (state) => {
     return {

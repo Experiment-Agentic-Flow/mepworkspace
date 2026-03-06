@@ -10,7 +10,15 @@ import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operato
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { selectRouterStateUrl } from 'libs/electricaldomain/common/data-access/src/lib/+state/common.selectors';
 import { getClientApplicationName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  ApplyResponse,
+  CircuitProtectionDeviceType,
+  DeviceCombination,
+  DeviceCombinationEntity,
+  DeviceCombinationEntityByLocationId,
+  NavigationServiceAction,
+  ProtectiveDevice,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
@@ -54,16 +62,18 @@ export class ProtectivedeviceEffects {
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.getCombinationOptions),
       switchMap((action) => {
-        return this.protectivedeviceService$.getCombinationOptions(action.projectId, action.ownerId, action.locationId).pipe(
-          map((response: DeviceCombinationEntity) => {
-            return ProtectivedeviceActions.getCombinationOptionsSuccess({ deviceCombinationEntity: response });
-          }),
-          catchError((error) => {
-            console.log(error);
-            alert(error.message);
-            return of(ProtectivedeviceActions.getCombinationOptionsFailure({ error }));
-          })
-        );
+        return this.protectivedeviceService$
+          .getCombinationOptions(action.projectId, action.ownerId, action.locationId)
+          .pipe(
+            map((response: DeviceCombinationEntity) => {
+              return ProtectivedeviceActions.getCombinationOptionsSuccess({ deviceCombinationEntity: response });
+            }),
+            catchError((error) => {
+              console.log(error);
+              alert(error.message);
+              return of(ProtectivedeviceActions.getCombinationOptionsFailure({ error }));
+            })
+          );
       })
     )
   );
@@ -72,9 +82,17 @@ export class ProtectivedeviceEffects {
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.updateCombinationOptions),
       switchMap((action) => {
-        return this.protectivedeviceService$.getCombinationOptionsWithCurrentState(
-          action.projectId, action.ownerId, action.locationId, action.currentState).pipe(
-            map((response: DeviceCombinationEntity) => ProtectivedeviceActions.updateCombinationOptionsSuccess({ deviceCombinationEntity: response })),
+        return this.protectivedeviceService$
+          .getCombinationOptionsWithCurrentState(
+            action.projectId,
+            action.ownerId,
+            action.locationId,
+            action.currentState
+          )
+          .pipe(
+            map((response: DeviceCombinationEntity) =>
+              ProtectivedeviceActions.updateCombinationOptionsSuccess({ deviceCombinationEntity: response })
+            ),
             catchError((error) => {
               console.log(error);
               alert(error.message);
@@ -91,23 +109,25 @@ export class ProtectivedeviceEffects {
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
         if (deviceCombination === undefined) {
-          return of(ProtectivedeviceActions.applyCombinationChangesFailure({ error: 'Device combination is undefined' }));
+          return of(
+            ProtectivedeviceActions.applyCombinationChangesFailure({ error: 'Device combination is undefined' })
+          );
         }
-        return this.protectivedeviceService$.applyCombinationChanges(
-          action.projectId, action.ownerId, action.locationId, deviceCombination).pipe(
-            map(
-              (response: ApplyResponse) => {
-                const aptrinsicParams: any = {
-                  AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                  ComponentId: action.ownerId,
-                  ComponentType: "Protective Device",
-                };
-                if (action.triggeredFrom != null) {
-                  aptrinsicParams.TriggeredFrom = action.triggeredFrom;
-                }
-                this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
-                return ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response }) 
-              }),
+        return this.protectivedeviceService$
+          .applyCombinationChanges(action.projectId, action.ownerId, action.locationId, deviceCombination)
+          .pipe(
+            map((response: ApplyResponse) => {
+              const aptrinsicParams: any = {
+                AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+                ComponentId: action.ownerId,
+                ComponentType: 'Protective Device',
+              };
+              if (action.triggeredFrom != null) {
+                aptrinsicParams.TriggeredFrom = action.triggeredFrom;
+              }
+              this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
+              return ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response });
+            }),
             catchError((error) => {
               console.log(error);
               alert(error.message);
@@ -121,28 +141,24 @@ export class ProtectivedeviceEffects {
   applyCombinationChangesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.applyCombinationChangesSuccess),
-      switchMap(
-        action => {
-          return of(ProtectivedeviceActions.emitCombinationTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
-        }
-      )
+      switchMap((action) => {
+        return of(ProtectivedeviceActions.emitCombinationTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+      })
     )
   );
 
   emitCombinationTriggeredEvents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.emitCombinationTriggeredEvents),
-      switchMap(
-        action => {
-          this.webViewService.postMessage({
-            type: 'eventsTriggered',
-            data: {
-              eventIds: action.eventIds
-            }
-          });
-          return of(ProtectivedeviceActions.emitCombinationTriggeredEventsSuccess());
-        }
-      )
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds,
+          },
+        });
+        return of(ProtectivedeviceActions.emitCombinationTriggeredEventsSuccess());
+      })
     )
   );
 
@@ -151,9 +167,10 @@ export class ProtectivedeviceEffects {
       ofType(ProtectivedeviceActions.changeDevice),
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
-
         if (deviceCombination === undefined) {
-          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
+          return of(
+            ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' })
+          );
         }
 
         // Remark: we can safely update the protective device only with the pdkey, isAutoRating and rating,
@@ -166,9 +183,12 @@ export class ProtectivedeviceEffects {
         };
 
         // Get the current device based on type
-        const currentDevice = action.deviceType === CircuitProtectionDeviceType.Ocpd ? deviceCombination.ocpd
-          : action.deviceType === CircuitProtectionDeviceType.AddOnRcd ? deviceCombination.rcd
-            : deviceCombination.afdd;
+        const currentDevice =
+          action.deviceType === CircuitProtectionDeviceType.Ocpd
+            ? deviceCombination.ocpd
+            : action.deviceType === CircuitProtectionDeviceType.AddOnRcd
+              ? deviceCombination.rcd
+              : deviceCombination.afdd;
 
         const updatedDevice: ProtectiveDevice = {
           ...currentDevice,
@@ -181,20 +201,27 @@ export class ProtectivedeviceEffects {
           manufacturer: null,
           family: null,
           type: null,
-          protection: null
+          protection: null,
         } as ProtectiveDevice;
 
         const updatedCombination = this.updateDeviceCombination(deviceCombination, action.deviceType, updatedDevice);
 
         if (!updatedCombination) {
-          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({
-            error: `Unknown device type: ${action.deviceType}`
-          }));
+          return of(
+            ProtectivedeviceActions.updateCombinationOptionsFailure({
+              error: `Unknown device type: ${action.deviceType}`,
+            })
+          );
         }
 
-        return of(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
-        }));
+        return of(
+          ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
+            projectId: action.projectId,
+            ownerId: action.ownerId,
+            locationId: action.locationId,
+            currentState: updatedCombination,
+          })
+        );
       })
     )
   );
@@ -203,12 +230,14 @@ export class ProtectivedeviceEffects {
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions),
       switchMap((action) =>
-        of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId,
-          ownerId: action.ownerId,
-          locationId: action.locationId,
-          currentState: action.currentState
-        }))
+        of(
+          ProtectivedeviceActions.updateCombinationOptions({
+            projectId: action.projectId,
+            ownerId: action.ownerId,
+            locationId: action.locationId,
+            currentState: action.currentState,
+          })
+        )
       )
     )
   );
@@ -219,7 +248,9 @@ export class ProtectivedeviceEffects {
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
         if (deviceCombination === undefined) {
-          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
+          return of(
+            ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' })
+          );
         }
 
         // Remark: we can safely set the protective device as a new ProtectiveDevice with default values,
@@ -231,18 +262,24 @@ export class ProtectivedeviceEffects {
         );
 
         if (!updatedCombination) {
-          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
-            error: `Unknown device type: ${action.deviceType}` 
-          }));
+          return of(
+            ProtectivedeviceActions.updateCombinationOptionsFailure({
+              error: `Unknown device type: ${action.deviceType}`,
+            })
+          );
         }
 
-        return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
-        }));
+        return of(
+          ProtectivedeviceActions.updateCombinationOptions({
+            projectId: action.projectId,
+            ownerId: action.ownerId,
+            locationId: action.locationId,
+            currentState: updatedCombination,
+          })
+        );
       })
     )
   );
-
 
   removeDevice$ = createEffect(() =>
     this.actions$.pipe(
@@ -250,21 +287,30 @@ export class ProtectivedeviceEffects {
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
         if (deviceCombination === undefined) {
-          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
+          return of(
+            ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' })
+          );
         }
 
         // Set to null for remove
         const updatedCombination = this.updateDeviceCombination(deviceCombination, action.deviceType, null);
 
         if (!updatedCombination) {
-          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
-            error: `Unknown device type: ${action.deviceType}` 
-          }));
+          return of(
+            ProtectivedeviceActions.updateCombinationOptionsFailure({
+              error: `Unknown device type: ${action.deviceType}`,
+            })
+          );
         }
 
-        return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
-        }));
+        return of(
+          ProtectivedeviceActions.updateCombinationOptions({
+            projectId: action.projectId,
+            ownerId: action.ownerId,
+            locationId: action.locationId,
+            currentState: updatedCombination,
+          })
+        );
       })
     )
   );
@@ -275,8 +321,7 @@ export class ProtectivedeviceEffects {
       switchMap((action) => {
         return this.protectivedeviceService$.getDevice(action.getDeviceRequest).pipe(
           map((response: DeviceData) => {
-            return ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess(
-              { getDeviceResponse: response });
+            return ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess({ getDeviceResponse: response });
           }),
           catchError((error) => {
             console.log(error);
@@ -292,16 +337,20 @@ export class ProtectivedeviceEffects {
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.getCombinationOptionsForConductor),
       switchMap((action) => {
-        return this.protectivedeviceService$.getCombinationOptionsForConductor(action.projectId, action.conductorId).pipe(
-          map((response: DeviceCombinationEntity) => {
-            return ProtectivedeviceActions.getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: response });
-          }),
-          catchError((error) => {
-            console.log(error);
-            alert(error.message);
-            return of(ProtectivedeviceActions.getCombinationOptionsForConductorFailure({ error }));
-          })
-        );
+        return this.protectivedeviceService$
+          .getCombinationOptionsForConductor(action.projectId, action.conductorId)
+          .pipe(
+            map((response: DeviceCombinationEntity) => {
+              return ProtectivedeviceActions.getCombinationOptionsForConductorSuccess({
+                deviceCombinationEntity: response,
+              });
+            }),
+            catchError((error) => {
+              console.log(error);
+              alert(error.message);
+              return of(ProtectivedeviceActions.getCombinationOptionsForConductorFailure({ error }));
+            })
+          );
       })
     )
   );
@@ -312,7 +361,9 @@ export class ProtectivedeviceEffects {
       switchMap((action) => {
         return this.protectivedeviceService$.getBulkCombinationOptions(action.projectId, action.ownerId).pipe(
           map((response: DeviceCombinationEntityByLocationId) => {
-            return ProtectivedeviceActions.getBulkCombinationOptionsSuccess({ getBulkCombinationOptionsResponse: response });
+            return ProtectivedeviceActions.getBulkCombinationOptionsSuccess({
+              getBulkCombinationOptionsResponse: response,
+            });
           }),
           catchError((error) => {
             console.log(error);
@@ -324,46 +375,59 @@ export class ProtectivedeviceEffects {
     )
   );
 
-  clearProtectiveDeviceStateOnNavigation$ = createEffect(() =>
-    this.router.events.pipe(
-      // Listen for NavigationStart events only:
-      filter((event): event is NavigationStart => event instanceof NavigationStart),
+  clearProtectiveDeviceStateOnNavigation$ = createEffect(
+    () =>
+      this.router.events.pipe(
+        // Listen for NavigationStart events only:
+        filter((event): event is NavigationStart => event instanceof NavigationStart),
 
-      // Get the previous URL from the store and combine it with the navigation event:
-      withLatestFrom(this.store.select(selectRouterStateUrl)),
+        // Get the previous URL from the store and combine it with the navigation event:
+        withLatestFrom(this.store.select(selectRouterStateUrl)),
 
-      filter(([event, previousUrl]: [NavigationStart, string]) => {
-        // Condition 1: Navigation was triggered by the browser back/forward buttons:
-        const isPopState = 'navigationTrigger' in event && event.navigationTrigger === 'popstate';
+        filter(([event, previousUrl]: [NavigationStart, string]) => {
+          // Condition 1: Navigation was triggered by the browser back/forward buttons:
+          const isPopState = 'navigationTrigger' in event && event.navigationTrigger === 'popstate';
 
-        if (!isPopState) { return false; }
+          if (!isPopState) {
+            return false;
+          }
 
-        console.log('%cisPopState: %o', 'background: darkblue; color: lightblue', isPopState);
+          console.log('%cisPopState: %o', 'background: darkblue; color: lightblue', isPopState);
 
-        // Condition 2: The user was previously on a protection page:
+          // Condition 2: The user was previously on a protection page:
 
-        // [componentType]/:projectId/:componentId/[*]protection
-        let isProtectionPageMatch = previousUrl.match(/^\/([\w-]+)\/([\w-]+)\/([\w-]+)\/.*protection$/) !== null;
+          // [componentType]/:projectId/:componentId/[*]protection
+          let isProtectionPageMatch = previousUrl.match(/^\/([\w-]+)\/([\w-]+)\/([\w-]+)\/.*protection$/) !== null;
 
-        console.log('%cisProtectionPageMatch(1): %o', 'background: darkblue; color: lightblue', isProtectionPageMatch);
+          console.log(
+            '%cisProtectionPageMatch(1): %o',
+            'background: darkblue; color: lightblue',
+            isProtectionPageMatch
+          );
 
-        if (isProtectionPageMatch) { return true; }
+          if (isProtectionPageMatch) {
+            return true;
+          }
 
-        // pd/[pdType]/:projectId/:ownerId/:locationId
-        isProtectionPageMatch = previousUrl.match(/^\/pd\/([\w-]+)\/([\w-]+)\/([\w-]+)\/([\w-]+)$/) !== null;
+          // pd/[pdType]/:projectId/:ownerId/:locationId
+          isProtectionPageMatch = previousUrl.match(/^\/pd\/([\w-]+)\/([\w-]+)\/([\w-]+)\/([\w-]+)$/) !== null;
 
-        console.log('%cisProtectionPageMatch(2): %o', 'background: darkblue; color: lightblue', isProtectionPageMatch);
+          console.log(
+            '%cisProtectionPageMatch(2): %o',
+            'background: darkblue; color: lightblue',
+            isProtectionPageMatch
+          );
 
-        return isProtectionPageMatch;
-      }),
+          return isProtectionPageMatch;
+        }),
 
-      // If the filter passes, dispatch an action to reinitialise the state:
-      map(() => {
-        // Reset the navigation action to 'Reload' to force a reload of the protective device if
-        // the user navigates back to the protection page:
-        this.navigationService.action = NavigationServiceAction.Reload;
-      })
-    ),
+        // If the filter passes, dispatch an action to reinitialise the state:
+        map(() => {
+          // Reset the navigation action to 'Reload' to force a reload of the protective device if
+          // the user navigates back to the protection page:
+          this.navigationService.action = NavigationServiceAction.Reload;
+        })
+      ),
     { dispatch: false }
   );
 
@@ -379,7 +443,7 @@ export class ProtectivedeviceEffects {
       manufacturer: null,
       family: null,
       type: null,
-      protection: null
+      protection: null,
     };
   }
 

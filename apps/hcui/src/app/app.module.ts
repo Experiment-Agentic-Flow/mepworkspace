@@ -450,12 +450,12 @@ const providers: EnvironmentProviders | Provider = [
       },
     };
   }),
-   provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
-      return {
-        networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
-        showMCAATokenLink: signal(true),
-      };
-    }),
+  provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
+    return {
+      networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
+      showMCAATokenLink: signal(true),
+    };
+  }),
   provideAssembliesListDeletionHandler(),
 ];
 if (env.environment.type === 'dev') {

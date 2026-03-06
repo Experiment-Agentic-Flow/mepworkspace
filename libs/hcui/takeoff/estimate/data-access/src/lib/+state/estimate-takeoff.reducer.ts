@@ -97,7 +97,7 @@ export function estimatesTakeoffReducer(
         ...state,
         auditTrailExpandedRowDetails: updatedAuditTrailExpandedDetails || state.auditTrailExpandedRowDetails,
         selectedEstimateLineItem: undefined,
-      }
+      };
       break;
     }
     case EstimateTakeoffActions.duplicateEstimateLineItems.type: {

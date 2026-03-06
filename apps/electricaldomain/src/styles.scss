@@ -1,19 +1,21 @@
 /* You can add global styles to this file, and also import other style files */
 @use '@angular/material/prebuilt-themes/indigo-pink.css' as *;
-@use "../../../node_modules/@trimbleinc/modus-bootstrap/scss/components/trimble-colors" as *;
-@use "../../../node_modules/@trimble-oss/modus-web-components/dist/collection/components/modus-text-input/modus-text-input.css" as *;
+@use '../../../node_modules/@trimbleinc/modus-bootstrap/scss/components/trimble-colors' as *;
+@use '../../../node_modules/@trimble-oss/modus-web-components/dist/collection/components/modus-text-input/modus-text-input.css'
+  as *;
 @use '../../../assets/shared/icons/trimble-icons.scss' as *;
 
 @use './generic-styles/dropdown.scss' as *;
 
-@import "devextreme/dist/css/dx.light.css";
+@import 'devextreme/dist/css/dx.light.css';
 
 :root {
   --modus-input-disabled-color: rgb(80, 80, 80);
 }
 
-.mat-progress-spinner circle, .mat-spinner circle {
-  stroke: #2A79FF;
+.mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: #2a79ff;
 }
 
 .mat-radio-group {
@@ -33,15 +35,15 @@
 
 .mat-radio-button.mat-accent .mat-radio-ripple .mat-ripple-element {
   opacity: 0 !important; /*click effect color change*/
-  background-color: #2A79FF !important;
+  background-color: #2a79ff !important;
 }
 
 .mat-radio-button.mat-accent .mat-radio-inner-circle {
-  background-color: #2A79FF !important; /*inner circle color change*/
+  background-color: #2a79ff !important; /*inner circle color change*/
 }
 
 .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle {
-  border-color: #2A79FF !important; /*outer ring color change*/
+  border-color: #2a79ff !important; /*outer ring color change*/
 }
 
 .mat-radio-button.mat-accent.mat-radio-button.mat-accent.mat-radio-unchecked .mat-radio-outer-circle {
@@ -51,17 +53,17 @@
 mat-list-item span.error {
   display: inline-block;
   width: 100%;
-  border-bottom: .125rem solid #da212c;
+  border-bottom: 0.125rem solid #da212c;
 }
 
 #loading {
   z-index: 1;
   height: 400px;
   width: 200px;
-  background-color: rgba(255,255,255,0.85);
+  background-color: rgba(255, 255, 255, 0.85);
   padding: 40px;
   margin: 0 auto;
-  margin-bottom:auto;
+  margin-bottom: auto;
   margin-top: 200px;
 }
 
@@ -90,7 +92,7 @@ body {
 
 *::-webkit-scrollbar-thumb {
   border-radius: 8px;
-  background: var(--neutral-gray-2, #B7B9C3);
+  background: var(--neutral-gray-2, #b7b9c3);
 }
 .mat-mdc-standard-chip .mdc-evolution-chip__cell--primary,
 .mat-mdc-standard-chip .mdc-evolution-chip__action--primary,

@@ -22,10 +22,7 @@ const getModelConversionInProgress = createSelector(
   getModelsState,
   (state: ModelsState) => state.modelConversionInProgress
 );
-export const getModelOrchestratorState = createSelector(
-  getModelsState,
-  (state) => state.modelsOrchestratorState
-);
+export const getModelOrchestratorState = createSelector(getModelsState, (state) => state.modelsOrchestratorState);
 
 export const ModelsQuery = {
   getAllModels,

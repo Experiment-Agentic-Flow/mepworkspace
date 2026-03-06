@@ -59,7 +59,7 @@ describe('Result Filter Effects', () => {
       ResultFilterActions.loadResultFilters(),
       SearchActions.loadSearchResultsSuccess(<any>{}),
       SearchActions.loadPagedSearchResultsSuccess(<any>{}),
-    ].forEach(actionType => {
+    ].forEach((actionType) => {
       it(`should emit an event when the action ${actionType.type} emits`, () => {
         const searchFacade = TestBed.inject(SearchFacade);
         searchFacade.searchTerm$ = of('steel');
@@ -74,7 +74,7 @@ describe('Result Filter Effects', () => {
           name: 'provider-1',
           searchAdapter: {
             loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
-            resultsFilteringSupported: true
+            resultsFilteringSupported: true,
           } as ContentSearchAdapter,
         };
         const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
@@ -120,7 +120,7 @@ describe('Result Filter Effects', () => {
         name: 'provider-1',
         searchAdapter: {
           loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
-          resultsFilteringSupported: true
+          resultsFilteringSupported: true,
         } as ContentSearchAdapter,
       };
       jest
@@ -156,9 +156,9 @@ describe('Result Filter Effects', () => {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: {resultsFilteringSupported: true} as ContentSearchAdapter,
+        searchAdapter: { resultsFilteringSupported: true } as ContentSearchAdapter,
       };
-           
+
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -170,7 +170,6 @@ describe('Result Filter Effects', () => {
 
       expect(emits[0]).toEqual({ scopeKey, ...ResultFilterActions.loadResultFiltersFailure() });
     });
-
 
     it('should cancel load result filters when result filter panel is closed', fakeAsync(() => {
       const searchFacade = TestBed.inject(SearchFacade);
@@ -186,7 +185,7 @@ describe('Result Filter Effects', () => {
         name: 'provider-1',
         searchAdapter: {
           loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
-          resultsFilteringSupported: true
+          resultsFilteringSupported: true,
         } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
@@ -231,7 +230,7 @@ describe('Result Filter Effects', () => {
           resultsFilteringSupported: false,
         } as ContentSearchAdapter,
       };
-           
+
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);

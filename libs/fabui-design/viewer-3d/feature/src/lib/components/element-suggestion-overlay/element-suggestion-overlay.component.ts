@@ -1,19 +1,23 @@
-import { Component, input, output, computed, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
-  ModusWcIconComponent,
-} from '@hcworkspace/fabui-design/ui-components';
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  computed,
+  signal,
+  CUSTOM_ELEMENTS_SCHEMA,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-element-suggestion-overlay',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    ModusWcIconComponent,
-  ],
+  imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './element-suggestion-overlay.component.html',
   styleUrls: ['./element-suggestion-overlay.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ElementSuggestionOverlayComponent {
   readonly selectedCount = input<number>(0);
@@ -40,6 +44,6 @@ export class ElementSuggestionOverlayComponent {
   });
 
   toggleCollapsed(): void {
-    this.collapsed.update(v => !v);
+    this.collapsed.update((v) => !v);
   }
 }

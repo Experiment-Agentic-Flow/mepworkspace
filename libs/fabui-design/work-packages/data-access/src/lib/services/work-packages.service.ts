@@ -1,23 +1,23 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { Observable, of, delay, map } from 'rxjs';
-import {
-  WorkPackage,
-  WorkPackageStatus,
-  Material,
-  WorkshopAssignment,
-} from '../models/work-package.model';
+import { WorkPackage, WorkPackageStatus, Material, WorkshopAssignment } from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop, DEFAULT_WORKSHOPS } from '../models/workshop.model';
-import {
-  MOCK_WORK_PACKAGES,
-  MOCK_PROJECTS,
-  getProjectById,
-} from '../mock-data/work-packages.mock';
+import { MOCK_WORK_PACKAGES, MOCK_PROJECTS, getProjectById } from '../mock-data/work-packages.mock';
 
 /**
  * Filter criteria for work packages
  */
-export type DueDateRange = 'all' | '7days' | '30days' | '60days' | 'overdue' | 'today' | 'this-week' | 'next-week' | 'this-month';
+export type DueDateRange =
+  | 'all'
+  | '7days'
+  | '30days'
+  | '60days'
+  | 'overdue'
+  | 'today'
+  | 'this-week'
+  | 'next-week'
+  | 'this-month';
 
 export interface WorkPackageFilter {
   projectId?: string;
@@ -259,7 +259,7 @@ export class WorkPackagesService {
   createWorkPackage(payload: CreateWorkPackagePayload): Observable<WorkPackage> {
     const packages = this.workPackagesSignal();
     const now = new Date();
-    const existingIds = new Set(packages.map(p => p.id));
+    const existingIds = new Set(packages.map((p) => p.id));
     let nextId = payload.name;
     if (existingIds.has(nextId)) {
       nextId = `${payload.name}-${Math.random().toString(36).slice(2, 6)}`;
@@ -425,10 +425,7 @@ export class WorkPackagesService {
 
     const updated = {
       ...wp,
-      workshopAssignments: [
-        ...wp.workshopAssignments,
-        { workshopSlug, assignedAt: new Date() },
-      ],
+      workshopAssignments: [...wp.workshopAssignments, { workshopSlug, assignedAt: new Date() }],
       updatedAt: new Date(),
     };
 
@@ -459,9 +456,7 @@ export class WorkPackagesService {
 
     const updated = {
       ...wp,
-      workshopAssignments: wp.workshopAssignments.filter(
-        (a) => a.workshopSlug !== workshopSlug
-      ),
+      workshopAssignments: wp.workshopAssignments.filter((a) => a.workshopSlug !== workshopSlug),
       updatedAt: new Date(),
     };
 
@@ -510,7 +505,7 @@ export class WorkPackagesService {
         releasedAt: now,
         releasedBy: 'Manager',
         // Also set status to Ready if it was Draft
-        status: wp.status === 'Draft' ? 'Ready' as WorkPackageStatus : wp.status,
+        status: wp.status === 'Draft' ? ('Ready' as WorkPackageStatus) : wp.status,
         updatedAt: now,
       };
     });
@@ -654,7 +649,7 @@ export class WorkPackagesService {
     // Create split copies
     const now = new Date();
     const splits: WorkPackage[] = [];
-    
+
     for (let i = 0; i < count; i++) {
       splits.push({
         ...wp,
@@ -687,9 +682,7 @@ export class WorkPackagesService {
 
     // Verify all are splits from the same original
     const originalId = toMerge[0].splitFromId || toMerge[0].id;
-    const allFromSame = toMerge.every((wp) => 
-      (wp.splitFromId || wp.id) === originalId && wp.isSplit
-    );
+    const allFromSame = toMerge.every((wp) => (wp.splitFromId || wp.id) === originalId && wp.isSplit);
 
     if (!allFromSame) {
       return this.simulateDelay(undefined);
@@ -725,9 +718,7 @@ export class WorkPackagesService {
     }
 
     const originalId = wp.splitFromId || wp.id;
-    return packages.filter(
-      (p) => p.id !== id && p.isSplit && (p.splitFromId || p.id) === originalId
-    );
+    return packages.filter((p) => p.id !== id && p.isSplit && (p.splitFromId || p.id) === originalId);
   }
 
   // ============================================
@@ -875,13 +866,17 @@ export class WorkPackagesService {
     const sheetMaterials: Material[] = ['Aluminum'];
     const pipeMaterials: Material[] = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Alloy', 'PVC'];
 
-    if (tags.some((t) => t.includes('duct') || t.includes('hvac') || t.includes('sheet')) ||
-        materials.some((m) => sheetMaterials.includes(m))) {
+    if (
+      tags.some((t) => t.includes('duct') || t.includes('hvac') || t.includes('sheet')) ||
+      materials.some((m) => sheetMaterials.includes(m))
+    ) {
       workshops.add('sheet-shop');
     }
 
-    if (tags.some((t) => t.includes('pipe') || t.includes('threaded') || t.includes('welded') || t.includes('hanger')) ||
-        materials.some((m) => pipeMaterials.includes(m))) {
+    if (
+      tags.some((t) => t.includes('pipe') || t.includes('threaded') || t.includes('welded') || t.includes('hanger')) ||
+      materials.some((m) => pipeMaterials.includes(m))
+    ) {
       workshops.add('pipe-shop');
     }
 
@@ -912,9 +907,7 @@ export class WorkPackagesService {
 
     // Workshop filter (single or array)
     if (filter.workshopSlug) {
-      result = result.filter((wp) =>
-        wp.workshopAssignments.some((a) => a.workshopSlug === filter.workshopSlug)
-      );
+      result = result.filter((wp) => wp.workshopAssignments.some((a) => a.workshopSlug === filter.workshopSlug));
     } else if (filter.workshopSlugs && filter.workshopSlugs.length > 0) {
       result = result.filter((wp) =>
         wp.workshopAssignments.some((a) => filter.workshopSlugs!.includes(a.workshopSlug))
@@ -926,15 +919,11 @@ export class WorkPackagesService {
     }
 
     if (filter.materials && filter.materials.length > 0) {
-      result = result.filter((wp) =>
-        wp.materials.some((m) => filter.materials!.includes(m))
-      );
+      result = result.filter((wp) => wp.materials.some((m) => filter.materials!.includes(m)));
     }
 
     if (filter.tags && filter.tags.length > 0) {
-      result = result.filter((wp) =>
-        wp.tags.some((t) => filter.tags!.includes(t))
-      );
+      result = result.filter((wp) => wp.tags.some((t) => filter.tags!.includes(t)));
     }
 
     if (filter.searchTerm) {
@@ -951,9 +940,7 @@ export class WorkPackagesService {
     // Package ID specific filter (partial match, case-insensitive)
     if (filter.packageIdSearch) {
       const packageIdTerm = filter.packageIdSearch.toLowerCase();
-      result = result.filter((wp) =>
-        wp.packageId.toLowerCase().includes(packageIdTerm)
-      );
+      result = result.filter((wp) => wp.packageId.toLowerCase().includes(packageIdTerm));
     }
 
     if (filter.dueDateRange && filter.dueDateRange !== 'all') {
@@ -977,7 +964,9 @@ export class WorkPackagesService {
           const endOfWeek = new Date(startOfWeek);
           endOfWeek.setDate(endOfWeek.getDate() + 6);
           endOfWeek.setHours(23, 59, 59, 999);
-          result = result.filter((wp) => wp.needByDate >= startOfWeek && wp.needByDate <= endOfWeek && wp.status !== 'Complete');
+          result = result.filter(
+            (wp) => wp.needByDate >= startOfWeek && wp.needByDate <= endOfWeek && wp.status !== 'Complete'
+          );
           break;
         }
         case 'next-week': {
@@ -1053,11 +1042,7 @@ export class WorkPackagesService {
   /**
    * Reorder priorities after a priority change
    */
-  private reorderPriorities(
-    packages: WorkPackage[],
-    changedId: string,
-    newPriority: number
-  ): void {
+  private reorderPriorities(packages: WorkPackage[], changedId: string, newPriority: number): void {
     // Sort by current priority
     packages.sort((a, b) => a.priority - b.priority);
 

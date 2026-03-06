@@ -1,17 +1,32 @@
-import { Component, input, output, signal, computed, inject, OnInit, effect, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  inject,
+  OnInit,
+  effect,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
-import { 
-  IFabItem, 
-  AssemblyPreview, 
-  DomainType, 
+import {
+  ModusWcButtonComponent,
+  ModusWcIconComponent,
+  ModusWcAlertComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import {
+  IFabItem,
+  AssemblyPreview,
+  DomainType,
   AssemblyFacade,
   AssemblyCreateRequest,
   AssemblyUpdateRequest,
   ViewerIntegrationService,
   ViewerStateMachineService,
-  getNextAssemblyColor
+  getNextAssemblyColor,
 } from '@hcworkspace/fabui-design/shared/data-access';
 // Child components
 import { SelectionSectionComponent } from './components/selection-section/selection-section.component';
@@ -20,7 +35,7 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
 
 /**
  * Assemblies Tab Component
- * 
+ *
  * Inline panel-based assembly creation tool that keeps users in the 3D view.
  * Uses collapsible sections and progressive disclosure for assembly management.
  */
@@ -29,15 +44,16 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcButtonComponent, 
+    ModusWcButtonComponent,
     ModusWcIconComponent,
     ModusWcAlertComponent,
     SelectionSectionComponent,
     AssemblyFormComponent,
-    AssemblyListComponent
+    AssemblyListComponent,
   ],
   templateUrl: './assemblies-tab.component.html',
-  styleUrl: './assemblies-tab.component.scss'
+  styleUrl: './assemblies-tab.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssembliesTabComponent implements OnInit {
   private assemblyFacade = inject(AssemblyFacade);
@@ -52,7 +68,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly assemblyLoading = input<boolean>(false);
   readonly allWorkPackages = input<IFabItem[]>([]);
   readonly colorByMode = input<string>('default');
-  
+
   // UI state inputs (for persistence across panel close/reopen)
   readonly showCreateFormInput = input<boolean>(false);
   readonly batchModeEnabledInput = input<boolean>(false);
@@ -66,7 +82,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
-  
+
   // UI state outputs (for persistence)
   readonly showCreateFormChanged = output<boolean>();
   readonly batchModeEnabledChanged = output<boolean>();
@@ -88,7 +104,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly showSuccessToast = signal(false);
   private destroyRef = inject(DestroyRef);
   private successTimer: ReturnType<typeof setTimeout> | null = null;
-  
+
   // Track if UI state has been initialized from inputs
   private uiStateInitialized = false;
 
@@ -96,19 +112,15 @@ export class AssembliesTabComponent implements OnInit {
   private loosePartToWpMap: Record<string, string> = {};
 
   // Computed
-  readonly viewerFocusedAssemblyId = computed(() =>
-    this.viewerStateMachine.focusedAssemblyId()
-  );
+  readonly viewerFocusedAssemblyId = computed(() => this.viewerStateMachine.focusedAssemblyId());
 
-  readonly usedAssemblyColors = computed(() => 
+  readonly usedAssemblyColors = computed(() =>
     this.allAssemblies()
-      .map(a => a.assemblyColor)
+      .map((a) => a.assemblyColor)
       .filter((c): c is string => !!c)
   );
 
-  readonly nextAssemblyColor = computed(() => 
-    getNextAssemblyColor(this.usedAssemblyColors())
-  );
+  readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
 
   constructor() {
     // Effect to sync UI state from inputs on initialization
@@ -125,62 +137,59 @@ export class AssembliesTabComponent implements OnInit {
     // React to external creation-mode exits (e.g. breadcrumb Close button).
     // The state machine may exit creation mode without going through onCancelCreate(),
     // so we watch the signal and clean up the form when that happens.
-    effect(() => {
-      const inCreation = this.viewerStateMachine.isCreationMode();
-      if (!inCreation && this.showCreateForm()) {
-        this.editingAssembly.set(null);
-        this.creationError.set(null);
-        this.wpConflictWarning.set(null);
-        this.dismissSuccessToast();
-        this.setShowCreateForm(false);
-      }
-    }, { allowSignalWrites: true });
-    
+    effect(
+      () => {
+        const inCreation = this.viewerStateMachine.isCreationMode();
+        if (!inCreation && this.showCreateForm()) {
+          this.editingAssembly.set(null);
+          this.creationError.set(null);
+          this.wpConflictWarning.set(null);
+          this.dismissSuccessToast();
+          this.setShowCreateForm(false);
+        }
+      },
+      { allowSignalWrites: true }
+    );
+
     // Keep a live snapshot of loose-part → WP mapping
-    this.assemblyFacade.loosePartToWorkPackageMap$
-      .pipe(takeUntilDestroyed())
-      .subscribe((map) => {
-        this.loosePartToWpMap = map;
-      });
+    this.assemblyFacade.loosePartToWorkPackageMap$.pipe(takeUntilDestroyed()).subscribe((map) => {
+      this.loosePartToWpMap = map;
+    });
 
     // Subscribe to creation success — stay in creation mode ("Create & Continue")
-    this.assemblyFacade.createAssemblySuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(({ result }) => {
-        // Clear any previous error/warning on success
-        this.creationError.set(null);
-        this.wpConflictWarning.set(null);
+    this.assemblyFacade.createAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(({ result }) => {
+      // Clear any previous error/warning on success
+      this.creationError.set(null);
+      this.wpConflictWarning.set(null);
 
-        if (result.success && result.assembly) {
-          // Show success feedback
-          this.showCreateSuccess(result.assembly.name, result.assembly.id);
+      if (result.success && result.assembly) {
+        // Show success feedback
+        this.showCreateSuccess(result.assembly.name, result.assembly.id);
 
-          // Hide the newly created assembly's elements so they can't be re-selected
-          if (result.assembly.itemIds?.length) {
-            this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
-          }
-
-          // Auto-assign to WP if the assembly's parts were loose elements in a WP
-          this.autoAssignToWorkPackage(result.assembly);
-
-          // Clear selection in the 3D viewer and the facade state
-          this.viewerIntegration.clearViewerSelection();
-          this.assemblyFacade.clearSelectedElements();
+        // Hide the newly created assembly's elements so they can't be re-selected
+        if (result.assembly.itemIds?.length) {
+          this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
         }
-      });
+
+        // Auto-assign to WP if the assembly's parts were loose elements in a WP
+        this.autoAssignToWorkPackage(result.assembly);
+
+        // Clear selection in the 3D viewer and the facade state
+        this.viewerIntegration.clearViewerSelection();
+        this.assemblyFacade.clearSelectedElements();
+      }
+    });
 
     this.destroyRef.onDestroy(() => {
       if (this.successTimer) clearTimeout(this.successTimer);
     });
 
     // Subscribe to creation failure — show error to user
-    this.assemblyFacade.createAssemblyFailure$
-      .pipe(takeUntilDestroyed())
-      .subscribe(({ error }) => {
-        this.creationError.set(error);
-      });
+    this.assemblyFacade.createAssemblyFailure$.pipe(takeUntilDestroyed()).subscribe(({ error }) => {
+      this.creationError.set(error);
+    });
   }
-  
+
   /**
    * Set showCreateForm state and emit change for persistence
    */
@@ -188,7 +197,7 @@ export class AssembliesTabComponent implements OnInit {
     this.showCreateForm.set(show);
     this.showCreateFormChanged.emit(show);
   }
-  
+
   /**
    * Set batchModeEnabled state and emit change for persistence
    */
@@ -260,7 +269,7 @@ export class AssembliesTabComponent implements OnInit {
 
     const assignedIds = new Set<string>();
     for (const a of this.allAssemblies()) {
-      if (a.itemIds) a.itemIds.forEach(id => assignedIds.add(id));
+      if (a.itemIds) a.itemIds.forEach((id) => assignedIds.add(id));
     }
     this.viewerStateMachine.setAssignedElementIds(assignedIds);
     await this.viewerStateMachine.applyVisualRules(
@@ -287,12 +296,8 @@ export class AssembliesTabComponent implements OnInit {
     // Transition state machine and restore visual state
     this.viewerStateMachine.exitAssemblyCreation();
     this.viewerStateMachine.setAssignedElementIds(new Set());
-    
-    this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      this.allAssemblies(),
-      this.allWorkPackages()
-    );
+
+    this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.allWorkPackages());
   }
 
   onFormSubmitted(formData: AssemblyFormData): void {
@@ -321,11 +326,7 @@ export class AssembliesTabComponent implements OnInit {
       this.viewerStateMachine.exitAssemblyCreation();
       this.viewerStateMachine.setAssignedElementIds(new Set());
 
-      this.viewerStateMachine.applyVisualRules(
-        this.viewerIntegration,
-        this.allAssemblies(),
-        this.allWorkPackages()
-      );
+      this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.allWorkPackages());
     } else {
       // ---- Create mode: create a new assembly ----
       const request: AssemblyCreateRequest = {
@@ -379,12 +380,12 @@ export class AssembliesTabComponent implements OnInit {
     this.editingAssembly.set(assembly);
 
     // Exclude the editing assembly so its elements stay visible
-    const otherAssemblies = this.allAssemblies().filter(a => a.id !== assembly.id);
+    const otherAssemblies = this.allAssemblies().filter((a) => a.id !== assembly.id);
     this.viewerStateMachine.enterAssemblyCreation();
 
     const assignedIds = new Set<string>();
     for (const a of otherAssemblies) {
-      if (a.itemIds) a.itemIds.forEach(id => assignedIds.add(id));
+      if (a.itemIds) a.itemIds.forEach((id) => assignedIds.add(id));
     }
     this.viewerStateMachine.setAssignedElementIds(assignedIds);
     await this.viewerStateMachine.applyVisualRules(
@@ -438,7 +439,7 @@ export class AssembliesTabComponent implements OnInit {
 
   onBatchGroupsCreated(groups: AssemblyFormData[]): void {
     const elementIds = this.selectedElementIds();
-    
+
     // Create each assembly in the batch
     // In a real implementation, you'd split elementIds based on group analysis
     for (const group of groups) {
@@ -471,9 +472,6 @@ export class AssembliesTabComponent implements OnInit {
   private autoAssignToWorkPackage(assembly: IFabItem): void {
     if (!assembly.itemIds?.length) return;
 
-    console.log('[WP Auto-Assign] Assembly itemIds:', assembly.itemIds);
-    console.log('[WP Auto-Assign] loosePartToWpMap keys:', Object.keys(this.loosePartToWpMap).length, this.loosePartToWpMap);
-
     // Collect which WPs own the assembly's elements (as loose parts)
     const wpIds = new Set<string>();
     const looseElementsByWp = new Map<string, string[]>();
@@ -488,11 +486,8 @@ export class AssembliesTabComponent implements OnInit {
       }
     }
 
-    console.log('[WP Auto-Assign] Matching WPs:', [...wpIds]);
-
     if (wpIds.size === 0) {
       // Parts weren't in any WP — nothing to do
-      console.log('[WP Auto-Assign] No matching WPs found — skipping');
       return;
     }
 
@@ -509,13 +504,8 @@ export class AssembliesTabComponent implements OnInit {
         this.assemblyFacade.removeLoosePartsFromWorkPackage(wpId, looseIds);
       }
 
-      // Find WP name for the info message
-      const wp = this.allWorkPackages().find((w) => w.id === wpId);
-      const wpName = wp?.name || wpId;
       this.wpConflictWarning.set(null);
       this.creationError.set(null);
-      // Show a brief success note (reusing the info alert slot)
-      console.log(`Assembly "${assembly.name}" auto-assigned to work package "${wpName}"`);
     } else {
       // Parts span multiple WPs — show a warning
       const wpNames = [...wpIds]

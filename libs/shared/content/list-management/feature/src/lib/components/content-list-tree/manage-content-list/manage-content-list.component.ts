@@ -131,7 +131,7 @@ export class ManageContentListComponent implements OnInit {
     if (this.selectedListName && this.selectedList?.parentId === null) {
       return `${this.selectedListName}/`;
     }
-    
+
     return `../${this.selectedListName}/`;
   }
 }

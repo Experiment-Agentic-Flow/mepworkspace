@@ -1,8 +1,25 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, input, output, OnInit, inject, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  input,
+  output,
+  OnInit,
+  inject,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcRadioComponent, ModusWcInputLabelComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcTextInputComponent,
+  ModusWcCheckboxComponent,
+  ModusWcSwitchComponent,
+  ModusWcRadioComponent,
+  ModusWcInputLabelComponent,
+  ModusWcSelectComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusBooleanValue, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 /**
  * Mock Trimble Connect projects for the "Link to existing" flow.
@@ -32,7 +49,16 @@ export interface IntegrationsFormData {
 @Component({
   selector: 'fabui-wizard-step1-integrations',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModusWcCheckboxComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcRadioComponent, ModusWcInputLabelComponent, ModusWcSelectComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ModusWcCheckboxComponent,
+    ModusWcTextInputComponent,
+    ModusWcSwitchComponent,
+    ModusWcRadioComponent,
+    ModusWcInputLabelComponent,
+    ModusWcSelectComponent,
+  ],
   templateUrl: './step1-integrations.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,7 +78,7 @@ export class Step1IntegrationsComponent implements OnInit {
   readonly validityChange = output<boolean>();
 
   // TC project options for select dropdown
-  readonly tcProjectOptions = MOCK_TC_PROJECTS.map(p => ({ label: p.name, value: p.id }));
+  readonly tcProjectOptions = MOCK_TC_PROJECTS.map((p) => ({ label: p.name, value: p.id }));
 
   // Reactive Form
   readonly form = this.fb.group({
@@ -81,28 +107,24 @@ export class Step1IntegrationsComponent implements OnInit {
     this.form.patchValue({ projectSightActive: this.projectSightActive() });
 
     // Emit value changes to parent
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(values => {
-        const tcProject = MOCK_TC_PROJECTS.find(p => p.id === values.trimbleConnectProjectId);
-        const formData: IntegrationsFormData = {
-          trimbleConnectMode: values.trimbleConnectMode || 'create',
-          trimbleConnectProjectId: values.trimbleConnectProjectId || undefined,
-          trimbleConnectProjectName: tcProject?.name,
-          autoSyncAccess: values.autoSyncAccess ?? true,
-          projectSightActive: values.projectSightActive ?? false,
-          projectSightMode: values.projectSightMode || 'create',
-          projectSightPortfolio: values.projectSightPortfolio,
-        };
-        this.valueChange.emit(formData);
-      });
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((values) => {
+      const tcProject = MOCK_TC_PROJECTS.find((p) => p.id === values.trimbleConnectProjectId);
+      const formData: IntegrationsFormData = {
+        trimbleConnectMode: values.trimbleConnectMode || 'create',
+        trimbleConnectProjectId: values.trimbleConnectProjectId || undefined,
+        trimbleConnectProjectName: tcProject?.name,
+        autoSyncAccess: values.autoSyncAccess ?? true,
+        projectSightActive: values.projectSightActive ?? false,
+        projectSightMode: values.projectSightMode || 'create',
+        projectSightPortfolio: values.projectSightPortfolio,
+      };
+      this.valueChange.emit(formData);
+    });
 
     // Emit validity changes to parent
-    this.form.statusChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.validityChange.emit(this.form.valid);
-      });
+    this.form.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.validityChange.emit(this.form.valid);
+    });
   }
 
   // Methods
@@ -116,8 +138,8 @@ export class Step1IntegrationsComponent implements OnInit {
     this.form.patchValue({ projectSightMode: target.value as 'create' | 'link' });
   }
 
-  onTcProjectSelected(event: any): void {
-    const value = event?.detail?.value ?? (event?.target as HTMLSelectElement)?.value ?? '';
+  onTcProjectSelected(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.patchValue({ trimbleConnectProjectId: value });
   }
 
@@ -126,14 +148,14 @@ export class Step1IntegrationsComponent implements OnInit {
     this.form.patchValue({ autoSyncAccess: !currentValue });
   }
 
-  onProjectSightToggle(event: any): void {
-    const checked = event.detail?.checked ?? false;
+  onProjectSightToggle(event: CustomEvent<boolean> | Event): void {
+    const checked = extractModusBooleanValue(event);
     this.form.patchValue({ projectSightActive: checked });
     this.cdr.markForCheck();
   }
 
-  onPortfolioChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onPortfolioChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.patchValue({ projectSightPortfolio: value });
   }
 }

@@ -4,7 +4,8 @@
     [projects]="tcProjects()"
     [selectedProject]="selectedProject()"
     [loadingProjects]="loadingProjects()"
-    (projectSelected)="onProjectSelected($event)">
+    (projectSelected)="onProjectSelected($event)"
+  >
   </fabui-model-panel-project-selector>
 }
 
@@ -25,10 +26,11 @@
         (uploadRequested)="onUploadRequested()"
         (visibilityToggled)="onModelVisibilityToggled($event)"
         (conversionRequested)="triggerFileConversion($event)"
-        (moreOptionsRequested)="onModelMoreOptions($event)">
+        (moreOptionsRequested)="onModelMoreOptions($event)"
+      >
       </fabui-models-tab>
     }
-    
+
     @case ('assemblies') {
       <fabui-assemblies-tab
         [allAssemblies]="allAssemblies()"
@@ -48,10 +50,11 @@
         (deleteRequested)="onAssemblyDelete($event)"
         (showCreateFormChanged)="onAssemblyShowCreateFormChanged($event)"
         (batchModeEnabledChanged)="onAssemblyBatchModeEnabledChanged($event)"
-        (openInFocusRequested)="openInFocusRequested.emit($event)">
+        (openInFocusRequested)="openInFocusRequested.emit($event)"
+      >
       </fabui-assemblies-tab>
     }
-    
+
     @case ('workPackages') {
       <fabui-work-packages-tab
         [workPackages]="allWorkPackages()"
@@ -64,24 +67,26 @@
         (createRequested)="onWorkPackageCreateRequested()"
         (workPackageClicked)="onWorkPackageClick($event)"
         (openInFocusRequested)="openInFocusRequested.emit($event)"
-        (editWorkPackageIdHandled)="editWorkPackageId.set(undefined)">
+        (editWorkPackageIdHandled)="editWorkPackageId.set(undefined)"
+      >
       </fabui-work-packages-tab>
     }
-    
+
     @case ('filters') {
       <fabui-filters-tab
         [bomParts]="bomParts()"
         [workPackages]="allWorkPackages()"
         [assemblies]="allAssemblies()"
         [filterState]="filterState()"
-        (filterChanged)="onFilterChanged($event)">
+        (filterChanged)="onFilterChanged($event)"
+      >
       </fabui-filters-tab>
     }
-    
+
     @case ('bom') {
       <!-- BOM is handled directly in model-panel component, not here -->
     }
-    
+
     @case ('appearance') {
       <fabui-appearance-tab
         [assemblies]="allAssemblies()"
@@ -91,7 +96,8 @@
         (colorByModeChanged)="onColorByModeChanged($event)"
         (tagsChanged)="onTagsChanged($event)"
         (measurementsChanged)="onMeasurementsChanged($event)"
-        (transparencyChanged)="onTransparencyChanged($event)" />
+        (transparencyChanged)="onTransparencyChanged($event)"
+      />
     }
   }
 </div>

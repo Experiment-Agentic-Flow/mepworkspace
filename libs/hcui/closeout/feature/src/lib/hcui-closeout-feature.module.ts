@@ -264,7 +264,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           breadcrumbData: CloseoutBreadcrumbResolver,
           CostAllocationResolverService,
         },
-      }
+      },
     ],
   },
 ];

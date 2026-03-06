@@ -7,7 +7,8 @@
         size="sm"
         shape="square"
         title="{{ 'viewer3D.columnChooser' | transloco }}"
-        (buttonClick)="toggleColumnChooser()">
+        (buttonClick)="toggleColumnChooser()"
+      >
         <modus-wc-icon name="columns" decorative size="xs"></modus-wc-icon>
       </modus-wc-button>
 
@@ -18,7 +19,8 @@
         size="sm"
         shape="square"
         title="{{ 'viewer3D.export' | transloco }}"
-        (buttonClick)="onExportGrid()">
+        (buttonClick)="onExportGrid()"
+      >
         <modus-wc-icon name="download" decorative size="xs"></modus-wc-icon>
       </modus-wc-button>
     </div>
@@ -83,12 +85,7 @@
         displayFormat="{0} lb"
         valueFormat="#,##0.00"
       ></dxi-total-item>
-      <dxi-total-item
-        column="length"
-        summaryType="sum"
-        displayFormat="{0} ft"
-        valueFormat="#,##0.00"
-      ></dxi-total-item>
+      <dxi-total-item column="length" summaryType="sum" displayFormat="{0} ft" valueFormat="#,##0.00"></dxi-total-item>
 
       <dxi-group-item
         column="quantity"

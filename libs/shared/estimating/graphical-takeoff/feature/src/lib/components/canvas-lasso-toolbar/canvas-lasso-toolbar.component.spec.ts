@@ -16,14 +16,8 @@ describe('CanvasLassoToolbarComponent', () => {
     spyOnAllFunctions(lassoToolbarConfig);
 
     await TestBed.configureTestingModule({
-      declarations: [
-        CanvasLassoToolbarComponent,
-        MockComponent(ToolbarButtonsComponent),
-      ],
-      providers: [
-        { provide: LassoToolbarButtonsConfig, useValue: lassoToolbarConfig },
-        provideZoneChangeDetection()
-      ]
+      declarations: [CanvasLassoToolbarComponent, MockComponent(ToolbarButtonsComponent)],
+      providers: [{ provide: LassoToolbarButtonsConfig, useValue: lassoToolbarConfig }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CanvasLassoToolbarComponent);
@@ -38,7 +32,7 @@ describe('CanvasLassoToolbarComponent', () => {
 
   it('should initialize lassoButtonsDataSource with correct buttons', () => {
     const dataSource = component.lassoButtonsDataSource();
-    
+
     expect(dataSource.length).toBe(5);
     expect(dataSource[0]).toBe(lassoToolbarConfig.showHidePreviewPanel);
     expect(dataSource[1]).toBe(lassoToolbarConfig.lasso);

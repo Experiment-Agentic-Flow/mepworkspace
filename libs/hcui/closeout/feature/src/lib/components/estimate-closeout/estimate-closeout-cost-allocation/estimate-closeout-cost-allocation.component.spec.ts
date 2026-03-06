@@ -36,28 +36,28 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       imports: [
         EstimateCloseoutCostAllocationComponent,
         MockComponent(CostAllocationGridComponent),
-        MockComponent(CostAllocationWbsTabsComponent)
+        MockComponent(CostAllocationWbsTabsComponent),
       ],
       providers: [
         {
           provide: AuthenticateApi,
           useValue: {
-            userId: jest.fn().mockReturnValue('test-user-id')
-          }
+            userId: jest.fn().mockReturnValue('test-user-id'),
+          },
         },
         {
           provide: LocalStorageService,
           useValue: {
             get: jest.fn().mockReturnValue(null),
-            set: jest.fn()
-          }
+            set: jest.fn(),
+          },
         },
         {
           provide: CloseoutFacade,
-          useValue: mockCloseoutFacade
+          useValue: mockCloseoutFacade,
         },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
@@ -207,10 +207,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
       expect(component.bottomPanelSize).toBe(400);
       expect(component.gridAreaSize).toBe(400);
-      expect(localStorageService.set).toHaveBeenCalledWith(
-        expect.any(String),
-        400
-      );
+      expect(localStorageService.set).toHaveBeenCalledWith(expect.any(String), 400);
     });
 
     it('should trigger grid refresh after drag end', fakeAsync(() => {

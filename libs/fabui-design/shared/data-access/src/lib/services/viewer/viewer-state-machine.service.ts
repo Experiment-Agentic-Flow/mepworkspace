@@ -46,33 +46,19 @@ export class ViewerStateMachineService {
   // COMPUTED DERIVATIONS
   // ============================================
 
-  readonly stateConfig = computed<ViewerStateConfig>(
-    () => VIEWER_STATE_CONFIGS[this.currentState()]
-  );
+  readonly stateConfig = computed<ViewerStateConfig>(() => VIEWER_STATE_CONFIGS[this.currentState()]);
 
-  readonly colorByMode = computed<ColorByMode>(
-    () => this.stateConfig().colorByMode
-  );
+  readonly colorByMode = computed<ColorByMode>(() => this.stateConfig().colorByMode);
 
-  readonly selectionMode = computed<SelectionMode>(
-    () => this.stateConfig().selectionMode
-  );
+  readonly selectionMode = computed<SelectionMode>(() => this.stateConfig().selectionMode);
 
-  readonly silentFilterActive = computed<boolean>(
-    () => this.stateConfig().silentFilter
-  );
+  readonly silentFilterActive = computed<boolean>(() => this.stateConfig().silentFilter);
 
-  readonly transparencyRuleActive = computed<boolean>(
-    () => this.stateConfig().transparencyRule
-  );
+  readonly transparencyRuleActive = computed<boolean>(() => this.stateConfig().transparencyRule);
 
-  readonly showTags = computed<ViewerStateConfig['showTags']>(
-    () => this.stateConfig().showTags
-  );
+  readonly showTags = computed<ViewerStateConfig['showTags']>(() => this.stateConfig().showTags);
 
-  readonly autoZoom = computed<boolean>(
-    () => this.stateConfig().autoZoom
-  );
+  readonly autoZoom = computed<boolean>(() => this.stateConfig().autoZoom);
 
   // ============================================
   // PER-STATE USER OVERRIDES
@@ -124,7 +110,7 @@ export class ViewerStateMachineService {
    * Set or update the override for a specific state.
    */
   setModeOverride(state: ViewerState, override: ModeSettingsOverride): void {
-    this.modeOverrides.update(map => {
+    this.modeOverrides.update((map) => {
       const next = new Map(map);
       next.set(state, override);
       return next;
@@ -146,13 +132,9 @@ export class ViewerStateMachineService {
     }
   });
 
-  readonly focusedWorkPackageId = computed<string | null>(
-    () => this.context().focusedWorkPackageId
-  );
+  readonly focusedWorkPackageId = computed<string | null>(() => this.context().focusedWorkPackageId);
 
-  readonly focusedAssemblyId = computed<string | null>(
-    () => this.context().focusedAssemblyId
-  );
+  readonly focusedAssemblyId = computed<string | null>(() => this.context().focusedAssemblyId);
 
   /** Whether the viewer is in any "focus" state that requires a breadcrumb exit. */
   readonly isFocusMode = computed<boolean>(() => {
@@ -161,9 +143,7 @@ export class ViewerStateMachineService {
   });
 
   /** Display name of the currently focused assembly or work package. */
-  readonly focusedItemName = computed<string | null>(
-    () => this.context().focusedItemName
-  );
+  readonly focusedItemName = computed<string | null>(() => this.context().focusedItemName);
 
   /** Whether the viewer is in a "creation" state. */
   readonly isCreationMode = computed<boolean>(() => {
@@ -325,7 +305,7 @@ export class ViewerStateMachineService {
 
     for (const wp of workPackages) {
       if (!wp.children) continue;
-      const looseContainer = wp.children.find(c => c.fabItemType === 'loose');
+      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
       if (looseContainer?.children) {
         for (const lc of looseContainer.children) {
           if (lc.itemIds) {
@@ -378,7 +358,7 @@ export class ViewerStateMachineService {
 
     // In focus modes, only allow selection of elements belonging to the focused entity
     if (this.silentFilterActive() && this.focusedElementIdSet.size > 0) {
-      filtered = filtered.filter(id => this.focusedElementIdSet.has(id));
+      filtered = filtered.filter((id) => this.focusedElementIdSet.has(id));
       if (filtered.length === 0) return filtered;
     }
 
@@ -386,7 +366,7 @@ export class ViewerStateMachineService {
     // Applies whenever assignedElementIds is populated, regardless of state,
     // so Focus page creation (which stays in WorkPackageFocus) also benefits.
     if (this.assignedElementIds.size > 0) {
-      filtered = filtered.filter(id => !this.assignedElementIds.has(id));
+      filtered = filtered.filter((id) => !this.assignedElementIds.has(id));
     }
 
     if (filtered.length === 0) return filtered;
@@ -412,7 +392,7 @@ export class ViewerStateMachineService {
 
     // Assembly sub-focus within WP Focus: narrow to just that assembly
     if (state === ViewerState.WorkPackageFocus && this._assemblySubFocusId()) {
-      const assembly = assemblies.find(a => a.id === this._assemblySubFocusId());
+      const assembly = assemblies.find((a) => a.id === this._assemblySubFocusId());
       return assembly?.itemIds ?? null;
     }
 
@@ -423,9 +403,9 @@ export class ViewerStateMachineService {
           elementIds.push(...assembly.itemIds);
         }
       }
-      const wp = workPackages.find(w => w.id === ctx.focusedWorkPackageId);
+      const wp = workPackages.find((w) => w.id === ctx.focusedWorkPackageId);
       if (wp?.children) {
-        const looseContainer = wp.children.find(c => c.fabItemType === 'loose');
+        const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
         if (looseContainer?.children) {
           for (const lc of looseContainer.children) {
             if (lc.itemIds) elementIds.push(...lc.itemIds);
@@ -436,7 +416,7 @@ export class ViewerStateMachineService {
     }
 
     if (state === ViewerState.AssemblyFocus && ctx.focusedAssemblyId) {
-      const assembly = assemblies.find(a => a.id === ctx.focusedAssemblyId);
+      const assembly = assemblies.find((a) => a.id === ctx.focusedAssemblyId);
       return assembly?.itemIds ?? null;
     }
 
@@ -695,14 +675,7 @@ export class ViewerStateMachineService {
 
     // When assembly sub-focus is active, behave like AssemblyFocus
     const subFocusActive = this.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
-    const config: ViewerStateConfig = subFocusActive
-      ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus]
-      : baseConfig;
-
-    console.info('[ViewerStateMachine] applyVisualRules — state:', state,
-      '| silentFilter:', config.silentFilter,
-      '| autoZoom:', config.autoZoom,
-      '| colorByMode:', config.colorByMode);
+    const config: ViewerStateConfig = subFocusActive ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus] : baseConfig;
 
     // Keep expansion maps current so selection interception works
     this.updateExpansionMaps(assemblies, workPackages);
@@ -711,7 +684,6 @@ export class ViewerStateMachineService {
     this.focusedElementIdSet.clear();
     if (config.silentFilter) {
       const focusedIds = this.getFocusedElementIds(assemblies, workPackages);
-      console.info('[ViewerStateMachine] silentFilter focusedIds count:', focusedIds?.length ?? 'null');
       if (focusedIds) {
         for (const id of focusedIds) this.focusedElementIdSet.add(id);
       }
@@ -722,17 +694,15 @@ export class ViewerStateMachineService {
     await viewer.clearAllColors();
 
     let allElementIds = await viewer.getAvailableElementIds();
-    console.info('[ViewerStateMachine] allElementIds from viewer:', allElementIds.length);
 
     // Derive element IDs from assembly/WP data when the viewer can't enumerate them
     if (allElementIds.length === 0) {
       allElementIds = this.collectKnownElementIds(assemblies, workPackages);
-      console.info('[ViewerStateMachine] fallback allElementIds from data:', allElementIds.length);
     }
 
     // --- Colorization (applied first so the silent filter can override) ---
     const colorableIds = config.silentFilter
-      ? (this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds)
+      ? this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds
       : allElementIds;
 
     const effectiveColor = subFocusActive ? config.colorByMode : this.effectiveColorByMode();
@@ -753,20 +723,14 @@ export class ViewerStateMachineService {
     // --- Silent Filter (after colorization so opacity-0 overrides colors) ---
     if (config.silentFilter) {
       const focusedIds = this.getFocusedElementIds(assemblies, workPackages);
-      console.info('[ViewerStateMachine] applyFilter — focusedIds:', focusedIds?.length ?? 'null',
-        '| allElementIds:', allElementIds.length);
       if (focusedIds && focusedIds.length > 0) {
         await viewer.applyFilter(focusedIds, allElementIds);
-      } else {
-        console.warn('[ViewerStateMachine] Silent filter enabled but no focused IDs found — skipping filter');
       }
     }
 
     // --- Transparency Rule ---
     if (config.transparencyRule && this.assignedElementIds.size > 0) {
-      const ghostIds = Array.from(this.assignedElementIds).filter(
-        id => allElementIds.includes(id)
-      );
+      const ghostIds = Array.from(this.assignedElementIds).filter((id) => allElementIds.includes(id));
       if (ghostIds.length > 0) {
         await viewer.setElementsGhosted(ghostIds);
       }
@@ -793,14 +757,9 @@ export class ViewerStateMachineService {
   // PRIVATE
   // ============================================
 
-  private transitionTo(
-    target: ViewerState,
-    contextUpdates?: Partial<ViewerStateContext>
-  ): void {
+  private transitionTo(target: ViewerState, contextUpdates?: Partial<ViewerStateContext>): void {
     if (!this.canTransitionTo(target)) {
-      console.warn(
-        `[ViewerStateMachine] Invalid transition: ${this.currentState()} → ${target}`
-      );
+      console.warn(`[ViewerStateMachine] Invalid transition from ${this.currentState()} to ${target}`);
       return;
     }
 
