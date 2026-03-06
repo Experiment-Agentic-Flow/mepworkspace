@@ -23,7 +23,7 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
-import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -685,6 +685,21 @@ export const costAllocationLoaded = createAction(
 );
 
 export const costAllocationLoadError = createAction('[Closeout] Cost Allocation Load Error', props<{ error: any }>());
+
+export const updateCostAllocation = createAction(
+  '[Closeout] Update Cost Allocation',
+  props<{ updates: UpdateWbsCostAllocation[] }>()
+);
+
+export const updateCostAllocationSuccess = createAction(
+  '[Closeout] Update Cost Allocation Success',
+  props<{ payload: CostAllocation[] }>()
+);
+
+export const updateCostAllocationError = createAction(
+  '[Closeout] Update Cost Allocation Error',
+  props<{ error: any }>()
+);
 
 //END COST ALLOCATION
 

@@ -7,6 +7,7 @@ export interface ProjectResponse {
   name: string;
   rootId: string;
   thumbnail?: string;
+  address?: ProjectAddress;
   location?: string;
   lastVisitedOn?: string;
   modifiedOn?: string;
@@ -23,16 +24,6 @@ export interface ProjectResponse {
   description?: string;
   license?: License;
   access?: 'FULL_ACCESS' | 'NO_ACCESS';
-  /**
-   * MEP specific field. This is not actually included in response from Connect.
-   * TODO: move this to MEP specific interface extending ProjectResponse
-   */
-  currentUserRole?: string;
-  /**
-   * MEP specific field. This is not actually included in response from Connect.
-   * TODO: move this to MEP specific interface extending ProjectResponse
-   */
-  address?: ProjectAddress;
   startDate?: string;
   endDate?: string;
 }

@@ -1047,5 +1047,66 @@ describe('Closeout Reducer', () => {
 
       expect(updatedState.costAllocations).toEqual([]);
     });
+
+    it('updateCostAllocationSuccess should update existing allocations by id', () => {
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          { id: 'ca-1', estimateId: 'est-1', cost: 100, wbsCostAllocations: [] },
+          { id: 'ca-2', estimateId: 'est-1', cost: 200, wbsCostAllocations: [] },
+        ] as any,
+      };
+      const updatedAllocation = {
+        id: 'ca-1',
+        estimateId: 'est-1',
+        cost: 999,
+        wbsCostAllocations: [{ wbsId: 'wbs-1', allocation: 50 }],
+      };
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.updateCostAllocationSuccess({ payload: [updatedAllocation] as any })
+      );
+
+      expect(updatedState.costAllocations.length).toEqual(2);
+      expect(updatedState.costAllocations.find((a: any) => a.id === 'ca-1').cost).toEqual(999);
+      expect(updatedState.costAllocations.find((a: any) => a.id === 'ca-2').cost).toEqual(200);
+    });
+
+    it('updateCostAllocationSuccess should add new allocations not present in current state', () => {
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          { id: 'ca-1', estimateId: 'est-1', cost: 100, wbsCostAllocations: [] },
+        ] as any,
+      };
+      const newAllocation = { id: 'ca-2', estimateId: 'est-1', cost: 500, wbsCostAllocations: [] };
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.updateCostAllocationSuccess({ payload: [newAllocation] as any })
+      );
+
+      expect(updatedState.costAllocations.length).toEqual(2);
+      expect(updatedState.costAllocations.find((a: any) => a.id === 'ca-2').cost).toEqual(500);
+    });
+
+    it('updateCostAllocationSuccess should leave unaffected allocations unchanged', () => {
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          { id: 'ca-1', estimateId: 'est-1', cost: 100, wbsCostAllocations: [] },
+          { id: 'ca-2', estimateId: 'est-1', cost: 200, wbsCostAllocations: [] },
+        ] as any,
+      };
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.updateCostAllocationSuccess({ payload: [] as any })
+      );
+
+      expect(updatedState.costAllocations.length).toEqual(2);
+      expect(updatedState.costAllocations).toEqual(stateWithAllocations.costAllocations);
+    });
   });
 });

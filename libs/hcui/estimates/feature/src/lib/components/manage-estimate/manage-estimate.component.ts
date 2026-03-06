@@ -3,8 +3,12 @@ import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/fo
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Discriminator } from '@hcworkspace/shared/application-settings/model';
 import {
   DRAFT,
@@ -15,8 +19,10 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@jsverse/transloco';
 import { locale } from 'devextreme/localization';
@@ -24,12 +30,6 @@ import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -69,11 +69,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isMCAAValid: boolean;
   isAlive: boolean;
-  projects: ProjectResponse[];
+  projects: Project[];
   isProjectRequired: boolean;
   selectedProject: any;
   selectedProjectId: string;
-  createNewProjectOption: ProjectResponse;
+  createNewProjectOption: Project;
   selectedTemplateEstimateInfo: EstimateInfo;
   projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
@@ -361,7 +361,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         !userProject && this.selectedProjectId && this.selectedProjectId !== NO_PROJECT;
 
       if (isProjectWithoutAccess) {
-        const projectWithoutAccess: Partial<ProjectResponse> = {
+        const projectWithoutAccess: Partial<Project> = {
           id: this.selectedProjectId,
           name: this.translocoService.translate('mepEstimates.notInvitedToProject'),
         };

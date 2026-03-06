@@ -23,6 +23,7 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
+import { UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable({
   providedIn: 'root',
@@ -348,5 +349,11 @@ export class CloseoutFacade {
 
   loadCostAllocation(estimateId: string) {
     this.store.dispatch(CloseoutActions.loadCostAllocation({ estimateId }));
+  }
+
+  updateCostAllocation(updates: UpdateWbsCostAllocation[]) {
+    this.store.dispatch(
+      CloseoutActions.updateCostAllocation({ updates })
+    );
   }
 }

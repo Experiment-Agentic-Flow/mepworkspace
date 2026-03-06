@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, Output, Renderer2, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import DevExpress from 'devextreme';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
@@ -9,6 +10,7 @@ import { exportDataGrid } from 'devextreme/excel_exporter';
 // @ts-ignore - exceljs doesn't provide type definitions
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+import { debounceTime, Subject } from 'rxjs';
 
 import StateStoring = DevExpress.common.grids.StateStoring;
 
@@ -22,25 +24,35 @@ const MEASUREMENT_FORMAT_OPTIONS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 2,
 };
 
+type GroupSummaryEvent = { value?: number | null };
+type GroupableColumn = {
+  groupIndex?: number;
+  caption?: string;
+  dataField?: string;
+};
+
 @Component({
   selector: 'fabui-bom-grid',
   standalone: true,
-  imports: [DxDataGridModule, ModusWcButton, TranslocoModule],
+  imports: [DxDataGridModule, ModusWcButton, ModusWcIcon, TranslocoModule],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BomGridComponent {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly renderer = inject(Renderer2);
+
   private closeButtonWiringTimeoutId: number | null = null;
-  private wiredCloseButton: HTMLElement | null = null;
-  private removeCloseButtonClickHandler: (() => void) | null = null;
+  private closeButtonUnlistenFn: (() => void) | null = null;
+  private readonly groupPanelChanges$ = new Subject<void>();
 
   @Input() items: BOMItem[] = [];
   @Input() gridContainerSelector: string = '.grid-wrapper';
   @Output() readonly gridOptionChanged = new EventEmitter<DxDataGridTypes.OptionChangedEvent>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
+  @ViewChild('gridContainer', { static: false }) gridContainer?: ElementRef<HTMLElement>;
 
   readonly stateStoring: StateStoring = {
     type: 'localStorage',
@@ -53,10 +65,13 @@ export class BomGridComponent {
       if (this.closeButtonWiringTimeoutId !== null) {
         clearTimeout(this.closeButtonWiringTimeoutId);
       }
-      this.removeCloseButtonClickHandler?.();
-      this.removeCloseButtonClickHandler = null;
-      this.wiredCloseButton = null;
+      this.closeButtonUnlistenFn?.();
     });
+
+    // Use RxJS debounceTime for group panel updates instead of manual timeout management
+    this.groupPanelChanges$
+      .pipe(debounceTime(50), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.addGroupPanelCloseButtons());
   }
 
   /**
@@ -106,22 +121,12 @@ export class BomGridComponent {
       const closeButton = popup.querySelector('.dx-popup-title-close, .dx-closebutton') as HTMLElement | null;
       if (!closeButton) return;
 
-      if (this.wiredCloseButton === closeButton) {
-        return;
-      }
+      // Remove previous listener if it exists
+      this.closeButtonUnlistenFn?.();
 
-      this.removeCloseButtonClickHandler?.();
-      this.removeCloseButtonClickHandler = null;
-
-      closeButton.textContent = 'X';
-      closeButton.setAttribute('aria-label', 'Close column chooser');
-
-      const clickHandler = () => this.dataGrid?.instance.hideColumnChooser();
-      closeButton.addEventListener('click', clickHandler);
-      this.removeCloseButtonClickHandler = () => {
-        closeButton.removeEventListener('click', clickHandler);
-      };
-      this.wiredCloseButton = closeButton;
+      this.renderer.setProperty(closeButton, 'textContent', 'X');
+      this.renderer.setAttribute(closeButton, 'aria-label', 'Close column chooser');
+      this.closeButtonUnlistenFn = this.renderer.listen(closeButton, 'click', () => this.dataGrid?.instance.hideColumnChooser());
     }, 100);
   }
 
@@ -129,6 +134,8 @@ export class BomGridComponent {
    * Export grid data to CSV
    */
   onExportGrid(): void {
+    if (!this.dataGrid?.instance) return;
+
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
     exportDataGrid({
@@ -136,7 +143,7 @@ export class BomGridComponent {
       worksheet,
       autoFilterEnabled: true,
     }).then(() => {
-      workbook.csv.writeBuffer().then((buffer: any) => {
+      workbook.csv.writeBuffer().then((buffer: BlobPart) => {
         saveAs(
           new Blob([buffer], { type: 'application/octet-stream' }),
           `bom-export-${new Date().toISOString().split('T')[0]}.csv`
@@ -150,6 +157,76 @@ export class BomGridComponent {
    */
   onGridOptionChanged(event: DxDataGridTypes.OptionChangedEvent): void {
     this.gridOptionChanged.emit(event);
+
+    if (
+      event.fullName?.includes('.groupIndex') ||
+      event.name === 'columns' ||
+      event.name === 'grouping'
+    ) {
+      this.scheduleGroupPanelCloseButtons();
+    }
+  }
+
+  onGridContentReady(): void {
+    this.scheduleGroupPanelCloseButtons();
+  }
+
+  private scheduleGroupPanelCloseButtons(): void {
+    this.groupPanelChanges$.next();
+  }
+
+  private addGroupPanelCloseButtons(): void {
+    if (!this.dataGrid?.instance) return;
+
+    const scopeRoot = this.getGroupPanelScopeRoot();
+    if (!scopeRoot) return;
+
+    const panelItems = scopeRoot.querySelectorAll<HTMLElement>('.dx-group-panel-item');
+    panelItems.forEach((item) => {
+      if (item.querySelector('.group-panel-close-btn')) {
+        return;
+      }
+
+      const closeBtn = this.renderer.createElement('span');
+      this.renderer.addClass(closeBtn, 'group-panel-close-btn');
+      this.renderer.addClass(closeBtn, 'modus-icons');
+      this.renderer.setProperty(closeBtn, 'textContent', 'close');
+      this.renderer.setAttribute(closeBtn, 'aria-label', 'Remove group');
+      this.renderer.listen(closeBtn, 'click', (event: Event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.ungroupColumnForItem(item, scopeRoot);
+      });
+
+      this.renderer.appendChild(item, closeBtn);
+    });
+  }
+
+  private getGroupPanelScopeRoot(): HTMLElement | null {
+    const container = this.gridContainer?.nativeElement;
+    if (!container) return null;
+
+    return container.closest('.fabui-side-panel-resizable') ?? container;
+  }
+
+  private ungroupColumnForItem(item: HTMLElement, scopeRoot: HTMLElement): void {
+    if (!this.dataGrid?.instance) return;
+
+    const panelItems = Array.from(scopeRoot.querySelectorAll('.dx-group-panel-item'));
+    const clickedIndex = panelItems.indexOf(item);
+
+    const groupedColumns = this.dataGrid.instance
+      .getVisibleColumns()
+      .filter((column): column is GroupableColumn => {
+        const typedColumn = column as GroupableColumn;
+        return typeof typedColumn.groupIndex === 'number' && typedColumn.groupIndex >= 0;
+      })
+      .sort((left, right) => (left.groupIndex ?? 0) - (right.groupIndex ?? 0));
+
+    const targetColumn = clickedIndex >= 0 ? groupedColumns[clickedIndex] : undefined;
+    if (!targetColumn?.dataField) return;
+
+    this.dataGrid.instance.columnOption(targetColumn.dataField, 'groupIndex', -1);
   }
 
   /**
@@ -173,5 +250,26 @@ export class BomGridComponent {
    */
   hideColumnChooser(): void {
     this.dataGrid?.instance?.hideColumnChooser();
+  }
+
+  // Group totals formatting
+  formatGroupQuantity(e: GroupSummaryEvent): string {
+    const value = e.value ?? 0;
+    return value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  formatGroupWeight(e: GroupSummaryEvent): string {
+    const value = e.value ?? 0;
+    return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb`;
+  }
+
+  formatGroupLength(e: GroupSummaryEvent): string {
+    const value = e.value ?? 0;
+    return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} in`;
+  }
+
+  formatGroupCount(e: GroupSummaryEvent): string {
+    const value = e.value ?? 0;
+    return `Count: ${value.toLocaleString('en-US')}`;
   }
 }
