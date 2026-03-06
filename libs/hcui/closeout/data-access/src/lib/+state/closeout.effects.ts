@@ -1224,6 +1224,26 @@ export class CloseoutEffects {
     )
   );
 
+  deleteWbsCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.deleteWbsCostAllocation),
+      switchMap((action) =>
+        this.closeoutService.deleteCostAllocation(action.request).pipe(
+          map(() =>
+            CloseoutActions.deleteWbsCostAllocationSuccess({
+              costAllocationIdsAffected: action.request.costAllocationIds,
+              wbsCostAllocationTagIdsDeleted: action.request.tagIds,
+            })
+          ),
+          catchError((error) => {
+            this.apiErrorRaise(error, 'DeleteWbsCostAllocation');
+            return of(CloseoutActions.deleteWbsCostAllocationFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
   errorMessage = { customText: '', error: '' };
 
   private apiErrorRaise(error: any, action: string) {

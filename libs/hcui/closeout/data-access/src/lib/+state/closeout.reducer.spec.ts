@@ -20,6 +20,7 @@ import {
 } from '../models';
 import * as CloseoutActions from './closeout.actions';
 import { closeoutReducer, CloseoutState, initialCloseoutState, LaborSection } from './closeout.reducer';
+import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 describe('Closeout Reducer', () => {
   let createLabor;
@@ -1109,4 +1110,58 @@ describe('Closeout Reducer', () => {
       expect(updatedState.costAllocations).toEqual(stateWithAllocations.costAllocations);
     });
   });
+
+  it('deleteWbsCostAllocationSuccess should remove matching wbs entries for targeted cost allocation ids', () => {
+      const ca1Wbs: WbsCostAllocation[] = [
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 10 },
+        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 20 },
+      ];
+
+      const ca2Wbs: WbsCostAllocation[] = [
+        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 30 },
+      ];
+
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          {
+            id: 'ca-1',
+            estimateId: 'est-1',
+            description: 'Labor',
+            costGroupName: 'Labor',
+            costGroupId: 'cg-1',
+            costItemId: 'ci-1',
+            cost: 100,
+            wbsCostAllocations: ca1Wbs,
+          } as CostAllocation,
+          {
+            id: 'ca-2',
+            estimateId: 'est-1',
+            description: 'Material',
+            costGroupName: 'Material',
+            costGroupId: 'cg-2',
+            costItemId: 'ci-2',
+            cost: 200,
+            wbsCostAllocations: ca2Wbs,
+          } as CostAllocation,
+        ],
+      } as any;
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.deleteWbsCostAllocationSuccess({
+          costAllocationIdsAffected: ['ca-1'],
+          wbsCostAllocationTagIdsDeleted: ['t2'],
+        })
+      );
+
+      expect(updatedState.costAllocations.find((c) => c.id === 'ca-1').wbsCostAllocations).toEqual([
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 10 },
+      ]);
+
+      // ca-2 should remain unchanged because it was not targeted
+      expect(updatedState.costAllocations.find((c) => c.id === 'ca-2').wbsCostAllocations).toEqual([
+        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 30 },
+      ]);
+    });
 });

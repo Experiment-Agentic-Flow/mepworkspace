@@ -301,4 +301,40 @@
       padding-right: 8px !important;
     }
   }
+
+   .dx-datagrid-header-panel {
+    .dx-toolbar {
+      height: 32px;
+      margin-bottom: 0;
+
+      border: solid $col_neutral_gray_2;
+      border-width: 1px 1px 0;
+
+      .dx-toolbar-items-container {
+        height: 32px;
+      }
+
+      .dx-toolbar-item {
+        padding-block: 0;
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+
+  #wbs-clearContainer {
+    height: 32px;
+    display: flex;
+    align-items: center;
+
+    #wbs-clear {
+      height: 24px;
+      line-height: 16px;
+      font-size: 12px;
+      padding-block: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
 }
