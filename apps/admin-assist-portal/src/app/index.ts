@@ -16,3 +16,5 @@ export * from './models/admin-assist-service/responses/distributor-profile.model
 export * from './models/shared/toast-message-config.model'
 export * from './models/erp-registration-service/responses/distributor-erp-registration.model';
 export * from './models/erp-registration-service/enums/communication-method.enum';
+export * from './models/distributor-onboarding-service/requests/create-integration.model';
+export * from './models/distributor-onboarding-service/responses/integration-created.model';
