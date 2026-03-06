@@ -65,12 +65,12 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     FormsModule,
     DxMenuModule,
     DxTooltipModule,
+    VersionCellTemplateComponent,
   ],
   declarations: [
     ModelsContainerComponent,
     ModelGridComponent,
     ThumbnailCellTemplateComponent,
-    VersionCellTemplateComponent,
     AddModelsComponent,
     SelectModelComponent,
     SelectModelItemTypesComponent,

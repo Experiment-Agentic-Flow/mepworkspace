@@ -1,9 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
+import { DxTooltipModule } from 'devextreme-angular';
+import { RowHoverInitDirective } from '../../../../directives/row-hover-init.directive';
 
 @Component({
   selector: 'mep-version-cell-template',
   templateUrl: './version-cell-template.component.html',
   styleUrls: ['./version-cell-template.component.scss'],
-  standalone: false,
+  imports: [DxTooltipModule, TranslocoModule, RowHoverInitDirective],
 })
-export class VersionCellTemplateComponent {}
+export class VersionCellTemplateComponent {
+  private readonly hoveredRow = signal<Element | null>(null);
+
+  public onRowHover(hovered: boolean, containerEl: HTMLElement): void {
+    this.hoveredRow.set(hovered ? containerEl : null);
+  }
+
+  public isThisRowHovered(containerEl: HTMLElement): boolean {
+    const hovered = this.hoveredRow();
+    return !!hovered && hovered.contains(containerEl);
+  }
+}
