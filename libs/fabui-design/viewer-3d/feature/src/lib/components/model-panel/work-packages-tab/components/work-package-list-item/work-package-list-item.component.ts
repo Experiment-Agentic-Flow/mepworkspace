@@ -31,10 +31,12 @@ export class WorkPackageListItemComponent {
   readonly assemblyCount = input<number>(0);
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly assemblySubFocusId = input<string | null>(null);
+  readonly showActions = input<boolean>(true);
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
   readonly focusRequested = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
   readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
@@ -43,6 +45,7 @@ export class WorkPackageListItemComponent {
   readonly assemblyExitFocusRequested = output<void>();
   readonly assemblyEditRequested = output<IFabItem>();
   readonly assemblyDeleteRequested = output<IFabItem>();
+  readonly assemblyOpenInFocusRequested = output<IFabItem>();
   readonly createAssemblyRequested = output<string>();
 
   // Computed
@@ -93,6 +96,11 @@ export class WorkPackageListItemComponent {
     this.focusRequested.emit(this.workPackage());
   }
 
+  onOpenInFocus(event: Event): void {
+    event.stopPropagation();
+    this.openInFocusRequested.emit(this.workPackage());
+  }
+
   onExitFocus(event: Event): void {
     event.stopPropagation();
     this.exitFocusRequested.emit();
@@ -139,6 +147,10 @@ export class WorkPackageListItemComponent {
 
   onAssemblyDelete(assembly: IFabItem): void {
     this.assemblyDeleteRequested.emit(assembly);
+  }
+
+  onAssemblyOpenInFocus(assembly: IFabItem): void {
+    this.assemblyOpenInFocusRequested.emit(assembly);
   }
 
   onCreateAssemblyInWp(): void {

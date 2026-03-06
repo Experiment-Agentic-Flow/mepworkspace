@@ -1,0 +1,110 @@
+@use 'page-header' as *;
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border-radius: var(--fab-radius-lg, 8px);
+  box-shadow: var(--fab-shadow-sm);
+  padding: 0.75rem 1rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  text-align: left;
+  font-family: inherit;
+  width: 100%;
+
+  &:hover {
+    box-shadow: var(--fab-shadow-md);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &.warning-card:hover {
+    border-color: #e65100;
+  }
+
+  &.hold-card:hover {
+    border-color: #3949ab;
+  }
+
+  &.overdue-card:hover {
+    border-color: #c62828;
+  }
+
+  &.info-card:hover {
+    border-color: #00796b;
+  }
+}
+
+.metric-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--fab-radius-md, 6px);
+  flex-shrink: 0;
+
+  &.warning {
+    background-color: #fff3e0;
+    --modus-wc-icon-color: #e65100;
+  }
+
+  &.hold {
+    background-color: #e8eaf6;
+    --modus-wc-icon-color: #3949ab;
+  }
+
+  &.overdue {
+    background-color: #fce4ec;
+    --modus-wc-icon-color: #c62828;
+  }
+
+  &.info {
+    background-color: #e0f2f1;
+    --modus-wc-icon-color: #00796b;
+  }
+}
+
+.metric-content {
+  min-width: 0;
+}
+
+.metric-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.metric-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}

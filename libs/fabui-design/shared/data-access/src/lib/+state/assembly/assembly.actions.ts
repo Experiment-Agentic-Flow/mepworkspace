@@ -324,6 +324,11 @@ export const createWorkPackageFailure = createAction(
   props<{ error: string }>()
 );
 
+export const importExternalWorkPackage = createAction(
+  '[Assembly] Import External Work Package',
+  props<{ workPackage: IFabItem }>()
+);
+
 export const updateWorkPackage = createAction(
   '[Assembly] Update Work Package',
   props<{ request: WorkPackageUpdateRequest }>()

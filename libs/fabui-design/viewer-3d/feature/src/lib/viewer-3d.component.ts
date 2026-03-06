@@ -1,7 +1,9 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, AfterViewInit, ElementRef, ViewChild, OnInit, OnDestroy, inject, Signal, WritableSignal, HostListener, DestroyRef } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, AfterViewInit, ElementRef, ViewChild, OnInit, OnDestroy, inject, Signal, WritableSignal, HostListener, DestroyRef, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
+import { catchError, filter, take, timeout } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -20,10 +22,17 @@ import {
   ViewerState,
   ConnectedElementSelectionService,
   IFabItem,
-  DomainType,
-  getNextAssemblyColor,
-  ModelCacheService
-} from '@hcworkspace/fabui-design/shared/data-access';
+    DomainType,
+    getNextAssemblyColor,
+    getNextWorkPackageColor,
+    ModelCacheService,
+    WpCreationContextService,
+    WpCreationContext,
+    FocusNavigationContextService,
+    FocusNavigationContext,
+  } from '@hcworkspace/fabui-design/shared/data-access';
+import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { Store } from '@ngrx/store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { environment } from 'apps/fabui-design/src/environments/environment';
 
@@ -46,7 +55,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
   private connectedElementSelection = inject(ConnectedElementSelectionService);
+  private route = inject(ActivatedRoute);
+  private wpCreationContext = inject(WpCreationContextService);
+  private focusNavigationContext = inject(FocusNavigationContextService);
+  private router = inject(Router);
+  private projectsFacade = inject(ProjectsFacade);
+  private ngrxStore = inject(Store);
   
+  /** When true, renders only the 3D canvas without model panel, breadcrumb, or empty state chrome. */
+  embedded = input<boolean>(false);
+
   // Feature flag for 3D viewer
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
@@ -63,9 +81,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private indexedEntityIds = new Set<number>();
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
-  
-  // Track loaded TC models: modelId -> { url, fileId }
-  private loadedTCModels = new Map<string, { url, fileId: string }>();
+
+  /** Resolves once the viewer back-end (web component or iframe) is operational. */
+  private viewerReadyPromise: Promise<void>;
+  private resolveViewerReady!: () => void;
+
+  // Track loaded TC models: modelId -> { url, fileId, fileName }
+  private loadedTCModels = new Map<string, { url: string; fileId: string; fileName: string }>();
   // Timer ID for disabling continuous rendering after model loading
   private continuousRenderingTimer: any = null;
   // Serialized model loading: the TrimbimWorker processes geometry incrementally and can only
@@ -145,6 +167,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Models whose entities should be excluded from selection events (e.g. architecture reference models)
   private nonSelectableModelIds = new Set<string>();
+
+  // "Create + Add 3D" deferred context — set on navigation, consumed after
+  // assemblies are loaded through the normal model-load lifecycle.
+  private pendingWpContext: WpCreationContext | null = null;
   
   // Width of the static toolbar (compact mode) — always visible on desktop
   private static readonly TOOLBAR_WIDTH = 48;
@@ -153,7 +179,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // The static toolbar is always visible, so we always reserve space for it.
   // When the panel is open it pushes the viewer content aside.
   viewerRightMargin = computed(() => {
-    if (this.isMobileViewport()) {
+    if (this.embedded() || this.isMobileViewport()) {
       return 0;
     }
     let margin = Viewer3dComponent.TOOLBAR_WIDTH;
@@ -188,6 +214,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus(FEATURE_FLAGS.corsaProjectDetails3DViewer);
+
+    this.viewerReadyPromise = new Promise<void>(resolve => {
+      this.resolveViewerReady = resolve;
+    });
   }
   
   /**
@@ -421,6 +451,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
       });
+
   }
   
   ngOnDestroy(): void {
@@ -463,6 +494,297 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewerAreaResizeObserver.observe(el);
   }
 
+  /**
+   * Phase 1 of "Create + Add 3D": store the context and kick off the model
+   * load.  The rest happens in {@link finishWpCreationFlow} which is called
+   * by {@link requestSpoolIndexAndLoadAssemblies} after the model's
+   * assemblies are ready — i.e. the *exact same* point in the lifecycle
+   * as the normal manual flow.
+   */
+  private async initFromWpCreationContext(): Promise<void> {
+    const ctx = this.wpCreationContext.getAndClear();
+    if (!ctx) return;
+
+    // Stash the context; it will be consumed by finishWpCreationFlow.
+    this.pendingWpContext = ctx;
+
+    this.toastService.info(
+      `Loading "${ctx.modelName}" for work package "${ctx.wpName}"...`
+    );
+
+    // Open the panel on the models tab so the side-panel is visible and the
+    // 3D viewport has its final dimensions before the model auto-zooms.
+    if (this.modelPanel) {
+      this.modelPanel.activeView.set('models');
+      this.modelPanel.open();
+    }
+
+    // Select the TC project so the model panel reflects it.
+    this.ngrxStore.dispatch(ProjectsActions.selectProject(ctx.trimbleConnectProjectId));
+    this.projectsFacade.loadCustomerProjects();
+
+    await this.viewerReadyPromise;
+
+    // Load the model through the normal path — onModelVisibilityChanged →
+    // iframe loadModel → onIframeModelLoaded → requestSpoolIndexAndLoadAssemblies
+    // → finishWpCreationFlow.
+    this.onModelVisibilityChanged({
+      modelId: ctx.modelId,
+      visible: true,
+      fileName: ctx.modelName,
+    }).catch(err => {
+      console.error('[Viewer3D] Failed to load model from WP context:', err);
+      this.pendingWpContext = null;
+      this.toastService.error(
+        `Failed to load model "${ctx.modelName}". You can load it manually from Project Data.`
+      );
+    });
+  }
+
+  /**
+   * Phase 2 of "Create + Add 3D": called at the end of
+   * {@link requestSpoolIndexAndLoadAssemblies} when assemblies are ready.
+   *
+   * At this point the model is loaded, the iframe bridge is active,
+   * and assembly data is in the store — the exact same state as when
+   * a user manually loads a model and then switches to the WP tab.
+   */
+  private finishWpCreationFlow(): void {
+    const ctx = this.pendingWpContext;
+    if (!ctx) return;
+    this.pendingWpContext = null;
+
+    // Import the WP into the store using the ID from the backend creation
+    const wpId = ctx.wpId;
+    const wpItem: IFabItem = {
+      fabItemType: 'wp',
+      id: wpId,
+      name: ctx.wpName,
+      workPackageColor: ctx.color || getNextWorkPackageColor([]),
+      description: ctx.description || '',
+      startDate: ctx.startDate ? new Date(ctx.startDate) : new Date(),
+      deliveryDate: ctx.dueDate ? new Date(ctx.dueDate) : new Date(),
+      fabDataWorkPackage: { status: ctx.status || 'Draft' },
+      children: [],
+      createdDate: new Date(),
+    };
+    this.assemblyFacade.importExternalWorkPackage(wpItem);
+
+    // Switch to the WP tab and open the new WP in edit mode
+    this.modelPanel?.openWorkPackageEdit(wpId);
+
+    this.toastService.success(
+      `"${ctx.modelName}" loaded — "${ctx.wpName}" is open in edit mode`
+    );
+  }
+
+  /**
+   * Handle the "Open in Focus" button click from an assembly list item.
+   * Gathers context from loaded models, stores it in the navigation service,
+   * and navigates to the Focus page.
+   */
+  async onOpenInFocusPage(item: IFabItem): Promise<void> {
+    if (item.fabItemType === 'wp') {
+      await this.openWpInFocusPage(item);
+    } else {
+      this.openAssemblyInFocusPage(item);
+    }
+  }
+
+  private openAssemblyInFocusPage(assembly: IFabItem): void {
+    const project = this.modelPanel?.selectedProject();
+    if (!project?.id) {
+      this.toastService.warning('No project selected. Cannot open Focus page.');
+      return;
+    }
+
+    const models = this.collectLoadedModels();
+    if (models.length === 0) {
+      this.toastService.warning('No models loaded. Load a model before opening Focus.');
+      return;
+    }
+
+    const ctx: FocusNavigationContext = {
+      focusType: 'assembly',
+      trimbleConnectProjectId: project.id,
+      models,
+      assemblyId: assembly.id,
+      assemblyName: assembly.name,
+      assemblyItemIds: assembly.itemIds ?? [],
+      assemblyColor: assembly.assemblyColor,
+      assemblyPartCount: assembly.itemIds?.length ?? 0,
+      assemblyStatus: assembly.fabDataAssembly?.assemblyStatus,
+      workPackageId: assembly.workPackageId,
+      workPackageName: assembly.workPackageId ? assembly.name : undefined,
+    };
+
+    this.focusNavigationContext.setContext(ctx);
+    this.router.navigate(['/focus'], { queryParams: { focusContext: 'true' } });
+  }
+
+  private async openWpInFocusPage(wp: IFabItem): Promise<void> {
+    const project = this.modelPanel?.selectedProject();
+    if (!project?.id) {
+      this.toastService.warning('No project selected. Cannot open Focus page.');
+      return;
+    }
+
+    const models = this.collectLoadedModels();
+    if (models.length === 0) {
+      this.toastService.warning('No models loaded. Load a model before opening Focus.');
+      return;
+    }
+
+    const allAssemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const wpAssemblies = allAssemblies
+      .filter(a => a.workPackageId === wp.id)
+      .map(a => ({
+        id: a.id,
+        name: a.name,
+        itemIds: a.itemIds ?? [],
+        color: a.assemblyColor ?? '#6a6e79',
+        partCount: a.itemIds?.length ?? 0,
+        status: a.fabDataAssembly?.assemblyStatus,
+      }));
+
+    const loosePartIds: string[] = [];
+    if (wp.children) {
+      const looseContainer = wp.children.find(c => c.fabItemType === 'loose');
+      if (looseContainer?.children) {
+        for (const loose of looseContainer.children) {
+          if (loose.itemIds) loosePartIds.push(...loose.itemIds);
+        }
+      }
+    }
+
+    const ctx: FocusNavigationContext = {
+      focusType: 'workPackage',
+      trimbleConnectProjectId: project.id,
+      models,
+      workPackageId: wp.id,
+      workPackageName: wp.name,
+      workPackageAssemblies: wpAssemblies,
+      workPackageLoosePartIds: loosePartIds,
+    };
+
+    this.focusNavigationContext.setContext(ctx);
+    this.router.navigate(['/focus'], { queryParams: { focusContext: 'true' } });
+  }
+
+  private collectLoadedModels(): { modelId: string; modelName: string }[] {
+    const models: { modelId: string; modelName: string }[] = [];
+    for (const [modelId, info] of this.loadedTCModels) {
+      models.push({ modelId, modelName: info.fileName });
+    }
+    return models;
+  }
+
+  /**
+   * Phase 1 of "Open in Focus" flow (called on the Focus page instance).
+   * Reads context from FocusNavigationContextService, selects the TC project,
+   * loads each model, then focuses the target assembly once assemblies are available.
+   */
+  private pendingFocusContext: FocusNavigationContext | null = null;
+
+  private async initFromFocusContext(): Promise<void> {
+    const ctx = this.focusNavigationContext.getAndClear();
+    if (!ctx) return;
+
+    this.pendingFocusContext = ctx;
+
+    const label = ctx.focusType === 'workPackage'
+      ? `work package "${ctx.workPackageName}"`
+      : `assembly "${ctx.assemblyName}"`;
+    this.toastService.info(`Loading model(s) for ${label}...`);
+
+    if (this.modelPanel) {
+      this.modelPanel.activeView.set(ctx.focusType === 'workPackage' ? 'workPackages' : 'assemblies');
+      this.modelPanel.open();
+    }
+
+    this.ngrxStore.dispatch(ProjectsActions.selectProject(ctx.trimbleConnectProjectId));
+    this.projectsFacade.loadCustomerProjects();
+
+    // Wait for the viewer back-end (web component or iframe) to be operational
+    // before attempting to load models. The tc-fab-viewer-3d web component
+    // initializes asynchronously, and setModelVisibility requires the viewer
+    // instance to be ready.
+    await this.viewerReadyPromise;
+
+    const loadChain = ctx.models.reduce(
+      (chain, model) =>
+        chain.then(() =>
+          this.onModelVisibilityChanged({
+            modelId: model.modelId,
+            visible: true,
+            fileName: model.modelName,
+          }).catch(err => {
+            console.error(`[Viewer3D] Failed to load model "${model.modelName}" from focus context:`, err);
+          })
+        ),
+      Promise.resolve() as Promise<void | undefined>,
+    );
+
+    loadChain.then(() => {
+      // Models loaded — assembly data should now be in the store.
+      // finishFocusFlow is called from requestSpoolIndexAndLoadAssemblies.
+    });
+  }
+
+  /**
+   * Phase 2 of "Open in Focus" flow: called after assemblies are loaded.
+   * Enters the appropriate viewer state (AssemblyFocus or WorkPackageFocus)
+   * so the same visual rules as the 3D viewer page apply.
+   */
+  private async finishFocusFlow(): Promise<void> {
+    const ctx = this.pendingFocusContext;
+    if (!ctx) return;
+    this.pendingFocusContext = null;
+
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+
+    console.info('[Viewer3d] finishFocusFlow — focusType:', ctx.focusType,
+      '| assemblies:', assemblies.length,
+      '| workPackages:', workPackages.length);
+
+    if (ctx.focusType === 'workPackage' && ctx.workPackageId) {
+      this.viewerStateMachine.focusWorkPackage(ctx.workPackageId, ctx.workPackageName);
+      const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
+      console.info('[Viewer3d] WP focus — focusedElementIds count:', focusedIds?.length ?? 0,
+        '| state:', this.viewerStateMachine.currentState());
+      await this.viewerStateMachine.applyVisualRules(
+        this.viewerIntegration,
+        assemblies,
+        workPackages,
+      );
+      this.toastService.success(`Focused on work package "${ctx.workPackageName}"`);
+    } else if (ctx.assemblyId) {
+      const target = assemblies.find(a => a.id === ctx.assemblyId);
+      console.info('[Viewer3d] Assembly focus — target found:', !!target,
+        '| target.itemIds:', target?.itemIds?.length ?? 0,
+        '| assemblyId:', ctx.assemblyId);
+      if (target) {
+        this.viewerStateMachine.focusAssembly(ctx.assemblyId, ctx.assemblyName);
+        const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
+        console.info('[Viewer3d] After focusAssembly — focusedElementIds count:', focusedIds?.length ?? 0,
+          '| state:', this.viewerStateMachine.currentState());
+        await this.viewerStateMachine.applyVisualRules(
+          this.viewerIntegration,
+          assemblies,
+          workPackages,
+        );
+        this.toastService.success(`Focused on assembly "${ctx.assemblyName}"`);
+      } else {
+        console.warn('[Viewer3d] Assembly not found! Available assembly IDs:',
+          assemblies.map(a => a.id).join(', '));
+        this.toastService.warning(
+          `Assembly "${ctx.assemblyName}" not found after loading. It may need to be created on this model.`
+        );
+      }
+    }
+  }
+
   private initMobileDetection(): void {
     // Check initial state
     this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
@@ -491,6 +813,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     requestAnimationFrame(() => {
       this.viewerAnimationsEnabled.set(true);
     });
+
+    // Handle "Create + Add 3D" navigation context.
+    // Must be in ngAfterViewInit so @ViewChild modelPanel is resolved.
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => {
+        if (params['wpContext'] === 'true') {
+          this.initFromWpCreationContext();
+        }
+        if (params['focusContext'] === 'true') {
+          this.initFromFocusContext();
+        }
+      });
 
     // Observe the viewer-main-area so isOverlayCompact reacts to real width
     this.initViewerAreaResizeObserver();
@@ -578,7 +913,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
             }
             
             clearInterval(pollInterval);
-            
+            this.resolveViewerReady();
+
             // Set up viewer integration for assembly management
             this.setupViewerIntegration();
             
@@ -1527,6 +1863,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Called when the fab-viewer-host iframe signals it's ready. */
   onIframeViewerReady(): void {
     console.info('[Viewer3d] Iframe viewer ready.');
+    this.resolveViewerReady();
     // Send initial settings (theme, units)
     this.fabViewerIframe?.updateSettings({
       theme: this.currentTheme(),
@@ -1659,6 +1996,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    * overwritten by each model's buildSpoolIndexFromRawData call).
    */
   private async requestSpoolIndexAndLoadAssemblies(modelId: string): Promise<void> {
+    // When a focus context is pending, assembly/WP data is already in the store.
+    if (this.pendingFocusContext) {
+      console.info('[Viewer3d] Focus context active (iframe) — skipping assembly/WP data reload.');
+      this.finishFocusFlow();
+      return;
+    }
+
     let builtFromSpools = false;
 
     try {
@@ -1701,10 +2045,49 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!builtFromSpools) {
       // Fallback: let the effect handle loading via viewer property sets
       this.assemblyFacade.loadAssemblyData(modelId);
+      // Keep work packages in sync for this model too.
+      this.assemblyFacade.loadWorkPackageData(modelId);
+
+      // Root-cause guard:
+      // In this fallback path, assembly loading is async. If we continue immediately,
+      // "Create + Add 3D" can open WP edit mode before assembly data/expansion maps
+      // exist, causing selection to appear non-functional until the user re-enters.
+      await this.waitForAssembliesForModel(modelId);
     } else {
       // Still load work packages via the effect
       this.assemblyFacade.loadWorkPackageData(modelId);
     }
+
+    // If this model load was triggered by "Create + Add 3D", finish the flow
+    // now that assemblies are available — same lifecycle point as when the
+    // user would manually switch to the WP tab.
+    this.finishWpCreationFlow();
+
+    // If this model load was triggered by "Open in Focus", focus the assembly
+    // now that assemblies are available.
+    this.finishFocusFlow();
+  }
+
+  /**
+   * Wait until assembly data contains entries for the active model.
+   * Used by the fallback loading path to avoid opening WP edit mode too early.
+   */
+  private async waitForAssembliesForModel(modelId: string): Promise<void> {
+    const hasModelAssemblies = (assemblies: IFabItem[]): boolean =>
+      assemblies.some((a) =>
+        (a.itemIds ?? []).some((id) =>
+          id.startsWith(`${modelId}-`) || id.startsWith(`${modelId}.trb-`)
+        )
+      );
+
+    await firstValueFrom(
+      this.assemblyFacade.allAssemblies$.pipe(
+        filter((assemblies) => hasModelAssemblies(assemblies)),
+        take(1),
+        timeout(4000),
+        catchError(() => of(null))
+      )
+    );
   }
 
   /**
@@ -1746,10 +2129,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    * path if the index build fails.
    */
   private async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string): Promise<void> {
+    // When a focus context is pending, assembly/WP data is already in the store
+    // from the 3D viewer page. Reloading it would overwrite the correct
+    // workPackageId linkages and cause assemblies to disappear momentarily.
+    if (this.pendingFocusContext) {
+      console.info('[Viewer3d] Focus context active — skipping assembly/WP data reload, using existing store data.');
+      this.finishFocusFlow();
+      return;
+    }
+
     try {
       if (!this.viewerInstance) {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
+        await this.waitForAssembliesForModel(modelId);
+        this.finishWpCreationFlow();
         return;
       }
 
@@ -1765,6 +2159,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         console.warn(`[Viewer3d] Could not find model object for ${modelId}, falling back to effect`);
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
+        await this.waitForAssembliesForModel(modelId);
+        this.finishWpCreationFlow();
         return;
       }
 
@@ -1785,6 +2181,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.assemblyFacade.loadAssemblyData(modelId);
       this.assemblyFacade.loadWorkPackageData(modelId);
     }
+
+    await this.waitForAssembliesForModel(modelId);
+    this.finishWpCreationFlow();
   }
 
   private inferDomainFromEntities(entityIds: number[]): DomainType {
@@ -2036,7 +2435,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
             // Store TC model info for later unloading
             this.loadedTCModels.set(modelId, {
               url: modelLoadUrl,
-              fileId: modelId
+              fileId: modelId,
+              fileName: fileName || modelId,
             });
           } catch (downloadError: any) {
             // Check if this is a 404 for a conversion request
@@ -2069,7 +2469,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
                 
                 this.loadedTCModels.set(modelId, {
                   url: modelLoadUrl,
-                  fileId: modelId
+                  fileId: modelId,
+                  fileName: fileName || modelId,
                 });
               } catch (conversionError: any) {
                 const fileType = fileName?.split('.').pop()?.toUpperCase() || 'this file';

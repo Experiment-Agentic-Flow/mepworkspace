@@ -37,10 +37,15 @@
 
         @if (form.get('trimbleConnectMode')?.value === 'link') {
           <div class="form-field">
-            <modus-wc-input-label label-text="Select Project" size="md"></modus-wc-input-label>
-            <div class="empty-state-box">
-              <p class="empty-state-text">No Trimble Connect projects available</p>
-            </div>
+            <modus-wc-select
+              label="Trimble Connect Project"
+              placeholder="Select a Trimble Connect project"
+              [options]="tcProjectOptions"
+              [value]="form.get('trimbleConnectProjectId')?.value || ''"
+              size="md"
+              helper-text="Select the project to link and prefill data from"
+              (inputChange)="onTcProjectSelected($event)">
+            </modus-wc-select>
           </div>
         }
       

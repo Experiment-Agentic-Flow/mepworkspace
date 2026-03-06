@@ -90,8 +90,17 @@
       display: flex;
       gap: 0.5rem;
       flex-shrink: 0;
+      position: relative;
     }
   }
+}
+
+// Embedded actions row (shown when WP is embedded in another page, e.g. project details)
+.embedded-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 0.75rem;
+  position: relative;
 }
 
 // Responsive adjustments

@@ -62,6 +62,12 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Input to control whether to show header (when embedded in model panel, header is handled by parent)
   @Input() showHeader: boolean = true;
   
+  /** When set, only BOM items belonging to this mock assembly ID are shown. */
+  @Input() filterAssemblyId: string | null = null;
+
+  /** When set, only BOM items belonging to this mock work package ID are shown. */
+  @Input() filterWorkPackageId: string | null = null;
+  
   // Data load info
   dataLoadTime = signal<number>(0);
   itemCount = signal<number>(0);
@@ -232,7 +238,14 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     setTimeout(() => {
       try {
         // Use static mock database for consistent data across all windows
-        const { items, workPackages, assemblies, spools } = getMockBOMData();
+        const { items: allItems, workPackages, assemblies, spools } = getMockBOMData();
+        
+        let items = allItems;
+        if (this.filterAssemblyId) {
+          items = allItems.filter(i => i.assemblyId === this.filterAssemblyId);
+        } else if (this.filterWorkPackageId) {
+          items = allItems.filter(i => i.workPackageId === this.filterWorkPackageId);
+        }
         
         this.bomItems.set(items);
         this.workPackages.set(workPackages);

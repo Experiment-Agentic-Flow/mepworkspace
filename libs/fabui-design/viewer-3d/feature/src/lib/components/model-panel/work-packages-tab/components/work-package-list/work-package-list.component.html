@@ -42,6 +42,7 @@
           [disabled]="disabled() || (viewerFocusedWpId() !== null && viewerFocusedWpId() !== wp.id)"
           (itemClicked)="workPackageClicked.emit($event)"
           (focusRequested)="focusRequested.emit($event)"
+          (openInFocusRequested)="openInFocusRequested.emit($event)"
           (exitFocusRequested)="exitFocusRequested.emit()"
           (editRequested)="editRequested.emit($event)"
           (deleteRequested)="deleteRequested.emit($event)"

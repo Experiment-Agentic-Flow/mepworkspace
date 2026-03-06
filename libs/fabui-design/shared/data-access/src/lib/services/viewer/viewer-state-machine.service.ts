@@ -382,8 +382,10 @@ export class ViewerStateMachineService {
       if (filtered.length === 0) return filtered;
     }
 
-    // In creation modes, filter out already-assigned elements (ghosted/transparent)
-    if (this.transparencyRuleActive() && this.assignedElementIds.size > 0) {
+    // Filter out already-assigned elements (ghosted/transparent).
+    // Applies whenever assignedElementIds is populated, regardless of state,
+    // so Focus page creation (which stays in WorkPackageFocus) also benefits.
+    if (this.assignedElementIds.size > 0) {
       filtered = filtered.filter(id => !this.assignedElementIds.has(id));
     }
 
@@ -697,6 +699,11 @@ export class ViewerStateMachineService {
       ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus]
       : baseConfig;
 
+    console.info('[ViewerStateMachine] applyVisualRules — state:', state,
+      '| silentFilter:', config.silentFilter,
+      '| autoZoom:', config.autoZoom,
+      '| colorByMode:', config.colorByMode);
+
     // Keep expansion maps current so selection interception works
     this.updateExpansionMaps(assemblies, workPackages);
 
@@ -704,6 +711,7 @@ export class ViewerStateMachineService {
     this.focusedElementIdSet.clear();
     if (config.silentFilter) {
       const focusedIds = this.getFocusedElementIds(assemblies, workPackages);
+      console.info('[ViewerStateMachine] silentFilter focusedIds count:', focusedIds?.length ?? 'null');
       if (focusedIds) {
         for (const id of focusedIds) this.focusedElementIdSet.add(id);
       }
@@ -714,10 +722,12 @@ export class ViewerStateMachineService {
     await viewer.clearAllColors();
 
     let allElementIds = await viewer.getAvailableElementIds();
+    console.info('[ViewerStateMachine] allElementIds from viewer:', allElementIds.length);
 
     // Derive element IDs from assembly/WP data when the viewer can't enumerate them
     if (allElementIds.length === 0) {
       allElementIds = this.collectKnownElementIds(assemblies, workPackages);
+      console.info('[ViewerStateMachine] fallback allElementIds from data:', allElementIds.length);
     }
 
     // --- Colorization (applied first so the silent filter can override) ---
@@ -743,8 +753,12 @@ export class ViewerStateMachineService {
     // --- Silent Filter (after colorization so opacity-0 overrides colors) ---
     if (config.silentFilter) {
       const focusedIds = this.getFocusedElementIds(assemblies, workPackages);
+      console.info('[ViewerStateMachine] applyFilter — focusedIds:', focusedIds?.length ?? 'null',
+        '| allElementIds:', allElementIds.length);
       if (focusedIds && focusedIds.length > 0) {
         await viewer.applyFilter(focusedIds, allElementIds);
+      } else {
+        console.warn('[ViewerStateMachine] Silent filter enabled but no focused IDs found — skipping filter');
       }
     }
 

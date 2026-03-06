@@ -2358,60 +2358,6 @@ export class ViewerIntegrationService {
    * Delegates to the state machine for state tracking and to this service
    * for visual effects (ghosting assigned elements).
    */
-  async enterAssemblyCreationMode(assemblies: IFabItem[], extraExcludeIds?: string[]): Promise<void> {
-    const assignedIds = new Set<string>();
-    for (const assembly of assemblies) {
-      if (assembly.itemIds) {
-        for (const id of assembly.itemIds) {
-          assignedIds.add(id);
-        }
-      }
-    }
-    if (extraExcludeIds) {
-      for (const id of extraExcludeIds) {
-        assignedIds.add(id);
-      }
-    }
-
-    this.stateMachine.setAssignedElementIds(assignedIds);
-
-    await this.clearAllColors();
-
-    const ids = Array.from(assignedIds);
-    if (ids.length > 0) {
-      await this.colorizeElements(ids, '#000000', 0);
-    }
-  }
-
-  /**
-   * Exit assembly creation mode and restore the active color mode.
-   */
-  async exitAssemblyCreationMode(
-    colorByMode: string,
-    assemblies: IFabItem[],
-    workPackages: IFabItem[]
-  ): Promise<void> {
-    this.stateMachine.setAssignedElementIds(new Set());
-
-    await this.clearAllColors();
-
-    const allElementIds = await this.getAvailableElementIds();
-
-    switch (colorByMode) {
-      case 'assemblies':
-        await this.colorizeByAssemblies(assemblies, allElementIds);
-        break;
-      case 'workPackages':
-        await this.colorizeByWorkPackages(workPackages, assemblies, allElementIds);
-        break;
-      case 'status':
-        await this.colorizeByStatus(assemblies, allElementIds);
-        break;
-      default:
-        break;
-    }
-  }
-
   /**
    * Whether assembly creation mode is currently active.
    */

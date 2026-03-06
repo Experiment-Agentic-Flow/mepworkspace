@@ -70,6 +70,22 @@ export interface BulkActionResult {
   successIds: string[];
 }
 
+/**
+ * Payload for creating a new work package from the dropdown form
+ */
+export interface CreateWorkPackagePayload {
+  projectId: string;
+  name: string;
+  status: WorkPackageStatus;
+  dueDate?: string;
+  startDate?: string;
+  vdcDueDate?: string;
+  fabricationStartDate?: string;
+  description?: string;
+  tags?: string[];
+  workshopSlug?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -86,6 +102,30 @@ export class WorkPackagesService {
 
   // Computed signals for quick access
   readonly workPackageCount = computed(() => this.workPackagesSignal().length);
+
+  /**
+   * Scan existing packageIds for a given prefix and return the next number + padding.
+   * e.g. if WP-1220 is the highest, returns { next: 1221, padding: 4 }
+   */
+  getNextPackageNumber(prefix: string): { next: number; padding: number } {
+    const lowerPrefix = prefix.toLowerCase();
+    let maxNumber = 0;
+    let detectedPadding = 3;
+
+    for (const wp of this.workPackagesSignal()) {
+      const pid = wp.packageId?.toLowerCase() ?? '';
+      if (pid.startsWith(lowerPrefix + '-')) {
+        const suffix = wp.packageId.substring(prefix.length + 1);
+        const num = parseInt(suffix, 10);
+        if (!isNaN(num) && num > maxNumber) {
+          maxNumber = num;
+          detectedPadding = Math.max(suffix.length, 3);
+        }
+      }
+    }
+
+    return { next: maxNumber + 1, padding: detectedPadding };
+  }
 
   /**
    * Simulate API delay for realistic behavior
@@ -206,6 +246,50 @@ export class WorkPackagesService {
         return grouped;
       })
     );
+  }
+
+  // ============================================
+  // CREATE OPERATIONS
+  // ============================================
+
+  /**
+   * Create a new work package from the dropdown form data.
+   * Generates a unique ID, assigns priority, and appends to the store.
+   */
+  createWorkPackage(payload: CreateWorkPackagePayload): Observable<WorkPackage> {
+    const packages = this.workPackagesSignal();
+    const now = new Date();
+    const nextId = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const maxPriority = packages.reduce((max, p) => Math.max(max, p.priority), 0);
+
+    const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : undefined;
+
+    const newWp: WorkPackage = {
+      id: nextId,
+      name: payload.name,
+      description: payload.description ?? '',
+      priority: maxPriority + 1,
+      packageId: payload.name,
+      projectId: payload.projectId,
+      status: payload.status,
+      workshopAssignments: payload.workshopSlug
+        ? [{ workshopSlug: payload.workshopSlug, assignedAt: now, isPrimary: true }]
+        : [],
+      needByDate: parsedDueDate,
+      dueDate: parsedDueDate,
+      progress: 0,
+      completedItems: 0,
+      totalItems: 0,
+      tags: payload.tags ?? [],
+      materials: [],
+      createdAt: now,
+      updatedAt: now,
+      isReleasedToShop: false,
+    };
+
+    this.workPackagesSignal.set([newWp, ...packages]);
+
+    return this.simulateDelay(newWp, 400);
   }
 
   // ============================================
@@ -405,6 +489,12 @@ export class WorkPackagesService {
 
       // Skip if already released
       if (wp.isReleasedToShop) {
+        skippedIds.push(wp.id);
+        return wp;
+      }
+
+      // A Due Date is required before releasing to the shop
+      if (!wp.dueDate) {
         skippedIds.push(wp.id);
         return wp;
       }
@@ -889,21 +979,58 @@ export class WorkPackagesService {
 
     if (filter.dueDateRange && filter.dueDateRange !== 'all') {
       const now = new Date();
-      let maxDate: Date;
 
       switch (filter.dueDateRange) {
-        case '7days':
-          maxDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        case 'overdue':
+          result = result.filter((wp) => wp.needByDate < now && wp.status !== 'Complete');
           break;
-        case '30days':
-          maxDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+        case 'today': {
+          const endOfDay = new Date(now);
+          endOfDay.setHours(23, 59, 59, 999);
+          result = result.filter((wp) => wp.needByDate >= now && wp.needByDate <= endOfDay);
           break;
-        case '60days':
-          maxDate = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+        }
+        case 'this-week': {
+          const startOfWeek = new Date(now);
+          const day = startOfWeek.getDay();
+          startOfWeek.setDate(startOfWeek.getDate() - day + (day === 0 ? -6 : 1));
+          startOfWeek.setHours(0, 0, 0, 0);
+          const endOfWeek = new Date(startOfWeek);
+          endOfWeek.setDate(endOfWeek.getDate() + 6);
+          endOfWeek.setHours(23, 59, 59, 999);
+          result = result.filter((wp) => wp.needByDate >= startOfWeek && wp.needByDate <= endOfWeek && wp.status !== 'Complete');
           break;
+        }
+        case 'next-week': {
+          const nextWeekStart = new Date(now);
+          const d = nextWeekStart.getDay();
+          nextWeekStart.setDate(nextWeekStart.getDate() - d + (d === 0 ? -6 : 1) + 7);
+          nextWeekStart.setHours(0, 0, 0, 0);
+          const nextWeekEnd = new Date(nextWeekStart);
+          nextWeekEnd.setDate(nextWeekEnd.getDate() + 6);
+          nextWeekEnd.setHours(23, 59, 59, 999);
+          result = result.filter((wp) => wp.needByDate >= nextWeekStart && wp.needByDate <= nextWeekEnd);
+          break;
+        }
+        case 'this-month': {
+          const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+          const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+          result = result.filter((wp) => wp.needByDate >= monthStart && wp.needByDate <= monthEnd);
+          break;
+        }
+        default: {
+          let maxDate: Date;
+          if (filter.dueDateRange === '7days') {
+            maxDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+          } else if (filter.dueDateRange === '30days') {
+            maxDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+          } else {
+            maxDate = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+          }
+          result = result.filter((wp) => wp.needByDate <= maxDate);
+          break;
+        }
       }
-
-      result = result.filter((wp) => wp.needByDate <= maxDate!);
     }
 
     // Custom date range filter (needByDateFrom/needByDateTo)

@@ -18,6 +18,7 @@ export class AssemblyListItemComponent {
   readonly isHighlighted = input<boolean>(false);
   readonly disabled = input<boolean>(false);
   readonly showFocusAction = input<boolean>(true);
+  readonly showOpenInFocusAction = input<boolean>(true);
   readonly showDeleteAction = input<boolean>(true);
   readonly allowModelSourcedActions = input<boolean>(false);
 
@@ -30,6 +31,7 @@ export class AssemblyListItemComponent {
   readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
 
   /** Get the modal-id used on the inner <dialog> */
   private get modalId(): string {
@@ -81,6 +83,11 @@ export class AssemblyListItemComponent {
   onExitFocus(event: Event): void {
     event.stopPropagation();
     this.exitFocusRequested.emit();
+  }
+
+  onOpenInFocus(event: Event): void {
+    event.stopPropagation();
+    this.openInFocusRequested.emit(this.assembly());
   }
 
   onEdit(event: Event): void {

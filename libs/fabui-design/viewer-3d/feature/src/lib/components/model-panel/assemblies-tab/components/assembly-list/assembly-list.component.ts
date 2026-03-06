@@ -26,6 +26,7 @@ export class AssemblyListComponent {
   readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly colorizeAllRequested = output<void>();
 

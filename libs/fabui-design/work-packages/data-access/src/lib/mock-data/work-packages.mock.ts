@@ -6,7 +6,7 @@ import { WorkPackage, Material, WorkPackageStatus } from '../models/work-package
  * IDs of projects that have work packages assigned to them
  * These correspond to PROJ-007 to PROJ-012 in the shared mock database
  */
-const WORK_PACKAGE_PROJECT_IDS = ['PROJ-006', 'PROJ-007', 'PROJ-008', 'PROJ-009', 'PROJ-010', 'PROJ-011', 'PROJ-012'];
+const WORK_PACKAGE_PROJECT_IDS = ['PROJ-001', 'PROJ-006', 'PROJ-007', 'PROJ-008', 'PROJ-009', 'PROJ-010', 'PROJ-011', 'PROJ-012'];
 
 /**
  * Mock Projects for Work Packages - sourced from shared mock database
@@ -20,6 +20,8 @@ export const MOCK_PROJECTS: Project[] = SHARED_PROJECTS
     name: p.name,
     color: p.color || '#6b7280',
     description: p.description,
+    trimbleConnectProjectId: p.trimbleConnectProjectId,
+    trimbleConnectProjectName: p.trimbleConnectProjectName,
   }));
 
 /**
@@ -223,19 +225,25 @@ function generateWorkPackage(index: number): WorkPackage {
   }
 
   // Generate due date based on status
+  // Only a handful of non-complete items are intentionally overdue (index-based for determinism)
+  const isIntentionallyOverdue = status !== 'Complete' && status !== 'Draft' && (index % 80 === 11 || index % 80 === 53);
   let dueDays: number;
-  switch (status) {
-    case 'Complete':
-      dueDays = -Math.floor(Math.random() * 20); // Past
-      break;
-    case 'At Risk':
-      dueDays = Math.floor(Math.random() * 5); // Very soon
-      break;
-    case 'In Progress':
-      dueDays = Math.floor(Math.random() * 20) + 3; // Soon
-      break;
-    default:
-      dueDays = Math.floor(Math.random() * 40) + 5; // Future
+  if (isIntentionallyOverdue) {
+    dueDays = -Math.floor(Math.random() * 5) - 1; // 1-5 days overdue
+  } else {
+    switch (status) {
+      case 'Complete':
+        dueDays = -Math.floor(Math.random() * 10); // Recently completed
+        break;
+      case 'At Risk':
+        dueDays = Math.floor(Math.random() * 7) + 2; // 2-8 days out
+        break;
+      case 'In Progress':
+        dueDays = Math.floor(Math.random() * 25) + 5; // 5-29 days out
+        break;
+      default:
+        dueDays = Math.floor(Math.random() * 40) + 10; // 10-49 days out
+    }
   }
 
   // Workshop assignments - determines if WP is actually placed in a column

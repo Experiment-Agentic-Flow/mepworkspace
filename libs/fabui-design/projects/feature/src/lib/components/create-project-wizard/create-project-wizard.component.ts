@@ -455,10 +455,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   onStep1ValueChange(data: IntegrationsFormData): void {
     const previousMode = this.step1IntegrationsData()?.trimbleConnectMode;
+    const previousTcProjectId = this.step1IntegrationsData()?.trimbleConnectProjectId;
     this.step1IntegrationsData.set(data);
     
     // Update project with integration data
     this.updateProjectField('trimbleConnectMode', data.trimbleConnectMode);
+    this.updateProjectField('trimbleConnectProjectId', data.trimbleConnectProjectId);
+    this.updateProjectField('trimbleConnectProjectName', data.trimbleConnectProjectName);
     this.updateProjectField('autoSyncAccess', data.autoSyncAccess);
     this.updateProjectField('projectSightMode', data.projectSightMode);
     if (data.projectSightPortfolio) {
@@ -467,14 +470,17 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.projectSightActive.set(data.projectSightActive);
     
     // Handle Trimble Connect mode changes
-    if (data.trimbleConnectMode === 'link' && previousMode !== 'link') {
-      // User switched to "Link to existing" - prefill data
-      this.prefillFromTrimbleConnect();
+    if (data.trimbleConnectMode === 'link') {
+      if (data.trimbleConnectProjectId && data.trimbleConnectProjectId !== previousTcProjectId) {
+        this.prefillFromTrimbleConnect(data.trimbleConnectProjectName);
+      } else if (previousMode !== 'link') {
+        this.prefillFromTrimbleConnect();
+      }
     } else if (data.trimbleConnectMode === 'create' && previousMode === 'link') {
-      // User switched from "Link" to "Create" - clear prefilled data
       this.updateProjectField('name', '');
       this.updateProjectField('projectPhoto', undefined);
-      // Clear step 2 data so it re-initializes
+      this.updateProjectField('trimbleConnectProjectId', undefined);
+      this.updateProjectField('trimbleConnectProjectName', undefined);
       this.step2BasicsData.set(null);
     }
   }
@@ -620,6 +626,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     
     return {
       trimbleConnectMode: (project.trimbleConnectMode as 'create' | 'link') || 'create',
+      trimbleConnectProjectId: project.trimbleConnectProjectId,
+      trimbleConnectProjectName: project.trimbleConnectProjectName,
       autoSyncAccess: project.autoSyncAccess ?? true,
       projectSightActive: this.projectSightActive(),
       projectSightMode: (project.projectSightMode as 'create' | 'link') || 'create',
@@ -684,24 +692,14 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
   /**
-   * Prefill form with data from Trimble Connect
-   * ONLY prefills: Project Name and Project Photo (as per requirements)
-   * All other fields remain empty for user to fill
+   * Prefill form with data from Trimble Connect.
+   * Prefills: Project Name (from selected TC project, or fallback).
+   * All other fields remain empty for user to fill.
    */
-  private prefillFromTrimbleConnect(): void {
-    // ONLY prefill Project Name and Project Photo from Trimble Connect
-    this.updateProjectField('name', 'Downtown Office Complex');
-    // TODO: Add actual project photo URL when available from Trimble Connect API
-    // this.updateProjectField('projectPhoto', 'https://example.com/project-photo.jpg');
-    
-    // All other fields remain empty for user to fill:
-    // - Prefix, Sequence, Suffix (Project Number components)
-    // - Start Date, End Date
-    // - Project Type
-    // - Description
-    // - Tags
-    // - Location/Address
-    // - Contacts
+  private prefillFromTrimbleConnect(tcProjectName?: string): void {
+    const name = tcProjectName || 'Downtown Office Complex';
+    this.updateProjectField('name', name);
+    this.step2BasicsData.set(null);
   }
 
 

@@ -616,6 +616,11 @@ export const assemblyReducer = createReducer(
     workPackageError: error,
   })),
 
+  on(AssemblyActions.importExternalWorkPackage, (state, { workPackage }) => ({
+    ...state,
+    workPackageMap: { ...state.workPackageMap, [workPackage.id]: workPackage },
+  })),
+
   on(AssemblyActions.updateWorkPackage, (state) => ({
     ...state,
     workPackageLoading: true,

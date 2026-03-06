@@ -27,7 +27,45 @@
             <h1>Work Packages</h1>
             <p class="subtitle">Manage and prioritize fabrication work packages</p>
           </div>
+          <div class="header-actions">
+            <modus-wc-button
+              color="primary"
+              [pressed]="showCreateDropdown()"
+              (buttonClick)="onCreateWorkPackage()">
+              <modus-wc-icon name="add" decorative></modus-wc-icon>
+              New Work Package
+            </modus-wc-button>
+            @if (showCreateDropdown()) {
+              <fabui-wp-create-dropdown
+                [projectId]="projectId()"
+                (created)="onWorkPackageCreated($event)"
+                (createdFor3D)="onWorkPackageCreatedFor3D($event)"
+                (cancelled)="onCreateDropdownCancelled()"
+              />
+            }
+          </div>
         </div>
+      </div>
+    }
+
+    @if (embedded()) {
+      <div class="embedded-actions">
+        <modus-wc-button
+          color="primary"
+          size="sm"
+          [pressed]="showCreateDropdown()"
+          (buttonClick)="onCreateWorkPackage()">
+          <modus-wc-icon name="add" decorative></modus-wc-icon>
+          New Work Package
+        </modus-wc-button>
+        @if (showCreateDropdown()) {
+          <fabui-wp-create-dropdown
+            [projectId]="projectId()"
+            (created)="onWorkPackageCreated($event)"
+            (createdFor3D)="onWorkPackageCreatedFor3D($event)"
+            (cancelled)="onCreateDropdownCancelled()"
+          />
+        }
       </div>
     }
 

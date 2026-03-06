@@ -33,6 +33,7 @@ export class WorkPackageListComponent {
   // Outputs
   readonly workPackageClicked = output<IFabItem>();
   readonly focusRequested = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
   readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
