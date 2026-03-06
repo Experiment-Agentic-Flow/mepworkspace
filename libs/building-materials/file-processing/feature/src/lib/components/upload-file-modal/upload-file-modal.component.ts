@@ -1,31 +1,56 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnInit, signal, viewChild } from '@angular/core';
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploaded-file-metadata.component';
 
 @Component({
   selector: 'mep-upload-file-modal',
-  imports: [UploadedFileInfoComponent],
+  imports: [UploadedFileInfoComponent, UploadedFileMetadataComponent],
   templateUrl: './upload-file-modal.component.html',
   styleUrls: ['./upload-file-modal.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class UploadFileModalComponent {
+export class UploadFileModalComponent implements OnInit {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
 
-  readonly selectedFile = signal<File | null>(null);
+  readonly uploadedFileMetadataComponent = viewChild(UploadedFileMetadataComponent);
+
+  readonly uploadFileStatusList = UploadFileStatus;
+
   readonly uploadFileStatus = toSignal(this.fileProcessingFacade.uploadFileStatus$);
-  readonly showInvalidFileToast = signal(false);
-  readonly toastErrorMessage = signal('');
+  readonly manufacturers = toSignal(this.fileProcessingFacade.manufacturers$, { initialValue: [] });
+  readonly selectedFile = signal<File | null>(null);
+  readonly showMetadata = signal(false);
+  readonly showFileToast = signal(false);
+  readonly toastInfo = signal<{ message: string; type: 'error' | 'success' } | null>(null);
+
+  constructor() {
+    effect(() => {
+      if (!!this.selectedFile() && this.uploadFileStatus() === UploadFileStatus.Done) {
+        this.showMetadata.set(true);
+      }
+    });
+    this.fileProcessingFacade.saveFileMetadataSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.showSuccessMessage(this.toastMessages.saveSuccess);
+      this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
+      this.closeModal();
+    });
+  }
 
   private readonly maxFileSizeBytes = 100 * 1024 * 1024;
   private readonly validFileTypes = ['xlsx'];
-  private readonly errorMessages = {
+  private readonly toastMessages = {
     invalidFormat: 'Invalid file format. Please upload xlsx file format.',
     fileTooLarge: 'File size exceeds the 100MB limit. Please upload a smaller file.',
+    saveSuccess: 'File metadata saved successfully.',
   } as const;
   readonly toastDismissDelay = 5000;
+
+  ngOnInit(): void {
+    this.fileProcessingFacade.getManufacturers();
+  }
 
   openModal(): void {
     this.clearFileDropzone();
@@ -40,12 +65,12 @@ export class UploadFileModalComponent {
 
     const ext = this.selectedFile().name.split('.').pop()?.toLowerCase();
     if (!this.validFileTypes.includes(ext)) {
-      this.showValidationError(this.errorMessages.invalidFormat);
+      this.showValidationError(this.toastMessages.invalidFormat);
       return;
     }
 
     if (this.selectedFile().size > this.maxFileSizeBytes) {
-      this.showValidationError(this.errorMessages.fileTooLarge);
+      this.showValidationError(this.toastMessages.fileTooLarge);
       return;
     }
 
@@ -58,6 +83,7 @@ export class UploadFileModalComponent {
       return;
     }
     document.querySelector<HTMLDialogElement>('#upload-file-modal')?.close();
+    this.showMetadata.set(false);
     this.clearFileDropzone();
   }
 
@@ -75,16 +101,38 @@ export class UploadFileModalComponent {
   }
 
   discardChanges(): void {
+    this.showMetadata.set(false);
     this.onCancelUpload();
     this.closeDiscardModal();
     document.querySelector<HTMLDialogElement>('#upload-file-modal')?.close();
   }
 
+  onSave(): void {
+    const form = this.uploadedFileMetadataComponent()?.uploadFileMetadataForm;
+
+    if (!form) return;
+    form.markAllAsTouched();
+    if (form.valid) {
+      this.fileProcessingFacade.saveFileMetadata({
+        ...form.value,
+        fileName: this.selectedFile()?.name,
+      });
+    }
+  }
+
   private showValidationError(message: string): void {
     this.clearFileDropzone();
-    this.toastErrorMessage.set(message);
-    this.showInvalidFileToast.set(true);
-    setTimeout(() => this.showInvalidFileToast.set(false), this.toastDismissDelay);
+    this.showToast(message, 'error');
+  }
+
+  private showSuccessMessage(message: string): void {
+    this.showToast(message, 'success');
+  }
+
+  private showToast(message: string, toastType: 'error' | 'success'): void {
+    this.toastInfo.set({ message, type: toastType });
+    this.showFileToast.set(true);
+    setTimeout(() => this.showFileToast.set(false), this.toastDismissDelay);
   }
 
   private clearFileDropzone(): void {
