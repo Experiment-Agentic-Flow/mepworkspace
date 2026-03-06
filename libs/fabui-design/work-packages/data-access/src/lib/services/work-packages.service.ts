@@ -259,7 +259,11 @@ export class WorkPackagesService {
   createWorkPackage(payload: CreateWorkPackagePayload): Observable<WorkPackage> {
     const packages = this.workPackagesSignal();
     const now = new Date();
-    const nextId = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const existingIds = new Set(packages.map(p => p.id));
+    let nextId = payload.name;
+    if (existingIds.has(nextId)) {
+      nextId = `${payload.name}-${Math.random().toString(36).slice(2, 6)}`;
+    }
     const maxPriority = packages.reduce((max, p) => Math.max(max, p.priority), 0);
 
     const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : undefined;

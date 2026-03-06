@@ -138,7 +138,13 @@
             }
           }
         } @else {
-          <span class="placeholder-label">Select an item from the 3D viewer to see details</span>
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <modus-wc-icon name="bolt" decorative size="lg"></modus-wc-icon>
+            </div>
+            <span class="empty-state-title">No item selected</span>
+            <span class="empty-state-description">Select a work package or assembly from the 3D viewer to see its details here.</span>
+          </div>
         }
       </div>
     </div>
@@ -186,10 +192,21 @@
               [filterWorkPackageId]="bomFilterWorkPackageId()">
             </fabui-bom-panel>
           } @else {
-            <span class="placeholder-label">No filter criteria available</span>
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <modus-wc-icon name="filter_list" decorative size="lg"></modus-wc-icon>
+              </div>
+              <span class="empty-state-description">No filter criteria available for the current context.</span>
+            </div>
           }
         } @else {
-          <span class="placeholder-label">BOM will load when a focus context is active</span>
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <modus-wc-icon name="clipboard_planning" decorative size="lg"></modus-wc-icon>
+            </div>
+            <span class="empty-state-title">No BOM loaded</span>
+            <span class="empty-state-description">Focus on a work package or assembly to view its bill of materials.</span>
+          </div>
         }
       </div>
     </div>

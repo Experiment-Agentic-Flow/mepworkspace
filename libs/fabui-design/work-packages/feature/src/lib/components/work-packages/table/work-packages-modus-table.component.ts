@@ -81,6 +81,10 @@ export class WorkPackagesModusTableComponent implements OnChanges {
   // Status dropdown
   activeStatusDropdown = signal<string | null>(null);
 
+  // Highlighted row (briefly flashes after creation)
+  highlightedWpId = signal<string | null>(null);
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
+
   // All selected - now uses internal signals
   isAllSelected = computed(() => {
     const packages = this.workPackagesSignal();
@@ -293,5 +297,26 @@ export class WorkPackagesModusTableComponent implements OnChanges {
 
   trackByIndex(index: number): number {
     return index;
+  }
+
+  /**
+   * Scrolls the table to a specific work package row and briefly highlights it.
+   */
+  scrollToWorkPackage(wpId: string): void {
+    if (this.highlightTimer) {
+      clearTimeout(this.highlightTimer);
+    }
+
+    const wrapper = this.elementRef.nativeElement.querySelector('.table-wrapper');
+    const row = this.elementRef.nativeElement.querySelector(`tr[data-wp-id="${wpId}"]`);
+    if (!wrapper || !row) return;
+
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.highlightedWpId.set(wpId);
+
+    this.highlightTimer = setTimeout(() => {
+      this.highlightedWpId.set(null);
+      this.highlightTimer = null;
+    }, 2500);
   }
 }

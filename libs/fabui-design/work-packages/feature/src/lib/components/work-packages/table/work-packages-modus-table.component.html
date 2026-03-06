@@ -123,6 +123,8 @@
           <tr 
             class="wp-row" 
             [class.selected]="isSelected(wp)"
+            [class.highlight-new]="highlightedWpId() === wp.id"
+            [attr.data-wp-id]="wp.id"
             (click)="onRowClick(wp)"
           >
             <!-- Project Color Stripe -->

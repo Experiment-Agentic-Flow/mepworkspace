@@ -103,6 +103,10 @@
         }
       }
 
+      &.highlight-new {
+        animation: row-highlight 2.5s ease-out;
+      }
+
       td {
         padding: 1rem;
         vertical-align: middle;
@@ -584,6 +588,19 @@
         animation-delay: #{$i * 0.05}s;
       }
     }
+  }
+}
+
+// Scroll-to-new-row highlight animation
+@keyframes row-highlight {
+  0% {
+    background-color: var(--modus-wc-color-primary-pale, #dbeafe);
+  }
+  70% {
+    background-color: var(--modus-wc-color-primary-pale, #dbeafe);
+  }
+  100% {
+    background-color: var(--fab-color-surface-primary);
   }
 }
 
