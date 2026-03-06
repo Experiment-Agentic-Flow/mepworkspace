@@ -4,7 +4,6 @@ import { ModusWcTextInputComponent } from '@hcworkspace/fabui/shared/ui-componen
 import { TranslocoModule } from '@jsverse/transloco';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
 import { FilterDateSectionComponent } from './filter-date-section/filter-date-section.component';
-import { FilterSectionComponent } from './filter-section/filter-section.component';
 import {
   ActiveFilterChip,
   DateFilterChangeEvent,
@@ -13,6 +12,7 @@ import {
   FilterSectionConfig,
   FilterSelectAllEvent,
 } from './filter-panel.models';
+import { FilterSectionComponent } from './filter-section/filter-section.component';
 
 export interface FilterPanelDateSection {
   id: string;
@@ -41,7 +41,7 @@ export class FilterPanelComponent {
   readonly activeChips = input<ActiveFilterChip[]>([]);
   readonly searchTerm = input<string>('');
   readonly dateSection = input<FilterPanelDateSection | null>(null);
-  readonly dateSectionAfterSectionId = input<string | null>(null);
+  readonly dateSectionAfterSectionId = input<string | null>(null); // Use this to determine where to insert the date section, if not provided it will be shown at the end
 
   readonly searchTermChange = output<string>();
   readonly filterChanged = output<FilterChangeEvent>();

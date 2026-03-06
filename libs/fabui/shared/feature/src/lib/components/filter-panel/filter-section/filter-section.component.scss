@@ -1,7 +1,6 @@
-:host {
-  display: block;
-  width: 100%;
-}
+@use '../filter-section-common' as filterSectionCommon;
+
+@include filterSectionCommon.filter-section-host;
 
 .filter-section-content {
   padding: 0;
@@ -11,37 +10,11 @@
 // NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
 
 // Filter section header styling
-.filter-section-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1;
-  min-width: 0;
-}
-
-.filter-section-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--modus-wc-color-base-content, #474655);
-  line-height: 1.4;
-}
-
-.filter-section-indicator {
-  color: var(--modus-wc-color-success, #1e8a44);
-  font-size: 0.75rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
+@include filterSectionCommon.filter-section-header;
 
 // Dark mode support for header
 :host-context([data-theme='modus-modern-dark']) {
-  .filter-section-title {
-    color: var(--modus-wc-color-base-content, #e5e7eb);
-  }
-  
-  .filter-section-indicator {
-    color: var(--modus-wc-color-success, #1e8a44);
-  }
+  @include filterSectionCommon.filter-section-dark-header;
 }
 
 .section-search {
