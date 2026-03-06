@@ -1111,14 +1111,14 @@ describe('Closeout Reducer', () => {
     });
   });
 
-  it('deleteWbsCostAllocationSuccess should remove matching wbs entries for targeted cost allocation ids', () => {
+  it('deleteWbsCostAllocationSuccess should process all allocations when costAllocationIdsAffected is empty', () => {
       const ca1Wbs: WbsCostAllocation[] = [
-        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 10 },
-        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 20 },
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 50 },
       ];
 
       const ca2Wbs: WbsCostAllocation[] = [
-        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 30 },
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 25 },
+        { tagId: 't3', tagName: 'T3', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 25 },
       ];
 
       const stateWithAllocations = {
@@ -1150,18 +1150,242 @@ describe('Closeout Reducer', () => {
       const updatedState: CloseoutState = closeoutReducer(
         stateWithAllocations,
         CloseoutActions.deleteWbsCostAllocationSuccess({
-          costAllocationIdsAffected: ['ca-1'],
-          wbsCostAllocationTagIdsDeleted: ['t2'],
+          costAllocationIdsAffected: [],
+          wbsCostAllocationTagIdsDeleted: ['t1'],
         })
       );
 
-      expect(updatedState.costAllocations.find((c) => c.id === 'ca-1').wbsCostAllocations).toEqual([
-        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 10 },
-      ]);
+      // ca-1 should have t1 removed (all entries deleted)
+      expect(updatedState.costAllocations.find((c) => c.id === 'ca-1').wbsCostAllocations).toEqual([]);
 
-      // ca-2 should remain unchanged because it was not targeted
+      // ca-2 should have t1 removed but t3 should remain
       expect(updatedState.costAllocations.find((c) => c.id === 'ca-2').wbsCostAllocations).toEqual([
-        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 30 },
+        { tagId: 't3', tagName: 'T3', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 25 },
+      ]);
+    });
+
+    it('deleteWbsCostAllocationSuccess should return original allocation when no wbs entries match deletion criteria', () => {
+      const ca1Wbs: WbsCostAllocation[] = [
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 10 },
+        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 20 },
+      ];
+
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          {
+            id: 'ca-1',
+            estimateId: 'est-1',
+            description: 'Labor',
+            costGroupName: 'Labor',
+            costGroupId: 'cg-1',
+            costItemId: 'ci-1',
+            cost: 100,
+            wbsCostAllocations: ca1Wbs,
+          } as CostAllocation,
+        ],
+      } as any;
+
+      const originalAllocation = stateWithAllocations.costAllocations[0];
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.deleteWbsCostAllocationSuccess({
+          costAllocationIdsAffected: ['ca-1'],
+          wbsCostAllocationTagIdsDeleted: ['t99'], // Non-existent tag
+        })
+      );
+
+      // Should return the exact same object reference (not a copy)
+      expect(updatedState.costAllocations[0]).toBe(originalAllocation);
+      expect(updatedState.costAllocations[0].wbsCostAllocations).toEqual(ca1Wbs);
+    });
+
+    it('deleteWbsCostAllocationSuccess should create new allocation object when wbs entries are filtered (lines 459-462)', () => {
+      const ca1Wbs: WbsCostAllocation[] = [
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 25, allocatedCost: 10 },
+        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 25, allocatedCost: 20 },
+        { tagId: 't3', tagName: 'T3', categoryId: 'cat1', allocatedPercentage: 25, allocatedCost: 30 },
+        { tagId: 't4', tagName: 'T4', categoryId: 'cat1', allocatedPercentage: 25, allocatedCost: 40 },
+      ];
+
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          {
+            id: 'ca-1',
+            estimateId: 'est-1',
+            description: 'Labor',
+            costGroupName: 'Labor',
+            costGroupId: 'cg-1',
+            costItemId: 'ci-1',
+            cost: 100,
+            wbsCostAllocations: ca1Wbs,
+          } as CostAllocation,
+        ],
+      } as any;
+
+      const originalAllocation = stateWithAllocations.costAllocations[0];
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.deleteWbsCostAllocationSuccess({
+          costAllocationIdsAffected: ['ca-1'],
+          wbsCostAllocationTagIdsDeleted: ['t2', 't4'],
+        })
+      );
+
+      const updatedAllocation = updatedState.costAllocations[0];
+
+      // Should create a new object (not the same reference)
+      expect(updatedAllocation).not.toBe(originalAllocation);
+
+      // Should preserve other properties
+      expect(updatedAllocation.id).toEqual('ca-1');
+      expect(updatedAllocation.description).toEqual('Labor');
+      expect(updatedAllocation.cost).toEqual(100);
+
+      // Should have filtered wbsCostAllocations
+      expect(updatedAllocation.wbsCostAllocations).toEqual([
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 25, allocatedCost: 10 },
+        { tagId: 't3', tagName: 'T3', categoryId: 'cat1', allocatedPercentage: 25, allocatedCost: 30 },
+      ]);
+    });
+
+    it('deleteWbsCostAllocationSuccess should handle deletion of all wbs entries', () => {
+      const ca1Wbs: WbsCostAllocation[] = [
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 10 },
+        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 20 },
+      ];
+
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          {
+            id: 'ca-1',
+            estimateId: 'est-1',
+            description: 'Labor',
+            costGroupName: 'Labor',
+            costGroupId: 'cg-1',
+            costItemId: 'ci-1',
+            cost: 100,
+            wbsCostAllocations: ca1Wbs,
+          } as CostAllocation,
+        ],
+      } as any;
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.deleteWbsCostAllocationSuccess({
+          costAllocationIdsAffected: ['ca-1'],
+          wbsCostAllocationTagIdsDeleted: ['t1', 't2'],
+        })
+      );
+
+      // Should have empty wbsCostAllocations array
+      expect(updatedState.costAllocations[0].wbsCostAllocations).toEqual([]);
+      expect(updatedState.costAllocations[0].wbsCostAllocations.length).toBe(0);
+    });
+
+    it('deleteWbsCostAllocationSuccess should handle allocation with empty wbsCostAllocations', () => {
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          {
+            id: 'ca-1',
+            estimateId: 'est-1',
+            description: 'Labor',
+            costGroupName: 'Labor',
+            costGroupId: 'cg-1',
+            costItemId: 'ci-1',
+            cost: 100,
+            wbsCostAllocations: [],
+          } as CostAllocation,
+        ],
+      } as any;
+
+      const originalAllocation = stateWithAllocations.costAllocations[0];
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.deleteWbsCostAllocationSuccess({
+          costAllocationIdsAffected: ['ca-1'],
+          wbsCostAllocationTagIdsDeleted: ['t1'],
+        })
+      );
+
+      // Should return the original object since nothing changed
+      expect(updatedState.costAllocations[0]).toBe(originalAllocation);
+      expect(updatedState.costAllocations[0].wbsCostAllocations).toEqual([]);
+    });
+
+    it('deleteWbsCostAllocationSuccess should handle multiple allocations with mixed filtering', () => {
+      const ca1Wbs: WbsCostAllocation[] = [
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 50 },
+      ];
+
+      const ca2Wbs: WbsCostAllocation[] = [
+        { tagId: 't2', tagName: 'T2', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 75 },
+      ];
+
+      const ca3Wbs: WbsCostAllocation[] = [
+        { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 25 },
+        { tagId: 't3', tagName: 'T3', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 25 },
+      ];
+
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [
+          {
+            id: 'ca-1',
+            estimateId: 'est-1',
+            description: 'Labor',
+            costGroupName: 'Labor',
+            costGroupId: 'cg-1',
+            costItemId: 'ci-1',
+            cost: 100,
+            wbsCostAllocations: ca1Wbs,
+          } as CostAllocation,
+          {
+            id: 'ca-2',
+            estimateId: 'est-1',
+            description: 'Material',
+            costGroupName: 'Material',
+            costGroupId: 'cg-2',
+            costItemId: 'ci-2',
+            cost: 200,
+            wbsCostAllocations: ca2Wbs,
+          } as CostAllocation,
+          {
+            id: 'ca-3',
+            estimateId: 'est-1',
+            description: 'Equipment',
+            costGroupName: 'Equipment',
+            costGroupId: 'cg-3',
+            costItemId: 'ci-3',
+            cost: 300,
+            wbsCostAllocations: ca3Wbs,
+          } as CostAllocation,
+        ],
+      } as any;
+
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.deleteWbsCostAllocationSuccess({
+          costAllocationIdsAffected: ['ca-1', 'ca-3'],
+          wbsCostAllocationTagIdsDeleted: ['t1'],
+        })
+      );
+
+      // ca-1 should have all entries deleted
+      expect(updatedState.costAllocations.find((c) => c.id === 'ca-1').wbsCostAllocations).toEqual([]);
+
+      // ca-2 should be unchanged (not in affected list)
+      expect(updatedState.costAllocations.find((c) => c.id === 'ca-2').wbsCostAllocations).toEqual(ca2Wbs);
+
+      // ca-3 should have t1 removed but t3 remains
+      expect(updatedState.costAllocations.find((c) => c.id === 'ca-3').wbsCostAllocations).toEqual([
+        { tagId: 't3', tagName: 'T3', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 25 },
       ]);
     });
 });
