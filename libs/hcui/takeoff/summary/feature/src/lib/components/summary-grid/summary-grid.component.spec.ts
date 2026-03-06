@@ -3205,7 +3205,7 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
       mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       // Set an estimateId so per-estimate grouping key can be derived
-      (component as any).currentEstimateId = 'test-estimate-123';
+      (component as any).estimate = { id: 'test-estimate-123' };
     });
 
     it('should configure grid with stateStoring enabled', () => {
@@ -3287,8 +3287,8 @@ describe('SummaryGridComponent', () => {
       expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid_grouping_test-estimate-123', undefined);
     });
 
-    it('should not save per-estimate grouping when currentEstimateId is not set', () => {
-      (component as any).currentEstimateId = undefined;
+    it('should not save per-estimate grouping when estimate is not set', () => {
+      (component as any).estimate = undefined;
       const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
 
       (component as any).onGroupingSelectionChanged(['drawingId']);

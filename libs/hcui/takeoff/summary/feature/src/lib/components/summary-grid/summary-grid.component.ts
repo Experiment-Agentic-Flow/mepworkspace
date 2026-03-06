@@ -152,7 +152,6 @@ export class SummaryGridComponent implements OnInit {
   excelExporter: excelExporterType = { exportDataGrid };
 
   private estimate: Estimate;
-  private currentEstimateId: string;
   private applicationId = 'mep'; // Need to inject this as a token
   private readonly destroyRef = inject(DestroyRef);
   private priceUpdateItems: { [key: string]: boolean } = {};
@@ -184,7 +183,6 @@ export class SummaryGridComponent implements OnInit {
     private readonly userSettingsApi: UserSettingsApi
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => (this.estimate = estimate));
-    this.stateService.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((id) => (this.currentEstimateId = id));
 
     this.summaryFacade.createAndSendQuoteSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
@@ -580,7 +578,7 @@ export class SummaryGridComponent implements OnInit {
 
   private customLoad(gridStoreKey: string): any {
     const globalSettings = this.userSettingsApi.userSettings()?.[gridStoreKey];
-    if (!globalSettings?.columns || !this.currentEstimateId) {
+    if (!globalSettings?.columns || !this.estimate?.id) {
       return globalSettings;
     }
 
@@ -612,7 +610,7 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private getEstimateGroupingKey(gridStoreKey: string): string {
-    return `${gridStoreKey}_grouping_${this.currentEstimateId}`;
+    return `${gridStoreKey}_grouping_${this.estimate?.id}`;
   }
 
   private setupGridOptions() {
@@ -929,7 +927,7 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private saveEstimateGrouping(groupKeys: string[]) {
-    if (!this.currentEstimateId) {
+    if (!this.estimate?.id) {
       return;
     }
     const estimateGroupingKey = this.getEstimateGroupingKey(summaryGrid_settingsKey);
