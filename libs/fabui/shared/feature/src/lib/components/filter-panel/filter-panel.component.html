@@ -1,0 +1,74 @@
+<div class="filter-panel-content">
+  @if (config().showActiveFiltersBar !== false) {
+    <fabui-active-filters-bar [activeChips]="activeChips()" (chipRemoved)="chipRemoved.emit($event)" (clearAll)="clearAll.emit()">
+    </fabui-active-filters-bar>
+  }
+
+  @if (config().showMainSearch !== false) {
+    <div class="main-search">
+      <modus-wc-text-input
+        [placeholder]="config().mainSearchPlaceholder || 'Search filters'"
+        [value]="localSearchTerm()"
+        (inputChange)="onSearchTermChanged($any($event).target?.value ?? '')"
+        [includeSearch]="true"
+        [includeClear]="true"
+        size="md"
+      >
+      </modus-wc-text-input>
+    </div>
+  }
+
+  <div class="filter-sections">
+    @for (section of sectionsBeforeDate(); track section.id) {
+      <fabui-filter-section
+        [title]="section.title"
+        [options]="section.options"
+        [selectedValues]="section.selectedValues"
+        [showSearch]="section.showSearch ?? section.options.length > 8"
+        [expanded]="section.expanded ?? false"
+        (selectionChanged)="onSelectionChanged(section.id, $event)"
+        (selectAll)="onSelectAll(section.id, true)"
+        (deselectAll)="onSelectAll(section.id, false)"
+      >
+      </fabui-filter-section>
+    }
+
+    @if (showDateBetweenSections() && dateSection(); as section) {
+      <fabui-filter-date-section
+        [title]="section.title"
+        [dateFrom]="section.dateFrom"
+        [dateTo]="section.dateTo"
+        [expanded]="section.expanded ?? false"
+        (dateChanged)="onDateChanged($event)"
+        (clearDate)="onDateCleared()"
+      >
+      </fabui-filter-date-section>
+    }
+
+    @for (section of sectionsAfterDate(); track section.id) {
+      <fabui-filter-section
+        [title]="section.title"
+        [options]="section.options"
+        [selectedValues]="section.selectedValues"
+        [showSearch]="section.showSearch ?? section.options.length > 8"
+        [expanded]="section.expanded ?? false"
+        (selectionChanged)="onSelectionChanged(section.id, $event)"
+        (selectAll)="onSelectAll(section.id, true)"
+        (deselectAll)="onSelectAll(section.id, false)"
+      >
+      </fabui-filter-section>
+    }
+
+    @if (showDateAtEnd() && dateSection(); as section) {
+      <fabui-filter-date-section
+        [title]="section.title"
+        [dateFrom]="section.dateFrom"
+        [dateTo]="section.dateTo"
+        [expanded]="section.expanded ?? false"
+        (dateChanged)="onDateChanged($event)"
+        (clearDate)="onDateCleared()"
+      >
+      </fabui-filter-date-section>
+    }
+  </div>
+</div>

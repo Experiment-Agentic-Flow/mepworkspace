@@ -1,88 +1,16 @@
 <div class="filter-panel-content" *transloco="let t; read: 'projects'">
-  <!-- Active Filters Bar (includes date range chips) -->
-  @if (filterConfig().showActiveFiltersBar !== false) {
-    <fabui-active-filters-bar
-      [activeChips]="allActiveChips()"
-      (chipRemoved)="onChipRemovedCustom($event)"
-      (clearAll)="onClearAllCustom()"
-    >
-    </fabui-active-filters-bar>
-  }
-
-  <!-- Main Search -->
-  @if (filterConfig().showMainSearch !== false) {
-    <div class="main-search">
-      <modus-wc-text-input
-        [placeholder]="filterConfig().mainSearchPlaceholder || t('filter.searchFiltersPlaceholder')"
-        [value]="mainSearchTerm()"
-        (inputChange)="mainSearchTerm.set($any($event).target?.value ?? '')"
-        [includeSearch]="true"
-        [includeClear]="true"
-        size="md"
-      >
-      </modus-wc-text-input>
-    </div>
-  }
-
-  <!-- Filter Sections -->
-  <div class="filter-sections">
-    <!-- Status Filter -->
-    @if (statusSection(); as status) {
-      <fabui-filter-section
-        [title]="status.title"
-        [options]="status.options"
-        [selectedValues]="status.selectedValues"
-        [showSearch]="status.showSearch ?? status.options.length > 8"
-        [expanded]="status.expanded ?? false"
-        (selectionChanged)="onFilterChange({ sectionId: 'status', value: $event.value, selected: $event.selected })"
-        (selectAll)="onSelectAll({ sectionId: 'status', selectAll: true })"
-        (deselectAll)="onSelectAll({ sectionId: 'status', selectAll: false })"
-      >
-      </fabui-filter-section>
-    }
-
-    <!-- Priority Filter -->
-    @if (prioritySection(); as priority) {
-      <fabui-filter-section
-        [title]="priority.title"
-        [options]="priority.options"
-        [selectedValues]="priority.selectedValues"
-        [showSearch]="priority.showSearch ?? priority.options.length > 8"
-        [expanded]="priority.expanded ?? false"
-        (selectionChanged)="onFilterChange({ sectionId: 'priority', value: $event.value, selected: $event.selected })"
-        (selectAll)="onSelectAll({ sectionId: 'priority', selectAll: true })"
-        (deselectAll)="onSelectAll({ sectionId: 'priority', selectAll: false })"
-      >
-      </fabui-filter-section>
-    }
-
-    <!-- Due Date Range Section -->
-    @if (showDueDateSection()) {
-      <fabui-filter-date-section
-        title="{{ t('filter.dueDate') }}"
-        [dateFrom]="dueDateFrom()"
-        [dateTo]="dueDateTo()"
-        (dateChanged)="onDueDateChanged($event)"
-        (clearDate)="onClearDueDate()"
-      >
-      </fabui-filter-date-section>
-    }
-
-    <!-- Other Filter Sections -->
-    @for (section of otherSections(); track section.id) {
-      @if (section.visible !== false && section.options.length > 0) {
-        <fabui-filter-section
-          [title]="section.title"
-          [options]="section.options"
-          [selectedValues]="section.selectedValues"
-          [showSearch]="section.showSearch ?? section.options.length > 8"
-          [expanded]="section.expanded ?? false"
-          (selectionChanged)="onFilterChange({ sectionId: section.id, value: $event.value, selected: $event.selected })"
-          (selectAll)="onSelectAll({ sectionId: section.id, selectAll: true })"
-          (deselectAll)="onSelectAll({ sectionId: section.id, selectAll: false })"
-        >
-        </fabui-filter-section>
-      }
-    }
-  </div>
+  <fabui-filter-panel
+    [config]="filterConfig()"
+    [activeChips]="allActiveChips()"
+    [searchTerm]="mainSearchTerm()"
+    [dateSection]="dueDateSection()"
+    [dateSectionAfterSectionId]="'priority'"
+    (searchTermChange)="mainSearchTerm.set($event)"
+    (filterChanged)="onFilterChange($event)"
+    (selectAllChanged)="onSelectAll($event)"
+    (dateChanged)="onDateSectionChanged($event)"
+    (chipRemoved)="onChipRemovedCustom($event)"
+    (clearAll)="onClearAllCustom()"
+  >
+  </fabui-filter-panel>
 </div>
