@@ -8,15 +8,26 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, DxTooltipModule, SharedUserInterfaceMepSpinnerModule],
-  declarations: [ChatBotComponent, ChatBotButtonComponent],
-  exports: [ChatBotComponent, ChatBotButtonComponent],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    DxTooltipModule,
+    SharedUserInterfaceMepSpinnerModule
+  ],
+  declarations: [
+    ChatBotComponent,
+    ChatBotButtonComponent
+  ],
+  exports: [
+    ChatBotComponent,
+    ChatBotButtonComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
     },
-  ],
+  ]
 })
 export class SharedMepChatBotFeatureModule {}

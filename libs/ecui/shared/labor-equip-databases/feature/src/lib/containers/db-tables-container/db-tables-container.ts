@@ -1,26 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  BaseRateColumn,
-  LabEqBlendedRateTableDto,
-  LabEqCrewDto,
-  LabEqDbDto,
-  LabEqDbsFacade,
-  LabEqRateTableDto,
-  LabEqTradeDto,
-  LabEqType,
-  LabEqUserRateColumnType,
-  UserRateColumn,
-} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import {
-  BreadcrumbComponent,
-  BreadcrumbItem,
-  SnackbarService,
-  SpinnerComponent,
-  TextInputComponent,
-  TextInputLogic,
-} from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { BaseRateColumn, LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { BreadcrumbComponent, BreadcrumbItem, SnackbarService, SpinnerComponent, TextInputComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -35,13 +17,13 @@ import { cloneDeep } from 'lodash';
   selector: 'twineworkspace-labeqdb-tables',
   templateUrl: './db-tables-container.html',
   styleUrls: ['./db-tables-container.scss'],
-  imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, LabEqDbTableComponent, SpinnerComponent],
+  imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, LabEqDbTableComponent, SpinnerComponent]
 })
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
-
+ 
   databases: LabEqDbDto[] = [];
 
   //trades$ = this.labEqDbsFacade.allTrades$;
@@ -72,7 +54,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   databaseNameMaxLength = LabEqDbDto.constraints.name.maxLength;
   databaseNameMinLength = LabEqDbDto.constraints.name.minLength;
 
-  private translationLanguageChanged: TranslationLanguageChanged;
+  private translationLanguageChanged: TranslationLanguageChanged;  
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
@@ -82,42 +64,44 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-        if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-        }
+  
+      this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
+          }
+        });
       });
-    });
 
     // we really cannot only rely on NGRX "selected database", because we want users to be able to bookmark
-    this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe((currentDb) => {
+    this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
       let idAndType = this.parseDatabaseFromUrl(this.router.url);
 
-      if (currentDb && idAndType.databaseId == currentDb.id) this.setDatabase(currentDb);
+      if (currentDb && idAndType.databaseId == currentDb.id)
+        this.setDatabase(currentDb);
       else {
-        this.labEqDbsFacade.databases$.pipe(take(1)).subscribe((databases) => {
+        this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
           if (databases) {
-            let database = databases.find((db) => db.id === idAndType.databaseId);
+            let database = databases.find(db => db.id === idAndType.databaseId);
             this.setDatabase(database);
           }
         });
       }
     });
 
-    this.labEqDbsFacade.allTrades$.subscribe((dtos) => {
+    this.labEqDbsFacade.allTrades$.subscribe(dtos => {
       this.trades = dtos;
     });
 
-    this.labEqDbsFacade.allCrews$.subscribe((dtos) => {
+    this.labEqDbsFacade.allCrews$.subscribe(dtos => {
       this.crews = dtos;
     });
 
-    this.labEqDbsFacade.allRateTables$.subscribe((dtos) => {
+    this.labEqDbsFacade.allRateTables$.subscribe(dtos => {
       this.rateTables = dtos;
     });
 
-    this.labEqDbsFacade.databases$.subscribe((dtos) => {
+    this.labEqDbsFacade.databases$.subscribe(dtos => {
       this.databases = dtos;
     });
 
@@ -136,10 +120,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   setDatabase(database: LabEqDbDto) {
     this.database = cloneDeep(database);
     if (this.database) {
-      this.isEquipment = this.database.type === LabEqType.Equipment;
+      this.isEquipment = this.database.type === LabEqType.Equipment; 
       this.databaseNameLogic.value = this.database.name;
     }
-
+    
     this.setupTitleBarItem();
   }
 
@@ -147,8 +131,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     let databaseId: string;
     const parts = url.substring(1).split('/');
     let labEqType: LabEqType;
-    if (parts[0].startsWith('labor')) labEqType = LabEqType.Labor;
-    else if (parts[0].startsWith('equip')) labEqType = LabEqType.Equipment;
+    if (parts[0].startsWith('labor')) 
+      labEqType = LabEqType.Labor;
+    else if (parts[0].startsWith('equip')) 
+      labEqType = LabEqType.Equipment;
 
     databaseId = parts[2];
     return { databaseId: databaseId, labEqType: labEqType };
@@ -158,8 +144,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.initTables();
     this.setBreadcrumbs();
 
-    this.labEqDbsFacade.deletedTrade$.subscribe((deletedTradeId) => {
-      if (deletedTradeId) {
+    this.labEqDbsFacade.deletedTrade$.subscribe(deletedTradeId => {
+      if(deletedTradeId) {
         this.tableLoading = false;
       }
     });
@@ -169,7 +155,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.tradesTable = new LabEqDbTableDefinition(TableType.trades, this.translation, this._snackbarService);
 
     this.crewsTable = new LabEqDbTableDefinition(TableType.crews, this.translation, this._snackbarService);
-
+    
     this.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, this.translation, this._snackbarService);
 
     this.blendTable = new LabEqDbTableDefinition(TableType.blends, this.translation, this._snackbarService);
@@ -180,22 +166,24 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.breadcrumbItems.push(
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases/list')
     );
-    this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate(this.database?.name)));
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.database?.name))
+    );
   }
 
   validateDatabaseNameBlur(): boolean {
     if (this.databaseNameLogic.hasValue) {
       if (this.databaseNameLogic.value.length > this.databaseNameMaxLength) {
-        this.databaseNameLogic.errorCode = 'fieldMustBeFewerChars';
+        this.databaseNameLogic.errorCode = "fieldMustBeFewerChars";
         this.databaseNameLogic.errorArgs = { maxLength: this.databaseNameMaxLength };
         return false;
       }
 
       if (this.databaseNameLogic.value.length < this.databaseNameMinLength) {
-        this.databaseNameLogic.errorCode = 'fieldMustBeMoreChars';
-        this.databaseNameLogic.errorArgs = { minLength: this.databaseNameMinLength };
-        return false;
-      }
+      this.databaseNameLogic.errorCode = "fieldMustBeMoreChars";
+      this.databaseNameLogic.errorArgs = { minLength: this.databaseNameMinLength };
+      return false;
+    }
 
       if (this.databases && this.databaseNameLogic.dirty) {
         const name = this.databaseNameLogic.value.trim();
@@ -204,27 +192,29 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
         if (this.database && this.database.name && FieldUtils.sameLocaleLowerCase(this.database.name.trim(), lower)) {
           newName = false;
         }
-        if (this.databases.some((p) => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)) {
-          this.databaseNameLogic.errorCode = 'nameAlreadyExists2';
+        if (
+          this.databases.some(p => FieldUtils.sameLocaleLowerCase(p.name.trim(), lower) && newName)
+        ) {
+          this.databaseNameLogic.errorCode = "nameAlreadyExists2";
           return false;
         }
       }
     } else {
-      this.databaseNameLogic.errorCode = 'fieldIsRequired';
+      this.databaseNameLogic.errorCode = "fieldIsRequired";
       return false;
     }
-    this.databaseNameLogic.errorCode = '';
+    this.databaseNameLogic.errorCode = "";
     return true;
   }
 
   validateDatabaseNameKey(): boolean {
     if (this.databaseNameLogic.hasValue) {
       if (this.databaseNameLogic.value.length > this.databaseNameMaxLength) {
-        this.databaseNameLogic.errorCode = 'fieldMustBeFewerChars';
+        this.databaseNameLogic.errorCode = "fieldMustBeFewerChars";
         this.databaseNameLogic.errorArgs = { maxLength: this.databaseNameMaxLength };
         return false;
       }
-      this.databaseNameLogic.errorCode = '';
+      this.databaseNameLogic.errorCode = "";
       return true;
     }
   }
@@ -239,7 +229,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.titleBarService.titleBarMode = TitleBarMode.LabEqDatabase;
     this.titleBarService.setTitleBarItem(this.database);
   }
-
+    
   languageChanged() {
     // if you have an UI in this panel, update translated UI here
   }
@@ -249,9 +239,9 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   onBackToDbClicked() {
-    const laborOrEquip = this.isEquipment ? 'equipment' : 'labor';
-    this.router.navigate([laborOrEquip + '/databases']);
-  }
+    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
+    this.router.navigate([laborOrEquip + "/databases"]);
+  }  
 
   onTradeCreateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
@@ -274,7 +264,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onTradeDuplicateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
-    // the trade has already been duplicated with a new id and a unique
+    // the trade has already been duplicated with a new id and a unique 
     // "copy of XYZ" code, so we can just add it
     this.labEqDbsFacade.createTrade(dto);
     this.updateLastModifiedDate();
@@ -301,7 +291,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onCrewDuplicateItem(item: LabEqItem) {
     const dto = item as LabEqCrewDto;
-    // the crew has already been duplicated with a new id and a unique
+    // the crew has already been duplicated with a new id and a unique 
     // "copy of XYZ" code, so we can just add it
     this.labEqDbsFacade.createCrew(dto);
     this.updateLastModifiedDate();
@@ -309,14 +299,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onCrewEditItem(item: LabEqItem) {
     const id = item.id;
-    const laborOrEquip = this.isEquipment ? 'equipment' : 'labor';
-    this.router.navigate([laborOrEquip + '/crews/' + id]);
+    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
+    this.router.navigate([laborOrEquip + "/crews/" + id]);
   }
 
   defaultColumnDisplayName(translocoKey: string, index: number) {
     return this.translation
-      .translate('fieldDisplayNames.labEqRateTable.' + translocoKey)
-      .replace('[[index]]', (index + 1).toString());
+      .translate("fieldDisplayNames.labEqRateTable." + translocoKey)
+      .replace("[[index]]", (index + 1).toString());
   }
 
   onRateTableCreateItem(item: LabEqItem) {
@@ -324,7 +314,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     rateTable.databaseId = this.databaseId;
     rateTable.baseRateColumns = [];
     rateTable.userRateColumns = [];
-
+    
     this.createDefaultCustomRateColumns(rateTable, 3);
     this.createDefaultBaseRateColumns(rateTable, 2);
 
@@ -336,11 +326,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     for (let index = 0; index < defaultColumns; index++) {
       const ur = new UserRateColumn();
       ur.id = FieldUtils.createGuidString();
-      ur.name = this.defaultColumnDisplayName('userRate', index);
-      //applyTo, sumTo and valueType is mandatory
+      ur.name = this.defaultColumnDisplayName("userRate", index);
+      //applyTo, sumTo and valueType is mandatory 
       ur.applyTo = '';
       ur.sumTo = [];
-      ur.valueType = LabEqUserRateColumnType.Amount;
+      ur.valueType =  LabEqUserRateColumnType.Amount;
       rateTable.userRateColumns.push(ur);
     }
   }
@@ -349,7 +339,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     for (let index = 0; index < defaultColumns; index++) {
       const br = new BaseRateColumn();
       br.id = FieldUtils.createGuidString();
-      br.name = this.defaultColumnDisplayName('baseRate', index);
+      br.name = this.defaultColumnDisplayName("baseRate", index);
       rateTable.baseRateColumns.push(br);
     }
   }
@@ -371,10 +361,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onRateTableEditItem(item: LabEqItem) {
     const id = item.id;
-    const laborOrEquip = this.isEquipment ? 'equipment' : 'labor';
+    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
     this.labEqDbsFacade.setSelectedRateTableId(id);
-    this.router.navigate([laborOrEquip + '/ratetables/' + id]);
-  }
+    this.router.navigate([laborOrEquip + "/ratetables/" + id]);
+  }  
 
   onBlendedRateTableCreate(item: LabEqItem) {
     const blendedRateTable = item as LabEqBlendedRateTableDto;
@@ -394,7 +384,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.updateLastModifiedDate();
   }
 
-  updateLastModifiedDate() {
+  updateLastModifiedDate() {    
     if (this.database) {
       this.database.lastModified = new Date();
       this.labEqDbsFacade.updateLabEqDb(this.database);
@@ -402,17 +392,17 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   selectedTableRow(table: LabEqDbTableDefinition) {
-    if (table.tableType != this.crewsTable.tableType) {
+    if(table.tableType != this.crewsTable.tableType) {
       this.crewsTable.selectedRow = undefined;
-    }
-    if (table.tableType != this.blendTable.tableType) {
-      this.blendTable.selectedRow = undefined;
-    }
-    if (table.tableType != this.rateTablesTable.tableType) {
-      this.rateTablesTable.selectedRow = undefined;
-    }
-    if (table.tableType != this.tradesTable.tableType) {
-      this.tradesTable.selectedRow = undefined;
+    } 
+    if(table.tableType != this.blendTable.tableType) {
+      this.blendTable.selectedRow = undefined
+    }  
+    if(table.tableType != this.rateTablesTable.tableType) {
+      this.rateTablesTable.selectedRow = undefined
+    }  
+    if(table.tableType != this.tradesTable.tableType) {
+      this.tradesTable.selectedRow = undefined
     }
   }
 
@@ -421,4 +411,5 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.labEqDbsFacade.updateLabEqDb(this.database);
     this.setBreadcrumbs();
   }
+
 }

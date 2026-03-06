@@ -11,15 +11,15 @@ describe('ArrayExtensions.ts tests', () => {
 
   // Test cases/methods
   it('any() success', () => {
-    expect(subject.some((a) => a === 3)).toBe(true);
+    expect(subject.some(a => a === 3)).toBe(true);
   });
 
   it('any() failure', () => {
-    expect(subject.some((a) => a === 0)).toBe(false);
+    expect(subject.some(a => a === 0)).toBe(false);
   });
 
   it('any() failure on empty array', () => {
-    expect([].some((a) => a == 3)).toBe(false);
+    expect([].some(a => a == 3)).toBe(false);
   });
 
   it('clear() success and set length to 0', () => {
@@ -28,12 +28,12 @@ describe('ArrayExtensions.ts tests', () => {
   });
 
   it('mustFind() success finding a > 2', () => {
-    expect(subject.mustFind((a) => a > 2)).toEqual(3);
+    expect(subject.mustFind(a => a > 2)).toEqual(3);
   });
 
   it('mustFind() failure finding a < 1', () => {
     // Must use ()=> for toThrow
-    expect(() => subject.mustFind((a) => a < 1)).toThrow();
+    expect(() => subject.mustFind(a => a < 1)).toThrow();
   });
 
   it('last() succcess', () => {
@@ -54,10 +54,10 @@ describe('ArrayExtensions.ts tests', () => {
   });
 
   it('findAndRemove() success', () => {
-    expect(subject.findAndRemove((a) => a === 2)).toEqual(2);
+    expect(subject.findAndRemove(a => a === 2)).toEqual(2);
 
     // Not found
-    expect(subject.findAndRemove((a) => a === 7)).toEqual(undefined);
+    expect(subject.findAndRemove(a => a === 7)).toEqual(undefined);
   });
 
   it('replace() success', () => {

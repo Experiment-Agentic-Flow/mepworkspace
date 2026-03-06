@@ -1,12 +1,11 @@
 import { Route } from '@angular/router';
-import {
-  BulkEditComponent,
+import { BulkEditComponent,
   BulkEditCableComponent,
   BulkEditLoadComponent,
   BulkEditSupplyComponent,
   BulkEditDistributionBoardComponent,
-  BulkEditProtectiveDeviceComponent,
-} from '@hcworkspace/electricaldomain/bulkedit/feature';
+  BulkEditProtectiveDeviceComponent
+ } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
   DistributionBoardComponent,
   DistributionBoardDetailsComponent,
@@ -107,7 +106,7 @@ export const appRoutes: Route[] = [
       { path: 'pd', component: BulkEditProtectiveDeviceComponent },
       { path: 'pd/', redirectTo: 'pd', pathMatch: 'prefix' },
       { path: '', component: PageNotFoundComponent, pathMatch: 'full' },
-      { path: '**', component: PageNotFoundComponent, pathMatch: 'full' },
+      { path: '**', component: PageNotFoundComponent, pathMatch: 'full'},
     ],
     canActivate: [DesktopAccessTokenGuard],
   },

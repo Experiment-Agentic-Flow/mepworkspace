@@ -1,6 +1,10 @@
 <div id="graphicalTakeoffContainer">
   <ng-container>
-    <mep-main-graphical-takeoff #canvasBase [hasBottomPanel]="false"> </mep-main-graphical-takeoff>
+    <mep-main-graphical-takeoff
+      #canvasBase
+      [hasBottomPanel]="false"
+    >
+   </mep-main-graphical-takeoff>
   </ng-container>
 </div>
 
@@ -18,7 +22,8 @@
   </ecui-takeoff-calculator>
 </ng-template>
 
-<ng-template #rightCanvasPanelHeaderTemplate> </ng-template>
+<ng-template #rightCanvasPanelHeaderTemplate>
+</ng-template>
 
 <bs-simple-modal #annotationCantLinkModal [id]="'annotationCantLinkModal'"></bs-simple-modal>
 <bs-simple-modal #noAddedItemVisible [id]="'noAddedItemVisible'"></bs-simple-modal>

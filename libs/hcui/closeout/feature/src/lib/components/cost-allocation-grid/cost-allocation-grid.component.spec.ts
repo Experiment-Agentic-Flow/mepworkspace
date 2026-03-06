@@ -506,30 +506,9 @@ describe('CostAllocationGridComponent', () => {
 
     it('should auto-select matching cost items when selectedCostItemIds are present', (done) => {
       const costAllocationsWithQuotes: CostAllocation[] = [
-        {
-          id: 'alloc-q1',
-          description: 'Quote 1',
-          costGroupName: 'Quotes',
-          costItemId: 'quote-1',
-          cost: 100,
-          wbsCostAllocations: [],
-        } as any,
-        {
-          id: 'alloc-q2',
-          description: 'Quote 2',
-          costGroupName: 'Quotes',
-          costItemId: 'quote-2',
-          cost: 200,
-          wbsCostAllocations: [],
-        } as any,
-        {
-          id: 'alloc-l1',
-          description: 'Labor 1',
-          costGroupName: 'IndirectLabor',
-          costItemId: 'labor-1',
-          cost: 300,
-          wbsCostAllocations: [],
-        } as any,
+        { id: 'alloc-q1', description: 'Quote 1', costGroupName: 'Quotes', costItemId: 'quote-1', cost: 100, wbsCostAllocations: [] } as any,
+        { id: 'alloc-q2', description: 'Quote 2', costGroupName: 'Quotes', costItemId: 'quote-2', cost: 200, wbsCostAllocations: [] } as any,
+        { id: 'alloc-l1', description: 'Labor 1', costGroupName: 'IndirectLabor', costItemId: 'labor-1', cost: 300, wbsCostAllocations: [] } as any,
       ];
       fixture.componentRef.setInput('costAllocations', costAllocationsWithQuotes);
       mockMepGrid.dxGrid.instance.selectRows = jest.fn();
@@ -827,7 +806,7 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
     });
   });
-
+  
   describe('refreshGridDimensions', () => {
     it('should call updateDimensions on the dxGrid instance', () => {
       const updateDimensionsMock = jest.fn();

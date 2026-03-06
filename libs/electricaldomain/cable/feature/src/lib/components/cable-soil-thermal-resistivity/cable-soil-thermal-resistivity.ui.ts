@@ -3,11 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject } from '@angu
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
-import {
-  CableFacade,
-  InGroundProperties,
-  InGroundPropertiesOptions,
-} from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -17,17 +13,17 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-cable-soil-thermal-resistivity-ui',
-  imports: [CommonModule, FormsModule, MatSelectModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-soil-thermal-resistivity.ui.html',
-  styleUrls: ['./cable-soil-thermal-resistivity.ui.scss'],
+    selector: 'mep-cable-soil-thermal-resistivity-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-soil-thermal-resistivity.ui.html',
+    styleUrls: ['./cable-soil-thermal-resistivity.ui.scss']
 })
 export class CableSoilThermalResistivityUi implements OnInit {
   inGroudProperties$: Observable<InGroundProperties | undefined>;
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCs$: Observable<number | undefined>;
-  isInputEnabledSignal: Signal<boolean>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   overrideCs: number | null = null;
 
@@ -44,9 +40,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
     this.isOverrideCsValid = true;
     this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
 
-    this.cableFacade.inGroudProperties$
-      .pipe(takeUntilDestroyed())
-      .subscribe((igp) => (this.overrideCs = igp?.overrideCs ?? null));
+    this.cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }
 
   static validationGroup = 'SoilThermalResistivity';
@@ -55,53 +49,61 @@ export class CableSoilThermalResistivityUi implements OnInit {
   readonly csInputName: string = 'cs';
 
   ngOnInit() {
-    const soilThermalResistivityWithOptions = this.cableFacade.soilThermalResistivityWithOptionsSignal();
+      const soilThermalResistivityWithOptions = this.cableFacade.soilThermalResistivityWithOptionsSignal();
 
-    if (soilThermalResistivityWithOptions.options) {
-      const isValid = this.checkIfSoilThermalResistivityValid(
-        soilThermalResistivityWithOptions.value,
-        soilThermalResistivityWithOptions.options
-      );
+      if(soilThermalResistivityWithOptions.options) {
 
-      this.cableFacade.updateDetailsValidationErrors(
-        isValid,
-        CableSoilThermalResistivityUi.validationGroup,
-        this.soilThermalResistivityInputName
-      );
-    }
+        const isValid = this.checkIfSoilThermalResistivityValid(
+          soilThermalResistivityWithOptions.value, 
+          soilThermalResistivityWithOptions.options
+        );
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableSoilThermalResistivityUi.validationGroup,
+          this.soilThermalResistivityInputName
+        );
+      }
 
-    const overrideCsWithOptions = this.cableFacade.overrideCsWithOptionsSignal();
+      const overrideCsWithOptions = this.cableFacade.overrideCsWithOptionsSignal();
 
-    if (overrideCsWithOptions.options && overrideCsWithOptions.elected != null) {
-      const isValid = this.checkIfCsValid(
-        overrideCsWithOptions.value,
-        overrideCsWithOptions.options,
-        overrideCsWithOptions.elected
-      );
+      if(overrideCsWithOptions.options && (overrideCsWithOptions.elected != null)) {
 
-      this.cableFacade.updateDetailsValidationErrors(
-        isValid,
-        CableSoilThermalResistivityUi.validationGroup,
-        this.csInputName
-      );
-    }
+        const isValid = this.checkIfCsValid(
+          overrideCsWithOptions.value, 
+          overrideCsWithOptions.options, 
+          overrideCsWithOptions.elected
+        );
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableSoilThermalResistivityUi.validationGroup,
+          this.csInputName
+        );
+      }
   }
 
   checkIfSoilThermalResistivityValid(str: number | null, opts: NumberOptions): boolean {
-    this.isSoilThermalResistivityValid = str !== null && isNumberValid(str, opts);
+    this.isSoilThermalResistivityValid = (str !== null) && isNumberValid(str, opts);
     return this.isSoilThermalResistivityValid;
   }
 
   onSoilThermalResistivityEditing(model: NgModel, opts: NumberOptions): void {
+ 
     const isValid = this.checkIfSoilThermalResistivityValid(model.value, opts);
-
-    this.cableFacade.updateDetailsValidationErrors(isValid, CableSoilThermalResistivityUi.validationGroup, model.name);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableSoilThermalResistivityUi.validationGroup,
+      model.name
+    );
   }
 
   onSoilThermalResistivityEditComplete(str: number | null, opts: NumberOptions): void {
+ 
     const isValid = this.checkIfSoilThermalResistivityValid(str, opts);
-
-    if (str !== null && isValid) {
+ 
+    if ((str !== null) && isValid) {
       this.cableFacade.soilThermalResUpdated(str);
     }
   }
@@ -112,15 +114,21 @@ export class CableSoilThermalResistivityUi implements OnInit {
   }
 
   onOverrideCsEditing(model: NgModel, opts: NumberOptions, shouldOverrideCs: boolean): void {
+ 
     const isValid = this.checkIfCsValid(model.value, opts, shouldOverrideCs);
-
-    this.cableFacade.updateDetailsValidationErrors(isValid, CableSoilThermalResistivityUi.validationGroup, model.name);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableSoilThermalResistivityUi.validationGroup,
+      model.name
+    );
   }
 
   onOverrideCsEditComplete(overrideCs: number | null, opts: NumberOptions, shouldOverrideCs: boolean): void {
+ 
     const isValid = this.checkIfCsValid(overrideCs, opts, shouldOverrideCs);
-
-    if (overrideCs !== null && isValid) {
+ 
+    if ((overrideCs !== null) && isValid) {
       this.cableFacade.overrideCsUpdated(overrideCs);
     }
   }
@@ -130,18 +138,16 @@ export class CableSoilThermalResistivityUi implements OnInit {
 
     if (!shouldOverrideCs) {
       this.cableFacade.updateDetailsValidationErrors(
-        true,
-        CableSoilThermalResistivityUi.validationGroup,
-        this.csInputName
-      );
+        true, 
+        CableSoilThermalResistivityUi.validationGroup, 
+        this.csInputName);
     }
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
       ComponentId: this.cableFacade.cableIdSignal(),
-      IsSoilThermalResistivityManual: shouldOverrideCs,
-    });
+      IsSoilThermalResistivityManual: shouldOverrideCs });
   }
 
-  onUpdateStr(event: MatSelectChange): void {
+  onUpdateStr(event: MatSelectChange) : void {
     this.cableFacade.soilThermalResUpdated(event.value);
   }
 }

@@ -44,7 +44,7 @@ describe('FiltersComponent', () => {
           useValue: mockActivatedRoute,
         },
         { provide: QueryParamsService, useValue: mockQueryParamsService },
-        provideZoneChangeDetection(),
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -179,7 +179,7 @@ describe('FiltersComponent', () => {
     it('should use formatted camelCase key for filter labels', () => {
       const items = [
         { name: 'Item1', value: 'val1', count: 5 },
-        { name: 'Item2', value: 'val2', count: 3 },
+        { name: 'Item2', value: 'val2', count: 3 }
       ];
 
       const result = component['createFilterData']('alternateManufacturers', items);
@@ -192,7 +192,9 @@ describe('FiltersComponent', () => {
     });
 
     it('should use formatted key for installTypes', () => {
-      const items = [{ name: 'Type1', value: 'type1', count: 2 }];
+      const items = [
+        { name: 'Type1', value: 'type1', count: 2 }
+      ];
 
       const result = component['createFilterData']('installTypes', items);
 
@@ -201,7 +203,9 @@ describe('FiltersComponent', () => {
     });
 
     it('should use formatted key for single word filter types', () => {
-      const items = [{ name: 'Material1', value: 'mat1', count: 1 }];
+      const items = [
+        { name: 'Material1', value: 'mat1', count: 1 }
+      ];
 
       const result = component['createFilterData']('materials', items);
 

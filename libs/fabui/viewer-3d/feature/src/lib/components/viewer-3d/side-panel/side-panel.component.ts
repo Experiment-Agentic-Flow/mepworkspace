@@ -1,17 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  EventEmitter,
-  inject,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  signal,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges, ViewChild } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
@@ -146,7 +133,11 @@ export class SidePanelComponent implements OnInit, OnChanges {
       const fullUrl = `${window.location.origin}${routeUrl}`;
 
       // Open the new window
-      this.detachedWindow = window.open(fullUrl, 'bomPanel', 'scrollbars=yes,resizable=yes');
+      this.detachedWindow = window.open(
+        fullUrl,
+        'bomPanel',
+        'scrollbars=yes,resizable=yes'
+      );
 
       if (this.detachedWindow) {
         this.detachedWindowOpen.set(true);
@@ -291,21 +282,12 @@ export class SidePanelComponent implements OnInit, OnChanges {
     if (!fullName) return false;
 
     const stateChangePatterns = [
-      'columns',
-      'sorting',
-      'searchPanel',
-      'grouping',
-      'filterRow',
-      'headerFilter',
-      '.visible',
-      '.visibleIndex',
-      '.width',
-      '.sortOrder',
-      '.sortIndex',
-      '.groupIndex',
+      'columns', 'sorting', 'searchPanel', 'grouping',
+      'filterRow', 'headerFilter', '.visible', '.visibleIndex',
+      '.width', '.sortOrder', '.sortIndex', '.groupIndex'
     ];
 
-    return stateChangePatterns.some((pattern) => fullName.includes(pattern));
+    return stateChangePatterns.some(pattern => fullName.includes(pattern));
   }
 
   private scheduleGridStateBroadcast(): void {
@@ -349,4 +331,5 @@ export class SidePanelComponent implements OnInit, OnChanges {
       this.detachedWindowMonitorId = null;
     }
   }
+
 }

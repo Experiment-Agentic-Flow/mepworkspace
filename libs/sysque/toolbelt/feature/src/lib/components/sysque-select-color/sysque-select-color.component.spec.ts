@@ -16,9 +16,11 @@ describe('SysqueSelectBoxComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueSelectColorComponent, MockComponent(DxSelectBoxComponent)],
-      imports: [CommonModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [provideZoneChangeDetection()],
+      imports: [ CommonModule],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSelectColorComponent);

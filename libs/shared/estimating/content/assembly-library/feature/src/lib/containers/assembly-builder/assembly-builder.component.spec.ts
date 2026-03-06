@@ -131,7 +131,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyBuilderComponent, {

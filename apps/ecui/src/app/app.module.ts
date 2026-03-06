@@ -61,7 +61,9 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import {
+  SharedLayersDataAccessModule,
+} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
@@ -81,7 +83,9 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import {
+  SharedDrawingsFeatureModule,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -164,11 +168,7 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import {
-  COMPANY_SETUP_FEATURE_KEY,
-  companySetupReducer,
-  initialCompanySetupState,
-} from './+state/company-setup/company-setup.reducer';
+import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 const browserWindow = window || {};
@@ -278,7 +278,7 @@ const env = browserWindow['__environment'] || {};
     },
     provideUserCompanySettingsConfig(() => {
       return {
-        feature_companyDetails: signal(environment.featureCompanyDetails),
+        feature_companyDetails: signal(environment.featureCompanyDetails)
       };
     }),
   ],
@@ -301,12 +301,12 @@ const env = browserWindow['__environment'] || {};
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     MultiWindowModule.forRoot({
-      keyPrefix: 'ngxmw_',
-      heartbeat: 1000,
-      newWindowScan: 5000,
-      messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
-      windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
-      windowSaveStrategy: WindowSaveStrategy.NONE,
+        keyPrefix: 'ngxmw_',
+        heartbeat: 1000,
+        newWindowScan: 5000,
+        messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
+        windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
+        windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     UtilsCommonModule,
     SharedEstimatesFeatureModule,
@@ -317,13 +317,13 @@ const env = browserWindow['__environment'] || {};
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
     StoreModule.forRoot(reducers, {
-      metaReducers,
-      runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
-      },
+        metaReducers,
+        runtimeChecks: {
+            strictStateImmutability: true,
+            strictActionImmutability: true,
+            strictStateSerializability: false,
+            strictActionSerializability: false,
+        },
     }),
     StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
@@ -354,12 +354,7 @@ const env = browserWindow['__environment'] || {};
     WjGridModule,
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
-    EffectsModule.forRoot([
-      LoginOrchestrationEffects,
-      OrchestrationEffects,
-      MepAuthenticateEffects,
-      CompanySetupEffects,
-    ]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects, CompanySetupEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
@@ -369,9 +364,10 @@ const env = browserWindow['__environment'] || {};
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedPlatformProjectsDataAccessModule,
-  ],
+],
   bootstrap: [AppComponent],
 })
+
 export class AppModule {
   constructor(service: TranslocoService) {
     let cultureLanguage = getBrowserCultureLang();

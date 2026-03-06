@@ -66,7 +66,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.isEstimateItemReplaced).toEqual(false);
     });
 
-    it('should set isAssemblyReplaced to false ', () => {
+     it('should set isAssemblyReplaced to false ', () => {
       const action = EstimateTakeoffActions.clearSelectedLineItem();
       const currentState: EstimateTakeoffState = {
         ...initialState,
@@ -547,16 +547,14 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.isDuplicatedSuccessfully).toBe(false);
     });
   });
-
+  
   describe('updateLineItemsQuantities', () => {
     it('updateLineItemsQuantities should reset the isEstimateItemError flag when called', () => {
       const currentState: EstimateTakeoffState = {
         ...initialState,
-        isEstimateItemError: true,
+       isEstimateItemError: true,
       };
-      const action = EstimateTakeoffActions.updateLineItemsQuantities({
-        quantityUpdates: [{ itemId: '123', count: 5, length: 2 }],
-      });
+      const action = EstimateTakeoffActions.updateLineItemsQuantities({ quantityUpdates: [{ itemId: '123', count: 5, length: 2 }] });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(result.isEstimateItemError).toBe(false);
@@ -911,19 +909,14 @@ describe('EstimateTakeoff Reducer', () => {
         isAssemblyReplaced: true,
       };
 
-      const action = EstimateTakeoffActions.replaceAssembly({
-        estimateId: 'est123',
-        assemblyToReplace: <EstimateLineItem>{},
-        selectedReplacementAssembly: <EstimateLineItem>{},
-        isReplaceAllEnabled: false,
-      });
+      const action = EstimateTakeoffActions.replaceAssembly({ estimateId: 'est123', assemblyToReplace: <EstimateLineItem>{}, selectedReplacementAssembly: <EstimateLineItem>{}, isReplaceAllEnabled: false } );
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(result).toBeDefined();
       expect(result.isAssemblyReplaced).toBe(false);
     });
   });
-
+  
   describe('replaceAssemblySuccess', () => {
     it('should set isAssemblyReplaced to true and selectedEstimateLineItem to undefined', () => {
       const currentState: EstimateTakeoffState = {
@@ -933,7 +926,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       const action = EstimateTakeoffActions.replaceAssemblySuccess({
         newDescription: 'New Assembly Description',
-        takeoffIds: ['assembly-id-1'],
+        takeoffIds: ['assembly-id-1']
       });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 

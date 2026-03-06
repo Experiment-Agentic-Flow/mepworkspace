@@ -288,7 +288,9 @@ describe('SidePanelComponent', () => {
     component.onGridOptionChanged(event);
     tick();
 
-    expect(channel.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'GRID_STATE_CHANGE' }));
+    expect(channel.postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'GRID_STATE_CHANGE' })
+    );
   }));
 
   it('should not broadcast grid state while applying remote state', fakeAsync(() => {

@@ -58,9 +58,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
-  isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DxLoaderReplacement
-  );
+  isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DxLoaderReplacement);
   transactionId: string = Guid.create().toString();
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
 

@@ -11,7 +11,7 @@ import { CableService } from '../services/cable.services';
 import * as CableActions from './cable.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { CableDataAccessConfig } from '../config/cable.config';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco'
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { AllowanceType, CableEntity, CableLength, ViewCable } from './cable.models';
 
@@ -36,8 +36,8 @@ function createCableFacade(options: { isInGround?: boolean } = {}): Partial<Cabl
     fetchedProjectId$: of(mockProjectId),
     fetchedCableId$: of(mockCableId),
     fetchedCableThermalSettingsOptions$: of({ isInGround: options.isInGround ?? false }),
-  };
-}
+    };
+  }
 
 describe('CableEffects', () => {
   let actions$: Observable<any>;
@@ -67,15 +67,14 @@ describe('CableEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientModule,
+      imports: [HttpClientModule
+        ,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: [languageEnglish],
-            defaultLang: languageEnglish,
-          },
-        }),
+            defaultLang: languageEnglish,   }
+        })
       ],
       providers: [
         CableEffects,
@@ -97,11 +96,7 @@ describe('CableEffects', () => {
 
   describe('getCableOptionsWithCurrentState$', () => {
     it('should dispatch updateCableOptionsSuccess when service returns successfully and applyAfterChangeState is false', () => {
-      const action = CableActions.updateCableOptions({
-        projectId: mockProjectId,
-        cableId: mockCableId,
-        cable: {} as ViewCable,
-      });
+      const action = CableActions.updateCableOptions({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const response = {} as CableEntity;
       const outcome = CableActions.updateCableOptionsSuccess({ cable: response });
       const expected = cold('a', { a: outcome });
@@ -114,18 +109,10 @@ describe('CableEffects', () => {
     });
 
     it('should dispatch updateCableOptionsSuccess and applyCableChanges when applyAfterChangeState is true', () => {
-      const action = CableActions.updateCableOptions({
-        projectId: mockProjectId,
-        cableId: mockCableId,
-        cable: {} as ViewCable,
-      });
+      const action = CableActions.updateCableOptions({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const response = {} as CableEntity;
       const outcome1 = CableActions.updateCableOptionsSuccess({ cable: response });
-      const outcome2 = CableActions.applyCableChanges({
-        projectId: mockProjectId,
-        cableId: mockCableId,
-        cable: {} as ViewCable,
-      });
+      const outcome2 = CableActions.applyCableChanges({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const expected = cold('(ab)', { a: outcome1, b: outcome2 });
 
       actions$ = hot('a', { a: action });
@@ -137,11 +124,7 @@ describe('CableEffects', () => {
     });
 
     it('should dispatch updateCableOptionsFailure when service throws error', () => {
-      const action = CableActions.updateCableOptions({
-        projectId: mockProjectId,
-        cableId: mockCableId,
-        cable: {} as ViewCable,
-      });
+      const action = CableActions.updateCableOptions({ projectId: mockProjectId, cableId: mockCableId, cable: {} as ViewCable });
       const error = new Error('fail');
       const outcome = CableActions.updateCableOptionsFailure({ error });
       const expected = cold('a', { a: outcome });
@@ -212,155 +195,155 @@ describe('CableEffects', () => {
   });
 
   describe('getCalculatedCa$', () => {
-    it('should dispatch getCalculatedCaSuccess when service returns successfully and applyAfterChangeState is false', () => {
-      const action = CableActions.getCalculatedCa();
-      const response = 21.5;
-      const outcome = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
-      const expected = cold('a', { a: outcome });
-      actions$ = hot('a', { a: action });
-      cableService.getCalculatedCa.mockReturnValue(cold('a', { a: response }));
-      applyService.applyAfterChangeState = false;
-      expect(effects.getCalculatedCa$).toBeObservable(expected);
-    });
+     it('should dispatch getCalculatedCaSuccess when service returns successfully and applyAfterChangeState is false', () => {
+       const action = CableActions.getCalculatedCa();
+       const response = 21.5;
+       const outcome = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
+       const expected = cold('a', { a: outcome })
+       actions$ = hot('a', { a: action });
+       cableService.getCalculatedCa.mockReturnValue(cold('a', { a: response }));
+       applyService.applyAfterChangeState = false;
+       expect(effects.getCalculatedCa$).toBeObservable(expected);
+     });
 
-    it('should dispatch getCalculatedCaSuccess and applyCableChanges when applyAfterChangeState is true', () => {
-      const action = CableActions.getCalculatedCa();
-      const response = 33.7;
+     it('should dispatch getCalculatedCaSuccess and applyCableChanges when applyAfterChangeState is true', () => {
+       const action = CableActions.getCalculatedCa();
+       const response = 33.7;
 
-      const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
-      const outcome2 = CableActions.applyCableChanges({
-        projectId: mockProjectId,
-        cableId: mockCableId,
-        cable: {
-          ...mockCable,
-          cableThermalSettings: {
-            ...mockCable.cableThermalSettings,
-            temperature: mockCable.cableThermalSettings.temperature,
-          },
-        },
-      });
-      const expected = cold('(ab)', { a: outcome1, b: outcome2 });
-      actions$ = hot('a', { a: action });
-      cableService.getCalculatedCa.mockReturnValue(cold('a', { a: response }));
-      applyService.applyAfterChangeState = true;
-      expect(effects.getCalculatedCa$).toBeObservable(expected);
-      expect(applyService.applyAfterChangeState).toBe(false);
-    });
+       const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
+       const outcome2 = CableActions.applyCableChanges({
+         projectId: mockProjectId,
+         cableId: mockCableId,
+         cable: {
+           ...mockCable,
+           cableThermalSettings: {
+             ...mockCable.cableThermalSettings,
+             temperature: mockCable.cableThermalSettings.temperature,
+           },
+         },
+       });
+       const expected = cold('(ab)', { a: outcome1, b: outcome2 });
+       actions$ = hot('a', { a: action });
+       cableService.getCalculatedCa.mockReturnValue(cold('a', { a: response }));
+       applyService.applyAfterChangeState = true
+       expect(effects.getCalculatedCa$).toBeObservable(expected);
+       expect(applyService.applyAfterChangeState).toBe(false);
+     });
 
-    it('should dispatch getCalculatedCaFailure when service throws error', () => {
-      const action = CableActions.getCalculatedCa();
-      const error = { message: 'fail', error: { errors: ['some error'] } };
-      const outcome = CableActions.getCalculatedCaFailure({ error });
-      const expected = cold('a', { a: outcome });
+     it('should dispatch getCalculatedCaFailure when service throws error', () => {
+       const action = CableActions.getCalculatedCa();
+       const error = { message: 'fail', error: { errors: ['some error'] } };
+       const outcome = CableActions.getCalculatedCaFailure({ error });
+       const expected = cold('a', { a: outcome })
 
-      actions$ = hot('a', { a: action });
-      cableService.getCalculatedCa.mockReturnValue(cold('#', {}, error));
-      applyService.applyAfterChangeState = false;
+       actions$ = hot('a', { a: action });
+       cableService.getCalculatedCa.mockReturnValue(cold('#', {}, error));
+       applyService.applyAfterChangeState = false
 
-      expect(effects.getCalculatedCa$).toBeObservable(expected);
-    });
+       expect(effects.getCalculatedCa$).toBeObservable(expected);
+     })
 
-    it('should dispatch getCalculatedCaSuccess and applyCableChanges using getCalculatedCtg when isInGround is true', () => {
+     it('should dispatch getCalculatedCaSuccess and applyCableChanges using getCalculatedCtg when isInGround is true', () => {
+
       isInGround = true;
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        imports: [
-          HttpClientModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: [languageEnglish],
-              defaultLang: languageEnglish,
-            },
-          }),
-        ],
-        providers: [
-          CableEffects,
-          provideMockActions(() => actions$),
-          CableDataAccessConfig,
-          provideMockStore(),
-          { provide: CableFacade, useFactory: () => createCableFacade({ isInGround }) },
-          { provide: CableService, useValue: cableService },
-          { provide: ApplyStateService, useValue: applyService },
-        ],
+      imports: [HttpClientModule,
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: [languageEnglish],
+          defaultLang: languageEnglish,
+        }
+      })
+      ],
+      providers: [
+        CableEffects,
+        provideMockActions(() => actions$),
+        CableDataAccessConfig,
+        provideMockStore(),
+        { provide: CableFacade, useFactory: () => createCableFacade({ isInGround }) },
+        { provide: CableService, useValue: cableService },
+        { provide: ApplyStateService, useValue: applyService },
+      ],
       });
       effects = TestBed.inject(CableEffects);
 
-      const action = CableActions.getCalculatedCa();
-      const response = 99.9;
+       const action = CableActions.getCalculatedCa();
+       const response = 99.9;
 
-      const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
-      const outcome2 = CableActions.applyCableChanges({
-        projectId: mockProjectId,
-        cableId: mockCableId,
-        cable: {
-          ...mockCable,
-          cableThermalSettings: {
-            ...mockCable.cableThermalSettings,
-            temperature: mockCable.cableThermalSettings.temperature,
-          },
-        },
-      });
-      const expected = cold('(ab)', { a: outcome1, b: outcome2 });
-      actions$ = hot('a', { a: action });
+       const outcome1 = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
+       const outcome2 = CableActions.applyCableChanges({
+         projectId: mockProjectId,
+         cableId: mockCableId,
+         cable: {
+           ...mockCable,
+           cableThermalSettings: {
+             ...mockCable.cableThermalSettings,
+             temperature: mockCable.cableThermalSettings.temperature,
+           },
+         },
+       });
+       const expected = cold('(ab)', { a: outcome1, b: outcome2 });
+       actions$ = hot('a', { a: action });
 
-      cableService.getCalculatedCtg.mockReturnValue(cold('a', { a: response }));
-      applyService.applyAfterChangeState = true;
+       cableService.getCalculatedCtg.mockReturnValue(cold('a', { a: response }));
+       applyService.applyAfterChangeState = true;
 
-      expect(effects.getCalculatedCa$).toBeObservable(expected);
-      expect(applyService.applyAfterChangeState).toBe(false);
-    });
+       expect(effects.getCalculatedCa$).toBeObservable(expected);
+       expect(applyService.applyAfterChangeState).toBe(false);
+     });
 
-    it('should dispatch getCalculatedCaFailure when getCalculatedCtg throws error', () => {
+     it('should dispatch getCalculatedCaFailure when getCalculatedCtg throws error', () => {
+
       isInGround = true;
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        imports: [
-          HttpClientModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: [languageEnglish],
-              defaultLang: languageEnglish,
-            },
-          }),
-        ],
-        providers: [
-          CableEffects,
-          provideMockActions(() => actions$),
-          CableDataAccessConfig,
-          provideMockStore(),
-          { provide: CableFacade, useFactory: () => createCableFacade({ isInGround }) },
-          { provide: CableService, useValue: cableService },
-          { provide: ApplyStateService, useValue: applyService },
-        ],
+      imports: [HttpClientModule,
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: [languageEnglish],
+          defaultLang: languageEnglish,
+        }
+      })
+      ],
+      providers: [
+        CableEffects,
+        provideMockActions(() => actions$),
+        CableDataAccessConfig,
+        provideMockStore(),
+        { provide: CableFacade, useFactory: () => createCableFacade({ isInGround }) },
+        { provide: CableService, useValue: cableService },
+        { provide: ApplyStateService, useValue: applyService },
+      ],
       });
       effects = TestBed.inject(CableEffects);
 
-      const action = CableActions.getCalculatedCa();
-      const error = { message: 'fail', error: { errors: ['ctg error'] } };
-      const expected = cold('a', { a: CableActions.getCalculatedCaFailure({ error }) });
+       const action = CableActions.getCalculatedCa();
+       const error = { message: 'fail', error: { errors: ['ctg error'] } };
+       const expected = cold('a', { a: CableActions.getCalculatedCaFailure({ error }) });
+       actions$ = hot('a', { a: action });
+       cableService.getCalculatedCtg.mockReturnValue(cold('#', {}, error));
+       applyService.applyAfterChangeState = false;
+       expect(effects.getCalculatedCa$).toBeObservable(expected);
+     });
+  });
+
+    it('should dispatch updateCableOptions when setOverrideDesignAllowanceType is dispatched', () => {
+      const action = CableActions.setOverrideDesignAllowanceType({
+        overrideDesignAllowanceType: AllowanceType.Percentage
+      });
+      const expected = CableActions.updateCableOptions({
+        projectId: mockProjectId,
+        cableId: mockCableId,
+        cable: mockCable,
+      });
+
       actions$ = hot('a', { a: action });
-      cableService.getCalculatedCtg.mockReturnValue(cold('#', {}, error));
-      applyService.applyAfterChangeState = false;
-      expect(effects.getCalculatedCa$).toBeObservable(expected);
-    });
-  });
 
-  it('should dispatch updateCableOptions when setOverrideDesignAllowanceType is dispatched', () => {
-    const action = CableActions.setOverrideDesignAllowanceType({
-      overrideDesignAllowanceType: AllowanceType.Percentage,
+      expect(effects.callCableActionsUpdateCableOptions$).toBeObservable(cold('a', { a: expected }));
     });
-    const expected = CableActions.updateCableOptions({
-      projectId: mockProjectId,
-      cableId: mockCableId,
-      cable: mockCable,
-    });
-
-    actions$ = hot('a', { a: action });
-
-    expect(effects.callCableActionsUpdateCableOptions$).toBeObservable(cold('a', { a: expected }));
-  });
 
   describe('getBulkCables$', () => {
     it('should dispatch getBulkCablesSuccess when service returns successfully', () => {

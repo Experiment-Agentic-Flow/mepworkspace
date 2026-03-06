@@ -28,7 +28,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  TakeoffAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
@@ -989,3 +991,4 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 }
+

@@ -51,8 +51,8 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
-    getDataSourceConfiguration() {},
-    getAuditTrailDataSource() {},
+    getDataSourceConfiguration() { },
+    getAuditTrailDataSource() { },
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
@@ -165,7 +165,10 @@ describe('TakeoffAuditTrailComponent', () => {
       });
 
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getAuditTrailDataSource');
+      const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(
+        estimateLineItemService,
+        'getAuditTrailDataSource'
+      );
       const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
 
       const testFixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -175,7 +178,9 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
       expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
 
-      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(estimateId);
+      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
+        estimateId
+      );
     });
   });
 

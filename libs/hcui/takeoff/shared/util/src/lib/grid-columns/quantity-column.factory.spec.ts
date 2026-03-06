@@ -47,8 +47,7 @@ describe('QuantityColumnFactory', () => {
     });
 
     it('should create a length column', () => {
-      const column = service.createQuantityColumn(
-        'length',
+      const column = service.createQuantityColumn('length',
         { templateName: 'countCell', component: {} as any },
         { templateName: 'countEditCell', component: {} as any }
       );
@@ -66,12 +65,10 @@ describe('QuantityColumnFactory', () => {
     });
 
     it('should create a column with custom allowFiltering option', () => {
-      const column = service.createQuantityColumn(
-        'count',
+      const column = service.createQuantityColumn('count',
         { templateName: 'countCell', component: {} as any },
         { templateName: 'countEditCell', component: {} as any },
-        false
-      );
+        false);
 
       expect(column.allowFiltering).toBe(false);
       expect(column.calculateFilterExpression).toBeDefined();
@@ -79,7 +76,9 @@ describe('QuantityColumnFactory', () => {
     });
 
     it('should create a column with custom allowEditing option false, if there is no cellEdit template provided', () => {
-      const column = service.createQuantityColumn('length', { templateName: 'countCell', component: {} as any });
+      const column = service.createQuantityColumn('length',
+        { templateName: 'countCell', component: {} as any },
+      );
 
       expect(column.dataField).toBe('length');
       expect(column.name).toBe('length');

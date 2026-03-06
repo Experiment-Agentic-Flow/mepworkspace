@@ -121,7 +121,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     this.initializeTabs();
     this.gridOptions = this.gridConfig.getGridOptions(
-      [],
+      [], 
       () => this.onCreateNewTagClick(),
       (e) => this.onRowUpdating(e)
     );
@@ -132,7 +132,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    */
   private onRowUpdating(e: any): void {
     const selectedAllocations = this.selectedCostAllocations();
-
+    
     if (selectedAllocations.length === 0) {
       return;
     }
@@ -175,10 +175,12 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     if (selectedAllocations.length === 1) {
       // Use the store's costAllocations to get the latest data after updates
-      const costAllocation =
-        this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) ?? selectedAllocations[0];
-
-      const wbsAllocation = costAllocation.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id);
+      const costAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) 
+        ?? selectedAllocations[0];
+      
+      const wbsAllocation = costAllocation.wbsCostAllocations?.find(
+        (wbs) => wbs.tagId === node.id
+      );
       allocatedPercentage = wbsAllocation?.allocatedPercentage ?? 0;
       allocatedCost = wbsAllocation?.allocatedCost ?? 0;
     }
@@ -247,7 +249,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       instance.refresh();
     } else {
       this.gridOptions = this.gridConfig.getGridOptions(
-        items,
+        items, 
         () => this.onCreateNewTagClick(),
         (e) => this.onRowUpdating(e)
       );

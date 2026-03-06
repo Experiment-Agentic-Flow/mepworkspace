@@ -372,6 +372,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         canSignOut: authenticateApi.hasIdToken,
         useNewUserProfilePanel: authenticateApi.hasIdToken,
         networkUrl: signal('https://networkcommunity.trimble.com/livecount-608'),
+        
       };
     }),
     provideSchedulesListDeletionHandler(),

@@ -81,9 +81,7 @@ export const AssembliesFormulaCalculatorState = signalStore(
     },
     setFormulaResultValue(formulaResultValue: number): void {
       const formulaResult = store.formulaResult();
-      patchState(store, {
-        formulaResult: new FormulaResult(formulaResult.id, formulaResult.name, formulaResultValue, formulaResult.unit),
-      });
+      patchState(store, { formulaResult: new FormulaResult(formulaResult.id, formulaResult.name, formulaResultValue, formulaResult.unit) });
     },
     setMessages(primaryErrorMessage: string, primaryWarningMessage: string): void {
       patchState(store, { primaryErrorMessage, primaryWarningMessage });

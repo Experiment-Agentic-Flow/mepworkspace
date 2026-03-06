@@ -79,9 +79,7 @@
       min-height: 24px;
       padding: 4px 12px;
       background-color: #ffffff; // var(--fab-color-surface-primary)
-      transition:
-        border-color 0.2s,
-        background-color 0.2s;
+      transition: border-color 0.2s, background-color 0.2s;
 
       &:hover {
         border-color: var(--modus-wc-color-primary, #0063a3);
@@ -223,7 +221,7 @@
     .dx-toolbar-button {
       .dx-widget.dx-button {
         visibility: hidden;
-      }
     }
+  }
   }
 }

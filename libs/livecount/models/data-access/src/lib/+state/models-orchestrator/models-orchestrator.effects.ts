@@ -18,11 +18,7 @@ import {} from '../../api-services/models-orchestrator-api.service';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { of, merge } from 'rxjs';
 import { ModelsFacade } from '../models.facade';
-import {
-  ModelConversionProgress,
-  ModelConversionResponse,
-  STAGE_PROGRESS_MAP as MODEL_CONVERSION_PROGRESS_MAP,
-} from '@hcworkspace/livecount/models/model';
+import { ModelConversionProgress, ModelConversionResponse, STAGE_PROGRESS_MAP as MODEL_CONVERSION_PROGRESS_MAP } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from '../models.actions';
 
 const ngrxSignalr = {
@@ -68,14 +64,16 @@ export class ModelsOrchestratorEffects {
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName == this.modelSagaHubURI.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onModelConversionSuccess$ = hub.on<ModelConversionResponse>('ModelConversionCompleted').pipe(
-          map((message) => {
-            return ModelsActions.updateJobModelFileDownloadUrl({
-              jobModelId: message.jobModelId,
-              downloadUrl: message.modelFileDownloadUrl,
-            });
-          })
-        );
+        const onModelConversionSuccess$ = hub
+          .on<ModelConversionResponse>('ModelConversionCompleted')
+          .pipe(
+            map((message) => {
+              return ModelsActions.updateJobModelFileDownloadUrl({
+                jobModelId: message.jobModelId,
+                downloadUrl: message.modelFileDownloadUrl
+              });
+            })
+          );
         const onModelConversionFailure$ = hub.on<any>('ModelConversionFailed').pipe(
           map((message) => {
             const jobModelId = message.jobModelId;
@@ -123,18 +121,17 @@ export class ModelsOrchestratorEffects {
       })
     )
   );
-
+  
   // Non-dispatching effect for logging SignalR errors
-  hubError$ = createEffect(
-    () =>
-      this.actionsHub$.pipe(
-        ofType(signalrError),
-        filter((action) => action.hubName == this.modelSagaHubURI.hubName),
-        map((status) => {
-          // Log the error but don't dispatch an action
-          console.error('SignalR Hub Error:', status.error);
-        })
-      ),
+  hubError$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrError),
+      filter((action) => action.hubName == this.modelSagaHubURI.hubName),
+      map((status) => {
+        // Log the error but don't dispatch an action
+        console.error('SignalR Hub Error:', status.error);
+      })
+    ),
     { dispatch: false } // Set to non-dispatching
   );
 }

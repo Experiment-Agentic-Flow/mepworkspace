@@ -12,9 +12,11 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   providedIn: 'root',
 })
 export class LassoToolbarButtonsConfig {
+
   readonly designationsAutoCreateMultiRectEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_Designations_AutoCreate_MR
-  );
+      FeatureFlags.TruEst_DEV_Designations_AutoCreate_MR
+    );
+  
 
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -22,9 +24,11 @@ export class LassoToolbarButtonsConfig {
     private translocoService: TranslocoService,
     private featureFlagsApi: FeatureFlagsApi,
     private schedulesApi: SchedulesApi
-  ) {}
+  ) {
 
-  readonly showHidePreviewPanel: ToolbarButtonData = {
+  }
+ 
+   readonly showHidePreviewPanel: ToolbarButtonData = {
     onClick: () => {
       this.schedulesApi.onShowHideAISChedulesPreviewPanelClicked();
     },
@@ -49,44 +53,44 @@ export class LassoToolbarButtonsConfig {
       })
     ),
     isDisabled$: combineLatest([
-      this.schedulesApi.aiSelectedDrawing$,
+      this.schedulesApi.aiSelectedDrawing$, 
       this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$,
-      this.sharedGraphicalTakeoffFacade.selectionRectangles$,
+      this.sharedGraphicalTakeoffFacade.selectionRectangles$
     ]).pipe(
       map(([drawing, selectionRectangleInProgress, selectionRectangles]) => {
         if (this.designationsAutoCreateMultiRectEnabled() === true) {
           return !drawing || !!selectionRectangleInProgress;
-        } else {
+        }else{
           return !drawing || !!selectionRectangleInProgress || selectionRectangles.length > 0;
         }
+
       })
     ),
-    tooltipText$: combineLatest([
-      this.schedulesApi.aiSelectedDrawing$,
-      this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$,
-      this.sharedGraphicalTakeoffFacade.canvasTool$,
-      this.sharedGraphicalTakeoffFacade.selectionRectangles$,
-    ]).pipe(
+    tooltipText$: combineLatest(
+      [
+        this.schedulesApi.aiSelectedDrawing$, 
+        this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$, 
+        this.sharedGraphicalTakeoffFacade.canvasTool$,
+        this.sharedGraphicalTakeoffFacade.selectionRectangles$
+      ]).pipe(
       map(([drawing, selectionRectangleInProgress, canvasTool, selectionRectangles]) => {
         if (this.designationsAutoCreateMultiRectEnabled() === true) {
-          if (
-            canvasTool?.name === MiscFabricGroupType.selectionRectangle ||
-            (!!drawing && !!selectionRectangleInProgress)
-          ) {
+          if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangleInProgress)) {
             return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
-          } else {
-            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
           }
-        } else if (
-          canvasTool?.name === MiscFabricGroupType.selectionRectangle ||
-          (!!drawing && !!selectionRectangleInProgress) ||
-          (!!drawing && selectionRectangles.length > 0)
-        ) {
-          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
-        } else {
-          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+          else{
+            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip')
+          }
         }
-      })
+        else if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) 
+          || (!!drawing && !!selectionRectangleInProgress) || !!drawing && selectionRectangles.length > 0) {
+            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+          }
+          else{
+            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip')
+          }
+        }
+      )
     ),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     id: 'canvasToolLasso',
@@ -106,10 +110,10 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: combineLatest([
       this.sharedGraphicalTakeoffFacade.canvasMode$,
-      this.schedulesApi.aiSelectedDrawing$,
+      this.schedulesApi.aiSelectedDrawing$, 
     ]).pipe(map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)),
     //TODO: Logic for disabled state
-    isDisabled$: this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isDisabled$:  this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     id: 'canvasToolPan',
@@ -141,7 +145,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
     //TODO: Logic for disabled state
-    isDisabled$: this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isDisabled$:  this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     id: 'canvasToolZoomOut',

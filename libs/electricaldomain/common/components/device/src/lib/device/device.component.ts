@@ -18,12 +18,7 @@ import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { timer } from 'rxjs';
-import {
-  formatDeviceRating,
-  getDeviceName,
-  getDeviceUITypeName,
-  provideUiConfig,
-} from '../../../../../data-access/src/lib/common.functions';
+import { formatDeviceRating, getDeviceName, getDeviceUITypeName, provideUiConfig } from '../../../../../data-access/src/lib/common.functions';
 import {
   CircuitProtectionDeviceType,
   DefaultRegulation,
@@ -113,13 +108,14 @@ export class DeviceComponent implements OnInit {
     this.isDeviceAdded.set(onOff);
     const aptrinsicObject = {
       IsProtectiveDeviceOn: onOff,
-      DeviceUIType: getDeviceUITypeName(this.deviceType),
+      DeviceUIType: getDeviceUITypeName(this.deviceType)
     };
 
     if (onOff) {
       this.addDevice.emit(this.deviceType);
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, aptrinsicObject);
-    } else {
+    }
+    else {
       this.removeDevice.emit(this.deviceType);
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, aptrinsicObject);
     }
@@ -229,7 +225,7 @@ export class DeviceComponent implements OnInit {
         this.deviceValue.family,
         this.deviceValue.type,
         this.deviceValue.protection,
-        formattedRating,
+        formattedRating
       ].join(' '),
       IsExemptedFromEarthFaultSelectivityChecks: isChecked,
     };

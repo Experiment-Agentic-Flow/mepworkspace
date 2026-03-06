@@ -45,7 +45,7 @@
 export function collectDeepDifferences(
   expected: unknown,
   actual: unknown,
-  keysToRemove: Set<string>,
+  keysToRemove: Set<string>, 
   keysToIgnore: string[] = []
 ): string[] {
   const actualComparable = sanitizeComparisonValue(actual, keysToRemove);
@@ -62,17 +62,15 @@ export function collectDeepDifferences(
 }
 
 function sanitizeComparisonValue(value: unknown, keysToRemove: Set<string>): unknown {
-  return JSON.parse(
-    JSON.stringify(value, (key, currentValue) => {
-      if (keysToRemove.has(key)) {
-        return undefined;
-      }
-      if (currentValue === null) {
-        return undefined;
-      }
-      return currentValue;
-    })
-  );
+  return JSON.parse(JSON.stringify(value, (key, currentValue) => {
+    if (keysToRemove.has(key)) {
+      return undefined;
+    }
+    if (currentValue === null) {
+      return undefined;
+    }
+    return currentValue;
+  }));
 }
 
 function collectDeepDifferencesInternal(
@@ -103,9 +101,7 @@ function collectDeepDifferencesInternal(
     const actualArray = actual as unknown[];
 
     if (expectedArray.length !== actualArray.length) {
-      differences.push(
-        `${path}: array length mismatch (expected ${expectedArray.length}, actual ${actualArray.length})`
-      );
+      differences.push(`${path}: array length mismatch (expected ${expectedArray.length}, actual ${actualArray.length})`);
     }
 
     const maxLength = Math.max(expectedArray.length, actualArray.length);
@@ -154,7 +150,9 @@ function collectDeepDifferencesInternal(
     }
   }
 
-  differences.push(`${path}: expected ${formatValue(expected)} but got ${formatValue(actual)}`);
+  differences.push(
+    `${path}: expected ${formatValue(expected)} but got ${formatValue(actual)}`
+  );
 }
 
 function normalizeIgnorePattern(pattern: string): string[] {

@@ -9,7 +9,9 @@ describe('SupplyFaultLevelCalculatorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SupplyFaultLevelCalculatorComponent],
-      providers: [provideZoneChangeDetection()],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

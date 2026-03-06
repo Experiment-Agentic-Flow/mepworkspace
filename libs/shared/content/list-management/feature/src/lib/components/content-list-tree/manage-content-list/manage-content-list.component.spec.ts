@@ -32,7 +32,9 @@ describe('ManageContentListComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade }, provideZoneChangeDetection()],
+      providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade },
+        provideZoneChangeDetection()
+      ],
       declarations: [ManageContentListComponent, MockComponent(DxiToolbarItemComponent)],
     }).compileComponents();
   }));
@@ -309,7 +311,7 @@ describe('ManageContentListComponent', () => {
       jest.spyOn(translocoService, 'translate').mockReturnValue('Top Level');
       component.manageListForm.controls.addTopLevelList.setValue(true);
       component.ngOnInit();
-
+      
       expect(component.getListLocation()).toBe('Top Level');
       expect(translocoService.translate).toHaveBeenCalledWith('listManagement.contentListManagement.topLevel');
     });

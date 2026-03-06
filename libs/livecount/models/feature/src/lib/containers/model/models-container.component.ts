@@ -15,10 +15,7 @@ export class ModelsContainerComponent implements OnInit, OnDestroy {
   readonly modelConversionProgressText = computed(() => {
     const progress = this.modelConversionInProgress();
     return this.modelConversionProgress()
-      ? this.translocoService.translate(`${featureScopeName}.newModelList.modelConversion.processingModel`) +
-          ' - ' +
-          progress +
-          '%'
+      ? this.translocoService.translate(`${featureScopeName}.newModelList.modelConversion.processingModel`) + ' - ' + progress + '%'
       : '';
   });
 

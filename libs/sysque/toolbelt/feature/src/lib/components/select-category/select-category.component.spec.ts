@@ -23,9 +23,8 @@ describe('SelectCategoryComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SelectCategoryComponent, MockComponent(SysqueSelectBoxComponent)],
       imports: [CommonModule],
-      providers: [
-        { provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade },
-        provideZoneChangeDetection(),
+      providers: [{ provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -77,7 +76,7 @@ describe('SelectCategoryComponent', () => {
   it('should set the width for manage mode true for component properties', () => {
     // Arrange
     const selectManageModeSpy = jest.spyOn(mockSelectCategoryFacade, 'selectManageMode').mockReturnValue(of(true));
-
+    
     // Act
     component.ngOnInit();
 

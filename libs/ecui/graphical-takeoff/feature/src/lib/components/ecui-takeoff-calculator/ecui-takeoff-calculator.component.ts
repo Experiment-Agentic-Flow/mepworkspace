@@ -13,12 +13,7 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import {
-  BsComponentModalComponent,
-  SnackbarService,
-  SnackbarEntryMessageType,
-  SnackbarEntryActionType,
-} from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
@@ -33,7 +28,7 @@ import { MultiWindowManager, MultiWindowMessage } from '@hcworkspace/ecui/utils-
   selector: 'ecui-takeoff-calculator',
   templateUrl: './ecui-takeoff-calculator.component.html',
   styleUrls: ['./ecui-takeoff-calculator.component.scss'],
-  standalone: false,
+  standalone: false
 })
 export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
@@ -51,7 +46,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     this.setSelectedEstimateItem(value);
   }
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  @Output() isInvalidLink = new EventEmitter<{ value: number; unit: string; annotationUnitTypeName: string }>();
+  @Output() isInvalidLink = new EventEmitter<{ value: number, unit: string, annotationUnitTypeName: string }>();
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
   @Output() autoLinkEnabledChanged = new EventEmitter<boolean>();
   @Output() autoUpdateEnabledChanged = new EventEmitter<boolean>();
@@ -84,7 +79,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   private noAnnotationSelectedLabel: string;
 
   get itemCalculatorHeader(): string {
-    if (this.showingPassReview) {
+    if (this.showingPassReview) 
+    {
       return this.itemCalculatorPassPrefix + ' - ' + this.itemCalculatorLabel;
     }
 
@@ -116,6 +112,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
     this.stateService.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
       //selected annotation is cleared(undefined) on updating annotation during linking process. Do not update the undefined annotation details
       if (!this.keepAnnotationSelected) {
@@ -132,26 +129,24 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.multiWindowsManager.multiWindowMessage$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((value: MultiWindowMessage) => {
-        if (value.event === 'selectedItem') {
-          this.keepAnnotationSelected = false;
-        } else if (value.event === 'estimateItemAddedSuccessfully') {
-          if (this.estimateItemAddInProgress && this.selectedAnnotationGroup) {
-            this.keepAnnotationSelected = true;
-            this.selectAnnotationAndValue();
-          }
-          this.estimateItemAddInProgress = false;
-        } else if (value.event === 'showLinkedItemsMessage') {
-          this.snackbarService.show(
-            'ecui-takeoff-calculator',
-            SnackbarEntryMessageType.Warning,
-            this.translocoService.translate('canvasSidePanel.' + value.data.messageKey),
-            SnackbarEntryActionType.None
-          );
+    this.multiWindowsManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe$)).subscribe((value: MultiWindowMessage) => {
+      if (value.event === 'selectedItem') {
+        this.keepAnnotationSelected = false;
+      } else if (value.event === 'estimateItemAddedSuccessfully') {
+        if (this.estimateItemAddInProgress && this.selectedAnnotationGroup) {
+          this.keepAnnotationSelected = true;
+          this.selectAnnotationAndValue();
         }
-      });
+        this.estimateItemAddInProgress = false;
+      } else if (value.event === 'showLinkedItemsMessage') {
+        this.snackbarService.show(
+          'ecui-takeoff-calculator',
+          SnackbarEntryMessageType.Warning,
+          this.translocoService.translate('canvasSidePanel.' + value.data.messageKey),
+          SnackbarEntryActionType.None
+        );
+      }
+    });
 
     if (this.takeoffCalculatorService) {
       this.takeoffCalculatorService.changes$.subscribe((change) => {
@@ -177,7 +172,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   onAutoLinkEnabledChanged(newValue: boolean) {
-    this.autoLinkEnabledChanged.emit(newValue);
+   this.autoLinkEnabledChanged.emit(newValue);
   }
 
   onAutoUpdateEnabledChanged(newValue: boolean) {
@@ -214,14 +209,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.Update, results);
   }
 
-  onMoveSelectionToNextPrevItem(event: { previous: boolean; moveToZero: boolean }) {
+  onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
     // Remove this console.log when MEPTW-5879 no longer has issues from the 2D Takeoff Calculator
-    console.log(
-      "2DTO calculator onMoveSelectionToNextPrevItem invoked with 'previous' set to " +
-        event.previous +
-        ' at time ' +
-        new Date().toISOString()
-    );
+    console.log("2DTO calculator onMoveSelectionToNextPrevItem invoked with 'previous' set to " + event.previous + " at time " + new Date().toISOString());
     this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.MoveToNextItem);
 
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.MoveToNextItem, event);
@@ -235,8 +225,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     if (key === TakeoffCalculatorMessageKey.AnnotationsChanged) {
       if (value) {
         let changes: AnnotationsChange[];
-        if (typeof value === 'string') changes = JSON.parse(value) as AnnotationsChange[];
-        else changes = value;
+        if (typeof value === 'string') 
+          changes = JSON.parse(value) as AnnotationsChange[];
+        else 
+          changes = value;
 
         if (Array.isArray(changes)) {
           GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
@@ -246,10 +238,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
       if (value) {
         let changes: PassesChange;
 
-        if (this.showInputConsoleMessages) console.log('GTC Received passes A');
+        if (this.showInputConsoleMessages) 
+          console.log('GTC Received passes A');
 
-        if (typeof value === 'string') changes = JSON.parse(value) as PassesChange;
-        else changes = value;
+        if (typeof value === 'string') 
+          changes = JSON.parse(value) as PassesChange;
+        else 
+          changes = value;
 
         if (
           this.selectedEstimateItem &&
@@ -272,10 +267,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     }
   }
 
-  hideAddItemPopup(
-    event: { takeoffItems?: AddEstimateTakeoffItem[]; attributeWbsTypeIds?: string[] },
-    confirmClicked: boolean
-  ) {
+  hideAddItemPopup(event: { takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[] }, confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
@@ -293,7 +285,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     }
   }
 
-  setInvalidLink(result: { value: number; unit: string; annotationUnitTypeName: string }) {
+  setInvalidLink(result: { value: number, unit: string, annotationUnitTypeName: string }) {
     this.isInvalidLink.emit(result);
   }
 
