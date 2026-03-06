@@ -3235,11 +3235,11 @@ describe('SummaryGridComponent', () => {
         filterPanel: [],
         filterValues: [],
       });
-      // No grouping → per-estimate key should be cleared
-      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid_grouping_test-estimate-123', undefined);
+      // customSave should NOT save per-estimate grouping (handled by onGroupingSelectionChanged)
+      expect(userSettingsApiSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should save grouping per estimate separately from global settings', () => {
+    it('should strip groupIndex from columns in customSave (grouping is saved separately via onGroupingSelectionChanged)', () => {
       const mockState = {
         columns: [
           { dataField: 'col1', width: 100, groupIndex: 0 },
@@ -3264,12 +3264,36 @@ describe('SummaryGridComponent', () => {
         filterPanel: [],
         filterValues: [],
       });
+      // Only one call — no per-estimate grouping save from customSave
+      expect(userSettingsApiSpy).toHaveBeenCalledTimes(1);
+    });
 
-      // Per-estimate grouping should be saved separately
+    it('should save grouping per estimate when onGroupingSelectionChanged is called', () => {
+      const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
+
+      (component as any).onGroupingSelectionChanged(['drawingId', 'itemType']);
+
       expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid_grouping_test-estimate-123', {
-        col1: 0,
-        col3: 1,
+        drawingId: 0,
+        itemType: 1,
       });
+    });
+
+    it('should clear per-estimate grouping when all groups are removed', () => {
+      const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
+
+      (component as any).onGroupingSelectionChanged([]);
+
+      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid_grouping_test-estimate-123', undefined);
+    });
+
+    it('should not save per-estimate grouping when currentEstimateId is not set', () => {
+      (component as any).currentEstimateId = undefined;
+      const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
+
+      (component as any).onGroupingSelectionChanged(['drawingId']);
+
+      expect(userSettingsApiSpy).not.toHaveBeenCalled();
     });
 
     it('should merge per-estimate grouping into global settings on load', () => {
