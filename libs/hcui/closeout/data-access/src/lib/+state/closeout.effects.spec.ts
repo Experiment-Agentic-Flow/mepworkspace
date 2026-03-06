@@ -26,6 +26,7 @@ import * as CloseoutActions from './closeout.actions';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
+import { DeleteWbsCostAllocationRequest } from '@hcworkspace/hcui/closeout/model';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -1799,4 +1800,47 @@ describe('CloseoutEffects', () => {
     });
   });
   
+  describe('deleteWbsCostAllocation$', () => {
+    it('should dispatch deleteWbsCostAllocationSuccess on success', () => {
+      const request: DeleteWbsCostAllocationRequest = {
+        estimateId: 'est-1',
+        costAllocationIds: ['ca-1', 'ca-2'],
+        tagIds: ['t1', 't2'],
+      };
+      jest.spyOn(closeoutService, 'deleteCostAllocation').mockReturnValue(of(true));
+
+      actions = hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocation({ request }) });
+
+      expect(effects.deleteWbsCostAllocation$).toBeObservable(
+        hot('-a-|', {
+          a: CloseoutActions.deleteWbsCostAllocationSuccess({
+            costAllocationIdsAffected: request.costAllocationIds,
+            wbsCostAllocationTagIdsDeleted: request.tagIds,
+          }),
+        })
+      );
+    });
+
+    it('should dispatch deleteWbsCostAllocationFailure and raise api error on service error', () => {
+      const request: DeleteWbsCostAllocationRequest = {
+        estimateId: 'est-1',
+        costAllocationIds: ['ca-1'],
+        tagIds: ['t1'],
+      };
+      const error = new Error('delete error');
+      jest.spyOn(closeoutService, 'deleteCostAllocation').mockReturnValue(throwError(() => error));
+      const facade = TestBed.inject(CloseoutFacade) as any;
+      const raiseSpy = jest.spyOn(facade, 'raiseApiError');
+
+      actions = hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocation({ request }) });
+
+      expect(effects.deleteWbsCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocationFailure({ error }) })
+      );
+
+      setTimeout(() => {
+        expect(raiseSpy).toHaveBeenCalled();
+      }, 0);
+    });
+  });
 });
