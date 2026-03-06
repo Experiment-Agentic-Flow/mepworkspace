@@ -13,6 +13,7 @@ import { ModusWcTextInputComponent, ModusWcCollapseComponent, ModusWcInputLabelC
 import { 
   WorkPackageFilter, 
   WorkPackageStatus, 
+  DueDateRange,
   Material,
   STATUS_CONFIG,
   MATERIAL_COLORS,
@@ -64,6 +65,9 @@ export class WorkPackagesFilterPanelContentComponent {
   // Assignment status filter: 'assigned' | 'unassigned' | undefined (all)
   readonly assignmentFilter = signal<'assigned' | 'unassigned' | undefined>(undefined);
   
+  // Due date range preset (from dashboard navigation)
+  readonly dueDateRangeFilter = signal<DueDateRange | undefined>(undefined);
+  
   // Date range state for Due Date filter
   readonly needByDateFrom = signal<string | null>(null);
   readonly needByDateTo = signal<string | null>(null);
@@ -88,6 +92,11 @@ export class WorkPackagesFilterPanelContentComponent {
         // Initialize package ID search if present
         if (filter.packageIdSearch) {
           this.packageIdSearch.set(filter.packageIdSearch);
+        }
+        
+        // Initialize due date range preset if present (from dashboard navigation)
+        if (filter.dueDateRange) {
+          this.dueDateRangeFilter.set(filter.dueDateRange);
         }
         
         // Initialize date range if present
@@ -280,6 +289,28 @@ export class WorkPackagesFilterPanelContentComponent {
       }
     }
     
+    // Add due date range preset chip (from dashboard navigation)
+    const dueDateRange = this.dueDateRangeFilter();
+    if (dueDateRange) {
+      const dueDateLabels: Record<string, string> = {
+        'overdue': 'Overdue',
+        'this-week': 'Due This Week',
+        'today': 'Due Today',
+        'next-week': 'Due Next Week',
+        'this-month': 'Due This Month',
+        '7days': 'Due in 7 Days',
+        '30days': 'Due in 30 Days',
+        '60days': 'Due in 60 Days',
+      };
+      chips.push({
+        id: 'dueDateRange-filter',
+        sectionId: 'dueDateRange',
+        value: dueDateRange,
+        displayLabel: dueDateLabels[dueDateRange] ?? dueDateRange,
+        color: config.chipColors?.['needByDate'] || 'tertiary'
+      });
+    }
+    
     // Add Released to Shop chip if not "all"
     const releasedFilter = this.releasedToShopFilter();
     if (releasedFilter !== undefined) {
@@ -460,6 +491,7 @@ export class WorkPackagesFilterPanelContentComponent {
   onClearAll(): void {
     this.filterState.set({});
     this.packageIdSearch.set('');
+    this.dueDateRangeFilter.set(undefined);
     this.needByDateFrom.set(null);
     this.needByDateTo.set(null);
     this.releasedToShopFilter.set(undefined);
@@ -519,6 +551,10 @@ export class WorkPackagesFilterPanelContentComponent {
         this.needByDateTo.set(null);
       }
       this.emitFilterChange();
+    } else if (chip.sectionId === 'dueDateRange') {
+      // Handle due date range preset chip removal
+      this.dueDateRangeFilter.set(undefined);
+      this.emitFilterChange();
     } else if (chip.sectionId === 'releasedToShop') {
       // Handle Released to Shop chip removal
       this.releasedToShopFilter.set(undefined);
@@ -552,6 +588,7 @@ export class WorkPackagesFilterPanelContentComponent {
       materials: state['material']?.length ? state['material'] as Material[] : undefined,
       tags: state['tags']?.length ? state['tags'] : undefined,
       packageIdSearch: this.packageIdSearch() || undefined,
+      dueDateRange: this.dueDateRangeFilter(),
       needByDateFrom: this.needByDateFrom(),
       needByDateTo: this.needByDateTo(),
       isReleasedToShop,

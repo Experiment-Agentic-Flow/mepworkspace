@@ -1,3 +1,10 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .viewer-page-container {
   background-color: var(--fab-color-surface-page);
   padding: 0;
@@ -7,6 +14,10 @@
   flex-direction: row; // Default: Side-by-side layout
   position: relative;
   overflow: clip; // Use clip instead of hidden - allows positioned children to overflow
+
+  &.embedded {
+    overflow: hidden;
+  }
 }
 
 // Row container for Model Panel and Viewer (wraps them when BOM is at bottom)
@@ -27,6 +38,11 @@
   overflow: visible; // Allow gizmo to be visible
   min-width: 400px; // Minimum viewer width
   min-height: 300px; // Minimum viewer height
+
+  .embedded & {
+    min-width: 0;
+    min-height: 0;
+  }
   // No transition by default - prevents animation on page load
   
   &.animations-enabled {

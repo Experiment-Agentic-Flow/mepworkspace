@@ -104,6 +104,7 @@
     (exitFocusRequested)="onExitAssemblyFocus()"
     (editRequested)="onAssemblyEdit($event)"
     (deleteRequested)="onAssemblyDelete($event)"
+    (openInFocusRequested)="openInFocusRequested.emit($event)"
     (showAllRequested)="onShowAllAssemblies()"
     (colorizeAllRequested)="onColorizeAllAssemblies()">
   </fabui-assembly-list>

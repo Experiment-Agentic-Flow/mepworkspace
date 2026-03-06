@@ -96,6 +96,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['home'],
     },
   },
   {
@@ -114,6 +115,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['workPackages'],
     },
   },
   {
@@ -132,6 +134,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
@@ -151,6 +154,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
@@ -169,6 +173,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
@@ -187,6 +192,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
@@ -205,6 +211,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['settings'],
     },
   },
   {
@@ -223,6 +230,26 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['viewer3d'],
+    },
+  },
+  {
+    path: 'focus',
+    loadComponent: () =>
+      import('@hcworkspace/fabui-design/focus/feature').then(
+        (m) => m.FocusPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+      menuItemIds: ['focus'],
     },
   },
   {
@@ -241,6 +268,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['viewer3d'],
     },
   },
   {
@@ -259,6 +287,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['uiComponentsDemo'],
     },
   },
   {

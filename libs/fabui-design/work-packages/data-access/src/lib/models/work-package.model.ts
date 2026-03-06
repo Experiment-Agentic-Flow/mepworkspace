@@ -75,8 +75,8 @@ export interface WorkPackage {
   /** Workshop assignments (can be assigned to multiple workshops) */
   workshopAssignments: WorkshopAssignment[];
 
-  /** Target completion date */
-  needByDate: Date;
+  /** Target completion date (required before release to shop) */
+  needByDate?: Date;
 
   /** Due date for display (alias for needByDate) */
   dueDate?: Date;

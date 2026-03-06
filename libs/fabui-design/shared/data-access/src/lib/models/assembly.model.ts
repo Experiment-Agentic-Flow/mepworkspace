@@ -255,8 +255,8 @@ export interface AssemblySuggestion {
  */
 export interface WorkPackageCreateRequest {
   name: string;
-  startDate: Date;
-  endDate: Date;
+  startDate?: Date;
+  endDate?: Date;
   color?: string;
   description?: string;
 }

@@ -65,6 +65,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly editRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
   
   // UI state outputs (for persistence)
   readonly showCreateFormChanged = output<boolean>();
@@ -256,7 +257,17 @@ export class AssembliesTabComponent implements OnInit {
 
     // Transition the state machine to Assembly Creation
     this.viewerStateMachine.enterAssemblyCreation();
-    await this.viewerIntegration.enterAssemblyCreationMode(this.allAssemblies());
+
+    const assignedIds = new Set<string>();
+    for (const a of this.allAssemblies()) {
+      if (a.itemIds) a.itemIds.forEach(id => assignedIds.add(id));
+    }
+    this.viewerStateMachine.setAssignedElementIds(assignedIds);
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
 
     if (preExistingSelection.length > 0 && this.selectedElementIds().length === 0) {
       this.assemblyFacade.setSelectedElements(preExistingSelection);
@@ -275,8 +286,10 @@ export class AssembliesTabComponent implements OnInit {
 
     // Transition state machine and restore visual state
     this.viewerStateMachine.exitAssemblyCreation();
-    this.viewerIntegration.exitAssemblyCreationMode(
-      this.viewerStateMachine.colorByMode(),
+    this.viewerStateMachine.setAssignedElementIds(new Set());
+    
+    this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
       this.allAssemblies(),
       this.allWorkPackages()
     );
@@ -306,8 +319,10 @@ export class AssembliesTabComponent implements OnInit {
       this.setShowCreateForm(false);
 
       this.viewerStateMachine.exitAssemblyCreation();
-      this.viewerIntegration.exitAssemblyCreationMode(
-        this.viewerStateMachine.colorByMode(),
+      this.viewerStateMachine.setAssignedElementIds(new Set());
+
+      this.viewerStateMachine.applyVisualRules(
+        this.viewerIntegration,
         this.allAssemblies(),
         this.allWorkPackages()
       );
@@ -366,7 +381,17 @@ export class AssembliesTabComponent implements OnInit {
     // Exclude the editing assembly so its elements stay visible
     const otherAssemblies = this.allAssemblies().filter(a => a.id !== assembly.id);
     this.viewerStateMachine.enterAssemblyCreation();
-    await this.viewerIntegration.enterAssemblyCreationMode(otherAssemblies);
+
+    const assignedIds = new Set<string>();
+    for (const a of otherAssemblies) {
+      if (a.itemIds) a.itemIds.forEach(id => assignedIds.add(id));
+    }
+    this.viewerStateMachine.setAssignedElementIds(assignedIds);
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
 
     // 3. Set the assembly's elements as the current selection — both in
     //    NgRx state and in the 3D viewer so they appear highlighted.

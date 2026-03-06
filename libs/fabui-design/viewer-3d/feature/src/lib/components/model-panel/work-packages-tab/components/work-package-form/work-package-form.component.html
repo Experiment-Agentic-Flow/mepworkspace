@@ -9,16 +9,13 @@
     <div slot="header" class="section-header">
       <modus-wc-icon name="document" decorative size="sm" class="section-header-icon"></modus-wc-icon>
       <modus-wc-input-label label-text="Details" size="md"></modus-wc-input-label>
-      @if (name().trim()) {
-        <span class="section-summary">{{ name() }}</span>
-      }
     </div>
     <div slot="content">
       <div class="details-content">
         <div class="form-field">
           <div class="name-row">
             <div class="prefix-field">
-              <modus-wc-input-label label-text="Prefix" size="md"></modus-wc-input-label>
+              <modus-wc-input-label label-text="Prefix *" size="md"></modus-wc-input-label>
               <modus-wc-autocomplete
                 [value]="prefix()"
                 placeholder="e.g. WP"
@@ -31,7 +28,7 @@
             </div>
 
             <div class="number-field">
-              <modus-wc-input-label label-text="Number" size="md"></modus-wc-input-label>
+              <modus-wc-input-label label-text="Number *" size="md"></modus-wc-input-label>
               <modus-wc-text-input
                 [value]="numberSuffix()"
                 placeholder="001"
@@ -64,11 +61,22 @@
           </div>
         </div>
         <div class="form-field">
-          <modus-wc-input-label label-text="Color" size="md"></modus-wc-input-label>
-          <div class="color-picker-row">
-            <div class="color-swatch" [style.background-color]="color()"></div>
-            <span class="color-value">{{ color() }}</span>
-          </div>
+          <modus-wc-select
+            label="Status"
+            [options]="statusOptions"
+            [value]="status()"
+            size="md"
+            (inputChange)="onStatusChange($event)">
+          </modus-wc-select>
+        </div>
+        <div class="form-field">
+          <modus-wc-select
+            label="Workshop"
+            [options]="workshopOptions()"
+            [value]="workshopSlug()"
+            size="md"
+            (inputChange)="onWorkshopChange($event)">
+          </modus-wc-select>
         </div>
         <div class="form-field">
           <modus-wc-textarea label="Description (optional)" [value]="description()"
@@ -183,6 +191,115 @@
             </div>
           </div>
         }
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- ============================================ -->
+  <!-- DATES SECTION                               -->
+  <!-- ============================================ -->
+  <modus-wc-collapse
+    collapse-id="wp-dates"
+    [bordered]="true"
+    [expanded]="datesSectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="calendar" decorative size="sm" class="section-header-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Dates" size="md"></modus-wc-input-label>
+    </div>
+    <div slot="content">
+      <div class="details-content">
+        <div class="form-field">
+          <modus-wc-text-input label="VDC Due Date" type="date" [value]="vdcDueDate()"
+            size="md" (inputChange)="onVdcDueDateChange($event)">
+          </modus-wc-text-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-text-input label="Fabrication Start Date" type="date" [value]="fabricationStartDate()"
+            size="md" (inputChange)="onFabricationStartDateChange($event)">
+          </modus-wc-text-input>
+        </div>
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- ============================================ -->
+  <!-- TAGS SECTION                                 -->
+  <!-- ============================================ -->
+  <modus-wc-collapse
+    collapse-id="wp-tags"
+    [bordered]="true"
+    [expanded]="tagsSectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="tag" decorative size="sm" class="section-header-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Tags" size="md"></modus-wc-input-label>
+      @if (tags().length > 0) {
+        <modus-wc-badge color="primary" size="sm">{{ tags().length }}</modus-wc-badge>
+      }
+    </div>
+    <div slot="content">
+      <div class="tags-content">
+        <div class="tag-input-wrapper">
+          <modus-wc-text-input
+            label="Add Tag"
+            placeholder="Type a tag and press Enter"
+            [value]="tagInput()"
+            include-search
+            size="md"
+            (inputChange)="onTagInputChange($event)"
+            (inputFocus)="onTagInputFocus()"
+            (keydown.enter)="onTagInputEnter($event)"
+            (blur)="onTagInputBlur()">
+          </modus-wc-text-input>
+
+          @if (showTagDropdown() && tagInput().trim()) {
+            <div class="tag-suggestions-dropdown">
+              @if (filteredTagSuggestions().length > 0) {
+                <div class="suggestions-section">
+                  <div class="section-label">Available Tags</div>
+                  @for (tag of filteredTagSuggestions(); track tag) {
+                    <div class="suggestion-item" (click)="selectTagSuggestion(tag)">
+                      <modus-wc-icon name="tag" decorative size="sm"></modus-wc-icon>
+                      <span>{{ tag }}</span>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (!tagExistsInAvailable() && !tagAlreadyAdded()) {
+                <div class="suggestions-section create-section">
+                  <div class="suggestion-item create-new" (click)="addTag()">
+                    <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+                    <span>Create "<strong>{{ tagInput().trim() }}</strong>"</span>
+                  </div>
+                </div>
+              }
+
+              @if (tagAlreadyAdded()) {
+                <div class="no-suggestions">
+                  <span>Tag already added</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="tags-display">
+          @if (tags().length > 0) {
+            @for (tag of tags(); track tag) {
+              <modus-wc-chip
+                [label]="tag"
+                [showRemove]="true"
+                size="sm"
+                (chipRemove)="removeTag(tag)">
+              </modus-wc-chip>
+            }
+          } @else {
+            <p class="tags-empty-state">
+              <modus-wc-icon name="tag" decorative size="sm"></modus-wc-icon>
+              No tags added yet
+            </p>
+          }
+        </div>
       </div>
     </div>
   </modus-wc-collapse>

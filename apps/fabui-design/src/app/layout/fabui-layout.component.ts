@@ -77,7 +77,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     mainMenu: true,
     user: true,
     apps: false,
-    notifications: false,
+    notifications: true,
     search: false,
     searchInput: false,
     help: false,
@@ -291,25 +291,16 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   isLinkActive(href: string): boolean {
     if (!href || href === '#') return false;
     
-    const currentUrl = this.router.url;
+    const currentPath = this.router.url.split('?')[0].replace(/\/$/, '');
+    const normalizedHref = href.replace(/\/$/, '');
     
     // Special handling for root route "/" to prevent it from matching everything
-    if (href === '/' || href === '/home') {
-      // Only match exactly / or /home (with optional query params)
-      const urlWithoutQuery = currentUrl.split('?')[0];
-      return urlWithoutQuery === '/' || urlWithoutQuery === '/home';
+    if (normalizedHref === '' || normalizedHref === '/home') {
+      return currentPath === '' || currentPath === '/' || currentPath === '/home';
     }
     
-    // Exact match
-    if (currentUrl === href) return true;
-    
-    // Child route match: /projects should be active for /projects/123
-    // Remove trailing slashes for comparison
-    const normalizedHref = href.replace(/\/$/, '');
-    const normalizedUrl = currentUrl.split('?')[0].replace(/\/$/, ''); // Remove query params and trailing slash
-    
-    // Check if current URL starts with the href (child route)
-    return normalizedUrl.startsWith(normalizedHref + '/');
+    // Exact match or child route match (e.g. /projects matches /projects/123)
+    return currentPath === normalizedHref || currentPath.startsWith(normalizedHref + '/');
   }
 
   /**

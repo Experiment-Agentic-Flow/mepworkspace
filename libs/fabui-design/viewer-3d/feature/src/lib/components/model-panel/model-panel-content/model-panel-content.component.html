@@ -47,7 +47,8 @@
         (showAllRequested)="onShowAllAssemblies()"
         (deleteRequested)="onAssemblyDelete($event)"
         (showCreateFormChanged)="onAssemblyShowCreateFormChanged($event)"
-        (batchModeEnabledChanged)="onAssemblyBatchModeEnabledChanged($event)">
+        (batchModeEnabledChanged)="onAssemblyBatchModeEnabledChanged($event)"
+        (openInFocusRequested)="openInFocusRequested.emit($event)">
       </fabui-assemblies-tab>
     }
     
@@ -59,8 +60,11 @@
         [error]="workPackageError()"
         [selectedElementIds]="selectedElementIds()"
         [colorByMode]="colorByMode()"
+        [editWorkPackageId]="editWorkPackageId()"
         (createRequested)="onWorkPackageCreateRequested()"
-        (workPackageClicked)="onWorkPackageClick($event)">
+        (workPackageClicked)="onWorkPackageClick($event)"
+        (openInFocusRequested)="openInFocusRequested.emit($event)"
+        (editWorkPackageIdHandled)="editWorkPackageId.set(undefined)">
       </fabui-work-packages-tab>
     }
     

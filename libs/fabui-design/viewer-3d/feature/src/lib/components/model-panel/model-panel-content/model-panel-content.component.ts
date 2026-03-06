@@ -159,6 +159,7 @@ export class ModelPanelContentComponent {
   modelLoadingStateChanged = output<Map<string, boolean>>();
   projectSelected = output<Project>();
   activeFilterCountChanged = output<number>();
+  openInFocusRequested = output<IFabItem>();
 
   private store = inject(Store);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
@@ -740,6 +741,18 @@ export class ModelPanelContentComponent {
     this.assemblyFacade.startAssemblyCreation();
   }
 
+  /** WP ID to open in edit mode (set by the "Create + Add 3D" flow). */
+  editWorkPackageId = signal<string | undefined>(undefined);
+
+  openWorkPackagesTab(): void {
+    this.switchTab('workPackages');
+  }
+
+  openWorkPackageEdit(wpId: string): void {
+    this.editWorkPackageId.set(wpId);
+    this.switchTab('workPackages');
+  }
+
   /**
    * Handle model visibility toggle from child component
    */
@@ -1029,8 +1042,9 @@ export class ModelPanelContentComponent {
     // The breadcrumb close may have already exited the state, but the form UI still needs resetting.
     if (this.viewerIntegration.isCreationModeActive()) {
       this.assemblyFacade.cancelAssemblyCreation();
-      this.viewerIntegration.exitAssemblyCreationMode(
-        this.colorByMode(),
+      this.viewerStateMachine.setAssignedElementIds(new Set());
+      this.viewerStateMachine.applyVisualRules(
+        this.viewerIntegration,
         this.allAssemblies(),
         this.allWorkPackages()
       );

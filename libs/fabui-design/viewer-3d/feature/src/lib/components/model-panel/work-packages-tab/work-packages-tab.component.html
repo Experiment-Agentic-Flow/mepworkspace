@@ -46,13 +46,15 @@
       [allWorkPackages]="workPackages()"
       [selectedElementIds]="selectedElementIds()"
       [loosePartToWpMap]="loosePartToWpMap()"
+      [workshops]="availableWorkshops()"
       (formCreated)="onFormCreated($event)"
       (detailsSubmitted)="onDetailsSubmitted($event)"
       (assembliesSubmitted)="onAssembliesSubmitted($event)"
       (looseElementsSubmitted)="onLooseElementsSubmitted($event)"
       (cancelRequested)="onCancelForm()"
       (clearSelectionRequested)="onClearSelection()"
-      (removeElementRequested)="onRemoveElement($event)">
+      (removeElementRequested)="onRemoveElement($event)"
+      (selectionSyncRequested)="onSelectionSync($event)">
     </fabui-work-package-form>
   } @else {
     <!-- Create button (disabled in focus mode) -->
@@ -89,6 +91,7 @@
     [disabled]="showForm() || showAssemblyForm()"
     (workPackageClicked)="onWorkPackageClick($event)"
     (focusRequested)="onWorkPackageFocus($event)"
+    (openInFocusRequested)="openInFocusRequested.emit($event)"
     (exitFocusRequested)="onExitWorkPackageFocus()"
     (editRequested)="onEditWorkPackage($event)"
     (deleteRequested)="onDeleteWorkPackage($event)"

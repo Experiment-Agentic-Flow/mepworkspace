@@ -9,11 +9,13 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   WorkPackagesService,
   WorkPackageFilter,
   PaginationOptions,
+  CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   WorkPackage,
@@ -21,6 +23,7 @@ import {
   Material,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -29,6 +32,11 @@ import { WorkPackagesModusTableComponent } from './table/work-packages-modus-tab
 import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
 import { ReleaseToShopModalComponent } from './modals/release-to-shop-modal.component';
 import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages-toolbar-panel.component';
+import {
+  WorkPackageCreateDropdownComponent,
+  CreateWorkPackageFormData,
+  CreatedFor3DEvent,
+} from './create-dropdown/work-package-create-dropdown.component';
 
 export type ViewMode = 'table' | 'board';
 
@@ -45,6 +53,7 @@ const TOOLBAR_WIDTH = 48;
     WorkPackagesBoardComponent,
     ReleaseToShopModalComponent,
     WorkPackagesToolbarPanelComponent,
+    WorkPackageCreateDropdownComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
   ],
@@ -55,12 +64,17 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
+  private router = inject(Router);
+  private wpCreationContext = inject(WpCreationContextService);
 
   /** When set, filters work packages to this project only */
   readonly projectId = input<string | undefined>();
 
   /** When true, hides the page header and toolbar panel for embedding in another page */
   readonly embedded = input<boolean>(false);
+
+  /** Initial filter to apply on load (e.g. from dashboard metric card navigation) */
+  readonly initialFilter = input<WorkPackageFilter | undefined>();
 
   // Toolbar panel state
   toolbarPanelOpen = signal(false);
@@ -104,6 +118,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   selectedCount = computed(() => this.selectedIds().size);
   hasSelection = computed(() => this.selectedIds().size > 0);
 
+  // Create dropdown state
+  showCreateDropdown = signal(false);
+
   // Bulk action modals
   showReleaseModal = signal(false);
   releaseModalPackages = signal<WorkPackage[]>([]);
@@ -145,6 +162,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initMobileDetection();
+    const initial = this.initialFilter();
+    if (initial) {
+      this.filter.set(initial);
+    }
     this.loadInitialData();
   }
 
@@ -473,6 +494,77 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
           this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
         }
         console.log(`Auto-assigned ${result.successCount} packages`);
+      });
+  }
+
+  onCreateWorkPackage(): void {
+    this.showCreateDropdown.update((v) => !v);
+  }
+
+  onCreateDropdownCancelled(): void {
+    this.showCreateDropdown.set(false);
+  }
+
+  onWorkPackageCreated(formData: CreateWorkPackageFormData): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: formData.projectId,
+      name: formData.name,
+      status: formData.status,
+      dueDate: formData.dueDate,
+      startDate: formData.startDate || undefined,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
+      description: formData.description || undefined,
+      tags: formData.tags.length > 0 ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+        this.toastService.success(`Work package "${created.name}" created`);
+        this.loadWorkPackages();
+      });
+  }
+
+  onWorkPackageCreatedFor3D(event: CreatedFor3DEvent): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: event.formData.projectId,
+      name: event.formData.name,
+      status: event.formData.status,
+      dueDate: event.formData.dueDate,
+      startDate: event.formData.startDate || undefined,
+      vdcDueDate: event.formData.vdcDueDate || undefined,
+      fabricationStartDate: event.formData.fabricationStartDate || undefined,
+      description: event.formData.description || undefined,
+      tags: event.formData.tags.length > 0 ? event.formData.tags : undefined,
+      workshopSlug: event.formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+
+        this.wpCreationContext.setContext({
+          wpId: created.id,
+          wpName: created.name,
+          trimbleConnectProjectId: event.trimbleConnectProjectId,
+          modelId: event.modelId,
+          modelName: event.modelName,
+          dueDate: event.formData.dueDate,
+          startDate: event.formData.startDate,
+          description: event.formData.description,
+          status: event.formData.status,
+          tags: event.formData.tags,
+        });
+
+        this.router.navigate(['/viewer-3d'], {
+          queryParams: { wpContext: 'true' },
+        });
       });
   }
 

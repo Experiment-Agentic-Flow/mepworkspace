@@ -29,8 +29,8 @@
     </div>
   </div>
 
-  <!-- Actions (show on hover, hidden when disabled or sub-focus active) -->
-  @if (!disabled() && !assemblySubFocusId()) {
+  <!-- Actions (show on hover, hidden when disabled, sub-focus active, or explicitly suppressed) -->
+  @if (showActions() && !disabled() && !assemblySubFocusId()) {
     <div class="wp-actions" (click)="$event.stopPropagation()">
       @if (isFocused()) {
         <modus-wc-button
@@ -53,6 +53,18 @@
           title="Focus on work package"
           (buttonClick)="onFocus($event)">
           <modus-wc-icon name="collapse" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      }
+      @if (!isFocused()) {
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          icon-only
+          aria-label="Open in Focus page"
+          title="Open in Focus page"
+          (buttonClick)="onOpenInFocus($event)">
+          <modus-wc-icon name="window_template" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
       <modus-wc-button
@@ -90,11 +102,13 @@
           [assembly]="assembly"
           [isFocused]="assemblySubFocusId() === assembly.id"
           [disabled]="assemblySubFocusId() !== null && assemblySubFocusId() !== assembly.id"
-          [showFocusAction]="true"
-          [showDeleteAction]="true"
-          [allowModelSourcedActions]="true"
+          [showFocusAction]="showActions()"
+          [showOpenInFocusAction]="true"
+          [showDeleteAction]="showActions()"
+          [allowModelSourcedActions]="showActions()"
           (itemClicked)="onAssemblySelected($event)"
           (focusRequested)="onAssemblyClicked($event)"
+          (openInFocusRequested)="onAssemblyOpenInFocus($event)"
           (exitFocusRequested)="onAssemblyExitFocus()"
           (editRequested)="onAssemblyEdit($event)"
           (deleteRequested)="onAssemblyDelete($event)">

@@ -19,17 +19,13 @@
   }
 
   &.active {
-    background: var(--modus-wc-color-primary-pale, #e8f4fd);
-    border-color: var(--modus-primary, #0063a3);
-
     .assembly-name {
       color: var(--modus-primary, #0063a3);
     }
   }
 
-  &.focused:not(.active) {
-    border-color: var(--modus-primary, #0063a3);
-    box-shadow: 0 0 0 1px var(--modus-primary, #0063a3);
+  &.focused {
+    border-color: transparent;
   }
 
   &.colorized {

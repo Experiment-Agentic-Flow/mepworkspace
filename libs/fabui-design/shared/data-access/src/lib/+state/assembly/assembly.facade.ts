@@ -368,6 +368,16 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyActions.createWorkPackage({ request }));
   }
 
+  /**
+   * Silently add a fully-formed work package to the store.
+   * Unlike createWorkPackage, this does NOT trigger createWorkPackageSuccess$
+   * subscriptions, avoiding viewer cleanup side effects during the
+   * "Create + Add 3D" flow.
+   */
+  public importExternalWorkPackage(wp: IFabItem): void {
+    this.store.dispatch(AssemblyActions.importExternalWorkPackage({ workPackage: wp }));
+  }
+
   public updateWorkPackage(request: WorkPackageUpdateRequest): void {
     this.store.dispatch(AssemblyActions.updateWorkPackage({ request }));
   }

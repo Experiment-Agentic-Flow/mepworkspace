@@ -12,16 +12,27 @@ import {
   ModusWcAlertComponent,
   ModusWcChipComponent,
   ModusWcInputLabelComponent,
+  ModusWcSelectComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  WorkPackageStatus,
+  AVAILABLE_TAGS,
+  Workshop,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 
 /** Emitted on create — contains all data. */
 export interface WorkPackageFormData {
   name: string;
+  status: WorkPackageStatus;
   startDate: string;
-  endDate: string;
+  endDate?: string;
+  vdcDueDate: string;
+  fabricationStartDate: string;
   color: string;
   description: string;
+  tags: string[];
+  workshopSlug?: string;
   assemblyIds: string[];
   looseElementIds: string[];
 }
@@ -29,10 +40,14 @@ export interface WorkPackageFormData {
 /** Emitted when saving a single section in edit mode. */
 export interface WorkPackageDetailsData {
   name: string;
+  status: WorkPackageStatus;
   startDate: string;
   endDate: string;
+  vdcDueDate: string;
+  fabricationStartDate: string;
   color: string;
   description: string;
+  tags: string[];
 }
 export interface WorkPackageAssemblyData {
   assemblyIds: string[];
@@ -57,6 +72,7 @@ export interface WorkPackageLooseData {
     ModusWcAlertComponent,
     ModusWcChipComponent,
     ModusWcInputLabelComponent,
+    ModusWcSelectComponent,
   ],
   templateUrl: './work-package-form.component.html',
   styleUrl: './work-package-form.component.scss',
@@ -71,6 +87,7 @@ export class WorkPackageFormComponent implements OnInit {
   readonly allWorkPackages = input<IFabItem[]>([]);
   readonly selectedElementIds = input<string[]>([]);
   readonly loosePartToWpMap = input<Record<string, string>>({});
+  readonly workshops = input<Workshop[]>([]);
 
   // Outputs — create mode
   readonly formCreated = output<WorkPackageFormData>();
@@ -81,6 +98,7 @@ export class WorkPackageFormComponent implements OnInit {
   readonly cancelRequested = output<void>();
   readonly clearSelectionRequested = output<void>();
   readonly removeElementRequested = output<string>();
+  readonly selectionSyncRequested = output<string[]>();
 
   // Convenience
   readonly isCreateMode = computed(() => !this.editingWorkPackage());
@@ -133,6 +151,54 @@ export class WorkPackageFormComponent implements OnInit {
   readonly endDate = signal('');
   readonly color = signal('#aa1818');
   readonly description = signal('');
+  readonly status = signal<WorkPackageStatus>('Draft');
+
+  // Additional dates
+  readonly vdcDueDate = signal('');
+  readonly fabricationStartDate = signal('');
+
+  // Tags state
+  readonly tags = signal<string[]>([]);
+  readonly tagInput = signal('');
+  readonly showTagDropdown = signal(false);
+
+  readonly statusOptions = [
+    { label: 'Draft', value: 'Draft' },
+    { label: 'Ready', value: 'Ready' },
+    { label: 'In Progress', value: 'In Progress' },
+    { label: 'At Risk', value: 'At Risk' },
+    { label: 'Complete', value: 'Complete' },
+    { label: 'Hold', value: 'Hold' },
+  ];
+
+  // Workshop
+  readonly workshopSlug = signal('');
+  readonly workshopOptions = computed(() => [
+    { label: 'None', value: '' },
+    ...this.workshops().map(w => ({ label: w.name, value: w.slug })),
+  ]);
+
+  readonly availableTags = AVAILABLE_TAGS;
+
+  readonly filteredTagSuggestions = computed(() => {
+    const input = this.tagInput().toLowerCase().trim();
+    if (!input) return [];
+    return this.availableTags
+      .filter(tag => tag.toLowerCase().includes(input) && !this.tags().includes(tag))
+      .slice(0, 10);
+  });
+
+  readonly tagExistsInAvailable = computed(() => {
+    const query = this.tagInput().trim().toLowerCase();
+    if (!query) return false;
+    return this.availableTags.some(tag => tag.toLowerCase() === query);
+  });
+
+  readonly tagAlreadyAdded = computed(() => {
+    const query = this.tagInput().trim().toLowerCase();
+    if (!query) return false;
+    return this.tags().some(tag => tag.toLowerCase() === query);
+  });
 
   // Assembly checklist state
   readonly selectedAssemblyIds = signal<Set<string>>(new Set());
@@ -142,20 +208,26 @@ export class WorkPackageFormComponent implements OnInit {
   readonly detailsSectionExpanded = signal(false);
   readonly assemblySectionExpanded = signal(false);
   readonly looseSectionExpanded = signal(false);
+  readonly datesSectionExpanded = signal(false);
+  readonly tagsSectionExpanded = signal(false);
 
   // Computed
   readonly selectedAssemblyCount = computed(() => this.selectedAssemblyIds().size);
   readonly looseElementCount = computed(() => this.selectedElementIds().length);
 
-  readonly isDetailsValid = computed(() =>
-    this.name().trim().length > 0 &&
-    this.startDate().length > 0 &&
-    this.endDate().length > 0 &&
-    this.startDate() <= this.endDate()
-  );
+  readonly isDetailsValid = computed(() => {
+    const hasName = this.name().trim().length > 0;
+    const start = this.startDate();
+    const end = this.endDate();
+    const datesValid = start && end ? start <= end : true;
+    return hasName && datesValid;
+  });
 
-  /** For create mode — require at least a name (dates optional at creation). */
-  readonly isCreateValid = computed(() => this.name().trim().length > 0);
+  /** Require prefix and number for creation. Due date is optional at creation time. */
+  readonly isCreateValid = computed(() =>
+    this.prefix().trim().length > 0 &&
+    this.numberSuffix().trim().length > 0
+  );
 
   /** Filtered assembly checklist (only unassigned or belonging to this WP). */
   readonly filteredAssemblies = computed(() => {
@@ -195,11 +267,15 @@ export class WorkPackageFormComponent implements OnInit {
       const wp = this.editingWorkPackage();
       if (wp) {
         this.initFromName(wp.name);
-        this.userSetNumber = true; // Don't auto-increment in edit mode
+        this.userSetNumber = true;
         this.startDate.set(this.dateToString(wp.startDate));
         this.endDate.set(this.dateToString(wp.deliveryDate));
         this.color.set(wp.workPackageColor || this.nextColor());
         this.description.set(wp.description || '');
+        this.status.set((wp as any).status || 'Draft');
+        this.vdcDueDate.set(this.dateToString((wp as any).vdcDueDate));
+        this.fabricationStartDate.set(this.dateToString((wp as any).fabricationStartDate));
+        this.tags.set((wp as any).tags ? [...(wp as any).tags] : []);
       }
     });
 
@@ -232,12 +308,12 @@ export class WorkPackageFormComponent implements OnInit {
       }
     });
 
-    // Sync assemblies checklist from viewer selection (create mode).
+    // Sync assemblies checklist from viewer selection.
     // Adds assemblies whose elements are selected, removes those whose
-    // elements are no longer in the selection.  Uses untracked() to read
-    // selectedAssemblyIds so manual checklist toggles don't re-trigger.
+    // elements are no longer in the selection (in create mode).
+    // In edit mode, we only ADD newly selected assemblies to the existing ones
+    // to prevent overwriting the existing WP data when selection clears.
     effect(() => {
-      if (!this.isCreateMode()) return;
       const selectedIds = this.selectedElementIds();
       const map = this.elementToAssemblyMap();
 
@@ -250,12 +326,58 @@ export class WorkPackageFormComponent implements OnInit {
       }
 
       const current = untracked(() => this.selectedAssemblyIds());
-      const same =
-        detected.size === current.size &&
-        [...detected].every((id) => current.has(id));
+      
+      if (this.isCreateMode()) {
+        const same =
+          detected.size === current.size &&
+          [...detected].every((id) => current.has(id));
 
-      if (!same) {
-        this.selectedAssemblyIds.set(detected);
+        if (!same) {
+          this.selectedAssemblyIds.set(detected);
+        }
+      } else {
+        // Edit mode: merge detected into current to prevent accidental unassigning
+        // if the user clicks in the viewer without holding Cmd/Ctrl.
+        let changed = false;
+        const newSet = new Set(current);
+
+        // If the viewer selection is empty, we don't do anything (preserve existing).
+        // If the viewer has selections, we add any NEW ones to our tracked set.
+        if (detected.size > 0) {
+          for (const id of detected) {
+            if (!newSet.has(id)) {
+              newSet.add(id);
+              changed = true;
+            }
+          }
+        }
+
+        if (changed) {
+          this.selectedAssemblyIds.set(newSet);
+          // If we merged selections, the viewer's visual selection is now out of sync 
+          // (it only shows the newly clicked item). We must force the viewer to select 
+          // everything in our merged set.
+          // Use untracked to avoid triggering recursive effects.
+          untracked(() => {
+            // Need a tiny timeout to avoid calling viewer APIs while handling viewer events
+            setTimeout(() => this.syncSelectionToFacade(), 10);
+          });
+        } else if (detected.size > 0 && detected.size < current.size) {
+          // The user clicked an already-selected item without Cmd/Ctrl, 
+          // which cleared the rest of the selection in the viewer.
+          // We need to restore the full selection in the viewer.
+          untracked(() => {
+            setTimeout(() => this.syncSelectionToFacade(), 10);
+          });
+        }
+      }
+    });
+
+    // Pre-populate workshop if only one is available
+    effect(() => {
+      const ws = this.workshops();
+      if (ws.length === 1 && !this.workshopSlug()) {
+        this.workshopSlug.set(ws[0].slug);
       }
     });
 
@@ -263,15 +385,17 @@ export class WorkPackageFormComponent implements OnInit {
     effect(() => {
       const wp = this.editingWorkPackage();
       if (wp) {
-        // Edit mode: all sections expanded and editable
         this.detailsSectionExpanded.set(true);
         this.assemblySectionExpanded.set(true);
         this.looseSectionExpanded.set(true);
+        this.datesSectionExpanded.set(true);
+        this.tagsSectionExpanded.set(true);
       } else {
-        // Create mode: details open, assemblies & loose collapsed
         this.assemblySectionExpanded.set(false);
         this.looseSectionExpanded.set(false);
         this.detailsSectionExpanded.set(true);
+        this.datesSectionExpanded.set(false);
+        this.tagsSectionExpanded.set(false);
       }
     });
   }
@@ -325,6 +449,80 @@ export class WorkPackageFormComponent implements OnInit {
     this.description.set(value);
   }
 
+  onStatusChange(event: any): void {
+    const target = (event as InputEvent).target as HTMLSelectElement | null;
+    const value = (target?.value ?? (event as CustomEvent).detail?.value) as WorkPackageStatus;
+    if (value) {
+      this.status.set(value);
+    }
+  }
+
+  onWorkshopChange(event: any): void {
+    const target = (event as InputEvent).target as HTMLSelectElement | null;
+    const value = target?.value ?? (event as CustomEvent).detail?.value ?? '';
+    this.workshopSlug.set(value);
+  }
+
+  onVdcDueDateChange(event: any): void {
+    const value = typeof event === 'string'
+      ? event
+      : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+    this.vdcDueDate.set(value);
+  }
+
+  onFabricationStartDateChange(event: any): void {
+    const value = typeof event === 'string'
+      ? event
+      : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+    this.fabricationStartDate.set(value);
+  }
+
+  // ============================================
+  // TAG HANDLERS
+  // ============================================
+
+  onTagInputChange(event: any): void {
+    const value = event?.target?.value ?? '';
+    this.tagInput.set(value);
+    this.showTagDropdown.set(value.trim().length > 0);
+  }
+
+  onTagInputFocus(): void {
+    if (this.tagInput().trim().length > 0) {
+      this.showTagDropdown.set(true);
+    }
+  }
+
+  onTagInputEnter(event: KeyboardEvent): void {
+    event.preventDefault();
+    this.addTag();
+  }
+
+  onTagInputBlur(): void {
+    setTimeout(() => this.showTagDropdown.set(false), 200);
+  }
+
+  addTag(): void {
+    const value = this.tagInput().trim();
+    if (value && !this.tags().includes(value)) {
+      this.tags.set([...this.tags(), value]);
+      this.tagInput.set('');
+      this.showTagDropdown.set(false);
+    }
+  }
+
+  removeTag(tag: string): void {
+    this.tags.set(this.tags().filter(t => t !== tag));
+  }
+
+  selectTagSuggestion(tag: string): void {
+    if (!this.tags().includes(tag)) {
+      this.tags.set([...this.tags(), tag]);
+      this.tagInput.set('');
+      this.showTagDropdown.set(false);
+    }
+  }
+
   onAssemblySearchChange(event: any): void {
     const value = typeof event === 'string' ? event : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
     this.assemblySearch.set(value);
@@ -334,6 +532,21 @@ export class WorkPackageFormComponent implements OnInit {
     const current = new Set(this.selectedAssemblyIds());
     if (current.has(assembly.id)) { current.delete(assembly.id); } else { current.add(assembly.id); }
     this.selectedAssemblyIds.set(current);
+  }
+
+  /**
+   * Collects all element IDs from the currently selected assemblies
+   * and emits them so the parent can push the full selection to the viewer.
+   */
+  private syncSelectionToFacade(): void {
+    const selectedIds = this.selectedAssemblyIds();
+    const elementIds: string[] = [];
+    for (const assembly of this.allAssemblies()) {
+      if (selectedIds.has(assembly.id) && assembly.itemIds) {
+        elementIds.push(...assembly.itemIds);
+      }
+    }
+    this.selectionSyncRequested.emit(elementIds);
   }
 
   // ============================================
@@ -349,12 +562,18 @@ export class WorkPackageFormComponent implements OnInit {
 
   onCreate(): void {
     if (!this.isCreateValid()) return;
+    const slug = this.workshopSlug();
     this.formCreated.emit({
       name: this.name().trim(),
+      status: this.status(),
       startDate: this.startDate(),
-      endDate: this.endDate(),
+      endDate: this.endDate() || undefined,
+      vdcDueDate: this.vdcDueDate(),
+      fabricationStartDate: this.fabricationStartDate(),
       color: this.color(),
       description: this.description().trim(),
+      tags: [...this.tags()],
+      workshopSlug: slug || undefined,
       assemblyIds: [...this.selectedAssemblyIds()],
       looseElementIds: [...this.selectedElementIds()],
     });
@@ -370,13 +589,16 @@ export class WorkPackageFormComponent implements OnInit {
   /** Save all sections at once (edit mode). */
   onSaveAll(): void {
     if (!this.isCreateValid()) return;
-    // Save details
     this.detailsSubmitted.emit({
       name: this.name().trim(),
+      status: this.status(),
       startDate: this.startDate(),
       endDate: this.endDate(),
+      vdcDueDate: this.vdcDueDate(),
+      fabricationStartDate: this.fabricationStartDate(),
       color: this.color(),
       description: this.description().trim(),
+      tags: [...this.tags()],
     });
     // Save assemblies
     this.assembliesSubmitted.emit({ assemblyIds: [...this.selectedAssemblyIds()] });
@@ -392,11 +614,18 @@ export class WorkPackageFormComponent implements OnInit {
     this.endDate.set('');
     this.color.set(nextColor);
     this.description.set('');
+    this.status.set('Draft');
+    this.vdcDueDate.set('');
+    this.fabricationStartDate.set('');
+    this.tags.set([]);
+    this.tagInput.set('');
     this.selectedAssemblyIds.set(new Set());
     this.assemblySearch.set('');
     this.detailsSectionExpanded.set(true);
     this.assemblySectionExpanded.set(false);
     this.looseSectionExpanded.set(false);
+    this.datesSectionExpanded.set(false);
+    this.tagsSectionExpanded.set(false);
   }
 
   // ============================================

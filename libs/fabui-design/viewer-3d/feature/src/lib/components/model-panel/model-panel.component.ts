@@ -220,6 +220,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
   bomDetached = output<void>(); // Emitted when BOM panel is detached
   colorByModeChanged = output<ColorByMode>(); // Emitted when color-by mode changes from within the panel
+  openInFocusRequested = output<IFabItem>();
 
   // Panel title based on active view, with item counts for assemblies/WPs
   panelTitle = computed(() => {
@@ -567,6 +568,22 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     this.open();
     setTimeout(() => {
       this.contentComponent?.openAssembliesCreate();
+    }, 0);
+  }
+
+  openWorkPackagesTab(): void {
+    this.activeView.set('workPackages');
+    this.open();
+    setTimeout(() => {
+      this.contentComponent?.openWorkPackagesTab();
+    }, 0);
+  }
+
+  openWorkPackageEdit(wpId: string): void {
+    this.activeView.set('workPackages');
+    this.open();
+    setTimeout(() => {
+      this.contentComponent?.openWorkPackageEdit(wpId);
     }, 0);
   }
 

@@ -61,6 +61,18 @@
           </modus-wc-button>
         }
       }
+      @if (showOpenInFocusAction() && !isFocused()) {
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          icon-only
+          aria-label="Open in Focus page"
+          title="Open in Focus page"
+          (buttonClick)="onOpenInFocus($event)">
+          <modus-wc-icon name="window_template" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      }
       @if (!isModelSourced() || allowModelSourcedActions()) {
         <modus-wc-button
           variant="borderless"
