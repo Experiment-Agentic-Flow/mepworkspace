@@ -242,5 +242,20 @@ describe('CostAllocationWbsGridConfig', () => {
 
       expect(first).not.toBe(second);
     });
+
+    describe('onRowUpdating', () => {
+      it('should not set onRowUpdating when the callback is not provided', () => {
+        const options = service.getGridOptions([], onCreateNewTag);
+
+        expect(options.onRowUpdating).toBeUndefined();
+      });
+
+      it('should set onRowUpdating when a callback is provided', () => {
+        const onRowUpdating = jest.fn();
+        const options = service.getGridOptions([], onCreateNewTag, onRowUpdating);
+
+        expect(options.onRowUpdating).toBe(onRowUpdating);
+      });
+    });
   });
 });
