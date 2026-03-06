@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { canActivateWithSelectedProject } from './with-selected-project.guard';
@@ -49,7 +49,7 @@ describe('canActivateWithSelectedProject', () => {
         },
       ])
     );
-    projectsApi.selectedProject$ = of({ id: 'test1' } as ProjectResponse);
+    projectsApi.selectedProject$ = of({ id: 'test1' } as Project);
     const next: ActivatedRouteSnapshot = <any>{};
 
     const result = await TestBed.runInInjectionContext(() =>
@@ -131,7 +131,7 @@ describe('canActivateWithSelectedProject', () => {
         },
       ])
     );
-    projectsApi.selectedProject$ = of({ id: undefined } as ProjectResponse);
+    projectsApi.selectedProject$ = of({ id: undefined } as Project);
     const next: ActivatedRouteSnapshot = <any>{
       params: {},
     };
@@ -157,7 +157,7 @@ describe('canActivateWithSelectedProject', () => {
         },
       ])
     );
-    projectsApi.selectedProject$ = of({ id: undefined } as ProjectResponse);
+    projectsApi.selectedProject$ = of({ id: undefined } as Project);
     const next: ActivatedRouteSnapshot = <any>{};
 
     const result = await TestBed.runInInjectionContext(() =>
@@ -175,7 +175,7 @@ describe('canActivateWithSelectedProject', () => {
         { id: 'test2', name: 'Test 2' },
       ])
     );
-    projectsApi.selectedProject$ = of({ id: 'id1', access: 'FULL_ACCESS' } as ProjectResponse);
+    projectsApi.selectedProject$ = of({ id: 'id1', access: 'FULL_ACCESS' } as Project);
 
     const next: ActivatedRouteSnapshot = { params: {} } as ActivatedRouteSnapshot;
 
@@ -194,7 +194,7 @@ describe('canActivateWithSelectedProject', () => {
         { id: 'test2', name: 'Test 2' },
       ])
     );
-    projectsApi.selectedProject$ = of({ id: 'id1', access: 'NO_ACCESS' } as ProjectResponse);
+    projectsApi.selectedProject$ = of({ id: 'id1', access: 'NO_ACCESS' } as Project);
 
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
@@ -216,7 +216,7 @@ describe('canActivateWithSelectedProject', () => {
         { id: 'test2', name: 'Test 2' },
       ])
     );
-    projectsApi.selectedProject$ = of({ id: 'test2', access: 'FULL_ACCESS' } as ProjectResponse);
+    projectsApi.selectedProject$ = of({ id: 'test2', access: 'FULL_ACCESS' } as Project);
 
     const next: ActivatedRouteSnapshot = <any>{
       params: {},

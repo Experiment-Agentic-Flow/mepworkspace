@@ -2,6 +2,7 @@ import { Inject, Injectable, InjectionToken, Optional, Signal, signal } from '@a
 
 export interface UserProfileFeatureConfig {
   canSignOut?: Signal<boolean>;
+  useNewUserProfilePanel?: Signal<boolean>;
   networkUrl?: Signal<string>;
   showMCAATokenLink?: Signal<boolean>;
 }
@@ -20,6 +21,7 @@ export function provideUserProfileFeatureConfig(configFactory: () => UserProfile
 })
 export class UserProfileFeatureConfigService {
   private readonly defaultCanSignOut = signal(true);
+  private readonly defaultUseNewUserProfilePanel = signal(true);
   private readonly defaultNetworkUrl = signal('https://networkcommunity.trimble.com/estimation-mep-589');
   private readonly defaultShowMCAATokenLink = signal(false);
 
@@ -27,6 +29,10 @@ export class UserProfileFeatureConfigService {
 
   get canSignOut(): Signal<boolean> {
     return this.config?.canSignOut ?? this.defaultCanSignOut;
+  }
+
+  get useNewUserProfilePanel(): Signal<boolean> {
+    return this.config?.useNewUserProfilePanel ?? this.defaultUseNewUserProfilePanel;
   }
 
   get networkUrl(): Signal<string> {
