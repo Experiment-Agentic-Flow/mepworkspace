@@ -82,7 +82,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     TemplateOptionsComponent,
     TemplateComponent,
   ],
-  exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent, VersionCellTemplateComponent],
+  exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
