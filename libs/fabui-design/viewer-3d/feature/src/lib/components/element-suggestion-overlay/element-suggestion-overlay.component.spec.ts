@@ -104,21 +104,21 @@ describe('ElementSuggestionOverlayComponent', () => {
     });
 
     it('should emit growBackward when backward button is tapped', () => {
-      spyOn(component.growBackward, 'emit');
+      jest.spyOn(component.growBackward, 'emit');
       const btns = fixture.nativeElement.querySelectorAll('.touch-action-btn');
       btns[0].click();
       expect(component.growBackward.emit).toHaveBeenCalled();
     });
 
     it('should emit growForward when forward button is tapped', () => {
-      spyOn(component.growForward, 'emit');
+      jest.spyOn(component.growForward, 'emit');
       const btns = fixture.nativeElement.querySelectorAll('.touch-action-btn');
       btns[1].click();
       expect(component.growForward.emit).toHaveBeenCalled();
     });
 
     it('should emit pathToggle when path button is tapped', () => {
-      spyOn(component.pathToggle, 'emit');
+      jest.spyOn(component.pathToggle, 'emit');
       const btns = fixture.nativeElement.querySelectorAll('.touch-action-btn');
       btns[2].click();
       expect(component.pathToggle.emit).toHaveBeenCalled();
@@ -134,7 +134,7 @@ describe('ElementSuggestionOverlayComponent', () => {
     it('should emit cancelPath when cancel button is tapped', () => {
       fixture.componentRef.setInput('pathSelectionMode', true);
       fixture.detectChanges();
-      spyOn(component.cancelPath, 'emit');
+      jest.spyOn(component.cancelPath, 'emit');
       const cancelBtn: HTMLElement = fixture.nativeElement.querySelector('.touch-action-cancel');
       cancelBtn.click();
       expect(component.cancelPath.emit).toHaveBeenCalled();

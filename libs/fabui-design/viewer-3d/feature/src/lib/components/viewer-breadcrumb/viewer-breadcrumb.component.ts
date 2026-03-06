@@ -23,11 +23,7 @@ export class ViewerBreadcrumbComponent {
   private stateMachine = inject(ViewerStateMachineService);
 
   readonly isVisible = computed(() => {
-    return (
-      this.stateMachine.isFocusMode() ||
-      this.stateMachine.isCreationMode() ||
-      this.stateMachine.assemblySubFocusId() !== null
-    );
+    return this.stateMachine.currentState() !== ViewerState.Default;
   });
 
   readonly isFocusMode = computed(() => this.stateMachine.isFocusMode());

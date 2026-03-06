@@ -66,7 +66,7 @@ export class ModalComponent implements OnDestroy {
       if (!dialog) {
         return;
       }
-      if (this.visible) {
+      if (this.visible()) {
         if (!dialog.open) {
           dialog.showModal();
         }
