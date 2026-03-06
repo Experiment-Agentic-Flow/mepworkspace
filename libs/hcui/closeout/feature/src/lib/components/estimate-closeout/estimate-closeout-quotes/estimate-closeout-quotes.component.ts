@@ -209,8 +209,12 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private onAllocateCostClicked() {
+    const selectedQuoteIds = this.mepGrid.dxGrid.instance.getSelectedRowKeys();
     this.router.navigate(['/estimate-closeout/cost-allocation'], {
-      state: { filterByCostCategory: 'Quotes' },
+      state: {
+        filterByCostCategory: 'Quotes',
+        ...(selectedQuoteIds.length > 0 && { selectedCostItemIds: selectedQuoteIds }),
+      },
     });
   }
 

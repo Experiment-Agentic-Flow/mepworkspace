@@ -34,7 +34,7 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
-  @Output() selectionChanged = new EventEmitter<number>();
+  @Output() selectedItemsChanged = new EventEmitter<CostAllocation[]>();
   costAllocations = input<CostAllocation[]>([]);
 
   private readonly gridConfig = inject(CostAllocationGridConfig);
@@ -66,8 +66,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.showFiltersCount = true;
     this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
-      const selectedCount = e.selectedRowKeys?.length || 0;
-      this.selectionChanged.emit(selectedCount);
+      
+      // Emit the full selected CostAllocation objects
+      const selectedIds = e.selectedRowKeys || [];
+      const selectedAllocations = this.costAllocations().filter(allocation => 
+        selectedIds.includes(allocation.id)
+      );
+      this.selectedItemsChanged.emit(selectedAllocations);
     };
     this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
@@ -141,13 +146,35 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private applyNavigationFilter(): void {
     const navigationState = this.router.currentNavigation()?.extras?.state || history.state;
     const filterByCostCategory = navigationState?.['filterByCostCategory'];
+    const selectedCostItemIds = navigationState?.['selectedCostItemIds'] as string[] | undefined;
 
     if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {
       setTimeout(() => {
         this.mepGrid.dxGrid.instance.columnOption('costGroupName', 'filterValue', filterByCostCategory);
+
+        if (selectedCostItemIds?.length) {
+          this.autoSelectCostItems(filterByCostCategory, selectedCostItemIds);
+        }
       }, 0);
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
+    }
+  }
+  
+  refreshGridDimensions(): void {
+    this.mepGrid?.dxGrid?.instance?.updateDimensions();
+  }
+
+  private autoSelectCostItems(costGroupName: string, costItemIds: string[]): void {
+    const matchingIds = this.costAllocations()
+      .filter(ca => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
+      .map(ca => ca.id);
+
+    if (matchingIds.length > 0) {
+      // Defer selection to allow the grid to re-render after the filter is applied
+      setTimeout(() => {
+        this.mepGrid.dxGrid.instance.selectRows(matchingIds, false);
+      }, 0);
     }
   }
 

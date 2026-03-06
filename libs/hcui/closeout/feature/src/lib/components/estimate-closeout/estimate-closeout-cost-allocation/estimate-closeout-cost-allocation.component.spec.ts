@@ -1,13 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EstimateCloseoutCostAllocationComponent } from './estimate-closeout-cost-allocation.component';
 import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
 import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
 import { MockComponent } from 'ng-mocks';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { IOutputData } from 'angular-split';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { signal } from '@angular/core';
 
 const mockCostAllocations: CostAllocation[] = [
   {
@@ -20,35 +22,42 @@ const mockCostAllocations: CostAllocation[] = [
   { id: 'alloc-2', description: 'Overhead', costGroupName: 'Overhead', cost: 2000, wbsCostAllocations: [] } as any,
 ];
 
+const mockCloseoutFacade = {
+  costAllocations: signal<CostAllocation[]>(mockCostAllocations),
+};
+
 describe('EstimateCloseoutCostAllocationComponent', () => {
   let component: EstimateCloseoutCostAllocationComponent;
   let fixture: ComponentFixture<EstimateCloseoutCostAllocationComponent>;
   let localStorageService: LocalStorageService;
-  let mockCloseoutFacade: { costAllocations: ReturnType<typeof signal> };
 
   beforeEach(async () => {
-    mockCloseoutFacade = {
-      costAllocations: signal<CostAllocation[]>([]),
-    };
-
     await TestBed.configureTestingModule({
       imports: [
         EstimateCloseoutCostAllocationComponent,
         MockComponent(CostAllocationGridComponent),
-        MockComponent(CostAllocationWbsTabsComponent),
+        MockComponent(CostAllocationWbsTabsComponent)
       ],
       providers: [
-        { provide: CloseoutFacade, useValue: mockCloseoutFacade },
         {
           provide: AuthenticateApi,
-          useValue: { userId: jest.fn().mockReturnValue('test-user-id') },
+          useValue: {
+            userId: jest.fn().mockReturnValue('test-user-id')
+          }
         },
         {
           provide: LocalStorageService,
-          useValue: { get: jest.fn().mockReturnValue(null), set: jest.fn() },
+          useValue: {
+            get: jest.fn().mockReturnValue(null),
+            set: jest.fn()
+          }
         },
-        provideZoneChangeDetection(),
-      ],
+        {
+          provide: CloseoutFacade,
+          useValue: mockCloseoutFacade
+        },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
@@ -62,56 +71,42 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   });
 
   it('should render cost allocation grid', () => {
-    expect(fixture.nativeElement.querySelector('mep-cost-allocation-grid')).toBeTruthy();
-  });
-
-  describe('costAllocations', () => {
-    it('should derive costAllocations from CloseoutFacade', () => {
-      // costAllocations is a reference to the facade signal
-      expect(component.costAllocations).toBe(mockCloseoutFacade.costAllocations);
-    });
-
-    it('should initially have empty costAllocations', () => {
-      expect(component.costAllocations()).toEqual([]);
-    });
-
-    it('should reflect updated costAllocations from the facade', () => {
-      mockCloseoutFacade.costAllocations.set(mockCostAllocations);
-      expect(component.costAllocations()).toEqual(mockCostAllocations);
-    });
+    const compiled = fixture.nativeElement;
+    const gridElement = compiled.querySelector('mep-cost-allocation-grid');
+    expect(gridElement).toBeTruthy();
   });
 
   describe('signals and computed signals', () => {
-    describe('selectedItems signal', () => {
-      it('should be initialized to 0', () => {
-        expect(component.selectedItems()).toBe(0);
+    describe('selectedCostAllocations signal', () => {
+      it('should be initialized to empty array', () => {
+        expect(component.selectedCostAllocations()).toEqual([]);
       });
 
       it('should update when set', () => {
-        component.selectedItems.set(3);
-        expect(component.selectedItems()).toBe(3);
+        component.selectedCostAllocations.set(mockCostAllocations);
+        expect(component.selectedCostAllocations()).toEqual(mockCostAllocations);
       });
     });
 
     describe('hasSelection computed signal', () => {
-      it('should return false when selectedItems is 0', () => {
-        component.selectedItems.set(0);
+      it('should return false when selectedCostAllocations is empty', () => {
+        component.selectedCostAllocations.set([]);
         expect(component.hasSelection()).toBe(false);
       });
 
-      it('should return true when selectedItems is greater than 0', () => {
-        component.selectedItems.set(2);
+      it('should return true when selectedCostAllocations has items', () => {
+        component.selectedCostAllocations.set(mockCostAllocations);
         expect(component.hasSelection()).toBe(true);
       });
 
-      it('should reactively update when selectedItems changes', () => {
-        component.selectedItems.set(0);
+      it('should reactively update when selectedCostAllocations changes', () => {
+        component.selectedCostAllocations.set([]);
         expect(component.hasSelection()).toBe(false);
 
-        component.selectedItems.set(5);
+        component.selectedCostAllocations.set(mockCostAllocations);
         expect(component.hasSelection()).toBe(true);
 
-        component.selectedItems.set(0);
+        component.selectedCostAllocations.set([]);
         expect(component.hasSelection()).toBe(false);
       });
     });
@@ -150,46 +145,143 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
       expect(newComponent.bottomPanelSize).toBe(savedSize);
     });
-
-    it('should use the defaultBottomPanelSize (30) when localStorage has no saved value', () => {
-      expect(component.bottomPanelSize).toBe(30);
-    });
-
-    it('should accept a custom defaultBottomPanelSize input value', () => {
-      (localStorageService.get as jest.Mock).mockReturnValue(null);
+    it('should use 50% of window height as default size when no saved value exists', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
       const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
-      newFixture.componentRef.setInput('defaultBottomPanelSize', 50);
-      newFixture.detectChanges();
       const newComponent = newFixture.componentInstance;
 
-      expect(newComponent.defaultBottomPanelSize()).toBe(50);
+      expect(newComponent.bottomPanelSize).toBe(Math.floor(800 * 0.5));
+    });
+  });
+
+  describe('Lifecycle hooks', () => {
+    it('should unsubscribe from resize events on destroy', fakeAsync(() => {
+      const spy = jest.spyOn(component.costAllocationGrid, 'refreshGridDimensions');
+
+      fixture.destroy();
+
+      window.dispatchEvent(new Event('resize'));
+      tick(200);
+
+      expect(spy).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('maxBottomPanelSize', () => {
+    it('should calculate max bottom panel size based on window height and MIN_GRID_AREA_SIZE', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
+      const expectedMax = 1000 - 200;
+
+      expect(component.maxBottomPanelSize).toBe(expectedMax);
     });
 
-    it('should include userId in the storage key', () => {
-      component.onDragEnd({ sizes: [70, 30] });
+    it('should update when window height changes', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const expectedMax1 = 800 - 200;
+      expect(component.maxBottomPanelSize).toBe(expectedMax1);
 
-      expect(localStorageService.set).toHaveBeenCalledWith(expect.stringContaining('test-user-id'), expect.any(Number));
+      Object.defineProperty(window, 'innerHeight', { value: 1200, writable: true });
+      const expectedMax2 = 1200 - 200;
+      expect(component.maxBottomPanelSize).toBe(expectedMax2);
     });
   });
 
   describe('onDragEnd', () => {
-    it('should update bottomPanelSize from the second size value', () => {
-      component.onDragEnd({ sizes: [70, 30] });
-      expect(component.bottomPanelSize).toBe(30);
-    });
+    it('should update bottom panel size and save to localStorage', () => {
+      const event = { gutterNum: 1, sizes: [500, 300] } as IOutputData;
 
-    it('should persist the bottom panel size to localStorage', () => {
-      component.onDragEnd({ sizes: [70, 30] });
+      component.onDragEnd(event);
+
+      expect(component.bottomPanelSize).toBe(300);
+      expect(component.gridAreaSize).toBe(500);
       expect(localStorageService.set).toHaveBeenCalledWith(
         expect.stringContaining('cost-allocation-containers-user-state'),
-        30
+        300
       );
     });
 
     it('should handle different split sizes', () => {
-      component.onDragEnd({ sizes: [60, 40] });
-      expect(component.bottomPanelSize).toBe(40);
-      expect(localStorageService.set).toHaveBeenCalledWith(expect.any(String), 40);
+      const event = { gutterNum: 1, sizes: [400, 400] } as IOutputData;
+
+      component.onDragEnd(event);
+
+      expect(component.bottomPanelSize).toBe(400);
+      expect(component.gridAreaSize).toBe(400);
+      expect(localStorageService.set).toHaveBeenCalledWith(
+        expect.any(String),
+        400
+      );
     });
+
+    it('should trigger grid refresh after drag end', fakeAsync(() => {
+      const spy = jest.spyOn(component.costAllocationGrid, 'refreshGridDimensions');
+      const event = { gutterNum: 1, sizes: [500, 300] } as IOutputData;
+
+      component.onDragEnd(event);
+      tick();
+
+      expect(spy).toHaveBeenCalled();
+    }));
+
+    it('should limit bottom panel size to maxBottomPanelSize', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const maxSize = component.maxBottomPanelSize;
+      const event = { gutterNum: 1, sizes: [0, maxSize + 100] } as IOutputData;
+
+      component.onDragEnd(event);
+
+      expect(component.bottomPanelSize).toBe(maxSize);
+    });
+  });
+
+  describe('applyLatestSplitSize', () => {
+    it('should correctly calculate sizes', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      component.bottomPanelSize = 300;
+
+      (component as any).applyLatestSplitSize();
+
+      expect(component.gridAreaSize).toBe(800 - 300); // window height - bottom panel
+      expect(component.bottomPanelSize).toBe(300);
+    });
+
+    it('should limit bottom panel size when it exceeds maximum allowed', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const maxAllowedSize = 800 - 200;
+      component.bottomPanelSize = 1000; // Exceeds max allowed
+
+      (component as any).applyLatestSplitSize();
+
+      expect(component.bottomPanelSize).toBe(maxAllowedSize);
+      expect(localStorageService.set).toHaveBeenCalled();
+    });
+
+    it('should recalculate sizes when window dimensions change', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      component.bottomPanelSize = 300;
+      (component as any).applyLatestSplitSize();
+      const initialGridAreaSize = component.gridAreaSize;
+
+      // Change window height
+      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
+      (component as any).applyLatestSplitSize();
+
+      // Grid area should increase by 200px while bottom panel remains the same
+      expect(component.gridAreaSize).toBe(initialGridAreaSize + 200);
+      expect(component.bottomPanelSize).toBe(300);
+    });
+  });
+
+  describe('grid refresh on window resize', () => {
+    it('should call refreshGrid on window resize after debounce', fakeAsync(() => {
+      const spy = jest.spyOn(component.costAllocationGrid, 'refreshGridDimensions');
+
+      window.dispatchEvent(new Event('resize'));
+      tick(100); // before debounce completes
+      expect(spy).not.toHaveBeenCalled();
+
+      tick(100); // after debounce (150ms total > 150ms threshold)
+      expect(spy).toHaveBeenCalled();
+    }));
   });
 });
