@@ -46,17 +46,16 @@ The orchestrator coordinates a team of specialized agents to transform a Jira ti
 ```
 
 **Documentation**:
-
 - Full workflow implementation: [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md)
 - State machine & validation gates: [specs-workflow-state-machine/SKILL.md](../skills/specs-workflow-state-machine/SKILL.md)
 
 ## Flags & Options
 
-| Flag                | Description                                                    | Default           |
-| ------------------- | -------------------------------------------------------------- | ----------------- |
-| `--push`            | Skip push confirmation, auto-push to remote                    | `false` (confirm) |
-| `--create-children` | (Epics only) Include machine-readable child ticket suggestions | `false`           |
-| `--dry-run`         | Generate spec locally, skip git and Jira operations            | `false`           |
+| Flag | Description | Default |
+|------|-------------|---------|
+| `--push` | Skip push confirmation, auto-push to remote | `false` (confirm) |
+| `--create-children` | (Epics only) Include machine-readable child ticket suggestions | `false` |
+| `--dry-run` | Generate spec locally, skip git and Jira operations | `false` |
 
 ## Output Files & Routing
 
@@ -95,10 +94,10 @@ Quality scoring and backend validation gate policy are canonical in:
 
 ## Agent References
 
-| Agent                                                   | Purpose                                                       |
-| ------------------------------------------------------- | ------------------------------------------------------------- |
-| [jira-analyst](../agents/jira-analyst.agent.md)         | Extract requirements from Jira                                |
-| [tech-researcher](../agents/tech-researcher.agent.md)   | Polymorphic: Technical planning for Story/Task/Bug/Epic/Spike |
-| [specs-writer](../agents/specs-writer.agent.md)         | Polymorphic: Generate Spec for Story/Task/Bug/Epic/Spike      |
-| [git-operator](../agents/git-operator.agent.md)         | Branch and commit operations                                  |
-| [angular-reviewer](../agents/angular-reviewer.agent.md) | Quality validation                                            |
+| Agent | Purpose |
+|-------|---------|
+| [jira-analyst](../agents/jira-analyst.agent.md) | Extract requirements from Jira |
+| [tech-researcher](../agents/tech-researcher.agent.md) | Polymorphic: Technical planning for Story/Task/Bug/Epic/Spike |
+| [specs-writer](../agents/specs-writer.agent.md) | Polymorphic: Generate Spec for Story/Task/Bug/Epic/Spike |
+| [git-operator](../agents/git-operator.agent.md) | Branch and commit operations |
+| [angular-reviewer](../agents/angular-reviewer.agent.md) | Quality validation |

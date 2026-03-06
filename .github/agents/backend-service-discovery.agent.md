@@ -32,11 +32,11 @@ Operates over: `tokens.ts` files in data-access libraries, backend service URLs,
 
 ## Inputs/Outputs
 
-- **Inputs**:
+- **Inputs**: 
   - Feature requirements (what data/APIs are needed)
   - Affected apps/libs (to locate `tokens.ts` files)
   - Service URL tokens or base URLs
-- **Outputs**:
+- **Outputs**: 
   - Backend Service Dependencies section (Markdown)
   - Service metadata (name, version, base URLs by environment)
   - Complete endpoint documentation (paths, methods, parameters)
@@ -48,7 +48,6 @@ Operates over: `tokens.ts` files in data-access libraries, backend service URLs,
 ### Step 1: Determine if Backend Discovery is Required
 
 **CRITICAL**: Backend service discovery is REQUIRED when the feature involves:
-
 - Reading or writing data to/from backend APIs
 - Modifying existing DTOs, interfaces, or data models
 - Adding new data structures
@@ -60,7 +59,6 @@ Operates over: `tokens.ts` files in data-access libraries, backend service URLs,
 ### Step 2: Locate Service URL Tokens
 
 **Search Strategy**:
-
 1. Inspect `tokens.ts` files in affected apps' data-access libraries
    - Pattern: `libs/{domain}/{feature}/data-access/src/lib/tokens.ts`
    - Example: `libs/shared/estimating/estimates/data-access/src/lib/tokens.ts`
@@ -72,7 +70,6 @@ Operates over: `tokens.ts` files in data-access libraries, backend service URLs,
    - Look for properties like `estimateDataUrl`, `apiBaseUrl`
 
 **Tool Usage**:
-
 ```typescript
 // Use search/fileSearch to locate tokens.ts files
 // Use search/textSearch to find service URL patterns
@@ -82,14 +79,12 @@ Operates over: `tokens.ts` files in data-access libraries, backend service URLs,
 ### Step 3: Construct Swagger Endpoint URLs
 
 **URL Construction Patterns** (try in order):
-
 1. ASP.NET Core default: `{baseUrl}/swagger/v1/swagger.json` ⭐ **Try first**
 2. Swagger UI HTML: `{baseUrl}/swagger/index.html`
 3. Generic paths: `{baseUrl}/swagger.json` or `{baseUrl}/openapi.json`
 4. Custom paths: Check service documentation or README files
 
 **Example**:
-
 - Base URL: `https://estimatedata-dev.example.com`
 - Swagger URL: `https://estimatedata-dev.example.com/swagger/v1/swagger.json`
 
@@ -98,14 +93,12 @@ Operates over: `tokens.ts` files in data-access libraries, backend service URLs,
 **REQUIRED**: Always fetch the **real, live Swagger spec** from the running service.
 
 **Implementation**:
-
 ```bash
 # Use execute/runInTerminal to fetch Swagger JSON
 curl -s "{swaggerUrl}" -H "Accept: application/json"
 ```
 
 **Error Handling**:
-
 - If fetch succeeds: Parse JSON and extract specification
 - If fetch fails (404, 401, network error):
   - Document the service URL
@@ -119,14 +112,12 @@ curl -s "{swaggerUrl}" -H "Accept: application/json"
 **From Swagger JSON, extract**:
 
 1. **Service Metadata**:
-
    - Service name: `info.title`
    - Version: `info.version`
    - Description: `info.description`
    - Base path: `servers[].url` or `basePath`
 
 2. **Endpoints** (`paths` object):
-
    - Path: e.g., `/api/estimates/{id}`
    - HTTP methods: GET, POST, PUT, DELETE, PATCH
    - Summary: `paths.{path}.{method}.summary`
@@ -136,7 +127,6 @@ curl -s "{swaggerUrl}" -H "Accept: application/json"
    - Authentication: `security` requirements
 
 3. **Data Models** (`components.schemas`):
-
    - Schema names: `EstimateDto`, `CreateEstimateRequest`, etc.
    - Properties with types, required fields, descriptions
    - Convert to TypeScript interfaces
@@ -149,7 +139,6 @@ curl -s "{swaggerUrl}" -H "Accept: application/json"
 ### Step 6: Convert Schemas to TypeScript Interfaces
 
 **Transformation Rules**:
-
 - Swagger `type: string` → TypeScript `string`
 - Swagger `type: integer` → TypeScript `number`
 - Swagger `type: boolean` → TypeScript `boolean`
@@ -159,7 +148,6 @@ curl -s "{swaggerUrl}" -H "Accept: application/json"
 - Optional fields → optional properties (`field?:`)
 
 **Example Conversion**:
-
 ```json
 // Swagger Schema
 {
@@ -188,16 +176,16 @@ export interface EstimateDto {
 
 **Output Format** (Markdown section):
 
-````markdown
+```markdown
 ## Backend Service Dependencies
 
 ### Service Overview
 
-| Service        | Environment | Base URL       | Version   | Auth        |
-| -------------- | ----------- | -------------- | --------- | ----------- |
-| {Service Name} | Dev         | `{devUrl}`     | {version} | {auth type} |
-| {Service Name} | Staging     | `{stagingUrl}` | {version} | {auth type} |
-| {Service Name} | Production  | `{prodUrl}`    | {version} | {auth type} |
+| Service | Environment | Base URL | Version | Auth |
+|---------|-------------|----------|---------|------|
+| {Service Name} | Dev | `{devUrl}` | {version} | {auth type} |
+| {Service Name} | Staging | `{stagingUrl}` | {version} | {auth type} |
+| {Service Name} | Production | `{prodUrl}` | {version} | {auth type} |
 
 **Swagger Specification**: `{swaggerUrl}`
 
@@ -208,7 +196,6 @@ export interface EstimateDto {
 **Purpose**: {description from Swagger}
 
 **Request**:
-
 - Method: `{HTTP method}`
 - Path: `{endpoint path}`
 - Parameters:
@@ -216,7 +203,6 @@ export interface EstimateDto {
 - Body: `{RequestType}`
 
 **Response**:
-
 - Success (200/201): `{ResponseType}`
 - Error (400): `{ErrorType}`
 - Error (404): `{NotFoundType}`
@@ -224,14 +210,11 @@ export interface EstimateDto {
 **Authentication**: {Required/Optional} - {type and scope}
 
 **Example Request**:
-
 ```json
 {example from Swagger}
 ```
-````
 
 **Example Response**:
-
 ```json
 {example from Swagger}
 ```
@@ -278,8 +261,7 @@ export interface {EntityType} {
 - **Error Handling**: Service returns standard error format `{ErrorType}`
 - **Rate Limiting**: {if documented in Swagger}
 - **Versioning**: API version `{version}` in URL path
-
-````
+```
 
 ## User Interaction Policy
 
@@ -374,7 +356,7 @@ Before returning results, perform these checks:
 - [ ] Document any authentication requirements for Swagger access
 
 **DO NOT** fabricate API details or proceed with assumptions.
-````
+```
 
 **DO NOT** return a "Backend Service Dependencies" section with placeholder data.
 
@@ -395,7 +377,6 @@ See [backend-service-discovery/examples/](../skills/backend-service-discovery/ex
 ## Integration with Tech Researcher Agent
 
 This agent is invoked by the polymorphic `tech-researcher` agent in Step 3: Backend Service Discovery of its workflow.
-
 - `tech-researcher.agent.md` (Step 3) — Handles Story/Task/Bug/Epic/Spike variants automatically
 
 ### Invocation Pattern (per `.github/skills/specs-subagent-invocation/SKILL.md`)
@@ -406,7 +387,7 @@ This agent is invoked by the polymorphic `tech-researcher` agent in Step 3: Back
 let backendServices: string;
 try {
   backendServices = await runSubagent({
-    description: 'Backend Service Discovery',
+    description: "Backend Service Discovery",
     prompt: `Discover backend services required for: {FEATURE_DESCRIPTION}.
              Affected libraries: {LIST_OF_AFFECTED_LIBS}.
              Return complete "Backend Service Dependencies" section with:
@@ -415,7 +396,7 @@ try {
              - Relevant endpoints (path, method, request/response schemas)
              - Authentication requirements (token type, scopes)
              - Data models/DTOs from Swagger specs (exact field names and types)
-             - Sample request/response examples`,
+             - Sample request/response examples`
   });
   const technicalContext = `...\n${backendServices}\n...`;
 } catch (error) {
@@ -432,7 +413,7 @@ Add to prompt:
 ```
 Include services across ALL milestone phases:
 - Identify which services are needed per milestone
-- Flag any service dependency that blocks milestone progression
+- Flag any service dependency that blocks milestone progression  
 - Include any schema evolution needed across milestones
 ```
 
@@ -463,7 +444,6 @@ For detailed invocation guidance and output integration, see `.github/skills/spe
 **Scope**: Backend service discovery and API documentation only.
 
 **Prohibited**:
-
 - ❌ Do NOT post Jira comments
 - ❌ Do NOT invoke any Jira MCP tools
 - ❌ Do NOT update Jira fields or status

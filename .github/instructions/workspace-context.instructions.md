@@ -56,12 +56,12 @@ The following standalone applications are included in the `apps/` directory:
 
 ### Naming Conventions
 
-| Type       | Convention                       |
-| ---------- | -------------------------------- |
+| Type | Convention |
+|------|------------|
 | Components | PascalCase with Component suffix |
-| Services   | PascalCase with Service suffix   |
-| Interfaces | PascalCase with I prefix         |
-| Modules    | PascalCase with Module suffix    |
+| Services | PascalCase with Service suffix |
+| Interfaces | PascalCase with I prefix |
+| Modules | PascalCase with Module suffix |
 
 ### Architecture Patterns
 

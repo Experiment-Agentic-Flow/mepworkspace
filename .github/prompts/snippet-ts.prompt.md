@@ -42,7 +42,7 @@ import { Observable } from 'rxjs';
 export class {Name}Facade {
   // Selectors
   public readonly state$: Observable<{Name}State> = this.store.select({Name}Selectors.getState);
-
+  
   constructor(private store: Store) {}
 
   // Action dispatchers
@@ -68,7 +68,9 @@ export class MyComponent {
 
   // Can be used in constructor or lifecycle hooks with explicit DestroyRef
   ngOnInit(): void {
-    this.someObservable$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
+    this.someObservable$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(data => {
       // Handle data
     });
   }
@@ -92,7 +94,7 @@ describe('{ComponentName}Component', () => {
       imports: [{ComponentName}Component],
       providers: [provideMockStore({ initialState: {} })],
     }).compileComponents();
-
+    
     fixture = TestBed.createComponent({ComponentName}Component);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -102,4 +104,3 @@ describe('{ComponentName}Component', () => {
     expect(component).toBeTruthy();
   });
 });
-```

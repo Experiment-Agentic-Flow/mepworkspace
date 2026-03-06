@@ -49,13 +49,11 @@ Failure action: log metrics only.
 ## Backend Validation Rules
 
 If `backendServicesRequired == true`:
-
 - Must have `backendValidationPassed == true` OR (override enabled AND user decision == continue)
 - Must NOT have `backendValidationDecision == pending`
 - Must NOT have `backendValidationDecision == stop`
 
 If `backendServicesRequired == false`:
-
 - Backend validation is skipped
 
 Reference for backend validation procedure: `.github/skills/specs-backend-validation-gate/SKILL.md`.
@@ -81,11 +79,9 @@ Return a validation summary block in Technical Context output:
 **Optional Gates**: {x}/6 passed
 
 **Failed Critical Gates**:
-
 - {gate}
 
 **Failed Important Gates**:
-
 - {gate}
 ```
 

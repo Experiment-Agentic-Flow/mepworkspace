@@ -24,7 +24,6 @@ Angular 20+ · Nx 21.2.1 · RxJS 7.8+ · TypeScript (see `workspace-context.inst
 **Bitbucket Repository:** `mepworkspace`
 
 These values are used by Bitbucket MCP-enabled review commands (`/review pr <id>`, `/fix pr <id>`) to automatically identify the correct project and repository when interacting with pull requests.
-
 ### Agents (Multi-Step Workflows)
 
 - **Angular Reviewer** (`agents/angular-reviewer.agent.md`): Architecture, patterns, security, performance, testing

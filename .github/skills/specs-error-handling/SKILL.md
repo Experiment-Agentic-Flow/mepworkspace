@@ -15,14 +15,14 @@ Use this skill to keep error handling consistent across orchestrator and sub-age
 
 ## Standardized Error Codes
 
-| Code               | Category            | Severity  | Action                               |
-| ------------------ | ------------------- | --------- | ------------------------------------ |
-| `INPUT_MISSING`    | Required Input      | HARD STOP | Abort, request input                 |
-| `INPUT_INVALID`    | Required Input      | HARD STOP | Abort, request correction            |
-| `TOOL_UNAVAIL`     | Tool Unavailability | CONTINUE  | Document, provide manual alternative |
-| `DATA_PARTIAL`     | Fallback            | CONTINUE  | Proceed, document limitation         |
-| `VALIDATION_FAIL`  | Validation          | RETURN    | Mark for iteration                   |
-| `EXTERNAL_TIMEOUT` | Tool Unavailability | CONTINUE  | Retry or skip                        |
+| Code | Category | Severity | Action |
+|------|----------|----------|--------|
+| `INPUT_MISSING` | Required Input | HARD STOP | Abort, request input |
+| `INPUT_INVALID` | Required Input | HARD STOP | Abort, request correction |
+| `TOOL_UNAVAIL` | Tool Unavailability | CONTINUE | Document, provide manual alternative |
+| `DATA_PARTIAL` | Fallback | CONTINUE | Proceed, document limitation |
+| `VALIDATION_FAIL` | Validation | RETURN | Mark for iteration |
+| `EXTERNAL_TIMEOUT` | Tool Unavailability | CONTINUE | Retry or skip |
 
 ## Error Message Template
 
@@ -34,7 +34,6 @@ Use this skill to keep error handling consistent across orchestrator and sub-age
 **Impact**: {Effect on user/workflow}
 
 ### Remediation
-
 1. {Actionable step}
 2. {Actionable step}
 3. {Actionable step}

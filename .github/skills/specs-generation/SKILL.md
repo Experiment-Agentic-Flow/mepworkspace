@@ -153,9 +153,9 @@ Specify file structure:
 
 > If backend services were discovered, include a table with service details from Technical Context:
 
-| Service        | Environment | Base URL   | Version   | Auth        |
-| -------------- | ----------- | ---------- | --------- | ----------- |
-| {Service Name} | Dev         | `{devUrl}` | {version} | {auth type} |
+| Service | Environment | Base URL | Version | Auth |
+| --------- | ------------- | ---------- | --------- | ------ |
+| {Service Name} | Dev | `{devUrl}` | {version} | {auth type} |
 
 **Key Endpoints** (from Swagger spec):
 
@@ -180,7 +180,7 @@ Specify file structure:
 export class {ServiceName}Service {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.{propertyName}; // From environment.dev.ts
-
+  
   {methodName}(request: {RequestType}): Observable<{ResponseType}> {
     return this.http.{method}<{ResponseType}>(
       `${this.apiUrl}{endpoint}`,
@@ -189,7 +189,7 @@ export class {ServiceName}Service {
       catchError(this.handleError)
     );
   }
-
+  
   private handleError(error: HttpErrorResponse): Observable<never> {
     // Proper error handling
     return throwError(() => new Error(error.message));
@@ -411,7 +411,6 @@ Apply the following items from `.github/instructions/security.instructions.md`:
 ### 6. Implementation Plan
 
 **CRITICAL**: This section must be concrete and actionable. Include:
-
 - **Exact file paths** from Technical Context (no placeholders)
 - **Code snippets** showing key changes (imports, state additions, template bindings)
 - **Step numbers** with clear dependencies
@@ -480,7 +479,10 @@ export const initial{Feature}State: {Feature}State = {
 2. **Add Actions** (`libs/{domain}/{feature}/data-access/src/lib/+state/{name}.actions.ts`):
 
 ```typescript
-export const { actionName } = createAction('[{Feature}] {Action Description}', props<{ payload: { Type } }>());
+export const {actionName} = createAction(
+  '[{Feature}] {Action Description}',
+  props<{ payload: {Type} }>()
+);
 ```
 
 3. **Update Reducer** (`libs/{domain}/{feature}/data-access/src/lib/+state/{name}.reducer.ts`):
@@ -558,10 +560,10 @@ nx g @nx/angular:component {component-name} \
 export class {ComponentName}Component {
   // Inputs
   public readonly data = input.required<{Type}>();
-
+  
   // Outputs
   public readonly action = output<{Type}>();
-
+  
   // Computed
   protected readonly computed = computed(() => {
     // Derive value from inputs
@@ -574,9 +576,11 @@ export class {ComponentName}Component {
 ```html
 <!-- Use modern control flow -->
 @if (data(); as item) {
-<div class="{component-class}">
-  @for (item of items(); track item.id) { <{prefix}-child [data]="item" (action)="action.emit($event)" /> }
-</div>
+  <div class="{component-class}">
+    @for (item of items(); track item.id) {
+      <{prefix}-child [data]="item" (action)="action.emit($event)" />
+    }
+  </div>
 }
 ```
 
@@ -589,15 +593,15 @@ export class {ComponentName}Component {
   // Inject facade/services
   private readonly facade = inject({Feature}Facade);
   private readonly destroyRef = inject(DestroyRef);
-
+  
   // Subscribe to state
   protected readonly data$ = this.facade.{property}$;
-
+  
   // Handle actions
   protected on{Action}(payload: {Type}): void {
     this.facade.dispatch{Action}(payload);
   }
-
+  
   // Cleanup subscriptions
   constructor() {
     this.data$
@@ -628,9 +632,7 @@ export const routes: Routes = [
 2. **Add Guards** (if needed):
 
 ```typescript
-export const {
-  guardName,
-}: CanActivateFn = () => {
+export const {guardName}: CanActivateFn = () => {
   const authService = inject(AuthService);
   return authService.isAuthenticated$;
 };
@@ -670,10 +672,10 @@ protected onSubmit(): void {
 it('should emit action when user clicks button', () => {
   const actionSpy = jasmine.createSpy('action');
   component.action.subscribe(actionSpy);
-
+  
   // Trigger action
   component.on{Action}({ id: '123' });
-
+  
   expect(actionSpy).toHaveBeenCalledWith({ id: '123' });
 });
 ```
@@ -684,7 +686,7 @@ it('should emit action when user clicks button', () => {
 it('should update state on {action}', () => {
   const action = {actions}.{actionName}({ payload: {value} });
   const result = {reducer}(initial{Feature}State, action);
-
+  
   expect(result.{property}).toEqual({value});
 });
 ```
@@ -695,7 +697,7 @@ it('should update state on {action}', () => {
 it('should select {property}', () => {
   const state = { {property}: {value} };
   const result = {selectors}.select{Property}.projector(state);
-
+  
   expect(result).toEqual({value});
 });
 ```
@@ -713,7 +715,6 @@ it('should select {property}', () => {
 **Implementation Notes:**
 
 - Reference **Technical Context** for:
-
   - Complete file paths and affected components list
   - Full DTO/interface definitions from Swagger
   - Detailed security considerations
@@ -828,7 +829,6 @@ it('should select {property}', () => {
 **Milestone Structure**:
 
 1. **{Milestone Name}** - {short description}
-
    - **Target Date**: {Sprint N or specific date}
    - **Acceptance Criteria**:
      - [ ] {Specific, testable criterion}
@@ -873,10 +873,10 @@ it('should select {property}', () => {
 
 **Format**: Each child ticket includes title, description, acceptance criteria, effort estimate, and labels for Jira creation.
 
-| #   | Title                          | Description        | Acceptance Criteria       | Effort         | Labels                            |
-| --- | ------------------------------ | ------------------ | ------------------------- | -------------- | --------------------------------- |
-| 1   | `{FR-ID}`: {Component Title}   | {1-2 line purpose} | -Criterion 1 -Criterion 2 | {5\|8\|13\|21} | `type:feature`, `domain:{domain}` |
-| 2   | `{FR-ID}`: {Another Component} | {Purpose}          | -Criterion 1 -Criterion 2 | {points}       | `type:feature`, `domain:{domain}` |
+| # | Title | Description | Acceptance Criteria | Effort | Labels |
+| --- | ------- | ------------- | ------------------- | -------- | -------- |
+| 1 | `{FR-ID}`: {Component Title} | {1-2 line purpose} | -Criterion 1 -Criterion 2 | {5\|8\|13\|21} | `type:feature`, `domain:{domain}` |
+| 2 | `{FR-ID}`: {Another Component} | {Purpose} | -Criterion 1 -Criterion 2 | {points} | `type:feature`, `domain:{domain}` |
 
 **Child Ticket Template**:
 
@@ -889,7 +889,7 @@ Each child ticket should be created as:
 - **Description**: {Matching description above}
 - **Acceptance Criteria**: {Listed as checkboxes}
 - **Story Points**: {Effort estimate}
-- **Labels**: {domain:_, type:_, scope:lib}
+- **Labels**: {domain:*, type:*, scope:lib}
 - **Components**: {Relevant MEP components}
 
 **Example**:
@@ -898,12 +898,11 @@ Each child ticket should be created as:
 FR-123: Implement Export Parallelization
 Parent: EP-456 (Epic)
 Acceptance Criteria:
-
-- [ ] Parallel chunk processing reduces export time by 50%
-- [ ] Handles errors in individual chunks gracefully
-- [ ] Sample dataset exports complete within 2 minutes
-      Story Points: 13
-      Labels: domain:hcui, type:feature, scope:lib
+  - [ ] Parallel chunk processing reduces export time by 50%
+  - [ ] Handles errors in individual chunks gracefully
+  - [ ] Sample dataset exports complete within 2 minutes
+Story Points: 13
+Labels: domain:hcui, type:feature, scope:lib
 ```
 
 #### 5. Security & Risk Summary
@@ -959,14 +958,12 @@ Acceptance Criteria:
 **Experiment Plan**:
 
 1. **Experiment 1: {Title}**
-
    - **Objective**: {What are we testing}
    - **Approach**: {How will we test it}
    - **Expected Outcome**: {What success looks like}
    - **Time Allocation**: {Hours}
 
 2. **Experiment 2: {Title}**
-
    - **Objective**: {What are we testing}
    - **Approach**: {How will we test it}
    - **Expected Outcome**: {What success looks like}
@@ -982,9 +979,9 @@ Acceptance Criteria:
 
 **Required Services for Spike Experiments**:
 
-| Service        | Environment | Base URL   | Auth   | Notes                     |
-| -------------- | ----------- | ---------- | ------ | ------------------------- |
-| {Service Name} | dev         | `{devUrl}` | {type} | Needed for Experiment 1-2 |
+| Service | Environment | Base URL | Auth | Notes |
+| --------- | ------------- | ---------- | ------ | ------- |
+| {Service Name} | dev | `{devUrl}` | {type} | Needed for Experiment 1-2 |
 
 **Key Endpoints to Test**:
 
@@ -1046,10 +1043,10 @@ export interface {ResponseDTO} {
 3. Configure backend: `export API_URL={devUrl}`
 4. Run Experiment 1:
 
-   ```bash
-   npm run {script}
-   # Expected output: {description}
-   ```
+    ```bash
+    npm run {script}
+    # Expected output: {description}
+    ```
 
 5. Validate results: {Validation steps}
 
@@ -1070,10 +1067,10 @@ export interface {ResponseDTO} {
 
 Based on spike findings, recommend creation of:
 
-| Title                    | Purpose                                | Effort | Labels                            |
-| ------------------------ | -------------------------------------- | ------ | --------------------------------- |
-| `FR-{ID}`: {Story Title} | {Implement learning from Experiment 1} | 13     | `domain:{domain}`, `type:feature` |
-| `FR-{ID}`: {Story Title} | {Implement learning from Experiment 2} | 8      | `domain:{domain}`, `type:feature` |
+| Title | Purpose | Effort | Labels |
+| ------- | --------- | -------- | -------- |
+| `FR-{ID}`: {Story Title} | {Implement learning from Experiment 1} | 13 | `domain:{domain}`, `type:feature` |
+| `FR-{ID}`: {Story Title} | {Implement learning from Experiment 2} | 8 | `domain:{domain}`, `type:feature` |
 
 **Next Steps If Spike Results**:
 
