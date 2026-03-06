@@ -14,6 +14,8 @@ import { ToastMessageConfig } from '../models/shared/toast-message-config.model'
 import { ToastMessageFacade } from '../+state/toast-message/toast-message.facade';
 import { ErpRegistrationFacade } from '../+state/erp-registration/erp-registration.facade';
 import { DistributorErpRegistration } from '../models/erp-registration-service/responses/distributor-erp-registration.model';
+import { DistributorOnboardingFacade } from '../+state/distributor-onboarding/distributor-onboarding.facade';
+import { CreateIntegration } from '../models/distributor-onboarding-service/requests/create-integration.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminAssistPortalStateService {
@@ -21,6 +23,8 @@ export class AdminAssistPortalStateService {
     showSpinner$: Observable<boolean>;
     sourcingReportsUrl: string;
     userName$: Observable<string>;
+    isCreateIntegrationFailure$: Observable<void>;
+    isCreateIntegrationSuccess$: Observable<void>;
     isLoadCompanyDetailFailure$: Observable<void>;
     isLoadDistributorSummaryFailure$: Observable<void>;
     isSearchDistributorBranchesFailure$: Observable<void>;
@@ -37,7 +41,8 @@ export class AdminAssistPortalStateService {
       private adminAssistFacade: AdminAssistFacade, 
       private erpRegistrationFacade: ErpRegistrationFacade,
       private mepAuthenticationFacade: MepAuthenticateFacade, 
-      private loginOrchestrationFacade: LoginOrchestrationFacade) {
+      private loginOrchestrationFacade: LoginOrchestrationFacade,
+      private distributorOnboardingFacade: DistributorOnboardingFacade) {
         this.showSpinner$ = this.spinnerFacade.showSpinner$;
         this.userName$ = this.mepAuthenticationFacade.userName$;
         this.companyDetail$ = this.adminAssistFacade.companyDetail$;
@@ -49,6 +54,8 @@ export class AdminAssistPortalStateService {
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
         this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
         this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
+        this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;
+        this.isCreateIntegrationSuccess$ = this.distributorOnboardingFacade.isCreateIntegrationSuccess$;
         this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
     }
 
@@ -92,5 +99,9 @@ export class AdminAssistPortalStateService {
 
     getDistributorErpRegistration(distributorId: string) {
       this.erpRegistrationFacade.getDistributorErpRegistration(distributorId);
+    }
+
+    createIntegration(request: CreateIntegration) {
+      this.distributorOnboardingFacade.createIntegration(request);
     }
 }
