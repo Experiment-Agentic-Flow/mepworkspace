@@ -216,4 +216,53 @@ describe('FileProcessingFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.deleteFile({ id: 'abc-123' }));
     });
   });
+
+  describe('getManufacturers()', () => {
+    it('should dispatch loadManufacturers action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getManufacturers();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers());
+    });
+  });
+
+  describe('saveFileMetadata()', () => {
+    it('should dispatch saveFileMetadata action with the provided metadata', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const metadata = { manufacturer: 'Acme', fileName: 'report.xlsx' };
+
+      facade.saveFileMetadata(metadata);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.saveFileMetadata({ metadata }));
+    });
+  });
+
+  describe('manufacturers$', () => {
+    it('should emit empty array initially', async () => {
+      const manufacturers = await firstValueFrom(facade.manufacturers$);
+
+      expect(manufacturers).toEqual([]);
+    });
+
+    it('should emit manufacturers after loadManufacturersSuccess', async () => {
+      const manufacturerList = [{ id: '1', name: 'Acme' }];
+      store.dispatch(FileProcessingActions.loadManufacturersSuccess({ manufacturers: manufacturerList }));
+
+      const manufacturers = await firstValueFrom(facade.manufacturers$);
+
+      expect(manufacturers).toEqual(manufacturerList);
+    });
+  });
+
+  describe('saveFileMetadataSuccess$', () => {
+    it('should emit when saveFileMetadataSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.saveFileMetadataSuccess$);
+      store.dispatch(FileProcessingActions.saveFileMetadataSuccess({ response: { id: '1', status: 'Done' } }));
+
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.saveFileMetadataSuccess.type);
+    });
+  });
 });

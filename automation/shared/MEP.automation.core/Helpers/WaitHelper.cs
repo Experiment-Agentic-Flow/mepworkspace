@@ -133,6 +133,26 @@ namespace MEP.automation.core.Helpers
       });
     }
 
+    public void WaitUntilElementAtIndexIsVisible(By locator, int index, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
+      _wait.Until(driver =>
+      {
+        try
+        {
+          var elements = driver.FindElements(locator);
+          if (elements.Count <= index) return false;
+
+          return elements[index].Displayed;
+        }
+        catch (StaleElementReferenceException)
+        {
+          return false;
+        }
+      });
+    }
+
     public IWebElement WaitUntilElementIsVisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);

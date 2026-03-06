@@ -1206,6 +1206,24 @@ export class CloseoutEffects {
     )
   );
 
+  updateCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateCostAllocation),
+      switchMap((action) => {
+        return this.closeoutService.updateCostAllocation(action.updates).pipe(
+          map((data) => {
+            return CloseoutActions.updateCostAllocationSuccess({ payload: data });
+          }),
+          catchError((error) => {
+            console.error('Error updating cost allocation', error);
+            this.apiErrorRaise(error, 'UpdateCostAllocation');
+            return of(CloseoutActions.updateCostAllocationError({ error }));
+          })
+        );
+      })
+    )
+  );
+
   errorMessage = { customText: '', error: '' };
 
   private apiErrorRaise(error: any, action: string) {

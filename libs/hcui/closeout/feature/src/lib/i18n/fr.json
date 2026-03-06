@@ -93,6 +93,7 @@
     "columns": {
       "breakdown": "Subdivision",
       "containsTakeoffs": "Contient des saisies"
-    }
+    },
+    "validationPercent": "La valeur doit être comprise entre 0.000 et 100.000"
   }
 }
