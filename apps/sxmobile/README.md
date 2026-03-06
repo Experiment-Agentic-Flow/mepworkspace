@@ -163,7 +163,7 @@ git pull
 git merge develop
 ```
 
-**Production policy:** PROD deployment is performed only upon Ferguson request and only with Ferguson approval.
+**Production policy:** Before any PROD deployment, discuss with [Kathi Oke](mailto:kathi_oke@trimble.com) to decide whether the deployment should proceed. If the deployment is performed, notify her afterward.
 
 **PROD tag example:** `sxmobile/prod/2026/10/1`
 
