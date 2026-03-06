@@ -8,7 +8,6 @@ import {
   FERGUSON_FEATURED_LABEL,
   MIN_OPTIONS_TO_ENABLE_FILTER,
   SubFiltersItem,
-  ManufacturerSubFiltersItem,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -29,6 +28,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
   defaultFilters: Filters = {
     categories: [],
     manufacturers: [],
+    alternateManufacturers: [],
+    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -36,6 +37,10 @@ export class FiltersComponent implements OnInit, OnDestroy {
     pressureClass: [],
   };
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
+  private readonly hiddenFilterTypes = new Set<string>(['manufacturers']);
+  private readonly filterDisplayNameMap: Record<string, string> = {
+    alternateManufacturers: 'Manufacturers',
+  };
   private readonly unsubscribe = new Subject<void>();
 
   constructor(
@@ -95,15 +100,14 @@ export class FiltersComponent implements OnInit, OnDestroy {
   }
 
   private filtersAdapter(filters: Filters): FilterData[] {
-    return Object.keys(filters).map((key) => this.createFilterData(key, filters[key as keyof Filters]));
+    return Object.keys(filters)
+      .filter((key) => !this.hiddenFilterTypes.has(key))
+      .map((key) => this.createFilterData(key, filters[key as keyof Filters]));
   }
 
   private createFilterData(type: string, items: SubFiltersItem[]): FilterData {
-    const capitalizedKey = this.capitalizeFirstLetter(type);
-    const normalizedItems = type === 'manufacturers'
-      ? (items as ManufacturerSubFiltersItem[]).map((item) => ({ ...item, name: item.alternativeName }))
-      : items;
-    const data = this.createFilterItems(capitalizedKey, normalizedItems);
+    const formattedKey = this.getFilterDisplayName(type);
+    const data = this.createFilterItems(formattedKey, items);
 
     return {
       type: type,
@@ -111,26 +115,34 @@ export class FiltersComponent implements OnInit, OnDestroy {
     };
   }
 
-  private createFilterItems(capitalizedKey: string, items: SubFiltersItem[]): FilterItem[] {
+  private getFilterDisplayName(type: string): string {
+    return this.filterDisplayNameMap[type] ?? this.formatCamelCaseToSpaces(type);
+  }
+
+  private createFilterItems(formattedKey: string, items: SubFiltersItem[]): FilterItem[] {
     const data: FilterItem[] = items.map((item: SubFiltersItem) => ({
       key: item.value,
       field: item.name,
-      value: `${capitalizedKey}: ${item.name}`,
+      value: `${formattedKey}: ${item.name}`,
     }));
 
     data.sort((a, b) => a.field.localeCompare(b.field));
 
     data.unshift({
       key: DEFAULT_FILTER_VALUE,
-      field: `All ${capitalizedKey}`,
-      value: `${capitalizedKey}: All`,
+      field: `All ${formattedKey}`,
+      value: `${formattedKey}: All`,
     });
 
     return data;
   }
 
-  private capitalizeFirstLetter(string: string): string {
-    return string.charAt(0).toUpperCase() + string.slice(1);
+  private formatCamelCaseToSpaces(text: string): string {
+    // Add space before capital letters and capitalize first letter
+    return text
+      .replace(/([A-Z])/g, ' $1')
+      .trim()
+      .replace(/^./, (str) => str.toUpperCase());
   }
 
   ngOnDestroy(): void {

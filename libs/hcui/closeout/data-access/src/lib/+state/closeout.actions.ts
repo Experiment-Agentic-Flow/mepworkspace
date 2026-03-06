@@ -1,6 +1,5 @@
 import { Action, createAction, props } from '@ngrx/store';
 import { LaborSection } from './closeout.reducer';
-
 import {
   AllLaborPayloadModel,
   Breakdown,
@@ -24,6 +23,7 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
+import { CostAllocation, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -93,6 +93,9 @@ export enum CloseoutActionTypes {
   LoadLaborDetailFromLineItem = '[Closeout] Load Labor Detail From Line Item',
   LoadLaborDetailFromLineItemSuccess = '[Closeout] Load Labor Detail From Line Item Success',
   LoadLineItemError = '[Closeout] Load Line Item Error',
+  LoadCostAllocation = '[Closeout] Load Cost Allocation',
+  CostAllocationLoaded = '[Closeout] Cost Allocation Loaded',
+  CostAllocationLoadError = '[Closeout] Cost Allocation Load Error',
 }
 
 export class ApiErrorCloseout implements Action {
@@ -436,7 +439,6 @@ export class LoadLaborDetailFromLineItemSuccess implements Action {
   constructor(public breakdowns: { drawingBreakdowns: LaborHoursBreakdown[]; wbsBreakdowns: LaborHoursBreakdown[] }) {}
 }
 
-
 export class LoadLineItemError implements Action {
   readonly type = CloseoutActionTypes.LoadLineItemError;
   constructor(public payload: any) {}
@@ -654,7 +656,7 @@ export const createLineItemPayload = createAction(
 
 export const updateSubPayloadState = createAction(
   '[Closeout] Update Sub Payload State',
-  props<{ contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string }>()
+  props<{ contractPayload: ContractPayloadModel; subContractorGroup: SubContractorGroup; estimateId: string }>()
 );
 
 export const loadTotalLaborAndTotalPriceFromLineItem = createAction(
@@ -664,15 +666,42 @@ export const loadTotalLaborAndTotalPriceFromLineItem = createAction(
 
 export const loadTotalLaborAndTotalPriceFromLineItemSuccess = createAction(
   '[Closeout] Load Total Labor And Total Price From Line Item Success',
-  props<{ totalLabor: number, totalPrice :number }>()
+  props<{ totalLabor: number; totalPrice: number }>()
 );
 
-export const  loadTotalLaborAndTotalPriceFromLineItemFailure = createAction(
+export const loadTotalLaborAndTotalPriceFromLineItemFailure = createAction(
   '[Closeout] Load Total Labor And Total Price From Line Item Failure',
   props<{ error: any }>()
 );
 
 //END CLOSEOUT USING LINE ITEM DATA
+
+//BEGIN COST ALLOCATION
+export const loadCostAllocation = createAction('[Closeout] Load Cost Allocation', props<{ estimateId: string }>());
+
+export const costAllocationLoaded = createAction(
+  '[Closeout] Cost Allocation Loaded',
+  props<{ payload: CostAllocation[] }>()
+);
+
+export const costAllocationLoadError = createAction('[Closeout] Cost Allocation Load Error', props<{ error: any }>());
+
+export const updateCostAllocation = createAction(
+  '[Closeout] Update Cost Allocation',
+  props<{ updates: UpdateWbsCostAllocation[] }>()
+);
+
+export const updateCostAllocationSuccess = createAction(
+  '[Closeout] Update Cost Allocation Success',
+  props<{ payload: CostAllocation[] }>()
+);
+
+export const updateCostAllocationError = createAction(
+  '[Closeout] Update Cost Allocation Error',
+  props<{ error: any }>()
+);
+
+//END COST ALLOCATION
 
 export type CloseoutAction =
   | ApiErrorCloseout
@@ -741,8 +770,7 @@ export type CloseoutAction =
   | UpdateTotals
   | LoadLaborDetailFromLineItem
   | LoadLaborDetailFromLineItemSuccess
-  | LoadLineItemError
-;
+  | LoadLineItemError;
 
 export const fromCloseoutActions = {
   ApiErrorCloseout,

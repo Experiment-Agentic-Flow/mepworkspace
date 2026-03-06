@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-data-access"],
       "options": {
-        "jestConfig": "libs/sysque/toolbelt/data-access/jest.config.ts"
+        "jestConfig": "libs/sysque/toolbelt/data-access/jest.config.ts",
+        "tsConfig": "libs/sysque/toolbelt/data-access/tsconfig.spec.json"
       }
     }
   }

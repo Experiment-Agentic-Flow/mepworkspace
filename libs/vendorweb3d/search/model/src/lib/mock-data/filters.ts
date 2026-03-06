@@ -3,6 +3,8 @@ import { FilterData } from '../models/filter.model';
 export const FILTERS_DATA_EMPTY_MOCK = {
   categories: [],
   manufacturers: [],
+  alternateManufacturers: [],
+  brands: [],
   materials: [],
   installTypes: [],
   productTypes: [],
@@ -30,7 +32,7 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     ],
   },
   {
-    type: 'manufacturers',
+    type: 'alternateManufacturers',
     data: [
       {
         key: 'all',
@@ -38,9 +40,24 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
         value: 'Manufacturers: All',
       },
       {
-        key: 'Manufacturer1',
-        field: 'Manufacturer1 Alt',
-        value: 'Manufacturers: Manufacturer1 Alt',
+        key: 'AltManufacturer1',
+        field: 'AltManufacturer1',
+        value: 'Manufacturers: AltManufacturer1',
+      },
+    ],
+  },
+  {
+    type: 'brands',
+    data: [
+      {
+        key: 'all',
+        field: 'All Brands',
+        value: 'Brands: All',
+      },
+      {
+        key: 'Brand1',
+        field: 'Brand1',
+        value: 'Brands: Brand1',
       },
     ],
   },
@@ -74,13 +91,13 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     data: [
       {
         key: 'all',
-        field: 'All InstallTypes',
-        value: 'InstallTypes: All',
+        field: 'All Install Types',
+        value: 'Install Types: All',
       },
       {
         key: 'Type1',
         field: 'Type1',
-        value: 'InstallTypes: Type1',
+        value: 'Install Types: Type1',
       },
     ],
   },
@@ -89,13 +106,13 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     data: [
       {
         key: 'all',
-        field: 'All ProductTypes',
-        value: 'ProductTypes: All',
+        field: 'All Product Types',
+        value: 'Product Types: All',
       },
       {
         key: 'ProductType1',
         field: 'ProductType1',
-        value: 'ProductTypes: ProductType1',
+        value: 'Product Types: ProductType1',
       },
     ],
   },
@@ -117,8 +134,21 @@ export const FILTERS_TEST_DATA_MOCK = {
   manufacturers: [
     {
       name: 'Manufacturer1',
-      alternativeName: 'Manufacturer1 Alt',
       value: 'Manufacturer1',
+      count: null,
+    },
+    ],
+  alternateManufacturers: [
+    {
+      name: 'AltManufacturer1',
+      value: 'AltManufacturer1',
+      count: null,
+    },
+  ],
+  brands: [
+    {
+      name: 'Brand1',
+      value: 'Brand1',
       count: null,
     },
   ],

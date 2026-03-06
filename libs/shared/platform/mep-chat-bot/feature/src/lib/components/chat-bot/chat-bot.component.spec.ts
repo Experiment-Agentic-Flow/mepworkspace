@@ -6,6 +6,7 @@ import { SessionResponse } from '@hcworkspace/shared-platform-mep-chat-bot-data-
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ChatBotComponent', () => {
   let component: ChatBotComponent;
@@ -15,7 +16,7 @@ describe('ChatBotComponent', () => {
     error: jest.fn()
   } as Partial<MepToastService>;
 
-  const chatBotApiStub = { 
+  const chatBotApiStub = {
     closeChatBot: jest.fn(),
     initializeSession: jest.fn(),
     sessionStarted: jest.fn(),
@@ -32,6 +33,7 @@ describe('ChatBotComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [SharedUserInterfaceMepSpinnerModule],
       declarations: [ChatBotComponent],
       providers: [
         { provide: MepToastService, useValue: toastServiceStub },
@@ -45,8 +47,44 @@ describe('ChatBotComponent', () => {
     component = fixture.componentInstance;
   });
 
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('spinner visibility delay', () => {
+
+
+    it('should not emit true when loading finishes before 1 second', () => {
+      const emissions: boolean[] = [];
+      const sub = component.isSpinnerVisible$.subscribe((value) => emissions.push(value));
+
+      component['setPanelBusy'](true);
+      jest.advanceTimersByTime(500);
+      component['setPanelBusy'](false);
+      jest.advanceTimersByTime(1000);
+
+      expect(emissions).not.toContain(true);
+      sub.unsubscribe();
+    });
+
+    it('should emit true when loading lasts longer than 1 second', () => {
+      const emissions: boolean[] = [];
+      const sub = component.isSpinnerVisible$.subscribe((value) => emissions.push(value));
+
+      component['setPanelBusy'](true);
+      jest.advanceTimersByTime(1001);
+
+      expect(emissions).toContain(true);
+      sub.unsubscribe();
+    });
   });
 
   describe('initializeSession', () => {
@@ -70,7 +108,7 @@ describe('ChatBotComponent', () => {
 
     it('should call createDirectLine when all values are truthy', () => {
       const mockSessionResponse = { token: 'abc123', conversationId: 'test', expiresIn: 1 } as SessionResponse;
-      
+
       chatBotApiStub.userEmail$ = of('test@test.com');
       chatBotApiStub.userName$ = of('Tester');
       chatBotApiStub.sessionResponse$ = of(mockSessionResponse);
@@ -88,16 +126,18 @@ describe('ChatBotComponent', () => {
 
     it('should call handleError if combineLatest emits error', () => {
       const mockSessionResponse = { token: 'abc123', conversationId: 'test', expiresIn: 1 } as SessionResponse;
-    
+
       chatBotApiStub.userEmail$ = throwError(() => new Error('test error'));
       chatBotApiStub.userName$ = of('Tester');
       chatBotApiStub.sessionResponse$ = of(mockSessionResponse);
 
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       component.ngOnInit();
 
       expect(handleErrorSpy).toHaveBeenCalled();
+      consoleSpy.mockRestore();
     });
   });
 
@@ -124,7 +164,7 @@ describe('ChatBotComponent', () => {
     it('should call handleError if connectionStatus$ errors', () => {
       const error = new Error('connection failed');
       const postSpy = jest.fn();
-        
+
       window.WebChat = {
         createDirectLine: jest.fn(() => ({
           connectionStatus$: throwError(() => error),
@@ -132,15 +172,15 @@ describe('ChatBotComponent', () => {
         })),
         renderWebChat: jest.fn()
       };
-    
+
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    
+
       component['createDirectLine']('test@test.com', 'Tester', { token: 'abc123' });
-    
+
       expect(consoleSpy).toHaveBeenCalledWith('DirectLine connection error:', error);
       expect(handleErrorSpy).toHaveBeenCalled();
-    
+
       consoleSpy.mockRestore();
     });
   });
@@ -173,9 +213,9 @@ describe('ChatBotComponent', () => {
 
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    
+
       component['handleConnectionStatus'](2, directLineMock, 'test@test.com', 'Tester');
-    
+
       expect(directLineMock.postActivity).toHaveBeenCalledWith({
         type: 'event',
         name: 'startConversation',
@@ -183,10 +223,10 @@ describe('ChatBotComponent', () => {
         localTimezone: expect.any(String),
         value: { userName: 'Tester', email: 'test@test.com', product: 'TestApp' }
       });
-    
+
       expect(consoleSpy).toHaveBeenCalledWith('Error posting startConversation event:', error);
       expect(handleErrorSpy).toHaveBeenCalled();
-    
+
       consoleSpy.mockRestore();
     });
   });

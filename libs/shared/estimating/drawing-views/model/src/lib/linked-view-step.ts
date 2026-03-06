@@ -1,6 +1,4 @@
 export enum LinkedViewStep {
-  notStarted = 'notStarted',
-  started = 'started',
-  firstLinkAdded = 'firstLinkAdded',
-  secondLinkAdded = 'secondLinkAdded',
+  addingFirstLink = 'addingFirstLink',
+  addingSecondLink = 'addingSecondLink',
 }

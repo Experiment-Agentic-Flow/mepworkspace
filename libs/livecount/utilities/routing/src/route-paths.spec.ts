@@ -1,6 +1,12 @@
 import { windowLocationIsLogin } from './route-paths';
 
 describe('windowLocationIsLogin', () => {
+  const originalPathname = window.location.pathname;
+
+  afterEach(() => {
+    window.history.pushState({}, '', originalPathname);
+  });
+
   [
     ['/login', true],
     ['/home/login', true],
@@ -10,7 +16,7 @@ describe('windowLocationIsLogin', () => {
     ['/graphical-takeoff', false],
   ].forEach(([pathname, expected]) => {
     it(`should return ${expected} for path "${pathname}"`, () => {
-      jest.spyOn(window, 'location', 'get').mockReturnValue({ pathname } as any);
+      window.history.pushState({}, '', pathname as string);
 
       const result = windowLocationIsLogin();
 

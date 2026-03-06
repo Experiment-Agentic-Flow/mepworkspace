@@ -1188,6 +1188,42 @@ export class CloseoutEffects {
   );
   //END CLOSEOUT USING LINE ITEM DATA
 
+  loadCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.loadCostAllocation),
+      switchMap((action) => {
+        return this.closeoutService.getCostAllocation(action.estimateId).pipe(
+          map((data) => {
+            return CloseoutActions.costAllocationLoaded({ payload: data });
+          }),
+          catchError((error) => {
+            console.error('Error loading cost allocation', error);
+            this.apiErrorRaise(error, 'LoadCostAllocation');
+            return of(CloseoutActions.costAllocationLoadError({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateCostAllocation),
+      switchMap((action) => {
+        return this.closeoutService.updateCostAllocation(action.updates).pipe(
+          map((data) => {
+            return CloseoutActions.updateCostAllocationSuccess({ payload: data });
+          }),
+          catchError((error) => {
+            console.error('Error updating cost allocation', error);
+            this.apiErrorRaise(error, 'UpdateCostAllocation');
+            return of(CloseoutActions.updateCostAllocationError({ error }));
+          })
+        );
+      })
+    )
+  );
+
   errorMessage = { customText: '', error: '' };
 
   private apiErrorRaise(error: any, action: string) {
