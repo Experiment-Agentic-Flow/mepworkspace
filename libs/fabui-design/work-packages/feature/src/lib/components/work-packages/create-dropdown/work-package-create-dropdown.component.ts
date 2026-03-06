@@ -135,17 +135,30 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   readonly loadingTcFiles = signal(false);
 
   readonly activeProject = computed(() => {
+    const projects = this.tcProjects();
+
     const tcPid = this.trimbleConnectProjectId();
     if (tcPid) {
-      return this.tcProjects().find(p => p.id === tcPid) ?? null;
+      const found = projects.find(p => p.id === tcPid);
+      if (found) return found;
+      // Mock TC ID doesn't match a real project — fall back to the first available project
+      if (projects.length) return projects[0];
+      return null;
     }
     const pid = this.projectId() || this.selectedProjectId();
     if (!pid) return null;
-    return this.tcProjects().find(p => p.id === pid) ?? null;
+    return projects.find(p => p.id === pid) ?? null;
   });
 
-  /** Always true when a project is selected since the dropdown uses TC projects directly */
-  readonly hasTcLink = computed(() => !!this.activeProject());
+  /** True when we have enough context to offer the "Create + Add 3D" flow */
+  readonly hasTcLink = computed(() => {
+    // Show the button as soon as we know a TC link exists OR a real project resolved
+    if (this.trimbleConnectProjectId() && !this.loadingProjects()) {
+      return !!this.activeProject();
+    }
+    if (this.trimbleConnectProjectId()) return true;
+    return !!this.activeProject();
+  });
 
   private readonly MODEL_EXTENSIONS = ['ifc', 'trb', 'rvt', 'nwd', 'nwc', 'dwg', 'skp'];
 
@@ -170,7 +183,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   );
 
   // Accordion state – only one section open at a time, null = all collapsed
-  readonly activeSection = signal<'details' | 'dates' | 'tags' | null>(null);
+  readonly activeSection = signal<'details' | 'dates' | 'tags' | null>('details');
   readonly detailsExpanded = computed(() => this.activeSection() === 'details');
   readonly datesExpanded = computed(() => this.activeSection() === 'dates');
   readonly tagsExpanded = computed(() => this.activeSection() === 'tags');
@@ -241,6 +254,11 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
       .subscribe(projects => {
         this.tcProjects.set(projects || []);
         this.loadingProjects.set(false);
+
+        // Auto-select the first project so the 3D flow is available immediately
+        if (projects?.length && !this.projectId() && !this.selectedProjectId()) {
+          this.selectedProjectId.set(projects[0].id);
+        }
       });
     this.projectsFacade.loadCustomerProjects();
 

@@ -69,6 +69,20 @@
               </div>
             }
 
+            @if (embedded() && !hasLoadedModel() && !isModelLoading()) {
+              <div class="viewer-empty-state embedded-empty-state">
+                <div class="empty-state-content">
+                  <div class="empty-state-icon">
+                    <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+                  </div>
+                  <h3 class="empty-state-title">No Model Loaded</h3>
+                  <p class="empty-state-description">
+                    A 3D model will appear here when loaded from the project context.
+                  </p>
+                </div>
+              </div>
+            }
+
             @if (!embedded()) {
               <fabui-element-suggestion-overlay
                 [selectedCount]="selectedElements().length"

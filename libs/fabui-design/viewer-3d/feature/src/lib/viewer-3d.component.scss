@@ -353,6 +353,27 @@ fabui-fab-viewer-iframe {
   color: var(--fab-color-text-secondary);
 }
 
+.embedded-empty-state {
+  .empty-state-content {
+    padding: 1.5rem;
+  }
+
+  .empty-state-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .empty-state-title {
+    font-size: 0.9375rem;
+    margin: 0 0 0.375rem 0;
+  }
+
+  .empty-state-description {
+    font-size: 0.8125rem;
+    margin: 0;
+  }
+}
+
 .panel-reference-button {
   display: inline-flex;
   align-items: center;

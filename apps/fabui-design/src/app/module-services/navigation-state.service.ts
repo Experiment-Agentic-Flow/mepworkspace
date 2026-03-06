@@ -70,7 +70,7 @@ export class NavigationStateService implements StateService {
           id: 'workPackages',
           text: 'Work Packages',
           link: '/work-packages',
-          icon: 'clipboard',
+          icon: 'package',
           items: [],
           dataProductId: 'workPackages',
         },

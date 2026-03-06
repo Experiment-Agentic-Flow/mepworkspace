@@ -7,6 +7,7 @@ import {
   inject,
   input,
   DestroyRef,
+  ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -61,6 +62,8 @@ const TOOLBAR_WIDTH = 48;
   styleUrls: ['./work-packages.component.scss'],
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
+  @ViewChild(WorkPackagesModusTableComponent) private wpTable?: WorkPackagesModusTableComponent;
+
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
@@ -528,7 +531,15 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .subscribe((created) => {
         this.showCreateDropdown.set(false);
         this.toastService.success(`Work package "${created.name}" created`);
-        this.loadWorkPackages();
+
+        // Prepend the new WP so it's immediately visible at the top of the table
+        this.workPackages.update(existing => [created, ...existing]);
+        this.totalCount.update(n => n + 1);
+
+        // Wait for Angular change detection + DOM render, then scroll to the new row
+        requestAnimationFrame(() => {
+          setTimeout(() => this.wpTable?.scrollToWorkPackage(created.id));
+        });
       });
   }
 
