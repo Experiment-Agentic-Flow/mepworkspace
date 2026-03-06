@@ -93,6 +93,7 @@
     "columns": {
       "breakdown": "Breakdown",
       "containsTakeoffs": "Contains Takeoffs"
-    }
+    },
+    "validationPercent": "Value must be between 0.000 and 100.000"
   }
 }
