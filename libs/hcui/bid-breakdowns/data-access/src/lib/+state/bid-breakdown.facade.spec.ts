@@ -61,10 +61,10 @@ describe('BidBreakdownFacade', () => {
 
   describe('selectors', () => {
     it('should select loaded state', () => {
-      store.overrideSelector(bidBreakdownQuery.getLoaded, true);
+      store.overrideSelector(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded, true);
       store.refreshState();
 
-      expect(facade.loaded()).toBe(true);
+      expect(facade.bidBreakdownDefinitionsLoaded()).toBe(true);
     });
 
     it('should select bid breakdowns', () => {

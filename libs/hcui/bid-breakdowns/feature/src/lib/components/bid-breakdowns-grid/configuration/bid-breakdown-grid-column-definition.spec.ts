@@ -45,9 +45,10 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(nameColumn!.allowSorting).toBe(true);
       expect(nameColumn!.sortOrder).toBe('asc');
     });
-   it('should include unallocatedCost column with currency header', () => {
+
+    it('should include unallocatedCost column with currency header', () => {
       const columns = service.getColumns();
-      const unallocatedCostColumn = columns.find(col => col.dataField === 'unallocatedCost');
+      const unallocatedCostColumn = columns.find((col) => col.dataField === 'unallocatedCost');
 
       expect(unallocatedCostColumn).toBeDefined();
       expect(unallocatedCostColumn!.dataField).toBe('unallocatedCost');
@@ -55,6 +56,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(unallocatedCostColumn!.allowSorting).toBe(true);
       expect(unallocatedCostColumn!.headerCellTemplate).toBe('currencyHeaderCell');
     });
+
     it('should include groupedBy column', () => {
       const columns = service.getColumns();
       const groupedByColumn = columns.find((col) => col.dataField === 'groupedBy');
@@ -90,6 +92,9 @@ describe('BidBreakdownGridColumnDefinition', () => {
       service.getColumns();
 
       expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.name');
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownsGrid.columns.unallocatedCost'
+      );
       expect(translocoService.translate).toHaveBeenCalledWith(
         'bidBreakdownFeature.bidBreakdownsGrid.columns.groupedBy'
       );

@@ -39,23 +39,25 @@ describe('BidBreakdownEffects', () => {
   });
 
   describe('loadBidBreakdownDefinitions$', () => {
-    it('should dispatch bidBreakdownsLoaded on success', (done) => {
+    it('should dispatch bidBreakdownDefinitionsLoaded on success', (done) => {
       actions$ = of(BidBreakdownActions.loadBidBreakdownDefinitions());
       jest.spyOn(bidBreakdownService, 'getBidBreakdownDefinitions').mockReturnValue(of(mockBidBreakdowns));
       effects.loadBidBreakdownDefinitions$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns }));
+        expect(action).toEqual(
+          BidBreakdownActions.bidBreakdownDefinitionsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns })
+        );
         expect(bidBreakdownService.getBidBreakdownDefinitions).toHaveBeenCalled();
         done();
       });
     });
 
-    it('should dispatch bidBreakdownsLoadError on failure', (done) => {
+    it('should dispatch bidBreakdownDefinitionsLoadError on failure', (done) => {
       const error = { message: 'Network error' };
       jest.spyOn(bidBreakdownService, 'getBidBreakdownDefinitions').mockReturnValue(throwError(() => error));
       actions$ = of(BidBreakdownActions.loadBidBreakdownDefinitions());
 
       effects.loadBidBreakdownDefinitions$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoadError({ error }));
+        expect(action).toEqual(BidBreakdownActions.bidBreakdownDefinitionsLoadError({ error }));
         expect(bidBreakdownService.getBidBreakdownDefinitions).toHaveBeenCalled();
         done();
       });

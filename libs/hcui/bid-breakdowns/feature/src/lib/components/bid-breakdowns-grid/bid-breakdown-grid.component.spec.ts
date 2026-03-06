@@ -61,7 +61,7 @@ describe('BidBreakdownGridComponent', () => {
    * since the storageKey is set during construction.
    */
   function createFixture(userId = 'test-user-123'): void {
-    (mockAuthenticateApi as unknown as { userId: unknown }).userId = signal(userId);
+    mockAuthenticateApi.userId = signal(userId);
     fixture = TestBed.createComponent(BidBreakdownGridComponent);
     component = fixture.componentInstance;
     mockGridConfig = fixture.debugElement.injector.get(BidBreakdownGridConfig) as unknown as MockBidBreakdownGridConfig;
@@ -74,7 +74,7 @@ describe('BidBreakdownGridComponent', () => {
 
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
-      loaded: signal(true),
+      bidBreakdownDefinitionsLoaded: signal(true),
       loadBidBreakdownDefinitions: jest.fn(),
       selectedBidBreakdownDefinition: signal(null),
       selectBidBreakdownDefinition: jest.fn(),
@@ -86,6 +86,7 @@ describe('BidBreakdownGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         BidBreakdownGridComponent,
+        MockModule(SharedUserInterfaceMepGridModule)
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -97,15 +98,9 @@ describe('BidBreakdownGridComponent', () => {
       providers: [
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
-        { provide: Router, useValue: routerMock },
+        { provide: Router, useValue: routerMock },        
       ],
     })
-      .overrideComponent(BidBreakdownGridComponent, {
-        remove: { imports: [SharedUserInterfaceMepGridModule, SharedUserInterfaceMepSpinnerModule] },
-        add: {
-          imports: [MockModule(SharedUserInterfaceMepGridModule), MockModule(SharedUserInterfaceMepSpinnerModule)],
-        },
-      })
       .overrideComponent(BidBreakdownGridComponent, {
         set: {
           providers: [{ provide: BidBreakdownGridConfig, useClass: MockBidBreakdownGridConfig }],
@@ -143,8 +138,8 @@ describe('BidBreakdownGridComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 
-    it('should not set dataSource when loaded is false', () => {
-      (bidBreakdownFacade as unknown as { loaded: ReturnType<typeof signal> }).loaded = signal(false);
+    it('should not set dataSource when bidBreakdownDefinitionsLoaded is false', () => {
+      bidBreakdownFacade.bidBreakdownDefinitionsLoaded = signal(false);
       createFixture();
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       fixture.detectChanges();
