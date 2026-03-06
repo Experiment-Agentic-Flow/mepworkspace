@@ -1,26 +1,5 @@
 <ng-content *transloco="let t; read: 'autoCount.panel'">
-  @if (enableAISymbolSuggestion) {
-    <div class="suggest-symbol-container">
-      <div class="suggest-symbol" (click)="onSuggestSymbolClicked()">
-        <span class="automated-search-icon"> <i class="modus-icons" aria-hidden="true">stars</i> </span>
-        <div class="suggest-symbol-text">{{ t('suggestSymbolForAIRecognition') }}</div>
-        <span id="helpIconSpan" class="help-icon">
-          <i class="modus-icons" aria-hidden="true">help</i>
-          <dx-tooltip
-            target="#helpIconSpan"
-            position="top"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-            [wrapperAttr]="{ class: 'autocount-panel-help-icon-tooltip-wrapper' }"
-          >
-            <div *dxTemplate="let data of 'content'">{{ t('suggestSymbolForAIRecognitionTooltip') }}</div>
-          </dx-tooltip>
-        </span>
-      </div>
-    </div>
-  }
-
-  <div class="panel-content-list" [ngStyle]="{ 'padding-bottom.px': enableAISymbolSuggestion ? 56 : 0 }">
+  <div class="panel-content-list">
     @if (automatedSearchResults().length > 0) {
       @for (searchGroup of automatedSearchResults(); track $index) {
         <div class="search-results-category">
@@ -225,7 +204,7 @@
       data-product-id="autoCountRepeatSearchButton"
       type="button"
       class="theme-button-secondary"
-      [disabled]="!(doneAndRepeatableSearches()?.length > 0) || !(targetDrawings()?.length > 0)"
+      [disabled]="!doneAndRepeatableSearches()?.length || !targetDrawings()?.length"
       (click)="onRepeatSearchClicked()"
     >
       {{ t('repeatSearch') }}

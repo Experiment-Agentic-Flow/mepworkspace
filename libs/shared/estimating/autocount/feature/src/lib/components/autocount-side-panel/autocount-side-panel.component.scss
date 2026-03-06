@@ -202,30 +202,6 @@ details {
   }
 }
 
-.suggest-symbol-container {
-  width: 100%;
-  position: absolute;
-  bottom: 62px;
-  z-index: 1;
-}
-
-.suggest-symbol {
-  display: flex;
-  align-items: center;
-  background-color: $col_blue_pale;
-  border-radius: 8px;
-  margin: $spacing-03;
-  padding: $spacing-02;
-  cursor: pointer;
-
-  .suggest-symbol-text {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-  }
-}
-
 footer {
   border-top: 1px solid $col_neutral_gray_4;
 
@@ -247,12 +223,5 @@ footer {
     margin: auto;
     border-radius: 2px;
     border: 1px solid $col_neutral_gray_1;
-  }
-}
-
-::ng-deep .autocount-panel-help-icon-tooltip-wrapper {
-  .dx-template-wrapper {
-    max-width: 225px !important;
-    text-wrap: wrap !important;
   }
 }

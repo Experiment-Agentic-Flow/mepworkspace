@@ -19,7 +19,6 @@ import {
   closeContext,
   commitPendingMissedSymbols,
   createPatternSearch,
-  defineAISymbolRequest,
   definePrimarySearch,
   defineRepeatSearch,
   defineSecondarySearch,
@@ -28,7 +27,6 @@ import {
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
-  drawAISymbolRequest,
   drawPrimarySearch,
   drawResults,
   drawSecondarySearch,
@@ -82,8 +80,6 @@ describe('Autocount Reducer', () => {
       { previous: AutocountContextType.DrawingPrimarySearch, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.DefiningPrimarySearch, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.DefiningRepeatSearch, expected: AutocountContextType.ListingResults },
-      { previous: AutocountContextType.DrawingAISymbolRequest, expected: AutocountContextType.ListingResults },
-      { previous: AutocountContextType.DefiningAISymbolRequest, expected: AutocountContextType.ListingResults },
 
       { previous: AutocountContextType.DrawingSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
       { previous: AutocountContextType.DefiningSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
@@ -1482,16 +1478,21 @@ describe('Autocount Reducer', () => {
       ]);
     });
 
-     it('should update categories to include the schedule item keys', () => {
+    it('should update categories to include the schedule item keys', () => {
       const state = {
         pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2', 'A2'] }],
       } as AutocountState;
 
       const drawings: AIDetectionStatus[] = [
         {
-         drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'], 
-        scheduleItems: [{ key: 'A1', category: 'category3'}, { key: 'A2', category: 'category4'}]
-      }] ;
+          drawingUrl: 'drawingUrl1',
+          categories: ['category3', 'category4'],
+          scheduleItems: [
+            { key: 'A1', category: 'category3' },
+            { key: 'A2', category: 'category4' },
+          ],
+        },
+      ];
       const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual([
         {
@@ -1855,37 +1856,6 @@ describe('Autocount Reducer', () => {
       ]);
       expect(result.activeDrawingSearches).toEqual([]);
       expect(result.pendingMissedSymbolsData).toBeUndefined();
-    });
-  });
-
-  describe('on drawAISymbolRequest', () => {
-    it('should change the activeContext to DrawingAISymbolRequest', () => {
-      const state = {
-        activeContext: { type: AutocountContextType.None },
-      } as AutocountState;
-
-      const result = autocountReducer(state, drawAISymbolRequest());
-
-      expect(result.activeContext).toEqual({ type: AutocountContextType.DrawingAISymbolRequest });
-    });
-  });
-
-  describe('on defineAISymbolRequest', () => {
-    it('should change the activeContext to DefiningAISymbolRequest', () => {
-      const state = {
-        activeContext: { type: AutocountContextType.None },
-      } as AutocountState;
-
-      const area = {
-        patternX: 1,
-        patternY: 2,
-        patternWidth: 3,
-        patternHeight: 4,
-      } as PatternSearchArea;
-
-      const result = autocountReducer(state, defineAISymbolRequest(area));
-
-      expect(result.activeContext).toEqual({ type: AutocountContextType.DefiningAISymbolRequest, area });
     });
   });
 });
