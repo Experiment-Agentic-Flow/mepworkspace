@@ -220,9 +220,9 @@ describe('transition', () => {
         const laborCostType = new CostType(localEstimate, localEstimate.getNewRecordId(), "Labor", "LAB");
         laborCostType.costCategory = CostCategory.Labor;
         laborCostType.displayNameCode = "Code";
-        laborCostType.displayNameLabEqDatabaseName = "Database";
-        laborCostType.displayNameLabEqRateTableName = "Rate Table";
-        laborCostType.displayNameLabEqRateTableColumnName = "Rate Column";
+        laborCostType.displayNameRateTableDatabaseName = "Rate Table Database";
+        laborCostType.displayNameRateTableName = "Rate Table Name";
+        laborCostType.displayNameRateTableColumnName = "Rate Column Name";
         localEstimate.costTypes.add(laborCostType);
 
         return { estimate: localEstimate, laborCostType };

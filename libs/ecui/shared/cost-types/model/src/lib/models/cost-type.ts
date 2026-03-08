@@ -73,9 +73,9 @@ export class CostType {
   costAdjustmentMethod: number;
   conversionFlags: number;
   displayNameCode: string;
-  displayNameLabEqDatabaseName: string;
-  displayNameLabEqRateTableName: string;
-  displayNameLabEqRateTableColumnName: string;
+  displayNameRateTableDatabaseName: string;
+  displayNameRateTableName: string;
+  displayNameRateTableColumnName: string;
   displayNameConversion: string;
   displayNameConversionAdjusted: string;
   displayNameConversionUnit: string;
@@ -342,7 +342,7 @@ export class CostType {
     // before you find a similar deleted element.
     // Also fixup old Labor and Equip cost types to inclide the "code" field
     // NOTE: this does the work inside the array you passed in!
-    static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, displayNameLabEqDatabaseName: string, displayNameLabEqRateTableName: string, displayNameLabEqRateTableColumnName: string, displayNameCostAdjustmentMethod: string,  displayNameConversionUnit: string, displayNameUnit: string, displayNameQuantityAdjusted: string, lastModified: Date, isDeleted?: boolean}[]): void {
+    static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, displayNameRateTableDatabaseName: string, displayNameRateTableName: string, displayNameRateTableColumnName: string, displayNameCostAdjustmentMethod: string,  displayNameConversionUnit: string, displayNameUnit: string, displayNameQuantityAdjusted: string, lastModified: Date, isDeleted?: boolean}[]): void {
       let costTypesNonDeleted = costTypes.filter(costType => !costType.isDeleted);
       let costTypesDeleted = costTypes.filter(costType => costType.isDeleted).sort((a,b) => a.lastModified.valueOf() - b.lastModified.valueOf());
       let orderMax = 0;
@@ -354,19 +354,19 @@ export class CostType {
           ct.displayNameCode = "Crew";
         }
 
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName) {
-          console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName");
-          ct.displayNameLabEqDatabaseName = "Database Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableDatabaseName) {
+          console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableDatabaseName");
+          ct.displayNameRateTableDatabaseName = "Rate Table Database Name";
         }
 
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName) {
-          console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName");
-          ct.displayNameLabEqRateTableName = "Rate Table Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableName) {
+          console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableName");
+          ct.displayNameRateTableName = "Rate Table Name";
         }
         
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName) {
-          console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName");
-          ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableColumnName) {
+          console.log("cost type not up to date: ct.costCategory == CostCategory.Labor && ! ct.displayNameRateTableColumnName");
+          ct.displayNameRateTableColumnName = "Rate Table Column Name";
         }
 
         if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) {
