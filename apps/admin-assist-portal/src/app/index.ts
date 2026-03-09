@@ -18,3 +18,4 @@ export * from './models/erp-registration-service/responses/distributor-erp-regis
 export * from './models/erp-registration-service/enums/communication-method.enum';
 export * from './models/distributor-onboarding-service/requests/create-integration.model';
 export * from './models/distributor-onboarding-service/responses/integration-created.model';
+export * from './models/distributor-onboarding-service/enums/integration-type.enum';

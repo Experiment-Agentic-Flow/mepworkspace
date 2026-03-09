@@ -29,6 +29,7 @@ export class AdminAssistPortalStateService {
     isLoadDistributorSummaryFailure$: Observable<void>;
     isSearchDistributorBranchesFailure$: Observable<void>;
     isLoadDistributorErpRegistrationFailure$: Observable<void>;
+    openCreateIntegrationModal$: Observable<{ company: CompanySummary }>;
     companyDetail$ : Observable<CompanyDetail>;
     distributorSummary$: Observable<DistributorSummary>;
     distributorErpRegistration$: Observable<DistributorErpRegistration>;
@@ -56,6 +57,7 @@ export class AdminAssistPortalStateService {
         this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
         this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;
         this.isCreateIntegrationSuccess$ = this.distributorOnboardingFacade.isCreateIntegrationSuccess$;
+        this.openCreateIntegrationModal$ = this.distributorOnboardingFacade.openCreateIntegrationModal$;
         this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
     }
 
@@ -99,6 +101,10 @@ export class AdminAssistPortalStateService {
 
     getDistributorErpRegistration(distributorId: string) {
       this.erpRegistrationFacade.getDistributorErpRegistration(distributorId);
+    }
+
+    openCreateIntegrationModal(company: CompanySummary) {
+      this.distributorOnboardingFacade.openCreateIntegrationModal(company);
     }
 
     createIntegration(request: CreateIntegration) {

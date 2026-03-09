@@ -3,12 +3,12 @@ import { BranchSearchGridConfig } from './configuration/branch-search-grid-confi
 import { BranchSearchGridColumnDefinition } from './configuration/branch-search-grid-column-definition';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { filter, Subject, take, takeUntil } from 'rxjs';
-import { BranchSearchTranslocoLoadService } from '../services/branch-search-transloco-load.service';
-import { StateService } from '../application-services/state.service';
+import { BranchSearchTranslocoLoadService } from '../../services/branch-search-transloco-load.service';
+import { StateService } from '../../application-services/state.service';
 import { ColumnChooserConfigModel, SectionModel } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { SearchDistributorBranches, SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
-import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
+import { SortByPropertyEnum } from '../../enums/sort-by-property.enum';
 
 @Component({
   selector: 'mep-branch-search-grid',
