@@ -15,8 +15,8 @@ export class FiltersPopupFooterComponent implements OnInit {
   totalItems$: Observable<number>;
 
   constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private popupControlService: PopupControlService
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {

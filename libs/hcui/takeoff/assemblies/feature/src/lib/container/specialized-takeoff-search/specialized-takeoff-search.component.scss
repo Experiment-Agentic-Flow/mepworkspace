@@ -1,0 +1,15 @@
+
+@use 'trimbleThemes/theme.scss' as *;
+
+#specializedTakeoffContainer {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  #specializedTakeoffSearch {
+    flex: 1;
+    overflow: hidden;
+  }
+}

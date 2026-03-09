@@ -4,7 +4,7 @@ export const environment: IEnvironment = {
   production: false,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
-  redirectUrl: 'https://stg-fabui.mepdevelopment.net/login',
+  redirectUrl: 'https://stg-fabui-design.mepdevelopment.net/login',
   clientIdQ: '&client_id=',
   consumerKey: '4182810f-c7ba-454e-ac27-2af308d17d77',
   productId: 'ce730b65-9ae4-4762-be2e-b0018e908898',

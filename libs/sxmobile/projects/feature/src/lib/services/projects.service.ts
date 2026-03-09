@@ -5,7 +5,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
   providedIn: 'root',
 })
 export class ProjectsService {
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(private readonly projectsFacade: SxmobileProjectsFacade) {}
 
   async loadAllProjects(pageNumber = 1, pageSize = 100) {
 
