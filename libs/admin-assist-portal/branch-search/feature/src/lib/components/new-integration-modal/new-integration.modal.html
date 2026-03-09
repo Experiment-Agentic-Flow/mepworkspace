@@ -11,6 +11,10 @@
 >
   <span slot="header" class="title">{{ t('title') }}</span>
   <span slot="content" class="modal-container">
+    <div *ngIf="isBusy" class="spinner-container">
+      <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"> </modus-wc-loader>
+    </div>
+
     <p class="subtitle">{{ t('subtitle') }}</p>
 
     <div class="flex-column">
