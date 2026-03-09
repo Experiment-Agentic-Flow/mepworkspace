@@ -1,0 +1,32 @@
+{
+  "name": "building-materials-publications-file-generation-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/building-materials-publications/file-generation/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:building-materials-publications", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/building-materials-publications/file-generation/data-access/**/*.ts",
+          "libs/building-materials-publications/file-generation/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/building-materials-publications/file-generation/data-access/jest.config.ts",
+        "tsConfig": "libs/building-materials-publications/file-generation/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/building-materials-publications-file-generation-data-access"]
+    }
+  }
+}

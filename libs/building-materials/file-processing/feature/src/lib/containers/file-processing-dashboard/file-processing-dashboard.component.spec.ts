@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingDashboardComponent } from './file-processing-dashboard.component';
 
@@ -13,7 +13,15 @@ describe('FileProcessingDashboardComponent', () => {
       providers: [
         {
           provide: FileProcessingFacade,
-          useValue: { uploadFileStatus$: of(null), uploadFile: jest.fn(), deleteFile: jest.fn() },
+          useValue: {
+            uploadFileStatus$: new BehaviorSubject(null),
+            saveFileMetadataSuccess$: new Subject<void>(),
+            manufacturers$: new BehaviorSubject([]),
+            uploadFile: jest.fn(),
+            deleteFile: jest.fn(),
+            getManufacturers: jest.fn(),
+            saveFileMetadata: jest.fn(),
+          },
         },
       ],
     }).compileComponents();

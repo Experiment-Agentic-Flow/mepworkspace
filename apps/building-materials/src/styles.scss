@@ -9,6 +9,8 @@
 
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 
+@import './styles/buttons.scss';
+
 modus-wc-side-navigation .modus-wc-side-navigation {
   background: var(--fab-color-surface-primary) !important;
   background-image: none !important;
@@ -40,4 +42,35 @@ button:focus {
   z-index: 100;
   position: fixed;
   border-bottom: 1px solid #e0e1e9;
+}
+
+.modus-wc-checkbox {
+  --chkbg: #0063a3;
+}
+
+.modus-wc-radio:checked {
+  --fallback-bc: #0063a3;
+}
+
+.modus-wc-input-label {
+  color: #464b52;
+  &.modus-wc-input-label-size-sm {
+    --modus-wc-font-size-xs: 12px;
+  }
+}
+
+.modus-wc-text-input,
+.modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
+.modus-wc-date-input {
+  border-color: #6a6e79;
+  border-radius: 8px;
+
+  input::placeholder {
+    color: #6a6e79;
+  }
+
+  &:focus-within {
+    border-color: #217cbb;
+    outline: none;
+  }
 }

@@ -168,5 +168,29 @@ describe('FileProcessing Selectors', () => {
 
       expect(result).toBe(UploadFileStatus.Failed);
     });
+
+    it('selectManufacturers() should return empty array initially', () => {
+      const stateWithNoManufacturers: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, manufacturers: [] },
+      };
+
+      const result = FileProcessingSelectors.selectManufacturers(stateWithNoManufacturers);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectManufacturers() should return the manufacturers list', () => {
+      const manufacturers = [
+        { id: '1', name: 'Acme' },
+        { id: '2', name: 'Beta' },
+      ];
+      const stateWithManufacturers: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, manufacturers },
+      };
+
+      const result = FileProcessingSelectors.selectManufacturers(stateWithManufacturers);
+
+      expect(result).toEqual(manufacturers);
+    });
   });
 });
