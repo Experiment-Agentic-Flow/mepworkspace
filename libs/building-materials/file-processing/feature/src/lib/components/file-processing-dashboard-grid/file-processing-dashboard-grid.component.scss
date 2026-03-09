@@ -1,31 +1,12 @@
 @import 'trimbleThemes/theme.scss';
-$white: #ffffff;
-$trimble_gray: #363545;
-$trimble_blue_mid: #005f9e;
-$trimble_blue_default: #005f9e;
-$blue_light: #197cb6;
-$blue: #0d6aa8;
-$blue_dark: #0e416c;
-$orange_dark: #ff6e00;
-$red_light: #d52a33;
-$red_dark: #ff6e00;
-$green_light: #6da547;
-$gray_half: #f9f9fb;
-$gray_light: #f3f3f7;
-$gray_1: #e2e2e7;
-$gray_2: #d0d0d7;
-$gray_3: #bfbfc6;
-$gray_6: #8c8b96;
-$honey_bg: #eceff5;
-$grid_light_yellow_bg: #fffae3;
-$grid_light: #f1f1f6;
 
-$font-size-xsmall: 10px;
-$font-size-small: 12px;
-$font-size-regular: 14px;
-$font-size-medium: 16px;
-$font-size-large: 20px;
-$font-size-extra-large: 24px;
+.file-processing-dashboard-grid-container {
+  .file-number {
+    font-weight: 600;
+    font-size: 12px;
+    color: #6a6e79;
+  }
+}
 
 :host ::ng-deep {
   .file-processing-dashboard-grid {
@@ -46,6 +27,8 @@ $font-size-extra-large: 24px;
     }
 
     .dx-datagrid {
+      color: #363545;
+
       .dx-sort-down::before,
       .dx-sort-up::before {
         color: #000000;
@@ -56,25 +39,14 @@ $font-size-extra-large: 24px;
         margin-top: 15px;
         padding-right: 16px;
       }
-    }
-
-    .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
-      div.dx-template-wrapper {
-        background-color: #e0e1e9 !important;
-      }
-      background-color: #e0e1e9 !important;
-    }
-
-    .dx-datagrid {
-      color: $trimble_gray;
 
       tr.dx-header-row td {
-        background: $grid-light !important;
+        background: #f1f1f6 !important;
 
         div.dx-datagrid-text-content {
-          background: $grid-light;
+          background: #f1f1f6;
           color: #171c1e;
-          font-size: $font-size-regular;
+          font-size: 14px;
           font-weight: 700;
         }
       }
@@ -86,14 +58,14 @@ $font-size-extra-large: 24px;
       }
 
       .dx-datagrid-content tr.dx-data-row td {
-        border-right: 1px solid $gray_2;
+        border-right: 1px solid #d0d0d7;
       }
 
       .dx-datagrid-table .dx-row > td {
-        border-right: 1px solid $gray_2;
+        border-right: 1px solid #d0d0d7;
         border-top: 0 !important;
-        vertical-align: middle;
         border-bottom: 0;
+        vertical-align: middle;
 
         .grid-column-header {
           font-size: 14px !important;
@@ -107,7 +79,7 @@ $font-size-extra-large: 24px;
 
       .dx-datagrid-content tr.dx-data-row td,
       .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
-        background-color: $white;
+        background-color: #ffffff;
         color: $col_neutral_gray_8;
         font-size: $font-size-14;
       }
@@ -138,10 +110,36 @@ $font-size-extra-large: 24px;
       .dx-header-filter:focus {
         outline: none;
       }
+
+      .dx-datagrid-content tr.dx-data-row:hover td {
+        background-color: #e0e1e9 !important;
+
+        div.dx-template-wrapper {
+          background-color: #e0e1e9 !important;
+        }
+      }
+
+      .dx-datagrid-pager {
+        display: flex;
+        justify-content: center;
+
+        .dx-page {
+          width: 40px;
+          height: 40px;
+          padding: 10px;
+          text-align: center;
+
+          &.dx-selection {
+            background-color: #0063a3;
+            border: none;
+            color: #ffffff;
+          }
+        }
+      }
     }
 
     .dx-datagrid-headers .dx-header-row {
-      background-color: $gray_light;
+      background-color: #f3f3f7;
       height: 48px;
 
       .dx-datagrid-text-content {
@@ -149,18 +147,16 @@ $font-size-extra-large: 24px;
       }
     }
 
-    // Style DevExtreme's expand/collapse icons with Modus icons
     .dx-datagrid-group-opened,
     .dx-datagrid-group-closed {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 24px;
-      font-size: 0; // Hide default DevExtreme icon text
+      font-size: 0;
       color: transparent;
       cursor: pointer;
 
-      // Use Modus icons for expand/collapse
       &::before {
         font-family: 'modus-icons';
         font-size: 20px;
@@ -172,21 +168,67 @@ $font-size-extra-large: 24px;
       }
     }
 
-    // Collapsed state - show chevron_right
     .dx-datagrid-group-closed::before {
       content: 'chevron_right';
     }
 
-    // Expanded state - show expand_more (down arrow)
     .dx-datagrid-group-opened::before {
       content: 'expand_more';
     }
 
-    // Hover effect for expand/collapse icons
     td.dx-command-expand:hover {
       .dx-datagrid-group-opened::before,
       .dx-datagrid-group-closed::before {
         color: #171c1e;
+      }
+    }
+
+    .status-cell {
+      display: flex;
+      align-items: center;
+
+      .status-label {
+        font-weight: 600;
+      }
+
+      &.in-progress .status-label,
+      &.in-progress .status-icon {
+        color: #004f83;
+      }
+
+      &.completed .status-label,
+      &.completed .status-icon {
+        color: #006638;
+      }
+
+      &.failed .status-label,
+      &.failed .status-icon {
+        color: #ab1f26;
+      }
+
+      &.terminated .status-label,
+      &.terminated .status-icon {
+        color: #6a6e79;
+      }
+    }
+
+    .priority-cell {
+      display: flex;
+      align-items: center;
+
+      &.high .priority-label,
+      &.high .priority-icon {
+        color: #ab1f26;
+      }
+
+      &.medium .priority-label,
+      &.medium .priority-icon {
+        color: #e49325;
+      }
+
+      &.low .priority-label,
+      &.low .priority-icon {
+        color: #197cb6;
       }
     }
   }

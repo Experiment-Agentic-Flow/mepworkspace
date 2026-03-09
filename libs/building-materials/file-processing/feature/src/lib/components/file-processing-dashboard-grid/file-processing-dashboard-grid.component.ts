@@ -1,5 +1,11 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { DxDataGridModule } from 'devextreme-angular';
+import {
+  JobStatus,
+  JOB_STATUS_ICON,
+  JOB_STATUS_LABEL,
+  JOB_PRIORITY_ICON,
+} from '@hcworkspace/building-materials/file-processing/model';
 interface FileProcessingJob {
   id: number;
   jobNumber: string;
@@ -25,6 +31,12 @@ interface FileProcessingJob {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileProcessingDashboardGridComponent {
+  readonly jobStatusLabel = JOB_STATUS_LABEL;
+  readonly jobStatusIcon = JOB_STATUS_ICON;
+  readonly JobStatus = JobStatus;
+
+  readonly jobPriorityIcon = JOB_PRIORITY_ICON;
+
   readonly files: FileProcessingJob[] = [
     {
       id: 1,
@@ -33,7 +45,7 @@ export class FileProcessingDashboardGridComponent {
       ucc: 'UCC-1001',
       country: 'US',
       fileName: 'victaulic_pricing_q1.xlsx',
-      status: 'Completed',
+      status: 'completed',
       priority: 'High',
       priceEffectiveDate: new Date('2026-04-01'),
       assignee: 'John Smith',
@@ -49,7 +61,7 @@ export class FileProcessingDashboardGridComponent {
       ucc: 'UCC-1002',
       country: 'CA',
       fileName: 'victaulic_materials_ca.xlsx',
-      status: 'Processing',
+      status: 'in-progress',
       priority: 'Medium',
       priceEffectiveDate: new Date('2026-04-15'),
       assignee: 'John Smith',
@@ -65,7 +77,7 @@ export class FileProcessingDashboardGridComponent {
       ucc: 'UCC-1003',
       country: 'GB',
       fileName: 'victaulic_pricing_uk.xlsx',
-      status: 'Pending',
+      status: 'terminated',
       priority: 'Low',
       priceEffectiveDate: null,
       assignee: 'Alice Brown',
@@ -81,8 +93,8 @@ export class FileProcessingDashboardGridComponent {
       ucc: 'UCC-2001',
       country: 'US',
       fileName: 'anvil_q1_2026.xlsx',
-      status: 'Failed',
-      priority: 'High',
+      status: 'failed',
+      priority: '',
       priceEffectiveDate: new Date('2026-05-01'),
       assignee: 'Bob Wilson',
       uploadedBy: 'Bob Wilson',
@@ -97,7 +109,7 @@ export class FileProcessingDashboardGridComponent {
       ucc: 'UCC-2002',
       country: 'AU',
       fileName: 'anvil_au_materials.xlsx',
-      status: 'Processing',
+      status: 'in-progress',
       priority: 'Medium',
       priceEffectiveDate: null,
       assignee: 'Carol Lee',
@@ -113,7 +125,7 @@ export class FileProcessingDashboardGridComponent {
       ucc: 'UCC-3001',
       country: 'DE',
       fileName: 'uponor_pricing_de.xlsx',
-      status: 'Completed',
+      status: 'completed',
       priority: 'High',
       priceEffectiveDate: new Date('2026-06-01'),
       assignee: 'David Kim',
@@ -129,7 +141,7 @@ export class FileProcessingDashboardGridComponent {
       ucc: 'UCC-3002',
       country: 'US',
       fileName: 'uponor_us_q2.xlsx',
-      status: 'Pending',
+      status: 'terminated',
       priority: 'Low',
       priceEffectiveDate: new Date('2026-07-01'),
       assignee: 'David Kim',
