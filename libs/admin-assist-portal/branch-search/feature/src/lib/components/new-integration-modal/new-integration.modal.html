@@ -19,7 +19,9 @@
 
     <div class="flex-column">
       <label id="distributorNameLabel" class="info-title">{{ t('distributorName') }}</label>
-      <label id="distributorNameValue" class="info-value">{{ company?.companyName }}</label>
+      <modus-wc-tooltip [content]="company?.companyName" position="bottom">
+        <label id="distributorNameValue" class="info-value text-ellipsis">{{ company?.companyName }}</label>
+      </modus-wc-tooltip>
     </div>
 
     <div class="flex-column">
