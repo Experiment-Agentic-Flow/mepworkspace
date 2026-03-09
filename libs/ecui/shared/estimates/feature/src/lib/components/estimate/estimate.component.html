@@ -92,7 +92,7 @@
           } @else {
             <icon-button
               [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
-              [pressedIcon]="item.pressedIcon"
+              [pressedIcon]="item.pressedIcon" [useDxTooltip]="true"
               (onButton)="onToolbarButton(item.id)">
             </icon-button>
           }
@@ -125,7 +125,7 @@
           </div>
           @for (item of findState.toolbarItems; track item) {
             <icon-button
-              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [pressedColor]="'#df1010'"
+              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [pressedColor]="'#df1010'" [useDxTooltip]="true"
               (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
             </icon-button>
           }
@@ -133,20 +133,20 @@
         }
         <icon-button
           [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
-          [disabled]="findState.toggleToolbarItem.disabled"
+          [disabled]="findState.toggleToolbarItem.disabled" [useDxTooltip]="true"
           (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
         </icon-button>
         <icon-button
-          [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false"
+          [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false" [useDxTooltip]="true"
           (onButton)="onToolbarButton('print')" [pressed]="false">
         </icon-button>
         <icon-button
-          [isSvgIcon]="true" [icon]="'export.svg'" [id]="'export'" [title]="tl('commands.labels.spreadsheetRowCell.ExportView')" [disabled]="false"
+          [isSvgIcon]="true" [icon]="'export.svg'" [id]="'export'" [title]="tl('commands.labels.spreadsheetRowCell.ExportView')" [disabled]="false" [useDxTooltip]="true"
           (onButton)="onToolbarButton('export')" [pressed]="false">
         </icon-button>
         <div class="toolbar-divider"></div>
         <icon-button
-          [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false"
+          [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false" [useDxTooltip]="true"
           (onButton)="onToolbarButton('settings')" [pressed]="false">
         </icon-button>
       </div>
