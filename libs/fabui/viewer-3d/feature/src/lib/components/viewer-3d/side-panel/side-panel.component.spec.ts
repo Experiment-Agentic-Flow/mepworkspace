@@ -277,6 +277,25 @@ describe('SidePanelComponent', () => {
     );
   }));
 
+  it('should broadcast grid state when selectedRowKeys changes', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    const state = { selectedRowKeys: ['1', '2'] };
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue(state),
+      hideColumnChooser: jest.fn(),
+    };
+
+    component.onGridOptionChanged({ fullName: 'selectedRowKeys' } as DxDataGridTypes.OptionChangedEvent);
+    tick();
+
+    expect(channel.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'GRID_STATE_CHANGE',
+        payload: state,
+      })
+    );
+  }));
+
   it('should not broadcast grid state for irrelevant option changes', fakeAsync(() => {
     const channel = BroadcastChannelMock.instances[0];
     (component as unknown as { bomGrid: unknown }).bomGrid = {
