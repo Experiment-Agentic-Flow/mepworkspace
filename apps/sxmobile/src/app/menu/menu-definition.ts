@@ -7,7 +7,7 @@ import { Menu } from '@hcworkspace/shared/application/navigation/model';
   providedIn: 'root',
 })
 export class MenuDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private readonly translocoService: TranslocoService) {}
 
   projects(): Menu {
     return {

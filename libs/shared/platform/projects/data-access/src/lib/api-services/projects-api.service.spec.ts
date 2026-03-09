@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { FileProcessingStatus, Project } from '@hcworkspace/shared/platform/projects/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import * as ProjectsActions from '../+state/projects.actions';
-import { projectsQuery } from '../+state/projects.selectors';
-import { ProjectsApiService } from './projects-api.service';
 import { MockService } from 'ng-mocks';
-import { ProjectsFacade } from '../+state/projects.facade';
 import { firstValueFrom, of } from 'rxjs';
+import * as ProjectsActions from '../+state/projects.actions';
+import { ProjectsFacade } from '../+state/projects.facade';
+import { projectsQuery } from '../+state/projects.selectors';
 import { ProjectsService } from '../services/projects.service';
-import { FileProcessingStatus, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsApiService } from './projects-api.service';
 
 describe('ProjectsApiService', () => {
   let store: MockStore;
@@ -18,14 +18,15 @@ describe('ProjectsApiService', () => {
   } as ProjectsService;
 
   beforeEach(() => {
-    projectsFacade = MockService(ProjectsFacade,
-      {
-        selectedProject$: of(<any>{id: 'testId'}),
-        filesAndFolders$: of(<any>{id: 'F1'}),
-        allUserProjects$: of([{ id: '6789', name: 'Project1' },{ id: '587269', name: 'Project2' }] as ProjectResponse[]),
-      } 
-    );
-   
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProject$: of(<any>{ id: 'testId' }),
+      filesAndFolders$: of(<any>{ id: 'F1' }),
+      allUserProjects$: of([
+        { id: '6789', name: 'Project1' },
+        { id: '587269', name: 'Project2' },
+      ] as Project[]),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         ProjectsApiService,
@@ -68,7 +69,7 @@ describe('ProjectsApiService', () => {
   describe('filesAndFolders$', () => {
     it('should return the filesAndFolders from the projects facade', (done) => {
       projectsApiService.filesAndFolders$.subscribe((result) => {
-        expect(result).toEqual({id: 'F1'});
+        expect(result).toEqual({ id: 'F1' });
         done();
       });
     });
@@ -90,7 +91,7 @@ describe('ProjectsApiService', () => {
     it('should call getFilesAndFolders on the projects facade', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       jest.spyOn(projectsFacade, 'getFilesAndFolders').mockImplementation(() => {});
-      
+
       projectsApiService.getFilesAndFolders();
 
       expect(projectsFacade.getFilesAndFolders).toHaveBeenCalled();
@@ -161,7 +162,7 @@ describe('ProjectsApiService', () => {
 
   describe('allProjects', () => {
     it('should provide the current state for allProjects', () => {
-      const allUserProjects = [{id: '1', name: 'project1'} as ProjectResponse];
+      const allUserProjects = [{ id: '1', name: 'project1' } as Project];
       store.overrideSelector(projectsQuery.getAllProjects, allUserProjects);
 
       const result = projectsApiService.allProjects();
@@ -188,7 +189,10 @@ describe('ProjectsApiService', () => {
   describe('allUserProjects$', () => {
     it('should provide allUserProjects', (done) => {
       projectsApiService.allUserProjects$.subscribe((result) => {
-        expect(result).toEqual([{ id: '6789', name: 'Project1' },{ id: '587269', name: 'Project2' }] as ProjectResponse[]);
+        expect(result).toEqual([
+          { id: '6789', name: 'Project1' },
+          { id: '587269', name: 'Project2' },
+        ] as Project[]);
         done();
       });
     });

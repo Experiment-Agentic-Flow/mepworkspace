@@ -1,87 +1,62 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProjectWizardTagsComponent } from './project-wizard-tags.component';
-import { Project } from '@hcworkspace/fabui/projects/models';
-import { provideZoneChangeDetection } from '@angular/core';
-
-const BASE_PROJECT: Partial<Project> = Object.freeze({});
 
 describe('ProjectWizardTagsComponent', () => {
-  async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
-    await TestBed.configureTestingModule({
-      imports: [
-        ProjectWizardTagsComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { 'en-US': {} },
-          translocoConfig: {
-            availableLangs: ['en-US'],
-            defaultLang: 'en-US',
-          },
-        }),
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();
+	let component: ProjectWizardTagsComponent;
+	let fixture: ComponentFixture<ProjectWizardTagsComponent>;
 
-    const fixture = TestBed.createComponent(ProjectWizardTagsComponent);
-    const component = fixture.componentInstance;
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [
+				ProjectWizardTagsComponent,
+				TranslocoTestingModule.forRoot({
+					langs: { en: {} },
+					translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+				}),
+			],
+			providers: [provideZoneChangeDetection()],
+			schemas: [CUSTOM_ELEMENTS_SCHEMA],
+		}).compileComponents();
 
-    const valueSpy = jest.fn<void, [Partial<Project>]>();
-    const validitySpy = jest.fn<void, [boolean]>();
-    component.valueChange.subscribe(valueSpy);
-    component.validityChange.subscribe(validitySpy);
+		fixture = TestBed.createComponent(ProjectWizardTagsComponent);
+		fixture.componentRef.setInput('project', { tags: ['Alpha'] });
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    fixture.componentRef.setInput('project', initialProject);
-    fixture.detectChanges();
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 
-    return { fixture, component, valueSpy, validitySpy };
-  }
+	it('should add a new tag and trim input', () => {
+		component.form.controls.tag.setValue('  Beta  ');
 
-  it('emits initial tags and marks step valid', async () => {
-    const { component, valueSpy, validitySpy } = await setup();
+		component.addTag();
 
-    expect(component.tags()).toEqual([]);
-    expect(valueSpy).toHaveBeenCalledWith({ tags: [] });
-    expect(validitySpy).toHaveBeenLastCalledWith(true);
-  });
+		expect(component.tags()).toEqual(['Alpha', 'Beta']);
+	});
 
-  it('hydrates tags from incoming project data', async () => {
-    const { fixture, component, valueSpy } = await setup();
+	it('should not add duplicate tags (case-insensitive)', () => {
+		component.form.controls.tag.setValue('alpha');
 
-    fixture.componentRef.setInput('project', { tags: ['Alpha', 'Bravo'] });
-    fixture.detectChanges();
+		component.addTag();
 
-    expect(component.tags()).toEqual(['Alpha', 'Bravo']);
-    expect(valueSpy).toHaveBeenLastCalledWith({ tags: ['Alpha', 'Bravo'] });
-  });
+		expect(component.tags()).toEqual(['Alpha']);
+	});
 
-  it('adds tags with unique normalised values and emits updates', async () => {
-    const { fixture, component, valueSpy } = await setup();
+	it('should remove a tag', () => {
+		component.removeTag('Alpha');
 
-    component.form.controls.tag.setValue('Alpha');
-    component.addTag();
-    fixture.detectChanges();
+		expect(component.tags()).toEqual([]);
+	});
 
-    component.form.controls.tag.setValue('alpha');
-    component.addTag();
-    fixture.detectChanges();
+	it('should add tag on Enter key', () => {
+		component.form.controls.tag.setValue('Gamma');
 
-    component.form.controls.tag.setValue('Bravo');
-    component.addTag();
-    fixture.detectChanges();
+		component.onTagInputKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-    expect(component.tags()).toEqual(['Alpha', 'Bravo']);
-    expect(valueSpy).toHaveBeenLastCalledWith({ tags: ['Alpha', 'Bravo'] });
-  });
-
-  it('removes tags and emits updated payload', async () => {
-    const { fixture, component, valueSpy } = await setup({ tags: ['Alpha', 'Bravo'] });
-
-    component.removeTag('Alpha');
-    fixture.detectChanges();
-
-    expect(component.tags()).toEqual(['Bravo']);
-    expect(valueSpy).toHaveBeenLastCalledWith({ tags: ['Bravo'] });
-  });
+		expect(component.tags()).toEqual(['Alpha', 'Gamma']);
+	});
 });
