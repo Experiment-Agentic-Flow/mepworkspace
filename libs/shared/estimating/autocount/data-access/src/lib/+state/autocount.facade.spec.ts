@@ -378,7 +378,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-   describe('runAIForSelectedDrawingsV2', () => {
+  describe('runAIForSelectedDrawingsV2', () => {
     it('should dispatch run AI for selected drawings v2 action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.runAIForSelectedDrawingsV2(
@@ -386,13 +386,11 @@ describe('AutocountFacade', () => {
         [
           {
             pngDrawingUrl: 'drawingUrl1',
-            pdfDrawingUrl: 'pdfDrawingUrl1'
-          }
+            pdfDrawingUrl: 'pdfDrawingUrl1',
+          },
         ],
         ['category1', 'category2'],
-        [
-          { key: 'scheduleItem1', category: 'categoryA' }
-        ]
+        [{ key: 'scheduleItem1', category: 'categoryA' }]
       );
       expect(store.dispatch).toHaveBeenCalledWith(
         AutocountActions.runAIForSelectedDrawingsV2({
@@ -400,16 +398,15 @@ describe('AutocountFacade', () => {
           drawingsUrls: [
             {
               pngDrawingUrl: 'drawingUrl1',
-              pdfDrawingUrl: 'pdfDrawingUrl1'
-            }
+              pdfDrawingUrl: 'pdfDrawingUrl1',
+            },
           ],
           categories: ['category1', 'category2'],
-          scheduleItems: [ { key: 'scheduleItem1', category: 'categoryA' } ],
+          scheduleItems: [{ key: 'scheduleItem1', category: 'categoryA' }],
         })
       );
     });
   });
-
 
   describe('loadDoneAIDetectionsForEstimate', () => {
     it('should dispatch load done AI detections for estimate action', () => {
@@ -510,33 +507,6 @@ describe('AutocountFacade', () => {
       autocountFacade.commitPendingMissedSymbols();
 
       expect(store.dispatch).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('defineAISymbolRequest', () => {
-    it('should dispatch defineAISymbolRequest action', () => {
-      autocountFacade = TestBed.inject(AutocountFacade);
-
-      const area = {
-        patternHeight: 1,
-        patternWidth: 2,
-        patternX: 3,
-        patternY: 4,
-      } as PatternSearchArea;
-
-      autocountFacade.defineAISymbolRequest(area);
-
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.defineAISymbolRequest(area));
-    });
-  });
-
-  describe('drawAISymbolRequest', () => {
-    it('should dispatch drawAISymbolRequest action', () => {
-      autocountFacade = TestBed.inject(AutocountFacade);
-
-      autocountFacade.drawAISymbolRequest();
-
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawAISymbolRequest());
     });
   });
 });

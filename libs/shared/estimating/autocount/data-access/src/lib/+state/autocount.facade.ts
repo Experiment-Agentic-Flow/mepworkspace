@@ -214,15 +214,14 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
   }
 
-   runAIForSelectedDrawingsV2(estimateId: string, drawingsUrls: AiDrawing[], categories: string[], scheduleItems: AiScheduleItem[]) {
-    this.store.dispatch(AutocountActions.runAIForSelectedDrawingsV2({ estimateId, drawingsUrls, categories, scheduleItems }));
-  }
-
-  defineAISymbolRequest(area: PatternSearchArea) {
-    this.store.dispatch(AutocountActions.defineAISymbolRequest(area));
-  }
-
-  drawAISymbolRequest() {
-    this.store.dispatch(AutocountActions.drawAISymbolRequest());
+  runAIForSelectedDrawingsV2(
+    estimateId: string,
+    drawingsUrls: AiDrawing[],
+    categories: string[],
+    scheduleItems: AiScheduleItem[]
+  ) {
+    this.store.dispatch(
+      AutocountActions.runAIForSelectedDrawingsV2({ estimateId, drawingsUrls, categories, scheduleItems })
+    );
   }
 }

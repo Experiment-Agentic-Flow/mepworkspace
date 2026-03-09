@@ -45,12 +45,11 @@
 export function collectDeepDifferences(
   expected: unknown,
   actual: unknown,
-  metadataKeysToRemove: Set<string>, 
-  circularKeys: Set<string>,
+  keysToRemove: Set<string>, 
   keysToIgnore: string[] = []
 ): string[] {
-  const actualComparable = sanitizeComparisonValue(actual, metadataKeysToRemove, circularKeys);
-  const expectedComparable = sanitizeComparisonValue(expected, metadataKeysToRemove, circularKeys);
+  const actualComparable = sanitizeComparisonValue(actual, keysToRemove);
+  const expectedComparable = sanitizeComparisonValue(expected, keysToRemove);
   const ignorePathPatterns = keysToIgnore
     .map(normalizeIgnorePattern)
     .filter((patternSegments) => patternSegments.length > 0);
@@ -62,9 +61,9 @@ export function collectDeepDifferences(
   return differences;
 }
 
-function sanitizeComparisonValue(value: unknown, metadataKeysToRemove: Set<string>, circularKeys: Set<string>): unknown {
+function sanitizeComparisonValue(value: unknown, keysToRemove: Set<string>): unknown {
   return JSON.parse(JSON.stringify(value, (key, currentValue) => {
-    if (metadataKeysToRemove.has(key) || circularKeys.has(key)) {
+    if (keysToRemove.has(key)) {
       return undefined;
     }
     if (currentValue === null) {

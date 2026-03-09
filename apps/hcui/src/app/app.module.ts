@@ -233,7 +233,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideUserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
+import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -327,9 +327,6 @@ const providers: EnvironmentProviders | Provider = [
       ),
       feature_ai_scales: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
-      ),
-      feature_ai_symbol_suggestion: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
       ),
       feature_ai_symbol_library: computed(
         () =>
@@ -450,12 +447,12 @@ const providers: EnvironmentProviders | Provider = [
       },
     };
   }),
-   provideUserProfileFeatureConfig(() => {
-      return {
-        networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
-        showMCAATokenLink: signal(true),
-      };
-    }),
+  provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
+    return {
+      networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
+      showMCAATokenLink: signal(true),
+    };
+  }),
   provideAssembliesListDeletionHandler(),
 ];
 if (env.environment.type === 'dev') {
