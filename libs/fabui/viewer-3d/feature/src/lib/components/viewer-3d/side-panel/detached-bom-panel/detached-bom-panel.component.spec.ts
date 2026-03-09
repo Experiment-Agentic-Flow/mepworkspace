@@ -186,6 +186,28 @@ describe('DetachedBOMPanelComponent', () => {
 		);
 	}));
 
+	it('should broadcast grid state change when selectedRowKeys changes', fakeAsync(() => {
+		fixture.detectChanges();
+		const channel = BroadcastChannelMock.instances[0];
+
+		const gridState = { selectedRowKeys: ['1'] };
+		const bomGridMock = {
+			getGridState: jest.fn().mockReturnValue(gridState),
+			applyGridState: jest.fn(),
+		};
+		(component as unknown as { bomGrid: unknown }).bomGrid = bomGridMock;
+
+		component.onGridOptionChanged({ fullName: 'selectedRowKeys' } as DxDataGridTypes.OptionChangedEvent);
+		tick();
+
+		expect(channel.postMessage).toHaveBeenCalledWith(
+			expect.objectContaining({
+				type: 'GRID_STATE_CHANGE',
+				payload: gridState,
+			})
+		);
+	}));
+
 	it('should apply remote grid state from GRID_STATE_CHANGE message', fakeAsync(() => {
 		fixture.detectChanges();
 		const channel = BroadcastChannelMock.instances[0];
