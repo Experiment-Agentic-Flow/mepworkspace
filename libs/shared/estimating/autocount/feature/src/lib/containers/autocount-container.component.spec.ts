@@ -1,4 +1,4 @@
-import { Component, signal, TemplateRef, provideZoneChangeDetection } from '@angular/core';
+import { signal, TemplateRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -41,13 +41,6 @@ import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/auto
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
 import { AUTOCOUNT_POLL_INTERVAL_MS, AutoCountContainerComponent } from './autocount-container.component';
-
-// Mock AiSymbolRequestComponent
-@Component({
-  selector: 'mep-ai-symbol-request',
-  template: '<div>Mock AI Symbol Request Component</div>',
-})
-class MockAiSymbolRequestComponent {}
 
 describe('AutoCountContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -121,7 +114,6 @@ describe('AutoCountContainerComponent', () => {
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(SnackbarComponent),
         MockComponent(AutocountRepeatSearchComponent),
-        MockAiSymbolRequestComponent,
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
@@ -129,7 +121,7 @@ describe('AutoCountContainerComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -198,23 +190,6 @@ describe('AutoCountContainerComponent', () => {
 
         expect(result.config).toEqual(autoCountDrawSecondarySnackbarConfig);
         expect(autocountFacade.closeContext).toHaveBeenCalled();
-      }
-
-      const autoCountDrawAISymbolRequestSnackbarConfig: SnackbarConfig = {
-        id: 'autoCountDrawAISymbolRequest',
-        content: 'autoCount.toast.toastContentAISymbolRequest',
-        type: 'snack-info',
-        cancelBtnText: 'autoCount.toast.cancelButton',
-      };
-      activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
-      activeContext.set({
-        type: AutocountContextType.DrawingAISymbolRequest,
-      });
-      {
-        const result = await firstValueFrom(component.autoCountSnackbarConfig$);
-        result.onCancel();
-
-        expect(result.config).toEqual(autoCountDrawAISymbolRequestSnackbarConfig);
       }
     });
   });
@@ -578,25 +553,6 @@ describe('AutoCountContainerComponent', () => {
         expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
           {
             name: MiscFabricGroupType.autocountMissedSymbol,
-          },
-          false
-        );
-      });
-    });
-
-    describe('on DrawingAISymbolRequest', () => {
-      it('should activate pattern search tool with ai symbol request source', () => {
-        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext$ = activeContext$;
-
-        createComponent();
-
-        activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
-
-        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
-          {
-            name: patternSearchToolName,
-            source: CanvasToolSource.aiSymbolRequest,
           },
           false
         );
@@ -1021,11 +977,6 @@ describe('AutoCountContainerComponent', () => {
         autoCountContextType: AutocountContextType.ReviewingInGrid,
         result: '0px',
       },
-      {
-        input: 'aiSymbolRequestPopupId',
-        autoCountContextType: AutocountContextType.DefiningAISymbolRequest,
-        result: '0px',
-      },
     ].forEach((testCase) => {
       it(`should set padding for dx-popup with id="${testCase.input}"`, () => {
         autocountFacade.activeContext$ = of({ type: testCase.autoCountContextType } as AutocountContext);
@@ -1048,7 +999,7 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
-    ['autoCountSearchPatternPopup', 'aiSymbolRequestPopupId'].forEach((id) => {
+    ['autoCountSearchPatternPopup'].forEach((id) => {
       it(`it should set the overflow visible for the container of the dx-popup with id = ${id}`, () => {
         createComponent();
         const popup = fixture.debugElement.query(By.css(`#${id}`)).componentInstance as DxPopupComponent;

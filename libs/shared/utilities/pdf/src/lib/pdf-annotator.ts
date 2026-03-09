@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PDFDocumentProxy } from 'pdfjs-dist';
 import { PdfLoader } from './pdf-loader';
 
 @Injectable({
