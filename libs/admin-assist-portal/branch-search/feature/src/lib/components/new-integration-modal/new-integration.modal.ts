@@ -1,6 +1,8 @@
 import { Component, OnInit } from "@angular/core";
-import { CompanySummary, IntegrationTypeEnum } from "@hcworkspace/admin-assist-portal/app";
+import { CompanySummary, CreateIntegration, IntegrationTypeEnum, ToastMessageConfig } from "@hcworkspace/admin-assist-portal/app";
 import { StateService } from "../../application-services/state.service";
+import { Router } from "@angular/router";
+import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
 
 @Component({
   selector: 'mep-new-integration-modal',
@@ -9,28 +11,53 @@ import { StateService } from "../../application-services/state.service";
   standalone: false
 })
 export class NewIntegrationModal implements OnInit { 
+  showErrorMsg: boolean = false;
   company: CompanySummary | null = null;
   selectedType: IntegrationTypeEnum | null = null;
 
-  constructor(private stateService: StateService) {}
+  constructor(private stateService: StateService, private router: Router) {}
 
   ngOnInit(): void {
     this.stateService.openCreateIntegrationModal$.subscribe((action) => {
+      this.resetState();
+
       this.company = action.company;
       document.querySelector<HTMLDialogElement>('#newIntegrationModal')?.showModal();
     });
   }
 
   radioBtnChanged(event: any) {
-    const value = event.target.value;
-    this.selectedType = value as IntegrationTypeEnum;
+    this.showErrorMsg = false;
+    this.selectedType = event.target.innerText as IntegrationTypeEnum;
   }
 
   startBtnClick() {
-    
+    if(this.selectedType) {
+      const request = {
+        distributorId: this.company.companyId,
+        type: this.selectedType
+      } as CreateIntegration;
+
+      this.stateService.createIntegration(request);
+
+      this.stateService.isCreateIntegrationSuccess$.subscribe(() => {
+        this.router.navigate(['/', AdminAssistPortalRoutes.DistributorIntegrations]);
+      });
+
+      this.stateService.isCreateIntegrationFailure$.subscribe(() => {
+         this.stateService.showToastMessage(new ToastMessageConfig('Error: Distributor Integration Start failed.', 'error'));
+      });
+    } else {
+      this.showErrorMsg = true;
+    }
   }
 
   cancelBtnClick() {
     document.querySelector<HTMLDialogElement>('#newIntegrationModal')?.close();
+  }
+
+  private resetState() {
+    this.showErrorMsg = false;
+    this.selectedType = null;
   }
 }
