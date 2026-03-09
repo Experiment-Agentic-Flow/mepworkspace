@@ -1,0 +1,369 @@
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { CreateProjectRequest, Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
+import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizard-home.component';
+import { ProjectWizardBasicsComponent } from '../project-wizard-basics/project-wizard-basics.component';
+import { ProjectWizardIntegrationsComponent } from '../project-wizard-integrations/project-wizard-integrations.component';
+import { ProjectWizardLocationComponent } from '../project-wizard-location/project-wizard-location.component';
+import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizard-tags.component';
+import { ProjectWizardDraft } from './project-wizard.models';
+
+import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+
+type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location';
+interface WizardStep {
+	readonly id: WizardStepId;
+	readonly label: string;
+	readonly description: string;
+}
+
+const CREATION_LOCKED_STEPS: readonly WizardStepId[] = ['home', 'integrations', 'basics'] as const;
+
+const WIZARD_STEPS: readonly WizardStep[] = [
+	{ id: 'home', label: 'Getting started', description: 'Decide how you want to configure integrations.' },
+	{ id: 'integrations', label: 'Integrations', description: 'Connect external project systems.' },
+	{ id: 'basics', label: 'Basics', description: 'Define core project details and schedule.' },
+	{ id: 'tags', label: 'Tags', description: 'Categorize the project for search and filtering.' },
+	{ id: 'location', label: 'Location', description: 'Specify location and shipping information.' },
+] as const;
+
+const INITIAL_PROJECT_DRAFT: Partial<ProjectWizardDraft> = {
+	status: ProjectStatus.Planning,
+	priority: ProjectPriority.Medium,
+	tags: [],
+};
+
+
+const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
+	home: false,
+	integrations: false,
+	basics: false,
+	tags: false,
+	location: false,
+};
+
+@Component({
+	selector: 'fabui-project-wizard',
+	standalone: true,
+	imports: [
+		CommonModule,
+    ProjectWizardHomeComponent,
+		ProjectWizardIntegrationsComponent,
+		ProjectWizardBasicsComponent,
+		ProjectWizardTagsComponent,
+		ProjectWizardLocationComponent,
+		ModusWcButton,
+	],
+	templateUrl: './project-wizard.component.html',
+	styleUrls: ['./project-wizard.component.scss'],
+})
+export class ProjectWizardComponent {
+	readonly steps = WIZARD_STEPS;
+
+  readonly wizardTitle = 'Create New Project';
+  readonly wizardDescription = 'Follow the steps to set up your new project with the necessary details and configurations.';
+
+	private readonly projectsFacade = inject(ProjectsFacade);
+
+	readonly draft: WritableSignal<Partial<ProjectWizardDraft>> = signal({ ...INITIAL_PROJECT_DRAFT });
+	readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
+	readonly currentStepIndex = signal(0);
+	readonly furthestEnabledIndex = signal(0);
+	readonly loading = signal(false);
+	readonly error = signal<HttpErrorResponse | null>(null);
+	readonly skipIntegrations = signal(false);
+	readonly projectCreated = signal(false);
+
+	readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
+	readonly isFirstStep = computed(() => this.findPreviousIndex(this.currentStepIndex()) === -1);
+	readonly isLastStep = computed(() => this.currentStepIndex() === this.steps.length - 1);
+	readonly completedStepsCount = computed(() => Object.values(this.stepValidity()).filter(Boolean).length);
+	readonly progress = computed(() => (this.steps.length === 0 ? 0 : Math.min(1, this.completedStepsCount() / this.steps.length)));
+	readonly canAdvance = computed(() => this.stepValidity()[this.currentStep().id] ?? false);
+	readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
+
+	constructor() {
+		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
+		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set((res instanceof HttpErrorResponse) ? res : null));
+		this.projectsFacade.createProjectSuccess$
+			.pipe(takeUntilDestroyed())
+			.subscribe((action) => this.handleCreateSuccess(action?.project));
+	}
+
+	onStepValueChange(stepId: WizardStepId, partial: Partial<ProjectWizardDraft>): void {
+		if (!partial) {
+			return;
+		}
+		this.draft.update((current) => ({ ...current, ...partial }));
+	}
+
+	onStepValidityChange(stepId: WizardStepId, isValid: boolean): void {
+ 		if (this.isStepSkipped(stepId)) {
+ 			return;
+ 		}
+		this.stepValidity.update((state) => ({ ...state, [stepId]: isValid }));
+
+		if (isValid) {
+			const index = this.indexOf(stepId);
+			if (index !== -1) {
+				const nextIndex = this.findNextIndex(index);
+				const targetIndex = nextIndex === -1 ? index : nextIndex;
+				this.furthestEnabledIndex.update((furthest) => Math.max(furthest, targetIndex));
+			}
+		}
+	}
+
+	goToStep(stepId: WizardStepId): void {
+		if (this.isStepSkipped(stepId)) {
+			return;
+		}
+		const index = this.indexOf(stepId);
+		if (index === -1 || index > this.furthestEnabledIndex()) {
+			return;
+		}
+		this.currentStepIndex.set(index);
+	}
+
+	next(): void {
+		if (!this.canAdvance()) {
+			return;
+		}
+
+		const currentStepId = this.currentStep().id;
+		if (currentStepId === 'basics' && !this.projectCreated()) {
+			this.submitCreate();
+			return;
+		}
+
+		if (this.projectCreated()) {
+			this.submitUpdate();
+		}
+
+		const nextIndex = this.findNextIndex(this.currentStepIndex());
+		if (nextIndex === -1) {
+			return;
+		}
+		this.currentStepIndex.set(nextIndex);
+		this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
+	}
+
+	previous(): void {
+		const previousIndex = this.findPreviousIndex(this.currentStepIndex());
+		if (previousIndex === -1) {
+			return;
+		}
+		this.currentStepIndex.set(previousIndex);
+	}
+
+	submit(): void {
+		if (this.loading()) {
+			return;
+		}
+
+		if (this.projectCreated()) {
+			if (!this.canSubmit()) {
+				return;
+			}
+			this.submitUpdate();
+			return;
+		}
+
+		if (!this.canSubmit()) {
+			return;
+		}
+
+		this.submitCreate();
+	}
+
+	isStepActive(stepId: WizardStepId): boolean {
+		return this.currentStep().id === stepId;
+	}
+
+	isStepCompleted(stepId: WizardStepId): boolean {
+		if (this.isStepSkipped(stepId)) {
+			return true;
+		}
+		return this.stepValidity()[stepId] ?? false;
+	}
+
+	isStepDisabled(stepId: WizardStepId): boolean {
+		if (this.isStepSkipped(stepId)) {
+			return true;
+		}
+		if (this.projectCreated() && this.isCreationLockedStep(stepId)) {
+			return true;
+		}
+		const index = this.indexOf(stepId);
+		return index > this.furthestEnabledIndex();
+	}
+
+	resetWizard(): void {
+		this.draft.set({ ...INITIAL_PROJECT_DRAFT });
+		this.stepValidity.set({ ...INITIAL_STEP_VALIDITY });
+		this.currentStepIndex.set(0);
+		this.furthestEnabledIndex.set(0);
+		this.skipIntegrations.set(false);
+		this.projectCreated.set(false);
+		this.onStepValidityChange('home', true);
+	}
+
+	onSkipIntegrationsChange(skip: boolean): void {
+		this.skipIntegrations.set(skip);
+		this.stepValidity.update((state) => ({ ...state, integrations: skip ? true : false }));
+
+		const integrationsIndex = this.indexOf('integrations');
+		if (integrationsIndex === -1) {
+			return;
+		}
+		if (skip) {
+			const nextIndex = this.findNextIndex(integrationsIndex);
+			const targetIndex = nextIndex === -1 ? integrationsIndex : nextIndex;
+			this.furthestEnabledIndex.update((furthest) => Math.max(furthest, targetIndex));
+			if (this.currentStep().id === 'integrations' && nextIndex !== -1) {
+				this.currentStepIndex.set(nextIndex);
+			}
+		} else {
+			this.furthestEnabledIndex.update((furthest) => Math.max(furthest, integrationsIndex));
+		}
+	}
+
+	private handleCreateSuccess(project: Project | null | undefined): void {
+		if (project) {
+			this.draft.set({ ...project, tags: project.tags ? [...project.tags] : [] });
+		}
+		this.projectCreated.set(true);
+		this.stepValidity.update((state) => ({
+			...state,
+			home: true,
+			integrations: true,
+			basics: true,
+		}));
+		const basicsIndex = this.indexOf('basics');
+		if (basicsIndex !== -1) {
+			const nextIndex = this.findNextIndex(basicsIndex);
+			if (nextIndex !== -1) {
+				this.currentStepIndex.set(nextIndex);
+				this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
+			}
+		}
+	}
+
+	private findNextIndex(currentIndex: number): number {
+		for (let index = currentIndex + 1; index < this.steps.length; index += 1) {
+			if (!this.isStepSkipped(this.steps[index].id)) {
+				return index;
+			}
+		}
+		return -1;
+	}
+
+	private findPreviousIndex(currentIndex: number): number {
+		for (let index = currentIndex - 1; index >= 0; index -= 1) {
+			if (!this.isStepSkipped(this.steps[index].id)) {
+				return index;
+			}
+		}
+		return -1;
+	}
+
+	private isStepSkipped(stepId: WizardStepId): boolean {
+		if (this.projectCreated() && this.isCreationLockedStep(stepId)) {
+			return true;
+		}
+		return stepId === 'integrations' && this.skipIntegrations();
+	}
+
+	private indexOf(stepId: WizardStepId): number {
+		return this.steps.findIndex((step) => step.id === stepId);
+	}
+
+	private isCreationLockedStep(stepId: WizardStepId): boolean {
+		return (CREATION_LOCKED_STEPS as readonly WizardStepId[]).includes(stepId);
+	}
+
+	private submitCreate(): void {
+		if (this.projectCreated() || this.loading()) {
+			return;
+		}
+		if (!this.stepValidity().basics) {
+			return;
+		}
+
+		const payload = this.buildCreatePayload();
+		this.projectsFacade.createProject(payload, 'projects.project-create');
+	}
+
+	private submitUpdate(): void {
+		if (!this.projectCreated() || this.loading()) {
+			return;
+		}
+		const id = this.draft().id ?? null;
+		if (!id) {
+			return;
+		}
+		const payload = this.buildUpdatePayload();
+		this.projectsFacade.updateProject(id, payload, 'projects.project-update');
+	}
+
+	private buildCreatePayload(): CreateProjectRequest {
+		const currentDraft = this.draft();
+		return {
+			description: currentDraft.description ?? '',
+			materialType: currentDraft.materialType ?? '',
+			name: currentDraft.name ?? '',
+			priority: currentDraft.priority ?? '',
+			projectType: currentDraft.projectType ?? '',
+			startDate: currentDraft.startDate ?? '',
+			status: currentDraft.status ?? '',
+			assignedShop: currentDraft.assignedShop ?? null,
+			color: currentDraft.color ?? null,
+			company: currentDraft.company ?? null,
+			jobsiteAddress: currentDraft.jobsiteAddress,
+			notes: currentDraft.notes ?? null,
+			number: currentDraft.number ?? null,
+			prefix: currentDraft.prefix ?? null,
+			primaryMaterial: currentDraft.primaryMaterial ?? null,
+			projectPhoto: currentDraft.projectPhoto ?? null,
+			sequence: currentDraft.sequence ?? null,
+			estimatedCompletion: currentDraft.estimatedCompletion ?? null,
+			actualCompletion: currentDraft.actualCompletion ?? null,
+			suffix: currentDraft.suffix ?? null,
+			tags: currentDraft.tags ? [...currentDraft.tags] : null,
+			trimbleConnect: currentDraft.trimbleConnect,
+			projectManagement: currentDraft.projectManagement,
+		};
+	}
+
+	private buildUpdatePayload(): UpdateProjectRequest {
+		const currentDraft = this.draft();
+		return {
+			description: currentDraft.description ?? '',
+			materialType: currentDraft.materialType ?? '',
+			name: currentDraft.name ?? '',
+			priority: currentDraft.priority ?? '',
+			startDate: currentDraft.startDate ?? '',
+			status: currentDraft.status ?? '',
+			assignedShop: currentDraft.assignedShop ?? null,
+			color: currentDraft.color ?? null,
+			company: currentDraft.company ?? null,
+			jobsiteAddress: currentDraft.jobsiteAddress,
+			notes: currentDraft.notes ?? null,
+			number: currentDraft.number ?? null,
+			prefix: currentDraft.prefix ?? null,
+			primaryMaterial: currentDraft.primaryMaterial ?? null,
+			projectPhoto: currentDraft.projectPhoto ?? null,
+			projectType: currentDraft.projectType ?? null,
+			sequence: currentDraft.sequence ?? null,
+			estimatedCompletion: currentDraft.estimatedCompletion ?? null,
+			actualCompletion: currentDraft.actualCompletion ?? null,
+			suffix: currentDraft.suffix ?? null,
+			tags: currentDraft.tags ? [...currentDraft.tags] : null,
+			trimbleConnect: currentDraft.trimbleConnect,
+			projectManagement: currentDraft.projectManagement,
+		};
+	}
+
+}

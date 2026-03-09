@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SidePanelComponent } from './side-panel/side-panel.component';

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DetachedBOMPanelComponent } from './detached-bom-panel.component';
