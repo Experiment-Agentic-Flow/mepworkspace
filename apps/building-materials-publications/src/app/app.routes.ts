@@ -19,6 +19,6 @@ export const appRoutes: Route[] = [
   {
     path: 'file-generation',
     children: [...fileGenerationRoutes],
-    // canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canActivateWithValidAuthentication],
   },
 ];
