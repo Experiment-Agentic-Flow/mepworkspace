@@ -32,6 +32,6 @@ export class DashboardMetricsComponent {
   readonly metricCards = METRIC_CARDS;
 
   onCardClick(card: MetricCard): void {
-    this.metricClick.emit(card.key);
+    this.metricClick.emit(String(card.key));
   }
 }
