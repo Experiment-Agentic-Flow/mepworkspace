@@ -1101,6 +1101,14 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Assemblies);
     });
 
+    it('should show specialized takeoff component on bottom panel when Specialized tab is clicked', () => {
+      component.setActiveContainer(TakeoffContainerType.Specialized);
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Specialized);
+    });
+
     it('should set isBottomPanelVisible on true when toolbar item changes and isBottomPanelVisible is false', () => {
       component.isBottomPanelVisible.set(false);
       component.closeAndDisableBottomPanel();
@@ -1136,6 +1144,7 @@ describe('GraphicalTakeoffComponent', () => {
       { containerType: TakeoffContainerType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
       { containerType: TakeoffContainerType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
       { containerType: TakeoffContainerType.Recommended, toolbarOption: ToolbarOptions.Recommended },
+      { containerType: TakeoffContainerType.Specialized, toolbarOption: ToolbarOptions.Specialized },
     ].forEach(({ containerType, toolbarOption }) => {
       it('should set the activeContainer correctly when calling openAndEnableBottomPanel', () => {
         createComponent();
@@ -2295,6 +2304,7 @@ describe('GraphicalTakeoffComponent', () => {
         TakeoffContainerType.HVAC,
         TakeoffContainerType.Library,
         TakeoffContainerType.Recommended,
+        TakeoffContainerType.Specialized,
       ].forEach((testCase) => {
         it(`should set the ${testCase} container`, () => {
           createComponent();
