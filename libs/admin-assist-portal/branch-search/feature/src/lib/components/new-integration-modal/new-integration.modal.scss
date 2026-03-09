@@ -50,6 +50,13 @@
   line-height: 24px;
 }
 
+.text-ellipsis {
+  max-width: 100%;
+  white-space: nowrap;       
+  overflow: hidden;         
+  text-overflow: ellipsis;  
+}
+
 .error {
   font-weight: 400;
   color: #AB1F26;
