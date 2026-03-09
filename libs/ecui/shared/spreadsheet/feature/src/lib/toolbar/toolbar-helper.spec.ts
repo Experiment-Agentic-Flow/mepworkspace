@@ -2,6 +2,31 @@ import { CommandRouter } from '@hcworkspace/ecui/ui-common';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ToolbarHelper, ToolbarItem, UndoRedoToolbarHelper } from './toolbar-helper';
 
+describe('ToolbarItem', () => {
+    it('should create a ToolbarItem with correct properties', () => {
+        const item = new ToolbarItem("id", "icon", "cmdName", true, true);
+        expect(item).toBeDefined();
+        expect(item.id).toBe("id");
+        expect(item.icon).toBe("icon");
+        expect(item.cmdName).toBe("cmdName");
+        expect(item.isSvgIcon).toBe(true);
+        expect(item.isCheckable).toBe(true);
+    })
+
+    it('should create a ToolbarItem with pressed icon', () => {
+        const item = new ToolbarItem("id", "icon", "cmdName", true, true).withPressedIcon("pressedIcon");
+        expect(item).toBeDefined();
+        expect(item.pressedIcon).toBe("pressedIcon");
+    })
+
+    it('should create a separator', () => {
+        const item = ToolbarItem.createSeparator();
+        expect(item).toBeDefined();
+        expect(item.isSeparator).toBe(true);
+    })
+});
+
+
 describe('ToolbarHelper', () => {
     it('Coverage', () => {
         const subject = new ToolbarHelper(<any>{translate: (key: string) => key}, [new ToolbarItem("1", "a", "b")]);
