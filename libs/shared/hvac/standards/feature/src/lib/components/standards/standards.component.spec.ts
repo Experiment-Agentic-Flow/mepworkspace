@@ -14,11 +14,11 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { ActivatedRoute } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: true
+  standalone: true,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -50,13 +50,13 @@ describe('StandardsComponent', () => {
         paramMap: {
           get(param) {
             return null;
-          }
-        }
-      }
+          },
+        },
+      },
     } as any;
 
     const shopDcsService: ShopDcsService = <any>{
-      getAllShopStandards() { }
+      getAllShopStandards() {},
     };
 
     const translocoServiceStub = MockService(TranslocoService, <any>{
@@ -83,11 +83,18 @@ describe('StandardsComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         {
           provide: MepDialogService,
-          useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} } as any),
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, StandardsComponent, MepSpinnerDirectiveStub],
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule,
+        SharedUserInterfaceMepCardModule,
+        DxTemplateModule,
+        StandardsComponent,
+        MepSpinnerDirectiveStub,
+      ],
       declarations: [DxPopupTestDoubleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -104,7 +111,6 @@ describe('StandardsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-
     const name = 'pressureClassName';
     const pressureClassId = 'pressureClassId';
     const pressureClass: PressureClass = { id: pressureClassId, name };
@@ -113,25 +119,25 @@ describe('StandardsComponent', () => {
       component.mepTree = {
         treeView: {
           instance: {
-            selectItem(id) { },
-            expandItem(id) { },
-            beginUpdate() { },
-            endUpdate() { },
-            unselectAll() { },
+            selectItem(id) {},
+            expandItem(id) {},
+            beginUpdate() {},
+            endUpdate() {},
+            unselectAll() {},
             getScrollable() {
               return {
-                scrollTop() { },
-                scrollTo() { }
-              }
-            }
-          }
-        }
+                scrollTop() {},
+                scrollTo() {},
+              };
+            },
+          },
+        },
       } as any;
     });
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {
       const id = 'id';
       hvacFacade.selectedStandardId$ = of(id);
-      hvacFacade.setSelectedStandard = (id) => { };
+      hvacFacade.setSelectedStandard = (id) => {};
       jest.spyOn(hvacFacade, 'setSelectedStandard');
 
       component.ngOnInit();
@@ -174,14 +180,11 @@ describe('StandardsComponent', () => {
     }));
 
     describe('selectedShopId$', () => {
-
-      const shopStandards = [
-        { id: 'ShopStandard 1', name: 'ShopStandard 1' }
-      ];
+      const shopStandards = [{ id: 'ShopStandard 1', name: 'ShopStandard 1' }];
       it('should call hvacStandardsFacade.loadStandards with shopId', () => {
         const testShopId = 'shopId';
         hvacFacade.selectedShopId$ = of(testShopId);
-        hvacFacade.loadStandards = (shopId) => { };
+        hvacFacade.loadStandards = (shopId) => {};
         const shopDcsService = TestBed.inject(ShopDcsService);
         jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(of(shopStandards));
         jest.spyOn(hvacFacade, 'loadStandards');
@@ -197,7 +200,7 @@ describe('StandardsComponent', () => {
         const testProjectId = 'projectId';
         jest.spyOn(activatedRouteMock.snapshot.paramMap, 'get').mockReturnValue(testProjectId);
         hvacFacade.selectedShopId$ = of(testShopId);
-        hvacFacade.loadStandards = (shopId, projectId) => { };
+        hvacFacade.loadStandards = (shopId, projectId) => {};
         jest.spyOn(hvacFacade, 'loadStandards');
         const shopDcsService = TestBed.inject(ShopDcsService);
         jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(of(shopStandards));
@@ -205,7 +208,7 @@ describe('StandardsComponent', () => {
         component.ngOnInit();
 
         expect(hvacFacade.loadStandards).toHaveBeenCalledTimes(1);
-        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, testProjectId)
+        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, testProjectId);
       });
 
       it('should call getAllShopStandards', () => {
@@ -213,7 +216,7 @@ describe('StandardsComponent', () => {
         const testProjectId = 'projectId';
         jest.spyOn(activatedRouteMock.snapshot.paramMap, 'get').mockReturnValue(testProjectId);
         hvacFacade.selectedShopId$ = of(testShopId);
-        hvacFacade.loadStandards = (shopId, projectId) => { };
+        hvacFacade.loadStandards = (shopId, projectId) => {};
         jest.spyOn(hvacFacade, 'loadStandards');
         const shopDcsService = TestBed.inject(ShopDcsService);
         jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(of(shopStandards));
@@ -245,15 +248,16 @@ describe('StandardsComponent', () => {
         testValue[0]['expanded'] = true;
         hvacFacade.selectedStandardId$ = of(null);
         hvacFacade.standards$ = of(testValue);
-        component.expandedStandards = [testValue[0].id]
+        component.expandedStandards = [testValue[0].id];
 
         component.ngOnInit();
 
         expect(component.standardsDataSource).toEqual(testValue);
       });
 
-      test.each([<any>null, []])
-        ('should set dataSource to empty array if hvacStandardsFacade.standards$ is empty', (standards) => {
+      test.each([<any>null, []])(
+        'should set dataSource to empty array if hvacStandardsFacade.standards$ is empty',
+        (standards) => {
           hvacFacade.selectedStandardId$ = of(null);
           hvacFacade.standards$ = of(standards);
 
@@ -262,14 +266,15 @@ describe('StandardsComponent', () => {
           expect(component.standardsDataSource).toEqual([]);
           expect(component.selectedPressureClassItem).toBe(undefined);
           expect(component.selectedStandardItem).toBe(undefined);
-        });
+        }
+      );
 
       it('should sort pressureClasses and set selected to false if pressureClasses is defined and is NOT equal to the dataSource pressureClasses', () => {
         const testValue = [{ id: 'testId', name: 'testName' }] as UiStandard[];
         testValue[0].pressureClasses = [
           { id: 'pressureClassId2', name: 'pressureClass2' },
           { id: 'pressureClassId1', name: 'pressureClass1' },
-          { id: 'pressureClassId3', name: 'pressureClass3' }
+          { id: 'pressureClassId3', name: 'pressureClass3' },
         ];
         testValue[0].pressureClasses[0]['selected'] = true;
         hvacFacade.selectedStandardId$ = of(null);
@@ -281,13 +286,13 @@ describe('StandardsComponent', () => {
             pressureClasses: [
               { id: 'pressureClassId1', name: 'pressureClass1' },
               { id: 'pressureClassId2', name: 'pressureClass2' },
-            ]
-          }
+            ],
+          },
         ];
 
         component.ngOnInit();
 
-        expect(component.standardsDataSource[0].pressureClasses.some(p => p['selected'])).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses.some((p) => p['selected'])).toBe(false);
         expect(component.standardsDataSource[0].pressureClasses.length).toBe(3);
         expect(component.standardsDataSource[0].pressureClasses[0].id).toBe('pressureClassId1');
       });
@@ -297,7 +302,7 @@ describe('StandardsComponent', () => {
         testValue[0].pressureClasses = [
           { id: 'pressureClassId2', name: 'pressureClass2' },
           { id: 'pressureClassId1', name: 'pressureClass1' },
-          { id: 'pressureClassId3', name: 'pressureClass3' }
+          { id: 'pressureClassId3', name: 'pressureClass3' },
         ];
         testValue[0].pressureClasses[0]['selected'] = true;
         hvacFacade.selectedStandardId$ = of(null);
@@ -314,7 +319,10 @@ describe('StandardsComponent', () => {
         const selectItemSpy = jest.spyOn(component.mepTree.treeView.instance, 'selectItem').mockImplementation();
         const testId = 'testId';
         const testName = 'testName';
-        const testValue = [{ id: testId, name: testName }, { id: 'testId2', name: 'testName2' }] as UiStandard[];
+        const testValue = [
+          { id: testId, name: testName },
+          { id: 'testId2', name: 'testName2' },
+        ] as UiStandard[];
         hvacFacade.selectedStandardId$ = of(testId);
         hvacFacade.standards$ = of(testValue);
         component.selectedStandardItem = { id: testId, name: 'oldName' } as UiStandard;
@@ -330,7 +338,10 @@ describe('StandardsComponent', () => {
         const expandItemSpy = jest.spyOn(component.mepTree.treeView.instance, 'expandItem').mockImplementation();
         const testId = 'testId';
         const testName = 'testName';
-        const testValue = [{ id: testId, name: testName }, { id: 'testId2', name: 'testName2' }] as UiStandard[];
+        const testValue = [
+          { id: testId, name: testName },
+          { id: 'testId2', name: 'testName2' },
+        ] as UiStandard[];
         hvacFacade.selectedStandardId$ = of(testId);
         hvacFacade.standards$ = of(testValue);
         component.selectedStandardItem = { id: testId, name: 'oldName' } as UiStandard;
@@ -438,7 +449,7 @@ describe('StandardsComponent', () => {
 
     describe('selectedProject$', () => {
       it('should set selectedProjectName to data from projectsFacade.selectedProject$', () => {
-        const testValue = { name: 'testName' } as ProjectResponse;
+        const testValue = { name: 'testName' } as Project;
         projectsFacade.selectedProject$ = of(testValue);
 
         component.ngOnInit();
@@ -505,20 +516,22 @@ describe('StandardsComponent', () => {
       component.selectedProjectId = 'DummyProjectId';
       component.selectedProjectName = 'DummyProjectName';
 
-      const expectedBreadcrumbs: Breadcrumb[] = [{
-        id: 'landingPageBreadcrumb',
-        name: 'hvacStandards.navigation.landing',
-        path: '/'
-      },
-      {
-        id: 'DummyProjectId',
-        name: 'DummyProjectName',
-        path: 'projects/'
-      },
-      {
-        id: 'projectStandardsBreadcrumb',
-        name: 'hvacStandards.navigation.projectStandards',
-      }];
+      const expectedBreadcrumbs: Breadcrumb[] = [
+        {
+          id: 'landingPageBreadcrumb',
+          name: 'hvacStandards.navigation.landing',
+          path: '/',
+        },
+        {
+          id: 'DummyProjectId',
+          name: 'DummyProjectName',
+          path: 'projects/',
+        },
+        {
+          id: 'projectStandardsBreadcrumb',
+          name: 'hvacStandards.navigation.projectStandards',
+        },
+      ];
       component.breadcrumbs = [];
       component.defaultBreadcrumbs = [];
 
@@ -529,17 +542,19 @@ describe('StandardsComponent', () => {
     });
 
     it('should set the breadcrumbs and defaultBreadcrumbs to have two items: landing and standards', () => {
-      hvacFacade.selectedProjectId$ = of(undefined)
+      hvacFacade.selectedProjectId$ = of(undefined);
 
-      const expectedBreadcrumbs: Breadcrumb[] = [{
-        id: 'landingPageBreadcrumb',
-        name: 'hvacStandards.navigation.landing',
-        path: '/'
-      },
-      {
-        id: 'standardsPageBreadcrumb',
-        name: 'hvacStandards.navigation.standards',
-      }];
+      const expectedBreadcrumbs: Breadcrumb[] = [
+        {
+          id: 'landingPageBreadcrumb',
+          name: 'hvacStandards.navigation.landing',
+          path: '/',
+        },
+        {
+          id: 'standardsPageBreadcrumb',
+          name: 'hvacStandards.navigation.standards',
+        },
+      ];
       component.breadcrumbs = [];
       component.defaultBreadcrumbs = [];
 
@@ -552,8 +567,8 @@ describe('StandardsComponent', () => {
 
   describe('dialog', () => {
     beforeEach(() => {
-      component.dialog = { instance: { show() { }, hide() { } } } as any;
-      component.importDialog = { instance: { show() { }, hide() { } } } as any;
+      component.dialog = { instance: { show() {}, hide() {} } } as any;
+      component.importDialog = { instance: { show() {}, hide() {} } } as any;
     });
 
     describe('openAddStandardDialog', () => {
@@ -561,7 +576,9 @@ describe('StandardsComponent', () => {
         const expectedParameters = {};
 
         const showSpy = jest.spyOn(component.dialog.instance, 'show').mockImplementation();
-        const dialogParameterManagerSpy = jest.spyOn(component.manageDialogHandler, 'createAddStandardDialog').mockReturnValue(expectedParameters);
+        const dialogParameterManagerSpy = jest
+          .spyOn(component.manageDialogHandler, 'createAddStandardDialog')
+          .mockReturnValue(expectedParameters);
 
         component.openAddStandardDialog();
 
@@ -576,7 +593,9 @@ describe('StandardsComponent', () => {
         const expectedParameters = {};
 
         const showSpy = jest.spyOn(component.dialog.instance, 'show').mockImplementation();
-        const dialogParameterManagerSpy = jest.spyOn(component.manageDialogHandler, 'createAddPressureDialog').mockReturnValue(expectedParameters);
+        const dialogParameterManagerSpy = jest
+          .spyOn(component.manageDialogHandler, 'createAddPressureDialog')
+          .mockReturnValue(expectedParameters);
         component.selectedStandardItem = { id: 'id' } as UiStandard;
 
         component.openAddPressureDialog();
@@ -592,7 +611,9 @@ describe('StandardsComponent', () => {
         const expectedParameters = {};
 
         const showSpy = jest.spyOn(component.dialog.instance, 'show').mockImplementation();
-        const dialogParameterManagerSpy = jest.spyOn(component.manageDialogHandler, 'createEditStandardDialog').mockReturnValue(expectedParameters);
+        const dialogParameterManagerSpy = jest
+          .spyOn(component.manageDialogHandler, 'createEditStandardDialog')
+          .mockReturnValue(expectedParameters);
 
         component.openEditStandardDialog();
 
@@ -607,7 +628,9 @@ describe('StandardsComponent', () => {
         const expectedParameters = {};
 
         const showSpy = jest.spyOn(component.dialog.instance, 'show').mockImplementation();
-        const dialogParameterManagerSpy = jest.spyOn(component.manageDialogHandler, 'createEditPressureDialog').mockReturnValue(expectedParameters);
+        const dialogParameterManagerSpy = jest
+          .spyOn(component.manageDialogHandler, 'createEditPressureDialog')
+          .mockReturnValue(expectedParameters);
         jest.spyOn(component, 'getSelectedStandard').mockReturnValue({ id: 'id' } as UiStandard);
         component.selectedPressureClassItem = { id: 'pressureClassId' } as PressureClass;
 
@@ -624,7 +647,9 @@ describe('StandardsComponent', () => {
         const expectedParameters = {};
 
         const showSpy = jest.spyOn(component.importDialog.instance, 'show').mockImplementation();
-        const dialogParameterManagerSpy = jest.spyOn(component.importDialogHandler, 'createImportDialog').mockReturnValue(expectedParameters);
+        const dialogParameterManagerSpy = jest
+          .spyOn(component.importDialogHandler, 'createImportDialog')
+          .mockReturnValue(expectedParameters);
 
         component.openImpportStandardDialog();
 
@@ -643,7 +668,13 @@ describe('StandardsComponent', () => {
       const pressureClassName = 'pressureClassName';
       const expectedStandardBreadcrumb = { id: id, name: standardName };
       const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
-      jest.spyOn(component, 'getSelectedStandard').mockReturnValue({ id, name: standardName, pressureClasses: [{ id: pressureClassId, name: pressureClassName }] });
+      jest
+        .spyOn(component, 'getSelectedStandard')
+        .mockReturnValue({
+          id,
+          name: standardName,
+          pressureClasses: [{ id: pressureClassId, name: pressureClassName }],
+        });
 
       component.setPressureClassBreadcrumbs(pressureClassId);
 
@@ -681,7 +712,6 @@ describe('StandardsComponent', () => {
     });
   });
 
-
   describe('setStandardBreadcrumbs', () => {
     it('should add the standard as the last breadcrumb', () => {
       const id = 'id';
@@ -702,13 +732,13 @@ describe('StandardsComponent', () => {
         ...component.defaultBreadcrumbs,
         {
           id: 'test id 1',
-          name: 'test name 1'
+          name: 'test name 1',
         },
         {
           id: 'test id 2',
-          name: 'test name 2'
-        }
-      ]
+          name: 'test name 2',
+        },
+      ];
 
       component.setStandardBreadcrumbs(id, name);
 
@@ -722,7 +752,7 @@ describe('StandardsComponent', () => {
     let standardSpy;
 
     beforeEach(() => {
-      componentStub = { unselectAll() { }, selectItem(data) { } };
+      componentStub = { unselectAll() {}, selectItem(data) {} };
       standardSpy = jest.spyOn(component, 'setSelectedStandard').mockImplementation();
     });
 
@@ -760,7 +790,7 @@ describe('StandardsComponent', () => {
       const pressureClasses = 'pressureClasses';
       const event = { itemData: { pressureClasses }, component: componentStub };
 
-      jest.spyOn(hvacFacade, "setSelectedPressureClass").mockImplementation();
+      jest.spyOn(hvacFacade, 'setSelectedPressureClass').mockImplementation();
 
       component.onItemClick(event);
 
@@ -769,7 +799,7 @@ describe('StandardsComponent', () => {
 
     it('should call setSelectedPressureClass when pressureClasses property is falsy', () => {
       const event = { itemData: { id: 'id' }, component: componentStub };
-      jest.spyOn(hvacFacade, "setSelectedPressureClass").mockImplementation();
+      jest.spyOn(hvacFacade, 'setSelectedPressureClass').mockImplementation();
 
       component.onItemClick(event);
 
@@ -782,16 +812,16 @@ describe('StandardsComponent', () => {
       component.mepTree = {
         treeView: {
           instance: {
-            expandItem(id) { },
-          }
-        }
+            expandItem(id) {},
+          },
+        },
       } as any;
     });
 
     it('should not set selectedStandardItem when the selectedStandardItem.id and the passed in id have the same value', () => {
       const id = 'id';
       const standard = { id } as UiStandard;
-      jest.spyOn(hvacFacade, "loadPressureClasses").mockImplementation();
+      jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation();
       component.selectedStandardItem = standard;
 
       component.setSelectedStandard(id);
@@ -803,7 +833,7 @@ describe('StandardsComponent', () => {
     it('should call hvacFacade.setselectedStandard when selectedStandardItem is undefined and the passed in id is defined', () => {
       const id = 'id';
 
-      jest.spyOn(hvacFacade, "setSelectedStandard").mockImplementation();
+      jest.spyOn(hvacFacade, 'setSelectedStandard').mockImplementation();
       component.selectedStandardItem = undefined;
 
       component.setSelectedStandard(id);
@@ -814,7 +844,7 @@ describe('StandardsComponent', () => {
     it('should call hvacFacade.setselectedStandard when selectedStandardItem.id has a different value than the passed in id', () => {
       const id = 'id';
       const newStandardId = 'newStandardId';
-      jest.spyOn(hvacFacade, "setSelectedStandard").mockImplementation();
+      jest.spyOn(hvacFacade, 'setSelectedStandard').mockImplementation();
       component.selectedStandardItem = { id } as any;
 
       component.setSelectedStandard(newStandardId);
@@ -824,7 +854,7 @@ describe('StandardsComponent', () => {
 
     it('should call loadStandard on the facade with the selected id', () => {
       const id = 'id';
-      jest.spyOn(hvacFacade, "loadPressureClasses").mockImplementation();
+      jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation();
       component.setSelectedStandard(id);
 
       expect(hvacFacade.loadPressureClasses).toHaveBeenCalledWith(id);
@@ -836,11 +866,11 @@ describe('StandardsComponent', () => {
       component.mepTree = {
         treeView: {
           instance: {
-            expandItem(id) { },
-            beginUpdate() { },
-            endUpdate() { },
-          }
-        }
+            expandItem(id) {},
+            beginUpdate() {},
+            endUpdate() {},
+          },
+        },
       } as any;
     });
     it('should not set selectedPressureClassItem when the selectedPressureClassItem is undefined and the passed in pressureClassId is undefined', () => {
@@ -876,10 +906,8 @@ describe('StandardsComponent', () => {
       component.standardsDataSource = [
         {
           id: 'id',
-          pressureClasses: [
-            { id: pressureClassId }
-          ]
-        }
+          pressureClasses: [{ id: pressureClassId }],
+        },
       ] as UiStandard[];
 
       component.setSelectedPressureClass(pressureClassId);
@@ -893,10 +921,8 @@ describe('StandardsComponent', () => {
       component.standardsDataSource = [
         {
           id: 'id',
-          pressureClasses: [
-            { id: pressureClassId }
-          ]
-        }
+          pressureClasses: [{ id: pressureClassId }],
+        },
       ] as UiStandard[];
       component.pressureClasses = { selectedShape: Shape.Round } as any;
 
@@ -911,10 +937,8 @@ describe('StandardsComponent', () => {
       component.standardsDataSource = [
         {
           id: 'id',
-          pressureClasses: [
-            { id: pressureClassId }
-          ]
-        }
+          pressureClasses: [{ id: pressureClassId }],
+        },
       ] as UiStandard[];
       component.pressureClasses = { selectedShape: Shape.Round } as any;
 
@@ -929,10 +953,8 @@ describe('StandardsComponent', () => {
       component.standardsDataSource = [
         {
           id: 'id',
-          pressureClasses: [
-            { id: pressureClassId }
-          ]
-        }
+          pressureClasses: [{ id: pressureClassId }],
+        },
       ] as UiStandard[];
 
       component.setSelectedPressureClass(pressureClassId);
@@ -946,10 +968,8 @@ describe('StandardsComponent', () => {
       component.standardsDataSource = [
         {
           id: 'id',
-          pressureClasses: [
-            { id: pressureClassId }
-          ]
-        }
+          pressureClasses: [{ id: pressureClassId }],
+        },
       ] as UiStandard[];
 
       component.setSelectedPressureClass(pressureClassId);
@@ -965,7 +985,7 @@ describe('StandardsComponent', () => {
 
       component.onItemExpanded(event);
 
-      expect(component.expandedStandards).toEqual(['newTestId', 'testId'])
+      expect(component.expandedStandards).toEqual(['newTestId', 'testId']);
     });
 
     it('should not add the item to the expandedStandards if it is already present', () => {
@@ -974,7 +994,7 @@ describe('StandardsComponent', () => {
 
       component.onItemExpanded(event);
 
-      expect(component.expandedStandards).toEqual(['testId'])
+      expect(component.expandedStandards).toEqual(['testId']);
     });
   });
 
@@ -985,7 +1005,7 @@ describe('StandardsComponent', () => {
 
       component.onItemCollapsed(event);
 
-      expect(component.expandedStandards).toEqual(['oldTestId'])
+      expect(component.expandedStandards).toEqual(['oldTestId']);
     });
 
     it('should not change the expandedStandards if the item is not present', () => {
@@ -994,7 +1014,7 @@ describe('StandardsComponent', () => {
 
       component.onItemCollapsed(event);
 
-      expect(component.expandedStandards).toEqual(['testId'])
+      expect(component.expandedStandards).toEqual(['testId']);
     });
   });
 
@@ -1054,21 +1074,21 @@ describe('StandardsComponent', () => {
     beforeEach(() => {
       component.selectedStandardItem = standard;
       component.standardsDataSource = [{ id: id }, { id: 'testId' }] as UiStandard[];
-      component.onBreadcrumbSelected = jest.fn();//spyOn(component, 'onBreadcrumbSelected');
+      component.onBreadcrumbSelected = jest.fn(); //spyOn(component, 'onBreadcrumbSelected');
       dialogService = TestBed.inject(MepDialogService);
       component.mepTree = {
         treeView: {
           instance: {
-            collapseItem(id) { },
-            unselectItem(id) { },
-          }
-        }
+            collapseItem(id) {},
+            unselectItem(id) {},
+          },
+        },
       } as any;
     });
 
     it('should call hvacStandardsFacade.deleteStandard with the selected standard Id', () => {
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
-      jest.spyOn(hvacFacade, "deleteStandard").mockImplementation();
+      jest.spyOn(hvacFacade, 'deleteStandard').mockImplementation();
 
       component.deleteStandard(standard);
 
@@ -1109,7 +1129,7 @@ describe('StandardsComponent', () => {
       component.deleteStandard(standard);
 
       expect(component.standardsDataSource.length).toEqual(1);
-      expect(component.standardsDataSource.find(x => x.id == id)).toBeUndefined();
+      expect(component.standardsDataSource.find((x) => x.id == id)).toBeUndefined();
     });
 
     it('should remove the deleted standard from expandedStandards', () => {
@@ -1122,7 +1142,7 @@ describe('StandardsComponent', () => {
       component.deleteStandard(standard);
 
       expect(component.expandedStandards.length).toEqual(1);
-      expect(component.expandedStandards.find(x => x.id == id)).toBeUndefined();
+      expect(component.expandedStandards.find((x) => x.id == id)).toBeUndefined();
     });
 
     it('should collapse and unselect the deleted standard', () => {
@@ -1148,7 +1168,7 @@ describe('StandardsComponent', () => {
     it('should not call hvacStandardsFacade.deleteStandard if the deletion is not confirmed', () => {
       const dialogService = TestBed.inject(MepDialogService);
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
-      jest.spyOn(hvacFacade, "deleteStandard").mockImplementation();
+      jest.spyOn(hvacFacade, 'deleteStandard').mockImplementation();
 
       component.deleteStandard(standard);
 
@@ -1162,21 +1182,24 @@ describe('StandardsComponent', () => {
     let dialogService;
     beforeEach(() => {
       component.selectedStandardItem = { id: standardId } as UiStandard;
-      component.standardsDataSource = [{ id: standardId, pressureClasses: [{ id: pressureClassId }] }, { id: 'testId' }] as UiStandard[];
+      component.standardsDataSource = [
+        { id: standardId, pressureClasses: [{ id: pressureClassId }] },
+        { id: 'testId' },
+      ] as UiStandard[];
       component.onBreadcrumbSelected = jest.fn();
       dialogService = TestBed.inject(MepDialogService);
       component.mepTree = {
         treeView: {
           instance: {
-            unselectItem(id) { },
-          }
-        }
+            unselectItem(id) {},
+          },
+        },
       } as any;
     });
 
     it('should call hvacStandardsFacade.deletePressureClass with the selected pressure class id', () => {
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
-      jest.spyOn(hvacFacade, "deletePressureClass").mockImplementation();
+      jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation();
       component.deletePressureClass(pressureClassId);
 
       expect(hvacFacade.deletePressureClass).toHaveBeenCalledWith(pressureClassId);
@@ -1212,15 +1235,20 @@ describe('StandardsComponent', () => {
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
       component.isEditDisabled$.next(false);
       expect(component.standardsDataSource.length).toEqual(2);
-      expect(component.standardsDataSource.find(standard => standard.id === standardId).pressureClasses.length).toEqual(1);
+      expect(
+        component.standardsDataSource.find((standard) => standard.id === standardId).pressureClasses.length
+      ).toEqual(1);
 
       component.deletePressureClass(pressureClassId);
 
-      expect(component.standardsDataSource.find(standard => standard.id === standardId).pressureClasses.length).toEqual(0);
-      expect(component.standardsDataSource.find(
-        standard => standard.id === standardId).pressureClasses.find(
-          pressureClass => pressureClass.id == pressureClassId))
-        .toBeUndefined();
+      expect(
+        component.standardsDataSource.find((standard) => standard.id === standardId).pressureClasses.length
+      ).toEqual(0);
+      expect(
+        component.standardsDataSource
+          .find((standard) => standard.id === standardId)
+          .pressureClasses.find((pressureClass) => pressureClass.id == pressureClassId)
+      ).toBeUndefined();
     });
 
     it('should unselect the deleted pressure class', () => {
@@ -1244,7 +1272,7 @@ describe('StandardsComponent', () => {
     it('should not call hvacStandardsFacade.deletePressureClass if the deletion is not confirmed', () => {
       const dialogService = TestBed.inject(MepDialogService);
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
-      jest.spyOn(hvacFacade, "deletePressureClass").mockImplementation();
+      jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation();
 
       component.deletePressureClass(pressureClassId);
 
@@ -1257,9 +1285,9 @@ describe('StandardsComponent', () => {
       component.mepTree = {
         treeView: {
           instance: {
-            unselectAll() { },
-          }
-        }
+            unselectAll() {},
+          },
+        },
       } as any;
 
       component.setupBreadcrumbs();
@@ -1267,63 +1295,62 @@ describe('StandardsComponent', () => {
         ...component.defaultBreadcrumbs,
         {
           id: 'id',
-          name: 'standardName'
+          name: 'standardName',
         },
         {
           id: 'pressureClassId',
-          name: 'pressureClassName'
-        }
+          name: 'pressureClassName',
+        },
       ];
     });
 
-    test.each([{ projectId: null, breadCrumbIndex: 1 },
-    { projectId: 'DummyProjectId', breadCrumbIndex: 1 }
-    ])
-      ('should handle selection of standards root breadcrumb', (scenario) => {
-        jest.spyOn(component.mepTree.treeView.instance, 'unselectAll').mockImplementation();
-        jest.spyOn(hvacFacade, "setSelectedStandard").mockImplementation();
-        component.isPressureClassSelected$.next(true)
-        component.selectedPressureClassItem = 'test' as any;
-        component.selectedStandardItem = 'test' as any;
-        component.selectedProjectId = scenario.projectId;
+    test.each([
+      { projectId: null, breadCrumbIndex: 1 },
+      { projectId: 'DummyProjectId', breadCrumbIndex: 1 },
+    ])('should handle selection of standards root breadcrumb', (scenario) => {
+      jest.spyOn(component.mepTree.treeView.instance, 'unselectAll').mockImplementation();
+      jest.spyOn(hvacFacade, 'setSelectedStandard').mockImplementation();
+      component.isPressureClassSelected$.next(true);
+      component.selectedPressureClassItem = 'test' as any;
+      component.selectedStandardItem = 'test' as any;
+      component.selectedProjectId = scenario.projectId;
 
-        component.onBreadcrumbSelected(scenario.breadCrumbIndex);
+      component.onBreadcrumbSelected(scenario.breadCrumbIndex);
 
-        expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(null);
-        expect(component.mepTree.treeView.instance.unselectAll).toHaveBeenCalled();
-        expect(component.isPressureClassSelected$.value).toBeFalsy()
-        expect(component.isEditDisabled$.value).toBeTruthy()
-        expect(component.isDeleteDisabled$.value).toBeTruthy()
-        expect(component.selectedPressureClassItem).toBeNull();
-        expect(component.selectedStandardItem).toBeNull();
-        expect(component.breadcrumbs.length).toEqual(2);
+      expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(null);
+      expect(component.mepTree.treeView.instance.unselectAll).toHaveBeenCalled();
+      expect(component.isPressureClassSelected$.value).toBeFalsy();
+      expect(component.isEditDisabled$.value).toBeTruthy();
+      expect(component.isDeleteDisabled$.value).toBeTruthy();
+      expect(component.selectedPressureClassItem).toBeNull();
+      expect(component.selectedStandardItem).toBeNull();
+      expect(component.breadcrumbs.length).toEqual(2);
     });
 
-    test.each([{ projectId: null, breadCrumbIndex: 2 },
-    { projectId: 'DummyProjectId', breadCrumbIndex: 3 }
-    ])
-      ('should handle selection of standard breadcrumb', (scenario) => {
-        component.standardsDataSource = [{ id: 'id', name: 'standardName', pressureClasses: [] }];
-        jest.spyOn(component, 'onItemClick').mockImplementation();
-        component.selectedProjectId = scenario.projectId;
+    test.each([
+      { projectId: null, breadCrumbIndex: 2 },
+      { projectId: 'DummyProjectId', breadCrumbIndex: 3 },
+    ])('should handle selection of standard breadcrumb', (scenario) => {
+      component.standardsDataSource = [{ id: 'id', name: 'standardName', pressureClasses: [] }];
+      jest.spyOn(component, 'onItemClick').mockImplementation();
+      component.selectedProjectId = scenario.projectId;
 
-        component.onBreadcrumbSelected(scenario.breadCrumbIndex);
+      component.onBreadcrumbSelected(scenario.breadCrumbIndex);
 
-        expect(component.onItemClick).toHaveBeenCalled();
+      expect(component.onItemClick).toHaveBeenCalled();
     });
 
     test.each([
       { projectId: null, breadCrumbIndex: 3 },
-      { projectId: 'DummyProjectId', breadCrumbIndex: 4 }
-    ])
-      ('should not handle selection of pressure class breadcrumb', (scenario) => {
-        jest.spyOn(document, 'querySelector').mockClear();
-        component.selectedProjectId = scenario.projectId;
+      { projectId: 'DummyProjectId', breadCrumbIndex: 4 },
+    ])('should not handle selection of pressure class breadcrumb', (scenario) => {
+      jest.spyOn(document, 'querySelector').mockClear();
+      component.selectedProjectId = scenario.projectId;
 
-        component.onBreadcrumbSelected(scenario.breadCrumbIndex);
+      component.onBreadcrumbSelected(scenario.breadCrumbIndex);
 
-        expect(document.querySelector).not.toHaveBeenCalled();
-        expect(component.breadcrumbs.length).toEqual(4);
+      expect(document.querySelector).not.toHaveBeenCalled();
+      expect(component.breadcrumbs.length).toEqual(4);
     });
   });
 
@@ -1340,7 +1367,9 @@ describe('StandardsComponent', () => {
 
         component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
 
-        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'hvacStandards.standards.deleteTooltip.deleteDisabledTooltip'
+        );
       });
 
       it('should set the delete tooltipText$ to deletePressureTooltip if a pressure is selected', () => {
@@ -1350,7 +1379,9 @@ describe('StandardsComponent', () => {
 
         component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
 
-        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'hvacStandards.standards.deleteTooltip.deletePressureTooltip'
+        );
       });
 
       it('should set the delete tooltipText$ to deleteStandardTooltip if a standard is selected', () => {
@@ -1360,7 +1391,9 @@ describe('StandardsComponent', () => {
 
         component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
 
-        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'hvacStandards.standards.deleteTooltip.deleteStandardTooltip'
+        );
       });
     });
 
@@ -1371,7 +1404,9 @@ describe('StandardsComponent', () => {
 
         component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
 
-        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editDisabledTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'hvacStandards.standards.editTooltip.editDisabledTooltip'
+        );
       });
 
       it('should set the edit tooltipText$ to editPressureTooltip if a pressure is selected', () => {
@@ -1381,7 +1416,9 @@ describe('StandardsComponent', () => {
 
         component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
 
-        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editPressureTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'hvacStandards.standards.editTooltip.editPressureTooltip'
+        );
       });
 
       it('should set the edit tooltipText$ to editStandardTooltip if a standard is selected', () => {
@@ -1391,7 +1428,9 @@ describe('StandardsComponent', () => {
 
         component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
 
-        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editStandardTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'hvacStandards.standards.editTooltip.editStandardTooltip'
+        );
       });
     });
 
@@ -1406,7 +1445,6 @@ describe('StandardsComponent', () => {
   });
 
   describe('graphic helper functions', () => {
-
     const testProjectId = 'projectId';
 
     describe('noProjectStandards', () => {
@@ -1432,20 +1470,20 @@ describe('StandardsComponent', () => {
 
       it('should return false - standard data source', () => {
         component.selectedProjectId = undefined;
-        component.standardsDataSource = [{ id: "dummyStandardtId", name: "Dummy Standard", pressureClasses: [] }];
+        component.standardsDataSource = [{ id: 'dummyStandardtId', name: 'Dummy Standard', pressureClasses: [] }];
 
         expect(component.noProjectStandards()).toBeFalsy();
       });
-
     });
 
     describe('getHelperGraphicTitle', () => {
-      [{ noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'projectStandard.import.title' },
-      { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'projectStandard.select.title' },
-      { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'selectAStandard' },
+      [
+        { noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'projectStandard.import.title' },
+        { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'projectStandard.select.title' },
+        { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'selectAStandard' },
       ].forEach((scenario) => {
         it(`should return ${scenario.expectedValue}`, () => {
-          jest.spyOn(component, "noProjectStandards").mockReturnValue(scenario.noProjectStandards);
+          jest.spyOn(component, 'noProjectStandards').mockReturnValue(scenario.noProjectStandards);
           component.selectedProjectId = scenario.selectedProjectId;
 
           expect(component.getHelperGraphicTitle()).toEqual(scenario.expectedValue);
@@ -1454,12 +1492,13 @@ describe('StandardsComponent', () => {
     });
 
     describe('getHelperGraphicBody', () => {
-      [{ noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'projectStandard.import.body' },
-      { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'projectStandard.select.body' },
-      { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'noItemsBody' },
+      [
+        { noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'projectStandard.import.body' },
+        { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'projectStandard.select.body' },
+        { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'noItemsBody' },
       ].forEach((scenario) => {
         it(`should return ${scenario.expectedValue}`, () => {
-          jest.spyOn(component, "noProjectStandards").mockReturnValue(scenario.noProjectStandards);
+          jest.spyOn(component, 'noProjectStandards').mockReturnValue(scenario.noProjectStandards);
           component.selectedProjectId = scenario.selectedProjectId;
 
           expect(component.getHelperGraphicBody()).toEqual(scenario.expectedValue);
@@ -1468,12 +1507,17 @@ describe('StandardsComponent', () => {
     });
 
     describe('getHelperGraphicHeight', () => {
-      [{ noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'height-no-project-standards' },
-      { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'height-select-project-standard' },
-      { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'height-select-standard' },
+      [
+        { noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'height-no-project-standards' },
+        {
+          noProjectStandards: false,
+          selectedProjectId: testProjectId,
+          expectedValue: 'height-select-project-standard',
+        },
+        { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'height-select-standard' },
       ].forEach((scenario) => {
         it(`should return ${scenario.expectedValue}`, () => {
-          jest.spyOn(component, "noProjectStandards").mockReturnValue(scenario.noProjectStandards);
+          jest.spyOn(component, 'noProjectStandards').mockReturnValue(scenario.noProjectStandards);
           component.selectedProjectId = scenario.selectedProjectId;
 
           expect(component.getHelperGraphicHeight()).toEqual(scenario.expectedValue);
