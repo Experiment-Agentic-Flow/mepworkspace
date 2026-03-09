@@ -629,6 +629,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         case TakeoffContainerType.Recommended:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
           break;
+        case TakeoffContainerType.Specialized:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Specialized;
+          break;
       }
     }
   }
