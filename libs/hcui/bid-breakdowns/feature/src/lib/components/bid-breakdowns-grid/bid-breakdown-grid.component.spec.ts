@@ -70,9 +70,13 @@ describe('BidBreakdownGridComponent', () => {
       selectedBidBreakdownDefinition: signal(null),
       selectBidBreakdownDefinition: jest.fn(),
     });
-
     spyOnAllFunctions(bidBreakdownFacade);
+
     routerMock = { navigate: jest.fn() };
+
+    translocoService = MockService(TranslocoService, {
+      translate: jest.fn().mockImplementation((key: string) => key),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -90,6 +94,7 @@ describe('BidBreakdownGridComponent', () => {
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
         { provide: Router, useValue: routerMock },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     })
       .overrideComponent(BidBreakdownGridComponent, {
@@ -99,8 +104,7 @@ describe('BidBreakdownGridComponent', () => {
       })
       .compileComponents();
 
-    createFixture();
-    translocoService = TestBed.inject(TranslocoService);
+    createFixture(); 
   });
 
   it('should create', () => {
