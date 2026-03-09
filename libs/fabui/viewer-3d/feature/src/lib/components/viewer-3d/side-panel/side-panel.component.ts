@@ -140,8 +140,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
       );
 
       if (this.detachedWindow) {
-        this.detachedWindowOpen.set(true);
-        localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'true');
+        this.setDetachedWindowState(true);
         this.startDetachedWindowMonitor();
         // Send data immediately; detached window can also explicitly request current data.
         this.sendBroadcastMessage({
@@ -230,15 +229,13 @@ export class SidePanelComponent implements OnInit, OnChanges {
         break;
       case 'PANEL_CLOSED':
         this.detachedWindow = null;
-        this.detachedWindowOpen.set(false);
-        localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
+        this.setDetachedWindowState(false);
         this.stopDetachedWindowMonitor();
         break;
       case 'PANEL_ATTACHED':
         // Re-attach the panel by opening it
         this.detachedWindow = null;
-        this.detachedWindowOpen.set(false);
-        localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
+        this.setDetachedWindowState(false);
         this.stopDetachedWindowMonitor();
         this.toolbarCollapsed.set(false);
         localStorage.setItem(STORAGE_KEYS.PANEL_COLLAPSED, 'false');
@@ -284,7 +281,8 @@ export class SidePanelComponent implements OnInit, OnChanges {
     const stateChangePatterns = [
       'columns', 'sorting', 'searchPanel', 'grouping',
       'filterRow', 'headerFilter', '.visible', '.visibleIndex',
-      '.width', '.sortOrder', '.sortIndex', '.groupIndex'
+      '.width', '.sortOrder', '.sortIndex', '.groupIndex',
+      'selectedRowKeys'
     ];
 
     return stateChangePatterns.some(pattern => fullName.includes(pattern));
@@ -312,14 +310,18 @@ export class SidePanelComponent implements OnInit, OnChanges {
     }, 0);
   }
 
+  private setDetachedWindowState(isDetached: boolean): void {
+    this.detachedWindowOpen.set(isDetached);
+    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, String(isDetached));
+  }
+
   private startDetachedWindowMonitor(): void {
     this.stopDetachedWindowMonitor();
 
     this.detachedWindowMonitorId = window.setInterval(() => {
       if (!this.detachedWindow || this.detachedWindow.closed) {
         this.detachedWindow = null;
-        this.detachedWindowOpen.set(false);
-        localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
+        this.setDetachedWindowState(false);
         this.stopDetachedWindowMonitor();
       }
     }, this.detachedWindowMonitorIntervalMs);
