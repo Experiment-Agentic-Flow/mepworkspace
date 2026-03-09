@@ -208,7 +208,7 @@
     "npq": "3.13.4",
     "nx": "22.3.3",
     "popper.js": "1.15.0",
-    "postcss-scss": "^4.0.9",
+    "postcss-scss": "4.0.9",
     "prettier": "3.3.2",
     "puppeteer": "12.0.1",
     "stylelint": "^17.4.0",
