@@ -11,6 +11,7 @@ import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settin
   standalone: false
 })
 export class NewIntegrationModal implements OnInit { 
+  isBusy: boolean = false;
   showErrorMsg: boolean = false;
   company: CompanySummary | null = null;
   selectedType: IntegrationTypeEnum | null = null;
@@ -33,19 +34,22 @@ export class NewIntegrationModal implements OnInit {
 
   startBtnClick() {
     if(this.selectedType) {
+      this.isBusy = true; 
+
       const request = {
         distributorId: this.company.companyId,
         type: this.selectedType
       } as CreateIntegration;
-
       this.stateService.createIntegration(request);
 
       this.stateService.isCreateIntegrationSuccess$.subscribe(() => {
+        this.isBusy = false;
         this.router.navigate(['/', AdminAssistPortalRoutes.DistributorIntegrations]);
       });
 
       this.stateService.isCreateIntegrationFailure$.subscribe(() => {
-         this.stateService.showToastMessage(new ToastMessageConfig('Error: Distributor Integration Start failed.', 'error'));
+        this.isBusy = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Error: Distributor Integration Start failed.', 'error'));
       });
     } else {
       this.showErrorMsg = true;
