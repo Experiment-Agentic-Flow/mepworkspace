@@ -1,13 +1,26 @@
 .modal-container {
   display: flex;
   flex-direction: column;
+  gap: 15px;
+}
+
+.radio-btns-container {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+}
+
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: flex-end;
 }
 
 .flex-column {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 
 .info-title {
@@ -22,4 +35,23 @@
   color: #171C1E;
   font-size: 16px;
   line-height: 24px;
+}
+
+.error {
+  font-weight: 400;
+  color: #AB1F26;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+label {
+  margin: 0px !important;
+}
+
+:host ::ng-deep {
+  .modus-wc-input-label {
+    margin-bottom: 0px !important;
+    margin-left: 0px !important;
+    color: black !important;
+  }
 }
