@@ -51,6 +51,7 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
   @Input() pressedTitle = "";    // optional different title for pressed state
   @Input() disabledColor: string;
   @Input() invertSvg = false;
+  @Input() useDxTooltip = false;
   
   public readonly highlightSquareClass = "highlight-square";
   public readonly highlightCircleClass = "highlight-circle";

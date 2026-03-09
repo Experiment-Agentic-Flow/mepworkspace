@@ -1,4 +1,5 @@
 <div class="icon-button centerVertical" id="{{id}}Button" [class.is-pressed]="pressed" [tabindex]="state.disabled ? -1 : 0" [style.cursor]="state.disabled ? 'default': 'pointer'"
+    [title]="!useDxTooltip ? state.title : null"
     (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked($event)" (keyup)="onKeyUp($event)">
     @if (state.showHighlight)
     { 
@@ -17,7 +18,7 @@
     }
     </div>
 </div>
-@if (state.title && id) {
+@if (useDxTooltip && state.title && id) {
     <dx-tooltip [target]="'#' + id + 'Button'" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <span>{{ state.title }}</span>
     </dx-tooltip>
