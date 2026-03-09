@@ -17,7 +17,7 @@ export class AutocountImageService {
       return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
     });
 
-    const area = <PatternSearchArea>{
+    const area: PatternSearchArea = {
       patternWidth: search.isAutomated ? match.width : search.width,
       patternHeight: search.isAutomated ? match.height : search.height,
       patternX: match.centerX,
