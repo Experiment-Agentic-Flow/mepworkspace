@@ -48,7 +48,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { provideUserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
+import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -351,9 +351,6 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         })(),
         feature_ai_takeoff_all: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffAll'),
         feature_ai_scales: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffScales'),
-        feature_ai_symbol_suggestion: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
-        ),
         feature_ai_symbol_library: computed(
           () =>
             !disableAiFeatures() &&
@@ -369,10 +366,13 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         feature_companyDetails: signal(false),
       };
     }),
-    provideUserProfileFeatureConfig(() => {
+    provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
       const authenticateApi = inject(AuthenticateApi);
       return {
         canSignOut: authenticateApi.hasIdToken,
+        useNewUserProfilePanel: authenticateApi.hasIdToken,
+        networkUrl: signal('https://networkcommunity.trimble.com/livecount-608'),
+        
       };
     }),
     provideSchedulesListDeletionHandler(),

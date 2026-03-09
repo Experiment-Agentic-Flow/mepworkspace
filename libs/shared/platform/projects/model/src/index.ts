@@ -3,9 +3,11 @@ export * from './lib/models/address/address-request';
 export * from './lib/models/address/address-response';
 export * from './lib/models/connect-license';
 export * from './lib/models/connect-project-account';
+export * from './lib/models/file-processing-status';
 export * from './lib/models/file-upload-response';
 export * from './lib/models/folder-response';
 export * from './lib/models/license';
+export * from './lib/models/project';
 export * from './lib/models/project-address';
 export * from './lib/models/project-constants';
 export * from './lib/models/project-model';
@@ -17,4 +19,3 @@ export * from './lib/models/project-user-status';
 export * from './lib/models/save-project-config';
 export * from './lib/models/user-details-response';
 export * from './lib/models/user-response';
-export * from './lib/models/file-processing-status'

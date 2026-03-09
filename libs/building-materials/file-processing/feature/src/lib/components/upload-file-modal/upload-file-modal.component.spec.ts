@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
 import { UploadFileModalComponent } from './upload-file-modal.component';
@@ -7,8 +7,11 @@ import { UploadFileModalComponent } from './upload-file-modal.component';
 describe('UploadFileModalComponent', () => {
   let component: UploadFileModalComponent;
   let fixture: ComponentFixture<UploadFileModalComponent>;
-  let facade: jest.Mocked<Pick<FileProcessingFacade, 'uploadFile' | 'deleteFile'>>;
+  let facade: jest.Mocked<
+    Pick<FileProcessingFacade, 'uploadFile' | 'deleteFile' | 'getManufacturers' | 'saveFileMetadata'>
+  >;
   let uploadFileStatus$: BehaviorSubject<UploadFileStatus | null>;
+  let saveFileMetadataSuccess$: Subject<void>;
 
   const createFile = (name: string, sizeBytes = 1024): File =>
     Object.defineProperty(new File([''], name), 'size', { value: sizeBytes });
@@ -18,11 +21,16 @@ describe('UploadFileModalComponent', () => {
 
   beforeEach(async () => {
     uploadFileStatus$ = new BehaviorSubject<UploadFileStatus | null>(null);
+    saveFileMetadataSuccess$ = new Subject<void>();
 
     const facadeStub = {
       uploadFileStatus$,
+      saveFileMetadataSuccess$,
+      manufacturers$: new BehaviorSubject([]),
       uploadFile: jest.fn(),
       deleteFile: jest.fn(),
+      getManufacturers: jest.fn(),
+      saveFileMetadata: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -47,16 +55,74 @@ describe('UploadFileModalComponent', () => {
       expect(component.selectedFile()).toBeNull();
     });
 
-    it('should have showInvalidFileToast as false', () => {
-      expect(component.showInvalidFileToast()).toBe(false);
+    it('should have showFileToast as false', () => {
+      expect(component.showFileToast()).toBe(false);
     });
 
-    it('should have empty toastErrorMessage', () => {
-      expect(component.toastErrorMessage()).toBe('');
+    it('should have null toastInfo', () => {
+      expect(component.toastInfo()).toBeNull();
+    });
+
+    it('should have showMetadata as false', () => {
+      expect(component.showMetadata()).toBe(false);
     });
 
     it('should expose toastDismissDelay of 5000', () => {
       expect(component.toastDismissDelay).toBe(5000);
+    });
+  });
+
+  describe('ngOnInit()', () => {
+    it('should call getManufacturers on init', () => {
+      component.ngOnInit();
+
+      expect(facade.getManufacturers).toHaveBeenCalled();
+    });
+  });
+
+  describe('constructor — saveFileMetadataSuccess$ subscription', () => {
+    it('should show success toast, reset form and close modal on save success', fakeAsync(() => {
+      const mockDropzone = { reset: jest.fn() };
+      const mockUploadModal = { close: jest.fn() };
+      jest.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
+        if (selector === '#file-upload-dropzone') return mockDropzone as any;
+        if (selector === '#upload-file-modal') return mockUploadModal as any;
+        return null;
+      });
+
+      saveFileMetadataSuccess$.next();
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(true);
+      expect(component.toastInfo()).toEqual({ message: 'File metadata saved successfully.', type: 'success' });
+      expect(mockUploadModal.close).toHaveBeenCalled();
+
+      tick(5000);
+    }));
+  });
+
+  describe('showMetadata effect', () => {
+    it('should set showMetadata to true when file is selected and status is Done', () => {
+      component.selectedFile.set(createFile('report.xlsx'));
+      uploadFileStatus$.next(UploadFileStatus.Done);
+      fixture.detectChanges();
+
+      expect(component.showMetadata()).toBe(true);
+    });
+
+    it('should not set showMetadata to true when file is selected but status is not Done', () => {
+      component.selectedFile.set(createFile('report.xlsx'));
+      uploadFileStatus$.next(UploadFileStatus.Uploading);
+      fixture.detectChanges();
+
+      expect(component.showMetadata()).toBe(false);
+    });
+
+    it('should not set showMetadata to true when status is Done but no file is selected', () => {
+      uploadFileStatus$.next(UploadFileStatus.Done);
+      fixture.detectChanges();
+
+      expect(component.showMetadata()).toBe(false);
     });
   });
 
@@ -116,13 +182,16 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
 
       expect(facade.uploadFile).not.toHaveBeenCalled();
-      expect(component.showInvalidFileToast()).toBe(true);
-      expect(component.toastErrorMessage()).toBe('Invalid file format. Please upload xlsx file format.');
+      expect(component.showFileToast()).toBe(true);
+      expect(component.toastInfo()).toEqual({
+        message: 'Invalid file format. Please upload xlsx file format.',
+        type: 'error',
+      });
       expect(component.selectedFile()).toBeNull();
 
       tick(5000);
 
-      expect(component.showInvalidFileToast()).toBe(false);
+      expect(component.showFileToast()).toBe(false);
     }));
 
     it('should show file too large error and not upload when file exceeds 100MB', fakeAsync(() => {
@@ -134,12 +203,15 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
 
       expect(facade.uploadFile).not.toHaveBeenCalled();
-      expect(component.showInvalidFileToast()).toBe(true);
-      expect(component.toastErrorMessage()).toBe('File size exceeds the 100MB limit. Please upload a smaller file.');
+      expect(component.showFileToast()).toBe(true);
+      expect(component.toastInfo()).toEqual({
+        message: 'File size exceeds the 100MB limit. Please upload a smaller file.',
+        type: 'error',
+      });
 
       tick(5000);
 
-      expect(component.showInvalidFileToast()).toBe(false);
+      expect(component.showFileToast()).toBe(false);
     }));
 
     it('should not auto-dismiss the toast before toastDismissDelay elapses', fakeAsync(() => {
@@ -150,11 +222,11 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
       tick(4999);
 
-      expect(component.showInvalidFileToast()).toBe(true);
+      expect(component.showFileToast()).toBe(true);
 
       tick(1);
 
-      expect(component.showInvalidFileToast()).toBe(false);
+      expect(component.showFileToast()).toBe(false);
     }));
 
     it('should accept a file exactly at the 100MB limit', () => {
@@ -164,12 +236,12 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
 
       expect(facade.uploadFile).toHaveBeenCalledWith(file);
-      expect(component.showInvalidFileToast()).toBe(false);
+      expect(component.showFileToast()).toBe(false);
     });
   });
 
   describe('closeModal()', () => {
-    it('should close the upload modal and clear selectedFile when status is not Done', () => {
+    it('should close the upload modal, reset showMetadata and clear selectedFile when status is not Done', () => {
       const mockDropzone = { reset: jest.fn() };
       const mockUploadModal = { close: jest.fn() };
       jest.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
@@ -178,10 +250,12 @@ describe('UploadFileModalComponent', () => {
         return null;
       });
       component.selectedFile.set(createFile('test.xlsx'));
+      component.showMetadata.set(true);
 
       component.closeModal();
 
       expect(mockUploadModal.close).toHaveBeenCalled();
+      expect(component.showMetadata()).toBe(false);
       expect(component.selectedFile()).toBeNull();
     });
 
@@ -254,7 +328,7 @@ describe('UploadFileModalComponent', () => {
   });
 
   describe('discardChanges()', () => {
-    it('should clear selectedFile, close the discard modal and close the upload modal', () => {
+    it('should reset showMetadata, clear selectedFile, close the discard modal and close the upload modal', () => {
       const mockDiscardModal = { close: jest.fn() };
       const mockUploadModal = { close: jest.fn() };
       jest.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
@@ -263,12 +337,60 @@ describe('UploadFileModalComponent', () => {
         return null;
       });
       component.selectedFile.set(createFile('test.xlsx'));
+      component.showMetadata.set(true);
 
       component.discardChanges();
 
+      expect(component.showMetadata()).toBe(false);
       expect(component.selectedFile()).toBeNull();
       expect(mockDiscardModal.close).toHaveBeenCalled();
       expect(mockUploadModal.close).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSave()', () => {
+    it('should do nothing when uploadedFileMetadataComponent is not available', () => {
+      component.onSave();
+
+      expect(facade.saveFileMetadata).not.toHaveBeenCalled();
+    });
+
+    it('should mark form as touched and not save when form is invalid', () => {
+      const mockForm = {
+        markAllAsTouched: jest.fn(),
+        valid: false,
+        value: {},
+      };
+      jest.spyOn(component, 'uploadedFileMetadataComponent').mockReturnValue({
+        uploadFileMetadataForm: mockForm,
+      } as any);
+
+      component.onSave();
+
+      expect(mockForm.markAllAsTouched).toHaveBeenCalled();
+      expect(facade.saveFileMetadata).not.toHaveBeenCalled();
+    });
+
+    it('should call saveFileMetadata with form value and fileName when form is valid', () => {
+      const file = createFile('report.xlsx');
+      component.selectedFile.set(file);
+      const mockForm = {
+        markAllAsTouched: jest.fn(),
+        valid: true,
+        value: { manufacturer: 'Acme', countries: ['US'] },
+      };
+      jest.spyOn(component, 'uploadedFileMetadataComponent').mockReturnValue({
+        uploadFileMetadataForm: mockForm,
+      } as any);
+
+      component.onSave();
+
+      expect(mockForm.markAllAsTouched).toHaveBeenCalled();
+      expect(facade.saveFileMetadata).toHaveBeenCalledWith({
+        manufacturer: 'Acme',
+        countries: ['US'],
+        fileName: 'report.xlsx',
+      });
     });
   });
 });
