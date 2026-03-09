@@ -516,7 +516,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
           this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
-          this.featureEnableAlternates = data.Twine_Alternates ?? false;
+          this.featureEnableAlternates = true;
           this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
@@ -1688,55 +1688,50 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   createPanelToolbarItems(): PanelToolbarItem[] {
-    const items: PanelToolbarItem[] = [];
-    let item = new PanelToolbarItem();
-    item.name = PtbItemNames.estimateInfo;
-    item.caption = "Estimate Info";
-    item.icon = "info";
-    items.push(item);
+    const estimateInfo = new PanelToolbarItem();
+    estimateInfo.name = PtbItemNames.estimateInfo;
+    estimateInfo.caption = "Estimate Info";
+    estimateInfo.icon = "info.svg";
+    estimateInfo.isSvgIcon = true;
 
-    // Hide it later
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.estimateWbs;
-    item.caption = "Estimate WBS";
-    item.icon = "wbs_type";
-    items.push(item);
+    const estimateWbs = new PanelToolbarItem();
+    estimateWbs.name = PtbItemNames.estimateWbs;
+    estimateWbs.caption = "Estimate WBS";
+    estimateWbs.icon = "wbs_type.svg";
+    estimateWbs.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.groupSort;
-    item.caption = "Group / Sort";
-    item.icon = "grouping.svg";
-    item.isSvgIcon = true;
-    items.push(item);
+    const groupSort = new PanelToolbarItem();
+    groupSort.name = PtbItemNames.groupSort;
+    groupSort.caption = "Group / Sort";
+    groupSort.icon = "grouping.svg";
+    groupSort.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.filter;
-    item.caption = "Filter";
-    item.icon = "filter";
-    items.push(item);
+    const filter = new PanelToolbarItem();
+    filter.name = PtbItemNames.filter;
+    filter.caption = "Filter";
+    filter.icon = "filter.svg";
+    filter.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.takeoffCalculator;
-    item.caption = "Takeoff Calculator";
     // TODO: The template is a bit clunky to display .svg icons, so fix it
-    item.icon = "takeoff-calculator.svg";
-    item.isSvgIcon = true;
-    items.push(item);
+    const takeoffCalculator = new PanelToolbarItem();
+    takeoffCalculator.name = PtbItemNames.takeoffCalculator;
+    takeoffCalculator.caption = "Takeoff Calculator";
+    takeoffCalculator.icon = "takeoff-calculator.svg";
+    takeoffCalculator.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.changeHistory;
-    item.caption = "History of Changes";
-    item.icon = "activity";
-    items.push(item);
+    const changeHistory = new PanelToolbarItem();
+    changeHistory.name = PtbItemNames.changeHistory;
+    changeHistory.caption = "History of Changes";
+    changeHistory.icon = "history.svg";
+    changeHistory.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.alternate;
-    item.caption = "Alternate";
-    item.icon = "alternate.svg";
-    item.isSvgIcon = true;
-    items.push(item);
+    const alternate = new PanelToolbarItem();
+    alternate.name = PtbItemNames.alternate;
+    alternate.caption = "Alternate";
+    alternate.icon = "alternate.svg";
+    alternate.isSvgIcon = true;
 
-    return items;
+    return [estimateInfo, estimateWbs, groupSort, filter, takeoffCalculator, changeHistory, alternate];
   }
 
   get panelToolbarItemGroupSort(): PanelToolbarItem {
