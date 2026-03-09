@@ -32,7 +32,6 @@ describe('AutocountSidePanelComponent', () => {
   let autocountImageService: AutocountImageService;
   let drawingsApi: DrawingsApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   let searchResult: SearchResult;
 
@@ -156,10 +155,6 @@ describe('AutocountSidePanelComponent', () => {
     jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['__test__']));
     jest.spyOn(autocountImageService, 'generatePatternDataUrl');
 
-    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      aiSymbolSuggestion: signal(false),
-    });
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -185,7 +180,6 @@ describe('AutocountSidePanelComponent', () => {
         { provide: AutocountImageService, useValue: autocountImageService },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -289,42 +283,42 @@ describe('AutocountSidePanelComponent', () => {
       expect(component.automatedSearchResults()).toEqual([
         {
           category: AutocountAICategory.OutletsAndReceptacles,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`,
+          categoryLabel: `${featureScopeName}.aiSymbol.OutletsAndReceptacles`,
           searches: [automatedSearchResultB],
         },
         {
           category: AutocountAICategory.SwitchesAndSensors,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`,
+          categoryLabel: `${featureScopeName}.aiSymbol.SwitchesAndSensors`,
           searches: [automatedSearchResultNoName],
         },
         {
           category: AutocountAICategory.LightingFixtures,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.LightingFixtures`,
+          categoryLabel: `${featureScopeName}.aiSymbol.LightingFixtures`,
           searches: [automatedSearch_LightingFixtures_Category],
         },
         {
           category: AutocountAICategory.FireAlarm,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.FireAlarm`,
+          categoryLabel: `${featureScopeName}.aiSymbol.FireAlarm`,
           searches: [automatedSearch_FireAlarm_Category],
         },
         {
           category: AutocountAICategory.Communications,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.Communications`,
+          categoryLabel: `${featureScopeName}.aiSymbol.Communications`,
           searches: [automatedSearch_Communications_Category],
         },
         {
           category: AutocountAICategory.MotorsAndControls,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorsAndControls`,
+          categoryLabel: `${featureScopeName}.aiSymbol.MotorsAndControls`,
           searches: [automatedSearch_MotorsAndControls_Category],
         },
         {
           category: AutocountAICategory.MotorizedAndHVACEquipment,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`,
+          categoryLabel: `${featureScopeName}.aiSymbol.MotorizedAndHVACEquipment`,
           searches: [automatedSearch_MotorizedAndHVACEquipment_Category],
         },
         {
           category: AutocountAICategory.PowerDistributionEquipment,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`,
+          categoryLabel: `${featureScopeName}.aiSymbol.PowerDistributionEquipment`,
           searches: [automatedSearch_PowerDistributionEquipment_Category],
         },
         {
@@ -370,20 +364,6 @@ describe('AutocountSidePanelComponent', () => {
   });
 
   describe('init', () => {
-    it('should render the suggest symbol UI when enableAISymbolSuggestion is true', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolSuggestion').mockImplementation(signal(true));
-      createComponent();
-
-      const suggestSymbol = fixture.nativeElement.querySelector('.suggest-symbol-container');
-      expect(component.enableAISymbolSuggestion).toBe(true);
-    });
-
-    it('should NOT render the suggest symbol UI when enableAISymbolSuggestion is false', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolSuggestion').mockImplementation(signal(false));
-      createComponent();
-
-      expect(component.enableAISymbolSuggestion).toBe(false);
-    });
     it('should not generate image paths if are no loaded active searches', fakeAsync(() => {
       autocountFacade.activeDrawingSearches = signal(null);
 
@@ -713,14 +693,6 @@ describe('AutocountSidePanelComponent', () => {
     }));
   });
 
-  describe('onSuggestSymbolClicked', () => {
-    it('should call autocountFacade.drawAISymbolRequest', () => {
-      createComponent();
-      component.onSuggestSymbolClicked();
-      expect(autocountFacade.drawAISymbolRequest).toHaveBeenCalled();
-    });
-  });
-
   describe('onToggleEditingSearchName', () => {
     [
       { isEditing: true, searchId: 'currently-editing-search-id', edited: 'editing' },
@@ -759,7 +731,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.OutletsAndReceptacles`);
       });
 
       it('should translate SwitchesAndSensors category', () => {
@@ -781,7 +753,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.SwitchesAndSensors`);
       });
 
       it('should translate OldAutomatedSearch category', () => {
@@ -808,7 +780,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.Communications);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.Communications`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.Communications`);
       });
 
       it('should translate FireAlarm category', () => {
@@ -830,7 +802,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.FireAlarm);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.FireAlarm`);
       });
 
       it('should translate LightingFixtures category', () => {
@@ -852,7 +824,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.LightingFixtures);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.LightingFixtures`);
       });
 
       it('should translate MotorizedAndHVACEquipment category', () => {
@@ -874,7 +846,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.MotorizedAndHVACEquipment);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.MotorizedAndHVACEquipment`);
       });
 
       it('should translate MotorsAndControls category', () => {
@@ -896,7 +868,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.MotorsAndControls);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.MotorsAndControls`);
       });
 
       it('should translate PowerDistributionEquipment category', () => {
@@ -918,7 +890,7 @@ describe('AutocountSidePanelComponent', () => {
 
         // Autocount category should come first
         expect(results[0].category).toBe(AutocountAICategory.PowerDistributionEquipment);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.PowerDistributionEquipment`);
       });
 
       it('should return empty string for Undefined category', () => {
@@ -1057,13 +1029,13 @@ describe('AutocountSidePanelComponent', () => {
 
       // Schedule categories should be sorted according to defined order
       expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
-      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbolRequest.OutletsAndReceptacles');
+      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbol.OutletsAndReceptacles');
 
       expect(results[1].category).toBe(ScheduleCategory.ScheduleLightingFixtures);
       expect(results[1].categoryLabel).toEqual('autoCount.scheduleCategories.ScheduleLightingFixtures');
 
       expect(results[2].category).toBe(AutocountAICategory.LightingFixtures);
-      expect(results[2].categoryLabel).toEqual('autoCount.aiSymbolRequest.LightingFixtures');
+      expect(results[2].categoryLabel).toEqual('autoCount.aiSymbol.LightingFixtures');
 
       expect(results[3].category).toBe(ScheduleCategory.Security);
       expect(results[3].categoryLabel).toEqual('autoCount.scheduleCategories.Security');
@@ -1101,7 +1073,7 @@ describe('AutocountSidePanelComponent', () => {
 
       // Autocount category should come first
       expect(results[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
-      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbolRequest.SwitchesAndSensors');
+      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbol.SwitchesAndSensors');
     });
 
     it('should combine autocount and schedule switches and outlets into one category', () => {

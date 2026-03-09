@@ -1,9 +1,10 @@
-import { Injectable, signal, TemplateRef } from '@angular/core';
+import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { DxDataGridComponent } from 'devextreme-angular';
 import dxDataGrid from 'devextreme/ui/data_grid';
@@ -17,23 +18,30 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 // Unmock the component for this test file
 jest.unmock('./bid-breakdown-view-grid.component');
 
-@Injectable()
 class MockBidBreakdownViewGridConfig {
   getGridOptions = jest.fn(
-    (data: BidBreakdownView[], downloadBidBreakdownTemplate: TemplateRef<unknown> | null): MEPGridOptions => {
-      return {
+    (data: BidBreakdownView[], messageTemplate?: TemplateRef<any>, downloadBidBreakdownTemplate: TemplateRef<unknown> | null) =>
+      ({
         dataSource: data,
         keyExpr: 'description',
         columns: [],
         stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
+        filterRow: { visible: false, operationDescriptions: {} },
         toolbarOptions: {
           visible: true,
           showColumnGrouping: true,
           showColumnPicker: true,
+          reorderItems: { isDisabled: () => false },
           items: [],
         },
-      } as MEPGridOptions;
-    }
+        noDataInfoGraphic: {
+          imageSrc: '',
+          title: '',
+          message: '',
+          messageTemplate: messageTemplate,
+          showOnlyOnInitialLoad: false,
+        },
+      }) as MEPGridOptions
   );
 }
 
@@ -45,6 +53,7 @@ describe('BidBreakdownViewGridComponent', () => {
   let mockExportService: BidBreakdownExportService;
   let mockEstimatesApi: EstimatesApi;
   let mockBidBreakdownFacade: BidBreakdownFacade;
+  let mockTranslocoService: TranslocoService;
 
   const mockBidBreakdownViewData: BidBreakdownView[] = [
     {
@@ -131,6 +140,8 @@ describe('BidBreakdownViewGridComponent', () => {
     mockBidBreakdownFacade = MockService(BidBreakdownFacade, {
       selectedBidBreakdownDefinition: signal({ name: 'Test Breakdown' } as BidBreakdownDefinition),
     });
+    mockTranslocoService = MockService(TranslocoService);
+    spyOnAllFunctions(mockTranslocoService);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -148,6 +159,7 @@ describe('BidBreakdownViewGridComponent', () => {
         { provide: BidBreakdownExportService, useValue: mockExportService },
         { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: BidBreakdownFacade, useValue: mockBidBreakdownFacade },
+        { provide: TranslocoService, useValue: mockTranslocoService },
       ],
     })
       .overrideComponent(BidBreakdownViewGridComponent, {
@@ -164,12 +176,18 @@ describe('BidBreakdownViewGridComponent', () => {
     ) as unknown as MockBidBreakdownViewGridConfig;
   });
 
+  afterEach(() => {
+    // Clean up spies and mocks
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   describe('ngOnInit', () => {
-    it('should initialize grid options with data and user-specific storage', () => {
+    it('should initialize grid options with data, template, and user-specific storage', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownViewData);
       component.ngOnInit();
 
@@ -177,6 +195,7 @@ describe('BidBreakdownViewGridComponent', () => {
       expect(component.gridOptions.dataSource).toBeDefined();
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
         mockBidBreakdownViewData,
+        component.noDataMessageTemplate,
         component.downloadBidBreakdownTemplate
       );
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-view-grid-user-state-test-user-123');
@@ -188,6 +207,7 @@ describe('BidBreakdownViewGridComponent', () => {
 
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
         mockBidBreakdownViewData,
+        component.noDataMessageTemplate,
         component.downloadBidBreakdownTemplate
       );
     });
@@ -210,6 +230,7 @@ describe('BidBreakdownViewGridComponent', () => {
 
         expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
           expectedData,
+          component.noDataMessageTemplate,
           component.downloadBidBreakdownTemplate
         );
         expect(component.gridOptions).toBeDefined();
@@ -262,7 +283,11 @@ describe('BidBreakdownViewGridComponent', () => {
       fixture.componentRef.setInput('data', newData);
       component.ngOnInit();
 
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(newData, component.downloadBidBreakdownTemplate);
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
+        newData,
+        component.noDataMessageTemplate,
+        component.downloadBidBreakdownTemplate
+      );
     });
   });
 
@@ -452,5 +477,20 @@ describe('BidBreakdownViewGridComponent', () => {
         })
       );
     });
+
+    describe('Empty State Rendering', () => {
+      it('should define noDataMessageTemplate', () => {
+        expect(component.noDataMessageTemplate).toBeDefined();
+      });
+
+      it('should pass template to grid options', () => {
+        fixture.componentRef.setInput('data', []);
+        component.ngOnInit();
+
+        expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(component.noDataMessageTemplate);
+      });
+    });
   });
 });
+
+

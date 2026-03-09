@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AddressRequest, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -19,6 +20,7 @@ export class ProjectsFacade {
 
   connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
+  readonly allUserProjects = toSignal(this.allUserProjects$);
   isLoaded$ = this.store.select(projectsQuery.getLoaded);
   projectStatus$ = this.store.select(projectsQuery.getProjectStatus);
   selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);

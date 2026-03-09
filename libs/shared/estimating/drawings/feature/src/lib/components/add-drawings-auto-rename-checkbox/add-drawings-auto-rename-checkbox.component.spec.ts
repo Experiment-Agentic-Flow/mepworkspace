@@ -1,11 +1,11 @@
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
-import { AddDrawingsAutoRenameCheckboxComponent } from './add-drawings-auto-rename-checkbox.component';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { SvgIconComponent } from 'angular-svg-icon';
 import { DxTooltipModule } from 'devextreme-angular';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { MockComponent, MockService } from 'ng-mocks';
+import { AddDrawingsAutoRenameCheckboxComponent } from './add-drawings-auto-rename-checkbox.component';
 
 describe('AddDrawingsAutoRenameCheckboxComponent', () => {
   let component: AddDrawingsAutoRenameCheckboxComponent;
@@ -28,15 +28,11 @@ describe('AddDrawingsAutoRenameCheckboxComponent', () => {
           },
         }),
         DxTooltipModule,
-        AngularSvgIconModule.forRoot(),
       ],
-      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade },
-        provideZoneChangeDetection()
-      ],
+      declarations: [MockComponent(SvgIconComponent)],
+      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade }, provideZoneChangeDetection()],
     })
-      .overrideComponent(AddDrawingsAutoRenameCheckboxComponent, {
-        set: { imports: [TranslocoModule, DxTooltipModule, AngularSvgIconModule] },
-      })
+
       .compileComponents();
   });
 

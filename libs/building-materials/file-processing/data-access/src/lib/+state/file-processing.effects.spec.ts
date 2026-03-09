@@ -20,6 +20,8 @@ describe('FileProcessingEffects', () => {
     const fileUploadServiceStub = {
       fileUpload: jest.fn(),
       fileDelete: jest.fn(),
+      getManufacturers: jest.fn(),
+      saveFileMetadata: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -132,6 +134,75 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.deleteFileFailure({ error: 'Delete failed' }));
+    });
+  });
+
+  describe('loadManufacturers$', () => {
+    it('should dispatch loadManufacturersSuccess with the returned manufacturers', async () => {
+      const manufacturers = [{ id: '1', name: 'Acme' }];
+      fileUploadService.getManufacturers.mockReturnValue(of(manufacturers));
+
+      const resultPromise = firstValueFrom(effects.loadManufacturers$);
+      actions$.next(FileProcessingActions.loadManufacturers());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadManufacturersSuccess({ manufacturers }));
+    });
+
+    it('should dispatch loadManufacturersFailure with the error message', async () => {
+      fileUploadService.getManufacturers.mockReturnValue(throwError(() => new Error('Load failed')));
+
+      const resultPromise = firstValueFrom(effects.loadManufacturers$);
+      actions$.next(FileProcessingActions.loadManufacturers());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Load failed' }));
+    });
+
+    it('should dispatch loadManufacturersFailure with fallback message when error has no message', async () => {
+      fileUploadService.getManufacturers.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.loadManufacturers$);
+      actions$.next(FileProcessingActions.loadManufacturers());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Failed to load manufacturers' }));
+    });
+  });
+
+  describe('saveFileMetadata$', () => {
+    const metadata = { manufacturer: 'Acme', countries: ['US'], fileName: 'report.xlsx' };
+
+    it('should dispatch saveFileMetadataSuccess with the service response', async () => {
+      const response = { id: '1', status: 'Done' };
+      fileUploadService.saveFileMetadata.mockReturnValue(of(response));
+
+      const resultPromise = firstValueFrom(effects.saveFileMetadata$);
+      actions$.next(FileProcessingActions.saveFileMetadata({ metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMetadataSuccess({ response } as any));
+      expect(fileUploadService.saveFileMetadata).toHaveBeenCalledWith(metadata);
+    });
+
+    it('should dispatch saveFileMetadataFailure with the error message', async () => {
+      fileUploadService.saveFileMetadata.mockReturnValue(throwError(() => new Error('Save failed')));
+
+      const resultPromise = firstValueFrom(effects.saveFileMetadata$);
+      actions$.next(FileProcessingActions.saveFileMetadata({ metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMetadataFailure({ error: 'Save failed' }));
+    });
+
+    it('should dispatch saveFileMetadataFailure with fallback message when error has no message', async () => {
+      fileUploadService.saveFileMetadata.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.saveFileMetadata$);
+      actions$.next(FileProcessingActions.saveFileMetadata({ metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMetadataFailure({ error: 'Save file metadata failed' }));
     });
   });
 });
