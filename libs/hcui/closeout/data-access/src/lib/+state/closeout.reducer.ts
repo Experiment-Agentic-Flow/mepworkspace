@@ -427,6 +427,51 @@ const reducer = createReducer(
       costAllocations: action.payload,
     };
   }),
+  on(CloseoutActions.updateCostAllocationSuccess, (state, action) => {
+    const updatedAllocations = action.payload;
+
+    // Create a map of updated allocations by id for efficient lookup
+    const updatedMap = new Map(updatedAllocations.map((allocation) => [allocation.id, allocation]));
+
+    // Update existing allocations or keep them unchanged
+    const costAllocations = state.costAllocations.map((allocation) =>
+      updatedMap.get(allocation.id) ?? allocation
+    );
+
+    // Add any new allocations that don't exist in the current state
+    const existingIds = new Set(state.costAllocations.map((a) => a.id));
+    const newAllocations = updatedAllocations.filter((a) => !existingIds.has(a.id));
+
+    return {
+      ...state,
+      costAllocations: [...costAllocations, ...newAllocations],
+    };
+  }),
+  on(CloseoutActions.deleteWbsCostAllocationSuccess, (state, action) => {
+    const updatedCostAllocations = state.costAllocations.map((costAllocation) => {
+      // If costAllocationIds was provided and this CA is not targeted, leave it unchanged
+      if (action.costAllocationIdsAffected.length && !action.costAllocationIdsAffected.includes(costAllocation.id)) {
+        return costAllocation;
+      }
+
+      const filteredWbs = costAllocation.wbsCostAllocations.filter((w) => !action.wbsCostAllocationTagIdsDeleted.includes(w.tagId));
+
+      // If nothing changed, return original object to avoid unnecessary updates
+      if (filteredWbs.length === costAllocation.wbsCostAllocations.length) {
+        return costAllocation;
+      }
+
+      return {
+        ...costAllocation,
+        wbsCostAllocations: filteredWbs,
+      } as CostAllocation;
+    });
+
+    return {
+      ...state,
+      costAllocations: updatedCostAllocations,
+    };
+  }),
   on(CloseoutActions.costAllocationLoadError, (state) => {
     return {
       ...state,

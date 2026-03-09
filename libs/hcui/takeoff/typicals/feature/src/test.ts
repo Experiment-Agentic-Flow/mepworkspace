@@ -1,7 +1,5 @@
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 import { Component, Input } from '@angular/core';
-
-setupZoneTestEnv();
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
 jest.mock('./lib/typical-selection-base/typical-selection-base.component', () => {
   @Component({
@@ -21,4 +19,3 @@ jest.mock('./lib/typical-selection-base/typical-selection-base.component', () =>
     TypicalSelectionBaseComponent: MockTypicalSelectionBaseComponent,
   };
 });
-

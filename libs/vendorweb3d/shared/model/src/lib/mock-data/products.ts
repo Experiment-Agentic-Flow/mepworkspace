@@ -48,6 +48,8 @@ export const PRODUCTS_EMPTY_STATE = {
   facets: {
     categories: [],
     manufacturers: [],
+    alternateManufacturers: [],
+    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -66,6 +68,8 @@ export const PRODUCTS_PAGINATED_OBJECT = {
   facets: {
     categories: [],
     manufacturers: [],
+    alternateManufacturers: [],
+    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],

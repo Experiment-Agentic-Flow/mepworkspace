@@ -8,7 +8,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 
@@ -18,7 +18,7 @@ import { FSObject } from 'trimble-connect-sdk';
 export class ModelsFeatureStateService extends StateService {
   customerId$: Observable<string> = this.customerFacade.selectedCustomerId$;
   userId$: Observable<string> = this.mepAuthenticateFacade.userId$;
-  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
+  selectedProject$: Observable<Project> = this.projectsFacade.selectedProject$;
   filesAndFolders$: Observable<FSObject[]> = this.projectsFacade.filesAndFolders$;
   selectedEstimate$: Observable<Estimate> = this.estimatesFacade.selectedEstimate$;
   documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
