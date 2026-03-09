@@ -1,13 +1,8 @@
+import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Signal, signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  Annotation,
-  AnnotationGroup,
-  DrawingCompareConfig,
-  DrawingCompareMode,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -29,21 +24,15 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { ManualDrawingAlignTool, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { DrawingCompareAlignContainerComponent } from './drawing-compare-align-container.component';
-import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
-import { TranslocoService } from '@jsverse/transloco';
-import {
-  CanvasTool,
-  ManualDrawingAlignTool,
-  MiscFabricGroupType,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -172,7 +161,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: VersionDrawingsApi, useValue: versionDrawingsApi },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

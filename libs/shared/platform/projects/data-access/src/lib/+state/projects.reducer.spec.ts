@@ -1,6 +1,6 @@
 import {
   AddressResponse,
-  ProjectResponse,
+  Project,
   ProjectStatus,
   UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
@@ -28,7 +28,7 @@ describe('Projects Reducer', () => {
         {
           name: 'Project 1',
         },
-      ] as ProjectResponse[];
+      ] as Project[];
       const action = ProjectsActions.loadProjectsSuccess({
         projects: projectsResponse,
       });
@@ -57,7 +57,7 @@ describe('Projects Reducer', () => {
         {
           name: 'Project 1',
         },
-      ] as ProjectResponse[];
+      ] as Project[];
       const action = ProjectsActions.loadFullyLoadedProjectsSuccess({
         projects: fullyLoadedProjects,
       });
@@ -86,23 +86,22 @@ describe('Projects Reducer', () => {
       initialState.selectedProjectId = undefined;
 
       // Act
-      const action = ProjectsActions.createProjectSuccess({ name: 'project2', id: 'project2' } as ProjectResponse);
+      const action = ProjectsActions.createProjectSuccess({ name: 'project2', id: 'project2' } as Project);
       const newState = projectsReducer(initialState, action);
 
       // Assert
       expect(newState.projects).toEqual(expect.arrayContaining([{ name: 'project2', id: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
-      expect(newState.selectedProject).toEqual({ name: 'project2', id: 'project2' } as ProjectResponse);
     });
 
     it('CreateProjectSuccess - Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
-      initialState.projects = [{ name: 'project1', id: 'project1' }] as ProjectResponse[];
+      initialState.projects = [{ name: 'project1', id: 'project1' }] as Project[];
       initialState.projectStatus = ProjectStatus.Undefined;
       initialState.selectedProjectId = undefined;
 
       // Act
-      const action = ProjectsActions.createProjectSuccess({ name: 'project2', id: 'project2' } as ProjectResponse);
+      const action = ProjectsActions.createProjectSuccess({ name: 'project2', id: 'project2' } as Project);
       const newState = projectsReducer(initialState, action);
 
       // Assert
@@ -114,16 +113,15 @@ describe('Projects Reducer', () => {
       );
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
-      expect(newState.selectedProject).toEqual({ name: 'project2', id: 'project2' } as ProjectResponse);
     });
 
     it('createProjectSuccess - should reset the files and folders', () => {
       // Act
-      const action = ProjectsActions.createProjectSuccess({ id: 'new-project-id' } as ProjectResponse);
+      const action = ProjectsActions.createProjectSuccess({ id: 'new-project-id' } as Project);
       const newState = projectsReducer(
         {
           ...initialState,
-          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
+          projects: [{ name: 'test', id: 'test' } as Project] as Project[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -161,17 +159,16 @@ describe('Projects Reducer', () => {
     });
 
     it('EditProjectSuccess - Should update the existing list of projects and set ProjectStatus to EditProjectSuccess', () => {
-      initialState.projects = [{ name: 'project1' }] as ProjectResponse[];
+      initialState.projects = [{ name: 'project1' }] as Project[];
       initialState.projectStatus = ProjectStatus.Undefined;
 
       // Act
-      const action = ProjectsActions.editProjectSuccess({ name: 'project2' } as ProjectResponse);
+      const action = ProjectsActions.editProjectSuccess({ name: 'project2' } as Project);
       const newState = projectsReducer(initialState, action);
 
       // Assert
       expect(newState.projects).toEqual(expect.arrayContaining([{ name: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectSuccess);
-      expect(newState.selectedProject).toEqual({ name: 'project2' } as ProjectResponse);
     });
 
     it('editProjectError - should set the ProjectStatus to EditProjectFailed', () => {
@@ -200,11 +197,10 @@ describe('Projects Reducer', () => {
 
     it('deleteProjectSuccess - Should remove the deleted item from the existing list of projects', () => {
       initialState.projects = initialState.projects = [
-        { name: 'selected-project-name', id: 'selected-project-id' } as ProjectResponse,
-        { name: 'project-name', id: 'project-id' } as ProjectResponse,
-      ] as ProjectResponse[];
+        { name: 'selected-project-name', id: 'selected-project-id' } as Project,
+        { name: 'project-name', id: 'project-id' } as Project,
+      ] as Project[];
       initialState.projectStatus = ProjectStatus.Undefined;
-      initialState.selectedProject = { name: 'selected-project-name', id: 'selected-project-id' } as ProjectResponse;
       initialState.selectedProjectId = 'selected-project-id';
       initialState.selectedProjectUsers = [
         { company: { id: 'selected-project-users-company-id' } as UserDetailsResponse },
@@ -216,10 +212,9 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.projects).toEqual(
-        expect.arrayContaining([{ name: 'project-name', id: 'project-id' } as ProjectResponse] as ProjectResponse[])
+        expect.arrayContaining([{ name: 'project-name', id: 'project-id' } as Project] as Project[])
       );
       expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectSuccess);
-      expect(newState.selectedProject).toEqual(undefined);
       expect(newState.selectedProjectId).toEqual(undefined);
       expect(newState.selectedProjectUsers).toEqual(undefined);
     });
@@ -263,7 +258,7 @@ describe('Projects Reducer', () => {
   describe('selectProject', () => {
     it('should set the selectedProjectId', () => {
       initialState.selectedProjectId = undefined;
-      initialState.projects = [{ name: 'test', id: '123456' } as ProjectResponse];
+      initialState.projects = [{ name: 'test', id: '123456' } as Project];
 
       // Act
       const action = ProjectsActions.selectProject('123456');
@@ -271,7 +266,6 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.selectedProjectId).toEqual('123456');
-      expect(newState.selectedProject).toEqual({ name: 'test', id: '123456' } as ProjectResponse);
     });
 
     it('should reset the files and folders', () => {
@@ -280,7 +274,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
-          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
+          projects: [{ name: 'test', id: 'test' } as Project] as Project[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -297,7 +291,6 @@ describe('Projects Reducer', () => {
   describe('resetSelectedProject', () => {
     it('should reset selected project and files and folders', () => {
       initialState.selectedProjectId = '123456';
-      initialState.selectedProject = { name: 'test', id: '123456' } as ProjectResponse;
 
       // Act
       const action = ProjectsActions.resetSelectedProject();
@@ -305,7 +298,6 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.selectedProjectId).toEqual(undefined);
-      expect(newState.selectedProject).toEqual(undefined);
       expect(newState.filesAndFolders).toEqual([]);
     });
   });
@@ -313,19 +305,17 @@ describe('Projects Reducer', () => {
   describe('setProjectWithoutAccess', () => {
     it('should set the selectedProjectId with selectedProject', () => {
       initialState.selectedProjectId = undefined;
-      initialState.selectedProject = undefined;
 
       const expectedSelectedProject = {
         id: '123456',
         name: undefined,
         rootId: undefined,
         access: 'NO_ACCESS',
-      } as ProjectResponse;
+      } as Project;
 
       const action = ProjectsActions.setProjectWithoutAccess('123456');
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.selectedProject).toEqual(expectedSelectedProject);
       expect(newState.selectedProjectId).toEqual('123456');
     });
   });
@@ -359,20 +349,19 @@ describe('Projects Reducer', () => {
   describe('getProjectSuccess', () => {
     it('should set a new project in state', () => {
       initialState.selectedProjectId = undefined;
-      initialState.projects = [{ name: 'project-name-1', id: 'project-id-1' } as ProjectResponse] as ProjectResponse[];
+      initialState.projects = [{ name: 'project-name-1', id: 'project-id-1' } as Project] as Project[];
 
       // Act
       const action = ProjectsActions.getProjectSuccess({
-        project: { name: 'project-name-2', id: 'project-id-2' } as ProjectResponse,
+        project: { name: 'project-name-2', id: 'project-id-2' } as Project,
       });
       const newState = projectsReducer(initialState, action);
 
       // Assert
       expect(newState.selectedProjectId).toEqual('project-id-2');
-      expect(newState.selectedProject).toEqual({ name: 'project-name-2', id: 'project-id-2' } as ProjectResponse);
       expect(newState.projects).toEqual([
-        { name: 'project-name-1', id: 'project-id-1' } as ProjectResponse,
-        { name: 'project-name-2', id: 'project-id-2' } as ProjectResponse,
+        { name: 'project-name-1', id: 'project-id-1' } as Project,
+        { name: 'project-name-2', id: 'project-id-2' } as Project,
       ]);
     });
 
@@ -382,34 +371,29 @@ describe('Projects Reducer', () => {
 
       initialState.selectedProjectId = undefined;
       initialState.projects = [
-        { name: 'project-name', id: 'project-id', currentUserRole: 'ADMIN' } as ProjectResponse,
-      ] as ProjectResponse[];
+        { name: 'project-name', id: 'project-id', currentUserRole: 'ADMIN' } as Project,
+      ] as Project[];
 
       // Act
       const action = ProjectsActions.getProjectSuccess({
-        project: { name: 'project-name', id: 'project-id' } as ProjectResponse,
+        project: { name: 'project-name', id: 'project-id' } as Project,
       });
       const newState = projectsReducer(initialState, action);
 
       // Assert
       expect(newState.selectedProjectId).toEqual('project-id');
-      expect(newState.selectedProject).toEqual({
-        name: 'project-name',
-        id: 'project-id',
-        currentUserRole: 'ADMIN',
-      } as ProjectResponse);
       expect(newState.projects).toEqual([
-        { name: 'project-name', id: 'project-id', currentUserRole: 'ADMIN' } as ProjectResponse,
+        { name: 'project-name', id: 'project-id', currentUserRole: 'ADMIN' } as Project,
       ]);
     });
 
     it('should reset the files and folders', () => {
       // Act
-      const action = ProjectsActions.getProjectSuccess({ project: { id: 'new-project-id' } as ProjectResponse });
+      const action = ProjectsActions.getProjectSuccess({ project: { id: 'new-project-id' } as Project });
       const newState = projectsReducer(
         {
           ...initialState,
-          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
+          projects: [{ name: 'test', id: 'test' } as Project] as Project[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -435,32 +419,14 @@ describe('Projects Reducer', () => {
 
     it('should remove the projectId from projects list', () => {
       initialState.projects = [
-        { name: 'project-name-1', id: 'id1' } as ProjectResponse,
-        { name: 'project-name-2', id: 'id2' } as ProjectResponse,
-      ] as ProjectResponse[];
+        { name: 'project-name-1', id: 'id1' } as Project,
+        { name: 'project-name-2', id: 'id2' } as Project,
+      ] as Project[];
 
       const action = ProjectsActions.handleDeletedProject('id2');
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.projects).toEqual([{ name: 'project-name-1', id: 'id1' } as ProjectResponse]);
-    });
-
-    it('should set the selectedProject and selectedProjectId with the selected project', () => {
-      initialState.selectedProjectId = undefined;
-      initialState.selectedProject = undefined;
-
-      const expectedSelectedProject = {
-        id: '123456',
-        name: undefined,
-        rootId: undefined,
-        access: 'NO_ACCESS',
-      } as ProjectResponse;
-
-      const action = ProjectsActions.handleDeletedProject('123456');
-      const newState = projectsReducer(initialState, action);
-
-      expect(newState.selectedProject).toEqual(expectedSelectedProject);
-      expect(newState.selectedProjectId).toEqual('123456');
+      expect(newState.projects).toEqual([{ name: 'project-name-1', id: 'id1' } as Project]);
     });
 
     it('should not add the projectId to the deletedProjectsIds list if it already is in the list', () => {
