@@ -36,4 +36,36 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  loadManufacturers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.loadManufacturers),
+      switchMap(() =>
+        this.fileUploadService.getManufacturers().pipe(
+          map((manufacturers) => FileProcessingActions.loadManufacturersSuccess({ manufacturers })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.loadManufacturersFailure({
+                error: error?.message ?? 'Failed to load manufacturers',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveFileMetadata$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMetadata),
+      switchMap(({ metadata }) =>
+        this.fileUploadService.saveFileMetadata(metadata).pipe(
+          map((response) => FileProcessingActions.saveFileMetadataSuccess({ response })),
+          catchError((error) =>
+            of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
+          )
+        )
+      )
+    )
+  );
 }

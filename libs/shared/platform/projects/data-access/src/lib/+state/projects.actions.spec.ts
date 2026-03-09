@@ -1,4 +1,4 @@
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 
 import * as fromProjects from './projects.actions';
 
@@ -41,7 +41,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return createProjectSuccess action', () => {
-    const payload: ProjectResponse = <any>{};
+    const payload: Project = <any>{};
     expect(fromProjects.createProjectSuccess(payload).type).toBe('[Projects] Create Project Success');
   });
 
@@ -55,7 +55,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return editProjectSuccess action', () => {
-    const payload: ProjectResponse = <any>{};
+    const payload: Project = <any>{};
     expect(fromProjects.editProjectSuccess(payload).type).toBe('[Projects] Edit Project Success');
   });
 
@@ -124,7 +124,9 @@ describe('Projects Actions', () => {
   });
 
   it('should return getProjectFailure action', () => {
-    expect(fromProjects.getProjectFailure({ errorMessage: 'failed', projectId: 'id' }).type).toBe('[Projects] Get Project Failure');
+    expect(fromProjects.getProjectFailure({ errorMessage: 'failed', projectId: 'id' }).type).toBe(
+      '[Projects] Get Project Failure'
+    );
   });
 
   it('should return getFilesAndFolders action', () => {
@@ -144,7 +146,9 @@ describe('Projects Actions', () => {
   });
 
   it('should return createAddress action', () => {
-    expect(fromProjects.createAddress({ createAddressRequest: undefined, projectId: 'test' }).type).toEqual('[Projects] Create Address');
+    expect(fromProjects.createAddress({ createAddressRequest: undefined, projectId: 'test' }).type).toEqual(
+      '[Projects] Create Address'
+    );
   });
 
   it('should return createAddressSuccess action', () => {
@@ -172,9 +176,9 @@ describe('Projects Actions', () => {
   });
 
   it('should return updateAddress action', () => {
-    expect(fromProjects.updateAddress({ uuid: 'uuid', updateAddressRequest: undefined, projectId: 'testId' }).type).toEqual(
-      '[Projects] Update Address'
-    );
+    expect(
+      fromProjects.updateAddress({ uuid: 'uuid', updateAddressRequest: undefined, projectId: 'testId' }).type
+    ).toEqual('[Projects] Update Address');
   });
 
   it('should return updateAddressSuccess action', () => {

@@ -3,3 +3,30 @@
 <ng-template #downloadBidBreakdownTemplate>
   <button class="theme-download-outlined-button" (click)="onExportClick()"></button>
 </ng-template>
+<mep-grid id="bidBreakdownViewGrid" [gridOptions]="gridOptions">
+  <ng-template #noDataMessageTemplate>
+    <div *transloco="let t; read: 'bidBreakdownFeature.bidBreakdownViewGrid'">
+      <div class="infographic-message">
+        {{ t('noDataMessagePart1') }}
+        <a class="infographic-link" [routerLink]="['/estimate-takeoff']">{{ t('links.takeoff') }}</a>
+        {{ t('noDataMessagePart2') }}
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/labor']">{{ t('links.indirectLabor') }}</a
+        >,
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/rental-equipment']">{{
+          t('links.rentalEquipment')
+        }}</a
+        >,
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/general-expenses']">{{
+          t('links.generalExpenses')
+        }}</a
+        >,
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/sub-contractors']">{{
+          t('links.subContractors')
+        }}</a>
+        {{ t('noDataMessagePart3') }}
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/quotes']">{{ t('links.quotes') }}</a
+        >{{ t('noDataMessagePart4') }}
+      </div>
+    </div>
+  </ng-template>
+</mep-grid>

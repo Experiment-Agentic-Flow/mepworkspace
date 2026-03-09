@@ -1,0 +1,19 @@
+import { Injectable, inject } from '@angular/core';
+import { select, Store, Action } from '@ngrx/store';
+
+import * as FileGenerationActions from './file-generation.actions';
+import * as FileGenerationFeature from './file-generation.reducer';
+import * as FileGenerationSelectors from './file-generation.selectors';
+
+@Injectable()
+export class FileGenerationFacade {
+  private readonly store = inject(Store);
+
+  loaded$ = this.store.pipe(select(FileGenerationSelectors.selectFileGenerationLoaded));
+  allFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectAllFileGeneration));
+  selectedFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectEntity));
+
+  init() {
+    this.store.dispatch(FileGenerationActions.fileGenerationInit());
+  }
+}
