@@ -26,6 +26,7 @@ export class PanelToolbarItem {
 export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];
     @Input() expandCollapseTitles: string[] = ['Expand', 'Collapse'];
+    @Input() useDxTooltip = false;
     @Output() itemClicked = new EventEmitter<string>();
 
     expanded = false;
