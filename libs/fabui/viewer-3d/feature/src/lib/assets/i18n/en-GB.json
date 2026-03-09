@@ -26,5 +26,9 @@
     "weight": "WEIGHT"
   },
   "columnChooser": "Column Chooser",
-  "export": "Export to CSV"
+  "export": "Export to CSV",
+  "summary": {
+    "selected": "{{count}} selected",
+    "count": "Count: {{count}}"
+  }
 }

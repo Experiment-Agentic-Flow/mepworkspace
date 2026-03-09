@@ -19,7 +19,7 @@ export class DefaultPopupTitleComponent {
   @ViewChild('titleText') titleText: ElementRef;
   isProductImageLoaded = false;
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(private readonly popupControlService: PopupControlService) {}
 
   expandPopup(value: boolean): void {
     this.expandChange.emit(value);

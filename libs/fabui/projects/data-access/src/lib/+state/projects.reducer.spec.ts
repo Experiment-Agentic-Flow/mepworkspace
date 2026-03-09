@@ -1,24 +1,24 @@
+import { Project } from '@hcworkspace/fabui/projects/model';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsState, initialState, projectsReducer } from './projects.reducer';
 
 const iso = '2024-01-01T00:00:00.000Z';
 
-const createProject = (overrides: Partial<any> = {}) => ({
+const createProject = (overrides: Partial<Project> = {}): Project => ({
 	id: '1',
 	name: 'Demo Project',
 	startDate: iso,
-	location: 'Denver',
 	status: 'in-progress',
 	priority: 'high',
 	description: 'Test project',
 	materialType: 'steel',
-	budget: 1000,
-	spent: 100,
-	estimatedCompletion: iso,
-	completion: 20,
-	teamSize: 5,
+	projectType: 'HVAC',
+	jobsiteAddress: {
+		city: 'Denver',
+		stateProvince: 'CO',
+	},
 	...overrides,
-}) as any;
+});
 
 describe('projectsReducer', () => {
 	it('should return the initial state when action is unknown', () => {
@@ -39,7 +39,9 @@ describe('projectsReducer', () => {
 			initialState,
 			ProjectsActions.getProjectsSuccess({
 				projects: projects as any,
-				totalCount: 5,
+				pagination: { totalItems: 5, pageIndex: 0, pageSize: 25 } as any,
+				totalProjectCount: 5,
+				totalAssembliesCount: 1,
 				totalActiveProjects: 2,
 				totalAvgCompletion: 70,
 				append: false,
@@ -61,7 +63,8 @@ describe('projectsReducer', () => {
 			existingState,
 			ProjectsActions.getProjectsSuccess({
 				projects: [newProject] as any,
-				totalCount: 2,
+				pagination: { totalItems: 2, pageIndex: 1, pageSize: 25 } as any,
+				totalProjectCount: 2,
 				totalActiveProjects: 1,
 				totalAvgCompletion: 60,
 				append: true,
@@ -80,7 +83,20 @@ describe('projectsReducer', () => {
 	});
 
 	it('should set loading true on createProject', () => {
-		const state = projectsReducer(initialState, ProjectsActions.createProject({ project: createProject() }));
+		const state = projectsReducer(
+			initialState,
+			ProjectsActions.createProject({
+				project: {
+					name: 'Create Project',
+					description: 'Create Description',
+					status: 'pending',
+					priority: 'medium',
+					materialType: 'steel',
+					projectType: 'HVAC',
+					startDate: iso,
+				},
+			})
+		);
 		expect(state.loading).toBe(true);
 	});
 
@@ -97,19 +113,63 @@ describe('projectsReducer', () => {
 		expect(state.error).toEqual(error);
 	});
 
+	it('should update existing project on updateProjectSuccess', () => {
+		const existing = createProject({ id: 'update-me', name: 'Old' });
+		const updated = createProject({ id: 'update-me', name: 'New' });
+		const populated: ProjectsState = { ...initialState, projects: [existing] };
+		const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+
+		expect(state.projects).toEqual([updated]);
+		expect(state.loading).toBe(false);
+	});
+
+	it('should add project when updateProjectSuccess does not find existing', () => {
+		const updated = createProject({ id: 'new-project' });
+		const populated: ProjectsState = { ...initialState, projects: [createProject({ id: 'other' })] };
+		const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+
+		expect(state.projects).toHaveLength(2);
+		expect(state.projects[1]).toEqual(updated);
+	});
+
+	it('should update selectedProject when updateProjectSuccess matches selection', () => {
+		const existing = createProject({ id: 'selected', name: 'Old' });
+		const updated = createProject({ id: 'selected', name: 'New' });
+		const populated: ProjectsState = {
+			...initialState,
+			projects: [existing],
+			selectedProject: existing,
+		};
+		const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+
+		expect(state.selectedProject).toEqual(updated);
+	});
+
 	it('should set loading true on deleteProject', () => {
 		const project = createProject();
 		const populated: ProjectsState = { ...initialState, projects: [project] };
-		const state = projectsReducer(populated, ProjectsActions.deleteProject({ project }));
+		const state = projectsReducer(populated, ProjectsActions.deleteProject({ id: project.id as string }));
 		expect(state.loading).toBe(true);
 	});
 
 	it('should remove project on deleteProjectSuccess', () => {
 		const project = createProject({ id: 'remove-me' });
 		const populated: ProjectsState = { ...initialState, projects: [project] };
-		const state = projectsReducer(populated, ProjectsActions.deleteProjectSuccess({ project }));
+		const state = projectsReducer(populated, ProjectsActions.deleteProjectSuccess({ id: project.id as string }));
 		expect(state.projects).toHaveLength(0);
 		expect(state.loading).toBe(false);
+	});
+
+	it('should clear selectedProject when deleteProjectSuccess matches selection', () => {
+		const project = createProject({ id: 'remove-selected' });
+		const populated: ProjectsState = {
+			...initialState,
+			projects: [project],
+			selectedProject: project,
+		};
+		const state = projectsReducer(populated, ProjectsActions.deleteProjectSuccess({ id: project.id as string }));
+
+		expect(state.selectedProject).toBeNull();
 	});
 
 	it('should capture error on deleteProjectFailure', () => {

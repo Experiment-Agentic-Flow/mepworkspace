@@ -17,9 +17,9 @@ export class ProjectsComponent implements OnDestroy {
   allUserProjectsItems$: Observable<ProcurementProject[]>;
 
   constructor(
-    private router: Router,
-    private projectsFacade: SxmobileProjectsFacade,
-    private quickListFacade: SxmobileQuickListFacade
+    private readonly router: Router,
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly quickListFacade: SxmobileQuickListFacade
   ) {}
 
   ngOnInit() {

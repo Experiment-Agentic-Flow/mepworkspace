@@ -14,7 +14,7 @@ export class IndustrySwitcherPopupFooterComponent {
   totalItems$: Observable<number>;
 
   constructor(
-    private projectsFacade: SxmobileProjectsFacade,
+    private readonly projectsFacade: SxmobileProjectsFacade,
   ) {}
 
   ngOnInit() {

@@ -46,6 +46,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       showAssembliesTakeoff: signal(false),
       showEstimateAssembliesTakeoff: signal(true),
       showRecommendedTakeoff: signal(false),
+      showSpecializedTakeoff: signal(false),
       designationsEnabled: signal(true),
     };
     spyOnAllFunctions(gridRefreshService);
@@ -105,6 +106,10 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
       expect(component.showAssembliesTakeoff).toBe(false);
+    });
+
+    it('should return showSpecializedTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showSpecializedTakeoff).toBe(false);
     });
 
     it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
