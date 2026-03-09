@@ -4,6 +4,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { UploadFileModalComponent } from '../../components/upload-file-modal/upload-file-modal.component';
 import { EmptyFileProcessingScreenComponent } from '../../components/empty-file-processing-screen/empty-file-processing-screen.component';
+import { FileProcessingDashboardGridComponent } from '../../components/file-processing-dashboard-grid/file-processing-dashboard-grid.component';
 
 @Component({
   selector: 'mep-file-processing-dashboard',
@@ -13,6 +14,7 @@ import { EmptyFileProcessingScreenComponent } from '../../components/empty-file-
     TranslocoLocaleModule,
     UploadFileModalComponent,
     EmptyFileProcessingScreenComponent,
+    FileProcessingDashboardGridComponent,
   ],
   templateUrl: './file-processing-dashboard.component.html',
   styleUrls: ['./file-processing-dashboard.component.scss'],
