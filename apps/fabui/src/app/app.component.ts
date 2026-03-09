@@ -1,8 +1,7 @@
 import { Component, OnDestroy, OnInit, Renderer2, inject } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
@@ -33,8 +32,6 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly toastService = inject(MepToastService);
   private readonly actions$ = inject(Actions);
   private readonly router = inject(Router);
-  private readonly activatedRoute = inject(ActivatedRoute);
-  readonly dataAccessFacade = inject(DataAccessFacade);
 
   constructor() {
     let isSidebarExpanded = false;
@@ -57,11 +54,11 @@ export class AppComponent implements OnInit, OnDestroy {
       filter(event => event instanceof NavigationEnd),
       map(() => {
         const currentUrl = this.router.url;
-        // Hide layout for login, logout, external redirect routes
-          return !currentUrl.includes('/login') &&
-            !currentUrl.includes('/logout') &&
-            !currentUrl.includes('/externalRedirect') &&
-            !currentUrl.includes('/detached-bom');
+        // Hide layout for login, logout, external redirect, and detached BOM routes
+        return !currentUrl.includes('/login') &&
+              !currentUrl.includes('/logout') &&
+              !currentUrl.includes('/externalRedirect') &&
+              !currentUrl.includes('/detached-bom');
       }),
       startWith(initialShowLayout)
     );
