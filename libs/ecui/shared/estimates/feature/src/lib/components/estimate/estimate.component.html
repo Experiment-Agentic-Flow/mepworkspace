@@ -136,6 +136,12 @@
           [disabled]="findState.toggleToolbarItem.disabled" [useDxTooltip]="true"
           (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
         </icon-button>
+        <div class="toolbar-divider"></div>
+        <icon-button
+          [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false" [useDxTooltip]="true"
+          (onButton)="onToolbarButton('settings')" [pressed]="false">
+        </icon-button>
+        <div class="toolbar-divider"></div>
         <icon-button
           [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false" [useDxTooltip]="true"
           (onButton)="onToolbarButton('print')" [pressed]="false">
@@ -143,11 +149,6 @@
         <icon-button
           [isSvgIcon]="true" [icon]="'export.svg'" [id]="'export'" [title]="tl('commands.labels.spreadsheetRowCell.ExportView')" [disabled]="false" [useDxTooltip]="true"
           (onButton)="onToolbarButton('export')" [pressed]="false">
-        </icon-button>
-        <div class="toolbar-divider"></div>
-        <icon-button
-          [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false" [useDxTooltip]="true"
-          (onButton)="onToolbarButton('settings')" [pressed]="false">
         </icon-button>
       </div>
       @if (viewTypeIsEstimateItem) {
