@@ -15,13 +15,14 @@
   >
     <dxo-paging [pageSize]="20" />
     <dxo-pager [visible]="true" [showNavigationButtons]="true" />
-    <dxo-grouping [autoExpandAll]="true" expandMode="rowClick" [allowCollapsing]="true"></dxo-grouping>
+    <dxo-grouping expandMode="rowClick" [autoExpandAll]="false" [allowCollapsing]="true"></dxo-grouping>
 
     <dxi-column
       dataField="manufacturerName"
       name="manufacturerGroup"
-      [groupIndex]="0"
       groupCellTemplate="manufacturerGroupTemplate"
+      [groupIndex]="0"
+      [autoExpandGroup]="true"
     />
     <div *dxTemplate="let data of 'manufacturerGroupTemplate'" style="margin-left: 16px">{{ data.value }}</div>
     <dxi-column dataField="id" caption="Job No" />
@@ -32,10 +33,10 @@
     <div *dxTemplate="let cell of 'statusTemplate'">
       <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
         <modus-wc-icon
-          [name]="jobStatusIcon[cell.value]"
-          [variant]="cell.value === FileProcessingJobStatus.InProgress ? 'outlined' : 'solid'"
           size="xs"
           custom-class="status-icon mr-1"
+          [name]="jobStatusIcon[cell.value]"
+          [variant]="cell.value === FileProcessingJobStatus.InProgress ? 'outlined' : 'solid'"
         ></modus-wc-icon>
         <span class="status-label">{{ jobStatusLabel[cell.value] }}</span>
       </div>
@@ -45,9 +46,9 @@
       @if (cell.value) {
         <div [class]="'priority-cell ' + (cell.value.toLowerCase() || '')">
           <modus-wc-icon
-            [name]="jobPriorityIcon[cell.value]"
             size="xs"
             custom-class="priority-icon mr-1"
+            [name]="jobPriorityIcon[cell.value]"
           ></modus-wc-icon>
           <span class="priority-label">{{ cell.value }}</span>
         </div>

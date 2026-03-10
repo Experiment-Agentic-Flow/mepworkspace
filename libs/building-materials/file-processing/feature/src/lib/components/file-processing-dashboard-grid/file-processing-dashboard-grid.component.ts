@@ -1,5 +1,5 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
-import { DxDataGridModule } from 'devextreme-angular';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, input, viewChild } from '@angular/core';
+import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import {
   FileProcessingJobStatus,
   JOB_STATUS_ICON,
@@ -23,4 +23,10 @@ export class FileProcessingDashboardGridComponent {
   readonly jobPriorityIcon = JOB_PRIORITY_ICON;
 
   readonly files = input<FileProcessingJob[]>([]);
+
+  private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
+
+  expandAll(): void {
+    this.dataGrid()?.instance.expandAll(0);
+  }
 }
