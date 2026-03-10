@@ -157,7 +157,8 @@
           "buildTarget": "fabui-design:build:dev"
         },
         "local": {
-          "buildTarget": "fabui-design:build:local"
+          "buildTarget": "fabui-design:build:local",
+          "port": 4201
         }
       },
       "defaultConfiguration": "local",
