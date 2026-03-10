@@ -32,11 +32,11 @@ export class FileProcessingJobService {
           statusDetail: 'Processing ingestion step',
           activeStep: FileProcessingJobStepName.Ingestion,
           steps: [
-            { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.Processing },
-            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.NotStarted },
+            { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.Completed },
+            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.Completed },
             {
               name: FileProcessingJobStepName.BusinessRulesConfiguration,
-              status: FileProcessingJobStepStatus.NotStarted,
+              status: FileProcessingJobStepStatus.InProgress,
             },
             { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
             { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },
@@ -64,10 +64,10 @@ export class FileProcessingJobService {
             { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.Completed },
             {
               name: FileProcessingJobStepName.BusinessRulesConfiguration,
-              status: FileProcessingJobStepStatus.Completed,
+              status: FileProcessingJobStepStatus.InProgress,
             },
-            { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.Completed },
-            { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.Completed },
+            { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
+            { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },
           ],
           priority: JobPriority.High,
           priceEffectiveAt: '2026-01-01T00:00:00.000Z',
@@ -89,10 +89,10 @@ export class FileProcessingJobService {
           activeStep: FileProcessingJobStepName.Mapping,
           steps: [
             { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.Completed },
-            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.Failed },
+            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.Completed },
             {
               name: FileProcessingJobStepName.BusinessRulesConfiguration,
-              status: FileProcessingJobStepStatus.NotStarted,
+              status: FileProcessingJobStepStatus.Failed,
             },
             { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
             { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },
@@ -119,10 +119,10 @@ export class FileProcessingJobService {
             { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.Completed },
             {
               name: FileProcessingJobStepName.BusinessRulesConfiguration,
-              status: FileProcessingJobStepStatus.Completed,
+              status: FileProcessingJobStepStatus.InProgress,
             },
-            { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.Completed },
-            { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.Warning },
+            { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
+            { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },
           ],
           priority: JobPriority.Medium,
           priceEffectiveAt: '2026-03-15T00:00:00.000Z',
@@ -141,11 +141,11 @@ export class FileProcessingJobService {
           manufacturerName: 'CoolAir Manufacturing',
           status: FileProcessingJobStatus.InProgress,
           steps: [
-            { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.NotStarted },
-            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.NotStarted },
+            { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.Completed },
+            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.Completed },
             {
               name: FileProcessingJobStepName.BusinessRulesConfiguration,
-              status: FileProcessingJobStepStatus.NotStarted,
+              status: FileProcessingJobStepStatus.InProgress,
             },
             { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
             { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },
@@ -168,10 +168,10 @@ export class FileProcessingJobService {
           activeStep: null,
           steps: [
             { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.Completed },
-            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.InProgress },
+            { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.Completed },
             {
               name: FileProcessingJobStepName.BusinessRulesConfiguration,
-              status: FileProcessingJobStepStatus.NotStarted,
+              status: FileProcessingJobStepStatus.InProgress,
             },
             { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
             { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },

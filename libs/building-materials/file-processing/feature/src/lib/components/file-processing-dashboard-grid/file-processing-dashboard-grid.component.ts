@@ -1,16 +1,19 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, input, viewChild } from '@angular/core';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
   FileProcessingJobStatus,
+  FileProcessingJobStepName,
   JOB_STATUS_ICON,
   JOB_STATUS_LABEL,
   JOB_PRIORITY_ICON,
   FileProcessingJob,
+  JOB_STEP_STATUS_ICON,
+  JOB_STEP_NAME_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
-  imports: [DxDataGridModule],
+  imports: [DxDataGridModule, DxTooltipModule],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -21,6 +24,10 @@ export class FileProcessingDashboardGridComponent {
   readonly FileProcessingJobStatus = FileProcessingJobStatus;
 
   readonly jobPriorityIcon = JOB_PRIORITY_ICON;
+
+  readonly fileProcessingJobStepName = FileProcessingJobStepName;
+  readonly jobStepNameLabel = JOB_STEP_NAME_LABEL;
+  readonly jobStepStatusIcon = JOB_STEP_STATUS_ICON;
 
   readonly files = input<FileProcessingJob[]>([]);
 
