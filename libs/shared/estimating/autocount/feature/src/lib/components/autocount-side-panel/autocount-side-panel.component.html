@@ -5,9 +5,6 @@
         <div class="search-results-category">
           <div class="search-results-category-description">
             {{ searchGroup.categoryLabel }}
-            <span class="automated-category-icon">
-              <i class="modus-icons" aria-hidden="true">stars</i>
-            </span>
           </div>
           <ng-container
             *ngTemplateOutlet="
@@ -71,38 +68,44 @@
             class="actionsContainer"
             [class.editing]="currentlyEditingSearchId() && currentlyEditingSearchId() === searchResult.searchId"
           >
-            <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="'small'"></span>
-            @if (searchResult.isDone) {
-              @if (searchResult.isAutomated && searchResult.isAutoScheduleDetection) {
-                <i
-                  id="autoScheduleDetection_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
-                    i
-                  }}"
-                  class="automated-search-icon fixture-schedule-detection-icon"
-                ></i>
-              }
-              @if (searchResult.isAutomated && !searchResult.isAutoScheduleDetection) {
-                <i
-                  id="autoGenericSymbolRecognition_{{ category }}_{{
-                    searchResult.isAutomated ? 'automated' : 'custom'
-                  }}_{{ i }}"
-                  class="automated-search-icon generic-symbol-recognition-icon"
-                ></i>
-              }
-              <div class="searchItemMatches" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
-                {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
-              </div>
-            }
-            <button
-              id="deletePrimarySearchButton_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
-                i
-              }}"
-              class="ticons ticons-trash_outline searchItemDelete"
-              [disabled]="searchResult.isAutomated"
-              (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
-            ></button>
+            <div #displayGrid class="display-grid">
+              @if (searchResult.isDone) {
+                @if (searchResult.isAutomated && searchResult.isAutoScheduleDetection) {
+                  <i
+                    id="autoScheduleDetection_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
+                      i
+                    }}"
+                    class="automated-search-icon fixture-schedule-detection-icon"
+                    (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+                  ></i>
+                }
+                @if (searchResult.isAutomated && !searchResult.isAutoScheduleDetection) {
+                  <i
+                    id="autoGenericSymbolRecognition_{{ category }}_{{
+                      searchResult.isAutomated ? 'automated' : 'custom'
+                    }}_{{ i }}"
+                    class="automated-search-icon generic-symbol-recognition-icon"
+                    (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+                  ></i>
+                }
 
-            <i class="details-summary-marker"></i>
+                <div class="searchItemMatches" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+                  {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
+                </div>
+              } @else {
+                <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="'small'"></span>
+              }
+              <button
+                id="deletePrimarySearchButton_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
+                  i
+                }}"
+                class="ticons ticons-trash_outline searchItemDelete"
+                [disabled]="searchResult.isAutomated"
+                (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
+              ></button>
+
+              <i class="details-summary-marker"></i>
+            </div>
           </div>
 
           @if (searchResult.isAutomated) {
