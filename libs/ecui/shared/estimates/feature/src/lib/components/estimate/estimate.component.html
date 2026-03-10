@@ -86,7 +86,7 @@
       }
       <div class="col d-flex flex-row align-items-center toolbar-buttons toolbar-section">
         <!-- Left toolbar items -->
-        @for (item of toolbarHelper.items; track item) {
+        @for (item of toolbarHelper.items; track item.id) {
           @if (item.isSeparator) {
             <div class="toolbar-divider"></div>
           } @else {
@@ -123,7 +123,7 @@
               [leftIconFontSize]="16"
             ></text-input>
           </div>
-          @for (item of findState.toolbarItems; track item) {
+          @for (item of findState.toolbarItems; track item.id) {
             <icon-button
               [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [pressedColor]="'#df1010'" [useDxTooltip]="true"
               (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">

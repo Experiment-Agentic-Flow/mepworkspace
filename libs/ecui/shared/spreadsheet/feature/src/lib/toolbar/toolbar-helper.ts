@@ -20,8 +20,8 @@ export class ToolbarItem {
     public isCheckable = false) {
   }
 
-  static createSeparator(): ToolbarItem {
-    const toolbarItem = new ToolbarItem('', '', '');
+  static createSeparator(id: string): ToolbarItem {
+    const toolbarItem = new ToolbarItem(id, '', '');
     toolbarItem.isSeparator = true;
     return toolbarItem;
   }
