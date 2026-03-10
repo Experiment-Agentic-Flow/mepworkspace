@@ -60,7 +60,7 @@ export class NewIntegrationModal implements OnInit {
     document.querySelector<HTMLDialogElement>('#newIntegrationModal')?.close();
   }
 
-  private resetState() {
+  resetState() {
     this.showErrorMsg = false;
     this.selectedType = null;
   }

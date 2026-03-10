@@ -12,6 +12,6 @@ export class DistributorOnboardingService {
   constructor(@Inject(DISTRIBUTOR_ONBOARDING_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
 
   createIntegration(request: CreateIntegration): Observable<IntegrationCreated> {
-    return this.httpClient.post<IntegrationCreated>(`${this.baseUri}/Integrations`, request);
+    return this.httpClient.post<IntegrationCreated>(`${this.baseUri}/integrations`, request);
   }
 }
