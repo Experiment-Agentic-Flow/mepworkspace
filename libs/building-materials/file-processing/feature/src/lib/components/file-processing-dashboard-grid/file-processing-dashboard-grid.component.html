@@ -11,7 +11,6 @@
     [showBorders]="false"
     [columnMinWidth]="120"
     [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
-    [sorting]="{ mode: 'single' }"
   >
     <dxo-paging [pageSize]="20" />
     <dxo-pager [visible]="true" [showNavigationButtons]="true" />
@@ -24,7 +23,19 @@
       [groupIndex]="0"
       [autoExpandGroup]="true"
     />
-    <div *dxTemplate="let data of 'manufacturerGroupTemplate'" style="margin-left: 16px">{{ data.value }}</div>
+    <div *dxTemplate="let data of 'manufacturerGroupTemplate'" class="manufacturer-group-template ml-3">
+      <div class="w-100 h-100 d-flex flex-row justify-content-between align-items-center">
+        <p>{{ data.value }}</p>
+        <modus-wc-button
+          size="sm"
+          color="tertiary"
+          class="h-100 d-flex align-items-center open-btn-wrapper"
+          custom-class="d-flex flex-row-reverse mx-3"
+        >
+          <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
+        >
+      </div>
+    </div>
     <dxi-column dataField="id" caption="Job No" />
     <dxi-column dataField="fileName" caption="File Name" />
     <dxi-column dataField="manufacturerName" caption="Manufacturer" />
@@ -84,5 +95,20 @@
     <dxi-column dataField="uploadedAt" caption="Uploaded Date" dataType="date" format="MM/dd/yyyy" />
     <dxi-column dataField="countries" caption="Country" />
     <dxi-column dataField="currency" caption="Currency" />
+    <dxi-column
+      type="buttons"
+      caption=""
+      [fixed]="true"
+      fixedPosition="right"
+      [allowSorting]="false"
+      [allowResizing]="false"
+      [width]="120"
+      cellTemplate="actionsTemplate"
+    />
+    <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center">
+      <modus-wc-button size="sm" color="tertiary" custom-class="d-flex flex-row-reverse">
+        <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
+      >
+    </div>
   </dx-data-grid>
 </div>
