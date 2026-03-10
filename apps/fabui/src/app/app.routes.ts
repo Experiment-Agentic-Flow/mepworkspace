@@ -8,6 +8,20 @@ import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
 
+//---
+import {
+  ProjectListPageComponent,
+  ProjectDetailsPageComponent,
+  ProjectWizardPageComponent,
+  ProjectEditorPageComponent
+} from '@hcworkspace/fabui/projects/feature';
+import {
+  //Viewer3DPageComponent,
+  Viewer3DComponent,
+  DetachedBOMPanelComponent
+} from '@hcworkspace/fabui/viewer3D/feature';
+//---
+
 export const appRoutes: Route[] = [
   {
     path: '',
@@ -101,10 +115,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'projects',
-    loadComponent: () =>
-      import('libs/fabui/projects/feature/src/lib/components/projects/projects-page.component').then(
-        (m) => m.ProjectsPageComponent
-      ),
+    loadComponent: () => ProjectListPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -119,10 +130,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'projects/:projectId',
-    loadComponent: () =>
-      import('libs/fabui/projects/feature/src/lib/components/project-details/project-details.component').then(
-        (m) => m.ProjectDetailsComponent
-      ),
+    loadComponent: () => ProjectDetailsPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -136,11 +144,8 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'projects/edit/wizard',
-    loadComponent: () =>
-      import('libs/fabui/projects/feature/src/lib/components/project-wizard/project-wizard-page.component').then(
-        (m) => m.ProjectWizardPageComponent
-      ),
+    path: 'projects/new/wizard',
+    loadComponent: () => ProjectWizardPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -153,13 +158,24 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
-
+  {
+    path: 'projects/:projectId/editor',
+    loadComponent: () => ProjectEditorPageComponent,
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
   {
     path: '3Dviewer',
-    loadComponent: () =>
-      import('libs/fabui/viewer-3d/feature/src/lib/components/viewer-3d/viewer-3d.component').then(
-        (m) => m.Viewer3DComponent
-      ),
+    loadComponent: () => Viewer3DComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -174,10 +190,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'detached-bom',
-    loadComponent: () =>
-      import('libs/fabui/viewer-3d/feature/src/lib/components/viewer-3d/side-panel/detached-bom-panel/detached-bom-panel.component').then(
-        (m) => m.DetachedBOMPanelComponent
-      ),
+    loadComponent: () => DetachedBOMPanelComponent,
     // Authentication required but token synced from parent window in background
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {

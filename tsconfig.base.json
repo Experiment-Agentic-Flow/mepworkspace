@@ -25,6 +25,15 @@
       "@hcworkspace/building-materials/file-processing/model": [
         "libs/building-materials/file-processing/model/src/index.ts"
       ],
+      "@hcworkspace/building-materials-publications/file-generation/data-access": [
+        "libs/building-materials-publications/file-generation/data-access/src/index.ts"
+      ],
+      "@hcworkspace/building-materials-publications/file-generation/feature": [
+        "libs/building-materials-publications/file-generation/feature/src/index.ts"
+      ],
+      "@hcworkspace/building-materials-publications/file-generation/model": [
+        "libs/building-materials-publications/file-generation/model/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],
@@ -207,11 +216,14 @@
       "@hcworkspace/fabui/shared/api-messages/data-access": ["libs/fabui/shared/api-messages/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/feature": ["libs/fabui/shared/api-messages/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/model": ["libs/fabui/shared/api-messages/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/picklist/data-access": ["libs/fabui/shared/picklist/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/picklist/model": ["libs/fabui/shared/picklist/model/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
-      "@hcworkspace/fabui/projects/models": ["libs/fabui/projects/model/src/index.ts"],
+      "@hcworkspace/fabui/projects/feature": ["libs/fabui/projects/feature/src/index.ts"],
+      "@hcworkspace/fabui/projects/model": ["libs/fabui/projects/model/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/data-access": ["libs/fabui/viewer-3d/data-access/src/index.ts"],
-      "@hcworkspace/fabui/viewer3D/models": ["libs/fabui/viewer-3d/model/src/index.ts"],
-
+      "@hcworkspace/fabui/viewer3D/feature": ["libs/fabui/viewer-3d/feature/src/index.ts"],
+      "@hcworkspace/fabui/viewer3D/model": ["libs/fabui/viewer-3d/model/src/index.ts"],
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],

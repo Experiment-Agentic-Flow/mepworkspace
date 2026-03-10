@@ -1,0 +1,23 @@
+{
+  "name": "fabui-shared-picklist-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/shared/picklist/data-access/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:data-access", "scope:fabui-shared-picklist"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/shared/picklist/data-access/**/*.ts", "libs/fabui/shared/picklist/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/shared/picklist/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-shared-picklist-data-access"]
+    }
+  }
+}

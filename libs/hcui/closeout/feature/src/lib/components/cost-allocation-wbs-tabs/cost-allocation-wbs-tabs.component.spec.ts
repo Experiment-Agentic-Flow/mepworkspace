@@ -13,15 +13,17 @@ import { MockModule } from 'ng-mocks';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { CostAllocation, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('CostAllocationWbsTabsComponent', () => {
   let component: CostAllocationWbsTabsComponent;
   let fixture: ComponentFixture<CostAllocationWbsTabsComponent>;
-  let mockEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
+  let mockHcuiEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
   let mockWbsApi: jest.Mocked<HcuiWbsApi>;
   let mockLocalStorageService: jest.Mocked<LocalStorageService>;
-  let mockCloseoutFacade: { costAllocations: jest.Mock; updateCostAllocation: jest.Mock };
+  let mockCloseoutFacade: { costAllocations: jest.Mock; updateCostAllocation: jest.Mock; deleteWbsCostAllocation: jest.Mock };
+  let mockEstimatesApi: { selectedEstimateId: jest.Mock };
 
   const mockWbsTrees = [
     { name: 'Area', id: '1', color: '#000000' },
@@ -57,7 +59,7 @@ describe('CostAllocationWbsTabsComponent', () => {
   };
 
   beforeEach(async () => {
-    mockEstimatesApi = {
+    mockHcuiEstimatesApi = {
       estimateWbsTreeList: jest.fn().mockReturnValue(mockWbsTrees),
       currencySymbol$: of('$'),
     } as any;
@@ -79,6 +81,11 @@ describe('CostAllocationWbsTabsComponent', () => {
     mockCloseoutFacade = {
       costAllocations: jest.fn().mockReturnValue([]),
       updateCostAllocation: jest.fn(),
+      deleteWbsCostAllocation: jest.fn(),
+    };
+
+    mockEstimatesApi = {
+      selectedEstimateId: jest.fn().mockReturnValue('estimate-123'),
     };
 
     await TestBed.configureTestingModule({
@@ -106,7 +113,7 @@ describe('CostAllocationWbsTabsComponent', () => {
         }),
       ],
       providers: [
-        { provide: HcuiEstimatesApi, useValue: mockEstimatesApi },
+        { provide: HcuiEstimatesApi, useValue: mockHcuiEstimatesApi },
         { provide: HcuiWbsApi, useValue: mockWbsApi },
         { provide: LocalStorageService, useValue: mockLocalStorageService },
         {
@@ -114,6 +121,7 @@ describe('CostAllocationWbsTabsComponent', () => {
           useValue: { userSettings: signal({}), updateUserSettings: jest.fn() },
         },
         { provide: CloseoutFacade, useValue: mockCloseoutFacade },
+        { provide: EstimatesApi, useValue: mockEstimatesApi },
         provideZoneChangeDetection(),
       ],
     })
@@ -186,7 +194,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should produce empty tabs and undefined activeTabId when estimateWbsTreeList returns null', () => {
-      mockEstimatesApi.estimateWbsTreeList = signal(null) as any;
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal(null) as any;
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
@@ -198,7 +206,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('WBS data field name mapping', () => {
     it('should map "Work Breakdown" tree name to "workBreakdown1"', () => {
-      mockEstimatesApi.estimateWbsTreeList = signal([{ name: 'Work Breakdown', id: 'wb1', color: '#000000' }]) as any;
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal([{ name: 'Work Breakdown', id: 'wb1', color: '#000000' }]) as any;
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
@@ -207,7 +215,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should lowercase the first character for non-mapped tree names', () => {
-      mockEstimatesApi.estimateWbsTreeList = signal([{ name: 'Phase', id: 'ph1', color: '#000000' }]) as any;
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal([{ name: 'Phase', id: 'ph1', color: '#000000' }]) as any;
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
@@ -364,7 +372,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should not populate allWbsTagsByTree when estimateWbsTreeList is empty', () => {
-      mockEstimatesApi.estimateWbsTreeList = signal([]) as any;
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal([]) as any;
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
@@ -381,7 +389,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should reflect a different currency symbol when the source emits one', () => {
-      mockEstimatesApi.currencySymbol$ = of('£') as any;
+      mockHcuiEstimatesApi.currencySymbol$ = of('£') as any;
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       expect(newFixture.componentInstance.currencySymbol()).toBe('£');
     });
@@ -457,7 +465,13 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       component.ngAfterViewInit();
 
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(expect.any(Array), expect.any(Function), expect.any(Function));
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
+        expect.any(Array), 
+        expect.any(Function),
+        expect.any(Function),
+        expect.any(Function),
+        expect.anything(), 
+        expect.any(Function));
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -544,7 +558,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should set categoryWbsTagId to the id of the active WBS tree', () => {
       const areaTree = { name: 'Area', id: 'area-tree-id', color: '#000000' };
-      mockEstimatesApi.estimateWbsTreeList.mockReturnValue([areaTree]);
+      mockHcuiEstimatesApi.estimateWbsTreeList.mockReturnValue([areaTree]);
 
       component.onCreateNewTagClick();
 
@@ -716,6 +730,83 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       expect(result.allocatedPercentage).toBe(33);
       expect(result.allocatedCost).toBe(330);
+    });
+  });
+
+  describe('onClearClick', () => {
+    it('should not call deleteWbsCostAllocation when selectedItemKeys is empty', () => {
+      component.selectedItemKeys.set([]);
+
+      component.onClearClick();
+
+      expect(mockCloseoutFacade.deleteWbsCostAllocation).not.toHaveBeenCalled();
+    });
+
+    it('should not call deleteWbsCostAllocation when selectedItemKeys is undefined/null equivalent', () => {
+      component.selectedItemKeys.set(null as any);
+
+      component.onClearClick();
+
+      expect(mockCloseoutFacade.deleteWbsCostAllocation).not.toHaveBeenCalled();
+    });
+
+    it('should call deleteWbsCostAllocation with correct request when items are selected', () => {
+      const selectedAllocations: CostAllocation[] = [
+        { id: 'ca-1', wbsCostAllocations: [] } as any,
+        { id: 'ca-2', wbsCostAllocations: [] } as any,
+      ];
+      fixture.componentRef.setInput('selectedCostAllocations', selectedAllocations);
+      component.selectedItemKeys.set(['tag-1', 'tag-2']);
+
+      component.onClearClick();
+
+      const expectedRequest: DeleteWbsCostAllocationRequest = {
+        estimateId: 'estimate-123',
+        costAllocationIds: ['ca-1', 'ca-2'],
+        tagIds: ['tag-1', 'tag-2'],
+      };
+      expect(mockCloseoutFacade.deleteWbsCostAllocation).toHaveBeenCalledWith(expectedRequest);
+    });
+
+    it('should use selectedEstimateId from EstimatesApi', () => {
+      mockEstimatesApi.selectedEstimateId.mockReturnValue('different-estimate-456');
+      const selectedAllocations: CostAllocation[] = [{ id: 'ca-1', wbsCostAllocations: [] } as any];
+      fixture.componentRef.setInput('selectedCostAllocations', selectedAllocations);
+      component.selectedItemKeys.set(['tag-1']);
+
+      component.onClearClick();
+
+      expect(mockCloseoutFacade.deleteWbsCostAllocation).toHaveBeenCalledWith(
+        expect.objectContaining({ estimateId: 'different-estimate-456' })
+      );
+    });
+
+    it('should include all selected cost allocation IDs in the request', () => {
+      const selectedAllocations: CostAllocation[] = [
+        { id: 'ca-1', wbsCostAllocations: [] } as any,
+        { id: 'ca-2', wbsCostAllocations: [] } as any,
+        { id: 'ca-3', wbsCostAllocations: [] } as any,
+      ];
+      fixture.componentRef.setInput('selectedCostAllocations', selectedAllocations);
+      component.selectedItemKeys.set(['tag-1']);
+
+      component.onClearClick();
+
+      expect(mockCloseoutFacade.deleteWbsCostAllocation).toHaveBeenCalledWith(
+        expect.objectContaining({ costAllocationIds: ['ca-1', 'ca-2', 'ca-3'] })
+      );
+    });
+
+    it('should include all selected tag IDs in the request', () => {
+      const selectedAllocations: CostAllocation[] = [{ id: 'ca-1', wbsCostAllocations: [] } as any];
+      fixture.componentRef.setInput('selectedCostAllocations', selectedAllocations);
+      component.selectedItemKeys.set(['tag-1', 'tag-2', 'tag-3']);
+
+      component.onClearClick();
+
+      expect(mockCloseoutFacade.deleteWbsCostAllocation).toHaveBeenCalledWith(
+        expect.objectContaining({ tagIds: ['tag-1', 'tag-2', 'tag-3'] })
+      );
     });
   });
 });

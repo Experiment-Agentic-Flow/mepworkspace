@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { WorkbenchAssembliesSearchConfigFactory } from '../search-config/workbench-assemblies-search-config.factory';
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
 
-
 /**
  * `WorkbenchAssembliesApiService`
  * Implements the WorkbenchAssembliesApi interface that provides access to license related state and operations
@@ -16,9 +15,7 @@ import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-p
   providedIn: 'root',
 })
 export class WorkbenchAssembliesApiService implements WorkbenchAssembliesApi {
-  constructor(
-    private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory
-) {}
+  constructor(private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory) {}
 
   getSearchConfig(): Observable<ContentSearchProviderConfig> {
     return this.workbenchAssembliesSearchConfigFactory.getSearchConfig();
@@ -26,5 +23,9 @@ export class WorkbenchAssembliesApiService implements WorkbenchAssembliesApi {
 
   getDesignationsSearchConfig(): Observable<ContentSearchProviderConfig> {
     return this.workbenchAssembliesSearchConfigFactory.getDesignationsSearchConfig();
+  }
+
+  getSpecializedAssembliesSearchConfig(): Observable<ContentSearchProviderConfig> {
+    return this.workbenchAssembliesSearchConfigFactory.getSpecializedAssembliesSearchConfig();
   }
 }
