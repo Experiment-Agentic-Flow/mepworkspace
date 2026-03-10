@@ -1,14 +1,10 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import {
-  AlternateItemsFacade,
-  EstimateLineItemSummaryService,
-  ReplacedItemDetail,
-} from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { AlternateItemsFacade, ReplacedItemDetail } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ItemDetails } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { ItemInfo } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { featureScopeName } from '../../../../transloco.scope';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 
 @Component({
@@ -16,7 +12,7 @@ import { Observable, Subject } from 'rxjs';
   templateUrl: './summary-description-template.component.html',
   styleUrls: ['./summary-description-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
   activeReplacedId;
@@ -35,15 +31,10 @@ export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
       filter((selectedReplacedItemDetail) => !!selectedReplacedItemDetail),
       map((selectedReplacedItemDetail) => this.setSummaryOriginalItemDetails(selectedReplacedItemDetail))
     );
-  }
 
-  onAlternateIconHover(replacedId: string) {
-    this.alternateItemDetailsForTooltip = new ItemDetails();
-    this.alternateItemsFacade.alternateItemSelected(replacedId);
     this.alternateItemsFacade.selectedReplacedItemDetail$
       .pipe(
         filter((detail) => !!detail),
-        take(1),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((detail) => {
@@ -55,6 +46,15 @@ export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
         };
         this.cdr.detectChanges();
       });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  onAlternateIconHover(replacedId: string) {
+    this.alternateItemsFacade.alternateItemSelected(replacedId);
   }
 
   onDescriptionClick(replaceId: string) {
@@ -88,9 +88,5 @@ export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
         fieldValue: replacedItemDetail.manufacturer,
       },
     ];
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
