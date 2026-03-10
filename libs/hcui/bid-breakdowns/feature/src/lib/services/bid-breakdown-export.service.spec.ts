@@ -99,11 +99,13 @@ describe('BidBreakdownExportService', () => {
       expect(mockWorkbook.addWorksheet).toHaveBeenCalled();
 
       // Verify exportDataGrid was called with correct parameters
-      expect(exportDataGrid).toHaveBeenCalledWith({
-        component: mockGridInstance,
-        worksheet: mockWorksheet,
-        selectedRowsOnly: false,
-      });
+      expect(exportDataGrid).toHaveBeenCalledWith(
+        expect.objectContaining({
+          component: mockGridInstance,
+          worksheet: mockWorksheet,
+          selectedRowsOnly: false,
+        })
+      );
 
       // Verify file was saved
       expect(mockWorkbook.xlsx.writeBuffer).toHaveBeenCalled();
@@ -247,6 +249,113 @@ describe('BidBreakdownExportService', () => {
 
       expect(exportDataGrid).toHaveBeenCalledTimes(2);
       expect(saveAs).toHaveBeenCalledTimes(2);
+    });
+
+    describe('customizeCell', () => {
+      beforeEach(() => {
+        (Workbook as jest.Mock).mockImplementation(() => mockWorkbook);
+      });
+
+      it('should pass customizeCell function to exportDataGrid', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          currencySymbol: '$',
+        });
+
+        const callArgs = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        expect(callArgs.customizeCell).toBeInstanceOf(Function);
+      });
+
+      it('should set excelCell.value with currency symbol for currency header cells', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          currencySymbol: '$',
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: 'Amount' };
+        customizeCell({
+          gridCell: { rowType: 'header', column: { headerCellTemplate: 'currencyHeaderCell', caption: 'Amount' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('Amount ($)');
+      });
+
+      it('should not update excelCell.value when currencySymbol is not provided', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: 'Amount' };
+        customizeCell({
+          gridCell: { rowType: 'header', column: { headerCellTemplate: 'currencyHeaderCell', caption: 'Amount' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('Amount');
+      });
+
+      it('should not update excelCell.value when rowType is not header', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          currencySymbol: '$',
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: 'original' };
+        customizeCell({
+          gridCell: { rowType: 'data', column: { headerCellTemplate: 'currencyHeaderCell', caption: 'Amount' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('original');
+      });
+
+      it('should not update excelCell.value when headerCellTemplate is not currencyHeaderCell', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          currencySymbol: '$',
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: 'original' };
+        customizeCell({
+          gridCell: { rowType: 'header', column: { headerCellTemplate: 'otherTemplate', caption: 'Amount' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('original');
+      });
+
+      it('should not update excelCell.value when column is undefined', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          currencySymbol: '$',
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: 'original' };
+        customizeCell({
+          gridCell: { rowType: 'header', column: undefined },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe('original');
+      });
     });
   });
 });

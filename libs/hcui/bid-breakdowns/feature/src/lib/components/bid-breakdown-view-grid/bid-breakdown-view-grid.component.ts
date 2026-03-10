@@ -54,6 +54,7 @@ export class BidBreakdownViewGridComponent implements OnInit {
       gridInstance: this.mepGrid.dxGrid.instance,
       estimateName: this.selectedEstimateName(),
       bidBreakdownName: this.bidBreakdownName(),
+      currencySymbol: this.gridOptions.currencySymbol,
     });
   }
 }

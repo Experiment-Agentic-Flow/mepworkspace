@@ -18,10 +18,12 @@ export class BidBreakdownExportService {
     gridInstance,
     estimateName,
     bidBreakdownName,
+    currencySymbol,
   }: {
     gridInstance: dxDataGrid;
     estimateName: string;
     bidBreakdownName: string;
+    currencySymbol?: string;
   }) {
     const now = new Date();
     // Format: YYYY-MM-DD-HH-mm
@@ -36,6 +38,11 @@ export class BidBreakdownExportService {
         component: gridInstance,
         worksheet,
         selectedRowsOnly: false,
+        customizeCell: ({ gridCell, excelCell }) => {
+          if (gridCell.rowType === 'header' && gridCell.column?.headerCellTemplate === 'currencyHeaderCell' && currencySymbol) {
+            excelCell.value = `${gridCell.column.caption} (${currencySymbol})`;
+          }
+        },
       });
       const buffer = await workbook.xlsx.writeBuffer();
       saveAs(new Blob([buffer], { type: 'application/octet-stream' }), filename);
