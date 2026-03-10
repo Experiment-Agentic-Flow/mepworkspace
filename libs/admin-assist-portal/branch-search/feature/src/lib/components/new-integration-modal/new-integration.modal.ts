@@ -1,8 +1,9 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, OnDestroy } from "@angular/core";
 import { CompanySummary, CreateIntegration, IntegrationTypeEnum, ToastMessageConfig } from "@hcworkspace/admin-assist-portal/app";
 import { StateService } from "../../application-services/state.service";
 import { Router } from "@angular/router";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-new-integration-modal',
@@ -10,16 +11,18 @@ import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settin
   styleUrl: './new-integration.modal.scss',
   standalone: false
 })
-export class NewIntegrationModal implements OnInit { 
+export class NewIntegrationModal implements OnInit, OnDestroy {
   isBusy: boolean = false;
   showErrorMsg: boolean = false;
   company: CompanySummary | null = null;
   selectedType: IntegrationTypeEnum | null = null;
 
+  private destroy$ = new Subject<void>();
+
   constructor(private stateService: StateService, private router: Router) {}
 
   ngOnInit(): void {
-    this.stateService.openCreateIntegrationModal$.subscribe((action) => {
+    this.stateService.openCreateIntegrationModal$.pipe(takeUntil(this.destroy$)).subscribe((action) => {
       this.resetState();
 
       this.company = action.company;
@@ -42,12 +45,12 @@ export class NewIntegrationModal implements OnInit {
       } as CreateIntegration;
       this.stateService.createIntegration(request);
 
-      this.stateService.isCreateIntegrationSuccess$.subscribe(() => {
+      this.stateService.isCreateIntegrationSuccess$.pipe(takeUntil(this.destroy$)).subscribe(() => {
         this.isBusy = false;
         this.router.navigate(['/', AdminAssistPortalRoutes.DistributorIntegrations]);
       });
 
-      this.stateService.isCreateIntegrationFailure$.subscribe(() => {
+      this.stateService.isCreateIntegrationFailure$.pipe(takeUntil(this.destroy$)).subscribe(() => {
         this.isBusy = false;
         this.stateService.showToastMessage(new ToastMessageConfig('Error: Distributor Integration Start failed.', 'error'));
       });
@@ -63,5 +66,10 @@ export class NewIntegrationModal implements OnInit {
   resetState() {
     this.showErrorMsg = false;
     this.selectedType = null;
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
