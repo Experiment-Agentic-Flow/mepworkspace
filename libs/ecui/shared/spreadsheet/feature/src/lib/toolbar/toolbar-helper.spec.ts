@@ -20,12 +20,11 @@ describe('ToolbarItem', () => {
     })
 
     it('should create a separator', () => {
-        const item = ToolbarItem.createSeparator();
+        const item = ToolbarItem.createSeparator('separator-id');
         expect(item).toBeDefined();
         expect(item.isSeparator).toBe(true);
     })
 });
-
 
 describe('ToolbarHelper', () => {
     it('Coverage', () => {
