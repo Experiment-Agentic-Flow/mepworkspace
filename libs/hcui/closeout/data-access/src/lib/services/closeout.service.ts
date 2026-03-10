@@ -11,7 +11,7 @@ import {
 } from '../models/index';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
-import { CostAllocation, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable({
   providedIn: 'root'
@@ -206,5 +206,11 @@ export class CloseoutService {
       `${this.closeoutBaseUri}/costallocation`,
       update
     );
+  }
+
+  deleteCostAllocation(deleteWbsCostAllocationRequest: DeleteWbsCostAllocationRequest): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.closeoutBaseUri}/costallocation`, {
+      body: deleteWbsCostAllocationRequest,
+    });
   }
 }

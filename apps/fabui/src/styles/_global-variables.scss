@@ -1,0 +1,270 @@
+// ============================================================================
+// FAB UI Global Variables
+// ============================================================================
+//
+// SINGLE SOURCE OF TRUTH for all theme-aware values.
+// If a value changes between light and dark mode, it MUST be defined here.
+//
+// Naming convention: --fab-{category}-{element}-{variant}
+//   Categories: color, shadow
+//   Elements:   surface, text, border, interactive, status, nav, overlay
+//   Variants:   page, primary, secondary, tertiary, strong, subtle, etc.
+//
+// Components should use these variables via var(--fab-...) and should NEVER
+// need :host-context([data-theme='...']) blocks for color/shadow theming.
+//
+// ============================================================================
+
+// ─── MODUS WC OVERRIDES ────────────────────────────────────────────────────
+// These override the Modus Web Components' built-in CSS variables to match
+// our custom design. Modus WC components read these automatically.
+// Keep these in sync with the --fab-color-surface-* variables below.
+// ────────────────────────────────────────────────────────────────────────────
+
+// ─── LIGHT THEMES ──────────────────────────────────────────────────────────
+
+:root {
+
+  // ── Modus WC base color overrides ──
+  --modus-wc-color-base-page: #f9fafb;
+  --modus-wc-color-base-100: #fff;
+  --modus-wc-color-base-200: #f1f1f6;
+  --modus-wc-color-base-300: #e0e1e9;
+
+  // ── Surface variables ──
+  // Use for backgrounds of containers, cards, panels, pages
+  --fab-color-surface-page: #f9fafb;       // Main page background
+  --fab-color-surface-primary: #ffffff;     // Cards, panels, modals
+  --fab-color-surface-secondary: #f1f1f6;  // Hover states, secondary areas
+  --fab-color-surface-tertiary: #e0e1e9;   // Disabled backgrounds, dividers
+
+  // ── Text variables ──
+  // Use for typography and icon colors
+  --fab-color-text-primary: #171c1e;       // Headings, primary text
+  --fab-color-text-secondary: #6a6e79;     // Labels, descriptions, captions
+  --fab-color-text-tertiary: #90939f;      // Placeholders, hints
+  --fab-color-text-disabled: #b7b9c3;      // Disabled text
+  --fab-color-text-inverse: #ffffff;       // Text on dark/colored backgrounds
+
+  // ── Border variables ──
+  // Use for borders, dividers, separators
+  --fab-color-border-default: #e0e1e9;     // Standard borders (cards, panels, dividers)
+  --fab-color-border-strong: #b7b9c3;      // Emphasized borders (inputs, active elements)
+  --fab-color-border-subtle: #f1f1f6;      // Very light borders (section separators)
+
+  // ── Interactive variables ──
+  // Use for buttons, links, interactive elements
+  --fab-color-interactive-primary: #0063a3;  // Primary actions, links
+  --fab-color-interactive-hover: #004f83;    // Hover state for primary interactive
+  --fab-color-interactive-active: #0e416c;   // Active/pressed state
+  --fab-color-interactive-pale: #dcedf9;     // Primary pale background (hover rows, badges)
+  --fab-color-row-alt: rgba(249, 250, 251, 0.5);
+  --fab-color-selection-subtle: rgba(0, 99, 163, 0.04);
+  --fab-color-selection: rgba(0, 99, 163, 0.08);
+  --fab-color-selection-strong: rgba(0, 99, 163, 0.12);
+
+  // ── Status variables ──
+  // Use for alerts, validation, notifications
+  --fab-color-status-error: #da212c;
+  --fab-color-status-error-bg: #fbd4d7;
+  --fab-color-status-success: #1e8a44;
+  --fab-color-status-success-bg: #e0eccf;
+  --fab-color-status-warning: #fbad26;
+  --fab-color-status-warning-bg: #fff5e4;
+  --fab-color-status-info: #0063a3;
+  --fab-color-status-info-bg: #dcedf9;
+
+  // ── Warning banner variables ──
+  // Use for inline warning messages/banners
+  --fab-warning-background: #fff4e5;
+  --fab-warning-border: #f5a623;
+  --fab-warning-text: #252a2e;
+  --fab-warning-icon: #f5a623;
+
+  // ── Navigation variables ──
+  --fab-color-nav-bg: #ffffff;
+  --modus-side-navigation-bg: #ffffff;
+
+  // ── Shadow variables ──
+  // Use for elevation and depth — automatically darker in dark mode
+  --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --fab-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --fab-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.24);
+  --fab-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fab-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --fab-shadow-panel-floating: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --fab-shadow-panel-docked: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --fab-shadow-navbar: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --fab-shadow-toolbar: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --fab-shadow-dropdown: 0 4px 10px rgba(0, 0, 0, 0.12);
+  --fab-shadow-focus-ring: 0 0 0 2px rgba(0, 99, 163, 0.2);
+  --fab-shadow-overlay: rgba(37, 41, 51, 0.7);
+
+  // ── Overlay variables ──
+  --fab-overlay-backdrop: rgba(0, 0, 0, 0.5);
+}
+
+// ─── DARK THEMES ───────────────────────────────────────────────────────────
+
+@media (prefers-color-scheme: dark) {
+:root {
+
+  // ── Modus WC base color overrides ──
+  --modus-wc-color-base-page: #171c1e;
+  --modus-wc-color-base-100: #252a2e;
+  --modus-wc-color-base-200: #353a40;
+  --modus-wc-color-base-300: #464b52;
+  --modus-wc-color-base-content: #f1f1f6;
+  --modus-wc-color-base-content-secondary: #b7b9c3;
+
+  // ── Surface variables ──
+  --fab-color-surface-page: #171c1e;
+  --fab-color-surface-primary: #252a2e;
+  --fab-color-surface-secondary: #353a40;
+  --fab-color-surface-tertiary: #464b52;
+
+  // ── Text variables ──
+  --fab-color-text-primary: #f1f1f6;
+  --fab-color-text-secondary: #b7b9c3;
+  --fab-color-text-tertiary: #90939f;
+  --fab-color-text-disabled: #6a6e79;
+  --fab-color-text-inverse: #171c1e;
+
+  // ── Border variables ──
+  --fab-color-border-default: #464b52;
+  --fab-color-border-strong: #6a6e79;
+  --fab-color-border-subtle: #353a40;
+
+  // ── Interactive variables ──
+  --fab-color-interactive-primary: #4da6ff;
+  --fab-color-interactive-hover: #7abfff;
+  --fab-color-interactive-active: #2196f3;
+  --fab-color-interactive-pale: rgba(77, 166, 255, 0.15);
+  --fab-color-row-alt: rgba(53, 58, 64, 0.6);
+  --fab-color-selection-subtle: rgba(77, 166, 255, 0.08);
+  --fab-color-selection: rgba(77, 166, 255, 0.14);
+  --fab-color-selection-strong: rgba(77, 166, 255, 0.2);
+
+  // ── Status variables ──
+  --fab-color-status-error: #e86363;
+  --fab-color-status-error-bg: rgba(218, 33, 44, 0.15);
+  --fab-color-status-success: #4ea646;
+  --fab-color-status-success-bg: rgba(30, 138, 68, 0.15);
+  --fab-color-status-warning: #fec157;
+  --fab-color-status-warning-bg: rgba(251, 173, 38, 0.15);
+  --fab-color-status-info: #4da6ff;
+  --fab-color-status-info-bg: rgba(0, 99, 163, 0.15);
+
+  // ── Warning banner variables ──
+  --fab-warning-background: rgba(232, 119, 34, 0.15);
+  --fab-warning-border: #e87722;
+  --fab-warning-text: #f1f1f6;
+  --fab-warning-icon: #e87722;
+
+  // ── Navigation variables ──
+  --fab-color-nav-bg: #171c1e;
+  --modus-side-navigation-bg: #171c1e;
+
+  // ── Shadow variables ──
+  --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --fab-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --fab-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --fab-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --fab-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --fab-shadow-panel-floating: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --fab-shadow-panel-docked: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --fab-shadow-navbar: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --fab-shadow-toolbar: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --fab-shadow-dropdown: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --fab-shadow-focus-ring: 0 0 0 2px rgba(77, 166, 255, 0.25);
+  --fab-shadow-overlay: rgba(0, 0, 0, 0.8);
+
+  // ── Overlay variables ──
+  --fab-overlay-backdrop: rgba(0, 0, 0, 0.7);
+}
+}
+
+// ============================================================================
+// STRUCTURAL CONSTANTS
+// ============================================================================
+// These do NOT change between light/dark mode. They are layout dimensions,
+// z-index layers, and border-radius values that are repeated across many
+// components. Defining them once prevents magic numbers and makes updates safe.
+// ============================================================================
+
+:root {
+
+  // ─── Layout Dimensions ───────────────────────────────────────────────────
+
+  --fab-navbar-height: 56px;
+  --fab-sidenav-width: 256px;
+  --fab-sidenav-collapsed-width: 4rem;
+
+  // ─── Motion Tokens ─────────────────────────────────────────────────────────
+  // Shared motion primitives for navigation and panel interactions.
+  --fab-motion-duration-standard: 200ms;
+  --fab-motion-duration-fast: 150ms;
+  --fab-motion-duration-slow: 300ms;
+  --fab-motion-duration-hover: var(--fab-motion-duration-fast);
+  --fab-motion-duration-sidenav: var(--fab-motion-duration-standard);
+  --fab-motion-duration-panel: var(--fab-motion-duration-standard);
+  --fab-motion-ease-standard: ease-out;
+  --fab-motion-ease-exit: ease-in;
+  --fab-motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  // ─── Z-Index Layers ──────────────────────────────────────────────────────
+  // Named layering system — use these instead of magic numbers.
+  // Lower values (1-100) are component-local and don't need variables.
+
+  --fab-z-sidenav: 999;
+  --fab-z-overlay: 1000;
+  --fab-z-panel: 1001;
+  --fab-z-navbar: 1002;
+  --fab-z-fixed-header: 1005;
+  --fab-z-backdrop: 1049;
+  --fab-z-sheet: 1060;
+  --fab-z-fab: 1061;
+  --fab-z-popover: 1065;
+  --fab-z-tooltip: 1070;
+  --fab-z-toast: 1080;
+  --fab-z-modal: 9999;
+
+  // ─── Border Radius Scale ─────────────────────────────────────────────────
+
+  --fab-radius-sm: 0.25rem;    // 4px — small elements, chips, tags
+  --fab-radius-md: 0.375rem;   // 6px — inputs, standard cards (Modus default)
+  --fab-radius-lg: 0.5rem;     // 8px — panels, larger cards
+  --fab-radius-xl: 0.75rem;    // 12px — modals, large containers
+  --fab-radius-full: 9999px;   // pills, fully rounded
+
+  // ─── Breakpoints (documentation + JS/CSS parity) ─────────────────────────
+  // Note: CSS variables cannot be used directly in media query declarations.
+  // Keep these aligned with Sass constants in _mixins.scss and TS constants.
+  --fab-breakpoint-mobile: 768px;
+  --fab-breakpoint-tablet: 1024px;
+  --fab-breakpoint-desktop: 1200px;
+
+  // ─── Spacing Scale ────────────────────────────────────────────────────────
+  --fab-space-1: 0.25rem;   // 4px
+  --fab-space-2: 0.5rem;    // 8px
+  --fab-space-3: 0.75rem;   // 12px
+  --fab-space-4: 1rem;      // 16px
+  --fab-space-5: 1.25rem;   // 20px
+  --fab-space-6: 1.5rem;    // 24px
+  --fab-space-8: 2rem;      // 32px
+
+  // ─── Opacity Primitives ─────────────────────────────────────────────────────
+  --fab-opacity-disabled: 0.6;
+  --fab-opacity-muted: 0.75;
+  --fab-opacity-overlay-light: 0.5;
+  --fab-opacity-overlay-dark: 0.7;
+
+  // ─── Typography Scale (for legacy one-offs) ──────────────────────────────
+  --fab-font-size-2xs: 0.625rem;   // 10px
+  --fab-font-size-xs: 0.6875rem;   // 11px
+  --fab-font-size-sm: 0.75rem;     // 12px
+  --fab-font-size-md: 0.8125rem;   // 13px
+  --fab-font-size-base: 0.875rem;  // 14px
+}

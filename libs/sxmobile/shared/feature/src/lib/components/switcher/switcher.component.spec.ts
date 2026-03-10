@@ -190,4 +190,21 @@ describe('SwitcherComponent', () => {
       expect(component.dropdownOpen).toBe(true);
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should call documentClickListener when it exists', () => {
+      const listenerMock = jest.fn();
+      (component as any).documentClickListener = listenerMock;
+
+      component.ngOnDestroy();
+
+      expect(listenerMock).toHaveBeenCalled();
+    });
+
+    it('should not throw when documentClickListener is missing', () => {
+      (component as any).documentClickListener = undefined;
+
+      expect(() => component.ngOnDestroy()).not.toThrow();
+    });
+  });
 });

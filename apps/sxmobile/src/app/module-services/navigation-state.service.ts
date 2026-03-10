@@ -23,12 +23,12 @@ export class NavigationStateService implements StateService {
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
 
   constructor(
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private customerFacade: CustomerFacade,
-    private menuConfigFactory: MenuConfigFactory,
-    private navigationFacade: NavigationFacade,
-    private breakpointObserver: BreakpointObserver,
-    private router: Router
+    private readonly mepAuthenticationFacade: MepAuthenticateFacade,
+    private readonly customerFacade: CustomerFacade,
+    private readonly menuConfigFactory: MenuConfigFactory,
+    private readonly navigationFacade: NavigationFacade,
+    private readonly breakpointObserver: BreakpointObserver,
+    private readonly router: Router
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);

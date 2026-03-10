@@ -578,6 +578,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
+
+        if (this.selectedRows.value[0]?.isAssembly) {
+          this.onRowUpdated({ key: this.selectedRows.value[0].id });
+        }
+
         if (isUnlinkedSuccessfully) {
           const unlinkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
