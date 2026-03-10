@@ -64,5 +64,9 @@
       "markupQty": "Supplément / Qté",
       "adjustmentsQty": "Ajustements / Qté"
     }
+  },
+  "export": {
+    "downloadTooltip": "Télécharger la répartition des offres",
+    "failed": "Échec du téléchargement de la répartition des offres"
   }
 }
