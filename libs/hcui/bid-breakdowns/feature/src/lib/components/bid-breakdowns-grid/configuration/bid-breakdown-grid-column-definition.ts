@@ -12,7 +12,7 @@ export class BidBreakdownGridColumnDefinition {
       this.getUnallocatedCostColumn(),
       this.getGroupedByColumn(),
       this.getRoundTotalColumn(),
-      this.getAutoAllocationMethodColumn()
+      this.getAutoAllocationMethodColumn(),
     ];
   }
 
@@ -25,7 +25,6 @@ export class BidBreakdownGridColumnDefinition {
       sortOrder: 'asc',
     });
   }
-
   private getUnallocatedCostColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'unallocatedCost',
@@ -36,7 +35,6 @@ export class BidBreakdownGridColumnDefinition {
       alignment: 'right',
     });
   }
-
   private getGroupedByColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'groupedBy',
