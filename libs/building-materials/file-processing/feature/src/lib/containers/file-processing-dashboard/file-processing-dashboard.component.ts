@@ -28,6 +28,7 @@ export class FileProcessingDashboardComponent implements OnInit {
   readonly fileProcessingFacade = inject(FileProcessingFacade);
 
   readonly uploadFileModal = viewChild(UploadFileModalComponent);
+  readonly dashboardGrid = viewChild(FileProcessingDashboardGridComponent);
 
   readonly files = toSignal(this.fileProcessingFacade.fileProcessingJobs$);
 
@@ -37,5 +38,9 @@ export class FileProcessingDashboardComponent implements OnInit {
 
   openModal(): void {
     this.uploadFileModal()?.openModal();
+  }
+
+  expandAll(): void {
+    this.dashboardGrid()?.expandAll();
   }
 }
