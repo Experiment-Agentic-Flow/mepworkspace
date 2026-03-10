@@ -1,11 +1,9 @@
 import { inject, Injectable, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import DataSource from 'devextreme/data/data_source';
 import { BidBreakdownViewGridColumnDefinition } from './bid-breakdown-view-grid-column-definition';
 import { TranslocoService } from '@jsverse/transloco';
 import { defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -19,9 +17,11 @@ export class BidBreakdownViewGridConfig {
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
 
-  getGridOptions(dataSource: DataSource | BidBreakdownView[], messageTemplate?: TemplateRef<any>, downloadBidBreakdownTemplate: TemplateRef<unknown> | null = null): MEPGridOptions {
+  getGridOptions(
+    messageTemplate?: TemplateRef<any>,
+    downloadBidBreakdownTemplate: TemplateRef<unknown> | null = null
+  ): MEPGridOptions {
     const options = createGridOptions({
-      dataSource: dataSource,
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
       editing: {
@@ -60,7 +60,16 @@ export class BidBreakdownViewGridConfig {
     options.toolbarOptions.visible = true;
     options.toolbarOptions.showColumnPicker = true;
     options.toolbarOptions.columnPickerLocation = 'right';
+
     options.toolbarOptions.items = [
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'download-bid-breakdown',
+        dataProductId: 'downloadBidBreakdownButton',
+        htmlTemplateRef: downloadBidBreakdownTemplate,
+        tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
+        disabled: false,
+      },
       {
         ...defaultCustomButtonToolbarItem,
         visible: true,
@@ -71,14 +80,6 @@ export class BidBreakdownViewGridConfig {
         itemClicked: () => {
           this.router.navigate(['/estimate-closeout/cost-allocation']);
         },
-      },
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'download-bid-breakdown',
-        dataProductId: 'downloadBidBreakdownButton',
-        htmlTemplateRef: downloadBidBreakdownTemplate,
-        tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
-        disabled: false,
       },
     ];
   }
