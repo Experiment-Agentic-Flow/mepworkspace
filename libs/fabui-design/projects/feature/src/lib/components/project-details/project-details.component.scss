@@ -21,13 +21,17 @@
 
 // Content Container (controls visibility during loading)
 .content-container {
-  display: flex; // Create flex container for content-wrapper
+  display: flex;
   flex: 1;
-  min-height: 0; // Allow flex children to shrink
-  height: 100%; // Fill parent height
+  min-height: 0;
+  height: 100%;
   position: relative;
   transition: margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  overflow-y: auto; // Make this the scroll container
+  overflow-y: auto;
+
+  &.no-scroll {
+    overflow-y: hidden;
+  }
 
   &.hidden {
     display: none; // Hide content during initial load
@@ -46,7 +50,13 @@
 .content-wrapper {
   flex: 1;
   max-width: 100%;
-  min-width: 0; // Allow flex item to shrink below content size
+  min-width: 0;
+
+  &.fill-height {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
 }
 
 .toolbar-spacer {
@@ -411,6 +421,32 @@
 // ============================================================
 .scrollable-content {
   padding: 0 2rem 3rem 2rem;
+
+  &.fill-height {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+
+    fabui-work-packages {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .dashboard-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+
+      fabui-project-dashboard {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+  }
 }
 
 // ============================================================
@@ -456,6 +492,12 @@
 }
 
 // ============================================================
+// Dashboard Section
+// ============================================================
+.dashboard-section {
+  padding: 0;
+}
+
 // Corsa Views Section
 // ============================================================
 .corsa-views-section {

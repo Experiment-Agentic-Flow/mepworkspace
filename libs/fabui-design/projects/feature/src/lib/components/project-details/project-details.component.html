@@ -21,9 +21,10 @@
          [class.hidden]="loading() && !project()"
          [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
          [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
+         [class.no-scroll]="activeTab() === 'work-packages' || activeTab() === 'dashboard'"
          [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
       <!-- Content Wrapper (Left Column) -->
-      <div class="content-wrapper">
+      <div class="content-wrapper" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard'">
 
       <!-- Fixed Header Container -->
       <div class="fixed-header-container">
@@ -170,7 +171,28 @@
     </div>
 
     <!-- Scrollable Content Area -->
-    <div class="scrollable-content">
+    <div class="scrollable-content" [class.fill-height]="activeTab() === 'work-packages' || activeTab() === 'dashboard'">
+      <!-- Dashboard Tab -->
+      @if (activeTab() === 'dashboard') {
+        <div class="dashboard-section">
+          <fabui-project-dashboard
+            [project]="proj"
+            [progressPercentage]="progressPercentage()"
+            [totalWorkPackages]="totalWorkPackages()"
+            [completedWorkPackages]="completedWorkPackages()"
+            [activeWorkPackages]="activeWorkPackages()"
+            [teamMembers]="teamMembers()"
+            [totalModels]="totalModels()"
+            [recentWorkPackages]="recentWorkPackages()"
+            [models]="dashboardModels()"
+            [loadingModels]="loadingModels()"
+            (openViewer)="onOpenViewerFromDashboard()"
+            (openModel)="onOpenModelFromDashboard($event)"
+            (viewAllWorkPackages)="onSwitchToWorkPackagesTab()"
+          />
+        </div>
+      }
+
       <!-- Corsa Views Tab -->
       <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Content -->
       @if (activeTab() === 'corsa-views' && showCorsaViews()) {
