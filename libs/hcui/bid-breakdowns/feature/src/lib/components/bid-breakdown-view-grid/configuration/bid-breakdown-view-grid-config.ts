@@ -64,7 +64,7 @@ export class BidBreakdownViewGridConfig {
     options.toolbarOptions.items = [
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'download-bid-breakdown',
+        id: 'downloadBidBreakdown',
         dataProductId: 'downloadBidBreakdownButton',
         htmlTemplateRef: downloadBidBreakdownTemplate,
         tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
