@@ -199,6 +199,21 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
+  describe('Close Button', () => {
+    it('should pass showCloseBtn configuration to the slider panel', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.showCloseBtn = false;
+      fixture.detectChanges();
+
+      const sharedPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+
+      expect(sharedPanel.showCloseBtn).toBe(false);
+    });
+  });
+
   describe('onPanelCloseClicked', () => {
     it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
@@ -240,7 +255,7 @@ describe('TakeoffPanelComponent', () => {
       expect(takeoffPanelFacade.takeoffPanelCancelled).toHaveBeenCalled();
     });
 
-    describe('ConfirmCancelEnabled is true', () => {
+    describe('Confirm cancellation', () => {
       it('should show cancel confirmation dialog with translated text', () => {
         const mepDialogService = TestBed.inject(MepDialogService);
 
@@ -302,6 +317,20 @@ describe('TakeoffPanelComponent', () => {
 
         expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
       });
+    });
+
+    it('should not show the confirmation dialog when confirmCancelEnabled is false', () => {
+      const mepDialogService = TestBed.inject(MepDialogService);
+      jest.spyOn(mepDialogService, 'customDialog');
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.confirmCancelEnabled = false;
+      fixture.detectChanges();
+
+      component.onCancelButtonClicked();
+
+      expect(mepDialogService.customDialog).not.toHaveBeenCalled();
     });
   });
 
