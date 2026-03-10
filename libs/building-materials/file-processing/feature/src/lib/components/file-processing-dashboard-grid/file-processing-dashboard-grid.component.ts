@@ -1,4 +1,5 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input, viewChild } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, input, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
   FileProcessingJobStatus,
@@ -32,6 +33,11 @@ export class FileProcessingDashboardGridComponent {
   readonly files = input<FileProcessingJob[]>([]);
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
+  private readonly router = inject(Router);
+
+  openMapping(): void {
+    this.router.navigate(['/mapping']);
+  }
 
   expandAll(): void {
     this.dataGrid()?.instance.expandAll(0);
