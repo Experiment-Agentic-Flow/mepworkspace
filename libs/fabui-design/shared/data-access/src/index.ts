@@ -21,6 +21,7 @@ export * from './lib/services/tag-standards.service';
 export * from './lib/services/trimble-materials.service';
 export * from './lib/services/panel-coordination.service';
 export * from './lib/services/wp-creation-context.service';
+export * from './lib/services/dashboard-model-context.service';
 export * from './lib/services/focus-navigation-context.service';
 
 // Models

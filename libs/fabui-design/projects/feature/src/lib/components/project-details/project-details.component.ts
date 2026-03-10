@@ -1,11 +1,13 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   HostListener,
+  Inject,
   OnInit,
   OnDestroy,
   signal,
@@ -14,7 +16,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
+import { DataAccessFacade, DashboardModelContextService, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
+import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import {
   ModusWcButtonComponent,
   ModusWcButtonGroupComponent,
@@ -26,6 +30,7 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
+import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
 import { WorkPackagesComponent } from '@hcworkspace/fabui-design/work-packages/feature';
 import { WorkPackagesService, WorkPackage as WpWorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
@@ -124,6 +129,7 @@ interface FilterOption {
     CountBadgeComponent,
     LabelBadgeComponent,
     ProjectDetailsToolbarPanelComponent,
+    ProjectDashboardComponent,
     WorkPackagesComponent,
   ],
   templateUrl: './project-details.component.html',
@@ -159,7 +165,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
-  activeTab = signal<'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('corsa-views');
+  activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('dashboard');
 
   // Feature flags
   showCorsaViews = signal(true); // Show Corsa Views feature
@@ -169,6 +175,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Tabs configuration for modus-wc-tabs
   tabs = computed(() => {
     const tabList: { id: string; label: string }[] = [];
+    tabList.push({ id: 'dashboard', label: 'Dashboard' });
     if (this.showCorsaViews()) {
       tabList.push({ id: 'corsa-views', label: 'Corsa Views' });
     }
@@ -385,10 +392,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     return files;
   });
 
-  totalModels = computed(() => {
-    const proj = this.project();
-    return proj ? this.allFiles().length : 0;
-  });
+  totalModels = computed(() => this.dashboardModels().length);
 
   totalWorkPackages = computed(() => {
     return this.projectWorkPackages().length;
@@ -436,10 +440,28 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Project tags
   projectTags = computed(() => this.project()?.tags || []);
 
+  // Dashboard: all non-complete work packages sorted by priority (ascending = highest first)
+  recentWorkPackages = computed(() => {
+    return [...this.projectWorkPackages()]
+      .sort((a, b) => a.priority - b.priority);
+  });
+
+  // Dashboard: Trimble Connect model files loaded from the project's TC project
+  dashboardModels = signal<DashboardModel[]>([]);
+  loadingModels = signal(false);
+
+  private tcProjectsService = inject(ProjectsService);
+  private dashboardModelContext = inject(DashboardModelContextService);
+
+  /** The real Trimble Connect project UUID resolved during model loading */
+  private resolvedTcProjectId: string | null = null;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private dataAccessFacade: DataAccessFacade
+    private dataAccessFacade: DataAccessFacade,
+    private httpClient: HttpClient,
+    @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
     // Get slug from route IMMEDIATELY in constructor
     const slug = this.route.snapshot.paramMap.get('slug');
@@ -469,6 +491,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
         if (foundProject) {
           this.loadProjectWorkPackages(foundProject.id);
+          this.loadProjectModels();
         } else {
           this.error.set(`Project "${currentSlug}" not found`);
         }
@@ -533,13 +556,43 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
+  onSwitchToWorkPackagesTab(): void {
+    this.activeTab.set('work-packages');
+  }
+
+  onOpenViewerFromDashboard(): void {
+    const proj = this.project();
+    if (proj?.trimbleConnectProjectId) {
+      this.router.navigate(['/viewer-3d'], {
+        queryParams: { projectId: proj.trimbleConnectProjectId },
+      });
+    } else {
+      this.router.navigate(['/viewer-3d']);
+    }
+  }
+
+  onOpenModelFromDashboard(model: DashboardModel): void {
+    const tcProjectId = this.resolvedTcProjectId;
+    if (!tcProjectId) return;
+
+    this.dashboardModelContext.setContext({
+      trimbleConnectProjectId: tcProjectId,
+      modelId: model.id,
+      modelName: model.name,
+    });
+
+    this.router.navigate(['/viewer-3d'], {
+      queryParams: { dashboardModel: 'true' },
+    });
+  }
+
   onTabChange(event: CustomEvent<{ previousTab: number; newTab: number }> | number): void {
     // Handle both CustomEvent (from modus-wc-tabs) and direct number
     // Modus 2.0 tabChange event returns { previousTab, newTab } in detail
     const index = typeof event === 'number' ? event : event.detail.newTab;
     const tab = this.tabs()[index];
     if (tab) {
-      this.activeTab.set(tab.id as 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings');
+      this.activeTab.set(tab.id as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings');
     }
   }
 
@@ -1339,6 +1392,95 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       .getWorkPackages({ projectId })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((wps) => this.projectWorkPackages.set(wps));
+  }
+
+  private readonly MODEL_EXTENSIONS = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.fbx', '.obj', '.stl'];
+  private readonly CONVERSION_EXTENSIONS = ['ifc', 'rvt', 'skp'];
+
+  // The real TC project name to find - all dashboard model sections use this project's files
+  private readonly PROTOTYPE_TC_PROJECT_NAME = 'Downtown Office Complex';
+
+  private modelsLoadInitiated = false;
+
+  /**
+   * Loads models by:
+   * 1. Fetching the real TC project list to find "Downtown Office Complex" by name
+   * 2. Using its real UUID to fetch files directly via ProjectsService (no NgRx store mutation)
+   * 3. Loading thumbnails in the background for each model file
+   */
+  private loadProjectModels(): void {
+    if (this.modelsLoadInitiated) return;
+    this.modelsLoadInitiated = true;
+    this.loadingModels.set(true);
+
+    // Step 1: Get all TC projects to find the real UUID for "Downtown Office Complex"
+    this.tcProjectsService.getAllProjects()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (tcProjects) => {
+          const target = tcProjects.find(
+            (p) => p.name?.toLowerCase().includes(this.PROTOTYPE_TC_PROJECT_NAME.toLowerCase())
+          );
+
+          if (!target) {
+            this.loadingModels.set(false);
+            return;
+          }
+
+          this.resolvedTcProjectId = target.id;
+
+          // Step 2: Fetch files for the found TC project directly (bypasses NgRx store)
+          this.tcProjectsService.getFilesAndFolders(target.id)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+              next: (result) => {
+                const modelFiles = (result.items || []).filter((file) => {
+                  if (file.tp?.toLowerCase() !== 'file') return false;
+                  const name = (file.nm || '').toLowerCase();
+                  return this.MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
+                });
+
+                const models: DashboardModel[] = modelFiles.map((file) => ({
+                  id: file.id,
+                  name: file.nm || 'Unnamed',
+                  fileType: (file.nm || '').split('.').pop()?.toLowerCase() || '',
+                  size: (file as any).sz || 0,
+                }));
+
+                this.dashboardModels.set(models);
+                this.loadingModels.set(false);
+
+                // Step 3: Load thumbnails in background (skip files needing conversion — they use the gradient placeholder)
+                for (const model of models) {
+                  if (!this.CONVERSION_EXTENSIONS.includes(model.fileType)) {
+                    this.loadModelThumbnail(model.id);
+                  }
+                }
+              },
+              error: () => this.loadingModels.set(false),
+            });
+        },
+        error: () => this.loadingModels.set(false),
+      });
+  }
+
+  private loadModelThumbnail(fileId: string): void {
+    this.httpClient
+      .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
+        `${this.connectURI}/files/${fileId}?tokenThumburl=true`
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          const url = response?.thumbnailUrl?.[0];
+          if (url) {
+            this.dashboardModels.update((models) =>
+              models.map((m) => (m.id === fileId ? { ...m, thumbnailUrl: url } : m))
+            );
+          }
+        },
+        error: () => { /* thumbnail not available */ },
+      });
   }
 
   // ============================================================

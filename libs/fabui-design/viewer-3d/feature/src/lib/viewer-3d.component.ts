@@ -39,6 +39,7 @@ import {
   ModelCacheService,
   WpCreationContextService,
   WpCreationContext,
+  DashboardModelContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ViewerThemeService,
@@ -88,6 +89,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private connectedElementSelection = inject(ConnectedElementSelectionService);
   private route = inject(ActivatedRoute);
   private wpCreationContext = inject(WpCreationContextService);
+  private dashboardModelContext = inject(DashboardModelContextService);
   private router = inject(Router);
   private projectsFacade = inject(ProjectsFacade);
   private ngrxStore = inject(Store);
@@ -410,6 +412,35 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toastService.success(`"${ctx.modelName}" loaded — "${ctx.wpName}" is open in edit mode`);
   }
 
+  /**
+   * Initialise from a dashboard model click: select the TC project,
+   * wait for the viewer to be ready, then auto-load the clicked model.
+   */
+  private async initFromDashboardModelContext(): Promise<void> {
+    const ctx = this.dashboardModelContext.getAndClear();
+    if (!ctx) return;
+
+    this.toastService.info(`Loading "${ctx.modelName}"...`);
+
+    if (this.modelPanel) {
+      this.modelPanel.activeView.set('models');
+      this.modelPanel.open();
+    }
+
+    this.ngrxStore.dispatch(ProjectsActions.selectProject(ctx.trimbleConnectProjectId));
+    this.projectsFacade.loadCustomerProjects();
+
+    await this.viewerReadyPromise;
+
+    this.onModelVisibilityChanged({
+      modelId: ctx.modelId,
+      visible: true,
+      fileName: ctx.modelName,
+    }).catch(() => {
+      this.toastService.error(`Failed to load model "${ctx.modelName}".`);
+    });
+  }
+
   async onOpenInFocusPage(item: IFabItem): Promise<void> {
     await this.focusNav.onOpenInFocusPage(item);
   }
@@ -451,6 +482,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       if (params['focusContext'] === 'true') {
         this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
+      }
+      if (params['dashboardModel'] === 'true') {
+        this.initFromDashboardModelContext();
       }
     });
 
