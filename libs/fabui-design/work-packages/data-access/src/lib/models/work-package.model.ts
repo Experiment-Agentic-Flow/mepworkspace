@@ -93,6 +93,9 @@ export interface WorkPackage {
   /** Categorization tags */
   tags: string[];
 
+  /** Work area slugs - fabrication discipline/material categories (e.g. copper, threaded, pvc) */
+  workAreaSlugs: string[];
+
   /** Required materials for fabrication */
   materials: Material[];
 

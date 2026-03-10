@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, input, output, ViewChild, signal } 
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { WorkPackage, WorkPackageStatus, STATUS_CONFIG } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageStatusCellComponent } from './cells/work-package-status-cell.component';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
 import { WorkPackageProgressCellComponent } from './cells/work-package-progress-cell.component';
 import { WorkPackageMaterialsCellComponent } from './cells/work-package-materials-cell.component';
 import { WorkPackageTagsCellComponent } from './cells/work-package-tags-cell.component';
 import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshops-cell.component';
+import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-areas-cell.component';
 
 @Component({
   selector: 'fabui-work-packages-table',
@@ -22,6 +23,7 @@ import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshop
     WorkPackageMaterialsCellComponent,
     WorkPackageTagsCellComponent,
     WorkPackageWorkshopsCellComponent,
+    WorkPackageWorkAreasCellComponent,
   ],
   templateUrl: './work-packages-table.component.html',
   styleUrls: ['./work-packages-table.component.scss'],
@@ -33,6 +35,7 @@ export class WorkPackagesTableComponent {
   workPackages = input<WorkPackage[]>([]);
   projects = input<Project[]>([]);
   workshops = input<Workshop[]>([]);
+  workAreas = input<WorkArea[]>(DEFAULT_WORK_AREAS);
   selectedIds = input<Set<string>>(new Set());
   currentPage = input(1);
   pageSize = input(25);

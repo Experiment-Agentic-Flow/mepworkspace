@@ -35,12 +35,9 @@
         <fabui-assembly-list-item
           [assembly]="assembly"
           [isActive]="activeAssemblyId() === assembly.id"
-          [isFocused]="viewerFocusedAssemblyId() === assembly.id"
           [isHighlighted]="highlightedAssemblyId() === assembly.id"
-          [disabled]="disabled() || (viewerFocusedAssemblyId() !== null && viewerFocusedAssemblyId() !== assembly.id)"
+          [disabled]="disabled()"
           (itemClicked)="assemblyClicked.emit($event)"
-          (focusRequested)="focusRequested.emit($event)"
-          (exitFocusRequested)="exitFocusRequested.emit()"
           (editRequested)="editRequested.emit($event)"
           (deleteRequested)="deleteRequested.emit($event)"
           (openInFocusRequested)="openInFocusRequested.emit($event)"

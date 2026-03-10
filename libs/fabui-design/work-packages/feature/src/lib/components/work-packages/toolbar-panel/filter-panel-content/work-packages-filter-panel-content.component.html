@@ -83,6 +83,21 @@
       </fabui-filter-section>
     }
 
+    <!-- Work Area Filter -->
+    @if (workAreaSection(); as workArea) {
+      <fabui-filter-section
+        [title]="workArea.title"
+        [options]="workArea.options"
+        [selectedValues]="workArea.selectedValues"
+        [showSearch]="workArea.showSearch ?? workArea.options.length > 8"
+        [expanded]="workArea.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'workArea', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'workArea', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'workArea', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
     <!-- Status Filter -->
     @if (statusSection(); as status) {
       <fabui-filter-section

@@ -180,6 +180,10 @@
   width: 120px;
 }
 
+.col-work-area {
+  width: 120px;
+}
+
 .col-date {
   width: 130px;
 }
@@ -313,6 +317,28 @@
 }
 
 .workshop-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--fab-radius-sm);
+  font-size: var(--modus-wc-font-size-xs);
+  font-weight: 500;
+  background-color: var(--fab-color-surface-secondary);
+  color: var(--fab-color-text-primary);
+
+  &.unassigned {
+    background-color: var(--modus-wc-color-danger-pale, #fdecea);
+    color: var(--modus-wc-color-error);
+  }
+}
+
+.work-area-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.work-area-chip {
   display: inline-flex;
   align-items: center;
   padding: 0.25rem 0.5rem;

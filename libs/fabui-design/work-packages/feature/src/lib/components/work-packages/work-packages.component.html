@@ -133,12 +133,11 @@
           <fabui-work-packages-board
             [workPackages]="boardWorkPackages()"
             [projects]="projects()"
-            [workshops]="workshops()"
             [selectedIds]="selectedIds()"
             (selectionChange)="onSelectionChange($event)"
             (statusChange)="onStatusChange($event)"
             (priorityChange)="onPriorityChange($event)"
-            (workshopChange)="onWorkshopChange($event)"
+            (workAreaChange)="onWorkAreaChange($event)"
             (autoAssignAll)="onAutoAssignAll()"
             (splitPackage)="onSplitPackage($event)"
             (mergePackages)="onMergePackages($event)"

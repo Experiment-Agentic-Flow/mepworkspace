@@ -28,13 +28,10 @@ export class AssemblyListComponent {
   readonly assemblies = input<IFabItem[]>([]);
   readonly activeAssemblyId = input<string | null>(null);
   readonly highlightedAssemblyId = input<string | null>(null);
-  readonly viewerFocusedAssemblyId = input<string | null>(null);
   readonly disabled = input<boolean>(false);
 
   // Outputs
   readonly assemblyClicked = output<IFabItem>();
-  readonly focusRequested = output<IFabItem>();
-  readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();

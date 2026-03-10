@@ -477,6 +477,15 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
+  onWorkAreaChange(event: { id: string; workAreaSlug: string }): void {
+    this.workPackagesService
+      .assignToWorkArea(event.id, [event.workAreaSlug])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+      });
+  }
+
   onAutoAssign(id: string): void {
     this.workPackagesService
       .autoAssign(id)

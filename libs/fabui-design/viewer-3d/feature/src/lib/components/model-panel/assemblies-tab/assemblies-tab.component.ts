@@ -77,7 +77,6 @@ export class AssembliesTabComponent implements OnInit {
   readonly createRequested = output<AssemblyCreateRequest>();
   readonly cancelRequested = output<void>();
   readonly assemblyClicked = output<IFabItem>();
-  readonly focusRequested = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
@@ -112,8 +111,6 @@ export class AssembliesTabComponent implements OnInit {
   private loosePartToWpMap: Record<string, string> = {};
 
   // Computed
-  readonly viewerFocusedAssemblyId = computed(() => this.viewerStateMachine.focusedAssemblyId());
-
   readonly usedAssemblyColors = computed(() =>
     this.allAssemblies()
       .map((a) => a.assemblyColor)
@@ -354,25 +351,6 @@ export class AssembliesTabComponent implements OnInit {
     this.assemblyFacade.setActiveAssembly(assembly.id);
     this.viewerIntegration.highlightAssembly(assembly);
     this.assemblyClicked.emit(assembly);
-  }
-
-  async onAssemblyFocus(assembly: IFabItem): Promise<void> {
-    this.viewerStateMachine.focusAssembly(assembly.id, assembly.name);
-    await this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      this.allAssemblies(),
-      this.allWorkPackages()
-    );
-    this.focusRequested.emit(assembly);
-  }
-
-  async onExitAssemblyFocus(): Promise<void> {
-    this.viewerStateMachine.exitAssemblyFocus();
-    await this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      this.allAssemblies(),
-      this.allWorkPackages()
-    );
   }
 
   async onAssemblyEdit(assembly: IFabItem): Promise<void> {

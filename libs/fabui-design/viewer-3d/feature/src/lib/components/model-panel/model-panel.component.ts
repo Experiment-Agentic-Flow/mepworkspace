@@ -358,8 +358,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // "Done" button — exits the current focus/creation mode, keeps the panel open
-    if (this.viewerStateMachine.isFocusMode() || this.viewerStateMachine.isCreationMode()) {
+    // "Done" button — exits the current creation mode, keeps the panel open
+    if (this.viewerStateMachine.isCreationMode()) {
       actions.push({
         icon: 'check',
         title: 'Done',
@@ -391,21 +391,14 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Exit the current focus or creation mode, returning to the parent panel mode.
+   * Exit the current creation mode, returning to the parent panel mode.
    * Keeps the panel open. Called by the "Done" header action.
    */
   async exitCurrentMode(): Promise<void> {
     const sm = this.viewerStateMachine;
-    const wasCreation = sm.isCreationMode();
 
     const current = sm.currentState();
     switch (current) {
-      case ViewerState.WorkPackageFocus:
-        sm.exitWorkPackageFocus();
-        break;
-      case ViewerState.AssemblyFocus:
-        sm.exitAssemblyFocus();
-        break;
       case ViewerState.WorkPackageCreation:
         sm.exitWorkPackageCreation();
         break;
@@ -416,9 +409,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         return;
     }
 
-    if (wasCreation) {
-      this.cancelCreation();
-    }
+    this.cancelCreation();
 
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);

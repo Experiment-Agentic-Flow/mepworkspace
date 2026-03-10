@@ -26,7 +26,7 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { WorkPackageStatus, AVAILABLE_TAGS, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackageStatus, AVAILABLE_TAGS, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   EditableWorkPackage,
   WorkPackageFormData,
@@ -162,6 +162,13 @@ export class WorkPackageFormComponent implements OnInit {
   readonly workshopOptions = computed(() => [
     { label: 'None', value: '' },
     ...this.workshops().map((w) => ({ label: w.name, value: w.slug })),
+  ]);
+
+  // Work Area
+  readonly workAreaSlug = signal('');
+  readonly workAreaOptions = computed(() => [
+    { label: 'None', value: '' },
+    ...DEFAULT_WORK_AREAS.map((wa: WorkArea) => ({ label: wa.name, value: wa.slug })),
   ]);
 
   readonly availableTags = AVAILABLE_TAGS;
@@ -441,6 +448,11 @@ export class WorkPackageFormComponent implements OnInit {
   onWorkshopChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
     this.workshopSlug.set(value);
+  }
+
+  onWorkAreaChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
+    this.workAreaSlug.set(value);
   }
 
   onVdcDueDateChange(event: CustomEvent<string> | Event): void {

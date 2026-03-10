@@ -100,7 +100,6 @@ export class WorkPackagesTabComponent {
   // Outputs
   readonly createRequested = output<void>();
   readonly workPackageClicked = output<IFabItem>();
-  readonly focusRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
   readonly editWorkPackageIdHandled = output<void>();
 
@@ -130,10 +129,6 @@ export class WorkPackagesTabComponent {
   readonly showSuccessToast = signal(false);
 
   // Computed
-  readonly viewerFocusedWpId = computed(() => this.viewerStateMachine.focusedWorkPackageId());
-
-  readonly assemblySubFocusId = computed(() => this.viewerStateMachine.assemblySubFocusId());
-
   readonly usedWpColors = computed(() =>
     this.workPackages()
       .map((wp) => wp.workPackageColor)
@@ -362,17 +357,6 @@ export class WorkPackagesTabComponent {
     this.createRequested.emit();
   }
 
-  async onWorkPackageFocus(wp: IFabItem): Promise<void> {
-    this.viewerStateMachine.focusWorkPackage(wp.id, wp.name);
-    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.workPackages());
-    this.focusRequested.emit(wp);
-  }
-
-  async onExitWorkPackageFocus(): Promise<void> {
-    this.viewerStateMachine.exitWorkPackageFocus();
-    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.workPackages());
-  }
-
   async onWorkPackageClick(wp: IFabItem): Promise<void> {
     const currentId = this.selectedWorkPackageId();
     if (currentId === wp.id) {
@@ -394,20 +378,6 @@ export class WorkPackagesTabComponent {
     if (assembly.itemIds?.length) {
       await this.viewerIntegration.selectAndZoomToElements(assembly.itemIds);
     }
-  }
-
-  async onAssemblyClickedInWp(assembly: IFabItem): Promise<void> {
-    if (this.viewerStateMachine.assemblySubFocusId() === assembly.id) {
-      this.viewerStateMachine.clearAssemblySubFocus();
-    } else {
-      this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name);
-    }
-    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.workPackages());
-  }
-
-  async onAssemblyExitFocusInWp(): Promise<void> {
-    this.viewerStateMachine.clearAssemblySubFocus();
-    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.workPackages());
   }
 
   async onAssemblyDeleteInWp(assembly: IFabItem): Promise<void> {

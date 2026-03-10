@@ -24,7 +24,6 @@ import { ModelPanelComponent } from './components/model-panel/model-panel.compon
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
-import { ViewerBreadcrumbComponent } from './components/viewer-breadcrumb/viewer-breadcrumb.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { FEATURE_FLAGS, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
@@ -34,7 +33,6 @@ import {
   AssemblyCreateRequest,
   ViewerIntegrationService,
   ViewerStateMachineService,
-  ViewerState,
   ConnectedElementSelectionService,
   IFabItem,
   getNextWorkPackageColor,
@@ -71,7 +69,6 @@ import { FSObject } from 'trimble-connect-sdk';
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ElementSuggestionOverlayComponent,
-    ViewerBreadcrumbComponent,
   ],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -1234,18 +1231,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Re-focus so next modifier keypress is captured by the parent
     this.refocusViewerArea();
-  }
-
-  /** Handle breadcrumb navigation from the viewer breadcrumb overlay. */
-  async onBreadcrumbNavigated(_targetState: ViewerState): Promise<void> {
-    // If we just left creation mode, tell the panel to clean up the form UI
-    if (!this.viewerStateMachine.isCreationMode()) {
-      this.modelPanel?.cancelCreation();
-    }
-
-    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
-    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
-    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
   }
 
   /** Handle a model-loaded event from the iframe. */

@@ -154,6 +154,42 @@
   margin-top: 8px;
 }
 
+// Expanded assemblies section (outside .wp-item, shown when isFocused=true)
+.wp-assemblies-section {
+  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.wp-assemblies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  ::ng-deep .assembly-item {
+    border-radius: var(--fab-radius-md);
+    border: 1px solid var(--fab-color-border-default);
+  }
+}
+
+.wp-assemblies-empty {
+  padding: 12px 0 4px;
+  text-align: center;
+
+  .empty-label {
+    font-size: 12px;
+    color: var(--fab-color-text-tertiary);
+    font-style: italic;
+  }
+}
+
+.wp-assemblies-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+
 // Delete confirmation modal styles
 .delete-warning {
   margin-top: 8px;

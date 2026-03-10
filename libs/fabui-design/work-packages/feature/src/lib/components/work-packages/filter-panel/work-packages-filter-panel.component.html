@@ -109,6 +109,37 @@
       }
     </div>
 
+    <!-- Work Area Filter -->
+    <div class="filter-section">
+      <div class="section-header" (click)="toggleSection('work-area')">
+        <modus-wc-input-label
+          label-text="Work Area"
+          size="md"
+          custom-class="section-header-label"
+        ></modus-wc-input-label>
+        <modus-wc-icon
+          [name]="isSectionExpanded('work-area') ? 'expand_less' : 'expand_more'"
+          decorative
+          size="md"
+          class="notranslate"
+        ></modus-wc-icon>
+      </div>
+      @if (isSectionExpanded('work-area')) {
+        <div class="section-content">
+          @for (workArea of workAreaOptions; track workArea.slug) {
+            <label class="filter-option">
+              <modus-wc-checkbox
+                [checked]="selectedWorkAreas().has(workArea.slug)"
+                size="sm"
+                (checkboxClick)="toggleWorkArea(workArea.slug)"
+              />
+              <span class="option-label">{{ workArea.name }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
     <!-- Material Filter -->
     <div class="filter-section">
       <div class="section-header" (click)="toggleSection('material')">
