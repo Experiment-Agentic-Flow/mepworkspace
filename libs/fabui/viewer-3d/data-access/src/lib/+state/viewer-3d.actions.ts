@@ -1,4 +1,4 @@
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { createAction, props } from '@ngrx/store';
 
 export const getBillOfMaterials = createAction('[FabBillOfMaterials] Get Bill Of Materials');

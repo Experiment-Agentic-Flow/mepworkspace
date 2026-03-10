@@ -21,13 +21,14 @@
     "review": "Review"
   },
   "panel": {
+    "scannedFromScheduleTooltip": "Scanned from schedule",
+    "AISymbolRecognitionTooltip": "AI symbol recognition",
     "autoCount": "Auto Count",
     "newSearch": "New Search",
     "repeatSearch": "Repeat Search",
     "automateTakeoffCannotBeDeleted": "Searches found using the Automate Takeoff process cannot be deleted",
     "AISymbolRecognition": "AI Symbol Recognition",
-    "customAutoCounts": "Uncategorized",
-    "beta": "Beta"
+    "customAutoCounts": "Uncategorized"
   },
   "search": {
     "cancelButton": "Cancel",

@@ -23,7 +23,7 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
-import { UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable({
   providedIn: 'root',
@@ -355,5 +355,9 @@ export class CloseoutFacade {
     this.store.dispatch(
       CloseoutActions.updateCostAllocation({ updates })
     );
+  }
+
+  deleteWbsCostAllocation(request: DeleteWbsCostAllocationRequest) {
+    this.store.dispatch(CloseoutActions.deleteWbsCostAllocation({ request }));
   }
 }

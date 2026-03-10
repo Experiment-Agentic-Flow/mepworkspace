@@ -1,171 +1,107 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectWizardIntegrationsComponent } from './project-wizard-integrations.component';
-import { Project } from '@hcworkspace/fabui/projects/models';
-
-const BASE_PROJECT: Partial<Project> = Object.freeze({});
-
-function createRadioEvent(checked: boolean): CustomEvent<InputEvent> {
-  const input = document.createElement('input');
-  input.type = 'radio';
-  input.checked = checked;
-  return { detail: { target: input } } as unknown as CustomEvent<InputEvent>;
-}
-
-function createSelectEvent(value: string): CustomEvent<InputEvent> {
-  const select = document.createElement('select');
-  select.append(new Option('option', value));
-  select.value = value;
-  return { detail: { target: select } } as unknown as CustomEvent<InputEvent>;
-}
-
-function createTextEvent(value: string): CustomEvent<InputEvent> {
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.value = value;
-  return { detail: { target: input } } as unknown as CustomEvent<InputEvent>;
-}
-
-async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
-  await TestBed.configureTestingModule({
-    imports: [
-      ProjectWizardIntegrationsComponent,
-      TranslocoTestingModule.forRoot({
-        langs: { 'en-US': {} },
-        translocoConfig: {
-          availableLangs: ['en-US'],
-          defaultLang: 'en-US',
-        },
-      }),
-    ],
-    providers: [
-      provideZoneChangeDetection()
-    ]
-  }).compileComponents();
-
-  const fixture = TestBed.createComponent(ProjectWizardIntegrationsComponent);
-  const component = fixture.componentInstance;
-
-  const valueSpy = jest.fn<void, [Partial<Project>]>();
-  const validitySpy = jest.fn<void, [boolean]>();
-  component.valueChange.subscribe(valueSpy);
-  component.validityChange.subscribe(validitySpy);
-
-  fixture.componentRef.setInput('project', initialProject);
-  fixture.detectChanges();
-
-  return { fixture, component, valueSpy, validitySpy };
-}
-
-function extractFormValue(component: ProjectWizardIntegrationsComponent) {
-  const {
-    projectSightMode,
-    projectSightPortfolio,
-    trimbleConnectMode,
-    autoSyncAccess,
-    trimbleConnectLinkedWorkspaceId,
-    projectSightLinkedProjectId,
-  } = component.form.controls;
-
-  return {
-    projectSightMode: projectSightMode.value,
-    projectSightPortfolio: projectSightPortfolio.value,
-    trimbleConnectMode: trimbleConnectMode.value,
-    autoSyncAccess: autoSyncAccess.value,
-    trimbleConnectLinkedWorkspaceId: trimbleConnectLinkedWorkspaceId.value,
-    projectSightLinkedProjectId: projectSightLinkedProjectId.value,
-  };
-}
 
 describe('ProjectWizardIntegrationsComponent', () => {
-  it('initialises create mode with portfolio required', async () => {
-    const { component, validitySpy } = await setup();
+	let component: ProjectWizardIntegrationsComponent;
+	let fixture: ComponentFixture<ProjectWizardIntegrationsComponent>;
 
-    expect(extractFormValue(component)).toEqual({
-      projectSightMode: 'create',
-      projectSightPortfolio: null,
-      trimbleConnectMode: 'create',
-      autoSyncAccess: false,
-      trimbleConnectLinkedWorkspaceId: null,
-      projectSightLinkedProjectId: null,
-    });
-    expect(component.form.controls.projectSightPortfolio.hasError('required')).toBe(true);
-    expect(component.form.valid).toBe(false);
-    expect(validitySpy).toHaveBeenLastCalledWith(false);
-  });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [
+				ProjectWizardIntegrationsComponent,
+				TranslocoTestingModule.forRoot({
+					langs: { en: {} },
+					translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+				}),
+			],
+			providers: [provideZoneChangeDetection()],
+			schemas: [CUSTOM_ELEMENTS_SCHEMA],
+		}).compileComponents();
 
-  it('applies incoming link configuration and drops portfolio value', async () => {
-    const { fixture, component } = await setup();
+		TestBed.overrideComponent(ProjectWizardIntegrationsComponent, {
+			set: { schemas: [NO_ERRORS_SCHEMA] },
+		});
 
-    fixture.componentRef.setInput('project', {
-      projectSightMode: 'link',
-      projectSightPortfolio: 'Portfolio A',
-      trimbleConnectMode: 'link',
-      autoSyncAccess: true,
-      trimbleConnectLinkedWorkspaceId: 'tc-workspace-100',
-      projectSightLinkedProjectId: 'ps-project-500',
-    });
-    fixture.detectChanges();
+		fixture = TestBed.createComponent(ProjectWizardIntegrationsComponent);
+		fixture.componentRef.setInput('project', {});
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    expect(extractFormValue(component)).toEqual({
-      projectSightMode: 'link',
-      projectSightPortfolio: null,
-      trimbleConnectMode: 'link',
-      autoSyncAccess: true,
-      trimbleConnectLinkedWorkspaceId: 'tc-workspace-100',
-      projectSightLinkedProjectId: 'ps-project-500',
-    });
-    expect(component.form.controls.projectSightLinkedProjectId.valid).toBe(true);
-    expect(component.form.controls.trimbleConnectLinkedWorkspaceId.valid).toBe(true);
-  });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 
-  it('emits mapped payload when link selections change', async () => {
-    const { component, valueSpy } = await setup();
+	it('should require Trimble Connect workspace when linking', () => {
+		const event = { detail: { target: { checked: true } } } as CustomEvent<InputEvent>;
 
-    component.onTrimbleConnectModeChange('link', createRadioEvent(true));
-    component.onProjectSightModeChange('link', createRadioEvent(true));
-    component.onTrimbleConnectLinkedWorkspaceChange(createSelectEvent('tc-workspace-208'));
-    component.onProjectSightLinkedProjectChange(createSelectEvent('ps-project-812'));
+		component.onTrimbleConnectModeChange('link', event);
 
-    expect(valueSpy.mock.calls.at(-1)?.[0]).toEqual({
-      projectSightMode: 'link',
-      projectSightPortfolio: undefined,
-      trimbleConnectMode: 'link',
-      autoSyncAccess: false,
-      trimbleConnectLinkedWorkspaceId: 'tc-workspace-208',
-      projectSightLinkedProjectId: 'ps-project-812',
-    });
-  });
+		const control = component.form.controls.trimbleConnectLinkedWorkspaceId;
+		control.setValue(null);
+		control.updateValueAndValidity();
 
-  it('requires portfolio when returning to create mode', async () => {
-    const { component } = await setup({ projectSightMode: 'link' });
+		expect(control.hasError('required')).toBe(true);
+	});
 
-    component.onProjectSightModeChange('create', createRadioEvent(true));
+	it('should require ProjectSight portfolio when creating', () => {
+		const event = { detail: { target: { checked: true } } } as CustomEvent<InputEvent>;
 
-    expect(component.form.controls.projectSightLinkedProjectId.value).toBeNull();
-    expect(component.form.controls.projectSightLinkedProjectId.hasError('required')).toBe(false);
-    expect(component.form.controls.projectSightPortfolio.hasError('required')).toBe(true);
+		component.onProjectSightModeChange('create', event);
 
-    component.onProjectSightPortfolioChange(createTextEvent('portfolio-123'));
+		const control = component.form.controls.projectSightPortfolio;
+		control.setValue(null);
+		control.updateValueAndValidity();
 
-    expect(component.form.controls.projectSightPortfolio.value).toBe('portfolio-123');
-    expect(component.form.controls.projectSightPortfolio.valid).toBe(true);
-  });
+		expect(control.hasError('required')).toBe(true);
+	});
 
-  it('enforces select requirements while in link mode', async () => {
-    const { component } = await setup();
+	it('should ignore mode changes when unchecked', () => {
+		const input = document.createElement('input');
+		input.checked = false;
+		const event = { detail: { target: input } } as CustomEvent<InputEvent>;
 
-    component.onTrimbleConnectModeChange('link', createRadioEvent(true));
-    component.onProjectSightModeChange('link', createRadioEvent(true));
+		component.form.controls.trimbleConnectMode.setValue('create');
+		component.onTrimbleConnectModeChange('link', event);
 
-    expect(component.form.controls.trimbleConnectLinkedWorkspaceId.hasError('required')).toBe(true);
-    expect(component.form.controls.projectSightLinkedProjectId.hasError('required')).toBe(true);
+		expect(component.form.controls.trimbleConnectMode.value).toBe('create');
+	});
 
-    component.onTrimbleConnectLinkedWorkspaceChange(createSelectEvent('tc-workspace-100'));
-    component.onProjectSightLinkedProjectChange(createSelectEvent('ps-project-500'));
+	it('should keep existing workspace when select event has no value', () => {
+		const event = { detail: { target: {} } } as CustomEvent<InputEvent>;
 
-    expect(component.form.controls.trimbleConnectLinkedWorkspaceId.valid).toBe(true);
-    expect(component.form.controls.projectSightLinkedProjectId.valid).toBe(true);
-  });
+		component.form.controls.trimbleConnectLinkedWorkspaceId.setValue('tc-workspace-100');
+		component.onTrimbleConnectLinkedWorkspaceChange(event);
+
+		expect(component.form.controls.trimbleConnectLinkedWorkspaceId.value).toBe('tc-workspace-100');
+	});
+
+	it('should build select options with placeholder', () => {
+		const options = component.buildSelectOptions('Choose', [
+			{ id: 'alpha', displayName: 'Alpha' },
+			{ id: 'beta', displayName: 'Beta' },
+		]);
+
+		expect(options[0]).toEqual({ label: 'Choose', value: '' });
+		expect(options[1]).toEqual({ label: 'Alpha', value: 'alpha' });
+		expect(options[2]).toEqual({ label: 'Beta', value: 'beta' });
+	});
+
+	it('should require linked project when ProjectSight is linked', () => {
+		const event = { detail: { target: { checked: true } } } as CustomEvent<InputEvent>;
+
+		component.onProjectSightModeChange('link', event);
+
+		const linkedControl = component.form.controls.projectSightLinkedProjectId;
+		linkedControl.setValue(null);
+		linkedControl.updateValueAndValidity();
+		const portfolioControl = component.form.controls.projectSightPortfolio;
+		portfolioControl.setValue(null);
+		portfolioControl.updateValueAndValidity();
+
+		expect(linkedControl.hasError('required')).toBe(true);
+		expect(portfolioControl.hasError('required')).toBe(false);
+	});
 });

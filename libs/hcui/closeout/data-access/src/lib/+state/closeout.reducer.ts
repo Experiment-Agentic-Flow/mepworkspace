@@ -447,6 +447,31 @@ const reducer = createReducer(
       costAllocations: [...costAllocations, ...newAllocations],
     };
   }),
+  on(CloseoutActions.deleteWbsCostAllocationSuccess, (state, action) => {
+    const updatedCostAllocations = state.costAllocations.map((costAllocation) => {
+      // If costAllocationIds was provided and this CA is not targeted, leave it unchanged
+      if (action.costAllocationIdsAffected.length && !action.costAllocationIdsAffected.includes(costAllocation.id)) {
+        return costAllocation;
+      }
+
+      const filteredWbs = costAllocation.wbsCostAllocations.filter((w) => !action.wbsCostAllocationTagIdsDeleted.includes(w.tagId));
+
+      // If nothing changed, return original object to avoid unnecessary updates
+      if (filteredWbs.length === costAllocation.wbsCostAllocations.length) {
+        return costAllocation;
+      }
+
+      return {
+        ...costAllocation,
+        wbsCostAllocations: filteredWbs,
+      } as CostAllocation;
+    });
+
+    return {
+      ...state,
+      costAllocations: updatedCostAllocations,
+    };
+  }),
   on(CloseoutActions.costAllocationLoadError, (state) => {
     return {
       ...state,
