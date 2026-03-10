@@ -17,6 +17,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { GroupItem } from 'devextreme/common/data/custom-store';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
@@ -57,7 +58,7 @@ describe('Estimate Line Item Summary Service', () => {
     };
 
     authenticateApi = MockService(AuthenticateApi, {
-      accessToken$: of(accessTokenValue),
+      accessToken: signal(accessTokenValue),
     });
 
     TestBed.configureTestingModule({
