@@ -31,7 +31,7 @@
     <dxi-column dataField="ucc" caption="UCC" />
     <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
     <div *dxTemplate="let cell of 'statusTemplate'">
-      <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
+      <div [id]="'file-name-' + cell.data.id" [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
         <modus-wc-icon
           size="xs"
           custom-class="status-icon mr-1"
@@ -40,6 +40,29 @@
         ></modus-wc-icon>
         <span class="status-label">{{ jobStatusLabel[cell.value] }}</span>
       </div>
+      <dx-tooltip
+        class="active-step-tooltip"
+        [target]="'#file-name-' + cell.data.id"
+        showEvent="mouseenter"
+        hideEvent="mouseleave"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data = data of 'content'">
+          <div class="d-flex flex-column">
+            @for (step of cell.data.steps; track step.name) {
+              <div [class]="'step-row d-flex p-1 ' + (step.status?.toLowerCase() || '')">
+                <modus-wc-icon
+                  [name]="jobStepStatusIcon[step.status]"
+                  size="xs"
+                  custom-class="mr-2"
+                  variant="solid"
+                ></modus-wc-icon>
+                <span>{{ jobStepNameLabel[step.name] }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </dx-tooltip>
     </div>
     <dxi-column dataField="priority" caption="Priority" cellTemplate="priorityTemplate" />
     <div *dxTemplate="let cell of 'priorityTemplate'">

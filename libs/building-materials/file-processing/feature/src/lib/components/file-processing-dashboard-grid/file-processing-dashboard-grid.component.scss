@@ -4,11 +4,11 @@
   .file-number {
     font-weight: 600;
     font-size: 12px;
-    color: #6a6e79;
+    color: $col_neutral_gray_6;
   }
 }
 
-:host ::ng-deep {
+::ng-deep {
   .file-processing-dashboard-grid {
     .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
       border-radius: 0;
@@ -41,11 +41,11 @@
       }
 
       tr.dx-header-row td {
-        background: #f1f1f6 !important;
+        background: $col_neutral_gray_light !important;
 
         div.dx-datagrid-text-content {
-          background: #f1f1f6;
-          color: #171c1e;
+          background: $col_neutral_gray_light;
+          color: $col_neutral_gray_10;
           font-size: 14px;
           font-weight: 700;
         }
@@ -79,7 +79,7 @@
 
       .dx-datagrid-content tr.dx-data-row td,
       .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
-        background-color: #ffffff;
+        background-color: $col_neutral_white;
         color: $col_neutral_gray_8;
         font-size: $font-size-14;
       }
@@ -112,10 +112,10 @@
       }
 
       .dx-datagrid-content tr.dx-data-row:hover td {
-        background-color: #e0e1e9 !important;
+        background-color: $col_neutral_gray_0 !important;
 
         div.dx-template-wrapper {
-          background-color: #e0e1e9 !important;
+          background-color: $col_neutral_gray_0 !important;
         }
       }
 
@@ -130,9 +130,9 @@
           text-align: center;
 
           &.dx-selection {
-            background-color: #0063a3;
+            background-color: $col_blue;
             border: none;
-            color: #ffffff;
+            color: $col_neutral_white;
           }
         }
       }
@@ -162,7 +162,7 @@
         font-size: 20px;
         line-height: 1;
         display: inline-block;
-        color: #171c1e;
+        color: $col_neutral_gray_10;
         transition: color 0.2s ease;
         margin-left: 16px;
       }
@@ -179,7 +179,7 @@
     td.dx-command-expand:hover {
       .dx-datagrid-group-opened::before,
       .dx-datagrid-group-closed::before {
-        color: #171c1e;
+        color: $col_neutral_gray_10;
       }
     }
 
@@ -193,22 +193,22 @@
 
       &.inprogress .status-label,
       &.inprogress .status-icon {
-        color: #004f83;
+        color: $col_trimble_brand_blue_dark;
       }
 
       &.completed .status-label,
       &.completed .status-icon {
-        color: #006638;
+        color: $col_green_dark;
       }
 
       &.failed .status-label,
       &.failed .status-icon {
-        color: #ab1f26;
+        color: $col_red_dark;
       }
 
       &.terminated .status-label,
       &.terminated .status-icon {
-        color: #6a6e79;
+        color: $col_neutral_gray_6;
       }
     }
 
@@ -218,17 +218,58 @@
 
       &.high .priority-label,
       &.high .priority-icon {
-        color: #ab1f26;
+        color: $col_red_dark;
       }
 
       &.medium .priority-label,
       &.medium .priority-icon {
-        color: #e49325;
+        color: $col_yellow_dark;
       }
 
       &.low .priority-label,
       &.low .priority-icon {
-        color: #197cb6;
+        color: $col_trimble_brand_blue_dark;
+      }
+    }
+  }
+
+  .dx-overlay-content[role='tooltip'] {
+    border-radius: 8px;
+    border: 1px solid var(--modeColor-modeContent-level2, $col_neutral_gray_0);
+    background: var(--modeColor-modeContent-background, $col_neutral_white);
+
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -2px rgba(0, 0, 0, 0.1);
+
+    .dx-popover-arrow {
+      display: none;
+    }
+
+    .dx-popup-content {
+      .step-row {
+        font-weight: 600;
+        line-height: 24px;
+        font-size: 14px;
+
+        &.notstarted {
+          color: $col_neutral_gray_6;
+        }
+        &.processing {
+          color: $col_trimble_brand_blue_dark;
+        }
+        &.inprogress {
+          color: $col_trimble_brand_blue_dark;
+        }
+        &.completed {
+          color: $col_green_dark;
+        }
+        &.failed {
+          color: $col_red_dark;
+        }
+        &.warning {
+          color: $col_yellow_dark;
+        }
       }
     }
   }
