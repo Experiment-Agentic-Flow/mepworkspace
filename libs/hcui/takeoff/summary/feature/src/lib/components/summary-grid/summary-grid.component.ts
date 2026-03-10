@@ -101,6 +101,7 @@ export class SummaryGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
   @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+  @ViewChild('downloadBomTemplate', { static: true }) downloadBomTemplate: TemplateRef<void>;
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly distributorManagementApi = inject(DistributorManagementApi);
@@ -299,11 +300,11 @@ export class SummaryGridComponent implements OnInit {
     }
   };
 
-  private downloadBom() {
+  protected downloadBom() {
     this.exportDataGrid(this.selectedRows$.value.length > 0);
   }
 
-  exportDataGrid(areSelectedRows: boolean) {
+  private exportDataGrid(areSelectedRows: boolean) {
     /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue.
     Temporarily disabling remoteOperations for filtering.*/
     (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
@@ -671,14 +672,10 @@ export class SummaryGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'summary-download-bom',
         dataProductId: 'downloadBomButton',
-        itemClicked: () => {
-          this.downloadBom();
-        },
-        iconOnly: true,
-        templateCssClass: 'ticons ticons-file_download',
+        htmlTemplateRef: this.downloadBomTemplate,
         tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },
       {
@@ -781,10 +778,10 @@ export class SummaryGridComponent implements OnInit {
     )
 
     this.stateService.publishItemsForDistributorPricing(
-      this.applicationId,
+      this.applicationId, 
       this.estimate?.id,
-      items
-    );
+       items
+      );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
       this.router.navigate(['/summary/pricing']);
@@ -982,7 +979,7 @@ export class SummaryGridComponent implements OnInit {
 
   private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-
+      
       return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
         (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
     } else {
