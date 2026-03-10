@@ -674,7 +674,7 @@ export class SummaryGridComponent implements OnInit {
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'summary-download-bom',
-        dataProductId: 'downloadBomToolbarItem',
+        dataProductId: 'downloadBomButton',
         htmlTemplateRef: this.downloadBomTemplate,
         tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },

@@ -134,8 +134,8 @@ describe('BidBreakdownViewGridConfig', () => {
       expect(gridOptions.toolbarOptions.items).toBeDefined();
       expect(gridOptions.toolbarOptions.items).toHaveLength(2);
 
-      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'download-bid-breakdown')!;
-      expect(exportButton.id).toBe('download-bid-breakdown');
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
+      expect(exportButton.id).toBe('downloadBidBreakdown');
       expect(exportButton.dataProductId).toBe('downloadBidBreakdownButton');
       expect(exportButton.template).toBe('customHtmlAction');
       expect(exportButton.htmlTemplateRef).toBeNull();
@@ -146,7 +146,7 @@ describe('BidBreakdownViewGridConfig', () => {
       jest.spyOn(mockTranslocoService, 'translate').mockReturnValue('Download bid breakdown');
       const gridOptions = service.getGridOptions();
 
-      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'download-bid-breakdown')!;
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
       expect(exportButton.tooltipText).toBe('Download bid breakdown');
       expect(mockTranslocoService.translate).toHaveBeenCalledWith(expect.stringContaining('export.downloadTooltip'));
     });
@@ -155,14 +155,14 @@ describe('BidBreakdownViewGridConfig', () => {
       const mockTemplate = {} as TemplateRef<unknown>;
       const gridOptions = service.getGridOptions(undefined, mockTemplate);
 
-      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'download-bid-breakdown')!;
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
       expect(exportButton.htmlTemplateRef).toBe(mockTemplate);
     });
 
     it('should use custom html toolbar template for local icon rendering', () => {
       const gridOptions = service.getGridOptions();
 
-      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'download-bid-breakdown')!;
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
       expect(exportButton.template).toBe('customHtmlAction');
       expect(exportButton.htmlTemplateRef).toBeNull();
     });
@@ -243,7 +243,7 @@ describe('BidBreakdownViewGridConfig', () => {
     it('should order items as downloadBidBreakdown first and allocateCost second', () => {
       const gridOptions = service.getGridOptions();
 
-      expect(gridOptions.toolbarOptions.items[0].id).toBe('download-bid-breakdown');
+      expect(gridOptions.toolbarOptions.items[0].id).toBe('downloadBidBreakdown');
       expect(gridOptions.toolbarOptions.items[1].id).toBe('allocateCost');
     });
 
