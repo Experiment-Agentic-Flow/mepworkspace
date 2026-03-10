@@ -9,7 +9,7 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Column } from 'devextreme/ui/data_grid';
 import { CountLengthCellTemplateComponent, DiscountMultiplierCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { MockService } from 'ng-mocks';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';

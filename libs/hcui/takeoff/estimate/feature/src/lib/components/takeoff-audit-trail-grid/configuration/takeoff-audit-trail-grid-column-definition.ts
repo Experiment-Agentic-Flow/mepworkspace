@@ -9,7 +9,7 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import {
   CountLengthCellTemplateComponent,
   CountLengthEditCellTemplateComponent,
