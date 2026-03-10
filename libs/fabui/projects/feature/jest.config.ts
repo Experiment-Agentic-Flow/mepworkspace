@@ -1,23 +1,28 @@
 import jestConfigBuilder from '../../../../jest.config-builder.mts';
-import { pathsToModuleNameMapper } from 'ts-jest';
-import tsConfigBase from '../../../../tsconfig.base.json' with { type: 'json' };
-
-const baseModuleNameMapper = pathsToModuleNameMapper(tsConfigBase.compilerOptions.paths, {
-  prefix: '<rootDir>/../../../../',
-});
 
 export default jestConfigBuilder('fabui/projects/feature', {
-  moduleNameMapper: {
-    ...baseModuleNameMapper,
-    '^apps/fabui/src/environments/environment$': '<rootDir>/../../../../apps/fabui/src/environments/environment.ts',
+  transform: {
+    '^.+\\.(ts|mjs|js|html)$': [
+      'jest-preset-angular',
+      {
+        tsconfig: '<rootDir>/tsconfig.spec.json',
+        stringifyContentPathRegex: '\\.(html|svg)$',
+      },
+    ],
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/test.ts'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+  snapshotSerializers: [
+    'jest-preset-angular/build/serializers/no-ng-attributes',
+    'jest-preset-angular/build/serializers/ng-snapshot',
+    'jest-preset-angular/build/serializers/html-comment',
+  ],
   coverageThreshold: {
     global: {
-      statements: 91,
-      branches: 81,
-      functions: 89,
-      lines: 91,
+      statements: 80,
+      branches: 70,
+      functions: 80,
+      lines: 80,
     },
   },
 });

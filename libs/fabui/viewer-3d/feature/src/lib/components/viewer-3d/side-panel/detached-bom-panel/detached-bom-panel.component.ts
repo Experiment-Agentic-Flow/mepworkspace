@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angular/core';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +18,7 @@ const STORAGE_KEYS = {
 const GRID_STATE_CHANGE_PATTERNS = [
   'columns', 'sorting', 'searchPanel', 'grouping',
   'filterRow', 'headerFilter', '.visible', '.visibleIndex',
-  '.width', '.sortOrder', '.sortIndex', '.groupIndex',
+  '.width', '.sortOrder', '.sortIndex', '.groupIndex', 'selectedRowKeys',
 ];
 
 type BOMDataRequestPayload = { request: 'current-data' };
@@ -67,7 +67,7 @@ export class DetachedBOMPanelComponent implements OnInit {
   ngOnInit(): void {
     this.setupFacadeIntegration();
 
-    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'true');
+    this.setDetachedWindowState(true);
 
     // Setup BroadcastChannel for communication with main window
     this.viewer3DFacade.getBillOfMaterials(); // Initial data load
@@ -113,7 +113,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
 
     this.hasNotifiedAttach = true;
-    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
+    this.setDetachedWindowState(false);
     this.sendBroadcastMessage({
       type: 'PANEL_ATTACHED',
       timestamp: Date.now(),
@@ -126,7 +126,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
 
     this.hasNotifiedClosed = true;
-    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
+    this.setDetachedWindowState(false);
     this.sendBroadcastMessage({
       type: 'PANEL_CLOSED',
       timestamp: Date.now(),
@@ -280,5 +280,9 @@ export class DetachedBOMPanelComponent implements OnInit {
     setTimeout(() => {
       window.close();
     }, WINDOW_CLOSE_DELAY_MS);
+  }
+
+  private setDetachedWindowState(isDetached: boolean): void {
+    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, String(isDetached));
   }
 }

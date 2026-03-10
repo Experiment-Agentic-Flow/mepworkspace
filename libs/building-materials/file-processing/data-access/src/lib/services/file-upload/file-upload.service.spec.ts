@@ -105,4 +105,87 @@ describe('FileUploadService', () => {
       expect(emitted).toBeTruthy();
     });
   });
+
+  describe('getManufacturers', () => {
+    it('should return mock manufacturers with delay when mockResponse is true', fakeAsync(() => {
+      let result: any;
+
+      service.getManufacturers(true).subscribe((res) => (result = res));
+
+      expect(result).toBeUndefined();
+
+      tick(2000);
+
+      expect(result).toEqual([
+        { id: '1', name: 'ASAP Construction' },
+        { id: '2', name: 'Mindful Builders' },
+        { id: '3', name: 'Concrete Solutions' },
+      ]);
+    }));
+
+    it('should return mock manufacturers by default (mockResponse defaults to true)', fakeAsync(() => {
+      let result: any;
+
+      service.getManufacturers().subscribe((res) => (result = res));
+
+      tick(2000);
+
+      expect(result).toHaveLength(3);
+    }));
+
+    it('should GET from the correct endpoint when mockResponse is false', () => {
+      const mockManufacturers = [{ id: '1', name: 'Acme' }];
+      let result: any;
+
+      service.getManufacturers(false).subscribe((res) => (result = res));
+
+      const req = httpController.expectOne('url/manufacturers');
+      expect(req.request.method).toBe('GET');
+
+      req.flush(mockManufacturers);
+
+      expect(result).toEqual(mockManufacturers);
+    });
+  });
+
+  describe('saveFileMetadata', () => {
+    const metadata = { manufacturer: 'Acme', fileName: 'report.xlsx' };
+
+    it('should return mock response with delay when mockResponse is true', fakeAsync(() => {
+      let result: any;
+
+      service.saveFileMetadata(metadata, true).subscribe((res) => (result = res));
+
+      expect(result).toBeUndefined();
+
+      tick(2000);
+
+      expect(result).toEqual({ metadata, message: 'Metadata Saved' });
+    }));
+
+    it('should return mock response by default (mockResponse defaults to true)', fakeAsync(() => {
+      let result: any;
+
+      service.saveFileMetadata(metadata).subscribe((res) => (result = res));
+
+      tick(2000);
+
+      expect(result).toMatchObject({ message: 'Metadata Saved' });
+    }));
+
+    it('should POST to the correct endpoint when mockResponse is false', () => {
+      const mockResponse = { id: '1', status: 'Saved' };
+      let result: any;
+
+      service.saveFileMetadata(metadata, false).subscribe((res) => (result = res));
+
+      const req = httpController.expectOne('url/fileMetadata');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toBe(metadata);
+
+      req.flush(mockResponse);
+
+      expect(result).toEqual(mockResponse);
+    });
+  });
 });

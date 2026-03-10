@@ -84,20 +84,19 @@ export class AiSchedulesListComponent {
     return categoryArray;
   }
 
-   onSelectionChanged(e: any) {
+ onSelectionChanged(e: any) {
     const nodes = e.component.getSelectedNodes();
-    const selectedItems = [];
+    const selectedItems: AISchedule[] = [];
 
     nodes.forEach((node: any) => {
-    node.items?.forEach((childNode: any) => {
-      if (childNode.selected)
-      {
-        selectedItems.push(childNode.itemData.data as AISchedule);
+      if (node.itemData && node.itemData.data) {
+        selectedItems.push(node.itemData.data as AISchedule);
       }
       });
-    });
+
     this.checkedItemsChange.emit(selectedItems);
   }
+
 }
 
   

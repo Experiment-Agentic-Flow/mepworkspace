@@ -30,7 +30,7 @@ export class SwitcherComponent implements OnInit, OnDestroy {
   dropdownOpen = false;
   innerWidth: number;
   fullButtonSize = false;
-  private documentClickListener: () => void;
+  private readonly documentClickListener: () => void;
 
   get firstBtnIcon() {
     return (
@@ -61,8 +61,8 @@ export class SwitcherComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private el: ElementRef,
-    private renderer: Renderer2
+    private readonly el: ElementRef,
+    private readonly renderer: Renderer2
   ) {
     this.documentClickListener = this.renderer.listen('document', 'click', (event: MouseEvent) => {
       this.onClickOutside(event);
