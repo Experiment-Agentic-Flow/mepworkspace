@@ -17,10 +17,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [
-        BidBreakdownGridColumnDefinition,
-        { provide: TranslocoService, useValue: translocoService }
-      ]
+      providers: [BidBreakdownGridColumnDefinition, { provide: TranslocoService, useValue: translocoService }],
     });
 
     service = TestBed.inject(BidBreakdownGridColumnDefinition);
@@ -40,7 +37,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
 
     it('should include name column', () => {
       const columns = service.getColumns();
-      const nameColumn = columns.find(col => col.dataField === 'name');
+      const nameColumn = columns.find((col) => col.dataField === 'name');
 
       expect(nameColumn).toBeDefined();
       expect(nameColumn!.dataField).toBe('name');
@@ -51,7 +48,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
 
     it('should include unallocatedCost column with currency header', () => {
       const columns = service.getColumns();
-      const unallocatedCostColumn = columns.find(col => col.dataField === 'unallocatedCost');
+      const unallocatedCostColumn = columns.find((col) => col.dataField === 'unallocatedCost');
 
       expect(unallocatedCostColumn).toBeDefined();
       expect(unallocatedCostColumn!.dataField).toBe('unallocatedCost');
@@ -62,7 +59,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
 
     it('should include groupedBy column', () => {
       const columns = service.getColumns();
-      const groupedByColumn = columns.find(col => col.dataField === 'groupedBy');
+      const groupedByColumn = columns.find((col) => col.dataField === 'groupedBy');
 
       expect(groupedByColumn).toBeDefined();
       expect(groupedByColumn!.dataField).toBe('groupedBy');
@@ -72,7 +69,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
 
     it('should include roundTotal column with currency header', () => {
       const columns = service.getColumns();
-      const roundTotalColumn = columns.find(col => col.dataField === 'roundTotal');
+      const roundTotalColumn = columns.find((col) => col.dataField === 'roundTotal');
 
       expect(roundTotalColumn).toBeDefined();
       expect(roundTotalColumn!.dataField).toBe('roundTotal');
@@ -83,7 +80,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
 
     it('should include autoAllocationMethod column', () => {
       const columns = service.getColumns();
-      const autoAllocationMethodColumn = columns.find(col => col.dataField === 'autoAllocationMethod');
+      const autoAllocationMethodColumn = columns.find((col) => col.dataField === 'autoAllocationMethod');
 
       expect(autoAllocationMethodColumn).toBeDefined();
       expect(autoAllocationMethodColumn!.dataField).toBe('autoAllocationMethod');
@@ -95,10 +92,18 @@ describe('BidBreakdownGridColumnDefinition', () => {
       service.getColumns();
 
       expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.name');
-      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.unallocatedCost');
-      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.groupedBy');
-      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.roundTotal');
-      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.autoAllocationMethod');
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownsGrid.columns.unallocatedCost'
+      );
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownsGrid.columns.groupedBy'
+      );
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownsGrid.columns.roundTotal'
+      );
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownsGrid.columns.autoAllocationMethod'
+      );
     });
   });
 });
