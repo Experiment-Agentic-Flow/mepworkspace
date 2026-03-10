@@ -49,7 +49,7 @@ export class BidBreakdownGridComponent {
       name: definition.name,
       groupedBy: definition.groupedBy
         .map((group) => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownsGrid.${group}`))
-        .join(' -> '),
+        .join(' > '),
       roundTotal:
         definition.roundTotal === 0
           ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownsGrid.noRounding')
