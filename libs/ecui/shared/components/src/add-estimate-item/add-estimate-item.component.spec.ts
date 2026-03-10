@@ -58,9 +58,6 @@ describe('AddEstimateItemComponent', () => {
   let fixture: ComponentFixture<AddEstimateItemComponent>;
 
   const costLibraryServiceStub = <any>{
-    getLibraryForSpreadsheet(id: string) {
-      return of({ items: undefined });
-    },
     getCostLibrariesWithCostCenters(){
       return of([]);
     },
