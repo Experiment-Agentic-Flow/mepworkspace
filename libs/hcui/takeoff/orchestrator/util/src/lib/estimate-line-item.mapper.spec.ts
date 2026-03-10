@@ -189,6 +189,35 @@ describe('Estimate Line Item Mapper', () => {
       );
     });
 
+    it('should set children drawingId to null when parent drawingId and drawing are not provided', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          drawingId: null,
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              drawingId: null,
+            }),
+          ],
+        })
+      );
+    });
+
     it('should map child lines', () => {
       const activeTakeoff = <ActiveTakeoff>{
         id: '123456',
