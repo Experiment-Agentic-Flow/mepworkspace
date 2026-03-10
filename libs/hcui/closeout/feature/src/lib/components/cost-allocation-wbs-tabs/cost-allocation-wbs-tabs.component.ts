@@ -19,15 +19,15 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { CostAllocation, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 interface WbsCategoryTab {
   id: string;
@@ -49,12 +49,13 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   selectedCostAllocations = input<CostAllocation[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
-  private readonly estimatesApi = inject(HcuiEstimatesApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly closeoutFacade = inject(CloseoutFacade);
   private readonly wbsApi = inject(HcuiWbsApi);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
   private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
+  private readonly estimatesApi = inject(EstimatesApi);
 
   tabs = signal<WbsCategoryTab[]>([]);
   activeTabId = signal<string | null>(null);
@@ -78,7 +79,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   });
 
   constructor() {
-    this.estimatesApi.currencySymbol$
+    this.hcuiEstimatesApi.currencySymbol$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((symbol) => this.currencySymbol.set(symbol));
 
@@ -100,7 +101,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const currentTrees = this.estimatesApi.estimateWbsTreeList();
+      const currentTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
       const allNodes = this.wbsApi.wbsNodesList();
       if (!currentTrees.length || !allNodes.length) return;
 
@@ -123,7 +124,10 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     this.gridOptions = this.gridConfig.getGridOptions(
       [], 
       () => this.onCreateNewTagClick(),
-      (e) => this.onRowUpdating(e)
+      () => this.onClearClick(),
+      (event) => this.onSelectionChanged(event),
+      this.selectedItemKeys,
+      (e) => this.onRowUpdating(e),
     );
   }
 
@@ -220,7 +224,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   }
 
   private getTabsFromEstimateWbs(): WbsCategoryTab[] {
-    return (this.estimatesApi.estimateWbsTreeList() || []).map((tree) => ({
+    return (this.hcuiEstimatesApi.estimateWbsTreeList() || []).map((tree) => ({
       id: this.getWbsDataFieldName(tree.name),
       labelKey: this.getTranslationKey(tree.name),
       active: false,
@@ -251,7 +255,10 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       this.gridOptions = this.gridConfig.getGridOptions(
         items, 
         () => this.onCreateNewTagClick(),
-        (e) => this.onRowUpdating(e)
+        () => this.onClearClick(),
+        (event) => this.onSelectionChanged(event),
+        this.selectedItemKeys,
+        (e) => this.onRowUpdating(e),
       );
     }
   }
@@ -260,7 +267,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     const activeTab = this.activeTabId();
     if (!activeTab) return;
 
-    const activeTree = this.estimatesApi
+    const activeTree = this.hcuiEstimatesApi
       .estimateWbsTreeList()
       ?.find((tree) => this.getWbsDataFieldName(tree.name) === activeTab);
 
@@ -272,5 +279,18 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
   closeCreateNewTagPopUp(): void {
     this.isCreateWbsPopupVisible.set(false);
+  }
+
+   onClearClick(): void {
+    const tagIds = this.selectedItemKeys();
+    if (!tagIds || tagIds.length === 0) return;
+
+    const request: DeleteWbsCostAllocationRequest = {
+      estimateId: this.estimatesApi.selectedEstimateId(),
+      costAllocationIds: this.selectedCostAllocations().map((ca) => ca.id),
+      tagIds: tagIds,
+    };
+
+    this.closeoutFacade.deleteWbsCostAllocation(request);
   }
 }

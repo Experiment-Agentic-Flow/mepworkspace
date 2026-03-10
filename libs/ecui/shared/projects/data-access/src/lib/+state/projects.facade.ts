@@ -12,11 +12,8 @@ import {
   ClearProject,
   SelectProject,
   GetProjectDetails,
-  UpdateItemDescription,
-  UpdateProject,
-  GetFolderItems
+  UpdateProject  
 } from './projects.actions';
-import { UpdateItemDesc } from '../models/dto/project';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Injectable()
@@ -29,8 +26,6 @@ export class ProjectsFacade {
   createdProject$ = this.store.pipe(select(projectsQuery.getCreatedProject));
   getProjectDetails$ = this.store.pipe(select(projectsQuery.getProjectDetails));
   getProjectDetailsError$ = this.store.pipe(select(projectsQuery.getProjectDetailsError));
-  getFolderItems$ = this.store.pipe(select(projectsQuery.getFolderItems));
-  getUpdatedItem$ = this.store.pipe(select(projectsQuery.getUpdatedItem));
   projectUpdated$ = this.store.pipe(select(projectsQuery.getProjectUpdated));
   getCreateProjectError$ = this.store.pipe(select(projectsQuery.getCreateProjectError));
 
@@ -66,13 +61,5 @@ export class ProjectsFacade {
 
   projectDetails(id: string){
     this.store.dispatch(new GetProjectDetails(id));
-  }
-
-  getFolderItems(projectId: string, itemId: string) {
-    this.store.dispatch(new GetFolderItems(projectId, itemId));
-  }
-
-  updateItem(item: UpdateItemDesc) {
-    this.store.dispatch(new UpdateItemDescription(item));
   }
 }

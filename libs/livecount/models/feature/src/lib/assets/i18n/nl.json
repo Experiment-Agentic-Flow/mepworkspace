@@ -6,6 +6,7 @@
   "newModelList": {
     "name": "Naam",
     "version": "Versie",
+    "addNewVersionTooltip": "Nieuwe versie toevoegen",
     "status": "Status",
     "dateFormat": "dd/mm/jjjj",
     "uploaded": "Geüpload",

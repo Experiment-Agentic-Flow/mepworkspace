@@ -21,13 +21,14 @@
     "review": "Revoir"
   },
   "panel": {
+    "scannedFromScheduleTooltip": "Numérisé à partir du planning",
+    "AISymbolRecognitionTooltip": "Reconnaissance de symboles par IA",
     "autoCount": "Comptage automatique",
     "newSearch": "Nouvelle recherche",
     "repeatSearch": "Répéter la recherche",
     "automateTakeoffCannotBeDeleted": "Les recherches trouvées à l'aide du processus Automate Takeoff ne peuvent pas être supprimées",
     "AISymbolRecognition": "Reconnaissance de symboles par l'IA",
-    "customAutoCounts": "Non classé",
-    "beta": "Beta"
+    "customAutoCounts": "Non classé"
   },
   "search": {
     "cancelButton": "Annuler",
