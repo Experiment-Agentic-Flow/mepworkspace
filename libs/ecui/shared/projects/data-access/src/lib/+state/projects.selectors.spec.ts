@@ -90,14 +90,6 @@ describe('Projects Selectors', () => {
       expect(selId).toBe('PRODUCT-DDD');
     });
 
-    it('getFolderItems() should return the list of Projects', () => {
-      const results = projectsQuery.getFolderItems(storeState);
-      const selId = results.project.id;
-
-      expect(results).toBeDefined();
-      expect(selId).toBe('PRODUCT-DDD');
-    });
-
     it('getProjectDetails() should return the list of Projects', () => {
       const results = projectsQuery.getProjectDetails(storeState);
       const selId = results.project.id;

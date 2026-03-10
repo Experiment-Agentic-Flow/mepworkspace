@@ -158,14 +158,6 @@
     }
   }
 
-  .tab-content {
-    .custom-card {
-      + .custom-card {
-        margin-top: 12px;
-        display: block;
-      }
-    }
-  }
 }
 
 .skeleton-loader-wrapper:not(:first-child) {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DetachedBOMPanelComponent } from './detached-bom-panel.component';
@@ -178,6 +178,28 @@ describe('DetachedBOMPanelComponent', () => {
 		tick();
 
 		expect(bomGridMock.getGridState).toHaveBeenCalled();
+		expect(channel.postMessage).toHaveBeenCalledWith(
+			expect.objectContaining({
+				type: 'GRID_STATE_CHANGE',
+				payload: gridState,
+			})
+		);
+	}));
+
+	it('should broadcast grid state change when selectedRowKeys changes', fakeAsync(() => {
+		fixture.detectChanges();
+		const channel = BroadcastChannelMock.instances[0];
+
+		const gridState = { selectedRowKeys: ['1'] };
+		const bomGridMock = {
+			getGridState: jest.fn().mockReturnValue(gridState),
+			applyGridState: jest.fn(),
+		};
+		(component as unknown as { bomGrid: unknown }).bomGrid = bomGridMock;
+
+		component.onGridOptionChanged({ fullName: 'selectedRowKeys' } as DxDataGridTypes.OptionChangedEvent);
+		tick();
+
 		expect(channel.postMessage).toHaveBeenCalledWith(
 			expect.objectContaining({
 				type: 'GRID_STATE_CHANGE',

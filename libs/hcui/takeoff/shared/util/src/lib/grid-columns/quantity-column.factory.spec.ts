@@ -35,6 +35,7 @@ describe('QuantityColumnFactory', () => {
       );
 
       expect(column.dataField).toBe('count');
+      expect(column.dataType).toBe('number');
       expect(column.name).toBe('count');
       expect(column.customCellTemplate).toBeDefined();
       expect(column.customEditCellTemplate).toBeDefined();
@@ -52,6 +53,7 @@ describe('QuantityColumnFactory', () => {
       );
 
       expect(column.dataField).toBe('length');
+      expect(column.dataType).toBe('number');
       expect(column.name).toBe('length');
       expect(column.customCellTemplate).toBeDefined();
       expect(column.customEditCellTemplate).toBeDefined();
