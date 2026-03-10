@@ -44,7 +44,7 @@ export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
           size: detail.sizeString,
           manufacturer: detail.manufacturer,
         };
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       });
   }
 

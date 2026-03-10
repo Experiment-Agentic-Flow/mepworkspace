@@ -127,7 +127,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
         sizeString: 'size-string-1',
       });
       const spy = jest.spyOn(alternateItemsFacade, 'alternateItemSelected');
-      const cdr = { detectChanges: jest.fn() } as unknown as ChangeDetectorRef;
+      const cdr = { markForCheck: jest.fn() } as unknown as ChangeDetectorRef;
 
       const component = new SummaryDescriptionCellTemplateComponent(
         alternateItemsFacade,
@@ -144,7 +144,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
         size: 'size-string-1',
         manufacturer: 'manufacturer-1',
       });
-      expect(cdr.detectChanges).toHaveBeenCalled();
+      expect(cdr.markForCheck).toHaveBeenCalled();
     });
   });
 
