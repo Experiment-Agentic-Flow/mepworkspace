@@ -204,4 +204,57 @@ describe('FileProcessing Reducer', () => {
       expect(result.uploadFileStatus).toBe(UploadFileStatus.Failed);
     });
   });
+
+  describe('loadManufacturersSuccess', () => {
+    it('should set manufacturers in state', () => {
+      const manufacturers = [
+        { id: '1', name: 'Acme' },
+        { id: '2', name: 'Beta' },
+      ];
+      const action = FileProcessingActions.loadManufacturersSuccess({ manufacturers });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.manufacturers).toEqual(manufacturers);
+    });
+  });
+
+  describe('loadManufacturersFailure', () => {
+    it('should reset manufacturers to empty array and set error', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        manufacturers: [{ id: '1', name: 'Acme' }],
+      };
+      const action = FileProcessingActions.loadManufacturersFailure({ error: 'Load failed' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.manufacturers).toEqual([]);
+      expect(result.error).toBe('Load failed');
+    });
+  });
+
+  describe('saveFileMetadataSuccess', () => {
+    it('should reset uploadFileStatus to null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        uploadFileStatus: UploadFileStatus.Done,
+      };
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response: { id: '1', status: 'Done' } });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.uploadFileStatus).toBeNull();
+    });
+  });
+
+  describe('saveFileMetadataFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.saveFileMetadataFailure({ error: 'Save failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Save failed');
+    });
+  });
 });

@@ -45,9 +45,6 @@ describe('RepriceCostLibraryItem', () => {
   beforeEach(
     async() => {
       const costLibraryItemServiceStub = <any>{
-        updateItemsByIds() {
-          return of(result);
-        },
         getItemsByIds() {
           return of(results);
         },
@@ -191,7 +188,6 @@ describe('RepriceCostLibraryItem', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
@@ -259,7 +255,6 @@ describe('RepriceCostLibraryItem', () => {
     ];
     spyOnProperty(costLibraryFacade, 'allCostlibraries$').and.returnValue(of([costLibraries]) as any);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));

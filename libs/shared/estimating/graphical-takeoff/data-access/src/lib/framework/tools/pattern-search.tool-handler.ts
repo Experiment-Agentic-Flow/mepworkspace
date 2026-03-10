@@ -158,10 +158,6 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
           this.setSymbolPointContextToDefining(patternSearchArea);
           break;
         }
-        case CanvasToolSource.aiSymbolRequest: {
-          this.autoCountApi.defineAISymbolRequest(patternSearchArea);
-          break;
-        }
       }
 
       this.resetToolState();

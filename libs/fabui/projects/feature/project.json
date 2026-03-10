@@ -2,9 +2,9 @@
   "name": "fabui-projects-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui/projects/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "fabui",
   "projectType": "library",
-  "tags": [],
+  "tags": ["domain:fabui", "type:feature", "scope:fabui-projects"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -15,8 +15,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/projects/feature/jest.config.ts",
-        "tsConfig": "libs/fabui/projects/feature/tsconfig.spec.json"
+        "jestConfig": "libs/fabui/projects/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-projects-feature"]
     }

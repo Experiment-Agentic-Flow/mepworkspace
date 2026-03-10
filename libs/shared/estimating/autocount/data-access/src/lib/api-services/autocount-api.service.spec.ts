@@ -46,17 +46,22 @@ describe('AutocountApiService', () => {
     });
   });
 
-   describe('runAIForSelectedDrawingsV2', () => {
+  describe('runAIForSelectedDrawingsV2', () => {
     it('should call runAIForSelectedDrawingsV2 on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       const estimateId = 'estimateId';
-      const drawingsUrls = [{ pngDrawingUrl: 'drawingsPngPath', pdfDrawingUrl: 'pdfDrawingPath'}];
+      const drawingsUrls = [{ pngDrawingUrl: 'drawingsPngPath', pdfDrawingUrl: 'pdfDrawingPath' }];
       const categories = ['categories1'];
-      const scheduleItems = [{key: 'schedule1', category: 'category1'}];
+      const scheduleItems = [{ key: 'schedule1', category: 'category1' }];
 
       api.runAIForSelectedDrawingsV2(estimateId, drawingsUrls, categories, scheduleItems);
 
-      expect(autocountFacade.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(estimateId, drawingsUrls, categories, scheduleItems);
+      expect(autocountFacade.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        estimateId,
+        drawingsUrls,
+        categories,
+        scheduleItems
+      );
     });
   });
 
@@ -156,17 +161,6 @@ describe('AutocountApiService', () => {
       api.defineSecondarySearch(area);
 
       expect(autocountFacade.defineSecondarySearch).toHaveBeenCalledWith(area);
-    });
-  });
-
-  describe('defineAISymbolRequest', () => {
-    it('should call defineAISymbolRequest on AutocountFacade', () => {
-      const api = TestBed.inject(AutocountApiService);
-      const area = { patternHeight: 1, patternWidth: 2, patternX: 100, patternY: 200 } as PatternSearchArea;
-
-      api.defineAISymbolRequest(area);
-
-      expect(autocountFacade.defineAISymbolRequest).toHaveBeenCalledWith(area);
     });
   });
 });
