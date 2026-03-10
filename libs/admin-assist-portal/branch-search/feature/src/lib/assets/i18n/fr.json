@@ -41,7 +41,7 @@
     "pricing": "Pricing",
     "procurement": "Procurement",
     "manual": "Manual",
-    "errorMessage": "Please select at least one integration type",
+    "errorMessage": "Please select an integration type",
     "cancel": "Cancel",
     "start": "Start Integration"
   }
