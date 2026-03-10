@@ -1,8 +1,3 @@
-<mep-grid id="bidBreakdownViewGrid" [gridOptions]="gridOptions"></mep-grid>
-
-<ng-template #downloadBidBreakdownTemplate>
-  <button class="theme-download-outlined-button" (click)="onExportClick()"></button>
-</ng-template>
 <mep-grid id="bidBreakdownViewGrid" [gridOptions]="gridOptions">
   <ng-template #noDataMessageTemplate>
     <div *transloco="let t; read: 'bidBreakdownFeature.bidBreakdownViewGrid'">
@@ -28,5 +23,8 @@
         >{{ t('noDataMessagePart4') }}
       </div>
     </div>
+  </ng-template>
+  <ng-template #downloadBidBreakdownTemplate>
+    <button class="theme-download-outlined-button" (click)="onExportClick()"></button>
   </ng-template>
 </mep-grid>
