@@ -391,13 +391,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly fieldNameForJobUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit");
 
   toolbarItems: ToolbarItem[] = [
-    ToolbarItem.createSeparator(),
+    ToolbarItem.createSeparator('separator-1'),
 
     new ToolbarItem('refresh', 'refresh.svg', SpreadsheetRowCellCommandNames.Refresh, true),
     new ToolbarItem('undo', 'undo.svg', SpreadsheetRowCellCommandNames.Undo, true),
     new ToolbarItem('redo', 'redo.svg', SpreadsheetRowCellCommandNames.Redo, true),
 
-    ToolbarItem.createSeparator(),
+    ToolbarItem.createSeparator('separator-2'),
 
     new ToolbarItem('addNew', 'addRow.svg', SpreadsheetRowCellCommandNames.AddNew, true),
     new ToolbarItem('cut', 'cut.svg', SpreadsheetRowCellCommandNames.ClipboardCut, true),
@@ -405,13 +405,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     new ToolbarItem('paste', 'paste.svg', SpreadsheetRowCellCommandNames.ClipboardPaste, true),
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
 
-    ToolbarItem.createSeparator(),
+    ToolbarItem.createSeparator('separator-3'),
 
     new ToolbarItem('combineLikeItems', 'combine_items.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true).withPressedIcon('combine_items_blue.svg'),
     new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'updateLinked.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
 
-    ToolbarItem.createSeparator(),
+    ToolbarItem.createSeparator('separator-4'),
 
     new ToolbarItem('delete', 'delete.svg', SpreadsheetRowCellCommandNames.Delete, true),
   ];

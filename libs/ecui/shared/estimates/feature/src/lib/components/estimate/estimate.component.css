@@ -24,13 +24,20 @@
 }
 
 .toolbar-buttons ::ng-deep .highlight-square {
-  border-radius: 4px !important;
+  border-radius: 4px;
 }
 
 /* Find toggle button: blue icon on light-blue background when pressed */
 .toolbar-buttons ::ng-deep #findButton.is-pressed .highlight-square {
   background-color: #E3F4FC !important;
-  opacity: 1 !important;
+}
+
+.toolbar-buttons ::ng-deep #findButton .icon-div {
+  color: #252A2E !important;
+}
+
+.toolbar-buttons ::ng-deep #findButton .icon-container {
+  margin-top: 2px;
 }
 
 .toolbar-buttons ::ng-deep #findButton.is-pressed .icon-div {
@@ -38,13 +45,12 @@
 }
 
 .find-input-wrapper ::ng-deep #find-text-inputBar:has(input:focus) {
-  border: 2px solid #009AD9 !important;
-  border-radius: 4px !important;
+  border: 2px solid #009AD9;
+  border-radius: 4px;
 }
 
 .toolbar-buttons ::ng-deep #combineLikeItemsButton.is-pressed .highlight-square {
   background-color: #DCEDF9 !important;
-  opacity: 1 !important;
 }
 
 .showComponent {
