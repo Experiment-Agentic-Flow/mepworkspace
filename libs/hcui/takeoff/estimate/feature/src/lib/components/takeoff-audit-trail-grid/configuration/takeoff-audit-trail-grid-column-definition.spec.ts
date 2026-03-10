@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';

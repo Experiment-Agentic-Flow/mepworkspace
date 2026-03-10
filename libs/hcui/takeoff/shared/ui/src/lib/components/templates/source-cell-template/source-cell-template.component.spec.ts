@@ -6,7 +6,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SourceCellTemplateComponent } from './source-cell-template.component';
-import { ContentViewTypeService } from '../../../services/content-view-type.service';
+import { ContentViewTypeService } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 describe('SourceCellTemplateComponent', () => {
 

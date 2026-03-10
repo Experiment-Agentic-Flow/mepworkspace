@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
   beforeEach(() => {

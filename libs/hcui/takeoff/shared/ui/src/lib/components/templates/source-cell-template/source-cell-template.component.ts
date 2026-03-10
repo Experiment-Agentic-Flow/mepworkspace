@@ -3,7 +3,7 @@ import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-mod
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentViewTypeService } from '../../../services/content-view-type.service';
+import { ContentViewTypeService } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Component({
   template: `
