@@ -363,6 +363,7 @@ describe('BidBreakdownViewGridComponent', () => {
         gridInstance: component.mepGrid.dxGrid.instance,
         estimateName: 'Test Estimate',
         bidBreakdownName: 'Test Breakdown',
+        currencySymbol: undefined,
       });
     });
 
