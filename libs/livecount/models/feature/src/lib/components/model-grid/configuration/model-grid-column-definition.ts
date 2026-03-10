@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-template/thumbnail-cell-template.component';
-
+import { VersionCellTemplateComponent } from '../template/version-cell-template/version-cell-template.component';
 @Injectable({
   providedIn: 'root',
 })
@@ -63,15 +63,19 @@ export class ModelGridColumnDefinition implements OnDestroy {
   }
 
   get version(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'version',
-      caption: this.translocoService.translate('modelsFeature.newModelList.version'),
-      cssClass: 'read-only-cell',
-      width: '12%',
-      allowSorting: true,
-      allowEditing: false,
-    });
-  }
+  return createColumnOptions({
+    dataField: 'version',
+    caption: this.translocoService.translate('modelsFeature.newModelList.version'),
+    cssClass: 'read-only-cell',
+    width: '7%',
+    customCellTemplate: {
+      templateName: 'versionTemplate',
+      component: VersionCellTemplateComponent,
+    },
+    allowSorting: true,
+    allowEditing: false,
+  });
+}
 
   get status(): MEPColumnOptions {
     return createColumnOptions({

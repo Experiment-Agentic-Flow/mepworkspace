@@ -578,17 +578,40 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
+    const globalSettings = this.userSettingsApi.userSettings()?.[gridStoreKey];
+    if (!globalSettings?.columns || !this.estimate?.id) {
+      return globalSettings;
+    }
+
+    // Merge per-estimate grouping into the global column settings
+    const estimateGroupingKey = this.getEstimateGroupingKey(gridStoreKey);
+    const estimateGrouping: Record<string, number> | undefined =
+      this.userSettingsApi.userSettings()?.[estimateGroupingKey];
+
+    if (estimateGrouping) {
+      const columns = globalSettings.columns.map((col) => {
+        const groupIndex = estimateGrouping[col.dataField];
+        return groupIndex !== undefined ? { ...col, groupIndex } : col;
+      });
+      return { ...globalSettings, columns };
+    }
+
+    return globalSettings;
   }
 
   private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and exclude estimate-specific data
+    // Store column settings globally (without groupIndex) — shared across estimates
+    const columns = state.columns?.map(({ groupIndex, ...rest }) => rest);
     const settingsToStore = {
-      columns: state.columns, // Stores visibility, width and order
+      columns, // Stores visibility, width and order (without grouping)
       filterValues: state.filterValues,
       filterPanel: state.filterPanel,
     };
     this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
+  }
+
+  private getEstimateGroupingKey(gridStoreKey: string): string {
+    return `${gridStoreKey}_grouping_${this.estimate?.id}`;
   }
 
   private setupGridOptions() {
@@ -897,6 +920,23 @@ export class SummaryGridComponent implements OnInit {
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.requestOptions.groupKeys = [...groupKeys];
+    this.saveEstimateGrouping(groupKeys);
+  }
+
+  private saveEstimateGrouping(groupKeys: string[]) {
+    if (!this.estimate?.id) {
+      return;
+    }
+    const estimateGroupingKey = this.getEstimateGroupingKey(summaryGrid_settingsKey);
+    if (groupKeys.length > 0) {
+      const grouping: Record<string, number> = {};
+      groupKeys.forEach((key, index) => {
+        grouping[key] = index;
+      });
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, grouping);
+    } else {
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, undefined);
+    }
   }
 
   private setupGetPriceButtonOptions() {

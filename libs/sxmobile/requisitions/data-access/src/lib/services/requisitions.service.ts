@@ -10,8 +10,8 @@ import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/requisitions/
 })
 export class SxmobileRequisitionsService {
   constructor(
-    @Inject(MOBILE_PROCUREMENT_BASE_URI) private baseUri: string,
-    private httpClient: HttpClient
+    @Inject(MOBILE_PROCUREMENT_BASE_URI) private readonly baseUri: string,
+    private readonly httpClient: HttpClient
   ) {}
 
   submitRequisition(body: CreateRequisitionRequest) {

@@ -28,6 +28,9 @@
   <dx-data-grid
     #dataGrid
     [dataSource]="items"
+    (onRowClick)="onRowClick($event)"
+    (onSelectionChanged)="onSelectionChanged($event)"
+    (onRowPrepared)="onRowPrepared($event)"
     (onOptionChanged)="onGridOptionChanged($event)"
     (onContentReady)="onGridContentReady()"
     [showBorders]="true"
@@ -45,12 +48,15 @@
     <!-- Scrolling - Virtual Mode for large datasets -->
     <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
 
+    <!-- Selection -->
+    <dxo-selection mode="multiple" selectAllMode="allPages" showCheckBoxesMode="always" [allowSelectAll]="true"></dxo-selection>
+
     <!-- Sorting -->
     <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
 
     <!-- Column Chooser -->
     <dxo-column-chooser
-      [enabled]="false"
+      [enabled]="true"
       mode="dragAndDrop"
       [position]="{ my: 'left top', at: 'left top', of: gridContainerSelector, offset: '100 100' }"
       [search]="{ enabled: true }"
@@ -76,6 +82,14 @@
 
     <!-- Summary -->
     <dxo-summary>
+      <!-- Visual-only: show selected-items count in PART # total cell for count-option visibility -->
+      <dxi-total-item
+        column="partNumber"
+        summaryType="count"
+        [showInColumn]="'partNumber'"
+        [customizeText]="formatSelectedItemsCount"
+      ></dxi-total-item>
+
       <dxi-total-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-total-item>
       <dxi-total-item
         column="totalWeight"

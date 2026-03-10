@@ -13,7 +13,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 export class NavigationBarComponent {
   selectedProjectId: string;
   itemCount: number;
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   get isQuickListRoute(): boolean {
     return this.router.url === `/quick-list/${this.selectedProjectId}`;
@@ -28,9 +28,9 @@ export class NavigationBarComponent {
   }
 
   constructor(
-    private router: Router,
-    private quickListFacade: SxmobileQuickListFacade,
-    private projectsFacade: SxmobileProjectsFacade
+    private readonly router: Router,
+    private readonly quickListFacade: SxmobileQuickListFacade,
+    private readonly projectsFacade: SxmobileProjectsFacade
   ) {}
 
   ngOnInit() {
