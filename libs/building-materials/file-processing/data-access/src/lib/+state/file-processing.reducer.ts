@@ -4,6 +4,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
+  FileProcessingJob,
   Manufacturer,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -16,6 +17,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
   manufacturers: Manufacturer[];
+  fileProcessingJobs: FileProcessingJob[] | null;
 }
 
 export interface FileProcessingPartialState {
@@ -28,6 +30,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   loaded: false,
   uploadFileStatus: null,
   manufacturers: [],
+  fileProcessingJobs: null,
 });
 
 const reducer = createReducer(
@@ -64,11 +67,26 @@ const reducer = createReducer(
     manufacturers: [],
     error,
   })),
+
   on(FileProcessingActions.saveFileMetadataSuccess, (state) => ({
     ...state,
     uploadFileStatus: null,
   })),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
+  // on(FileProcessingActions.getFiles, (state) => ({
+  //   ...state,
+  //   fileProcessingJobs: null,
+  // })),
+  on(FileProcessingActions.getFilesSuccess, (state, { files }) => ({
+    ...state,
+    fileProcessingJobs: files,
+  })),
+  on(FileProcessingActions.getFilesFailure, (state, { error }) => ({
+    fileProcessingJobs: [],
     ...state,
     error,
   }))

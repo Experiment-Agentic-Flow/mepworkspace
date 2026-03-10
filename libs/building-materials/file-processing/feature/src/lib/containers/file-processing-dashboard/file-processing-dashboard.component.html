@@ -5,7 +5,14 @@
       <modus-wc-icon name="upload" size="xs"></modus-wc-icon>Upload file</modus-wc-button
     >
   </div>
-  <!-- <mep-empty-file-processing-screen (uploadClicked)="openModal()"></mep-empty-file-processing-screen> -->
-  <mep-file-processing-dashboard-grid></mep-file-processing-dashboard-grid>
+  <div [mepSpinner]="!files()" mepSpinnerSize="large">
+    @if (files()) {
+      @if (files().length) {
+        <mep-file-processing-dashboard-grid [files]="files()!"></mep-file-processing-dashboard-grid>
+      } @else {
+        <mep-empty-file-processing-screen (uploadClicked)="openModal()"></mep-empty-file-processing-screen>
+      }
+    }
+  </div>
   <mep-upload-file-modal></mep-upload-file-modal>
 </div>

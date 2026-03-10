@@ -115,6 +115,8 @@ describe('FileProcessingFacade', () => {
             loaded: true,
             selectedId: 'AAA',
             uploadFileStatus: null,
+            manufacturers: [],
+            fileProcessingJobs: [],
           },
         })
       );

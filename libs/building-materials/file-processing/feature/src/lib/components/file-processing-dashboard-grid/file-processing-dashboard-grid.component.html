@@ -1,8 +1,8 @@
 <div class="file-processing-dashboard-grid-container mt-4">
-  <p class="file-number mb-2">{{ files.length }} files</p>
+  <p class="file-number mb-2">{{ files().length }} files</p>
   <dx-data-grid
     class="file-processing-dashboard-grid"
-    [dataSource]="files"
+    [dataSource]="files()"
     #dataGrid
     id="product-grid-container"
     noDataText="No results found"
@@ -18,22 +18,22 @@
     <dxo-grouping [autoExpandAll]="true" expandMode="rowClick" [allowCollapsing]="true"></dxo-grouping>
 
     <dxi-column
-      dataField="manufacturer"
+      dataField="manufacturerName"
       name="manufacturerGroup"
       [groupIndex]="0"
       groupCellTemplate="manufacturerGroupTemplate"
     />
     <div *dxTemplate="let data of 'manufacturerGroupTemplate'" style="margin-left: 16px">{{ data.value }}</div>
-    <dxi-column dataField="jobNumber" caption="Job No" />
+    <dxi-column dataField="id" caption="Job No" />
     <dxi-column dataField="fileName" caption="File Name" />
-    <dxi-column dataField="manufacturer" caption="Manufacturer" />
+    <dxi-column dataField="manufacturerName" caption="Manufacturer" />
     <dxi-column dataField="ucc" caption="UCC" />
     <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
     <div *dxTemplate="let cell of 'statusTemplate'">
-      <div [class]="'status-cell ' + (cell.value || '')">
+      <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
         <modus-wc-icon
           [name]="jobStatusIcon[cell.value]"
-          [variant]="cell.value === JobStatus.InProgress ? 'outlined' : 'solid'"
+          [variant]="cell.value === FileProcessingJobStatus.InProgress ? 'outlined' : 'solid'"
           size="xs"
           custom-class="status-icon mr-1"
         ></modus-wc-icon>
@@ -53,12 +53,12 @@
         </div>
       }
     </div>
-    <dxi-column dataField="priceEffectiveDate" caption="Price Effective Date" dataType="date" format="MM/dd/yyyy" />
-    <dxi-column dataField="assignee" caption="Assign to" />
-    <dxi-column dataField="lastModifiedDate" caption="Last Modified Date" dataType="date" format="MM/dd/yyyy" />
+    <dxi-column dataField="priceEffectiveAt" caption="Price Effective Date" dataType="date" format="MM/dd/yyyy" />
+    <dxi-column dataField="assignedTo" caption="Assign to" />
+    <dxi-column dataField="updatedAt" caption="Last Modified Date" dataType="date" format="MM/dd/yyyy" />
     <dxi-column dataField="uploadedBy" caption="Uploaded By" />
-    <dxi-column dataField="uploadedDate" caption="Uploaded Date" dataType="date" format="MM/dd/yyyy" />
-    <dxi-column dataField="country" caption="Country" />
+    <dxi-column dataField="uploadedAt" caption="Uploaded Date" dataType="date" format="MM/dd/yyyy" />
+    <dxi-column dataField="countries" caption="Country" />
     <dxi-column dataField="currency" caption="Currency" />
   </dx-data-grid>
 </div>

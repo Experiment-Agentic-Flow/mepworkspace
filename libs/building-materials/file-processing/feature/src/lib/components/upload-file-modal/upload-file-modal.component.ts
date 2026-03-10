@@ -26,19 +26,6 @@ export class UploadFileModalComponent implements OnInit {
   readonly showFileToast = signal(false);
   readonly toastInfo = signal<{ message: string; type: 'error' | 'success' } | null>(null);
 
-  constructor() {
-    effect(() => {
-      if (!!this.selectedFile() && this.uploadFileStatus() === UploadFileStatus.Done) {
-        this.showMetadata.set(true);
-      }
-    });
-    this.fileProcessingFacade.saveFileMetadataSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.showSuccessMessage(this.toastMessages.saveSuccess);
-      this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
-      this.closeModal();
-    });
-  }
-
   private readonly maxFileSizeBytes = 100 * 1024 * 1024;
   private readonly validFileTypes = ['xlsx'];
   private readonly toastMessages = {
@@ -50,6 +37,16 @@ export class UploadFileModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.fileProcessingFacade.getManufacturers();
+    effect(() => {
+      if (!!this.selectedFile() && this.uploadFileStatus() === UploadFileStatus.Done) {
+        this.showMetadata.set(true);
+      }
+    });
+    this.fileProcessingFacade.saveFileMetadataSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.showSuccessMessage(this.toastMessages.saveSuccess);
+      this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
+      this.closeModal();
+    });
   }
 
   openModal(): void {
