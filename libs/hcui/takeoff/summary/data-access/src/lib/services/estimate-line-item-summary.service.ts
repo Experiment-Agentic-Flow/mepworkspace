@@ -109,21 +109,13 @@ export class EstimateLineItemSummaryService {
         }
 
         errorHandler = (error) => this.onErrorHandler(error);
-        return this.authenticateApi.accessToken$
-          .pipe(
-            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
-            take(1)
-          )
-          .toPromise();
+        return options.headers = { Authorization: `Bearer ${this.authenticateApi.accessToken()}` };
       },
-      loadUrl: `${this.estimateLineItemBaseURI}/query/summary`,
+      loadUrl: `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/summary`,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => errorHandler(error),
     };
 
-    options.loadParams = {
-      estimateId: estimateId,
-    };
     const store = createStore(options);
 
     var dataSource = new DataSource({
