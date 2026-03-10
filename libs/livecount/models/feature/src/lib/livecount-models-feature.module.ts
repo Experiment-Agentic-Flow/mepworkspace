@@ -7,6 +7,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ThumbnailCellTemplateComponent } from './components/model-grid/template/thumbnail-cell-template/thumbnail-cell-template.component';
+import {VersionCellTemplateComponent} from "./components/model-grid/template/version-cell-template/version-cell-template.component";
 import {
   DxFileUploaderModule,
   DxListModule,
@@ -17,6 +18,7 @@ import {
   DxTagBoxModule,
   DxTemplateModule,
   DxTreeViewModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { AddModelsComponent } from './components/add-models/add-models.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -61,7 +63,9 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SharedUserInterfaceMepChipsModule,
     NgSelectModule,
     FormsModule,
-    DxMenuModule
+    DxMenuModule,
+    DxTooltipModule,
+    VersionCellTemplateComponent,
   ],
   declarations: [
     ModelsContainerComponent,
