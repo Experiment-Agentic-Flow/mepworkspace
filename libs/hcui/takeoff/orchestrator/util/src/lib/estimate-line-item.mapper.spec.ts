@@ -686,7 +686,7 @@ describe('Estimate Line Item Mapper', () => {
     );
   });
 
-  it('should set the drawingId to estimateId if drawing is null', () => {
+  it('should set the drawingId to null if drawing is null', () => {
     const activeTakeoff = <ActiveTakeoff>{
       catalogNumber: 'catalog-number-1',
       description: 'description',
@@ -732,7 +732,7 @@ describe('Estimate Line Item Mapper', () => {
         priceQuantity: 2.5,
         unitPrice: 3.89,
         discountMultiplier: 1,
-        drawingId: 'EST_1234',
+        drawingId: null,
         estimateId: 'EST_1234',
       })
     );
@@ -769,7 +769,7 @@ describe('Estimate Line Item Mapper', () => {
       expect.objectContaining({
         id: 'Line_1234',
         unitPrice: 3.89,
-        drawingId: 'EST_1234',
+        drawingId: null,
         estimateId: 'EST_1234',
       })
     );
@@ -811,7 +811,7 @@ describe('Estimate Line Item Mapper', () => {
         expect.objectContaining({
           id: 'Line_1234',
           unitPrice: args.unitPrice,
-          drawingId: 'EST_1234',
+          drawingId: null,
           estimateId: 'EST_1234',
         })
       );
@@ -848,7 +848,7 @@ describe('Estimate Line Item Mapper', () => {
     expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
       expect.objectContaining({
         priceOrigin: PriceOrigin.CompanyDefined,
-        drawingId: 'EST_1234',
+        drawingId: null,
         estimateId: 'EST_1234',
       })
     );
@@ -885,7 +885,7 @@ describe('Estimate Line Item Mapper', () => {
       expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
           discountMultiplier,
-          drawingId: 'EST_1234',
+          drawingId: null,
           estimateId: 'EST_1234',
         })
       );
@@ -925,7 +925,7 @@ describe('Estimate Line Item Mapper', () => {
       expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
           discountMultiplier: 1,
-          drawingId: 'EST_1234',
+          drawingId: null,
           estimateId: 'EST_1234',
         })
       );
@@ -962,7 +962,7 @@ describe('Estimate Line Item Mapper', () => {
     expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
       expect.objectContaining({
         laborOrigin: LaborOrigin.CompanyDefined,
-        drawingId: 'EST_1234',
+        drawingId: null,
         estimateId: 'EST_1234',
       })
     );
@@ -998,7 +998,7 @@ describe('Estimate Line Item Mapper', () => {
     expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
       expect.objectContaining({
         laborType: LaborUnits.TrimbleLabor,
-        drawingId: 'EST_1234',
+        drawingId: null,
         estimateId: 'EST_1234',
       })
     );
@@ -1068,7 +1068,7 @@ describe('Estimate Line Item Mapper', () => {
       );
     });
 
-    it('should fallback to estimateId when neither estimateLineItem.drawingId nor drawing is provided', () => {
+    it('should fallback to null when neither estimateLineItem.drawingId nor drawing is provided', () => {
       const activeTakeoff = <ActiveTakeoff>{
         id: '123456',
         catalogNumber: 'catalog-number-1',
@@ -1091,7 +1091,7 @@ describe('Estimate Line Item Mapper', () => {
 
       expect(mapToEstimateLineItem(activeTakeoff, drawing, estimateId, partialLineItem)).toEqual(
         expect.objectContaining({
-          drawingId: estimateId,
+          drawingId: null,
         })
       );
     });
