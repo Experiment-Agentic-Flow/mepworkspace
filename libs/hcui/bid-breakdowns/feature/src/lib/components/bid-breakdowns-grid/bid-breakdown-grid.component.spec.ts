@@ -104,7 +104,7 @@ describe('BidBreakdownGridComponent', () => {
       })
       .compileComponents();
 
-    createFixture(); 
+    createFixture();
   });
 
   it('should create', () => {
@@ -170,6 +170,27 @@ describe('BidBreakdownGridComponent', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       fixture.detectChanges();
       expect(component.gridOptions.dataSource).toEqual([]);
+    });
+
+    it('should join multiple groupedBy values with " > " separator', () => {
+      const multiGroupData: BidBreakdownDefinition[] = [
+        {
+          id: 'bid-multi',
+          estimateId: 'est-1',
+          name: 'Multi Group Item',
+          groupedBy: ['Phase', 'Work Area'],
+          roundTotal: 500,
+          autoAllocationMethod: 'Labour',
+        },
+      ];
+
+      fixture.componentRef.setInput('data', multiGroupData);
+      fixture.detectChanges();
+
+      const dataSource = component.gridOptions.dataSource as BidBreakdownDefinitionView[];
+      expect(dataSource[0].groupedBy).toBe(
+        'bidBreakdownFeature.bidBreakdownsGrid.Phase > bidBreakdownFeature.bidBreakdownsGrid.Work Area'
+      );
     });
 
     it('should update dataSource when data input changes', () => {
