@@ -20,9 +20,8 @@ jest.unmock('./bid-breakdown-view-grid.component');
 
 class MockBidBreakdownViewGridConfig {
   getGridOptions = jest.fn(
-    (data: BidBreakdownView[], messageTemplate?: TemplateRef<any>, downloadBidBreakdownTemplate: TemplateRef<unknown> | null) =>
+    (messageTemplate?: TemplateRef<any>) =>
       ({
-        dataSource: data,
         keyExpr: 'description',
         columns: [],
         stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
@@ -194,10 +193,10 @@ describe('BidBreakdownViewGridComponent', () => {
       expect(component.gridOptions).toBeDefined();
       expect(component.gridOptions.dataSource).toBeDefined();
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
-        mockBidBreakdownViewData,
         component.noDataMessageTemplate,
         component.downloadBidBreakdownTemplate
       );
+      expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-view-grid-user-state-test-user-123');
     });
 
@@ -206,7 +205,6 @@ describe('BidBreakdownViewGridComponent', () => {
       component.ngOnInit();
 
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
-        mockBidBreakdownViewData,
         component.noDataMessageTemplate,
         component.downloadBidBreakdownTemplate
       );
@@ -229,10 +227,10 @@ describe('BidBreakdownViewGridComponent', () => {
         component.ngOnInit();
 
         expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
-          expectedData,
           component.noDataMessageTemplate,
           component.downloadBidBreakdownTemplate
         );
+        expect(component.gridOptions.dataSource).toEqual(expectedData);
         expect(component.gridOptions).toBeDefined();
       });
     });
@@ -241,8 +239,7 @@ describe('BidBreakdownViewGridComponent', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownViewData);
       component.ngOnInit();
 
-      const firstCallArgs = mockGridConfig.getGridOptions.mock.calls[0][0];
-      expect(firstCallArgs).toBe(mockBidBreakdownViewData);
+      expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
 
       const newData: BidBreakdownView[] = [
         {
@@ -283,11 +280,7 @@ describe('BidBreakdownViewGridComponent', () => {
       fixture.componentRef.setInput('data', newData);
       component.ngOnInit();
 
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
-        newData,
-        component.noDataMessageTemplate,
-        component.downloadBidBreakdownTemplate
-      );
+      expect(component.gridOptions.dataSource).toBe(newData);
     });
   });
 

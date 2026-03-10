@@ -525,12 +525,18 @@ $tb_button_text_primary_active_border_color: colors.$col_blue;
   background-position: center;
   background-size: 24px 24px;
 
+  vertical-align: middle;
+  margin-right: 4px;
+
   &:hover:not(:active):not(:disabled) {
     background-color: colors.$col_neutral_gray_0;
   }
 
   &:active {
+    outline: none;
+    border: 2px solid colors.$col_blue_pale;
     background-color: colors.$col_blue_pale;
+    padding: 0;
   }
 
   &:focus-visible,
