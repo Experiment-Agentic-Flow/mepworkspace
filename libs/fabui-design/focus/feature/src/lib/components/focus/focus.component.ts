@@ -242,24 +242,30 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     this.assemblyCreationWpId.set(wpId);
     this.showAssemblyForm.set(true);
 
-    // Stay in WorkPackageFocus state so the silent filter keeps non-WP
-    // elements hidden. Only ghost the already-assigned elements within the WP.
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+
+    // Build the set of already-assigned element IDs (elements already in any assembly)
     const assignedIds = new Set<string>();
-    for (const a of this.storeAssemblies()) {
+    for (const a of assemblies) {
       if (a.itemIds) a.itemIds.forEach((id) => assignedIds.add(id));
     }
     this.viewerStateMachine.setAssignedElementIds(assignedIds);
 
-    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
-    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+    // Get WP element IDs (the focus boundary — only these are relevant for creation)
+    const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages) ?? [];
 
-    // Manually ghost assigned elements while keeping the WP filter active
-    const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
-    if (focusedIds && assignedIds.size > 0) {
-      const ghostIds = focusedIds.filter((id) => assignedIds.has(id));
-      if (ghostIds.length > 0) {
-        await this.viewerIntegration.setElementsGhosted(ghostIds);
-      }
+    // Reset the previous colorization (which ghosts unassigned elements), re-apply the
+    // WP-scope silent filter, then ghost ONLY already-assigned elements so unassigned
+    // (loose) elements remain visible and selectable for the new assembly.
+    await this.viewerIntegration.showAllElements();
+    await this.viewerIntegration.clearAllColors();
+    if (focusedIds.length > 0) {
+      await this.viewerIntegration.applyFilter(focusedIds);
+    }
+    const ghostIds = focusedIds.filter((id) => assignedIds.has(id));
+    if (ghostIds.length > 0) {
+      await this.viewerIntegration.setElementsGhosted(ghostIds);
     }
   }
 

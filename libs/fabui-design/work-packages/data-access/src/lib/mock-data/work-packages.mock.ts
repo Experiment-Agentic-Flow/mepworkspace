@@ -124,6 +124,7 @@ const GENERAL_TAGS = [
 interface WorkshopConfig {
   tag: string; // The workshop tag (e.g., 'Threaded', 'Welded')
   slug: string; // Column slug for assignment
+  workAreaSlug: string; // Work area slug (e.g., 'copper', 'threaded', 'pvc')
   materials: Material[]; // Materials typically used in this workshop
   namePrefixes: string[]; // Realistic name prefixes for this type of work
 }
@@ -132,42 +133,49 @@ const WORKSHOP_CONFIGS: WorkshopConfig[] = [
   {
     tag: 'Threaded',
     slug: 'pipe-shop',
+    workAreaSlug: 'threaded',
     materials: ['Carbon', 'Stainless', 'Malleable'],
     namePrefixes: ['Threaded Pipe', 'Gas Piping', 'Black Iron', 'Galvanized', 'Steam Piping'],
   },
   {
     tag: 'Welded',
     slug: 'pipe-shop',
+    workAreaSlug: 'welded',
     materials: ['Carbon', 'Stainless', 'Alloy'],
     namePrefixes: ['Welded Pipe', 'Process Piping', 'High Pressure', 'Industrial', 'Structural Steel'],
   },
   {
     tag: 'Soldered',
     slug: 'pipe-shop',
+    workAreaSlug: 'copper',
     materials: ['Copper'],
     namePrefixes: ['Copper Piping', 'Domestic Water', 'Medical Gas', 'Refrigerant', 'Hydronic'],
   },
   {
     tag: 'Pro Press',
     slug: 'pipe-shop',
+    workAreaSlug: 'copper',
     materials: ['Copper', 'Stainless'],
     namePrefixes: ['Pro Press', 'Press Fit', 'Quick Connect', 'Mechanical Joint'],
   },
   {
     tag: 'Solvent Weld',
     slug: 'pipe-shop',
+    workAreaSlug: 'pvc',
     materials: ['PVC'],
     namePrefixes: ['PVC Drain', 'Waste Line', 'Vent Piping', 'Drainage', 'Storm Drain'],
   },
   {
     tag: 'Ductwork',
     slug: 'sheet-shop',
+    workAreaSlug: 'duct',
     materials: ['Aluminum'],
     namePrefixes: ['Duct Section', 'HVAC Duct', 'Sheet Metal', 'Plenum', 'Transition Piece'],
   },
   {
     tag: 'Hangers',
     slug: 'pipe-shop',
+    workAreaSlug: 'hangers',
     materials: ['Carbon', 'Stainless', 'Aluminum'],
     namePrefixes: ['Pipe Support', 'Hanger', 'Trapeze', 'Clevis', 'Strut Support'],
   },
@@ -231,6 +239,11 @@ function generateWorkPackage(index: number): WorkPackage {
   // Generate workshop tags (indicates which workshop WP should go to)
   const workshopTags = [primaryConfig.tag];
   if (secondaryConfig) workshopTags.push(secondaryConfig.tag);
+
+  // Derive work area slugs from workshop configs (de-duplicated)
+  const workAreaSlugsSet = new Set<string>([primaryConfig.workAreaSlug]);
+  if (secondaryConfig) workAreaSlugsSet.add(secondaryConfig.workAreaSlug);
+  const workAreaSlugs = Array.from(workAreaSlugsSet);
 
   // Add 1-3 general categorization tags
   const generalTags = randomSubset(GENERAL_TAGS, 1, 3);
@@ -343,6 +356,7 @@ function generateWorkPackage(index: number): WorkPackage {
     completedItems,
     totalItems,
     tags,
+    workAreaSlugs,
     materials,
     createdAt: daysAgo(Math.floor(Math.random() * 60) + 5),
     updatedAt: daysAgo(Math.floor(Math.random() * 10)),
@@ -385,6 +399,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 25,
       tags: ['Threaded', 'Welded'],
+      workAreaSlugs: ['threaded', 'welded'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),
@@ -409,6 +424,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 20,
       tags: ['Threaded', 'Welded'],
+      workAreaSlugs: ['threaded', 'welded'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),
@@ -433,6 +449,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 15,
       tags: ['Soldered', 'Pro Press'],
+      workAreaSlugs: ['copper'],
       materials: ['Copper'],
       createdAt: daysAgo(3),
       updatedAt: daysAgo(1),
@@ -457,6 +474,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 18,
       tags: ['Soldered', 'Pro Press'],
+      workAreaSlugs: ['copper'],
       materials: ['Copper'],
       createdAt: daysAgo(3),
       updatedAt: daysAgo(1),

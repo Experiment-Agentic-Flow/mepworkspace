@@ -35,24 +35,16 @@
         <fabui-work-package-list-item
           [workPackage]="wp"
           [isActive]="activeWorkPackageId() === wp.id"
-          [isFocused]="viewerFocusedWpId() === wp.id"
           [isHighlighted]="highlightedWpId() === wp.id"
           [assemblyCount]="getAssemblyCount(wp.id)"
-          [allAssemblies]="allAssemblies()"
-          [assemblySubFocusId]="assemblySubFocusId()"
-          [disabled]="disabled() || (viewerFocusedWpId() !== null && viewerFocusedWpId() !== wp.id)"
+          [disabled]="disabled()"
           (itemClicked)="workPackageClicked.emit($event)"
-          (focusRequested)="focusRequested.emit($event)"
           (openInFocusRequested)="openInFocusRequested.emit($event)"
-          (exitFocusRequested)="exitFocusRequested.emit()"
           (editRequested)="editRequested.emit($event)"
           (deleteRequested)="deleteRequested.emit($event)"
-          (assemblyClicked)="assemblyClicked.emit($event)"
           (assemblySelected)="assemblySelected.emit($event)"
-          (assemblyExitFocusRequested)="assemblyExitFocusRequested.emit()"
           (assemblyEditRequested)="assemblyEditRequested.emit($event)"
           (assemblyDeleteRequested)="assemblyDeleteRequested.emit($event)"
-          (createAssemblyRequested)="createAssemblyInWpRequested.emit($event)"
         >
         </fabui-work-package-list-item>
       }

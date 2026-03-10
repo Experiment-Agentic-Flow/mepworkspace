@@ -27,12 +27,8 @@
       >
         <div
           class="focus-frame"
-          [class.focus-active]="!embedded() && viewerStateMachine.isFocusMode()"
           [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()"
         >
-          @if (!embedded() && hasLoadedModel() && !isModelLoading()) {
-            <fabui-viewer-breadcrumb (navigated)="onBreadcrumbNavigated($event)" />
-          }
 
           <div class="focus-frame-canvas">
             @if (useIframeMode()) {

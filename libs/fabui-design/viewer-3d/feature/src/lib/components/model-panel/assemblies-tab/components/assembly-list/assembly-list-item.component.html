@@ -31,34 +31,7 @@
   <!-- Quick actions -->
   @if (!disabled()) {
     <div class="assembly-actions" (click)="$event.stopPropagation()">
-      @if (showFocusAction()) {
-        @if (isFocused()) {
-          <modus-wc-button
-            variant="borderless"
-            color="tertiary"
-            size="xs"
-            icon-only
-            aria-label="Exit focus"
-            title="Exit focus"
-            (buttonClick)="onExitFocus($event)"
-          >
-            <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-        } @else {
-          <modus-wc-button
-            variant="borderless"
-            color="tertiary"
-            size="xs"
-            icon-only
-            aria-label="Focus on assembly"
-            title="Focus on assembly"
-            (buttonClick)="onFocus($event)"
-          >
-            <modus-wc-icon name="collapse" decorative size="sm"></modus-wc-icon>
-          </modus-wc-button>
-        }
-      }
-      @if (showOpenInFocusAction() && !isFocused()) {
+      @if (showOpenInFocusAction()) {
         <modus-wc-button
           variant="borderless"
           color="tertiary"

@@ -23,7 +23,7 @@ export class AssemblyListItemComponent {
   readonly isFocused = input<boolean>(false);
   readonly isHighlighted = input<boolean>(false);
   readonly disabled = input<boolean>(false);
-  readonly showFocusAction = input<boolean>(true);
+  readonly showFocusAction = input<boolean>(false);
   readonly showOpenInFocusAction = input<boolean>(true);
   readonly showDeleteAction = input<boolean>(true);
   readonly allowModelSourcedActions = input<boolean>(false);
@@ -33,8 +33,6 @@ export class AssemblyListItemComponent {
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
-  readonly focusRequested = output<IFabItem>();
-  readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
@@ -79,16 +77,6 @@ export class AssemblyListItemComponent {
 
   getStatusLabel(): string {
     return this.assembly().fabDataAssembly?.assemblyStatus || 'None';
-  }
-
-  onFocus(event: Event): void {
-    event.stopPropagation();
-    this.focusRequested.emit(this.assembly());
-  }
-
-  onExitFocus(event: Event): void {
-    event.stopPropagation();
-    this.exitFocusRequested.emit();
   }
 
   onOpenInFocus(event: Event): void {

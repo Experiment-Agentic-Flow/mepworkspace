@@ -65,14 +65,13 @@
     >
     </fabui-selection-section>
   } @else {
-    <!-- Default state: "Create New Assembly" button (disabled in focus mode) -->
+    <!-- Default state: "Create New Assembly" button -->
     <div class="create-button-section">
       <modus-wc-button
         variant="filled"
         color="primary"
         size="md"
         [fullWidth]="true"
-        [disabled]="viewerFocusedAssemblyId() !== null"
         (buttonClick)="onShowCreateForm()"
       >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
@@ -86,11 +85,8 @@
     [assemblies]="allAssemblies()"
     [activeAssemblyId]="activeAssembly()?.id || null"
     [highlightedAssemblyId]="lastCreatedAssemblyId()"
-    [viewerFocusedAssemblyId]="viewerFocusedAssemblyId()"
     [disabled]="showCreateForm()"
     (assemblyClicked)="onAssemblyClick($event)"
-    (focusRequested)="onAssemblyFocus($event)"
-    (exitFocusRequested)="onExitAssemblyFocus()"
     (editRequested)="onAssemblyEdit($event)"
     (deleteRequested)="onAssemblyDelete($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"

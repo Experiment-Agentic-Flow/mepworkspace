@@ -56,14 +56,13 @@
     >
     </fabui-work-package-form>
   } @else {
-    <!-- Create button (disabled in focus mode) -->
+    <!-- Create button -->
     <div class="create-button-section">
       <modus-wc-button
         variant="filled"
         color="primary"
         size="md"
         [fullWidth]="true"
-        [disabled]="viewerFocusedWpId() !== null"
         (buttonClick)="onShowCreateForm()"
       >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
@@ -89,18 +88,12 @@
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
     [highlightedWpId]="lastCreatedWpId()"
-    [viewerFocusedWpId]="viewerFocusedWpId()"
-    [assemblySubFocusId]="assemblySubFocusId()"
     [disabled]="showForm() || showAssemblyForm()"
     (workPackageClicked)="onWorkPackageClick($event)"
-    (focusRequested)="onWorkPackageFocus($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"
-    (exitFocusRequested)="onExitWorkPackageFocus()"
     (editRequested)="onEditWorkPackage($event)"
     (deleteRequested)="onDeleteWorkPackage($event)"
-    (assemblyClicked)="onAssemblyClickedInWp($event)"
     (assemblySelected)="onAssemblySelectedInWp($event)"
-    (assemblyExitFocusRequested)="onAssemblyExitFocusInWp()"
     (assemblyEditRequested)="onAssemblyEditInWp($event)"
     (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
     (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)"

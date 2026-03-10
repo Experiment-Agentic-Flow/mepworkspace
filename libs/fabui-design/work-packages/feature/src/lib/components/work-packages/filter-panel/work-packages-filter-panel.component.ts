@@ -14,7 +14,7 @@ import {
   STATUS_CONFIG,
   AVAILABLE_TAGS,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
   selector: 'fabui-work-packages-filter-panel',
@@ -40,7 +40,7 @@ export class WorkPackagesFilterPanelComponent {
   close = output<void>();
 
   // Expanded sections
-  expandedSections = signal<Set<string>>(new Set(['status', 'project', 'workshop', 'material', 'tags']));
+  expandedSections = signal<Set<string>>(new Set(['status', 'project', 'workshop', 'work-area', 'material', 'tags']));
 
   // Filter options
   statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
@@ -51,11 +51,13 @@ export class WorkPackagesFilterPanelComponent {
 
   materialOptions: Material[] = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
   tagOptions = AVAILABLE_TAGS;
+  workAreaOptions: WorkArea[] = DEFAULT_WORK_AREAS;
 
   // Local state for checkboxes
   selectedStatuses = signal<Set<WorkPackageStatus>>(new Set());
   selectedProjects = signal<Set<string>>(new Set());
   selectedWorkshops = signal<Set<string>>(new Set());
+  selectedWorkAreas = signal<Set<string>>(new Set());
   selectedMaterials = signal<Set<Material>>(new Set());
   selectedTags = signal<Set<string>>(new Set());
 
@@ -65,6 +67,7 @@ export class WorkPackagesFilterPanelComponent {
       this.selectedStatuses.set(new Set(f.statuses || []));
       this.selectedProjects.set(new Set(f.projectIds || []));
       this.selectedWorkshops.set(new Set(f.workshopSlugs || []));
+      this.selectedWorkAreas.set(new Set(f.workAreaSlugs || []));
       this.selectedMaterials.set(new Set(f.materials || []));
       this.selectedTags.set(new Set(f.tags || []));
     });
@@ -125,6 +128,19 @@ export class WorkPackagesFilterPanelComponent {
     this.emitFilter();
   }
 
+  toggleWorkArea(slug: string): void {
+    this.selectedWorkAreas.update((set) => {
+      const newSet = new Set(set);
+      if (newSet.has(slug)) {
+        newSet.delete(slug);
+      } else {
+        newSet.add(slug);
+      }
+      return newSet;
+    });
+    this.emitFilter();
+  }
+
   toggleMaterial(material: Material): void {
     this.selectedMaterials.update((set) => {
       const newSet = new Set(set);
@@ -155,6 +171,7 @@ export class WorkPackagesFilterPanelComponent {
     this.selectedStatuses.set(new Set());
     this.selectedProjects.set(new Set());
     this.selectedWorkshops.set(new Set());
+    this.selectedWorkAreas.set(new Set());
     this.selectedMaterials.set(new Set());
     this.selectedTags.set(new Set());
     this.emitFilter();
@@ -166,6 +183,7 @@ export class WorkPackagesFilterPanelComponent {
       statuses: Array.from(this.selectedStatuses()),
       projectIds: Array.from(this.selectedProjects()),
       workshopSlugs: Array.from(this.selectedWorkshops()),
+      workAreaSlugs: Array.from(this.selectedWorkAreas()),
       materials: Array.from(this.selectedMaterials()),
       tags: Array.from(this.selectedTags()),
     };
@@ -174,6 +192,7 @@ export class WorkPackagesFilterPanelComponent {
     if (filter.statuses?.length === 0) delete filter.statuses;
     if (filter.projectIds?.length === 0) delete filter.projectIds;
     if (filter.workshopSlugs?.length === 0) delete filter.workshopSlugs;
+    if (filter.workAreaSlugs?.length === 0) delete filter.workAreaSlugs;
     if (filter.materials?.length === 0) delete filter.materials;
     if (filter.tags?.length === 0) delete filter.tags;
 
@@ -185,6 +204,7 @@ export class WorkPackagesFilterPanelComponent {
       this.selectedStatuses().size > 0 ||
       this.selectedProjects().size > 0 ||
       this.selectedWorkshops().size > 0 ||
+      this.selectedWorkAreas().size > 0 ||
       this.selectedMaterials().size > 0 ||
       this.selectedTags().size > 0
     );

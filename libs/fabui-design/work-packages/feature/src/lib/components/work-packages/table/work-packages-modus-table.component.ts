@@ -24,7 +24,7 @@ import {
   MATERIAL_COLORS,
   Material,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
   selector: 'fabui-work-packages-modus-table',
@@ -255,6 +255,10 @@ export class WorkPackagesModusTableComponent {
 
   getWorkshop(slug: string): Workshop | undefined {
     return this.workshopsMap().get(slug);
+  }
+
+  getWorkArea(slug: string): WorkArea | undefined {
+    return DEFAULT_WORK_AREAS.find((wa) => wa.slug === slug);
   }
 
   getStatusConfig(status: WorkPackageStatus) {

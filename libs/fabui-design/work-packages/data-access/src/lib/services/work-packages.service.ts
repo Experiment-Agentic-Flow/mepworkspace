@@ -24,6 +24,7 @@ export interface WorkPackageFilter {
   projectIds?: string[];
   workshopSlug?: string;
   workshopSlugs?: string[];
+  workAreaSlugs?: string[];
   statuses?: WorkPackageStatus[];
   materials?: Material[];
   tags?: string[];
@@ -285,6 +286,7 @@ export class WorkPackagesService {
       completedItems: 0,
       totalItems: 0,
       tags: payload.tags ?? [],
+      workAreaSlugs: [],
       materials: [],
       createdAt: now,
       updatedAt: now,
@@ -379,6 +381,27 @@ export class WorkPackagesService {
   /**
    * Assign work package to workshop(s)
    */
+  assignToWorkArea(id: string, workAreaSlugs: string[]): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const updated = {
+      ...packages[index],
+      workAreaSlugs,
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
   assignToWorkshop(id: string, workshopSlugs: string[]): Observable<WorkPackage | undefined> {
     const packages = this.workPackagesSignal();
     const index = packages.findIndex((p) => p.id === id);
@@ -912,6 +935,11 @@ export class WorkPackagesService {
       result = result.filter((wp) =>
         wp.workshopAssignments.some((a) => filter.workshopSlugs!.includes(a.workshopSlug))
       );
+    }
+
+    // Work area filter
+    if (filter.workAreaSlugs && filter.workAreaSlugs.length > 0) {
+      result = result.filter((wp) => wp.workAreaSlugs?.some((slug) => filter.workAreaSlugs!.includes(slug)));
     }
 
     if (filter.statuses && filter.statuses.length > 0) {

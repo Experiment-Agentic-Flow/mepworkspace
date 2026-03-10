@@ -27,39 +27,37 @@ export class WorkPackageListItemComponent {
   // Inputs
   readonly workPackage = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
-  readonly isFocused = input<boolean>(false);
   readonly isHighlighted = input<boolean>(false);
   readonly disabled = input<boolean>(false);
+  readonly isFocused = input<boolean>(false);
+  readonly showActions = input<boolean>(true);
   readonly assemblyCount = input<number>(0);
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly assemblySubFocusId = input<string | null>(null);
-  readonly showActions = input<boolean>(true);
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
-  readonly focusRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
-  readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
   readonly assemblyClicked = output<IFabItem>();
   readonly assemblySelected = output<IFabItem>();
-  readonly assemblyExitFocusRequested = output<void>();
   readonly assemblyEditRequested = output<IFabItem>();
   readonly assemblyDeleteRequested = output<IFabItem>();
   readonly assemblyOpenInFocusRequested = output<IFabItem>();
   readonly createAssemblyRequested = output<string>();
 
   // Computed
-  readonly containedAssemblies = computed(() =>
-    this.allAssemblies().filter((a) => a.workPackageId === this.workPackage().id)
-  );
-
   readonly loosePartCount = computed(() => {
     const wp = this.workPackage();
     if (!wp.children) return 0;
     const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
     return looseContainer?.children?.length || 0;
+  });
+
+  readonly containedAssemblies = computed(() => {
+    const wpId = this.workPackage().id;
+    return this.allAssemblies().filter((a) => a.workPackageId === wpId);
   });
 
   private get modalId(): string {
@@ -86,19 +84,9 @@ export class WorkPackageListItemComponent {
     }
   }
 
-  onFocus(event: Event): void {
-    event.stopPropagation();
-    this.focusRequested.emit(this.workPackage());
-  }
-
   onOpenInFocus(event: Event): void {
     event.stopPropagation();
     this.openInFocusRequested.emit(this.workPackage());
-  }
-
-  onExitFocus(event: Event): void {
-    event.stopPropagation();
-    this.exitFocusRequested.emit();
   }
 
   onEdit(event: Event): void {
@@ -126,14 +114,11 @@ export class WorkPackageListItemComponent {
 
   onAssemblyClicked(assembly: IFabItem): void {
     this.assemblyClicked.emit(assembly);
+    this.assemblySelected.emit(assembly);
   }
 
   onAssemblySelected(assembly: IFabItem): void {
     this.assemblySelected.emit(assembly);
-  }
-
-  onAssemblyExitFocus(): void {
-    this.assemblyExitFocusRequested.emit();
   }
 
   onAssemblyEdit(assembly: IFabItem): void {
@@ -148,7 +133,7 @@ export class WorkPackageListItemComponent {
     this.assemblyOpenInFocusRequested.emit(assembly);
   }
 
-  onCreateAssemblyInWp(): void {
+  onCreateAssembly(): void {
     this.createAssemblyRequested.emit(this.workPackage().id);
   }
 }

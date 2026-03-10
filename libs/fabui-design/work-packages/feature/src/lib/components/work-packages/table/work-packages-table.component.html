@@ -71,8 +71,8 @@
   <!-- Tags -->
   <dxi-column dataField="tags" caption="Tags" [width]="180" [allowSorting]="false" cellTemplate="tagsTemplate" />
 
-  <!-- Workshops -->
-  <dxi-column caption="Workshops" [width]="200" [allowSorting]="false" cellTemplate="workshopsTemplate" />
+  <!-- Work Area -->
+  <dxi-column caption="Work Area" [width]="160" [allowSorting]="false" cellTemplate="workAreasTemplate" />
 
   <!-- Due Date -->
   <dxi-column
@@ -125,9 +125,9 @@
     <fabui-work-package-tags-cell [tags]="data.data.tags" />
   </div>
 
-  <!-- Workshops Template -->
-  <div *dxTemplate="let data of 'workshopsTemplate'">
-    <fabui-work-package-workshops-cell [assignments]="data.data.workshopAssignments" [workshops]="workshops()" />
+  <!-- Work Areas Template -->
+  <div *dxTemplate="let data of 'workAreasTemplate'">
+    <fabui-work-package-work-areas-cell [workAreaSlugs]="data.data.workAreaSlugs" [workAreas]="workAreas()" />
   </div>
 
   <!-- Due Date Template -->

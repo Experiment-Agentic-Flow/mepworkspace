@@ -66,7 +66,7 @@
       <span class="progress-text">{{ workPackage().completedItems }}/{{ workPackage().totalItems }}</span>
     </div>
 
-    <!-- Workshop Tags (indicate which workshop WP should go to) -->
+    <!-- Work Area Tags -->
     @if (displayWorkshopTags.length > 0) {
       <div class="workshop-tags-row">
         <modus-wc-icon name="build" size="xs" decorative class="workshop-icon"></modus-wc-icon>
@@ -150,7 +150,7 @@
     }
   </div>
 
-  <!-- Multi-workshop badge (bottom right) -->
+  <!-- Multi-work-area badge (bottom right) -->
   @if (isMultiWorkshop) {
     <modus-wc-button
       variant="borderless"

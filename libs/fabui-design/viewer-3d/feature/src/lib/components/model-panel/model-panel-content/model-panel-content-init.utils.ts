@@ -135,7 +135,7 @@ export function wireModelPanelEffects(context: EffectContext): void {
     const sm = context.viewerStateMachine;
     const current = sm.currentState();
 
-    if (!sm.isFocusMode() && !sm.isCreationMode()) {
+    if (!sm.isCreationMode()) {
       if (view === 'assemblies' && current !== ViewerState.AssemblyMode) {
         sm.enterAssemblyMode();
         context.applyCurrentVisualRules();

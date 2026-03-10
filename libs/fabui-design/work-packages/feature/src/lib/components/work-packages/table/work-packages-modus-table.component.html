@@ -24,7 +24,7 @@
           </th>
         }
         <th class="col-status">STATUS</th>
-        <th class="col-workshop">WORKSHOP</th>
+        <th class="col-work-area">WORK AREA</th>
         <th class="col-date sortable" (click)="onSort('dueDate')">
           DUE DATE
           <modus-wc-icon [name]="getSortIcon('dueDate')" decorative size="sm" class="sort-icon"></modus-wc-icon>
@@ -72,8 +72,8 @@
               <div class="skeleton-badge"></div>
             </td>
 
-            <!-- Workshop Skeleton -->
-            <td class="col-workshop">
+            <!-- Work Area Skeleton -->
+            <td class="col-work-area">
               <div class="skeleton-chips">
                 <div class="skeleton-chip"></div>
               </div>
@@ -190,16 +190,14 @@
               </div>
             </td>
 
-            <!-- Workshop -->
-            <td class="col-workshop">
-              <div class="workshop-chips">
-                @for (assignment of wp.workshopAssignments; track assignment.workshopSlug) {
-                  <span class="workshop-chip">{{
-                    getWorkshop(assignment.workshopSlug)?.name || assignment.workshopSlug
-                  }}</span>
+            <!-- Work Area -->
+            <td class="col-work-area">
+              <div class="work-area-chips">
+                @for (slug of wp.workAreaSlugs; track slug) {
+                  <span class="work-area-chip">{{ getWorkArea(slug)?.name || slug }}</span>
                 }
-                @if (!wp.workshopAssignments?.length) {
-                  <span class="workshop-chip unassigned">Unassigned</span>
+                @if (!wp.workAreaSlugs?.length) {
+                  <span class="work-area-chip unassigned">Unassigned</span>
                 }
               </div>
             </td>

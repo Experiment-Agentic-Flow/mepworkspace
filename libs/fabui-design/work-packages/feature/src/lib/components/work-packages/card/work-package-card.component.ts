@@ -18,10 +18,9 @@ import {
   MATERIAL_COLORS,
   Material,
   Project,
+  WorkArea,
+  DEFAULT_WORK_AREAS,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-
-/** Workshop-type tags that indicate which workshop a WP should go to */
-const WORKSHOP_TAGS = ['Threaded', 'Welded', 'Solvent Weld', 'Pro Press', 'Soldered', 'Support', 'Hangers'];
 
 @Component({
   selector: 'fabui-work-package-card',
@@ -83,24 +82,26 @@ export class WorkPackageCardComponent {
     return Math.max(0, (wp?.materials?.length || 0) - 2);
   }
 
-  /** Get workshop-type tags (indicate which workshop WP should go to) */
-  get workshopTags(): string[] {
+  /** Get work area names for display on the card */
+  get workAreaNames(): string[] {
     const wp = this.workPackage();
-    return wp?.tags?.filter((tag) => WORKSHOP_TAGS.includes(tag)) || [];
+    return (wp?.workAreaSlugs ?? []).map(
+      (slug) => DEFAULT_WORK_AREAS.find((wa: WorkArea) => wa.slug === slug)?.name ?? slug
+    );
   }
 
   get displayWorkshopTags(): string[] {
-    return this.workshopTags.slice(0, 2);
+    return this.workAreaNames.slice(0, 2);
   }
 
   get workshopTagsOverflow(): number {
-    return Math.max(0, this.workshopTags.length - 2);
+    return Math.max(0, this.workAreaNames.length - 2);
   }
 
-  /** Get general tags (non-workshop categorization) */
+  /** Get general tags (non work-area categorization) */
   get generalTags(): string[] {
     const wp = this.workPackage();
-    return wp?.tags?.filter((tag) => !WORKSHOP_TAGS.includes(tag)) || [];
+    return wp?.tags ?? [];
   }
 
   get displayTags(): string[] {

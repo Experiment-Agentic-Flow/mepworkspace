@@ -11,14 +11,15 @@ import {
 import {
   WorkPackage,
   WorkPackageStatus,
-  WorkshopAssignment,
+  WorkArea,
+  DEFAULT_WORK_AREAS,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageCardComponent } from '../card/work-package-card.component';
 
 interface BoardColumn {
-  workshop: Workshop;
+  workArea: WorkArea;
   workPackages: WorkPackage[];
 }
 
@@ -33,19 +34,18 @@ interface BoardColumn {
 export class WorkPackagesBoardComponent {
   workPackages = input<WorkPackage[]>([]);
   projects = input<Project[]>([]);
-  workshops = input<Workshop[]>([]);
   selectedIds = input<Set<string>>(new Set());
 
   selectionChange = output<Set<string>>();
   statusChange = output<{ id: string; status: WorkPackageStatus }>();
   priorityChange = output<{ id: string; priority: number }>();
-  workshopChange = output<{ id: string; workshopSlug: string }>();
+  workAreaChange = output<{ id: string; workAreaSlug: string }>();
   autoAssignAll = output<void>();
   splitPackage = output<string>(); // Emits WP ID to split
   mergePackages = output<string[]>(); // Emits WP IDs to merge
 
   private _workPackages = signal<WorkPackage[]>([]);
-  allWorkshops = signal<Workshop[]>([]);
+  readonly allWorkAreas = DEFAULT_WORK_AREAS;
 
   columns = signal<BoardColumn[]>([]);
 
@@ -67,60 +67,42 @@ export class WorkPackagesBoardComponent {
   constructor() {
     effect(() => {
       this._workPackages.set(this.workPackages());
-      this.allWorkshops.set(this.workshops());
       this.buildColumns();
     });
   }
 
   private buildColumns(): void {
-    const workshops = this.allWorkshops();
-    if (!workshops.length) {
-      this.columns.set([]);
-      this.wpInstanceCounts.clear();
-      return;
-    }
-
+    const workAreas = this.allWorkAreas;
     const columnMap = new Map<string, WorkPackage[]>();
     const unassigned: WorkPackage[] = [];
 
-    // Initialize columns for each workshop
-    workshops.forEach((w) => columnMap.set(w.slug, []));
+    // Initialize columns for each work area
+    workAreas.forEach((wa) => columnMap.set(wa.slug, []));
 
-    // Track how many workshop assignments each WP has (for multi-workshop badge)
+    // Track how many work area assignments each WP has (for multi-column badge)
     this.wpInstanceCounts.clear();
 
     const workPackages = this._workPackages();
-    // Distribute work packages to columns
-    // A work package can appear in multiple columns if assigned to multiple workshops
     workPackages.forEach((wp) => {
-      if (!wp.workshopAssignments || wp.workshopAssignments.length === 0) {
+      const areas = wp.workAreaSlugs?.filter((slug) => workAreas.some((wa) => wa.slug === slug)) ?? [];
+
+      if (areas.length === 0) {
         unassigned.push(wp);
         this.wpInstanceCounts.set(wp.id, 1);
       } else {
-        // Count how many workshops this WP is assigned to
-        const assignedWorkshops = wp.workshopAssignments.filter((a) =>
-          workshops.some((w) => w.slug === a.workshopSlug)
-        );
-        this.wpInstanceCounts.set(wp.id, assignedWorkshops.length);
-
-        wp.workshopAssignments.forEach((assignment) => {
-          const column = columnMap.get(assignment.workshopSlug);
-          if (column) {
-            // Add package with priority-based sorting
-            column.push(wp);
-          }
+        this.wpInstanceCounts.set(wp.id, areas.length);
+        areas.forEach((slug) => {
+          columnMap.get(slug)?.push(wp);
         });
       }
     });
 
     // Sort each column by priority
-    columnMap.forEach((packages) => {
-      packages.sort((a, b) => a.priority - b.priority);
-    });
+    columnMap.forEach((packages) => packages.sort((a, b) => a.priority - b.priority));
 
-    const builtColumns: BoardColumn[] = workshops.map((w) => ({
-      workshop: w,
-      workPackages: columnMap.get(w.slug) || [],
+    const builtColumns: BoardColumn[] = workAreas.map((wa) => ({
+      workArea: wa,
+      workPackages: columnMap.get(wa.slug) || [],
     }));
 
     this.columns.set(builtColumns);
@@ -207,17 +189,14 @@ export class WorkPackagesBoardComponent {
     this.statusChange.emit({ id: workPackage.id, status });
   }
 
-  onDrop(event: CdkDragDrop<WorkPackage[]>, targetWorkshopSlug: string): void {
+  onDrop(event: CdkDragDrop<WorkPackage[]>, targetWorkAreaSlug: string): void {
     const workPackage = event.item.data as WorkPackage;
 
     if (event.previousContainer === event.container) {
-      // Reorder within same column
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
-      // Emit priority change based on new position
       this.priorityChange.emit({ id: workPackage.id, priority: event.currentIndex + 1 });
     } else {
-      // Move to different column = change workshop assignment
-      this.workshopChange.emit({ id: workPackage.id, workshopSlug: targetWorkshopSlug });
+      this.workAreaChange.emit({ id: workPackage.id, workAreaSlug: targetWorkAreaSlug });
     }
   }
 
@@ -230,7 +209,7 @@ export class WorkPackagesBoardComponent {
   }
 
   trackByWorkshop(index: number, column: BoardColumn): string {
-    return column.workshop.slug;
+    return column.workArea.slug;
   }
 
   trackByPackage(index: number, wp: WorkPackage): string {
@@ -255,18 +234,10 @@ export class WorkPackagesBoardComponent {
    * Get the instance index for a work package in a specific workshop
    * Returns a 0-based index within the sorted list of workshop assignments
    */
-  getInstanceIndex(wp: WorkPackage, workshopSlug: string): number {
-    if (!wp.workshopAssignments || wp.workshopAssignments.length <= 1) {
-      return 0;
-    }
-
-    // Get all workshop slugs this WP is assigned to (that exist in allWorkshops)
-    const assignedSlugs = wp.workshopAssignments
-      .filter((a) => this.allWorkshops().some((w) => w.slug === a.workshopSlug))
-      .map((a) => a.workshopSlug)
-      .sort(); // Sort for consistent ordering
-
-    return assignedSlugs.indexOf(workshopSlug);
+  getInstanceIndex(wp: WorkPackage, workAreaSlug: string): number {
+    const areas = wp.workAreaSlugs ?? [];
+    if (areas.length <= 1) return 0;
+    return [...areas].sort().indexOf(workAreaSlug);
   }
 
   /**

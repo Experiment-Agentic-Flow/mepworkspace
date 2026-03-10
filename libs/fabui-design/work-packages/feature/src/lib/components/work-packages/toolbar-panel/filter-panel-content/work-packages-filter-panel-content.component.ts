@@ -91,6 +91,7 @@ export class WorkPackagesFilterPanelContentComponent {
           initialState['status'] = filter.statuses || [];
           initialState['material'] = filter.materials || [];
           initialState['workshop'] = filter.workshopSlugs || [];
+          initialState['workArea'] = filter.workAreaSlugs || [];
           initialState['tags'] = filter.tags || [];
 
           this.filterState.set(initialState);
@@ -180,6 +181,24 @@ export class WorkPackagesFilterPanelContentComponent {
       expanded: false,
     });
 
+    // Work Area Filter
+    const workAreaOptions = [
+      { value: 'copper', label: 'Copper' },
+      { value: 'threaded', label: 'Threaded' },
+      { value: 'welded', label: 'Welded' },
+      { value: 'pvc', label: 'PVC' },
+      { value: 'hangers', label: 'Hangers' },
+      { value: 'duct', label: 'Duct' },
+    ];
+
+    sections.push({
+      id: 'workArea',
+      title: 'Work Area',
+      options: workAreaOptions,
+      selectedValues: state['workArea'] || [],
+      expanded: false,
+    });
+
     // Material Filter
     const materialOptions: Material[] = ['Carbon', 'Stainless', 'Copper', 'PVC', 'Aluminum', 'Alloy', 'Malleable'];
     sections.push({
@@ -218,6 +237,7 @@ export class WorkPackagesFilterPanelContentComponent {
         project: 'primary',
         status: 'secondary',
         workshop: 'tertiary',
+        workArea: 'tertiary',
         material: 'tertiary',
         tags: 'tertiary',
         needByDate: 'tertiary',
@@ -390,6 +410,12 @@ export class WorkPackagesFilterPanelContentComponent {
   // Computed: Workshop section (respects search filter)
   readonly workshopSection = computed(() => {
     const section = this.visibleSections().find((s) => s.id === 'workshop');
+    return section?.visible !== false ? section : null;
+  });
+
+  // Computed: Work Area section (respects search filter)
+  readonly workAreaSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'workArea');
     return section?.visible !== false ? section : null;
   });
 
@@ -591,6 +617,7 @@ export class WorkPackagesFilterPanelContentComponent {
       projectIds: state['project']?.length ? state['project'] : undefined,
       statuses: state['status']?.length ? (state['status'] as WorkPackageStatus[]) : undefined,
       workshopSlugs: state['workshop']?.length ? state['workshop'] : undefined,
+      workAreaSlugs: state['workArea']?.length ? state['workArea'] : undefined,
       materials: state['material']?.length ? (state['material'] as Material[]) : undefined,
       tags: state['tags']?.length ? state['tags'] : undefined,
       packageIdSearch: this.packageIdSearch() || undefined,
