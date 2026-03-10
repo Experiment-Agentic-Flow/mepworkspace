@@ -1,5 +1,5 @@
 <div class="icon-button centerVertical" id="{{id}}Button" [class.is-pressed]="pressed" [tabindex]="state.disabled ? -1 : 0" [style.cursor]="state.disabled ? 'default': 'pointer'"
-    [title]="!useDxTooltip ? state.title : null"
+    [title]="!useDxTooltip ? state.title : ''"
     (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked($event)" (keyup)="onKeyUp($event)">
     @if (state.showHighlight)
     { 
@@ -12,7 +12,7 @@
     }
     @else
     {
-        <div style="font-size: 24px; margin-left: 2px; margin-top: 3px;">
+        <div class="icon-container">
             <i [ngClass]="'ticons ticons-' + state.iconName"></i>
         </div>
     }
