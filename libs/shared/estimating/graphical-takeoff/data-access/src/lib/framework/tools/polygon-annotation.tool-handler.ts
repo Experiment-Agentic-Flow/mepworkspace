@@ -91,9 +91,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.line);
     this.objectsToRemove.push(this.line);
 
-    this.calculate.setAndRenderPolygonPerimeter(this.polygon, false);
-    this.calculate.setAndRenderPolygonArea(this.polygon, false);
-
     this.setCurrentAnnotationGroup();
   }
 
@@ -113,17 +110,21 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     }
 
     this.canvas.remove(ActiveCanvas.line1Text);
-
     this.redrawLine(pointer);
-
     this.decorateLineWithLengthText();
 
-    if (this.points.length < 2) {
+    this.updatePolygon(this.points.concat([new fabric.Point(this.line.x2, this.line.y2)]));
+
+    this.canvas.requestRenderAll();
+  }
+
+  private updatePolygon(points: fabric.Point[]) {
+    if (points.length < 2) {
       this.canvas.remove(this.polygon);
       this.polygon = undefined;
     } else {
       if (this.polygon) {
-        this.polygon.points = this.points.concat([new fabric.Point(this.line.x2, this.line.y2)]);
+        this.polygon.points = points;
         this.polygonUtils.setPolygonPositionBasedOnPoints(this.polygon);
       } else {
         this.polygon = this.drawPolygon();
@@ -131,8 +132,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
         this.canvas.add(this.polygon);
       }
     }
-
-    this.canvas.requestRenderAll();
   }
 
   private redrawLine(pointer: { x: number; y: number }) {
@@ -184,12 +183,20 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private setCurrentAnnotationGroup() {
-    const objects = this.canEndRun() ? [this.polygon] : [];
-    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+    if (!this.canEndRun()) {
+      this.fabricAnnotationUtils.setCurrentAnnotationGroup([]);
+      return;
+    }
+
+    this.updatePolygon(this.points);
+    this.calculate.setAndRenderPolygonPerimeter(this.polygon, false);
+    this.calculate.setAndRenderPolygonArea(this.polygon, false);
+
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup([this.polygon]);
   }
 
   private canEndRun() {
-    return Boolean(this.polygon);
+    return this.points.length >= 3;
   }
 
   endRun() {
@@ -256,14 +263,14 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     ObjectUtils.destroy(lastLine);
     ObjectUtils.destroy(lastVertex);
+
+    this.line = this.objectsToRemove[this.objectsToRemove.length - 1] as fabric.Line;
+    this.setCurrentAnnotationGroup();
     if (this.objectsToRemove.length >= 2) {
-      this.line = this.objectsToRemove[this.objectsToRemove.length - 1] as fabric.Line;
       this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
     } else {
       this.resetRun();
     }
-
-    this.setCurrentAnnotationGroup();
   }
 
   protected resetToolState(): void {

@@ -4,14 +4,16 @@
       <mep-cost-allocation-grid
         [costAllocations]="costAllocations()"
         (itemCountChanged)="gridItemCount.set($event)"
-        (selectionChanged)="selectedItems.set($event)"
+        (selectedItemsChanged)="selectedCostAllocations.set($event)"
       ></mep-cost-allocation-grid>
     </as-split-area>
     @if (showBottomPanel()) {
       <as-split-area id="costAllocationBottomPanelSplit" [size]="bottomPanelSize" [maxSize]="maxBottomPanelSize" [order]="2">
         <div id="costAllocationBottom" class="bottom-panel">
           @if (hasSelection()) {
-            <mep-cost-allocation-wbs-tabs [selectedCostsCount]="selectedItems()"></mep-cost-allocation-wbs-tabs>
+            <mep-cost-allocation-wbs-tabs
+              [selectedCostAllocations]="selectedCostAllocations()"
+            ></mep-cost-allocation-wbs-tabs>
           } @else {
             <div class="nodatatext-content" *transloco="let t; read: 'closeoutFeature.wbsCostAllocation'">
               <span class="wbs-cost-allocation-title">

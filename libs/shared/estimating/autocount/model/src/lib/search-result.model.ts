@@ -1,6 +1,6 @@
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { AutocountAICategory } from './autocount-ai-category';
 import { Match } from './match.model';
-import { ScheduleCategory} from '@hcworkspace/shared/estimating/schedules/model';
 
 export interface SearchResult {
   confidence: number;
@@ -8,6 +8,7 @@ export interface SearchResult {
   height: number;
   isAbandoned: boolean;
   isAutomated: boolean;
+  isAutoScheduleDetection: boolean;
   isDone: boolean;
   /** True if the search can be repeated on another drawing. */
   isRepeatable: boolean;

@@ -1,39 +1,61 @@
-import { Component, signal, output, input, effect, HostListener, ElementRef, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { combineLatest } from 'rxjs';
-import { ModelPanelProjectSelectorComponent } from '../model-panel-project-selector/model-panel-project-selector.component';
-import { ModelsTabComponent } from '../models-tab/models-tab.component';
-import { AssembliesTabComponent } from '../assemblies-tab/assemblies-tab.component';
-import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab.component';
-import { FiltersTabComponent } from '../filters-tab/filters-tab.component';
-import { AppearanceTabComponent } from '../appearance-tab/appearance-tab.component';
-import { ModelFilterState, DEFAULT_FILTER_STATE, countActiveFilterCategories, Discipline, DISCIPLINE_CATEGORIES, hasActiveFilters } from '../filters-tab/filter.models';
-import { BOMCategory } from '../../bom-panel/bom.models';
-import { generateMockBOMData } from '../../bom-panel/bom-mock-data';
-import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { FSObject } from 'trimble-connect-sdk';
-import { Store } from '@ngrx/store';
-import { Actions, ofType } from '@ngrx/effects';
 import { HttpClient } from '@angular/common/http';
-import { Inject } from '@angular/core';
-import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
-import { 
-  FabUi3DViewerService,
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  Inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import {
+  AssemblyCreateRequest,
   AssemblyFacade,
-  IFabItem,
   AssemblyPreview,
   AssemblyStatusType,
-  AssemblyCreateRequest,
   DomainType,
+  FabUi3DViewerService,
   getNextAssemblyColor,
   getStatusColor,
-  ViewerIntegrationService
+  IFabItem,
+  ViewerIntegrationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { ColorByMode, TagsSettings, MeasurementsSettings, TransparencySettings } from '../appearance-tab/appearance.models';
+import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { combineLatest } from 'rxjs';
+import { FSObject } from 'trimble-connect-sdk';
+import { generateMockBOMData } from '../../bom-panel/bom-mock-data';
+import { BOMCategory } from '../../bom-panel/bom.models';
+import { AppearanceTabComponent } from '../appearance-tab/appearance-tab.component';
+import {
+  ColorByMode,
+  MeasurementsSettings,
+  TagsSettings,
+  TransparencySettings,
+} from '../appearance-tab/appearance.models';
+import { AssembliesTabComponent } from '../assemblies-tab/assemblies-tab.component';
+import {
+  countActiveFilterCategories,
+  DEFAULT_FILTER_STATE,
+  Discipline,
+  DISCIPLINE_CATEGORIES,
+  hasActiveFilters,
+  ModelFilterState,
+} from '../filters-tab/filter.models';
+import { FiltersTabComponent } from '../filters-tab/filters-tab.component';
+import { ModelPanelProjectSelectorComponent } from '../model-panel-project-selector/model-panel-project-selector.component';
+import { ModelsTabComponent } from '../models-tab/models-tab.component';
+import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab.component';
 
 @Component({
   selector: 'fabui-model-panel-content',
@@ -46,7 +68,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
     AssembliesTabComponent,
     WorkPackagesTabComponent,
     FiltersTabComponent,
-    AppearanceTabComponent
+    AppearanceTabComponent,
   ],
   templateUrl: './model-panel-content.component.html',
   styleUrls: ['./model-panel-content.component.scss'],
@@ -54,86 +76,86 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 export class ModelPanelContentComponent {
   // Current active view (from parent component)
   activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
-  
+
   // Filter state input from parent (persisted at parent level)
   filterStateInput = input<ModelFilterState>(DEFAULT_FILTER_STATE);
-  
+
   // Internal filter state - synced from input
   filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
-  
+
   // Output to emit filter state changes to parent
   filterStateChanged = output<ModelFilterState>();
-  
+
   // Active filter count for tab badge (kept for potential future use)
   activeFilterCount = computed(() => {
     return countActiveFilterCategories(this.filterState());
   });
-  
+
   // Sync filter state from input on initialization
   private filterStateInitialized = false;
-  
+
   // Assembly UI state inputs from parent (persisted at parent level)
   assemblyShowCreateFormInput = input<boolean>(false);
   assemblyBatchModeEnabledInput = input<boolean>(false);
-  
+
   // Internal assembly UI state - synced from inputs
   assemblyShowCreateForm = signal<boolean>(false);
   assemblyBatchModeEnabled = signal<boolean>(false);
-  
+
   // Outputs to emit assembly UI state changes to parent
   assemblyShowCreateFormChanged = output<boolean>();
   assemblyBatchModeEnabledChanged = output<boolean>();
-  
+
   // Sync assembly UI state from inputs
   private assemblyStateInitialized = false;
-  
+
   // Color-by mode (shared with AppearanceTab and synced with activeView)
   colorByMode = signal<ColorByMode>('default');
-  
+
   // Output to emit color-by mode changes to parent (for the color-by overlay button)
   colorByModeOutput = output<ColorByMode>();
-  
+
   // Model visibility states - received from parent to persist across view switches
   modelVisibility = input<Map<string, boolean>>(new Map());
-  
+
   // Loading states for each model - received from parent to persist across view switches
   modelLoading = input<Map<string, boolean>>(new Map());
-  
-  // Trimble Connect project selection state  
-  tcProjects = signal<ProjectResponse[]>([]);
-  selectedProject = signal<ProjectResponse | null>(null);
+
+  // Trimble Connect project selection state
+  tcProjects = signal<Project[]>([]);
+  selectedProject = signal<Project | null>(null);
   showProjectDropdown = signal<boolean>(false);
   loadingProjects = signal<boolean>(false);
-  
+
   // Trimble Connect files/models from selected project
   tcFiles = signal<FSObject[]>([]);
   loadingTCFiles = signal<boolean>(false);
-  
+
   // Thumbnail URLs for files (fileId -> thumbnail URL)
   fileThumbnails = signal<Map<string, string>>(new Map());
-  
+
   // Conversion status for files (fileId -> isConverted)
   // True if TRB conversion is available, false if needs conversion
   fileConversionStatus = signal<Map<string, boolean>>(new Map());
-  
+
   // Conversion in progress states (fileId -> isConverting)
   fileConversionInProgress = signal<Map<string, boolean>>(new Map());
-  
+
   // Computed: Check if there are any 3D model files (TRB, IFC, or RVT)
   has3DModelFiles = computed(() => {
     const files = this.tcFiles();
-    return files.some(file => {
+    return files.some((file) => {
       const ext = this.getFileExtension(file.nm || '');
       return ['trb', 'ifc', 'rvt'].includes(ext);
     });
   });
-  
+
   // Output events
   closeRequested = output<void>();
   modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();
   modelVisibilityStateChanged = output<Map<string, boolean>>();
   modelLoadingStateChanged = output<Map<string, boolean>>();
-  projectSelected = output<ProjectResponse>();
+  projectSelected = output<Project>();
   activeFilterCountChanged = output<number>(); // Emit filter count changes
 
   private store = inject(Store);
@@ -141,7 +163,7 @@ export class ModelPanelContentComponent {
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
   private toastService = inject(MepToastService);
-  
+
   // Assembly-related state
   allAssemblies = signal<IFabItem[]>([]);
   activeAssembly = signal<IFabItem | null>(null);
@@ -150,33 +172,33 @@ export class ModelPanelContentComponent {
   currentPreview = signal<AssemblyPreview | null>(null);
   assemblyLoading = signal(false);
   previewLoading = signal(false);
-  
+
   // Work package-related state
   allWorkPackages = signal<IFabItem[]>([]);
   workPackageLoading = signal(false);
   workPackageError = signal<string | null>(null);
-  
+
   // Assembly creation form state
   assemblyName = signal('');
   selectedDomain = signal<DomainType>(DomainType.Pipe);
   showCreateForm = signal(false);
-  
+
   // Domain options
   domainOptions = [
     { value: DomainType.Pipe, label: 'Piping' },
     { value: DomainType.Duct, label: 'Ductwork' },
     { value: DomainType.Electrical, label: 'Electrical' },
   ];
-  
+
   // Status helpers
   AssemblyStatusType = AssemblyStatusType;
   getStatusColor = getStatusColor;
-  
+
   // BOM (Bill of Materials) state
   bomParts = signal<any[]>([]);
   bomLoading = signal(false);
   bomError = signal<string | null>(null);
-  
+
   private actions$ = inject(Actions);
 
   constructor(
@@ -193,7 +215,7 @@ export class ModelPanelContentComponent {
         this.filterState.set(inputState);
       }
     });
-    
+
     // Effect to sync assembly UI state from inputs on initialization
     effect(() => {
       const showForm = this.assemblyShowCreateFormInput();
@@ -204,27 +226,27 @@ export class ModelPanelContentComponent {
         this.assemblyBatchModeEnabled.set(batchMode);
       }
     });
-    
+
     // Effect to emit filter count changes to parent
     effect(() => {
       const count = this.activeFilterCount();
       this.activeFilterCountChanged.emit(count);
     });
-    
+
     // Effect to emit color-by mode changes to parent (for the color-by overlay button)
     effect(() => {
       const mode = this.colorByMode();
       this.colorByModeOutput.emit(mode);
     });
-    
+
     // Effect to handle side effects when view changes
     effect(() => {
       const view = this.activeView();
-      
+
       // NOTE: Do NOT auto-set colorByMode based on active tab.
       // The user's explicit color-by selection (from the overlay or appearance tab)
       // must always be respected. Switching tabs should not change the colorization.
-      
+
       // Load BOM data when switching to filters tab if not already loaded
       if (view === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {
         setTimeout(() => {
@@ -233,19 +255,17 @@ export class ModelPanelContentComponent {
           }
         }, 0);
       }
-      
+
       // Auto-generate preview when switching to assemblies tab with selection
       if (view === 'assemblies' && this.selectedElementCount() > 0) {
         this.generatePreview();
       }
     });
-    
+
     // Subscribe to assembly facade observables
-    this.assemblyFacade.allAssemblies$
-      .pipe(takeUntilDestroyed())
-      .subscribe((assemblies) => {
-        this.allAssemblies.set(assemblies);
-      });
+    this.assemblyFacade.allAssemblies$.pipe(takeUntilDestroyed()).subscribe((assemblies) => {
+      this.allAssemblies.set(assemblies);
+    });
 
     this.assemblyFacade.activeAssembly$
       .pipe(takeUntilDestroyed())
@@ -255,24 +275,18 @@ export class ModelPanelContentComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((count) => this.selectedElementCount.set(count));
 
-    this.assemblyFacade.selectedElementIds$
-      .pipe(takeUntilDestroyed())
-      .subscribe((ids) => {
-        this.selectedElementIds.set(ids);
-      });
+    this.assemblyFacade.selectedElementIds$.pipe(takeUntilDestroyed()).subscribe((ids) => {
+      this.selectedElementIds.set(ids);
+    });
 
-    this.assemblyFacade.currentPreview$
-      .pipe(takeUntilDestroyed())
-      .subscribe((preview) => {
-        this.currentPreview.set(preview);
-        if (preview?.suggestedName) {
-          this.assemblyName.set(preview.suggestedName);
-        }
-      });
+    this.assemblyFacade.currentPreview$.pipe(takeUntilDestroyed()).subscribe((preview) => {
+      this.currentPreview.set(preview);
+      if (preview?.suggestedName) {
+        this.assemblyName.set(preview.suggestedName);
+      }
+    });
 
-    this.assemblyFacade.loading$
-      .pipe(takeUntilDestroyed())
-      .subscribe((loading) => this.assemblyLoading.set(loading));
+    this.assemblyFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading) => this.assemblyLoading.set(loading));
 
     this.assemblyFacade.previewLoading$
       .pipe(takeUntilDestroyed())
@@ -292,20 +306,15 @@ export class ModelPanelContentComponent {
       .subscribe((error) => this.workPackageError.set(error));
 
     // Listen for create success
-    this.assemblyFacade.createAssemblySuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.resetCreateForm();
-        this.showCreateForm.set(false);
-      });
-    
+    this.assemblyFacade.createAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.resetCreateForm();
+      this.showCreateForm.set(false);
+    });
+
     // Combine projects and selected project streams to properly handle initialization
     // This ensures we use the stored selection when available, and only auto-select
     // the first project when there's truly no selection in the store
-    combineLatest([
-      this.projectsFacade.allUserProjects$,
-      this.projectsFacade.selectedProject$
-    ])
+    combineLatest([this.projectsFacade.allUserProjects$, this.projectsFacade.selectedProject$])
       .pipe(takeUntilDestroyed())
       .subscribe(([projects, storedProject]) => {
         this.tcProjects.set(projects);
@@ -314,8 +323,8 @@ export class ModelPanelContentComponent {
         // If the store has a selected project, use it
         if (storedProject && storedProject.id) {
           // Find the full project object from the projects list
-          const fullProject = projects.find(p => p.id === storedProject.id) || storedProject;
-          
+          const fullProject = projects.find((p) => p.id === storedProject.id) || storedProject;
+
           // Only update if different from current selection
           if (!this.selectedProject() || this.selectedProject()?.id !== fullProject.id) {
             this.selectedProject.set(fullProject);
@@ -324,7 +333,7 @@ export class ModelPanelContentComponent {
               this.loadProjectFiles(fullProject.id);
             }
           }
-        } 
+        }
         // Auto-select first TC project if available
         else if (!this.selectedProject() && projects.length > 0) {
           this.selectedProject.set(projects[0]);
@@ -332,13 +341,11 @@ export class ModelPanelContentComponent {
           this.loadProjectFiles(projects[0].id);
         }
       });
-    
+
     // If the project load fails (e.g. 502/CORS), reset loading state
-    this.actions$
-      .pipe(ofType(ProjectsActions.loadProjectsFailure), takeUntilDestroyed())
-      .subscribe(() => {
-        this.loadingProjects.set(false);
-      });
+    this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure), takeUntilDestroyed()).subscribe(() => {
+      this.loadingProjects.set(false);
+    });
 
     // Load projects on component creation if not already loaded
     setTimeout(() => {
@@ -347,31 +354,29 @@ export class ModelPanelContentComponent {
         this.projectsFacade.loadCustomerProjects();
       }
     }, 0);
-    
+
     // Subscribe to Trimble Connect files/folders from NgRx store
-    this.projectsFacade.filesAndFolders$
-      .pipe(takeUntilDestroyed())
-      .subscribe(async (files) => {
-        this.tcFiles.set(files || []);
-        this.loadingTCFiles.set(false);
-        
-        // Check conversion status for files that need conversion
-        if (files && files.length > 0) {
-          this.checkConversionStatusForFiles(files);
-        }
-        
-        // Load thumbnails for model files
-        if (files && files.length > 0) {
-          const modelFiles = files.filter(f => {
-            const ext = this.getFileExtension(f.nm || '');
-            return ['trb', 'ifc', 'rvt'].includes(ext) && f.tp?.toLowerCase() === 'file';
-          });
-          
-          modelFiles.forEach(file => {
-            this.loadThumbnail(file.id);
-          });
-        }
-      });
+    this.projectsFacade.filesAndFolders$.pipe(takeUntilDestroyed()).subscribe(async (files) => {
+      this.tcFiles.set(files || []);
+      this.loadingTCFiles.set(false);
+
+      // Check conversion status for files that need conversion
+      if (files && files.length > 0) {
+        this.checkConversionStatusForFiles(files);
+      }
+
+      // Load thumbnails for model files
+      if (files && files.length > 0) {
+        const modelFiles = files.filter((f) => {
+          const ext = this.getFileExtension(f.nm || '');
+          return ['trb', 'ifc', 'rvt'].includes(ext) && f.tp?.toLowerCase() === 'file';
+        });
+
+        modelFiles.forEach((file) => {
+          this.loadThumbnail(file.id);
+        });
+      }
+    });
   }
 
   /**
@@ -390,10 +395,10 @@ export class ModelPanelContentComponent {
    */
   loadProjectFiles(projectId: string): void {
     this.loadingTCFiles.set(true);
-    
+
     // First, set the selected project in the NgRx store
     this.store.dispatch(ProjectsActions.selectProject(projectId));
-    
+
     // Wait a bit for the store to update, then fetch the files
     setTimeout(() => {
       this.projectsFacade.getFilesAndFolders();
@@ -404,13 +409,28 @@ export class ModelPanelContentComponent {
    * Get model files from TC files (filter for 3D model file types)
    */
   getModelFiles(): FSObject[] {
-    const modelExtensions = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.3dm', '.fbx', '.obj', '.stl', '.stp', '.step'];
-    return this.tcFiles().filter(file => {
+    const modelExtensions = [
+      '.ifc',
+      '.trb',
+      '.rvt',
+      '.nwd',
+      '.nwc',
+      '.dwg',
+      '.dxf',
+      '.skp',
+      '.3dm',
+      '.fbx',
+      '.obj',
+      '.stl',
+      '.stp',
+      '.step',
+    ];
+    return this.tcFiles().filter((file) => {
       const fileType = file.tp?.toLowerCase();
       if (fileType !== 'file') return false;
-      
+
       const fileName = (file.nm || '').toLowerCase();
-      return modelExtensions.some(ext => fileName.endsWith(ext));
+      return modelExtensions.some((ext) => fileName.endsWith(ext));
     });
   }
 
@@ -438,7 +458,7 @@ export class ModelPanelContentComponent {
     // Side effects are handled by the effect in constructor
     // This method is kept for backward compatibility with existing code
   }
-  
+
   /**
    * Handle filter changes from filters tab
    */
@@ -447,27 +467,27 @@ export class ModelPanelContentComponent {
     this.filterStateChanged.emit(newState); // Emit to parent to persist
     this.applyFiltersToViewer(newState);
   }
-  
+
   /**
    * Apply filters to 3D viewer
    */
   private async applyFiltersToViewer(filterState: ModelFilterState): Promise<void> {
     const parts = this.bomParts();
     if (parts.length === 0) return;
-    
+
     const filteredParts = this.filterBomParts(parts, filterState);
-    
+
     const visibleElementIds = filteredParts
       .map((part: any) => part.id || part.globalId || part.elementId)
       .filter((id: string) => !!id);
-    
+
     if (hasActiveFilters(filterState)) {
       await this.viewerIntegration.applyFilter(visibleElementIds);
     } else {
       await this.viewerIntegration.showAllElements();
     }
   }
-  
+
   /**
    * Filter BOM parts based on filter state
    */
@@ -481,7 +501,7 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       // Category filter
       if (filterState.categories.length > 0) {
         const category = part.category || part.Category || part.type;
@@ -489,7 +509,7 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       // Status filter
       if (filterState.statuses.length > 0) {
         const status = part.status || part.Status;
@@ -497,12 +517,12 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       // Work Package filter
       if (filterState.workPackages.length > 0 || filterState.includeUnassignedWorkPackage) {
         const wpId = part.workPackageId || part.workPackageName || part.workPackage;
         const isUnassigned = !wpId;
-        
+
         if (isUnassigned && !filterState.includeUnassignedWorkPackage) {
           return false;
         }
@@ -510,12 +530,12 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       // Assembly filter
       if (filterState.assemblies.length > 0 || filterState.includeUnassignedAssembly) {
         const assyId = part.assemblyId || part.assemblyName || part.assembly;
         const isUnassigned = !assyId;
-        
+
         if (isUnassigned && !filterState.includeUnassignedAssembly) {
           return false;
         }
@@ -523,7 +543,7 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       // Location filters
       if (filterState.floors.length > 0) {
         const floor = part.floor || part.Floor;
@@ -531,39 +551,48 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       if (filterState.areas.length > 0) {
         const area = part.area || part.Area;
         if (!area || !filterState.areas.includes(area)) {
           return false;
         }
       }
-      
+
       if (filterState.zones.length > 0) {
         const zone = part.zone || part.Zone;
         if (!zone || !filterState.zones.includes(zone)) {
           return false;
         }
       }
-      
+
       // System/Service filter
       if (filterState.systems.length > 0) {
-        const system = part.system || part.System || part.systemType || 
-                       part.properties?.system || part.properties?.System || 
-                       part.properties?.systemType;
+        const system =
+          part.system ||
+          part.System ||
+          part.systemType ||
+          part.properties?.system ||
+          part.properties?.System ||
+          part.properties?.systemType;
         if (!system || !filterState.systems.includes(system)) {
           return false;
         }
       }
-      
+
       // Material filter
       if (filterState.materials.length > 0) {
-        const material = part.material || part.Material || part.materialType || 
-                         part.properties?.material || part.properties?.Material ||
-                         part.properties?.materialType || part.properties?.['Dilo material'];
+        const material =
+          part.material ||
+          part.Material ||
+          part.materialType ||
+          part.properties?.material ||
+          part.properties?.Material ||
+          part.properties?.materialType ||
+          part.properties?.['Dilo material'];
         if (material) {
           const materialStr = String(material).toLowerCase();
-          const matches = filterState.materials.some(matType => {
+          const matches = filterState.materials.some((matType) => {
             const matTypeStr = matType.toLowerCase().replace(' type ', '').replace(' ', '');
             return materialStr.includes(matTypeStr);
           });
@@ -574,44 +603,64 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       // Size filter
       if (filterState.sizes.length > 0) {
-        const size = part.size || part.Size || part.nominalSize || part.nominalDiameter ||
-                     part.properties?.size || part.properties?.Size || 
-                     part.properties?.nominalSize || part.properties?.nominalDiameter;
+        const size =
+          part.size ||
+          part.Size ||
+          part.nominalSize ||
+          part.nominalDiameter ||
+          part.properties?.size ||
+          part.properties?.Size ||
+          part.properties?.nominalSize ||
+          part.properties?.nominalDiameter;
         if (!size || !filterState.sizes.includes(String(size))) {
           return false;
         }
       }
-      
+
       // Connection Type filter
       if (filterState.connectionTypes.length > 0) {
-        const connType = part.connectionType || part.ConnectionType || part.connection ||
-                         part.properties?.connectionType || part.properties?.ConnectionType ||
-                         part.properties?.connection;
+        const connType =
+          part.connectionType ||
+          part.ConnectionType ||
+          part.connection ||
+          part.properties?.connectionType ||
+          part.properties?.ConnectionType ||
+          part.properties?.connection;
         if (!connType || !filterState.connectionTypes.includes(connType)) {
           return false;
         }
       }
-      
+
       // Phase filter
       if (filterState.phases.length > 0) {
-        const phase = part.phase || part.Phase || part.phaseCode ||
-                      part.properties?.phase || part.properties?.Phase ||
-                      part.properties?.phaseCode;
+        const phase =
+          part.phase ||
+          part.Phase ||
+          part.phaseCode ||
+          part.properties?.phase ||
+          part.properties?.Phase ||
+          part.properties?.phaseCode;
         if (!phase || !filterState.phases.includes(String(phase))) {
           return false;
         }
       }
-      
+
       // Spool filter
       if (filterState.spools.length > 0 || filterState.includeUnassignedSpool) {
-        const spool = part.spool || part.Spool || part.spoolName || part.spoolNumber ||
-                      part.properties?.spool || part.properties?.Spool ||
-                      part.properties?.spoolName || part.properties?.spoolNumber;
+        const spool =
+          part.spool ||
+          part.Spool ||
+          part.spoolName ||
+          part.spoolNumber ||
+          part.properties?.spool ||
+          part.properties?.Spool ||
+          part.properties?.spoolName ||
+          part.properties?.spoolNumber;
         const isUnassigned = !spool;
-        
+
         if (isUnassigned && !filterState.includeUnassignedSpool) {
           return false;
         }
@@ -619,31 +668,31 @@ export class ModelPanelContentComponent {
           return false;
         }
       }
-      
+
       // Length filter (range filter)
       if (filterState.lengthMin !== null || filterState.lengthMax !== null) {
         const length = part.length || part.Length || part.properties?.length || part.properties?.Length;
-        
+
         // If part has no length, exclude it when length filter is active
         if (typeof length !== 'number' || isNaN(length)) {
           return false;
         }
-        
+
         // Check min bound
         if (filterState.lengthMin !== null && length < filterState.lengthMin) {
           return false;
         }
-        
+
         // Check max bound
         if (filterState.lengthMax !== null && length > filterState.lengthMax) {
           return false;
         }
       }
-      
+
       return true;
     });
   }
-  
+
   /**
    * Get discipline for a category
    */
@@ -655,14 +704,14 @@ export class ModelPanelContentComponent {
     }
     return null;
   }
-  
+
   /**
    * Switch to assemblies tab (called from viewer)
    */
   openAssembliesTab(): void {
     this.switchTab('assemblies');
   }
-  
+
   /**
    * Switch to assemblies tab with create form (called from viewer)
    */
@@ -678,57 +727,57 @@ export class ModelPanelContentComponent {
   onModelVisibilityToggled(event: { modelId: string; fileName?: string }): void {
     this.toggleModelVisibility(event.modelId);
   }
-  
+
   /**
    * Handle upload request from child component
    */
   onUploadRequested(): void {
     // TODO: Implement upload functionality
   }
-  
+
   /**
    * Handle more options request from child component
    */
   onModelMoreOptions(_file: FSObject): void {
     // TODO: Implement more options menu
   }
-  
+
   /**
    * Toggle model visibility and emit event to parent viewer
    */
   toggleModelVisibility(modelId: string): void {
-    const file = this.tcFiles().find(f => f.id === modelId);
+    const file = this.tcFiles().find((f) => f.id === modelId);
     const isCurrentlyVisible = this.isModelVisible(modelId);
     const newVisibilityState = !isCurrentlyVisible;
-    
+
     // Emit loading state change to parent (state is now managed at parent level)
     const newLoadingMap = new Map(this.modelLoading());
     newLoadingMap.set(modelId, true);
     this.modelLoadingStateChanged.emit(newLoadingMap);
-    
-    this.modelVisibilityChanged.emit({ 
-      modelId, 
+
+    this.modelVisibilityChanged.emit({
+      modelId,
       visible: newVisibilityState,
-      fileName: file?.nm 
+      fileName: file?.nm,
     });
   }
-  
+
   /**
    * Check if a model is visible (loaded in viewer)
    */
   isModelVisible(modelId: string): boolean {
-    const isTCModel = this.tcFiles().some(f => f.id === modelId);
+    const isTCModel = this.tcFiles().some((f) => f.id === modelId);
     const defaultVisibility = !isTCModel;
     return this.modelVisibility().get(modelId) ?? defaultVisibility;
   }
-  
+
   /**
    * Get file extension from file name
    */
   getFileExtension(fileName: string): string {
     return fileName.split('.').pop()?.toLowerCase() || '';
   }
-  
+
   /**
    * Check if a file needs conversion
    */
@@ -737,7 +786,7 @@ export class ModelPanelContentComponent {
     const ext = this.getFileExtension(fileName);
     return ['ifc', 'rvt', 'skp', 'tekla'].includes(ext);
   }
-  
+
   /**
    * Check if a file is a valid 3D model file
    */
@@ -746,16 +795,20 @@ export class ModelPanelContentComponent {
     const ext = this.getFileExtension(fileName);
     return ['trb', 'ifc', 'rvt', 'skp'].includes(ext);
   }
-  
+
   /**
    * Load thumbnail for a file from Trimble Connect
    */
   async loadThumbnail(fileId: string): Promise<void> {
     try {
-      const response = await this.httpClient.get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
-        `${this.connectURI}/files/${fileId}?tokenThumburl=true`
-      ).toPromise();
-      
+      const response = await this.httpClient
+        .get<{
+          id: string;
+          versionId: string;
+          thumbnailUrl: string[];
+        }>(`${this.connectURI}/files/${fileId}?tokenThumburl=true`)
+        .toPromise();
+
       if (response && response.thumbnailUrl && response.thumbnailUrl.length > 0) {
         const thumbnailUrl = response.thumbnailUrl[0];
         const newThumbnails = new Map(this.fileThumbnails());
@@ -766,7 +819,7 @@ export class ModelPanelContentComponent {
       // Thumbnail not available
     }
   }
-  
+
   /**
    * Get thumbnail URL for a file
    */
@@ -796,7 +849,7 @@ export class ModelPanelContentComponent {
   /**
    * Handle project selection from child component
    */
-  onProjectSelected(project: ProjectResponse): void {
+  onProjectSelected(project: Project): void {
     this.filterState.set({ ...DEFAULT_FILTER_STATE });
     this.selectedProject.set(project);
     this.showProjectDropdown.set(false);
@@ -811,7 +864,7 @@ export class ModelPanelContentComponent {
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     const clickedInside = this.elementRef.nativeElement.contains(target);
-    
+
     if (!clickedInside && this.showProjectDropdown()) {
       this.showProjectDropdown.set(false);
     }
@@ -821,12 +874,12 @@ export class ModelPanelContentComponent {
    * Check conversion status for files that need conversion
    */
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
-    const filesToCheck = files.filter(file => this.needsConversion(file));
-    
+    const filesToCheck = files.filter((file) => this.needsConversion(file));
+
     if (filesToCheck.length === 0) {
       return;
     }
-    
+
     const statusChecks = filesToCheck.map(async (file) => {
       try {
         const isConverted = await this.fabUi3DViewerService.isFileConvertedToTRB(file.id);
@@ -837,7 +890,7 @@ export class ModelPanelContentComponent {
         // Conversion status unknown
       }
     });
-    
+
     await Promise.all(statusChecks);
   }
 
@@ -868,9 +921,9 @@ export class ModelPanelContentComponent {
     const fileType = this.getFileExtension(file.nm || '').toUpperCase();
     const proceed = confirm(
       `Convert ${file.nm || 'this file'} to viewable format?\n\n` +
-      `This ${fileType} file needs to be converted before viewing in 3D.\n` +
-      `The conversion process may take a few minutes.\n\n` +
-      `Would you like to start the conversion now?`
+        `This ${fileType} file needs to be converted before viewing in 3D.\n` +
+        `The conversion process may take a few minutes.\n\n` +
+        `Would you like to start the conversion now?`
     );
 
     if (!proceed) {
@@ -883,11 +936,11 @@ export class ModelPanelContentComponent {
 
     try {
       await this.fabUi3DViewerService.convertFileToTRB(project as any, file as any);
-      
+
       const newStatus = new Map(this.fileConversionStatus());
       newStatus.set(file.id, true);
       this.fileConversionStatus.set(newStatus);
-      
+
       this.toastService.success(`${file.nm || 'File'} is now ready to view in 3D.`);
     } catch (error: any) {
       this.toastService.error(
@@ -899,25 +952,21 @@ export class ModelPanelContentComponent {
       this.fileConversionInProgress.set(newInProgress);
     }
   }
-  
+
   // ============================================
   // ASSEMBLY METHODS
   // ============================================
-  
+
   /**
    * Generate preview for selected elements
    */
   generatePreview(): void {
     const elementIds = this.selectedElementIds();
     if (elementIds.length > 0) {
-      this.assemblyFacade.generateAssemblyPreview(
-        elementIds,
-        'current-model',
-        this.selectedDomain()
-      );
+      this.assemblyFacade.generateAssemblyPreview(elementIds, 'current-model', this.selectedDomain());
     }
   }
-  
+
   /**
    * Create assembly from selected elements
    */
@@ -941,7 +990,7 @@ export class ModelPanelContentComponent {
 
     this.assemblyFacade.createAssembly(request);
   }
-  
+
   /**
    * Cancel assembly creation
    */
@@ -960,17 +1009,13 @@ export class ModelPanelContentComponent {
     if (!this.viewerIntegration.isCreationModeActive()) return;
 
     this.assemblyFacade.cancelAssemblyCreation();
-    this.viewerIntegration.exitAssemblyCreationMode(
-      this.colorByMode(),
-      this.allAssemblies(),
-      this.allWorkPackages()
-    );
+    this.viewerIntegration.exitAssemblyCreationMode(this.colorByMode(), this.allAssemblies(), this.allWorkPackages());
     this.resetCreateForm();
     this.showCreateForm.set(false);
     this.assemblyShowCreateForm.set(false);
     this.assemblyShowCreateFormChanged.emit(false);
   }
-  
+
   /**
    * Handle assembly show create form state change (for persistence)
    */
@@ -978,7 +1023,7 @@ export class ModelPanelContentComponent {
     this.assemblyShowCreateForm.set(show);
     this.assemblyShowCreateFormChanged.emit(show);
   }
-  
+
   /**
    * Handle assembly batch mode state change (for persistence)
    */
@@ -986,14 +1031,14 @@ export class ModelPanelContentComponent {
     this.assemblyBatchModeEnabled.set(enabled);
     this.assemblyBatchModeEnabledChanged.emit(enabled);
   }
-  
+
   /**
    * Reset create form
    */
   private resetCreateForm(): void {
     this.assemblyName.set('');
   }
-  
+
   /**
    * Handle assembly name change
    */
@@ -1002,7 +1047,7 @@ export class ModelPanelContentComponent {
     this.assemblyName.set(name);
     this.assemblyFacade.setAssemblyName(name);
   }
-  
+
   /**
    * Handle create request from assemblies tab
    */
@@ -1013,7 +1058,7 @@ export class ModelPanelContentComponent {
       this.openAssembliesCreate();
     }
   }
-  
+
   /**
    * Handle domain selection
    */
@@ -1023,14 +1068,14 @@ export class ModelPanelContentComponent {
       this.generatePreview();
     }
   }
-  
+
   /**
    * Click on assembly item — sets active and highlights in viewer
    */
   onAssemblyClick(assembly: IFabItem): void {
     this.assemblyFacade.setActiveAssembly(assembly.id);
   }
-  
+
   /**
    * Handle assembly edit request from assemblies-tab.
    * The actual edit logic (enter creation mode, select elements, show form)
@@ -1041,7 +1086,7 @@ export class ModelPanelContentComponent {
     // entering creation mode, selecting elements in the viewer,
     // and showing the creation form. No action needed here.
   }
-  
+
   /**
    * Show all assemblies
    */
@@ -1049,28 +1094,28 @@ export class ModelPanelContentComponent {
     this.assemblyFacade.showAllAssemblies();
     this.assemblyFacade.clearHighlight();
   }
-  
+
   /**
    * Handle assembly create request
    */
   onAssemblyCreateRequest(_request: AssemblyCreateRequest): void {
     // TODO: Implement assembly create request handling
   }
-  
+
   /**
    * Handle assembly delete request
    */
   onAssemblyDelete(_assembly: IFabItem): void {
     // TODO: Implement assembly delete handling
   }
-  
+
   /**
    * Get assembly status label
    */
   getAssemblyStatusLabel(assembly: IFabItem): string {
     return assembly.fabDataAssembly?.assemblyStatus || AssemblyStatusType.None;
   }
-  
+
   /**
    * Get assembly status badge color
    */
@@ -1093,7 +1138,7 @@ export class ModelPanelContentComponent {
         return 'tertiary';
     }
   }
-  
+
   /**
    * Handle color-by mode change from the Appearance tab or tab-sync effect
    */
@@ -1131,14 +1176,14 @@ export class ModelPanelContentComponent {
   onWorkPackageCreateRequested(): void {
     // TODO: Implement work package creation
   }
-  
+
   /**
    * Handle work package click
    */
   onWorkPackageClick(_wp: IFabItem): void {
     // TODO: Implement work package click handling
   }
-  
+
   /**
    * Format dimension (mm to feet/inches)
    */
@@ -1146,33 +1191,33 @@ export class ModelPanelContentComponent {
     const inches = mm / 25.4;
     const feet = Math.floor(inches / 12);
     const remainingInches = Math.round(inches % 12);
-    
+
     if (feet > 0) {
       return `${feet}' ${remainingInches}"`;
     }
     return `${remainingInches}"`;
   }
-  
+
   // ============================================
   // BOM (Bill of Materials) METHODS
   // ============================================
-  
+
   /**
    * Load BOM parts from all visible/loaded models
    */
   async loadBOM(): Promise<void> {
     this.bomLoading.set(true);
     this.bomError.set(null);
-    
+
     try {
       // Note: In iframe mode, viewerIntegration has no direct viewer instance
       // because the web3d-viewer lives inside the iframe. The viewer check is
       // skipped for now since we use mock BOM data. When real BOM extraction
       // is implemented, it should query the iframe via postMessage instead.
-      
+
       // Use mock BOM data (simplified implementation)
       const { items } = generateMockBOMData(500);
-      const mockParts = items.map(item => ({
+      const mockParts = items.map((item) => ({
         id: item.id,
         externalId: item.globalId,
         modelId: 'mock-model',
@@ -1195,9 +1240,9 @@ export class ModelPanelContentComponent {
         assemblyName: item.assemblyName,
         floor: item.floor,
         area: item.area,
-        zone: item.zone
+        zone: item.zone,
       }));
-      
+
       this.bomParts.set(mockParts);
     } catch (error: any) {
       this.bomError.set(error.message || 'Failed to load BOM');
@@ -1205,15 +1250,19 @@ export class ModelPanelContentComponent {
       this.bomLoading.set(false);
     }
   }
-  
+
   /**
    * Get unique part types for filtering
    */
   getUniquePartTypes(): string[] {
-    const types = new Set(this.bomParts().map(p => p.type).filter(Boolean));
+    const types = new Set(
+      this.bomParts()
+        .map((p) => p.type)
+        .filter(Boolean)
+    );
     return Array.from(types).sort();
   }
-  
+
   /**
    * Get parts grouped by model
    */

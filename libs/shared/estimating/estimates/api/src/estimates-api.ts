@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
 import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -28,7 +28,7 @@ export abstract class EstimatesApi {
 
   abstract clearSelectedEstimate(): void;
   abstract clearSelectedSubJob(): void;
-  abstract loadAllEstimatesInfo(userProjects: ProjectResponse[]): void;
+  abstract loadAllEstimatesInfo(userProjects: Project[]): void;
   abstract selectEstimate(estimate: Estimate): void;
   abstract selectSubJob(subJob: SubJob): void;
   abstract updateSelectedEstimate(estimate: Estimate): void;

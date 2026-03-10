@@ -51,21 +51,6 @@
   </dx-popup>
 }
 
-<dx-popup
-  id="{{ aiSymbolRequestPopupId }}"
-  [visible]="(autocountContextType$ | async) === AutocountContextType.DefiningAISymbolRequest"
-  (onContentReady)="onContentReady($event)"
-  [height]="'auto'"
-  [width]="'800px'"
-  [showTitle]="false"
-  [dragEnabled]="false"
-  [shading]="true"
-  [hideOnOutsideClick]="false"
-  [showCloseButton]="false"
->
-  <mep-ai-symbol-request></mep-ai-symbol-request>
-</dx-popup>
-
 <mep-autocount-review-on-drawing-bottom-panel
   id="autocountReviewOnDrawingBottomPanel"
   [hidden]="
