@@ -7,7 +7,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://dev-fabui-design.mepdevelopment.net/login',
   clientIdQ: '&client_id=',
   consumerKey: '4182810f-c7ba-454e-ac27-2af308d17d77',
-  productId: 'e38d7b74-ee0c-4a61-8d3f-b1891d5ff1e1',
+  productId: 'fb237fff-7700-4538-be09-89944aeac9e2',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   type: 'dev',
   region: 'NA',
