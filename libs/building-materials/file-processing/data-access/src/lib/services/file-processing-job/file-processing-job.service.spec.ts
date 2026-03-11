@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { FileProcessingJob } from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
 
 import { FileProcessingJobService } from './file-processing-job.service';
 
@@ -27,7 +27,7 @@ describe('FileProcessingJobService', () => {
 
   describe('getFiles', () => {
     it('should return empty array after 1000ms delay when mockResponse is true', fakeAsync(() => {
-      let result: FileProcessingJob[] | undefined;
+      let result: FileJob[] | undefined;
 
       service.getFiles(true).subscribe((res) => (result = res));
 
@@ -38,7 +38,7 @@ describe('FileProcessingJobService', () => {
     }));
 
     it('should return empty array by default (mockResponse defaults to true)', fakeAsync(() => {
-      let result: FileProcessingJob[] | undefined;
+      let result: FileJob[] | undefined;
 
       service.getFiles().subscribe((res) => (result = res));
       tick(1000);
@@ -47,8 +47,8 @@ describe('FileProcessingJobService', () => {
     }));
 
     it('should GET from the correct endpoint when mockResponse is false', () => {
-      const mockJobs: FileProcessingJob[] = [];
-      let result: FileProcessingJob[] | undefined;
+      const mockJobs: FileJob[] = [];
+      let result: FileJob[] | undefined;
 
       service.getFiles(false).subscribe((res) => (result = res));
 

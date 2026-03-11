@@ -2,14 +2,14 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, input, viewChild } from '@an
 import { Router } from '@angular/router';
 import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
-  FileProcessingJobStatus,
-  FileProcessingJobStepName,
-  JOB_STATUS_ICON,
-  JOB_STATUS_LABEL,
-  JOB_PRIORITY_ICON,
-  FileProcessingJob,
-  JOB_STEP_STATUS_ICON,
-  JOB_STEP_NAME_LABEL,
+  FileJobStatus,
+  FileJobStepName,
+  FILE_JOB_STATUS_ICON,
+  FILE_JOB_STATUS_LABEL,
+  FILE_JOB_PRIORITY_ICON,
+  FileJob,
+  FILE_JOB_STEP_STATUS_ICON,
+  FILE_JOB_STEP_NAME_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 @Component({
@@ -20,17 +20,17 @@ import {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileProcessingDashboardGridComponent {
-  readonly jobStatusLabel = JOB_STATUS_LABEL;
-  readonly jobStatusIcon = JOB_STATUS_ICON;
-  readonly FileProcessingJobStatus = FileProcessingJobStatus;
+  readonly fileJobStatusLabel = FILE_JOB_STATUS_LABEL;
+  readonly fileJobStatusIcon = FILE_JOB_STATUS_ICON;
+  readonly FileJobStatus = FileJobStatus;
 
-  readonly jobPriorityIcon = JOB_PRIORITY_ICON;
+  readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
 
-  readonly fileProcessingJobStepName = FileProcessingJobStepName;
-  readonly jobStepNameLabel = JOB_STEP_NAME_LABEL;
-  readonly jobStepStatusIcon = JOB_STEP_STATUS_ICON;
+  readonly fileJobStepName = FileJobStepName;
+  readonly fileJobStepNameLabel = FILE_JOB_STEP_NAME_LABEL;
+  readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
 
-  readonly files = input<FileProcessingJob[]>([]);
+  readonly files = input<FileJob[]>([]);
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);

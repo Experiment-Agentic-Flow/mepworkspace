@@ -1,4 +1,4 @@
-export enum FileProcessingJobStepName {
+export enum FileJobStepName {
   Ingestion = 'Ingestion',
   Mapping = 'Mapping',
   BusinessRulesConfiguration = 'BusinessRulesConfiguration',
@@ -6,7 +6,7 @@ export enum FileProcessingJobStepName {
   MatchingAndComparison = 'MatchingAndComparison',
 }
 
-export enum FileProcessingJobStepStatus {
+export enum FileJobStepStatus {
   NotStarted = 'NotStarted',
   Processing = 'Processing',
   InProgress = 'InProgress',

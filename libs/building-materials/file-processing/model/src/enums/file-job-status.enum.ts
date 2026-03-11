@@ -1,4 +1,4 @@
-export enum FileProcessingJobStatus {
+export enum FileJobStatus {
   InProgress = 'InProgress',
   Completed = 'Completed',
   Failed = 'Failed',

@@ -2,7 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { FileProcessingState } from './file-processing.reducer';
 import {
   FileProcessingEntity,
-  FileProcessingJob,
+  FileJob,
   FileUploadResponse,
   Manufacturer,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -54,8 +54,5 @@ export const saveFileMetadataFailure = createAction(
 );
 
 export const getFiles = createAction('[FileProcessing Page] Get Files');
-export const getFilesSuccess = createAction(
-  '[FileProcessing Page] Get Files Success',
-  props<{ files: FileProcessingJob[] }>()
-);
+export const getFilesSuccess = createAction('[FileProcessing Page] Get Files Success', props<{ files: FileJob[] }>());
 export const getFilesFailure = createAction('[FileProcessing Page] Get Files Failure', props<{ error: string }>());

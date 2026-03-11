@@ -98,6 +98,8 @@ describe('FileProcessing Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         uploadFileStatus: null,
+        manufacturers: [],
+        fileProcessingJobs: null,
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
