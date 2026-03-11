@@ -462,6 +462,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   onGridContextMenuPreparing(e: ContextMenuPreparingEvent) {
     if (this.gridOptions.showContextMenu) {
       this.mepGridColumnContextMenuService.addMenuItems(e, this.gridOptions.showSortMenuItems);
+      // Mark context menu with custom class to add styling just for the grid's context menu without affecting other context menus in the application
       this.markMepGridContextMenuOverlay();
     }
     this.onContextMenuPreparing.emit(e);
