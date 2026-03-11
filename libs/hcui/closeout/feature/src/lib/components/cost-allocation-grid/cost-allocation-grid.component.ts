@@ -47,6 +47,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
+  private isApplyingNavigationFilter = false;
 
   gridOptions: MEPGridOptions;
 
@@ -86,6 +87,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       const filterChangePattern = /columns\[\d+\]\.(filterValue|filterValues|selectedFilterOperation)/;
       if (filterChangePattern.test(e.fullName)) {
         e.component.clearSelection();
+        if (!this.isApplyingNavigationFilter && history.state?.filterByCostCategory) {
+          const { filterByCostCategory: _, selectedCostItemIds: __, ...remainingState } = history.state;
+          history.replaceState(remainingState, '');
+        }
       }
     };
     this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
@@ -163,8 +168,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     const selectedCostItemIds = navigationState?.['selectedCostItemIds'] as string[] | undefined;
 
     if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {
+      this.isApplyingNavigationFilter = true;
       setTimeout(() => {
         this.mepGrid.dxGrid.instance.columnOption('costGroupName', 'filterValue', filterByCostCategory);
+        this.isApplyingNavigationFilter = false;
 
         if (selectedCostItemIds?.length) {
           this.autoSelectCostItems(filterByCostCategory, selectedCostItemIds);
