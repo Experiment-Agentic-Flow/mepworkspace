@@ -169,20 +169,6 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
-export const broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
-  '[Split Window Drawing Broadcast] Delete Annotation Groups By Item Ids From Typical Success',
-  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
-);
-
-export const broadcastCommitGraphicalTakeoff = createAction(
-  '[Split Window Drawing Broadcast] Commit Graphical Takeoff'
-);
-
-export const broadcastEditTypicalSuccess = createAction(
-  '[Split Window Drawing Broadcast] Edit Typical Success',
-  props<{ annotationGroupIdList: string[] }>()
-);
-
 export const broadcastScaleChangeInProgress = createAction(
   '[Split Window Drawing Broadcast] Scale Change In Progress',
   props<{ newScale: Scale; drawing: Drawing; scaleMultiplierRatio: number }>()
@@ -196,6 +182,15 @@ export const broadcastScaleChangeSuccess = createAction(
 export const broadcastScaleChangeFailed = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Failed',
   props<{ drawingId: string }>()
+);
+
+export const broadcastCommitGraphicalTakeoff = createAction(
+  '[Split Window Drawing Broadcast] Commit Graphical Takeoff'
+);
+
+export const broadcastEditTypicalSuccess = createAction(
+  '[Split Window Drawing Broadcast] Edit Typical Success',
+  props<{ annotationGroupIdList: string[] }>()
 );
 
 export const SplitWindowBroadcastActions = {
@@ -230,7 +225,6 @@ export const SplitWindowBroadcastActions = {
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,
-  broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastCommitGraphicalTakeoff,
   broadcastEditTypicalSuccess,
