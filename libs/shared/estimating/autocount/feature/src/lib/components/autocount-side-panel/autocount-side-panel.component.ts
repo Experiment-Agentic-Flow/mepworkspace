@@ -16,6 +16,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@jsverse/transloco';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -35,6 +36,37 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
   @HostBinding('style.--autocount-side-panel-display-grid-width.px') displayGridWidthPx: number | undefined;
 
   readonly currentlyEditingSearchId = signal<string>(undefined);
+
+  public static readonly COLLAPSED_STORAGE_KEY = 'autocount-panel-collapsed-categories';
+
+  private loadCollapsedCategories(): Set<string> {
+    try {
+      const stored = this.sessionStorageService.get<string[]>(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY);
+      return stored ? new Set<string>(stored) : new Set<string>();
+    } catch {
+      return new Set<string>();
+    }
+  }
+
+  private readonly collapsedCategories = signal<Set<string>>(this.loadCollapsedCategories());
+
+  toggleCategoryCollapsed(category: string): void {
+    this.collapsedCategories.update((set) => {
+      const newSet = new Set(set);
+
+      if (newSet.has(category)) {
+        newSet.delete(category);
+      } else {
+        newSet.add(category);
+      }
+      try {
+        this.sessionStorageService.set(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY, Array.from(newSet));
+      } catch {
+        // sessionStorage unavailable
+      }
+      return newSet;
+    });
+  }
 
   patternDataUrls = [];
 
@@ -97,6 +129,7 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
         existingGroup = {
           category: category,
           categoryLabel: this.translateCategory(category),
+          collapsed: this.collapsedCategories().has(category),
           searches: [],
         };
         groups.push(existingGroup);
@@ -135,6 +168,7 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
       {
         category: AutocountAICategory.Undefined,
         categoryLabel: this.translocoService.translate(`${featureScopeName}.panel.customAutoCounts`),
+        collapsed: this.collapsedCategories().has(AutocountAICategory.Undefined),
         searches: customSearches,
       },
     ];
@@ -157,6 +191,7 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
+    private sessionStorageService: SessionStorageService,
     private translocoService: TranslocoService
   ) {
     effect(() => {
@@ -263,5 +298,6 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
 class SearchGroup {
   category: AutocountAICategory | ScheduleCategory;
   categoryLabel: string;
+  collapsed: boolean;
   searches: SearchResult[];
 }
