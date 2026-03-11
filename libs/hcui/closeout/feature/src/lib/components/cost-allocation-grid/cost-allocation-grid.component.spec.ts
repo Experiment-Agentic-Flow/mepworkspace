@@ -50,6 +50,7 @@ class MockHcuiEstimatesApi implements Partial<HcuiEstimatesApi> {
 class MockTranslocoService implements Partial<TranslocoService> {
   translate = jest.fn().mockImplementation(<T = string>(key: string): T => key as T);
   langChanges$ = of('en');
+  config = { reRenderOnLangChange: false } as any;
 }
 
 @Injectable()
@@ -123,18 +124,31 @@ describe('CostAllocationGridComponent', () => {
       expect(ds.length).toBe(mockCostAllocations.length);
     });
 
-    it('should map each allocation to a CostAllocationSource with all WBS fields defaulted to NotAllocated', () => {
+    it('should not include workBreakdown fields when no WBS trees are configured', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      component.ngOnInit();
+      const ds = component.gridOptions.dataSource as any[];
+
+      ds.forEach((item) => {
+        expect(item.workBreakdown1).toBeUndefined();
+        expect(item.workBreakdown2).toBeUndefined();
+      });
+    });
+
+    it('should set WBS fields to NotAllocated when allocations have no wbsCostAllocations', () => {
+      const mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
+      mockEstimatesApi.estimateWbsTreeList.set([
+        { id: 'tree-1', name: 'Work Breakdown' },
+        { id: 'tree-2', name: 'Phase' },
+      ] as any);
+
       fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
       const ds = component.gridOptions.dataSource as any[];
 
       ds.forEach((item) => {
         expect(item.workBreakdown1).toBe(AllocationStatus.NotAllocated);
-        expect(item.workBreakdown2).toBe(AllocationStatus.NotAllocated);
-        expect(item.workBreakdown3).toBe(AllocationStatus.NotAllocated);
-        expect(item.workBreakdown4).toBe(AllocationStatus.NotAllocated);
-        expect(item.workBreakdown5).toBe(AllocationStatus.NotAllocated);
-        expect(item.workBreakdown6).toBe(AllocationStatus.NotAllocated);
+        expect(item.phase).toBe(AllocationStatus.NotAllocated);
       });
     });
 
@@ -809,6 +823,205 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
       expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
       expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+  });
+  
+  describe('mapToCostAllocationSources', () => {
+    let mockEstimatesApi: MockHcuiEstimatesApi;
+
+    beforeEach(() => {
+      mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
+      mockEstimatesApi.estimateWbsTreeList.set([
+        { id: 'tree-1', name: 'Work Breakdown' },
+        { id: 'tree-2', name: 'Phase' },
+      ] as any);
+    });
+
+    it('should return empty array for empty allocations', () => {
+      const result = (component as any).mapToCostAllocationSources([]);
+      expect(result).toEqual([]);
+    });
+
+    it('should compute Allocated status when total percentage for a WBS category is 100', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 60, allocatedCost: 600 },
+            { tagId: 'tag-2', tagName: 'Tag 2', categoryId: 'tree-1', allocatedPercentage: 40, allocatedCost: 400 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should compute PartlyAllocated status when total percentage is between 0 and 100', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 50, allocatedCost: 500 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.PartlyAllocated);
+    });
+
+    it('should compute different statuses per WBS category independently', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
+            { tagId: 'tag-2', tagName: 'Tag 2', categoryId: 'tree-2', allocatedPercentage: 30, allocatedCost: 300 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.Allocated);
+      expect(result[0].phase).toBe(AllocationStatus.PartlyAllocated);
+    });
+
+    it('should aggregate percentages from multiple tags in the same WBS category', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag A', categoryId: 'tree-2', allocatedPercentage: 25, allocatedCost: 250 },
+            { tagId: 'tag-2', tagName: 'Tag B', categoryId: 'tree-2', allocatedPercentage: 75, allocatedCost: 750 },
+          ],
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].phase).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should handle null wbsCostAllocations gracefully', () => {
+      const allocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Item 1',
+          costGroupName: 'IndirectLabor',
+          cost: 1000,
+          wbsCostAllocations: null,
+        } as any,
+      ];
+
+      const result = (component as any).mapToCostAllocationSources(allocations);
+      expect(result[0].workBreakdown1).toBe(AllocationStatus.NotAllocated);
+      expect(result[0].phase).toBe(AllocationStatus.NotAllocated);
+    });
+
+  });
+
+  describe('getWbsDataFieldName', () => {
+    it('should return workBreakdown1 for "Work Breakdown"', () => {
+      const result = (component as any).getWbsDataFieldName('Work Breakdown');
+      expect(result).toBe('workBreakdown1');
+    });
+
+    it('should lowercase the first character for other tree names', () => {
+      expect((component as any).getWbsDataFieldName('Phase')).toBe('phase');
+      expect((component as any).getWbsDataFieldName('Location')).toBe('location');
+      expect((component as any).getWbsDataFieldName('SystemType')).toBe('systemType');
+    });
+  });
+
+  describe('getAllocationStatusFromPercentage', () => {
+    it('should return Allocated for 100%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(100)).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should return PartlyAllocated for percentage between 0 and 100', () => {
+      expect((component as any).getAllocationStatusFromPercentage(1)).toBe(AllocationStatus.PartlyAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(50)).toBe(AllocationStatus.PartlyAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(99)).toBe(AllocationStatus.PartlyAllocated);
+    });
+
+    it('should return NotAllocated for 0%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(0)).toBe(AllocationStatus.NotAllocated);
+    });
+  });
+
+  describe('reactive effect – grid updates on costAllocations change', () => {
+    let mockEstimatesApi: MockHcuiEstimatesApi;
+    let mockGridInstance: any;
+
+    beforeEach(() => {
+      mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
+      mockEstimatesApi.estimateWbsTreeList.set([
+        { id: 'tree-1', name: 'Work Breakdown' },
+      ] as any);
+
+      mockGridInstance = {
+        option: jest.fn(),
+        refresh: jest.fn(),
+      };
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any;
+    });
+
+    it('should emit itemCountChanged when costAllocations input changes', () => {
+      const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      TestBed.flushEffects();
+
+      expect(emitSpy).toHaveBeenCalledWith(mockCostAllocations.length);
+    });
+
+    it('should reflect updated allocation status after WBS allocation changes', () => {
+      const updatedAllocations: CostAllocation[] = [
+        {
+          id: 'alloc-1',
+          description: 'Indirect Labor Item',
+          costGroupName: 'IndirectLabor',
+          cost: 1500,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 100, allocatedCost: 1500 },
+          ],
+        } as any,
+      ];
+
+      fixture.componentRef.setInput('costAllocations', updatedAllocations);
+      TestBed.flushEffects();
+
+      expect(mockGridInstance.option).toHaveBeenCalledWith(
+        'dataSource',
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'alloc-1', workBreakdown1: AllocationStatus.Allocated }),
+        ])
+      );
+    });
+
+    it('should not update grid when mepGrid is not yet available', () => {
+      component.mepGrid = undefined as any;
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      TestBed.flushEffects();
+
+      // No error thrown, and mockGridInstance.option was not called since mepGrid is undefined
+      expect(mockGridInstance.option).not.toHaveBeenCalled();
     });
   });
 

@@ -4,7 +4,6 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { AutocountAICategory, Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
@@ -42,6 +41,8 @@ describe('AutocountSidePanelComponent', () => {
       url: '_url_',
       name: '_name_',
       workspaceName: '_workspaceName_',
+      isAutomated: false,
+      isAutoScheduleDetection: false,
       isAbandoned: false,
       isDone: true,
       isRepeatable: true,
@@ -136,7 +137,6 @@ describe('AutocountSidePanelComponent', () => {
       styleId: '_styleId_',
       subSearches: [],
       totalCounted: 0,
-      isAutomated: false,
     };
 
     autocountFacade = MockService(AutocountFacade);
@@ -201,6 +201,8 @@ describe('AutocountSidePanelComponent', () => {
         url: '_url_',
         name: 'A',
         workspaceName: '_workspaceName_',
+        isAutomated: true,
+        isAutoScheduleDetection: false,
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
@@ -214,7 +216,6 @@ describe('AutocountSidePanelComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
-        isAutomated: true,
       };
       const automatedSearchResultB = {
         ...automatedSearchResultA,
@@ -490,6 +491,38 @@ describe('AutocountSidePanelComponent', () => {
 
         expect(autocountImageService.generatePatternDataUrl).not.toHaveBeenCalled();
       }));
+    });
+  });
+
+  describe('display-grid width sync', () => {
+    it('should set displayGridWidthPx to the max scrollWidth across display grids', () => {
+      const secondSearch = {
+        ...searchResult,
+        searchId: 'search-2',
+        name: 'search-2',
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([searchResult, secondSearch]);
+      createComponent();
+
+      const displayGrids = Array.from(fixture.nativeElement.querySelectorAll('.display-grid')) as HTMLElement[];
+      expect(displayGrids.length).toBeGreaterThan(1);
+
+      Object.defineProperty(displayGrids[0], 'scrollWidth', { configurable: true, get: () => 96 });
+      Object.defineProperty(displayGrids[1], 'scrollWidth', { configurable: true, get: () => 144 });
+
+      component['updateDisplayGridWidth']();
+
+      expect(component.displayGridWidthPx).toBe(144);
+    });
+
+    it('should clear displayGridWidthPx when no display grids are rendered', () => {
+      autocountFacade.activeDrawingSearches = signal([]);
+      createComponent();
+
+      component['updateDisplayGridWidth']();
+
+      expect(component.displayGridWidthPx).toBeUndefined();
     });
   });
 
