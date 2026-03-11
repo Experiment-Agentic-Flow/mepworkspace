@@ -153,8 +153,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyLengthCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _debugToolsSidePanelHelper.UpdateTakeoffItemDescription("ItemDescription");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
 
       // draw unlinked count with Annotation Description
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyCountCoords);
