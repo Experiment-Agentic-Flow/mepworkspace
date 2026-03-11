@@ -5,11 +5,8 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  height: 100vh;
-  overflow-y: auto;
+  height: 100%;
   padding: 24px;
-  color: var(--modus-wc-color-gray-7);
-  background-color: var(--modus-wc-color-base-100);
 
   .file-generation-header {
     display: flex;
@@ -20,15 +17,15 @@
       flex: 1;
 
       .file-generation-title {
-        font-size: 20px;
-        font-weight: 400;
+        font-size: $font-size-20;
+        font-weight: $font-weight-regular;
         margin: 0;
         color: var(--modus-wc-color-gray-10);
       }
 
       .file-generation-subtitle {
-        font-size: 14px;
-        font-weight: 400;
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
         color: var(--modus-wc-color-gray-6);
       }
     }
@@ -48,15 +45,15 @@
         justify-content: center;
         width: 100%;
         color: var(--modus-wc-color-gray-6);
-        font-weight: 400;
+        font-weight: $font-weight-regular;
       }
 
       .no-files-message-title {
-        font-size: 18px;
+        font-size: $font-size-18;
       }
 
       .no-files-message-subtitle {
-        font-size: 14px;
+        font-size: $font-size-14;
       }
     }
   }
