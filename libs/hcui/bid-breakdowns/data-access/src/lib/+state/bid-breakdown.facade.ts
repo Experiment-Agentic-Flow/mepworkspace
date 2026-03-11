@@ -11,12 +11,12 @@ import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 export class BidBreakdownFacade {
   private readonly store = inject(Store<BidBreakdownPartialState>);
 
-  loaded = this.store.selectSignal(bidBreakdownQuery.getLoaded);
+  bidBreakdownDefinitionsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded);
   bidBreakdownDefinitions = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitions);
   selectedBidBreakdownDefinition = this.store.selectSignal(bidBreakdownQuery.getSelectedBidBreakdownDefinition);
 
-  loadBidBreakdowns(): void {
-    this.store.dispatch(BidBreakdownActions.loadBidBreakdowns());
+  loadBidBreakdownDefinitions(): void {
+    this.store.dispatch(BidBreakdownActions.loadBidBreakdownDefinitions());
   }
 
   selectBidBreakdownDefinition(bidBreakdownDefinition: BidBreakdownDefinition): void {

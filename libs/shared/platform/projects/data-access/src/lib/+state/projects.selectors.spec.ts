@@ -1,17 +1,14 @@
-import { projectsQuery } from './projects.selectors';
-import { ProjectsState } from './projects.reducer';
-import { AddressResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { AddressResponse, Project, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
+import { ProjectsState } from './projects.reducer';
+import { projectsQuery } from './projects.selectors';
 
 describe('Projects Selectors', () => {
   let storeState: {
     projects: ProjectsState;
   };
 
-  const projectsArray = <any>[
-    { id: 'test1', name: 'Project 1' },
-    { id: 'test2', name: 'Project 2' },
-  ];
+  const projectsArray = [{ id: 'test1', name: 'Project 1' } as Project, { id: 'test2', name: 'Project 2' } as Project];
 
   const address = {
     address: {
@@ -30,7 +27,6 @@ describe('Projects Selectors', () => {
         selectedProjectId: undefined,
         connectLicenseId: '',
         selectedProjectUsers: undefined,
-        selectedProject: undefined,
         filesAndFolders: [],
         address: undefined,
         loaded: false,
@@ -83,10 +79,29 @@ describe('Projects Selectors', () => {
     ]);
   });
 
-  it('getSelectedProject should return the current selected project', () => {
-    storeState.projects.selectedProject = <any>{ test: 'test' };
-    const result = projectsQuery.getSelectedProject(storeState);
-    expect(result).toEqual(<any>{ test: 'test' });
+  describe('getSelectedProject', () => {
+    it('should return undefined if there is no selected project id', () => {
+      const result = projectsQuery.getSelectedProject(storeState);
+      expect(result).toEqual(undefined);
+    });
+
+    it('should return the current selected project by id', () => {
+      storeState.projects.selectedProjectId = 'test1';
+      const result = projectsQuery.getSelectedProject(storeState);
+      expect(result).toEqual({ id: 'test1', name: 'Project 1' });
+    });
+
+    it('should return project without access if the selected project id does not exist in projects', () => {
+      storeState.projects.selectedProjectId = 'non-existing-id';
+      const result = projectsQuery.getSelectedProject(storeState);
+      expect(result).toEqual({
+        id: 'non-existing-id',
+        name: undefined,
+        rootId: undefined,
+        currentUserRole: undefined,
+        access: 'NO_ACCESS',
+      });
+    });
   });
 
   it('getSelectedProjectUsers should return the selected project users', () => {

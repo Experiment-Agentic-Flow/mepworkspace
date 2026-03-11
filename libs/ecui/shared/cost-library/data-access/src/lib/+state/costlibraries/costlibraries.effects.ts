@@ -11,9 +11,6 @@ import {
   CreateCostLibrary,
   CostLibraryCreated,
   CostLibraryCreateError,
-  GetLibraryForSpreadsheet,
-  GotLibraryForSpreadsheet,
-  GetLibraryForSpreadsheetError,
   DeleteCostLibrary,
   CostLibraryDeleted,
   CostLibraryDeleteError,
@@ -60,27 +57,6 @@ export class CostLibrariesEffects {
         onError: (action: CreateCostLibrary, error) => {
           console.error('Error', error);
           return new CostLibraryCreateError(error);
-        },
-      })
-    )
-  );
-
-  getLibraryForSpreadsheet$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CostLibrariesActionTypes.GetLibraryForSpreadsheet),
-      fetch({
-        run: (action: GetLibraryForSpreadsheet) => {
-          return this.costLibrariesService.getLibraryForSpreadsheet(action.payload).pipe(
-            map((data) => {
-              const libraryItems = data.items.filter((item) => !item.isDeleted);
-              data.items = libraryItems;
-              return new GotLibraryForSpreadsheet(data);
-            })
-          );
-        },
-        onError: (action: GetLibraryForSpreadsheet, error) => {
-          console.error('Error', error);
-          return new GetLibraryForSpreadsheetError(error);
         },
       })
     )

@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  EventEmitter,
-  Input,
-  model,
-  Output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, EventEmitter, Input, model, Output } from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
@@ -28,6 +20,7 @@ export class TakeoffToolbarComponent {
   @Input() showEstimateAssembliesTakeoff = false;
   @Input() showRecommendedTakeoff = false;
   @Input() showDesignationsTakeoff = false;
+  @Input() showSpecializedTakeoff = false;
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;

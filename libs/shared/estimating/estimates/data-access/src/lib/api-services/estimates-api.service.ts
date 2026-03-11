@@ -4,7 +4,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
@@ -69,7 +69,7 @@ export class EstimatesApiService implements EstimatesApi {
     this.store.dispatch(EstimateActions.clearSelectedSubJob());
   }
 
-  loadAllEstimatesInfo(userProjects: ProjectResponse[]) {
+  loadAllEstimatesInfo(userProjects: Project[]) {
     this.store.dispatch(EstimateActions.loadAllEstimatesInfo({ userProjects }));
   }
 

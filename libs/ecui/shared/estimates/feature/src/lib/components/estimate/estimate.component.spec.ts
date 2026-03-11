@@ -2016,6 +2016,46 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
+  it('toolbarItems should contain expected items and separators', () => {
+    const items = component.toolbarItems;
+    const separators = items.filter(i => i.isSeparator);
+    const nonSeparators = items.filter(i => !i.isSeparator);
+
+    expect(separators.length).toBe(4);
+
+    const ids = nonSeparators.map(i => i.id);
+    expect(ids).toEqual([
+      'refresh',
+      'undo',
+      'redo',
+      'addNew',
+      'cut',
+      'copy',
+      'paste',
+      'modifyCells',
+      'combineLikeItems',
+      'updateEstimateItemsFromLinkedMeasurements',
+      'reprice',
+      'delete',
+    ]);
+
+    const cmdNames = nonSeparators.map(i => i.cmdName);
+    expect(cmdNames).toEqual([
+      SpreadsheetRowCellCommandNames.Refresh,
+      SpreadsheetRowCellCommandNames.Undo,
+      SpreadsheetRowCellCommandNames.Redo,
+      SpreadsheetRowCellCommandNames.AddNew,
+      SpreadsheetRowCellCommandNames.ClipboardCut,
+      SpreadsheetRowCellCommandNames.ClipboardCopy,
+      SpreadsheetRowCellCommandNames.ClipboardPaste,
+      SpreadsheetRowCellCommandNames.ModifyCells,
+      SpreadsheetRowCellCommandNames.CombineLikeItems,
+      EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements,
+      EstimateItemCommandNames.RepriceEstimateItem,
+      SpreadsheetRowCellCommandNames.Delete,
+    ]);
+  });
+
   it('should assign chosen labor crew to item', () => {
     setupGrid(component);
     setupRows(20, component);
