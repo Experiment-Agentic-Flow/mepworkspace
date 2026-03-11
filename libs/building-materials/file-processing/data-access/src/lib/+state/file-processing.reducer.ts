@@ -120,8 +120,8 @@ const reducer = createReducer(
     fileProcessingJobs: files,
   })),
   on(FileProcessingActions.getFilesFailure, (state, { error }) => ({
-    fileProcessingJobs: [],
     ...state,
+    fileProcessingJobs: [],
     error,
   }))
 );

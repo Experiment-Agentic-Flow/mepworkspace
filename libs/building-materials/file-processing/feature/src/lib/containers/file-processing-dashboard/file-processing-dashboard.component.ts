@@ -6,7 +6,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { UploadFileModalComponent } from '../../components/upload-file-modal/upload-file-modal.component';
 import { EmptyFileProcessingScreenComponent } from '../../components/empty-file-processing-screen/empty-file-processing-screen.component';
 import { FileProcessingDashboardGridComponent } from '../../components/file-processing-dashboard-grid/file-processing-dashboard-grid.component';
-import { FileProcessingFacade } from 'libs/building-materials/file-processing/data-access/src/lib/+state/file-processing.facade';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
