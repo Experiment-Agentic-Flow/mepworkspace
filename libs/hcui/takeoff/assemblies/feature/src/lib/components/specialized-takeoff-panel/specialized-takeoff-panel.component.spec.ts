@@ -1,26 +1,13 @@
-import { Component, EventEmitter, Input, Output, computed } from '@angular/core';
+import { computed } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MockService } from 'ng-mocks';
+import { HcuiTakeoffCoreFeatureModule, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
-
-@Component({
-  selector: 'mep-takeoff-panel',
-  template: '',
-  standalone: true,
-})
-class MockTakeoffPanelComponent {
-  @Input() title: string;
-  @Input() showCloseBtn = true;
-  @Input() confirmCancelEnabled = false;
-  @Input() panelWidth: string;
-  @Input() visible = true;
-
-  @Output() committed = new EventEmitter<void>();
-  @Output() visibleChange = new EventEmitter<boolean>();
-}
+import { TranslocoModule, TranslocoPipe } from '@jsverse/transloco';
+import { AngularSplitModule } from 'angular-split';
+import { MockModule, MockPipe, MockService } from 'ng-mocks';
 
 describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
@@ -44,18 +31,15 @@ describe('SpecializedTakeoffPanelComponent', () => {
       ],
     })
       .overrideComponent(SpecializedTakeoffPanelComponent, {
-        set: {
-          imports: [MockTakeoffPanelComponent],
-          template: `
-            <mep-takeoff-panel
-              [title]="'assembliesTakeoffFeature.takeoffPanel.takeoffSpecialized'"
-              [showCloseBtn]="false"
-              [confirmCancelEnabled]="true"
-              [panelWidth]="panelWidth()"
-              [(visible)]="visible"
-              (committed)="onTakeoffCommitted()"
-            ></mep-takeoff-panel>
-          `,
+        remove: {
+          imports: [HcuiTakeoffCoreFeatureModule, AngularSplitModule, TranslocoModule],
+        },
+        add: {
+          imports: [
+            MockModule(HcuiTakeoffCoreFeatureModule),
+            MockModule(AngularSplitModule),
+            MockPipe(TranslocoPipe, (value: string) => value),
+          ],
         },
       })
       .compileComponents();
@@ -74,8 +58,8 @@ describe('SpecializedTakeoffPanelComponent', () => {
   it('should bind core panel inputs from template config', async () => {
     await createComponent('300px');
 
-    const corePanel = fixture.debugElement.query(By.directive(MockTakeoffPanelComponent))
-      .componentInstance as MockTakeoffPanelComponent;
+    const corePanel = fixture.debugElement.query(By.directive(TakeoffPanelComponent))
+      .componentInstance as TakeoffPanelComponent;
 
     expect(corePanel.title).toBe('assembliesTakeoffFeature.takeoffPanel.takeoffSpecialized');
     expect(corePanel.showCloseBtn).toBe(false);
@@ -87,8 +71,8 @@ describe('SpecializedTakeoffPanelComponent', () => {
   it('should call takeoffCommitted when core panel emits committed', async () => {
     await createComponent();
 
-    const corePanel = fixture.debugElement.query(By.directive(MockTakeoffPanelComponent))
-      .componentInstance as MockTakeoffPanelComponent;
+    const corePanel = fixture.debugElement.query(By.directive(TakeoffPanelComponent))
+      .componentInstance as TakeoffPanelComponent;
     corePanel.committed.emit();
 
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalledTimes(1);
