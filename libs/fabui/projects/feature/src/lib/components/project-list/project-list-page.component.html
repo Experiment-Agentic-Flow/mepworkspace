@@ -18,6 +18,8 @@
         [searchTags]="searchTags()"
         [sortField]="sortField()"
         [sortOrder]="sortOrder()"
+        [paginationLoaded]="paginationLoaded()"
+        [paginationTotal]="paginationTotal()"
         (viewModeChange)="viewMode.set($event)"
         (searchTermChange)="searchTerm.set($event)"
         (searchFieldsChange)="searchFields.set($event)"
@@ -39,6 +41,8 @@
         [sortField]="sortField()"
         [sortOrder]="sortOrder()"
         (searchTagsChange)="searchTags.set($event)"
+        (paginationLoadedChange)="paginationLoaded.set($event)"
+        (paginationTotalChange)="paginationTotal.set($event)"
       ></fabui-project-list>
     </div>
   </div>
