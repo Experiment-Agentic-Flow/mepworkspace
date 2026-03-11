@@ -3,8 +3,14 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as FileProcessingActions from './file-processing.actions';
 import {
+  Country,
+  Currency,
   FileProcessingEntity,
   FileProcessingJob,
+  FileProcessingJobStatus,
+  FileProcessingJobStepName,
+  FileProcessingJobStepStatus,
+  JobPriority,
   Manufacturer,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -68,19 +74,47 @@ const reducer = createReducer(
     error,
   })),
 
-  on(FileProcessingActions.saveFileMetadataSuccess, (state) => ({
-    ...state,
-    uploadFileStatus: null,
-  })),
+  on(FileProcessingActions.saveFileMetadataSuccess, (state, { response, metadata }) => {
+    // --- Mocked fileProcessingJob creation, will be removed after BE integration.
+    const manufacturerName =
+      state.manufacturers.find((m) => m.id === metadata.manufacturer)?.name ?? metadata.manufacturer;
+    const now = new Date().toISOString();
+    const newJob: FileProcessingJob = {
+      id: response.id,
+      fileNo: (state.fileProcessingJobs?.length ?? 0) + 1,
+      fileName: metadata.fileName,
+      manufacturerName,
+      status: FileProcessingJobStatus.InProgress,
+      activeStep: FileProcessingJobStepName.Ingestion,
+      steps: [
+        { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.InProgress },
+        { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.NotStarted },
+        { name: FileProcessingJobStepName.BusinessRulesConfiguration, status: FileProcessingJobStepStatus.NotStarted },
+        { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
+        { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },
+      ],
+      priority: JobPriority.Medium,
+      priceEffectiveAt: metadata.effectiveDate,
+      updatedAt: now,
+      uploadedBy: 'Current User',
+      countries: metadata.countries as Country[],
+      currency: metadata.currency as Currency,
+      ucc: '',
+      assignedTo: '',
+      uploadedAt: now,
+    };
+    // ---
+    return {
+      ...state,
+      uploadFileStatus: null,
+      fileProcessingJobs: [...(state.fileProcessingJobs ?? []), newJob],
+    };
+  }),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
     error,
   })),
 
-  // on(FileProcessingActions.getFiles, (state) => ({
-  //   ...state,
-  //   fileProcessingJobs: null,
-  // })),
   on(FileProcessingActions.getFilesSuccess, (state, { files }) => ({
     ...state,
     fileProcessingJobs: files,
