@@ -15,7 +15,9 @@
       />
     </div>
     <div class="sysque-alert">
-      <alert *ngIf="isAlertVisible" [alert]="alert"></alert>
+      @if (isAlertVisible) {
+        <alert [alert]="alert"></alert>
+      }
     </div>
   </div>
   <div class="bottom-container" [ngClass]="{ 'bottom-container-with-alert': warningMessage }">

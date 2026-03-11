@@ -1,25 +1,25 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
+import { BomLineInterface, BomModel } from '@hcworkspace/sxui/search/model';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jasmine-marbles/es6';
+import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/transloco.scope';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SearchFeatureStateService } from './search-feature-state.service';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/transloco.scope';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { provideMockStore } from '@ngrx/store/testing';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { MockService } from 'ng-mocks';
-import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { BomLineInterface, BomModel } from '@hcworkspace/sxui/search/model';
-import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Service: SearchStateService', () => {
   let mockBom: BomModel;
-  let mockProject: ProjectResponse;
+  let mockProject: Project;
   let mockBoms: Paginated<BomModel>;
   let mockNewBomLine: BomLineInterface;
 
@@ -77,7 +77,7 @@ describe('Service: SearchStateService', () => {
       filesCount: 10,
       usersCount: 2,
       description: 'description',
-    } as ProjectResponse;
+    } as Project;
 
     mockNewBomLine = {
       Description: 'descripstion',

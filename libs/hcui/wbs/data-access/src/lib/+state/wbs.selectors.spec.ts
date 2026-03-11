@@ -52,7 +52,6 @@ describe('Wbs Selectors', () => {
         suggestedTags: [],
         selectedTags: [],
         additionalTreesToCreate: [],
-        isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
         selectedCategory: <any>{},
       },
@@ -62,62 +61,6 @@ describe('Wbs Selectors', () => {
   it('getAllWbsReferenceData should return the current wbsReferenceDataList', () => {
     const result = wbsQuery.getAllWbsReferenceData(storeState);
     expect(result).toEqual(wbsReferenceDataStub);
-  });
-
-  it('getWbsReferenceDataTree should return null when a tree is not found by provided region, industry, tier and treeName', () => {
-    const emptyRefDataState = {
-      workBreakdownStructures: {
-        customerHasWbsForest: false,
-      },
-    };
-    const result = wbsQuery.getWbsReferenceDataTree(emptyRefDataState, {
-      region: 'UK',
-      industry: 'Electrical',
-      tier: Tier.Base,
-      treeName: 'testTree',
-    });
-    expect(result).toBeNull();
-  });
-
-  it('getWbsReferenceDataTree should return a WbsReferenceData object by provided region, industry, tier and treeName', () => {
-    const treeName = 'Work Breakdown';
-    const result = wbsQuery.getWbsReferenceDataTree(storeState, {
-      region: 'US',
-      industry: 'Mechanical',
-      tier: Tier.Base,
-      treeName: treeName,
-    });
-
-    expect(result).toBeTruthy();
-    expect(result.treeName).toEqual(treeName);
-    expect(result.forestId).toEqual('testForest2');
-    expect(result.id).toEqual('4567');
-  });
-
-  const cases = [
-    {
-      store: <any>{
-        workBreakdownStructures: <any>{
-          activeNodes: [<any>{ id: '1', nodeName: 'activeTestNode' }, <any>{ id: '2', nodeName: 'defaultTestNode' }],
-        },
-      },
-      expectedResult: [<any>{ id: '1', nodeName: 'activeTestNode' }, <any>{ id: '2', nodeName: 'defaultTestNode' }],
-    },
-    {
-      store: <any>{ workBreakdownStructures: <any>{ activeNodes: undefined } },
-      expectedResult: [],
-    },
-  ];
-  cases.forEach((testData) => {
-    it('getActiveNodes should return the active nodes from state', () => {
-      const result = wbsQuery.getActiveNodes(testData.store);
-      expect(result).toEqual(testData.expectedResult);
-    });
-  });
-
-  it('getLastCreatedNode should return the last created node from state', () => {
-    const result = wbsQuery.getLastCreatedNode(storeState);
-    expect(result).toEqual(wbsNode);
   });
 
   it('getWbsByRegionTier should return a WbsReferenceData list by provided region and tier', () => {
@@ -209,6 +152,27 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual([]);
   });
 
+  const cases = [
+    {
+      store: <any>{
+        workBreakdownStructures: <any>{
+          activeNodes: [<any>{ id: '1', nodeName: 'activeTestNode' }, <any>{ id: '2', nodeName: 'defaultTestNode' }],
+        },
+      },
+      expectedResult: [<any>{ id: '1', nodeName: 'activeTestNode' }, <any>{ id: '2', nodeName: 'defaultTestNode' }],
+    },
+    {
+      store: <any>{ workBreakdownStructures: <any>{ activeNodes: undefined } },
+      expectedResult: [],
+    },
+  ];
+  cases.forEach((testData) => {
+    it('getActiveNodes should return the active nodes from state', () => {
+      const result = wbsQuery.getActiveNodes(testData.store);
+      expect(result).toEqual(testData.expectedResult);
+    });
+  });
+
   it('getForestId should return the forest id from state', () => {
     const result = wbsQuery.getForestId(storeState);
     expect(result).toEqual('customer_forest');
@@ -234,12 +198,10 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual([]);
   });
 
-  it("getIsWbsUpdateInProgress() should return the current 'isWbsUpdateInProgress' status", () => {
-    const storeState = { workBreakdownStructures: { isWbsUpdateInProgress: true } };
+  it('getLastCreatedNode should return the last created node from state', () => {
+    const result = wbsQuery.getLastCreatedNode(storeState);
 
-    const result = wbsQuery.getIsWbsUpdateInProgress(storeState);
-
-    expect(result).toBe(true);
+    expect(result).toEqual(wbsNode);
   });
 
   it('getDeletedNodes should return the deleted nodes from state', () => {

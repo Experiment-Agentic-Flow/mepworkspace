@@ -322,8 +322,8 @@ describe('AssemblyContentSearchComponent', () => {
 
     addItemSubject.next({ data: [item], providerKey: Catalog.ItemLibrary });
 
-    expect(spyAddItem).toBeCalledTimes(0);
-    expect(toastService.error).toBeCalledTimes(1);
+    expect(spyAddItem).toHaveBeenCalledTimes(0);
+    expect(toastService.error).toHaveBeenCalledTimes(1);
   });
 
   describe('onAssembliesContentSearchReady', () => {
@@ -373,7 +373,7 @@ describe('AssemblyContentSearchComponent', () => {
 
       addItemSubject.next({ data: [item], providerKey: Catalog.ItemLibrary });
 
-      expect(spyAddItem).toBeCalledTimes(0);
+      expect(spyAddItem).toHaveBeenCalledTimes(0);
       expect(toastService.error).toHaveBeenCalledWith('assemblies.assembliesContentSearch.addItemFailMessage');
     });
 

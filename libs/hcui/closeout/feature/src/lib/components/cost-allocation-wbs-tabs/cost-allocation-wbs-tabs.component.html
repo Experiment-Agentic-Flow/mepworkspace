@@ -20,9 +20,16 @@
       <mep-grid
         id="wbsCostAllocationGrid"
         [gridOptions]="gridOptions"
-        (onSelectionChanged)="onSelectionChanged($event)"
       >
       </mep-grid>
     </div>
   </div>
+
+  @if (isCreateWbsPopupVisible()) {
+    <mep-create-wbs-tag
+      [visible]="isCreateWbsPopupVisible()"
+      (canDestroyPopup)="closeCreateNewTagPopUp()"
+      [isSimpleMode]="true"
+    ></mep-create-wbs-tag>
+  }
 </div>

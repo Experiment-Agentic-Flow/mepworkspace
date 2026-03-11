@@ -1,26 +1,26 @@
-import { forwardRef, signal, provideZoneChangeDetection } from '@angular/core';
+import { forwardRef, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
 import { ManageJobComponent } from './manage-job.component';
-import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -43,14 +43,14 @@ describe('ManageJobComponent', () => {
       allUserProjects$: of([
         { id: 'test', name: 'test' },
         { id: 'test1', name: 'test1' },
-      ] as ProjectResponse[]),
-      createEstimate: () => { },
+      ] as Project[]),
+      createEstimate: () => {},
     });
     spyOnAllFunctions(stateService);
 
     livecountJobsFacade = MockService(LivecountJobsFacade, {
-      manageJobWithNewProject: () => { },
-      updateJobWithNewProject: () => { },
+      manageJobWithNewProject: () => {},
+      updateJobWithNewProject: () => {},
     });
     spyOnAllFunctions(livecountJobsFacade);
 
@@ -115,13 +115,13 @@ describe('ManageJobComponent', () => {
           provide: 'EstimationStatusTypes',
           useValue: EstimationStatusTypes,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
-    jest.spyOn(_localStorage, 'getItem').mockImplementation(() => { });
-    jest.spyOn(_localStorage, 'setItem').mockImplementation(() => { });
+    jest.spyOn(_localStorage, 'getItem').mockImplementation(() => {});
+    jest.spyOn(_localStorage, 'setItem').mockImplementation(() => {});
   });
 
   function createComponent() {
@@ -259,7 +259,7 @@ describe('ManageJobComponent', () => {
   describe('closePopUp', () => {
     it('should emit close event', () => {
       const component = createComponent();
-      jest.spyOn(component.close, 'emit').mockImplementation(() => { });
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
 
       component.closePopUp();
 
@@ -278,7 +278,7 @@ describe('ManageJobComponent', () => {
       component.isPopUpVisible = true;
       fixture.detectChanges();
 
-      jest.spyOn(component.jobNameInput.nativeElement, 'focus').mockImplementation(() => { });
+      jest.spyOn(component.jobNameInput.nativeElement, 'focus').mockImplementation(() => {});
 
       component.onShown();
 
@@ -342,15 +342,13 @@ describe('ManageJobComponent', () => {
     });
 
     it('should initialize industry for a non-new job', () => {
-      jest.spyOn(industriesApi, 'getIndustries').mockReturnValue(
-        [
-          { type: Industry.Mechanical, name: 'mechanical' },
-          { type: Industry.Electrical, name: 'electrical' },
-          { type: Industry.ICT, name: 'ict' },
-          { type: Industry.SheetMetal, name: 'sheetMetal' },
-          { type: Industry.SpecialtyConstruction, name: 'specialtyConstruction' },
-        ]
-      );
+      jest.spyOn(industriesApi, 'getIndustries').mockReturnValue([
+        { type: Industry.Mechanical, name: 'mechanical' },
+        { type: Industry.Electrical, name: 'electrical' },
+        { type: Industry.ICT, name: 'ict' },
+        { type: Industry.SheetMetal, name: 'sheetMetal' },
+        { type: Industry.SpecialtyConstruction, name: 'specialtyConstruction' },
+      ]);
       const component = createComponent();
       component.isNewJob = false;
       component.selectedEstimate = {
@@ -392,7 +390,7 @@ describe('ManageJobComponent', () => {
         stateService.allUserProjects$ = of([
           { id: 'project-id', name: 'project-name' },
           { id: 'another-project-id', name: 'another-project-name' },
-        ] as ProjectResponse[]);
+        ] as Project[]);
       });
 
       describe('isTrimbleConnectProjectsFeatureEnabled property', () => {
@@ -435,7 +433,7 @@ describe('ManageJobComponent', () => {
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('project-id');
-        expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
+        expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as Project);
       });
 
       it('should show "not invited to project" message when project is not in user projects', () => {
@@ -459,7 +457,7 @@ describe('ManageJobComponent', () => {
         expect(component.selectedProject).toEqual({
           id: 'unknown-project-id',
           name: 'Not invited to project',
-        } as ProjectResponse);
+        } as Project);
       });
 
       it('should set project as create new project option when projectId is NO_PROJECT', () => {
@@ -556,7 +554,7 @@ describe('ManageJobComponent', () => {
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('project-id');
-        expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
+        expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as Project);
       });
     });
 
@@ -637,7 +635,7 @@ describe('ManageJobComponent', () => {
 
     it('should set selected status', () => {
       const component = createComponent();
-      jest.spyOn(component.close, 'emit').mockImplementation(() => { });
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.isNewJob = true;
       component.user = 'testUserName';
@@ -695,7 +693,7 @@ describe('ManageJobComponent', () => {
       expect(component.user).toEqual('testUserName');
 
       component.selectedProjectId = existingProjectId;
-      component.selectedProject = { id: existingProjectId, name: 'Existing Project' } as ProjectResponse;
+      component.selectedProject = { id: existingProjectId, name: 'Existing Project' } as Project;
       component.selectedStatusId = 'None';
 
       jest.clearAllMocks();
@@ -891,14 +889,14 @@ describe('ManageJobComponent', () => {
 
       component.onSelectionChanged({ id: 'test' });
 
-      expect(component.selectedProject).toEqual({ id: 'test' } as ProjectResponse);
+      expect(component.selectedProject).toEqual({ id: 'test' } as Project);
       expect(component.selectedProjectId).toEqual('test');
       expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
     });
 
     it(`should set selected projects and Id and call 'setErrors' with 'invalidCharactersInName' on jobName when name is invalid against special characters`, () => {
       const component = createComponent();
-      const projectResponse = (<any>{ id: 'test', isCreateNewProjectOption: true }) as ProjectResponse;
+      const projectResponse = (<any>{ id: 'test', isCreateNewProjectOption: true }) as Project;
       component.createNewProjectOption = projectResponse;
       component.jobForm.controls.name.setValue('invalid| name');
       component.jobForm.controls.name.setErrors(null);
@@ -930,7 +928,7 @@ describe('ManageJobComponent', () => {
 
     it(`should set selected projects and Id and call 'setErrors' with 'invalidCharactersInName' on jobName when name is invalid against special characters`, () => {
       const component = createComponent();
-      const projectResponse = (<any>{ id: 'test', isCreateNewProjectOption: true }) as ProjectResponse;
+      const projectResponse = (<any>{ id: 'test', isCreateNewProjectOption: true }) as Project;
       component.createNewProjectOption = projectResponse;
       component.jobForm.controls.name.setValue('invalid >job name');
       component.jobForm.controls.name.setErrors(null);
@@ -982,7 +980,7 @@ describe('ManageJobComponent', () => {
             and doesn't exist previous error with key 'invalidCharactersInName'`, () => {
             const component = createComponent();
 
-            component.createNewProjectOption = (<any>testData.selectedProject) as ProjectResponse;
+            component.createNewProjectOption = (<any>testData.selectedProject) as Project;
             component.selectedProject = component.createNewProjectOption;
             component.jobForm.controls.name.setValue(testData.name);
             component.jobForm.controls.name.setErrors(previousError);
@@ -1007,7 +1005,7 @@ describe('ManageJobComponent', () => {
         and exists previous error with key 'invalidCharactersInName'`, () => {
           const component = createComponent();
 
-          component.createNewProjectOption = (<any>testData.selectedProject) as ProjectResponse;
+          component.createNewProjectOption = (<any>testData.selectedProject) as Project;
           component.selectedProject = component.createNewProjectOption;
           component.jobForm.controls.name.setValue(testData.name);
           component.jobForm.controls.name.setErrors({ invalidCharactersInName: true });
@@ -1021,7 +1019,7 @@ describe('ManageJobComponent', () => {
 
       it(`should set 'invalidCharactersInName' error on name when new project must be created and name is invalid against special characters`, () => {
         const component = createComponent();
-        component.createNewProjectOption = (<any>{ isCreateNewProjectOption: true }) as ProjectResponse;
+        component.createNewProjectOption = (<any>{ isCreateNewProjectOption: true }) as Project;
 
         component.selectedProject = component.createNewProjectOption;
         component.jobForm.controls.name.setValue('job n<ame');
@@ -1198,7 +1196,7 @@ describe('ManageJobComponent', () => {
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.selectedStatusId = 'InProgress';
       component.selectedProjectId = 'new-project-id';
-      component.selectedProject = { id: 'new-project-id', name: 'New Project' } as ProjectResponse;
+      component.selectedProject = { id: 'new-project-id', name: 'New Project' } as Project;
 
       component.onSubmit();
 
@@ -1224,7 +1222,7 @@ describe('ManageJobComponent', () => {
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.selectedStatusId = 'InProgress';
       component.selectedProjectId = 'new-project-id';
-      component.selectedProject = { id: 'new-project-id', name: 'New Project' } as ProjectResponse;
+      component.selectedProject = { id: 'new-project-id', name: 'New Project' } as Project;
 
       // Call the private method without parameters to test default value
       (component as any).mapFormFieldsToSelectedEstimate();

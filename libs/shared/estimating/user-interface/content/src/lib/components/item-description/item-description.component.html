@@ -4,49 +4,53 @@
   </label>
 
   <!-- Readonly Text -->
-  <div class="theme-info-text" data-test-info-text="itemDescription" *ngIf="!isEditable">
-    {{ description || '--' }}
-  </div>
+  @if (!isEditable) {
+    <div class="theme-info-text" data-test-info-text="itemDescription">
+      {{ description || '--' }}
+    </div>
+  }
 
   <!-- Singleline Input -->
-  <div *ngIf="isEditable && !isMultiLine">
-    <input
-      class="theme-input"
-      [class.invalid]="control?.dirty && (control?.invalid || !!validationErrorState)"
-      data-test-input="itemDescription"
-      #itemDescriptionInput
-      id="itemDescriptionInput"
-      maxlength="100"
-      [placeholder]="t('placeholder')"
-      [value]="description"
-      (focus)="onDescriptionFocused()"
-      (input)="onDescriptionChange($event.target.value)"
-      title="{{ description }}"
-    />
-  </div>
+  @if (isEditable && !isMultiLine) {
+    <div>
+      <input
+        class="theme-input"
+        [class.invalid]="control?.dirty && (control?.invalid || !!validationErrorState)"
+        data-test-input="itemDescription"
+        #itemDescriptionInput
+        id="itemDescriptionInput"
+        maxlength="100"
+        [placeholder]="t('placeholder')"
+        [value]="description"
+        (focus)="onDescriptionFocused()"
+        (input)="onDescriptionChange($event.target.value)"
+        title="{{ description }}"
+      />
+    </div>
+  }
 
   <!-- Multiline Input -->
-  <div *ngIf="isEditable && isMultiLine">
-    <textarea
-      class="theme-input"
-      [class.invalid]="control?.dirty && (control?.invalid || !!validationErrorState)"
-      data-test-input="itemDescription"
-      #itemDescriptionTextArea
-      id="itemDescriptionTextArea"
-      maxlength="100"
-      [placeholder]="t('placeholder')"
-      [value]="description"
-      (input)="onDescriptionChange($event.target.value)"
-      (focus)="onDescriptionFocused()"
-      title="{{ description }}"
-    ></textarea>
-  </div>
+  @if (isEditable && isMultiLine) {
+    <div>
+      <textarea
+        class="theme-input"
+        [class.invalid]="control?.dirty && (control?.invalid || !!validationErrorState)"
+        data-test-input="itemDescription"
+        #itemDescriptionTextArea
+        id="itemDescriptionTextArea"
+        maxlength="100"
+        [placeholder]="t('placeholder')"
+        [value]="description"
+        (input)="onDescriptionChange($event.target.value)"
+        (focus)="onDescriptionFocused()"
+        title="{{ description }}"
+      ></textarea>
+    </div>
+  }
 
-  <div
-    class="theme-input-error-message"
-    data-test-error="required"
-    *ngIf="control?.dirty && validationErrorState?.required"
-  >
-    {{ t('descriptionRequired') }}
-  </div>
+  @if (control?.dirty && validationErrorState?.required) {
+    <div class="theme-input-error-message" data-test-error="required">
+      {{ t('descriptionRequired') }}
+    </div>
+  }
 </div>

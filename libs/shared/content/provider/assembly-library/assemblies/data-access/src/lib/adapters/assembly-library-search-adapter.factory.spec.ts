@@ -8,6 +8,7 @@ import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter'
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DesignationsSearchAdapter } from './designations-search.adapter';
+import { SpecializedAssembliesSearchAdapter } from './specialized-assemblies-search.adapter';
 import { signal } from '@angular/core';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
@@ -130,5 +131,32 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
       region,
       orderKey
     ));
+  });
+
+  it('should provide a search adapter for specialized assemblies', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+
+    const adapter = subject.createSpecializedAssemblyAdapter();
+
+    expect(adapter).toEqual(
+      new SpecializedAssembliesSearchAdapter(searchServiceNew, toastService, translocoService)
+    );
+  });
+
+  it('should provide a search adapter for specialized assemblies with orderBy', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+    const orderKey = 'orderKey';
+
+    const adapter = subject.createSpecializedAssemblyAdapter(orderKey);
+
+    expect(adapter).toEqual(
+      new SpecializedAssembliesSearchAdapter(searchServiceNew, toastService, translocoService, orderKey)
+    );
   });
 });

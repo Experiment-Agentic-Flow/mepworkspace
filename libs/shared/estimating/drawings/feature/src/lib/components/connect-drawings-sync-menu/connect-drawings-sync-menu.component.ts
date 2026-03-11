@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -22,13 +22,20 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
       [position]="{ my: 'right top', at: 'right bottom', offset: '0 2' }"
       showEvent="click"
     >
-      <dxi-item [onClick]="uploadIndividualDrawingsToTrimbleConnect">
+      <dxi-item [onClick]="syncDrawingsNameToTrimbleConnect" [disabled]="inProgress()">
+        <div class="menu-item" data-test-id="syncDrawingsNameToTrimbleConnect">
+          <div class="icon drawings"></div>
+          <span>{{ t('syncDrawingsNameToTrimbleConnect') }}</span>
+        </div>
+      </dxi-item>
+
+      <dxi-item [onClick]="uploadIndividualDrawingsToTrimbleConnect" [disabled]="inProgress()">
         <div class="menu-item" data-test-id="uploadIndividualDrawingsToConnect">
           <div class="icon multiple-drawing-upload"></div>
 
           <span>{{ t('uploadIndividualDrawingsToConnect') }}</span>
 
-          <div #helpIcon class="icon help-outlined"></div>
+          <i #helpIcon class="modus-icons">help_outlined</i>
         </div>
         <dx-tooltip [target]="helpIcon" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'" style="max-width: 256px; text-wrap: wrap">
@@ -36,10 +43,10 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
           </div>
         </dx-tooltip>
       </dxi-item>
+
       <dxi-item [onClick]="publishWithAnnotationsToTrimbleConnect" [disabled]="!hasSelectedDrawings()">
         <div class="menu-item" data-test-id="publishWithAnnotationsToConnect">
           <div class="icon annotation"></div>
-
           <span>{{ t('publishWithAnnotationsToTrimbleConnect') }}</span>
         </div>
       </dxi-item>
@@ -74,11 +81,14 @@ export class ConnectDrawingsSyncMenuComponent {
     this.showPublishDialog.set(false);
   };
 
-  uploadIndividualDrawingsToTrimbleConnect = async () => {
-    // arrow function to preserve 'this' context
+  readonly inProgress = signal(false);
 
-    const selectedProject = this.projectsApi.selectedProject();
+  syncDrawingsNameToTrimbleConnect = async () => {
+    this.inProgress.set(true);
     const existingFilesAndFolders = this.projectsApi.filesAndFolders();
+    const existingFiles = existingFilesAndFolders
+      .filter((item) => item.tp === FILE_TYPE)
+      .map((item) => ({ id: item.id, name: item.nm, parentId: item.pid }));
 
     const drawings = this.drawingsFacade.allActiveDrawings();
     const drawingsToSync = drawings.filter((drawing) => {
@@ -90,7 +100,84 @@ export class ConnectDrawingsSyncMenuComponent {
         return true;
       }
 
-      const fileStillExistsInConnect = existingFilesAndFolders.some((item) => item.id === drawing.connectFileId);
+      const drawingFileName = this.getDrawingFileName(drawing);
+      const fileStillExistsInConnect = existingFiles.some(
+        (item) => item.id === drawing.connectFileId && item.name === drawingFileName
+      );
+      if (!fileStillExistsInConnect) {
+        return true;
+      }
+
+      const multipleDrawingsAreAssociatedWithTheSameConnectFile = drawings.some((otherDrawing) => {
+        return otherDrawing.id !== drawing.id && otherDrawing.connectFileId === drawing.connectFileId;
+      });
+      return multipleDrawingsAreAssociatedWithTheSameConnectFile;
+    });
+
+    if (drawingsToSync.length === 0) {
+      this.inProgress.set(false);
+      return;
+    }
+
+    const syncDrawing = async (drawing: Drawing) => {
+      try {
+        if (!drawing.connectFileId) {
+          await this.uploadDrawingToTrimbleConnect(drawing, existingFiles);
+        } else {
+          const existingFile = existingFiles.find((file) => file.id === drawing.connectFileId);
+
+          if (!existingFile) {
+            await this.uploadDrawingToTrimbleConnect(drawing, existingFiles);
+          } else {
+            const drawingFileName = this.getDrawingFileName(drawing);
+
+            if (existingFile.name !== drawingFileName) {
+              const uniqueDrawingFileName = this.getUniqueDrawingFileName(
+                drawingFileName,
+                existingFile.parentId,
+                existingFiles
+              );
+
+              //update file name into existing files array to prevent conflicts with other drawings that are being synced later
+              const existingFileIndex = existingFiles.findIndex((file) => file.id === drawing.connectFileId);
+              if (existingFileIndex !== -1) {
+                existingFiles[existingFileIndex].name = uniqueDrawingFileName;
+              }
+              await this.projectFilesFacade.renameFileInConnect(drawing.connectFileId, uniqueDrawingFileName);
+            }
+          }
+        }
+      } catch (e) {
+        this.logger.error('Error syncing drawing name to Trimble Connect.', e);
+      }
+    };
+
+    const maxConcurrentCount = 20;
+    await lastValueFrom(from(drawingsToSync).pipe(mergeMap((drawing) => syncDrawing(drawing), maxConcurrentCount)));
+
+    this.projectsApi.getFilesAndFolders();
+    this.inProgress.set(false);
+  };
+
+  uploadIndividualDrawingsToTrimbleConnect = async () => {
+    this.inProgress.set(true);
+    // arrow function to preserve 'this' context
+    const existingFilesAndFolders = this.projectsApi.filesAndFolders();
+    const existingFiles = existingFilesAndFolders
+      .filter((item) => item.tp === FILE_TYPE)
+      .map((item) => ({ id: item.id, name: item.nm, parentId: item.pid }));
+
+    const drawings = this.drawingsFacade.allActiveDrawings();
+    const drawingsToSync = drawings.filter((drawing) => {
+      if (!drawing.pngPath) {
+        return false;
+      }
+
+      if (!drawing.connectFileId) {
+        return true;
+      }
+
+      const fileStillExistsInConnect = existingFiles.some((item) => item.id === drawing.connectFileId);
       if (!fileStillExistsInConnect) {
         return true;
       }
@@ -113,28 +200,9 @@ export class ConnectDrawingsSyncMenuComponent {
 
     const syncDrawing = async (drawing: Drawing) => {
       try {
-        // 1. get drawing file (download from S3)
-        const blob = await fetch(drawing.pdfPath || drawing.pngPath).then((res) => res.blob());
+        await this.uploadDrawingToTrimbleConnect(drawing, existingFiles);
 
-        const drawingTitle = this.getDrawingTitle(drawing);
-        const extension = drawing.pdfPath ? 'pdf' : 'png';
-        const drawingFileName = this.replaceIllegalFilenameCharacters(`${drawingTitle}.${extension}`);
-
-        const file = new File([blob], drawingFileName, { type: blob.type });
-
-        // 2. upload drawing file to Connect
-        const existingFolderId =
-          drawing.connectFileId && existingFilesAndFolders.find((item) => item.id === drawing.connectFileId)?.pid;
-        const uploadFolderId = existingFolderId || selectedProject.rootId;
-
-        const uploadResult = await this.projectFilesFacade.uploadFileToConnect(file, uploadFolderId);
-
-        // 3. update drawing with new Connect file id
-        const connectFileId = await uploadResult.connectFileIdPromise;
-        // known issue: patch is not awaited here, so potential failures are not shown to the user
-        this.drawingsFacade.patchDrawing(drawing.id, { connectFileId });
-
-        // 4. notify progress/success
+        // notify progress
         successCount++;
         if (successCount + failedCount < drawingsToSync.length) {
           this.mepToastService.info(
@@ -148,34 +216,92 @@ export class ConnectDrawingsSyncMenuComponent {
         this.logger.error('Error uploading individual drawing to Trimble Connect.', e);
         failedCount++;
       }
-
-      if (successCount + failedCount === drawingsToSync.length) {
-        this.projectsApi.getFilesAndFolders();
-
-        if (failedCount > 0) {
-          this.mepToastService.error(this.translate('failCountFailedToUpload', { failCount: failedCount }));
-        } else {
-          this.mepToastService.success(this.translate('totalCountUploaded', { totalCount: successCount }));
-        }
-      }
     };
 
     const maxConcurrentCount = 20;
     await lastValueFrom(from(drawingsToSync).pipe(mergeMap((drawing) => syncDrawing(drawing), maxConcurrentCount)));
+
+    if (failedCount > 0) {
+      this.mepToastService.error(this.translate('failCountFailedToUpload', { failCount: failedCount }));
+    } else {
+      this.mepToastService.success(this.translate('totalCountUploaded', { totalCount: successCount }));
+    }
+
+    this.projectsApi.getFilesAndFolders();
+
+    this.inProgress.set(false);
   };
+
+  private async uploadDrawingToTrimbleConnect(
+    drawing: Drawing,
+    existingFiles: { id: string; name: string; parentId: string }[]
+  ) {
+    // 1. get drawing file (download from S3)
+    const blob = await fetch(drawing.pdfPath || drawing.pngPath).then((res) => res.blob());
+
+    const selectedProject = this.projectsApi.selectedProject();
+    const existingFolderId =
+      drawing.connectFileId && existingFiles.find((item) => item.id === drawing.connectFileId)?.parentId;
+    const uploadFolderId = existingFolderId || selectedProject.rootId;
+
+    const drawingFileName = this.getDrawingFileName(drawing);
+    const uniqueDrawingFileName = this.getUniqueDrawingFileName(drawingFileName, uploadFolderId, existingFiles);
+
+    const file = new File([blob], uniqueDrawingFileName, { type: blob.type });
+
+    const existingFile = { id: undefined, name: uniqueDrawingFileName, parentId: uploadFolderId };
+    existingFiles.push(existingFile);
+
+    // 2. upload drawing file to Connect
+    const uploadResult = await this.projectFilesFacade.uploadFileToConnect(file, uploadFolderId);
+
+    // 3. update drawing with new Connect file id
+    const connectFileId = await uploadResult.connectFileIdPromise;
+
+    existingFile.id = connectFileId;
+
+    // known issue: patch is not awaited here, so potential failures are not shown to the user
+    this.drawingsFacade.patchDrawing(drawing.id, { connectFileId });
+  }
+
+  private getDrawingFileName(drawing: Drawing): string {
+    const drawingTitle = this.getDrawingTitle(drawing);
+    const extension = drawing.pdfPath ? 'pdf' : 'png';
+    const sanitizedFileName = this.replaceIllegalFilenameCharacters(drawingTitle);
+    return `${sanitizedFileName.trim()}.${extension}`;
+  }
+
+  private getUniqueDrawingFileName(
+    drawingFileName: string,
+    folderId: string,
+    existingFiles: { id: string; name: string; parentId: string }[]
+  ): string {
+    const existingFileNames = existingFiles.filter((item) => item.parentId === folderId).map((file) => file.name);
+
+    let uniqueFileName = drawingFileName;
+    let counter = 1;
+
+    while (existingFileNames.includes(uniqueFileName)) {
+      const nameWithoutExtension = drawingFileName.substring(0, drawingFileName.lastIndexOf('.'));
+      const extension = drawingFileName.substring(drawingFileName.lastIndexOf('.'));
+      uniqueFileName = `${nameWithoutExtension} (${counter})${extension}`;
+      counter++;
+    }
+
+    return uniqueFileName;
+  }
 
   private getDrawingTitle(drawing: Drawing) {
     return drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
   }
 
   private replaceIllegalFilenameCharacters(filename: string): string {
-    let result = encodeURIComponent(filename);
-    result = this.stringReplaceAll(result, '%20', ' '); // space is ok, add it back after encoding
+    const trim = filename.trim();
+    const trimmedDots = trim.replace(/^\.+|\.+$/g, ''); // remove leading and trailing dots
+    const removedIllegalChars = trimmedDots.replace(/[*]/g, ''); // remove illegal characters inside of name
+    const encoded = encodeURIComponent(removedIllegalChars);
+    const result = encoded.replace(/%20/g, ' '); // space is ok, add it back after encoding
     return result;
-  }
-
-  private stringReplaceAll(str: string, search: string, replacement: string): string {
-    return str.split(search).join(replacement);
   }
 
   private translate(key: string, params?: Record<string, any>): string {

@@ -1,11 +1,13 @@
 import { Location } from '@angular/common';
-import { Component, EventEmitter, Input, Output, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, EventEmitter, Input, Output, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StylesOverviewComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
@@ -18,7 +20,6 @@ import {
   VerticalLengths,
   verticalLength,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
-import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -35,10 +36,12 @@ import { SettingsManagementComponent } from './settings-management.component';
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
   let fixture: ComponentFixture<SettingsManagementComponent>;
+
+  let activatedRoute: ActivatedRoute;
   let location;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade;
   let userSettingsApi: UserSettingsApi;
-  let activatedRoute: ActivatedRoute;
 
   @Component({
     selector: 'mep-user-settings',
@@ -119,6 +122,9 @@ describe('SettingsManagementComponent', () => {
     userCompanySettingsFeatures = MockService(UserCompanySettingsFeatures, {
       companyDetails: signal(false),
     });
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiSymbolLibrary: signal(false),
+    });
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ section: 'takeoff' });
 
@@ -158,10 +164,14 @@ describe('SettingsManagementComponent', () => {
           useValue: userCompanySettingsFeatures,
         },
         {
+          provide: SharedGraphicalTakeoffFeatures,
+          useValue: sharedGraphicalTakeoffFeatures,
+        },
+        {
           provide: ActivatedRoute,
           useValue: activatedRoute,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -316,6 +326,36 @@ describe('SettingsManagementComponent', () => {
     const companyLinks = companySettingsSection.links;
     expect(companyLinks.find((link) => link.template === 'companyDetails')).toBeUndefined();
     expect(companyLinks.length).toBe(4);
+  });
+
+  describe('AI Symbol Library settings link', () => {
+    it('aiSymbolLibrary feature is enabled', () => {
+      const sharedGraphicalTakeoffFeatures = TestBed.inject(SharedGraphicalTakeoffFeatures);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(true);
+
+      createComponent();
+
+      const companySettingsSection = component.settingsToolbarSections[1];
+      const aiLink = companySettingsSection.links.find((link) => link.template === 'aiSymbolLibrary');
+
+      expect(aiLink).toEqual({
+        template: 'aiSymbolLibrary',
+        name: 'aiSymbolLibrary',
+        dataProductId: 'companySettingsAiSymbolLibraryLink',
+      });
+    });
+
+    it('aiSymbolLibrary feature is disabled', () => {
+      const sharedGraphicalTakeoffFeatures = TestBed.inject(SharedGraphicalTakeoffFeatures);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(false);
+
+      createComponent();
+
+      const companySettingsSection = component.settingsToolbarSections[1];
+      const aiLink = companySettingsSection.links.find((link) => link.template === 'aiSymbolLibrary');
+
+      expect(aiLink).toBeUndefined();
+    });
   });
 
   describe('user settings form changes', () => {

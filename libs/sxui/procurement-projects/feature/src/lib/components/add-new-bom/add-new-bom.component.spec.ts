@@ -1,17 +1,17 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { AddNewBomComponent } from './add-new-bom.component';
-import { MockDirective, MockService } from 'ng-mocks';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DevExtremeModule } from 'devextreme-angular';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { AddNewBomComponent } from './add-new-bom.component';
 
 describe('AddNewBomComponent', () => {
   let component: AddNewBomComponent;
@@ -31,7 +31,7 @@ describe('AddNewBomComponent', () => {
     });
 
     const orderFacadeStub = MockService(OrdersFacade, {
-      addNewBreadcrumb: () => {}
+      addNewBreadcrumb: () => {},
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -58,7 +58,7 @@ describe('AddNewBomComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: OrdersFacade, useFactory: () => orderFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -77,7 +77,7 @@ describe('AddNewBomComponent', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       const component = fixture.componentInstance;
 
-      projectsFacade.allUserProjects$ = of([{ id: 'projectId', name: 'projectName' }] as ProjectResponse[]);
+      projectsFacade.allUserProjects$ = of([{ id: 'projectId', name: 'projectName' }] as Project[]);
       fixture.detectChanges();
 
       expect(component.bomNameControl).toBeTruthy();
@@ -112,7 +112,7 @@ describe('AddNewBomComponent', () => {
         const projectsFacade = TestBed.inject(SxuiProjectsFacade);
         const component = fixture.componentInstance;
 
-        projectsFacade.allUserProjects$ = of([{ id: 'projectId', name: 'projectName' }] as ProjectResponse[]);
+        projectsFacade.allUserProjects$ = of([{ id: 'projectId', name: 'projectName' }] as Project[]);
         fixture.detectChanges();
 
         component.bomNameControl.setValue(data.bomName);
@@ -128,7 +128,7 @@ describe('AddNewBomComponent', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       const component = fixture.componentInstance;
 
-      const projects = [{ id: 'projectId', name: 'projectName' }] as ProjectResponse[];
+      const projects = [{ id: 'projectId', name: 'projectName' }] as Project[];
       projectsFacade.allUserProjects$ = of(projects);
       fixture.detectChanges();
 
@@ -147,7 +147,7 @@ describe('AddNewBomComponent', () => {
       const projects = [
         { id: '1', name: 'project1' },
         { id: '2', name: 'project2' },
-      ] as ProjectResponse[];
+      ] as Project[];
       projectsFacade.allUserProjects$ = of(projects);
       fixture.detectChanges();
 
@@ -162,7 +162,7 @@ describe('AddNewBomComponent', () => {
       const component = fixture.componentInstance;
 
       const cancelSpy = spyOn(component.cancelEvent, 'emit');
-      projectsFacade.allUserProjects$ = of([{ id: 'projectId', name: 'projectName' }] as ProjectResponse[]);
+      projectsFacade.allUserProjects$ = of([{ id: 'projectId', name: 'projectName' }] as Project[]);
 
       fixture.detectChanges();
       component.onCancelClick();
@@ -182,7 +182,7 @@ describe('AddNewBomComponent', () => {
     let isAddNewBomLinesSuccess: Subject<any>;
 
     beforeEach(() => {
-      const projects = [{ id: 'projectId', name: 'projectName' }] as ProjectResponse[];
+      const projects = [{ id: 'projectId', name: 'projectName' }] as Project[];
 
       isAddNewBomFailure = new Subject();
       isAddNewBomSuccess = new Subject();
@@ -196,7 +196,7 @@ describe('AddNewBomComponent', () => {
       spyOn(projectsFacade, 'deleteBom');
 
       orderFacade = TestBed.inject(OrdersFacade);
-      spyOn(orderFacade, "addNewBreadcrumb");
+      spyOn(orderFacade, 'addNewBreadcrumb');
 
       projectsFacade.isAddNewBomFailure$ = isAddNewBomFailure.asObservable();
       projectsFacade.isAddNewBomSuccess$ = isAddNewBomSuccess.asObservable();
@@ -270,8 +270,8 @@ describe('AddNewBomComponent', () => {
 
     it('should display a success toast message when the bom and bomLines were created', () => {
       spyOn(translocoService, 'translateObject' as any)
-       .withArgs('procurementProjects.createBomSuccess', { bomName: component.bomNameControl.value } as any)
-       .and.returnValue('The bom-name was created');
+        .withArgs('procurementProjects.createBomSuccess', { bomName: component.bomNameControl.value } as any)
+        .and.returnValue('The bom-name was created');
 
       fixture.detectChanges();
       component.onCreateClick();
@@ -294,7 +294,11 @@ describe('AddNewBomComponent', () => {
       isAddNewBomSuccess.next(true);
       isAddNewBomLinesSuccess.next(true);
 
-      expect(orderFacade.addNewBreadcrumb).toHaveBeenCalledWith({ id: 'newBom', name: 'bom-name', path: 'bom/undefined' });
+      expect(orderFacade.addNewBreadcrumb).toHaveBeenCalledWith({
+        id: 'newBom',
+        name: 'bom-name',
+        path: 'bom/undefined',
+      });
     });
   });
 });

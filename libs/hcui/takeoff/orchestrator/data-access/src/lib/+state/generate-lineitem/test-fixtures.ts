@@ -89,7 +89,8 @@ export const createMockMappedLineItem = (
     sizes: partialLineItem.sizes,
     componentProperties: partialLineItem.componentProperties,
     itemDescription: activeTakeoff.description,
-    drawingId: partialLineItem?.drawingId ?? (drawing ? drawing.id : estimateId),
+    drawingId:
+      partialLineItem?.drawingId !== undefined ? partialLineItem.drawingId : (drawing?.id ?? null),
     estimateId: estimateId,
     children: null,
     discountMultiplier: 1,

@@ -1,17 +1,19 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
-import { filter, Observable, pairwise } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Observable, filter, pairwise } from 'rxjs';
 
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { OverrideButtonsComponent } from "@hcworkspace/electricaldomain/common/components/override-buttons";
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 
@@ -38,23 +40,25 @@ export class CableTemperatureUi implements OnInit {
 
   private isTempValid: boolean;
   private isOverrideCaValid: boolean;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
+  private readonly applyService: ApplyStateService = inject(ApplyStateService);
 
-  constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
-    this.cableThermalSettings$ = cableFacade.thermalSettings$;
-    this.cableThermalSettingsOptions$ = cableFacade.fetchedCableThermalSettingsOptions$;
-    this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
+  constructor() {
+    this.cableThermalSettings$ = this.cableFacade.thermalSettings$;
+    this.cableThermalSettingsOptions$ = this.cableFacade.fetchedCableThermalSettingsOptions$;
+    this.calculatedCa$ = this.cableFacade.fetchedCalculatedCa$;
     this.isTempValid = true;
     this.isOverrideCaValid = true; 
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    this.cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
 
-    cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
-
-    cableFacade.fetchedDefaultTemperature$.pipe(
+    this.cableFacade.fetchedDefaultTemperature$.pipe(
       pairwise(),
       filter(([prev, curr]) => prev !== curr && prev !== undefined && prev !== null && curr !== undefined && curr !== null),
       takeUntilDestroyed()
     ).subscribe(([_, defaultTemperature]) => {
-        cableFacade.tempUpdated(Number(defaultTemperature));
+        this.cableFacade.tempUpdated(Number(defaultTemperature));
     }); 
   } 
 
@@ -153,5 +157,8 @@ export class CableTemperatureUi implements OnInit {
     if (!shouldOverrideCa) {
       this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, this.caInputName);
     }
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+      ComponentId: this.cableFacade.cableIdSignal(),
+      IsAmbientTemperatureManual: shouldOverrideCa });
   }
 }

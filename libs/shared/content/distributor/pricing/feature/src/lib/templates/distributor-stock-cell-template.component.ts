@@ -12,24 +12,35 @@ import { TranslocoService } from '@jsverse/transloco';
       [attr.data-test-field]="cell.column.caption"
       [style.backgroundColor]="'white'"
       class="distributor-stock-cell"
-
     >
-      <img [attr.data-test-field]="getDistributorStockId(cell.column.dataField, cell.data.distributors)"  [src]="getDistributorStockImage(cell.column.dataField, cell.data.distributors)"/>
+      <img
+        [attr.data-test-field]="getDistributorStockId(cell.column.dataField, cell.data.distributors)"
+        [src]="getDistributorStockImage(cell.column.dataField, cell.data.distributors)"
+      />
 
-       <dx-tooltip *ngIf="cell.data.distributors" [target]="distributorStockElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      @if (cell.data.distributors) {
+        <dx-tooltip
+          [target]="distributorStockElement"
+          position="bottom"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
           <div class="multiline">{{ getDistributorStockName(cell.column.dataField, cell.data.distributors) }}</div>
         </dx-tooltip>
+      }
     </div>
   `,
-  styles: [`
-    .multiline {
-      max-width: 200px;
-      white-space: normal;
-      word-wrap: break-word;
-    }
-  `],
+  styles: [
+    `
+      .multiline {
+        max-width: 200px;
+        white-space: normal;
+        word-wrap: break-word;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class DistributorStockCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -44,19 +55,17 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     distributors: {
       distributorId: string;
       supplierQuantity: number;
-
     }[]
   ): string {
-
     const supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
-        return 'assets/shared/images/not-allowed.svg'
+        return 'assets/shared/images/not-allowed.svg';
       case supplierQuantity === 0:
-        return 'assets/shared/images/close.svg'
+        return 'assets/shared/images/close.svg';
       case supplierQuantity > 0:
-        return 'assets/shared/images/tick.svg'
+        return 'assets/shared/images/tick.svg';
     }
   }
 
@@ -65,19 +74,19 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     distributors: {
       distributorId: string;
       supplierQuantity: number;
-
     }[]
   ): string {
-
     const supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
-        return this.translocoService.translate('distributorPricing.priceResultsGrid.distributorNotParticipatingInStockQuantity')
+        return this.translocoService.translate(
+          'distributorPricing.priceResultsGrid.distributorNotParticipatingInStockQuantity'
+        );
       case supplierQuantity === 0:
-        return this.translocoService.translate('distributorPricing.priceResultsGrid.itemNotInStock')
+        return this.translocoService.translate('distributorPricing.priceResultsGrid.itemNotInStock');
       case supplierQuantity > 0:
-        return this.translocoService.translate('distributorPricing.priceResultsGrid.itemStock')
+        return this.translocoService.translate('distributorPricing.priceResultsGrid.itemStock');
     }
   }
 
@@ -86,19 +95,17 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     distributors: {
       distributorId: string;
       supplierQuantity: number;
-
     }[]
   ): string {
-
     const supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
-        return 'distributorNotParticipating'
+        return 'distributorNotParticipating';
       case supplierQuantity === 0:
-        return 'itemNotInStock'
+        return 'itemNotInStock';
       case supplierQuantity > 0:
-        return 'itemStock'
+        return 'itemStock';
     }
   }
 
@@ -107,10 +114,9 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     distributors: {
       distributorId: string;
       supplierQuantity: number;
-
     }[]
   ): number {
-    const id = distributorId.split(' ')[0]
+    const id = distributorId.split(' ')[0];
     const distributor = distributors.find((distributor) => distributor.distributorId === id);
 
     return distributor?.supplierQuantity;

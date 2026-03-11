@@ -311,13 +311,6 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(result.isAuditTrailLoaded).toBe(true);
     });
-
-    it('auditTrailLoadedSuccess should set isLineItemsQuantitiesUpdated on false when called', () => {
-      const action = EstimateTakeoffActions.auditTrailLoadedSuccess();
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result.isLineItemsQuantitiesUpdated).toBe(false);
-    });
   });
 
   describe('createAssembly & createAssemblySuccess', () => {
@@ -554,31 +547,21 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.isDuplicatedSuccessfully).toBe(false);
     });
   });
-
+  
   describe('updateLineItemsQuantities', () => {
-    it('should set the isLineItemsQuantitiesUpdated and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.updateLineItemsQuantities({
-        quantityUpdates: [{ itemId: '4151', count: 2, length: 3.25 }],
-      });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+    it('updateLineItemsQuantities should reset the isEstimateItemError flag when called', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+       isEstimateItemError: true,
+      };
+      const action = EstimateTakeoffActions.updateLineItemsQuantities({ quantityUpdates: [{ itemId: '123', count: 5, length: 2 }] });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
-      expect(result).toBeDefined();
-      expect(result.isLineItemsQuantitiesUpdated).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
     });
   });
 
   describe('updateLineItemsQuantitiesSuccess', () => {
-    it('should set the isLineItemsQuantitiesUpdated to true', () => {
-      const action = EstimateTakeoffActions.updateLineItemsQuantitiesSuccess({ lineItemId: ['4151'] });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isLineItemsQuantitiesUpdated).toBe(true);
-      expect(result.isAuditTrailLoaded).toBe(false);
-      expect(result.isEstimateItemError).toBe(false);
-    });
-
     it('should set the rowUpdated flag to true if the expanded row details exists in the auditTrailExpandedRowDetails array ', () => {
       const item = <EstimateLineItem>{
         id: '123456',

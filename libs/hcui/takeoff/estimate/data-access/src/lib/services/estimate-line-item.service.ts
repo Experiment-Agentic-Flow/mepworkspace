@@ -18,7 +18,6 @@ import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer'
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { AuditTrailLoadService } from './audit-trail-load.service';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +28,6 @@ export class EstimateLineItemService {
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
-    private auditTrailLoadService: AuditTrailLoadService,
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -150,15 +148,64 @@ export class EstimateLineItemService {
       estimateId: requestOptions.filterOptions.estimateId,
     };
     const store = AspNetData.createStore(options);
-    const loadFunction = this.auditTrailLoadService.getLoadFunction();
-
-    if (loadFunction !== undefined) {
-      store.load = loadFunction;
-    }
 
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(requestOptions.filterOptions),
+      onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
+      reshapeOnPush: true,
+    });
+
+    this.auditTrailDataSource = datasource;
+
+    return datasource;
+  }
+
+  getAuditTrailDataSource(estimateId: string) {
+    if (!estimateId)
+      throw new Error('Invalid options provided: estimate id was not provided!');
+
+    let errorHandler: (error) => void;
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {
+        options.cache = true;
+
+        if (method === 'update' && options.data?.values) {
+          options.data.estimateId = estimateId;
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'netPrice':
+            case 'labor':
+            case 'discountMultiplier':
+              this.updateRequestWithComponentIdentifiers(datasource, options);
+              break;
+          }
+        }
+
+        errorHandler = (error) => this.onErrorHandler(method, error);
+        return this.authenticateApi.accessToken$
+          .pipe(
+            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+            take(1)
+          )
+          .toPromise();
+      },
+      loadUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      errorHandler: (error) => errorHandler(error),
+    };
+
+    options.loadParams = {
+      estimateId: estimateId,
+    };
+    const store = AspNetData.createStore(options);
+    
+    var datasource = new DataSource({
+      store: store,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
     });
@@ -246,8 +293,8 @@ export class EstimateLineItemService {
     } else {
       this.toastService.error(error.message);
     }
-  }
-
+    }
+    
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {

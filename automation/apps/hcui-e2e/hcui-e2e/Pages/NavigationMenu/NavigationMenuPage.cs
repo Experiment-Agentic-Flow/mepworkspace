@@ -78,8 +78,9 @@ namespace hcui_e2e.Pages.NavigationMenu
     public void ClickMySuppliersMenu()
     {
       ActionsHelper.MoveToElement(_byMySuppliersMenu);
-      WaitHelper.PowerNap("large");
+      WaitHelper.PowerNap("xlarge");
       ActionsHelper.Click(_byMySuppliersMenu);
+      WaitHelper.WaitUntilUrlContains("mydistributors");
     }
 
     public void ClickNewItemLibraryMenu()

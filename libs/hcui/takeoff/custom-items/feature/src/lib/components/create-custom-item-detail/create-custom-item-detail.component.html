@@ -7,13 +7,11 @@
       [isRequired]="true"
       [isFocused]="true"
     ></mep-item-description>
-    <div
-      class="theme-input-error-message"
-      data-test-error="notUniqueDescriptionSize"
-      *ngIf="takeoffForm.controls.description.errors?.notUniqueDescriptionSize"
-    >
-      {{ t('itemDescriptionAndSizeMustBeUniqueShort') }}
-    </div>
+    @if (takeoffForm.controls.description.errors?.notUniqueDescriptionSize) {
+      <div class="theme-input-error-message" data-test-error="notUniqueDescriptionSize">
+        {{ t('itemDescriptionAndSizeMustBeUniqueShort') }}
+      </div>
+    }
   </div>
 
   <div class="theme-form-group">

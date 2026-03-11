@@ -18,6 +18,7 @@ export interface IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   LC_3dQuantityTakeoff: boolean;
   LC_3DQTO_ItemTypesMEP: boolean;
+  LC_3DQTO_ModelVersions: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
@@ -34,6 +35,7 @@ export interface IFeatureToggle {
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
+  TruEst_LC_ProfilePanelUpdate: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -60,6 +62,7 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   LC_3dQuantityTakeoff: boolean;
   LC_3DQTO_ItemTypesMEP: boolean;
+  LC_3DQTO_ModelVersions: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
@@ -79,6 +82,7 @@ export class FeatureToggleData implements IFeatureToggle {
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
+  TruEst_LC_ProfilePanelUpdate: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -104,6 +108,7 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   LC_3dQuantityTakeoff: false,
   LC_3DQTO_ItemTypesMEP: false,
+  LC_3DQTO_ModelVersions: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_SaveEditedAssembly: false,
@@ -123,4 +128,5 @@ export const initialFeatureData: FeatureToggleData = {
   Corsa_Sandbox: false,
   TruEst_SupplierPricing_CustomItems: false,
   TruEst_CostAllocation: false,
+  TruEst_LC_ProfilePanelUpdate: false,
 };

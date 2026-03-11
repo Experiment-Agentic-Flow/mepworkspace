@@ -7,7 +7,9 @@
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>
-    <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
+    @if (isAutoFittingsEnabled) {
+      <mep-auto-fittings></mep-auto-fittings>
+    }
 
     <div class="panel-bottom-spacing"></div>
     <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>

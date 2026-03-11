@@ -1,4 +1,4 @@
-import { Directive, Input, signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -9,7 +9,7 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -149,10 +149,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
     const annotationsApiStub = MockService(AnnotationsApi, {
-      get isAnnotationGroupsUpdated$() {
-        return of(false);
-      },
-
       get isAnnotationGroupDeleted$() {
         return EMPTY;
       },
@@ -546,33 +542,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.refreshGridWithoutDataReload).toHaveBeenCalled();
     });
 
-    [
-      { isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
-      { isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
-      { isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
-    ].forEach((testCase) => {
-      it(`should refresh grid when  ${testCase.isAnnotationGroupsUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const annotationsApi = TestBed.inject(AnnotationsApi);
-        jest
-          .spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get')
-          .mockReturnValue(of(testCase.isAnnotationGroupsUpdated));
-        jest
-          .spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get')
-          .mockReturnValue(of(testCase.isAnnotationGroupDeleted));
-        const component = fixture.componentInstance;
-        component.refreshGrid = jest.fn();
-
-        fixture.detectChanges();
-
-        expect(component.refreshGrid).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    it(`should NOT refresh grid when annotation group was not updated`, () => {
+    it(`should refresh grid when  isAnnotationGroupDeleted$ observable emits true`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const annotationsApi = TestBed.inject(AnnotationsApi);
-      jest.spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get').mockReturnValue(of(false));
+
+      jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get').mockReturnValue(of(true));
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jest.fn();
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should not refresh grid when  isAnnotationGroupDeleted$ observable emits false`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get').mockReturnValue(of(false));
 
       const component = fixture.componentInstance;
       component.refreshGrid = jest.fn();
@@ -2794,6 +2782,65 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
+    [
+      { isAssembly: true, isUnlinkedSuccessfully: true, linkSuccessResult: null },
+      { isAssembly: true, isUnlinkedSuccessfully: true, linkSuccessResult: undefined },
+      {
+        isAssembly: true,
+        isUnlinkedSuccessfully: false,
+        linkSuccessResult: {
+          success: true,
+          estimateLineItemId: '',
+          measurementId: 'measurementId',
+          itemDescription: '',
+        },
+      },
+      { isAssembly: false, isUnlinkedSuccessfully: true, linkSuccessResult: null },
+      {
+        isAssembly: false,
+        isUnlinkedSuccessfully: false,
+        linkSuccessResult: {
+          success: true,
+          estimateLineItemId: '',
+          measurementId: 'measurementId',
+          itemDescription: '',
+        },
+      },
+    ].forEach((testcase) => {
+      it(`should ${testcase.isAssembly ? '' : 'NOT '}call auditTrailRowUpdated when selected row isAssembly is ${testcase.isAssembly}, isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${JSON.stringify(testcase.linkSuccessResult)}`, () => {
+        const isUnlinkedSuccessfully$ = new Subject<boolean>();
+        const linkSuccessResult$ = new Subject<any>();
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(isUnlinkedSuccessfully$);
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(linkSuccessResult$);
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+        const component = fixture.componentInstance;
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        fixture.detectChanges();
+
+        const rowId = testcase.isAssembly ? 'assembly-row-id' : 'item-row-id';
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: rowId, isAssembly: testcase.isAssembly, annotationGroupId: 'groupId' }],
+        });
+
+        isUnlinkedSuccessfully$.next(testcase.isUnlinkedSuccessfully);
+        linkSuccessResult$.next(testcase.linkSuccessResult);
+        fixture.detectChanges();
+
+        if (testcase.isAssembly) {
+          expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith(rowId);
+        } else {
+          expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+        }
+      });
+    });
+
     it('should stop the spinner when unlinkErrorInformation$ is not null', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get').mockReturnValue(of(undefined));
@@ -3164,7 +3211,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           'description',
           AnnotationGroupType.manualCountTakeoff
         );
-        expect(estimateTakeoffFacade.linkAnnotation).toBeCalledTimes(1);
+        expect(estimateTakeoffFacade.linkAnnotation).toHaveBeenCalledTimes(1);
       });
 
       it(`should call linkAnnotation with Count Takeoff Annotation when the icon is clicked and

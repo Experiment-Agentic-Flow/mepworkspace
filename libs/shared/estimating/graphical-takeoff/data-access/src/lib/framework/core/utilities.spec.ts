@@ -215,8 +215,10 @@ describe('Utilities', () => {
       });
 
       it(`should display decoration(s) for non-isometric length takeoff line`, function () {
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
+        const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2)[1];
         jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
+
+        decoration.attach(connectedLine, {} as FabricDecoration);
 
         const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
@@ -227,16 +229,19 @@ describe('Utilities', () => {
       });
 
       it('should not display decoration(s) for isometric length takeoff line', () => {
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'gid', {
-          isIsometric: true,
+        const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+          groupId: 'gid',
+          extension: { isIsometric: true },
         })[1];
         jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
+
+        decoration.attach(connectedLine, {} as FabricDecoration);
 
         const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).not.toHaveBeenCalled();
-        expect(connectedLine.showDecorations).not.toHaveBeenCalled();
+        expect(connectedLine.showDecorations).not.toHaveBeenCalledWith(true);
 
         expect(annotationsByGroup).toEqual([connectedLine]);
       });
@@ -248,7 +253,7 @@ describe('Utilities', () => {
       });
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
+        const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2)[1];
         jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
 
         decoration.attach(connectedLine, {} as FabricDecoration);

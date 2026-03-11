@@ -1,12 +1,12 @@
-import jestConfigBuilder from '../../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('hcui/takeoff/graphical/feature', {
   coverageThreshold: {
     global: {
-      statements: 96,
-      branches: 91,
+      statements: 100,
+      branches: 97,
       functions: 100,
-      lines: 96,
+      lines: 100,
     },
   },
 });

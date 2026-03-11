@@ -22,6 +22,7 @@ import * as SupplyActions from './supply.actions';
 import { SupplyFacade } from './supply.facade';
 import { FaultCurrent, GetFaultLevelsRequest, NominalVoltage, PowerFactor, Re, SupplyEntity, ViewSupply, Xe, Ze } from './supply.models';
 import { SupplyService } from './supply.services';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class SupplyEffects {
@@ -75,13 +76,10 @@ export class SupplyEffects {
           map((response: ApplyResponse) => {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-              Activity: "Apply command has been called for supply",
-              Level: "Item",
-              ProjectId: action.projectId,
               ComponentId: action.supplyId,
-              Type: "Supply"
+              ComponentType: "Supply"
             };
-            this.aptrinsicService.aptrinsicTrack("ED_Supply_Changes_Applied", aptrinsicParams);
+            this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
             return SupplyActions.updateSupplySuccess({ applyResponse: response }) 
           }),
           catchError((error) => {
@@ -217,7 +215,6 @@ export class SupplyEffects {
               );
               const aptrinsicParams = {
                 AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                ProjectId: projectId,
                 SupplyId: supplyId,
                 Activity: "Change to Supply Fault Levels",
                 TypeOfFaultLevel: action.typeOfFaultLevel,

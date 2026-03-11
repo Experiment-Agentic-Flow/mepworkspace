@@ -6,9 +6,9 @@ import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.action
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
 import {
+  ArchitecturalItemTypes,
   OriginType,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
@@ -46,7 +46,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const expectedResult = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
       } as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
@@ -63,7 +63,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowSelected(row);
@@ -84,15 +84,29 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('resetIsTakeoffManagerLoaded', () => {
-    it('should reset takeoff manager loaded', () => {
+  describe('loadTakeoffManager', () => {
+    it('should dispatch loadTakeoffManager action', () => {
+      const parentId = 'parent-id-1';
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.resetIsTakeoffManagerLoaded();
+      subject.loadTakeoffManager(parentId);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadTakeoffManager({ parentId }));
+    });
+  });
+
+  describe('takeoffManagerLoadedSuccess', () => {
+    it('should dispatch takeoffManagerLoadedSuccess action', () => {
+      const parentId = 'parent-id-1';
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.takeoffManagerLoadedSuccess(parentId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.takeoffManagerLoadedSuccess({ parentId }));
     });
   });
 
@@ -497,6 +511,34 @@ describe('QuantityTakeoffManagerFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntrySignalR()
+      );
+    });
+  });
+
+  describe('createSaveTakeoffWithAnnotationsSignalRConnection', () => {
+    it('should dispatch createSaveTakeoffWithAnnotationsSignalRConnection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.createSaveTakeoffWithAnnotationsSignalRConnection();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection()
+      );
+    });
+  });
+
+  describe('disconnectSaveTakeoffWithAnnotationsSignalR', () => {
+    it('should dispatch disconnectSaveTakeoffWithAnnotationsSignalR action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.disconnectSaveTakeoffWithAnnotationsSignalR();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR()
       );
     });
   });

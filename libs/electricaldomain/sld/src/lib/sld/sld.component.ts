@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Data, Router } from '@angular/router';
 
 import {
@@ -21,7 +21,7 @@ export interface CustomNode extends Node {
 
 @Component({
   selector: 'mep-sld',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './sld.component.html',
   styleUrl: './sld.component.scss',
 })
@@ -55,7 +55,7 @@ export class SldComponent implements OnInit, OnDestroy {
     });
   }
   ngOnDestroy(): void {
-    if(this.subscription){
+    if (this.subscription) {
       this.subscription.unsubscribe();
     }
   }

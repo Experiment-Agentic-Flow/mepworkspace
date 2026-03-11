@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
+import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-canvas-navigation-toolbar',

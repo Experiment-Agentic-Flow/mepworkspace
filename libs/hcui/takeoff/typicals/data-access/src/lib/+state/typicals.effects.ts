@@ -1,0 +1,127 @@
+import { inject, Injectable } from '@angular/core';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { TranslocoService } from '@jsverse/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { TypicalsService } from '../services/typicals.service';
+import * as TypicalsActions from './typicals.actions';
+
+@Injectable()
+export class TypicalsEffects {
+  private readonly actions$ = inject(Actions);
+  private readonly typicalsService = inject(TypicalsService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly toastService = inject(MepToastService);
+
+  createTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.createTypical),
+      switchMap((action) => {
+        return this.typicalsService.createTypical(action.typicalData).pipe(
+          map((result) => {
+            if (result) {
+              return TypicalsActions.createTypicalSuccess({ response: result });
+            } else {
+              return TypicalsActions.typicalError();
+            }
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
+          })
+        );
+      })
+    )
+  );
+
+  saveTypicalSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          TypicalsActions.createTypicalSuccess,
+          TypicalsActions.addItemsToTypicalSuccess,
+          TakeoffOrchestratorEvents.editTypicalSuccess
+        ),
+        map(() => this.toastService.success(this.translocoService.translate('typicals.savedTypicalSuccess')))
+      ),
+    { dispatch: false }
+  );
+
+  typicalError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TypicalsActions.typicalError),
+        map(() => this.toastService.error(this.translocoService.translate('typicals.savedTypicalFailed')))
+      ),
+    { dispatch: false }
+  );
+
+  editTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.editTypical),
+      switchMap((action) => {
+        var editTypicalRequest = <EditTypicalRequest>{
+          estimateId: action.estimateId,
+          editTypicalData: action.typicalData,
+          annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
+        };
+
+        return of(
+          TakeoffOrchestratorCommands.editTypical({
+            editTypicalRequest: editTypicalRequest,
+          })
+        );
+      })
+    )
+  );
+
+  checkIsExistingTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.checkIsExistingTypical),
+      switchMap((action) => {
+        return this.typicalsService.checkIsExistingTypical(action.typicalData).pipe(
+          map((result) => {
+            return TypicalsActions.isExistingTypical({ typicalItemExists: result });
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
+          })
+        );
+      })
+    )
+  );
+
+  addItemsToTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.addItemsToTypical),
+      switchMap((action) => {
+        return this.typicalsService.addItemsToTypical(action.typicalInfo).pipe(
+          map((result) => {
+            return TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: action.typicalInfo.typicalHeaderId });
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
+          })
+        );
+      })
+    )
+  );
+
+  getTypicalDefinition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.getTypicalDefinition),
+      switchMap((action) => {
+        return this.typicalsService.getTypicalDefinition(action.estimateId, action.typicalHeaderId).pipe(
+          map((result) => {
+            return TypicalsActions.getTypicalDefinitionSuccess({ response: result });
+          })
+        );
+      })
+    )
+  );
+}

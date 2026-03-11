@@ -4,10 +4,10 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   AnnotationGroupType,
-  ArrowAnnotation,
-  LengthTakeoffAnnotation,
-  PolygonWorkspaceAnnotation,
-  RectangularWorkspaceAnnotation,
+  ArrowAnnotationGroup,
+  LengthTakeoffAnnotationGroup,
+  PolygonWorkspaceAnnotationGroup,
+  RectangularWorkspaceAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
@@ -359,7 +359,7 @@ describe('MeasurementsFacade', () => {
             {
               workspaceId: 'rectWorkspaceId',
               annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
-            } as AnnotationGroup<LengthTakeoffAnnotation>,
+            } as LengthTakeoffAnnotationGroup,
             {
               annotations: [
                 {
@@ -369,10 +369,10 @@ describe('MeasurementsFacade', () => {
                   label: 'Rect Workspace',
                 },
               ],
-            } as AnnotationGroup<RectangularWorkspaceAnnotation>,
+            } as RectangularWorkspaceAnnotationGroup,
             {
               annotations: [{ visible: true, groupType: AnnotationGroupType.arrow }],
-            } as AnnotationGroup<ArrowAnnotation>,
+            } as ArrowAnnotationGroup,
             {
               annotations: [
                 {
@@ -382,7 +382,7 @@ describe('MeasurementsFacade', () => {
                   label: 'Polygon Workspace',
                 },
               ],
-            } as AnnotationGroup<PolygonWorkspaceAnnotation>,
+            } as PolygonWorkspaceAnnotationGroup,
           ],
         });
         jest.spyOn(annotationsApi, 'annotationLoadData').mockImplementation(annotationLoadData);
