@@ -55,9 +55,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       // Expected values (order doesn't matter)
       List<List<string>> expectedRowValues = new List<List<string>>
     {
-        new List<string> { "Default", "LCN_QA", "3", "0", "0", "Count", "Ea", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
-        new List<string> { "Default","ItemDescription", "2", "8.67", "0", "Length", "Feet", "Yes", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
-        new List<string> { "Default", "0", "29.87", "53.97", "Area", "Feet²", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Count", "Length", "Area" },
+        new List<string> { "Default", "29.87", "53.97", "Area", "Feet²", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default","ItemDescription", "2", "8.67", "Length", "Feet", "Yes", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default", "LCN_QA", "3", "Count", "Ea", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
     };
 
       List<List<string>> actualRowValues = new List<List<string>>();
@@ -65,7 +66,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       int currentRow = 2; // Start at row 2 (assuming row 1 is header)
       while (true)
       {
-        List<string> row = _fileDownloadHelper.ReadExcelRowValues(expectedFileName, "Annotations", currentRow);
+        List<string> row = _fileDownloadHelper.ReadExcelRowValues(expectedFileName, "Measurement Summary", currentRow);
 
         // Stop if we hit a completely empty row
         if (row == null || row.All(string.IsNullOrWhiteSpace))
@@ -102,7 +103,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
       // Get the file size in KB and validate it
       var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb(expectedFileName, driver);
-      Assert.Equal(4, fileSizeInKb);
+      Assert.Equal(7, fileSizeInKb);
     }
 
     public class RowComparer : IComparer<List<string>>
