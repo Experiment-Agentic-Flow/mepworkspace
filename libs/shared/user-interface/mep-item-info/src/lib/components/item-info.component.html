@@ -10,13 +10,15 @@
     </div>
   </div>
   <div class="details">
-    <div class="detail" *ngFor="let item of items">
-      <div class="label">
-        {{ item.fieldName }}
+    @for (item of items; track item) {
+      <div class="detail">
+        <div class="label">
+          {{ item.fieldName }}
+        </div>
+        <div class="value">
+          {{ item.fieldValue }}
+        </div>
       </div>
-      <div class="value">
-        {{ item.fieldValue }}
-      </div>
-    </div>
+    }
   </div>
 </div>

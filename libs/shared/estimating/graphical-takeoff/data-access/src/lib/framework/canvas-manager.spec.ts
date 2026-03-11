@@ -11,6 +11,8 @@ import {
   CalibrationKnownLength,
   CircleStyle,
   ImageName,
+  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -21,11 +23,8 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -39,6 +38,8 @@ import {
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -633,40 +634,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('pauseActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to true', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.pauseActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
-        false
-      );
-    });
-  });
-
-  describe('resumeActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to false', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resumeActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false },
-        false
-      );
-    });
-  });
-
   describe('cancelLinkToEstimatingStep', () => {
     it('should do nothing, if takeoff is not in progress', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(null);
@@ -1152,7 +1119,6 @@ describe('CanvasManager', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'resumeActiveTool');
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1160,7 +1126,6 @@ describe('CanvasManager', () => {
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
-        expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
 
@@ -3037,23 +3002,25 @@ describe('CanvasManager', () => {
     });
 
     it('should load new annotations on the canvas and remove old ones', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       // Wrap raw annotation objects into annotation group expected by loadAnnotations()
       const annotationGroups = <AnnotationGroup[]>[
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3074,22 +3041,24 @@ describe('CanvasManager', () => {
     });
 
     it('should load annotations on the canvas and select previously selected objects by id', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3115,22 +3084,24 @@ describe('CanvasManager', () => {
     });
 
     it('should load annotations on the canvas and select only one previously selected object by id', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3157,7 +3128,7 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
@@ -3185,16 +3156,18 @@ describe('CanvasManager', () => {
     });
 
     it('should disable takeoffs when loading annotations if takeoffEditing is disabled', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = [
         {
@@ -3231,16 +3204,18 @@ describe('CanvasManager', () => {
     it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', async function () {
       ActiveCanvas.detached = false;
 
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = [
         {
@@ -3276,8 +3251,9 @@ describe('CanvasManager', () => {
     });
 
     it(`should set the workspaces position to 'Send To Back'`, async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
 
@@ -3588,11 +3564,13 @@ describe('CanvasManager', () => {
     it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async () => {
       jest.useFakeTimers();
 
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
@@ -3611,12 +3589,12 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear();
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      const annotationGroups = <AnnotationGroup[]>[
+      const annotationGroups = [
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
-        },
+          annotations: objects as LengthTakeoffAnnotation[],
+        } as LengthTakeoffAnnotationGroup,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue([]);
       await canvasManager.loadAnnotations(annotationGroups);
@@ -3635,14 +3613,16 @@ describe('CanvasManager', () => {
     });
 
     it('should not remove any review circles', async () => {
-      const oldAnnotationObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldAnnotationObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
       const oldReviewCircle = { id: 3, groupType: MiscFabricGroupType.reviewCircle } as FabricReviewCircle;
       const oldMissedSymbol = { id: 5, groupType: MiscFabricGroupType.autocountMissedSymbol } as FabricReviewCircle;
 
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [
         oldMissedSymbol,
@@ -3664,7 +3644,7 @@ describe('CanvasManager', () => {
         } as any,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(
-        canvasManager.enlivenObjects(objects)
+        JSON.parse(JSON.stringify(objects))
       );
       await canvasManager.loadAnnotations(annotationGroups2);
 

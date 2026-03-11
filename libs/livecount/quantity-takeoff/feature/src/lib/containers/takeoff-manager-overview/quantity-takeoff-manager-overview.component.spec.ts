@@ -1,16 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
-import {
-  QuantityTakeoffFacade,
-  QuantityTakeoffManagerFacade,
-  QuantityTakeoffService,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import {
-  OriginType,
-  QuantityTakeoffItem,
-  QuantityTakeoffItemType,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxSpeedDialActionModule } from 'devextreme-angular';
@@ -30,26 +21,13 @@ describe('TakeoffManagerOverviewComponent', () => {
   let router: Router;
 
   beforeEach(async () => {
-    const newItem = {
-      id: '1',
-      itemDescription: 'desc',
-      itemType: QuantityTakeoffItemType.other,
-      estimateId: '1',
-      origin: OriginType.manual,
-    };
-
-    const takeoffFacade = MockService(QuantityTakeoffFacade, {
-    });
-
-
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
-      resetIsTakeoffManagerLoaded: () => <any>{},
       isDrawingSelected$: of(true),
     });
 
     const stateServiceStub = MockService(StateService, {
-      showCreateViewDialog: () => {}
+      showCreateViewDialog: () => {},
     });
 
     const mepGridViewsApiServiceStub = MockService(MepGridViewsApi, {
@@ -63,7 +41,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       viewSelector: EMPTY,
       mepGrid: <any>{
         dxGrid: {
-          instance: { updateDimensions: jest.fn()},
+          instance: { updateDimensions: jest.fn() },
         },
       },
     };
@@ -86,13 +64,12 @@ describe('TakeoffManagerOverviewComponent', () => {
         MockComponent(ManageViewComponent),
       ],
       providers: [
-        { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepGridViewsApi, useFactory: () => mepGridViewsApiServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -116,7 +93,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
       component.resizedGridHeight = 100;
       component.ngOnChanges({
-        resizedGridHeight: new SimpleChange(50, 100, false)
+        resizedGridHeight: new SimpleChange(50, 100, false),
       });
 
       expect(updateDimensionsSpy).toHaveBeenCalled();
@@ -151,18 +128,39 @@ describe('TakeoffManagerOverviewComponent', () => {
   });
 
   describe('SignalR Connection Management', () => {
-    it('should create SignalR connection on initialization', () => {
+    it('should create delete takeoff entry SignalR connection on initialization', () => {
       const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
-      const createConnectionSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'createDeleteTakeoffEntrySignalRConnection');
+      const createConnectionSpy = jest.spyOn(
+        quantityTakeoffManagerFacadeStub,
+        'createDeleteTakeoffEntrySignalRConnection'
+      );
 
       component.ngOnInit();
 
       expect(createConnectionSpy).toHaveBeenCalled();
     });
 
-    it('should disconnect SignalR connection on destroy', () => {
+    it('should create save takeoff with annotations SignalR connection on initialization', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const createConnectionSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'createSaveTakeoffWithAnnotationsSignalRConnection');
+
+      component.ngOnInit();
+
+      expect(createConnectionSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect delete takeoff entry SignalR connection on destroy', () => {
       const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
       const disconnectSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'disconnectDeleteTakeoffEntrySignalR');
+
+      component.ngOnDestroy();
+
+      expect(disconnectSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect save takeoff with annotations SignalR connection on destroy', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const disconnectSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'disconnectSaveTakeoffWithAnnotationsSignalR');
 
       component.ngOnDestroy();
 

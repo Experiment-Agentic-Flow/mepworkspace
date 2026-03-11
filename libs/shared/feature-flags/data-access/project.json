@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/feature-flags/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/feature-flags/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/feature-flags/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-feature-flags-data-access"],
       "configurations": {

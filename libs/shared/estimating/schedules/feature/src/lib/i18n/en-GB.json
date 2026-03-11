@@ -1,6 +1,7 @@
 {
   "scheduleReader": {
     "title": "Schedules",
+    "key": "Key",
     "description": "Description",
     "createDesignationsFromSchedules": "Create designation list from schedules",
     "processSchedulesButton": "Create Designations",

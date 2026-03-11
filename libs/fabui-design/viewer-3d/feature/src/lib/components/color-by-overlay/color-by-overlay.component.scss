@@ -1,0 +1,35 @@
+// ============================================
+// Color-By Overlay — positioned select dropdown
+//
+// Three positioning tiers based on viewer area width:
+//   default           → top-left corner (room beside the floating toolbar)
+//   .below-toolbar    → shifted down to clear the main floating toolbar
+//   .below-contextual → shifted further to also clear the stacked contextual toolbar
+// ============================================
+
+:host {
+  display: block;
+  position: absolute;
+  top: 13px;
+  left: 16px;
+  z-index: 100;
+  transition: top 200ms ease-out;
+}
+
+:host(.below-toolbar) {
+  top: 60px;
+}
+
+:host(.below-contextual) {
+  top: 104px;
+}
+
+.color-by-overlay {
+  display: inline-flex;
+  pointer-events: auto;
+
+  modus-wc-select {
+    width: auto;
+    min-width: 0;
+  }
+}

@@ -19,6 +19,7 @@ describe('Models Reducer', () => {
 
       expect(result.modelsLoaded).toBe(false);
       expect(result.modelsLoadError).toBeUndefined();
+      expect(result.modelConversionInProgress).toBeUndefined();
     });
 
     it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
@@ -92,8 +93,9 @@ describe('Models Reducer', () => {
       });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
-      expect(result.isModelsOperationInProgress).toBe(true);
+      expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.modelsList.length).toBe(0);
+      expect(result.modelConversionInProgress).toBe(0);
     });
 
     it('should set model3DTakeoffItemsAdded as true', () => {
@@ -111,6 +113,52 @@ describe('Models Reducer', () => {
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
       expect(result.isModelsOperationInProgress).toBe(true);
       expect(result.modelsList.length).toBe(1);
+    });
+    it('should set modelConversionInProgress to 100 when model is converted', () => {
+      const modelWithConversion: Model3D = {
+        id: 'convertedModelId',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+        name: 'Converted 3D Model',
+        thumbnailPath: 'model.png',
+        createdDate: '21/06/23',
+        status: 'complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customerId',
+        projectId: 'projectId',
+        versionId: '1',
+        isModelConverted: true,
+      };
+      const state = { modelsList: [], modelConversionInProgress: 50 };
+      const action = ModelsActions.addModelSuccess({ isSuccess: true, model: modelWithConversion });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.modelConversionInProgress).toBe(100);
+      expect(result.model3DTakeoffItemsAdded).toBe(true);
+    });
+    it('should retain modelConversionInProgress when model is not converted', () => {
+      const modelWithoutConversion: Model3D = {
+        id: 'unconvertedModelId',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+        name: 'Unconverted 3D Model',
+        thumbnailPath: 'model.png',
+        createdDate: '21/06/23',
+        status: 'pending',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customerId',
+        projectId: 'projectId',
+        versionId: '1',
+        isModelConverted: false,
+      };
+      const state = { modelsList: [], modelConversionInProgress: 50 };
+      const action = ModelsActions.addModelSuccess({ isSuccess: true, model: modelWithoutConversion });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.modelConversionInProgress).toBe(50);
+      expect(result.model3DTakeoffItemsAdded).toBe(undefined);
     });
     it('should add model to empty modelsList if modelsList is undefined', () => {
       const model: Model3D = {
@@ -140,15 +188,15 @@ describe('Models Reducer', () => {
 
       expect(result.modelsList).toEqual([model]);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
-      expect(result.isModelsOperationInProgress).toBe(true);
+      expect(result.isModelsOperationInProgress).toBe(false);
     });
 
     it('should set isModelsOperationInProgress as false on takeoffItem add error', () => {
-      const state = { model3DTakeoffItemsAdded: true, isModelsOperationInProgress: true };
+      const state = { model3DTakeoffItemsAdded: true, isModelsOperationInProgress: true, modelConversionInProgress: 50 };
       const action = ModelsActions.addModelError({ error: 'error' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
-      expect(result.isModelsOperationInProgress).toBe(false);
+      expect(result.modelConversionInProgress).toBeUndefined();
     });
 
     it('should not update model', () => {
@@ -386,10 +434,6 @@ describe('Models Reducer', () => {
           quantityName: 'Net Volume' as any,
           mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
         },
-        {
-          quantityName: 'Bottom Surface Area',
-          mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-        },
       ],
       groupProperties: ['Assembly Code,Identity Data'],
     } as Template;
@@ -443,6 +487,7 @@ describe('Models Reducer', () => {
           { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
           { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' },
         ],
+        modelConversionInProgress: 75,
       };
       const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '789', downloadUrl: 'new-url' });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -450,6 +495,7 @@ describe('Models Reducer', () => {
       expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.isModelsOperationInProgress).toBe(false);
+      expect(result.modelConversionInProgress).toBeUndefined();
     });
   });
 
@@ -457,10 +503,10 @@ describe('Models Reducer', () => {
     it('should remove the failed model from modelsList and reset spinner states', () => {
       const state = {
         modelsList: [
-          { id: '123', name: 'model 1' },
-          { id: '456', name: 'model 2' },
+          { id: '123', name: 'failed-model' },
+          { id: '456', name: 'good-model' }
         ],
-        isModelsOperationInProgress: true,
+        modelConversionInProgress: 50,
       };
       const action = ModelsActions.handleModelConversionFailure({ jobModelId: '123' });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -472,6 +518,7 @@ describe('Models Reducer', () => {
       // Should reset spinner states
       expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
+      expect(result.modelConversionInProgress).toBeUndefined();
     });
 
     it('should only reset spinner states if model ID is not found', () => {
@@ -482,6 +529,7 @@ describe('Models Reducer', () => {
         ],
         isModelsOperationInProgress: true,
         model3DTakeoffItemsAdded: undefined,
+        modelConversionInProgress: 50,
       };
       const action = ModelsActions.handleModelConversionFailure({ jobModelId: '789' });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -492,6 +540,49 @@ describe('Models Reducer', () => {
       // Should reset spinner states
       expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
+      expect(result.modelConversionInProgress).toBeUndefined();
+    });
+  });
+
+  describe('updateModelConversionInProgress', () => {
+    it('should update modelConversionInProgress to the specified percentage', () => {
+      const state = {
+        ...initialState,
+        modelConversionInProgress: 0,
+      };
+      const action = ModelsActions.updateModelConversionInProgress({ percentage: 45 });
+      const result: ModelsState = modelsReducer(state, action);
+      expect(result.modelConversionInProgress).toBe(45);
+    });
+
+    it('should update modelConversionInProgress from undefined to a value', () => {
+      const state = {
+        ...initialState,
+        modelConversionInProgress: undefined,
+      };
+      const action = ModelsActions.updateModelConversionInProgress({ percentage: 25 });
+      const result: ModelsState = modelsReducer(state, action);
+      expect(result.modelConversionInProgress).toBe(25);
+    });
+
+    it('should update modelConversionInProgress to 100 when complete', () => {
+      const state = {
+        ...initialState,
+        modelsList: [
+          { id: '123', name: 'model-1' },
+          { id: '456', name: 'model-2' }
+        ],
+        modelConversionInProgress: 95,
+      };
+      const action = ModelsActions.updateModelConversionInProgress({ percentage: 100 });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      
+      expect(result.modelConversionInProgress).toBe(100);
+      
+      // Should not affect other state properties
+      expect(result.modelsList.length).toBe(2);
+      expect(result.isModelsOperationInProgress).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBeUndefined();
     });
   });
 

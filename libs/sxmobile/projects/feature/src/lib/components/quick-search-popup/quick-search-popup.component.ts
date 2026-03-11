@@ -46,9 +46,9 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private popupControlService: PopupControlService,
-    private projectsFacade: SxmobileProjectsFacade,
-    private router: Router
+    private readonly popupControlService: PopupControlService,
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {

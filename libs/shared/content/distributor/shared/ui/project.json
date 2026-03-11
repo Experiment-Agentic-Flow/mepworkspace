@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/content/distributor/shared/ui/jest.config.ts"
+        "jestConfig": "libs/shared/content/distributor/shared/ui/jest.config.ts",
+        "tsConfig": "libs/shared/content/distributor/shared/ui/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-shared-ui"]
     }

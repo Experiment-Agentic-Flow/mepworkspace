@@ -1,24 +1,29 @@
-import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { SelectModelComponent } from './select-model.component';
+import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
-import { MockComponent, MockService } from 'ng-mocks';
-import { StateService } from '../../../application-services/state.service';
-import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { combineLatest, EMPTY, of } from 'rxjs';
-import { FileProcessingStatus, ProcessedStatusCode, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import {
+  ConnectFileOrFolderItem,
+  FILE_TYPE,
+  FileOrFolderSelectionDisabledInfo,
+  FOLDER_TYPE,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { FileProcessingStatus, ProcessedStatusCode } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
-import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem, FileOrFolderSelectionDisabledInfo } from '@hcworkspace/shared/estimating/drawings/model';
-import { map, switchMap, take } from 'rxjs/operators';
+import { MockComponent, MockService } from 'ng-mocks';
+import { combineLatest, EMPTY, of } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { StateService } from '../../../application-services/state.service';
+import { SelectModelComponent } from './select-model.component';
 
 const projectsApiMock: { [K in keyof Partial<ProjectsApi>]: jest.SpyInstance } = {
-  getFileProcessingStatus: jest.fn()
+  getFileProcessingStatus: jest.fn(),
 };
 
 describe('SelectModelComponent', () => {
@@ -32,9 +37,11 @@ describe('SelectModelComponent', () => {
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade);
     spyOnAllFunctions(modelsFacade);
-    projectsApiMock.getFileProcessingStatus.mockReturnValue(of({
-      status: ProcessedStatusCode
-    } as FileProcessingStatus))
+    projectsApiMock.getFileProcessingStatus.mockReturnValue(
+      of({
+        status: ProcessedStatusCode,
+      } as FileProcessingStatus)
+    );
 
     modelsService = MockService(ModelsService, {});
     spyOnAllFunctions(modelsService);
@@ -47,7 +54,7 @@ describe('SelectModelComponent', () => {
         id: 'selected_project_Id',
         name: 'selected_project_name',
         rootId: project_root_Id,
-      } as ProjectResponse),
+      } as Project),
       filesAndFolders$: EMPTY,
       getFilesAndFolders: () => {},
     });
@@ -75,7 +82,7 @@ describe('SelectModelComponent', () => {
         { provide: ModelsService, useValue: modelsService },
         { provide: StateService, useValue: stateService },
         { provide: ProjectsApi, useValue: projectsApiMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -296,41 +303,33 @@ describe('SelectModelComponent', () => {
         { id: 'File_1_Id', nm: 'File_1.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_2_Id', nm: 'File_2.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_3_Id', nm: 'File_3.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
-      ] as FSObject[]
-      stateService.filesAndFolders$ = of([
-        folder,
-        ...files
-      ]);
-      projectsApiMock
-        .getFileProcessingStatus
-        .mockImplementation((fileId, _) => {
-          return of({
-            fileId,
-            status: fileId === 'File_1_Id' ? ProcessedStatusCode :
-              fileId === 'File_2_Id' ? 99 : -1
-          } as FileProcessingStatus)
-        });
+      ] as FSObject[];
+      stateService.filesAndFolders$ = of([folder, ...files]);
+      projectsApiMock.getFileProcessingStatus.mockImplementation((fileId, _) => {
+        return of({
+          fileId,
+          status: fileId === 'File_1_Id' ? ProcessedStatusCode : fileId === 'File_2_Id' ? 99 : -1,
+        } as FileProcessingStatus);
+      });
       const disabledReason = `translated text`;
       jest.spyOn(TestBed.inject(TranslocoService), 'translate').mockReturnValue(disabledReason);
 
       createComponent();
 
-      component.modelsFilesOrFolders$.pipe(
-        switchMap(filesOrFolders => {
-          return combineLatest(
-            filesOrFolders
-              .filter(x => x.type === FILE_TYPE)
-              .map(x => x.selectionDisabled$)
-          )
-        })
-      ).subscribe((filesProcessingStatus) => {
-        expect(filesProcessingStatus).toEqual([
-          { disabled: false, disabledReason: '' },
-          { disabled: true, disabledReason },
-          { disabled: true, disabledReason }
-        ] as FileOrFolderSelectionDisabledInfo[]);
-        done();
-      });
+      component.modelsFilesOrFolders$
+        .pipe(
+          switchMap((filesOrFolders) => {
+            return combineLatest(filesOrFolders.filter((x) => x.type === FILE_TYPE).map((x) => x.selectionDisabled$));
+          })
+        )
+        .subscribe((filesProcessingStatus) => {
+          expect(filesProcessingStatus).toEqual([
+            { disabled: false, disabledReason: '' },
+            { disabled: true, disabledReason },
+            { disabled: true, disabledReason },
+          ] as FileOrFolderSelectionDisabledInfo[]);
+          done();
+        });
     });
   });
 
@@ -373,7 +372,7 @@ describe('SelectModelComponent', () => {
         allFilesPromises: expect.arrayContaining([expect.any(Promise)]),
         selectedCustomerId: 'customerId',
         selectedEstimateId: 'selected_estimate_Id',
-        selectedProjectId: 'selected_project_Id'
+        selectedProjectId: 'selected_project_Id',
       });
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
     }));
@@ -388,7 +387,7 @@ describe('SelectModelComponent', () => {
         allFilesPromises: [],
         selectedCustomerId: 'customerId',
         selectedEstimateId: 'selected_estimate_Id',
-        selectedProjectId: 'selected_project_Id'
+        selectedProjectId: 'selected_project_Id',
       });
     });
   });

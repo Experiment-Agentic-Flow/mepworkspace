@@ -1,6 +1,7 @@
 {
   "settings": "Instellingen",
   "scales": "Schalen",
+  "aiSymbolLibrary": "AI-symboolbibliotheek",
   "companyDetails": "Details",
   "companyDetailsSettings": {
     "companyName": "Bedrijfsnaam",

@@ -17,7 +17,7 @@ import {
   ConnectFilePsetDefinition,
   OriginType,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
+  ArchitecturalItemTypes,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -44,8 +44,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
-import { By } from '@angular/platform-browser';
-import { TRANSLOCO_NUMBER_TRANSFORMER } from '@jsverse/transloco-locale';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 jest.mock('jquery', () => {
   return {
@@ -60,7 +59,6 @@ let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
-let stateService: jest.Mocked<Partial<StateService>>;
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
 let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
@@ -74,6 +72,7 @@ let cancelRunSuccessSubject = new Subject<any>();
 let annotationsApi: jest.Mocked<Partial<AnnotationsApi>>;
 let canvasManager: jest.Mocked<Partial<CanvasManager>>;
 let drawingsApi: DrawingsApi;
+let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -109,7 +108,8 @@ describe(TakeoffItemGridComponent.name, () => {
     quantityTakeoffManagerFacade = {
       selectedRowItem$: new Subject<QuantityTakeoffItem>(),
       isTakeoffItemDeleted$: new Subject<boolean>(),
-      isTakeoffManagerLoaded$: new Subject<boolean>(),
+      loadTakeoffManager$: new Subject<any>(),
+      takeoffManagerLoadedSuccess$: new Subject<any>(),
       isGridEdited$: new Subject<boolean>(),
       isPropertyChangesetRemoved$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
@@ -127,11 +127,9 @@ describe(TakeoffItemGridComponent.name, () => {
       setGridEdited: jest.fn(),
       elementResetCompleted: jest.fn(),
       resetIsTakeoffItemDeleted: jest.fn(),
-      resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
       clearRowSelection: jest.fn(),
       setCurrentGridState: jest.fn(),
-      deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
       set3DView: jest.fn(),
       processModelUpdates: jest.fn(),
@@ -243,8 +241,10 @@ describe(TakeoffItemGridComponent.name, () => {
           provide: QuantityTakeoffGridsNewRowManagementService,
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
+        {
+          provide: FeatureFlagsApi, useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false),},},
         provideMockStore({ initialState: {} }),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffItemGridComponent, {
@@ -673,7 +673,7 @@ describe(TakeoffItemGridComponent.name, () => {
             let row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
             };
@@ -691,7 +691,7 @@ describe(TakeoffItemGridComponent.name, () => {
             let row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
             };
@@ -830,10 +830,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should handle errors in the catch block and call reset', () => {
             // Arrange
             const error = new Error('Delete failed');
-            const resetSpy = jest.spyOn(
-              component['quantityTakeoffManagerFacade'],
-              'resetIsTakeoffItemDeleted'
-            );
+            const resetSpy = jest.spyOn(component['quantityTakeoffManagerFacade'], 'resetIsTakeoffItemDeleted');
             const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
 
             // Mock grid and store to throw error
@@ -878,18 +875,6 @@ describe(TakeoffItemGridComponent.name, () => {
             });
 
             dialogResult.afterClosed$.next(true);
-          });
-
-          it('should NOT delete the item if delete is canceled on confirmation prompt', (done) => {
-            component.selectedRow = selectedRow;
-            component.deleteTakeoffItem();
-
-            dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).not.toHaveBeenCalled();
-              done();
-            });
-
-            dialogResult.afterClosed$.next(false);
           });
 
           it('should be triggered from toolbar item click', () => {
@@ -943,7 +928,7 @@ describe(TakeoffItemGridComponent.name, () => {
               },
             },
           } as any;
-          
+
           // Trigger the deletion event
           (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
 
@@ -1184,6 +1169,41 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
+        describe('createSelectionOptions', () => {
+          beforeEach(() => {
+            featureFlagsApi = TestBed.inject(FeatureFlagsApi) as jest.Mocked<FeatureFlagsApi>;
+          });
+          it('should NOT configure multiselect selection options when LC_3DQTO_Multiselect flag is disabled', () => {
+            featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => false);
+
+            component['setUpGridOptions']();
+
+            expect(component.gridOptions.selection).not.toEqual(
+              expect.objectContaining({
+                mode: 'multiple',
+                selectAllMode: 'page',
+                allowSelectAll: true,
+                showCheckBoxesMode: 'onClick',
+              })
+            );
+          });
+
+          it('should configure multiselect selection options when LC_3DQTO_Multiselect flag is enabled', () => {
+            featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+
+            component['setUpGridOptions']();
+
+            expect(component.gridOptions.selection).toEqual(
+              expect.objectContaining({
+                mode: 'multiple',
+                selectAllMode: 'page',
+                allowSelectAll: true,
+                showCheckBoxesMode: 'onClick',
+              })
+            );
+          });
+        });
+
         describe('onOptionChanged', () => {
           describe('on Editing Grid ', () => {
             beforeEach(() => {
@@ -1377,7 +1397,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: null,
@@ -1392,7 +1412,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: '2',
@@ -1407,7 +1427,7 @@ describe(TakeoffItemGridComponent.name, () => {
             component.selectedRow = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: '2',
@@ -1759,9 +1779,37 @@ describe(TakeoffItemGridComponent.name, () => {
           component.areManagePropertyChangesPending = false;
           component.loaderEnabled = true;
 
-          (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as Subject<any>).next({});
 
           expect(endLoadingSpy).toHaveBeenCalled();
+          expect(component.loaderEnabled).toBeFalse();
+        });
+
+        it('should end custom loading when details grid is loaded', () => {
+          const endLoadingSpy = jest.fn();
+          (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+            endCustomLoading: endLoadingSpy,
+          } as any);
+          component.areManagePropertyChangesPending = false;
+          component.loaderEnabled = true;
+
+          (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as Subject<any>).next({ parentId: '1' });
+
+          expect(endLoadingSpy).toHaveBeenCalled();
+          expect(component.loaderEnabled).toBeFalse();
+        });
+
+         it('should not call end custom loading when loader is not enabled', () => {
+          const endLoadingSpy = jest.fn();
+          (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+            endCustomLoading: endLoadingSpy,
+          } as any);
+          component.areManagePropertyChangesPending = false;
+          component.loaderEnabled = false;
+
+          (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as Subject<any>).next({ parentId: '1' });
+
+          expect(endLoadingSpy).not.toHaveBeenCalled();
           expect(component.loaderEnabled).toBeFalse();
         });
 
@@ -1876,10 +1924,9 @@ describe(TakeoffItemGridComponent.name, () => {
       const isTakeoffItemsAvailableSpy = jest.spyOn(component['isTakeoffItemsAvailable'], 'next');
 
       component['initializeSubscriptions']();
-      (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
+      (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as Subject<any>).next({});
 
       // Verify the grid initialization happened
-      expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
       expect(component.isGridLoaded).toBeTrue();
       expect(isTakeoffItemsAvailableSpy).toHaveBeenCalledWith(true);
     });
@@ -2052,7 +2099,7 @@ describe(TakeoffItemGridComponent.name, () => {
         type: (definition as { propertyType: PropertyType }).propertyType,
         modelId: (model as { id: string }).id,
         isHidden: true, // Add isHidden property to match actual implementation
-        activatedDate
+        activatedDate,
       }));
 
       // Mock convertModelPSetDefinitionsToPropertyInfos
@@ -2068,7 +2115,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.LengthMeasure,
                 modelId: 'model1',
                 isHidden: true, // Add isHidden property
-                activatedDate
+                activatedDate,
               },
               {
                 id: 'Width,Dimensions',
@@ -2085,7 +2132,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.StringValue,
                 modelId: 'model1',
                 isHidden: true, // Add isHidden property
-                activatedDate
+                activatedDate,
               },
             ] as PropertyInfo[]
         )
@@ -2099,7 +2146,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 type: PropertyType.StringValue,
                 modelId: 'model2',
                 isHidden: true, // Add isHidden property
-                activatedDate
+                activatedDate,
               },
               {
                 id: 'Color,Properties',
@@ -2688,20 +2735,6 @@ describe(TakeoffItemGridComponent.name, () => {
       } as any);
 
       expect(component.ExpandedRowKeys).toContain('id-1');
-    });
-
-    it('should show loading when expand cell icon is clicked', () => {
-      mockDxGridInstance();
-
-      component.ExpandedRowKeys = [];
-      component.gridOptions.onCellPrepared({
-        row: {
-          isExpanded: true,
-          key: 'id-1',
-        },
-      } as any);
-
-      expect(component.mepGrid.dxGrid.instance.instance().beginCustomLoading).toHaveBeenCalled();
     });
 
     it('should make cell read only if cell annotated', () => {
@@ -3528,7 +3561,7 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('handleManagePropertiesChanges', () => {
-    let mockIsTakeoffManagerLoadedSubject: Subject<any>;
+    let takeoffManagerLoadedSuccessSubject: Subject<any>;
 
     const mockDxGridInstance = () => {
       component.mepGrid = {
@@ -3553,8 +3586,9 @@ describe(TakeoffItemGridComponent.name, () => {
       gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
       gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
       quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
-      mockIsTakeoffManagerLoadedSubject = new Subject<any>();
-      (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as any) = mockIsTakeoffManagerLoadedSubject.asObservable();
+      takeoffManagerLoadedSuccessSubject = new Subject<any>();
+      (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as any) =
+        takeoffManagerLoadedSuccessSubject.asObservable();
 
       fixture = TestBed.createComponent(TakeoffItemGridComponent);
       component = fixture.componentInstance;
@@ -3564,17 +3598,6 @@ describe(TakeoffItemGridComponent.name, () => {
       component.currentGridStateInfo = {
         columns: [],
       };
-    });
-
-    it('should reset takeoff manager loaded flag after handling manage properties changes', (done) => {
-      mockDxGridInstance();
-
-      mockIsTakeoffManagerLoadedSubject.next(true);
-
-      requestAnimationFrame(() => {
-        expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
-        done();
-      });
     });
 
     it('should add new columns to grid options based on activatedDate after manage properties changes', (done) => {
@@ -3591,7 +3614,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'newColumn2', activatedDate: pastTime },
       ] as PropertyInfo[];
 
-      mockIsTakeoffManagerLoadedSubject.next(true);
+      takeoffManagerLoadedSuccessSubject.next({});
 
       requestAnimationFrame(() => {
         expect(component.gridOptions.columns).toHaveLength(3);
@@ -3621,7 +3644,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'another3DColumn2,model1', activatedDate: futureTime },
       ] as PropertyInfo[];
 
-      mockIsTakeoffManagerLoadedSubject.next(true);
+      takeoffManagerLoadedSuccessSubject.next({});
 
       requestAnimationFrame(() => {
         const defaultView = spySetDefaultView.mock.calls[1][0];
@@ -3676,7 +3699,7 @@ describe(TakeoffItemGridComponent.name, () => {
         ],
       };
 
-      mockIsTakeoffManagerLoadedSubject.next(true);
+      takeoffManagerLoadedSuccessSubject.next(true);
 
       requestAnimationFrame(() => {
         const currentGridState = spySetCurrentGridState.mock.calls[0][0];
@@ -3739,7 +3762,7 @@ describe(TakeoffItemGridComponent.name, () => {
         ],
       };
 
-      mockIsTakeoffManagerLoadedSubject.next(true);
+      takeoffManagerLoadedSuccessSubject.next(true);
 
       requestAnimationFrame(() => {
         const currentGridState = spyGridState.mock.calls[0][0];
@@ -4132,7 +4155,7 @@ describe(TakeoffItemGridComponent.name, () => {
         instance: jest.fn().mockReturnValue({ endCustomLoading: jest.fn() }),
         state: jest.fn(),
       };
-      
+
       component.mepGrid = {
         dxGrid: {
           instance: mockGridInstance,
@@ -4149,6 +4172,32 @@ describe(TakeoffItemGridComponent.name, () => {
       tick(16);
 
       expect(mockGridInstance.state).toHaveBeenCalledWith(component.currentGridStateInfo);
+    }));
+
+    it('should call reloadAnnotationGroups on successful add takeoff entry', fakeAsync(() => {
+      mockDxGridInstance();
+      
+      // Mock takeoffItems with reload method
+      component.takeoffItems = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+      } as any;
+
+      // Spy on annotationsApi.reloadAnnotationGroups
+      const annotationsApiService = TestBed.inject(AnnotationsApi);
+      jest.spyOn(annotationsApiService, 'reloadAnnotationGroups');
+
+      // Clear any previous calls
+      jest.clearAllMocks();
+
+      // Trigger successful add takeoff entry
+      mockAddTakeoffEntryResponseSubject.next({ isSuccess: true });
+
+      // Wait for async operations including the reload promise
+      tick();
+
+      // Verify reloadAnnotationGroups was called
+      expect(annotationsApiService.reloadAnnotationGroups).toHaveBeenCalled();
     }));
 
     it('should show error toast on failed add takeoff entry response', () => {
@@ -4217,7 +4266,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const mockGridInstance = {
         state: jest.fn(),
       };
-      
+
       component.mepGrid = {
         dxGrid: {
           instance: mockGridInstance,
@@ -4245,7 +4294,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const mockGridInstance = {
         state: jest.fn(),
       };
-      
+
       component.mepGrid = {
         dxGrid: {
           instance: mockGridInstance,
@@ -4474,4 +4523,3 @@ describe(TakeoffItemGridComponent.name, () => {
 function is3DProperty(id: string): boolean {
   return typeof id === 'string' && id.includes(',');
 }
-

@@ -18,6 +18,7 @@ import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class ProtectivedeviceEffects {
@@ -96,15 +97,15 @@ export class ProtectivedeviceEffects {
           action.projectId, action.ownerId, action.locationId, deviceCombination).pipe(
             map(
               (response: ApplyResponse) => {
-                const aptrinsicParams = {
+                const aptrinsicParams: any = {
                   AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                  Activity: "Apply command has been called for protective device combination",
-                  Level: "Item",
-                  ProjectId: action.projectId,
                   ComponentId: action.ownerId,
-                  Type: "Protective Device Combination"
+                  ComponentType: "Protective Device",
                 };
-                this.aptrinsicService.aptrinsicTrack("ED_ProtectiveDeviceCombination_Changes_Applied", aptrinsicParams);
+                if (action.triggeredFrom != null) {
+                  aptrinsicParams.TriggeredFrom = action.triggeredFrom;
+                }
+                this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
                 return ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response }) 
               }),
             catchError((error) => {
@@ -112,7 +113,7 @@ export class ProtectivedeviceEffects {
               alert(error.message);
               return of(ProtectivedeviceActions.applyCombinationChangesFailure({ error }));
             })
-          )
+          );
       })
     )
   );

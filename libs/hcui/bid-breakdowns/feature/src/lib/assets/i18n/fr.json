@@ -1,0 +1,72 @@
+{
+  "bidBreakdowns": "Répartition des offres",
+  "bidBreakdownDefinitionsGrid": {
+    "columns": {
+      "name": "Nom",
+      "unallocatedCost": "Coût non attribué",
+      "groupedBy": "Regroupé par",
+      "roundTotal": "Total arrondi",
+      "autoAllocationMethod": "Méthode d'attribution automatique"
+    },
+    "noRounding": "Pas d'arrondi",
+    "MaterialAndLabor": "Matériel et main-d'œuvre",
+    "Material": "Matériel",
+    "Labor": "Main-d'œuvre",
+    "WorkBreakdown2": "Système",
+    "UnitPrice": "Prix unitaire"
+  },
+  "bidBreakdownViewGrid": {
+    "noDataTitle": "Pas de données sur la répartition des offres",
+    "noDataMessagePart1": "Pour remplir cette vue, ajoutez des",
+    "noDataMessagePart2": "ou définissez des coûts (tels que",
+    "noDataMessagePart3": "ou",
+    "noDataMessagePart4": "). Une fois ces dépenses attribuées à une répartition des travaux, le total de votre offre apparaîtra ici.",
+    "links": {
+      "takeoff": "articles",
+      "indirectLabor": "la main-d'œuvre indirecte",
+      "rentalEquipment": "le matériel de location",
+      "generalExpenses": "les frais généraux",
+      "subContractors": "les sous-traitants",
+      "quotes": "les devis"
+    },
+    "allocateCost": "Allouer les coûts",
+    "allocateCostTooltip": "Allouer les coûts aux répartitions du travail",
+    "columns": {
+      "description": "Description",
+      "total": "Total",
+      "totalQty": "Total / Qté",
+      "quantity": "Quantité",
+      "totalMaterialLabor": "Total matériel et main-d'œuvre",
+      "material": "Matériel",
+      "totalLaborHrs": "Main-d'œuvre totale (h)",
+      "totalLabor": "Main-d'œuvre totale",
+      "labor": "Main-d'œuvre",
+      "laborHrs": "Main-d'œuvre (h)",
+      "laborFact": "Facteur de main-d'œuvre",
+      "laborFactHrs": "Facteur de main-d'œuvre (h)",
+      "indLabor": "Main-d'œuvre ind.",
+      "indLaborHrs": "Main-d'œuvre ind. (h)",
+      "equipment": "Matériel de location",
+      "genExp": "Frais généraux",
+      "subContractors": "Sous-traitants",
+      "quotes": "Devis",
+      "adjustments": "Ajustements",
+      "overhead": "Frais généraux",
+      "markup": "Supplément",
+      "materialQty": "Matériel / Qté",
+      "totalLaborQty": "Main-d'œuvre totale / Qté",
+      "totalMaterialLaborQty": "Total matériel et main-d'œuvre / Qté",
+      "equipmentQty": "Matériel de location / Qté",
+      "genExpQty": "Frais généraux / Qté",
+      "subContractorsQty": "Sous-traitants / Qté",
+      "quotesQty": "Devis / Qté",
+      "overheadQty": "Frais généraux / Qté",
+      "markupQty": "Supplément / Qté",
+      "adjustmentsQty": "Ajustements / Qté"
+    }
+  },
+  "export": {
+    "downloadTooltip": "Télécharger la répartition des offres",
+    "failed": "Échec du téléchargement de la répartition des offres"
+  }
+}

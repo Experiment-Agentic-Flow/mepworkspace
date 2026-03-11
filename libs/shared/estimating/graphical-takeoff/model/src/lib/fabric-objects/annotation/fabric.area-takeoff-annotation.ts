@@ -1,3 +1,4 @@
-import { AreaTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AreaTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricAreaTakeoffAnnotation = UngroupedAnnotation<AreaTakeoffAnnotation> & fabric.Polygon;
+export type FabricAreaTakeoffAnnotation = FabricAnnotationProperties<AreaTakeoffAnnotation> & fabric.Polygon;

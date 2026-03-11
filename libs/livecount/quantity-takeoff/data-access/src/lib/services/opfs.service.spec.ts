@@ -1,7 +1,8 @@
 import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface'; // Ensure this path is correct
-import { OriginType, QuantityTakeoffItemType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ArchitecturalItemTypes, OriginType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
 // Mock web streams API
 // These mocks need to be added before the test runs
@@ -313,7 +314,7 @@ describe('OPFSService', () => {
       const data: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: connectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
@@ -381,7 +382,7 @@ describe('OPFSService', () => {
       const data: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: mockConnectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
@@ -412,7 +413,7 @@ describe('OPFSService', () => {
       const mockData = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: mockConnectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
@@ -577,7 +578,7 @@ describe('OPFSService', () => {
           id: '1',
           parentId: null,
           itemDescription: 'M_RPC Beetle',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
@@ -606,7 +607,7 @@ describe('OPFSService', () => {
           id: '1',
           parentId: null,
           itemDescription: 'M_RPC Beetle',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
@@ -636,7 +637,7 @@ describe('OPFSService', () => {
           id: '1',
           parentId: null,
           itemDescription: 'M_RPC Beetle',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
@@ -678,7 +679,7 @@ describe('OPFSService', () => {
           id: '1',
           parentId: null,
           itemDescription: 'M_RPC Beetle',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'test-reference-id',
           jobModelId: 'model-id',
           origin: OriginType.model3D,
@@ -936,14 +937,14 @@ describe('OPFSService', () => {
       const mockItems: ConnectFileItem[] = [
         {
           id: 'item-1',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
         },
         {
           id: 'item-2',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 2 },
@@ -1011,21 +1012,21 @@ describe('OPFSService', () => {
     const estimateId = 'test-estimate';
     const existingItem: ConnectFileItem = {
       id: 'item-1',
-      itemType: QuantityTakeoffItemType.objectType,
+      itemType: ArchitecturalItemTypes.objectType,
       referenceId: 'ref1',
       origin: OriginType.model3D,
       count: { value: 5 },
     };
     const updatedItem: ConnectFileItem = {
       id: 'item-1',
-      itemType: QuantityTakeoffItemType.objectType,
+      itemType: ArchitecturalItemTypes.objectType,
       referenceId: 'ref1',
       origin: OriginType.model3D,
       count: { value: 10 },
     };
     const newItem: ConnectFileItem = {
       id: 'item-2',
-      itemType: QuantityTakeoffItemType.objectType,
+      itemType: ArchitecturalItemTypes.objectType,
       referenceId: 'ref2',
       origin: OriginType.model3D,
     };
@@ -1091,14 +1092,14 @@ describe('OPFSService', () => {
       const mockItems: ConnectFileItem[] = [
         {
           id: 'item-1',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
         },
         {
           id: 'item-2',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 2 },
@@ -1181,7 +1182,7 @@ describe('OPFSService', () => {
     const createMockConnectFileItem = (id: string, estimateId: string, parentId?: string): ConnectFileItem => ({
       id,
       itemDescription: `${parentId ? 'Child' : 'Test'} Item ${id}`,
-      itemType: QuantityTakeoffItemType.objectType,
+      itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.manual,
       count: { value: 3 },
       estimateId,
@@ -1508,13 +1509,13 @@ describe('OPFSService', () => {
       {
         id: 'item1',
         name: 'Item 1',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
       } as ConnectFileItem,
       {
         id: 'item2',
         name: 'Item 2',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
       } as ConnectFileItem,
     ];
@@ -1765,7 +1766,7 @@ describe('OPFSService', () => {
         id: 'element-1',
         parentId: mockParentId,
         itemDescription: 'Test Element 1',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 5 },
@@ -1774,7 +1775,7 @@ describe('OPFSService', () => {
         id: 'element-2',
         parentId: mockParentId,
         itemDescription: 'Test Element 2',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 3 },
@@ -1899,7 +1900,7 @@ describe('OPFSService', () => {
         id: `element-${i}`,
         parentId: mockParentId,
         itemDescription: `Test Element ${i}`,
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: i },
@@ -1932,7 +1933,7 @@ describe('OPFSService', () => {
         id: 'element-1',
         parentId: mockParentId,
         itemDescription: 'Test Element 1',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 5 },
@@ -1941,7 +1942,7 @@ describe('OPFSService', () => {
         id: 'element-2',
         parentId: mockParentId,
         itemDescription: 'Test Element 2',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 3 },
@@ -2079,7 +2080,7 @@ describe('OPFSService', () => {
         id: `element-${i}`,
         parentId: mockParentId,
         itemDescription: `Test Element ${i}`,
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: i },
@@ -2122,7 +2123,7 @@ describe('OPFSService', () => {
     const mockItem: ConnectFileItem = {
       id: 'item-1',
       itemDescription: 'Test Item',
-      itemType: QuantityTakeoffItemType.objectType,
+      itemType: ArchitecturalItemTypes.objectType,
       referenceId: 'test-reference-id',
       origin: OriginType.manual,
       count: { value: 5 },
@@ -2132,7 +2133,7 @@ describe('OPFSService', () => {
       id: 'element-1',
       parentId: mockParentId,
       itemDescription: 'Test Element',
-      itemType: QuantityTakeoffItemType.objectType,
+      itemType: ArchitecturalItemTypes.objectType,
       referenceId: 'test-reference-id',
       origin: OriginType.manual,
       count: { value: 3 },
@@ -2142,7 +2143,7 @@ describe('OPFSService', () => {
       {
         id: 'existing-item-1',
         itemDescription: 'Existing Item 1',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'ref-1',
         origin: OriginType.model3D,
         count: { value: 2 },
@@ -2150,7 +2151,7 @@ describe('OPFSService', () => {
       {
         id: 'existing-item-2',
         itemDescription: 'Existing Item 2',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'ref-2',
         origin: OriginType.model3D,
         count: { value: 4 },
@@ -2162,7 +2163,7 @@ describe('OPFSService', () => {
         id: 'existing-element-1',
         parentId: mockParentId,
         itemDescription: 'Existing Element 1',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'ref-1',
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -2318,7 +2319,7 @@ describe('OPFSService', () => {
       it('should add entry with minimal required fields', async () => {
         const minimalItem: ConnectFileItem = {
           id: 'minimal-item',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref-1',
           origin: OriginType.manual,
         };
@@ -2540,7 +2541,7 @@ describe('OPFSService', () => {
         id: 'element-1',
         parentId: mockParentId,
         itemDescription: 'Test Element 1',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 5 },
@@ -2549,7 +2550,7 @@ describe('OPFSService', () => {
         id: 'element-2',
         parentId: mockParentId,
         itemDescription: 'Test Element 2',
-        itemType: QuantityTakeoffItemType.objectType,
+        itemType: ArchitecturalItemTypes.objectType,
         referenceId: 'test-reference-id',
         origin: OriginType.model3D,
         count: { value: 3 },
@@ -2610,7 +2611,7 @@ describe('OPFSService', () => {
           id: 'element-1',
           parentId: mockParentId,
           itemDescription: 'First Element',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref-1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -2619,7 +2620,7 @@ describe('OPFSService', () => {
           id: 'element-1',
           parentId: mockParentId,
           itemDescription: 'Second Element',
-          itemType: QuantityTakeoffItemType.objectType,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref-2',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -2634,4 +2635,522 @@ describe('OPFSService', () => {
       expect(result?.itemDescription).toBe('First Element');
     });
   });
+
+  describe('OPFSService - cleanupEstimateDirectory', () => {
+    it('should successfully clean up all estimate files and directories', async () => {
+      const estimateId = 'test-estimate-123';
+      const mockEstimateSubDir = {
+        removeEntry: jest.fn().mockResolvedValue(undefined),
+      };
+      const mockEstimatesDir = {
+        getDirectoryHandle: jest.fn().mockResolvedValue(mockEstimateSubDir),
+      };
+
+      jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValue(mockEstimatesDir);
+
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      expect(result).toBe(true);
+      expect(mockEstimatesDir.getDirectoryHandle).toHaveBeenCalledWith(estimateId);
+
+      // Updated expectations - now receives estimateId as third parameter
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledWith('items.json', undefined);
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledWith('metadata.json', undefined);
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledWith('elements', { recursive: true });
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledTimes(3);
+    });
+
+    it('should handle partial cleanup when some operations fail', async () => {
+      const estimateId = 'test-estimate-partial';
+      const mockEstimateSubDir = {
+        removeEntry: jest
+          .fn()
+          .mockResolvedValueOnce(undefined) // items.json succeeds
+          .mockRejectedValueOnce(new DOMException('NotFoundError', 'NotFoundError')) // metadata.json not found
+          .mockResolvedValueOnce(undefined), // elements succeeds
+      };
+      const mockEstimatesDir = {
+        getDirectoryHandle: jest.fn().mockResolvedValue(mockEstimateSubDir),
+      };
+
+      jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValue(mockEstimatesDir);
+
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation();
+      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      expect(result).toBe(true);
+
+      consoleDebugSpy.mockRestore();
+      consoleLogSpy.mockRestore();
+    });
+
+    it('should handle cleanup when estimate directory does not exist', async () => {
+      const estimateId = 'non-existent-estimate';
+      const mockEstimatesDir = {
+        getDirectoryHandle: jest.fn().mockRejectedValue(new DOMException('NotFoundError', 'NotFoundError')),
+      };
+
+      jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValue(mockEstimatesDir);
+
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation();
+
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      expect(result).toBe(true);
+
+      consoleDebugSpy.mockRestore();
+    });
+
+    it('should handle errors during cleanup gracefully', async () => {
+      const estimateId = 'error-estimate';
+      const mockEstimatesDir = {
+        getDirectoryHandle: jest.fn().mockRejectedValue(new Error('Disk I/O error')),
+      };
+
+      jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValue(mockEstimatesDir);
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to clean up estimate directory ${estimateId}:`,
+        expect.any(Error)
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle permission errors during entry removal', async () => {
+      const estimateId = 'permission-denied-estimate';
+      const permissionError = new DOMException('Permission denied', 'NotAllowedError');
+      const mockEstimateSubDir = {
+        removeEntry: jest
+          .fn()
+          .mockResolvedValueOnce(undefined) // items.json succeeds
+          .mockRejectedValueOnce(permissionError) // metadata.json permission denied
+          .mockResolvedValueOnce(undefined), // elements succeeds
+      };
+      const mockEstimatesDir = {
+        getDirectoryHandle: jest.fn().mockResolvedValue(mockEstimateSubDir),
+      };
+
+      jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValue(mockEstimatesDir);
+
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      expect(result).toBe(true); // Should still return true (non-fatal)
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        `Failed to remove metadata.json for estimate ${estimateId}:`,
+        permissionError
+      );
+
+      consoleWarnSpy.mockRestore();
+    });
+  });
+
+describe('OPFSService - removeEntryIfExists', () => {
+  it('should successfully remove an existing file', async () => {
+    const mockDirHandle = {
+      removeEntry: jest.fn().mockResolvedValue(undefined),
+    };
+    const estimateId = 'test-estimate';
+    const entryName = 'test-file.json';
+
+    await (service as any).removeEntryIfExists(mockDirHandle, entryName, estimateId);
+
+    expect(mockDirHandle.removeEntry).toHaveBeenCalledWith(entryName, undefined);
+  });
+
+  it('should silently ignore NotFoundError', async () => {
+    const mockDirHandle = {
+      removeEntry: jest.fn().mockRejectedValue(new DOMException('NotFoundError', 'NotFoundError')),
+    };
+    const estimateId = 'test-estimate';
+    const entryName = 'non-existent.json';
+
+    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation();
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+
+    // Should not throw
+    await expect(
+      (service as any).removeEntryIfExists(mockDirHandle, entryName, estimateId)
+    ).resolves.not.toThrow();
+
+    expect(consoleDebugSpy).not.toHaveBeenCalled();
+    expect(consoleWarnSpy).not.toHaveBeenCalled();
+
+    consoleDebugSpy.mockRestore();
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should log warning for non-NotFound errors', async () => {
+    const permissionError = new DOMException('Permission denied', 'NotAllowedError');
+    const mockDirHandle = {
+      removeEntry: jest.fn().mockRejectedValue(permissionError),
+    };
+    const estimateId = 'test-estimate';
+    const entryName = 'locked-file.json';
+
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+
+    await (service as any).removeEntryIfExists(mockDirHandle, entryName, estimateId);
+
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      `Failed to remove ${entryName} for estimate ${estimateId}:`,
+      permissionError
+    );
+
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should handle recursive directory removal', async () => {
+    const mockDirHandle = {
+      removeEntry: jest.fn().mockResolvedValue(undefined),
+    };
+    const estimateId = 'test-estimate';
+    const dirName = 'elements';
+
+    await (service as any).removeEntryIfExists(mockDirHandle, dirName, estimateId, { recursive: true });
+
+    expect(mockDirHandle.removeEntry).toHaveBeenCalledWith(dirName, { recursive: true });
+  });
+});
+
+  describe('saveProcessingMetadata', () => {
+    const mockEstimateId = 'test-estimate-id';
+    const mockMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: 'changeset-checksum-123',
+      manualTakeoffChecksum: 'manual-checksum-456',
+      modelChecksums: {
+        model1: 'checksum1',
+        model2: 'checksum2',
+      }
+    };
+
+    const mockEstimateSubDirHandle = {
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    beforeEach(() => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+      mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+    });
+
+    it('should save processing metadata successfully', async () => {
+      const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(true);
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json', { create: true });
+      expect(writeJsonSpy).toHaveBeenCalledWith(fileHandle, mockMetadata, `metadata for estimate ${mockEstimateId}`);
+    });
+
+    it('should create estimate directory if it does not exist', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(true);
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
+    });
+
+    it('should create metadata.json file if it does not exist', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json', { create: true });
+    });
+
+    it('should return false when writeJsonToFile fails', async () => {
+      const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValueOnce(false);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(writeJsonSpy).toHaveBeenCalled();
+    });
+
+    it('should return false and log error when getting estimates directory fails', async () => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory access failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save processing metadata for estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false and log error when getting file handle fails', async () => {
+      mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(new Error('File handle error'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save processing metadata for estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle metadata with empty checksum objects', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      const emptyMetadata: ProcessingMetadata = {
+        lastProcessedTimestamp: Date.now(),
+        changeSetChecksum: '',
+        manualTakeoffChecksum: '',
+        modelChecksums: {},
+      };
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, emptyMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
+    });
+
+    it('should handle metadata with large checksum objects', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      const largeMetadata: ProcessingMetadata = {
+        lastProcessedTimestamp: Date.now(),
+        changeSetChecksum: 'large-changeset-checksum',
+        manualTakeoffChecksum: 'large-manual-checksum',
+        modelChecksums: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`model${i}`, `checksum${i}`])),
+      };
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, largeMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
+    });
+
+    it('should overwrite existing metadata file', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      const updatedMetadata: ProcessingMetadata = {
+        ...mockMetadata,
+        lastProcessedTimestamp: Date.now() + 1000,
+        changeSetChecksum: 'updated-changeset-checksum',
+      };
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, updatedMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledTimes(2);
+    });
+
+    it('should handle error when writeJsonToFile throws an exception', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockImplementationOnce(() => {
+        throw new Error('Write exception');
+      });
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save processing metadata for estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('loadProcessingMetadata', () => {
+  const mockEstimateId = 'test-estimate-id';
+  const mockMetadata: ProcessingMetadata = {
+    lastProcessedTimestamp: Date.now(),
+    changeSetChecksum: 'changeset-checksum-123',
+    manualTakeoffChecksum: 'manual-checksum-456',
+    modelChecksums: {
+      'model1': 'checksum1',
+      'model2': 'checksum2'
+    }
+  };
+
+  const mockEstimateSubDirHandle = {
+    getFileHandle: jest.fn(),
+    entries: jest.fn(),
+    removeEntry: jest.fn(),
+  } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+  beforeEach(() => {
+    estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+    mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+  });
+
+  it('should load processing metadata successfully', async () => {
+    const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(mockMetadata);
+    expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId);
+    expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json');
+    expect(readJsonSpy).toHaveBeenCalledWith(
+      fileHandle,
+      `processing metadata for estimate ${mockEstimateId}`,
+      null
+    );
+  });
+
+  it('should return null when metadata file does not exist (NotFoundError)', async () => {
+    const notFoundError = new DOMException('File not found', 'NotFoundError');
+    mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(notFoundError);
+    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleDebugSpy).toHaveBeenCalledWith(
+      `No processing metadata found for estimate ${mockEstimateId} - first time processing`
+    );
+    consoleDebugSpy.mockRestore();
+  });
+
+  it('should return null when estimate directory does not exist (NotFoundError)', async () => {
+    const notFoundError = new DOMException('Directory not found', 'NotFoundError');
+    estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(notFoundError);
+    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleDebugSpy).toHaveBeenCalledWith(
+      `No processing metadata found for estimate ${mockEstimateId} - first time processing`
+    );
+    consoleDebugSpy.mockRestore();
+  });
+
+  it('should return null and log warning for non-NotFoundError exceptions', async () => {
+    const genericError = new Error('Disk read error');
+    mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(genericError);
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      `Failed to load processing metadata for estimate ${mockEstimateId}:`,
+      genericError
+    );
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should handle compressed metadata files', async () => {
+    const compressedMetadata = { ...mockMetadata };
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(compressedMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(compressedMetadata);
+    expect(result?.lastProcessedTimestamp).toBe(mockMetadata.lastProcessedTimestamp);
+  });
+
+  it('should handle metadata with empty checksum objects', async () => {
+    const emptyMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: '',
+      manualTakeoffChecksum: '',
+      modelChecksums: {},
+    };
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(emptyMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(emptyMetadata);
+    expect(result?.modelChecksums).toEqual({});
+  });
+
+  it('should handle metadata with large checksum objects', async () => {
+    const largeMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: 'large-changeset-checksum',
+      manualTakeoffChecksum: 'large-manual-checksum',
+      modelChecksums: Object.fromEntries(
+        Array.from({ length: 100 }, (_, i) => [`model${i}`, `checksum${i}`])
+      ),
+    };
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(largeMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(largeMetadata);
+    expect(Object.keys(result?.modelChecksums || {})).toHaveLength(100);
+  });
+
+  it('should return null when readJsonFromFile returns null', async () => {
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(null);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+  });
+
+  it('should handle corrupted metadata gracefully', async () => {
+    const readError = new Error('JSON parse error');
+    jest.spyOn(service as any, 'readJsonFromFile').mockRejectedValueOnce(readError);
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      `Failed to load processing metadata for estimate ${mockEstimateId}:`,
+      readError
+    );
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should differentiate between NotFoundError and other DOMExceptions', async () => {
+    const securityError = new DOMException('Access denied', 'SecurityError');
+    mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(securityError);
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      `Failed to load processing metadata for estimate ${mockEstimateId}:`,
+      securityError
+    );
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should handle multiple consecutive calls correctly', async () => {
+    const firstMetadata = { ...mockMetadata, lastProcessedTimestamp: 1000 };
+    const secondMetadata = { ...mockMetadata, lastProcessedTimestamp: 2000 };
+
+    jest.spyOn(service as any, 'readJsonFromFile')
+      .mockResolvedValueOnce(firstMetadata)
+      .mockResolvedValueOnce(secondMetadata);
+
+    const result1 = await service.loadProcessingMetadata(mockEstimateId);
+    const result2 = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result1?.lastProcessedTimestamp).toBe(1000);
+    expect(result2?.lastProcessedTimestamp).toBe(2000);
+    expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledTimes(2);
+  });
+});
+
 });

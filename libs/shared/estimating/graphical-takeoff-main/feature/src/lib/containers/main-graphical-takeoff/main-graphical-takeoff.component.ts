@@ -5,12 +5,10 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  Signal,
   TemplateRef,
   ViewChild,
   computed,
   effect,
-  input,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -31,7 +29,6 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -49,7 +46,6 @@ import {
 import {
   CanvasComponent,
   CanvasNavigationToolbarComponent,
-  DrawingCanvasSnackbarService,
   GraphicalTakeoffKeyboardShortcutConfig,
   KeyboardShortcutData,
   MainGraphicalTakeoffToolbarComponent,
@@ -62,7 +58,6 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
@@ -82,9 +77,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
 
-  readonly customAnnotationPropertiesPanel = input<
-    { template: TemplateRef<unknown>; title: Signal<string> } | undefined
-  >(undefined);
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
@@ -106,25 +98,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isManualDrawingRenamePopupOpen = toSignal(
     this.drawingsApi.renameContext$.pipe(map((context) => context === 'manual'))
   );
-
-  readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
-    this.annotationsFacade.selectedAnnotationGroups$.pipe(
-      map((selectedAnnotationGroups) => selectedAnnotationGroups.length),
-      distinctUntilChanged(),
-      map((count) => {
-        if (count < 2) {
-          return undefined;
-        }
-
-        return {
-          id: 'multipleAnnotationGroupsSelectedSnackbar',
-          content: `${count} ${this.translocoService.translate(
-            'sharedGraphicalTakeoffFeature.annotationGroupsSelected'
-          )}`,
-          type: 'snack-info',
-        };
-      })
-    );
 
   readonly filteredAnnotationGroups$ = combineLatest([
     this.sharedGraphicalTakeoffApi.areAnnotationsHidden$,
@@ -156,7 +129,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly filteredAnnotationGroups = toSignal(this.filteredAnnotationGroups$);
 
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
-  isMultiPageRunDrawingChanged = false;
 
   readonly scales$ = combineLatest([
     this.annotationsFacade.annotationGroups$,
@@ -316,8 +288,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
-    private translocoService: TranslocoService,
-    public snackbarService: DrawingCanvasSnackbarService
+    private translocoService: TranslocoService
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -329,26 +300,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     effect(() => {
-      const active = this.sharedGraphicalTakeoffApi.mergeMode();
-      this.snackbarService.toggleAnnotationMerge(active);
-    });
-
-    effect(() => {
-      const active = this.sharedGraphicalTakeoffApi.splitMode();
-      this.snackbarService.toggleAnnotationSplit(active);
-    });
-
-    effect(() => {
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
-    });
-
-    effect(() => {
-      this.snackbarService.toggleSelectEndpoint(this.sharedGraphicalTakeoffApi.isSelectingEndpointOnDrawing());
-    });
-
-    effect(() => {
-      this.snackbarService.toggleCreateEndpointOnDrawing(this.sharedGraphicalTakeoffApi.isCreatingEndpointOnDrawing());
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
@@ -397,8 +350,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.snackbarService.hideAllSnackbars();
-
     this.takeoffIdToSelect
       ?.pipe(
         takeUntil(this.unsubscribe),
@@ -415,14 +366,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.openScaleSelectMenu();
-  }
-
-  onLinkedViewNextBtnClicked() {
-    this.canvasManager.resumeActiveTool();
-  }
-
-  onLinkedViewCancelled() {
-    this.linkedViewService.cancel();
   }
 
   private startSubscriptions() {
@@ -489,33 +432,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.handleSymbolPointToolCancelled();
 
-    combineLatest([this.activeDrawing$, this.sharedGraphicalTakeoffApi.multiPageRunInfo$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedDrawing, previousRunInfo]) => {
-        this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
-
-        this.snackbarService.toggleMultiPageRunSelect(false);
-        this.snackbarService.toggleMultiPageRunInProgress(false);
-        this.snackbarService.toggleMultiPageRunNoScale(false);
-
-        if (!!previousRunInfo) {
-          if (this.isMultiPageRunDrawingChanged) {
-            if (this.isScaleSet) {
-              this.snackbarService.toggleMultiPageRunInProgress(true);
-            } else {
-              this.snackbarService.toggleMultiPageRunNoScale(true);
-            }
-          } else {
-            this.snackbarService.toggleMultiPageRunSelect(true);
-          }
-        }
-      });
-
-    this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((linkingProgress) => {
-      this.snackbarService.toggleLinkedViewFirst(linkingProgress === LinkedViewStep.started);
-      this.snackbarService.toggleLinkedViewSecond(linkingProgress === LinkedViewStep.firstLinkAdded);
-    });
-
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
     });
@@ -552,25 +468,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private handleSymbolPointContextChange(context: SymbolPointContext) {
-    this.canvasManager.cancelRun(false);
-    this.snackbarService.toggleManageSymbolPoints(false);
-
-    switch (context.type) {
-      case SymbolPointContextType.drawing: {
-        this.snackbarService.toggleManageSymbolPoints(true);
-        this.sharedGraphicalTakeoffApi.setCanvasTool(
-          {
-            name: patternSearchToolName,
-            source: CanvasToolSource.customSymbolPoint,
-          },
-          false
-        );
-        break;
-      }
-      case SymbolPointContextType.defining:
-        break;
-      case SymbolPointContextType.none:
-        break;
+    if (context.type === SymbolPointContextType.drawing) {
+      this.sharedGraphicalTakeoffApi.setCanvasTool(
+        {
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+        },
+        false
+      );
+    } else {
+      this.canvasManager.cancelRun(false);
     }
   }
 
@@ -676,27 +583,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.sharedGraphicalTakeoffApi.cancelRun(false);
   }
 
-  onMergeModeCancelled(): void {
-    this.sharedGraphicalTakeoffApi.setMergeMode(false);
-  }
-
-  onSplitModeCancelled(): void {
-    this.sharedGraphicalTakeoffApi.setSplitMode(false);
-  }
-
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog();
-  }
-
-  onManageSymbolPointsCancelled() {
-    this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
-  }
-
-  onCancelSelectEndpoint() {
-    this.sharedGraphicalTakeoffApi.cancelSelectEndpointMode();
-  }
-
-  onCancelCreateEndpointOnDrawing() {
-    this.sharedGraphicalTakeoffApi.cancelCreateEndpointOnDrawing();
   }
 }

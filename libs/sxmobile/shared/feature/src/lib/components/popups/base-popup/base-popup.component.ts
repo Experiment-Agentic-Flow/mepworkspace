@@ -31,7 +31,7 @@ export class BasePopupComponent {
 
     // Return false if exception element contains the event target
     const exceptionElement = document.querySelector('.sx-mobile-custom-toast .dx-toast-custom');
-    if (exceptionElement && exceptionElement.contains(event.target as Node)) {
+    if (exceptionElement?.contains(event.target as Node)) {
       return false;
     }
 

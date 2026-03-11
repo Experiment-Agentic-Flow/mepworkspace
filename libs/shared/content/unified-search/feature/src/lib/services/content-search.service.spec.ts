@@ -161,10 +161,10 @@ describe('ContentSearchService', () => {
   describe('AddSearchProviders', () => {
     it('should check that at least one provider configuration has been specified', () => {
       const subject = TestBed.inject(ContentSearchService);
-      expect(() => subject.addSearchProviders(undefined)).toThrowError(
+      expect(() => subject.addSearchProviders(undefined)).toThrow(
         'Missing provider configuration: At least one provider must be specified'
       );
-      expect(() => subject.addSearchProviders([])).toThrowError(
+      expect(() => subject.addSearchProviders([])).toThrow(
         'Missing provider configuration: At least one provider must be specified'
       );
     });

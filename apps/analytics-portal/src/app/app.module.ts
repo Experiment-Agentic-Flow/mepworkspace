@@ -157,7 +157,6 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
         bottom: '0',
       },
     }),
-    BsDatepickerModule.forRoot(),
   ],
   providers: [
     BsModalService,
@@ -168,6 +167,6 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     },
     ProfilesService,
   ],
-  bootstrap: [AppComponent],
+  bootstrap: [AppComponent]
 })
 export class AppModule {}

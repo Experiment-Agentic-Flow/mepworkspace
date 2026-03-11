@@ -65,13 +65,13 @@ describe('SubaddgroupComponent', () => {
           },
         }),
         TranslocoLocaleModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       providers: [
         SubaddgroupComponent,
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -261,7 +261,7 @@ describe('SubaddgroupComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy).toHaveBeenCalledTimes(1);
     expect(spy).toHaveBeenCalledWith('closeout.subcontractorsTab.addGroup');
   });
 });

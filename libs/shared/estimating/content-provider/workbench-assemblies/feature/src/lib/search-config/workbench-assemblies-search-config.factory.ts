@@ -85,4 +85,36 @@ export class WorkbenchAssembliesSearchConfigFactory {
     );
     return config$;
   }
+
+    getSpecializedAssembliesSearchConfig(): Observable<ContentSearchProviderConfig> {
+    const config$ = forkJoin([
+      this.translocoService.selectTranslate('specializedAssemblyProviderName', {}, this.translationScope).pipe(take(1)),
+      this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
+      this.translocoService.selectTranslate('specializedAssemblySearchTextMessage', {}, this.translationScope).pipe(take(1)),
+      this.columnFactory.getColumns(),
+      this.columnsDetailsFactory.getAssemblyColumns()
+    ]).pipe(
+      map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns, detailsColumns]) => {
+        const config = {
+          searchAdapter: this.factory.createSpecializedAssemblyAdapter('orderKey'),
+          providerName,
+          providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          components: {
+            resultsComponent: {
+              componentConfig: {
+                gridOptions: createGridOptions({ columns }),
+                detailsOptions: createGridOptions({ columns: detailsColumns }),
+                beginYourSearchTextTitle,
+                beginYourSearchTextMessage,
+              },
+            },
+          },
+        } as ContentSearchProviderConfig;
+
+        return config;
+      }),
+      take(1)
+    );
+    return config$;
+  }
 }

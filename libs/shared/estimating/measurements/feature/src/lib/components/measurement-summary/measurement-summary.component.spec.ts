@@ -1,4 +1,4 @@
-import { ElementRef, Signal, signal, provideZoneChangeDetection } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection, Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -16,9 +16,11 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
+import { Workbook } from 'exceljs';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import {
@@ -37,6 +39,7 @@ describe('MeasurementSummaryComponent', () => {
   let measurementsFacade: MeasurementsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let userSettingsApi: UserSettingsApi;
+  let mepToastService: MepToastService;
 
   beforeEach(async () => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -66,6 +69,9 @@ describe('MeasurementSummaryComponent', () => {
       linkedSetting: (_key, defaultValue) => signal(defaultValue),
     });
 
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       imports: [
         MeasurementSummaryComponent,
@@ -84,9 +90,10 @@ describe('MeasurementSummaryComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsFacade, useValue: measurementsFacade },
+        { provide: MepToastService, useValue: mepToastService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -772,10 +779,134 @@ describe('MeasurementSummaryComponent', () => {
   });
 
   describe('download', () => {
-    it('should download the measurement summary', () => {
-      createComponent().download();
+    let mockGrid: Partial<dxDataGrid>;
+    let saveAsSpy: jest.Mock;
 
-      expect(measurementsFacade.downloadSummary).toHaveBeenCalled();
+    beforeEach(() => {
+      jest.useFakeTimers();
+      estimatesApi.selectedEstimate$ = of({
+        name: 'Test Estimate',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    function setupDownload(
+      hasBandColumns = false,
+      rows: any[][] = [
+        ['Layer', 'Description', 'Count'],
+        ['layer-name', 'annotation-description', 6],
+      ]
+    ) {
+      mockGrid = {
+        getVisibleColumns: jest
+          .fn()
+          .mockReturnValue(hasBandColumns ? [{ isBand: true }, { isBand: false }] : [{ isBand: false }]),
+        columnOption: jest.fn(),
+      } as Partial<dxDataGrid>;
+
+      const comp = createComponent();
+      comp.onMepGridInit({ component: mockGrid as dxDataGrid } as InitializedEvent);
+      fixture.detectChanges();
+
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        rows.forEach((row) => worksheet.addRow(row));
+        return Promise.resolve(true);
+      });
+
+      const downloaded = new Promise<{ blob: Blob; fileName: string }>((resolve) => {
+        saveAsSpy = jest.fn().mockImplementation((blob: Blob, fileName: string) => resolve({ blob, fileName }));
+        comp.fileSaver.saveAs = saveAsSpy;
+      });
+
+      return { comp, downloaded };
+    }
+
+    it('should call exportDataGrid with the correct grid instance', async () => {
+      const { comp, downloaded } = setupDownload();
+      const exportSpy = comp.excelExporter.exportDataGrid as jest.Mock;
+
+      comp.download();
+      await downloaded;
+
+      expect(exportSpy).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ component: mockGrid, selectedRowsOnly: false })
+      );
+    });
+
+    it('should display a error toast if exportDataGrid throws an error', async () => {
+      const { comp } = setupDownload();
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockRejectedValue(new Error('Export failed'));
+
+      await comp.download();
+
+      expect(mepToastService.error).toHaveBeenCalledExactlyOnceWith(
+        'sharedAnnotations.measurementSummary.toast.errorNotification'
+      );
+    });
+
+    it('should save file with estimate name and current date', async () => {
+      const { comp, downloaded } = setupDownload();
+      comp.download();
+      const { blob, fileName } = await downloaded;
+
+      expect(blob).toBeInstanceOf(Blob);
+      expect(blob.type).toBe('application/octet-stream');
+      expect(fileName).toMatch(/^Test Estimate_\d{8}\.xlsx$/);
+      expect(mepToastService.success).toHaveBeenCalledExactlyOnceWith(
+        'sharedAnnotations.measurementSummary.toast.completeMsg'
+      );
+    });
+
+    it('should detect band columns to determine header row count', async () => {
+      const { comp, downloaded } = setupDownload(true);
+      comp.download();
+      await downloaded;
+
+      expect(mockGrid.getVisibleColumns as jest.Mock).toHaveBeenCalledWith(0);
+    });
+
+    it('should auto-fit column widths to a minimum of 8 characters even when content is shorter', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['Hi']); // length 2: Math.max(2 + 2, 8) = 8
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getColumn(1).width).toBe(8);
+    });
+
+    it('should convert numeric string cell values to numbers for correct Excel sorting', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['42', '0', 'text']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      // numeric strings are converted to actual numbers so Excel can sort/filter them
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(42);
+      // '0' must NOT be skipped
+      expect(capturedWorksheet.getRow(1).getCell(2).value).toBe(0);
+      // non-numeric strings stay as strings
+      expect(capturedWorksheet.getRow(1).getCell(3).value).toBe('text');
     });
   });
 

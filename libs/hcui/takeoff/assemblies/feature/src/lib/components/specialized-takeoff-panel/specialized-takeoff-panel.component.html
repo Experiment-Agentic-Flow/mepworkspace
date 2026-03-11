@@ -1,0 +1,25 @@
+<mep-takeoff-panel
+  id="specializedTakeoffPanel"
+  data-test="specializedTakeoffPanel"
+  data-product-id="specializedTakeoffPanel"
+  [title]="'assembliesTakeoffFeature.takeoffPanel.takeoffSpecialized' | transloco"
+  [showCloseBtn]="false"
+  [confirmCancelEnabled]="true"
+  (committed)="onTakeoffCommitted()"
+  [panelWidth]="panelWidth()"
+  [(visible)]="visible"
+>
+  <div *mepFormTemplate="let form of 'details'">
+    <div class="specialized-takeoff-container">
+      <as-split direction="horizontal" class="horizontal-splitter-container">
+        <as-split-area [size]="30" [minSize]="30">
+          <as-split direction="vertical">
+            <as-split-area> </as-split-area>
+          </as-split>
+        </as-split-area>
+
+        <as-split-area [size]="70" [minSize]="30"> </as-split-area>
+      </as-split>
+    </div>
+  </div>
+</mep-takeoff-panel>

@@ -19,7 +19,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-broadcast-channel"],
       "options": {
-        "jestConfig": "libs/shared/utilities/broadcast-channel/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/broadcast-channel/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/broadcast-channel/tsconfig.spec.json"
       }
     }
   }

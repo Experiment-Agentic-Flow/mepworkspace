@@ -36,13 +36,6 @@ export const defineSecondarySearch = createAction('[Autocount] Define Secondary 
   area,
 }));
 
-export const defineAISymbolRequest = createAction(
-  '[Autocount] Define AI Symbol Request',
-  (area: PatternSearchArea) => ({ area })
-);
-
-export const drawAISymbolRequest = createAction('[Autocount] Draw AI Symbol Request');
-
 export const defineRepeatSearch = createAction('[Autocount] Define Repeat Search');
 export const editSearch = createAction('[Autocount] Edit Search');
 
@@ -236,7 +229,8 @@ export const runAIForSelectedDrawings = createAction(
 
 export const runAIForSelectedDrawingsV2 = createAction(
   '[AutoCount] Run AI For Selected Drawings v2',
-  (payload: { estimateId: string; drawingsUrls: AiDrawing[]; categories: string[], scheduleItems: AiScheduleItem[] }) => payload
+  (payload: { estimateId: string; drawingsUrls: AiDrawing[]; categories: string[]; scheduleItems: AiScheduleItem[] }) =>
+    payload
 );
 
 export const runAIForSelectedDrawingsSuccess = createAction(

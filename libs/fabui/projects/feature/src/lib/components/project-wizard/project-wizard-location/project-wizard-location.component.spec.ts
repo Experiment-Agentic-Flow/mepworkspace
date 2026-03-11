@@ -1,116 +1,83 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { provideZoneChangeDetection } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { ProjectWizardLocationComponent } from './project-wizard-location.component';
-import { Project } from '@hcworkspace/fabui/projects/models';
-
-const BASE_PROJECT: Partial<Project> = Object.freeze({});
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 
 describe('ProjectWizardLocationComponent', () => {
-  async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
-    await TestBed.configureTestingModule({
-      imports: [
-        ProjectWizardLocationComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { 'en-US': {} },
-          translocoConfig: {
-            availableLangs: ['en-US'],
-            defaultLang: 'en-US',
-          },
-        }),
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();
+	let component: ProjectWizardLocationComponent;
+	let fixture: ComponentFixture<ProjectWizardLocationComponent>;
+	let picklist$: BehaviorSubject<{ name?: string; items?: unknown[] }[]>;
 
-    const fixture = TestBed.createComponent(ProjectWizardLocationComponent);
-    const component = fixture.componentInstance;
+	beforeEach(async () => {
+		picklist$ = new BehaviorSubject([]);
 
-    const valueSpy = jest.fn<void, [Partial<Project>]>();
-    const validitySpy = jest.fn<void, [boolean]>();
-    component.valueChange.subscribe(valueSpy);
-    component.validityChange.subscribe(validitySpy);
+		await TestBed.configureTestingModule({
+			imports: [
+				ProjectWizardLocationComponent,
+				TranslocoTestingModule.forRoot({
+					langs: { en: {} },
+					translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+				}),
+			],
+			providers: [
+				provideZoneChangeDetection(),
+				{
+					provide: PickListFacade,
+					useValue: {
+						getPickList: jest.fn(),
+						picklist$: picklist$.asObservable(),
+					},
+				},
+			],
+			schemas: [CUSTOM_ELEMENTS_SCHEMA],
+		}).compileComponents();
 
-    fixture.componentRef.setInput('project', initialProject);
-    fixture.detectChanges();
+		fixture = TestBed.createComponent(ProjectWizardLocationComponent);
+		fixture.componentRef.setInput('project', {
+			jobsiteAddress: {
+				city: 'Nashville',
+				stateProvince: 'TN',
+				country: 'US',
+			},
+		});
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    return { fixture, component, valueSpy, validitySpy };
-  }
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 
-  it('starts invalid until required fields are provided', async () => {
-    const { component, validitySpy } = await setup();
+	it('should patch form values from jobsiteAddress', () => {
+		expect(component.form.controls.city.value).toBe('Nashville');
+		expect(component.form.controls.stateProvince.value).toBe('TN');
+		expect(component.form.controls.country.value).toBe('US');
+	});
 
-    expect(component.form.valid).toBe(false);
-    expect(validitySpy).toHaveBeenLastCalledWith(false);
-  });
+	it('should map picklists to country and region options', () => {
+		picklist$.next([
+			{ name: 'Country', items: [{ value: 'US' }] },
+			{ name: 'LocationRegion', items: [{ value: 'South' }] },
+		]);
 
-  it('hydrates project draft into the form', async () => {
-    const incoming: Partial<Project> = {
-      location: 'Main Campus',
-      locationRegion: 'Central',
-      addressLine1: '100 Industrial Way',
-      addressLine2: 'Suite 200',
-      city: 'Portland',
-      state: 'OR',
-      postalCode: '97201',
-      shippingStreetAddress: 'Dock 4',
-      shippingCity: 'Portland',
-      shippingProvinceState: 'OR',
-      shippingPostalCode: '97202',
-      shippingCountry: 'USA',
-      shippingSpecialInstructions: 'Deliver before noon',
-    };
+		expect(component.countryOptions()).toEqual([{ value: 'US' }]);
+		expect(component.regionOptions()).toEqual([{ value: 'South' }]);
+	});
 
-    const { fixture, component } = await setup();
+	it('should emit jobsite address updates on form changes', () => {
+		const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
-    fixture.componentRef.setInput('project', incoming);
-    fixture.detectChanges();
+		component.form.patchValue({
+			region: 'NE',
+			city: 'Boston',
+			postalCode: '02110',
+		});
 
-    expect(component.form.value).toEqual({
-      location: 'Main Campus',
-      locationRegion: 'Central',
-      addressLine1: '100 Industrial Way',
-      addressLine2: 'Suite 200',
-      city: 'Portland',
-      state: 'OR',
-      postalCode: '97201',
-      shippingStreetAddress: 'Dock 4',
-      shippingCity: 'Portland',
-      shippingProvinceState: 'OR',
-      shippingPostalCode: '97202',
-      shippingCountry: 'USA',
-      shippingSpecialInstructions: 'Deliver before noon',
-    });
-  });
-
-  it('emits mapped payload once required fields are filled', async () => {
-    const { component, valueSpy, validitySpy } = await setup();
-
-    component.form.patchValue({
-      location: 'Plant 7',
-      addressLine1: '500 Fabrication Rd',
-      city: 'Denver',
-      state: 'CO',
-      postalCode: '80202',
-    });
-
-    expect(component.form.valid).toBe(true);
-    expect(validitySpy).toHaveBeenLastCalledWith(true);
-    expect(valueSpy).toHaveBeenLastCalledWith({
-      location: 'Plant 7',
-      locationRegion: undefined,
-      addressLine1: '500 Fabrication Rd',
-      addressLine2: undefined,
-      city: 'Denver',
-      state: 'CO',
-      postalCode: '80202',
-      shippingStreetAddress: undefined,
-      shippingCity: undefined,
-      shippingProvinceState: undefined,
-      shippingPostalCode: undefined,
-      shippingCountry: undefined,
-      shippingSpecialInstructions: undefined,
-    });
-  });
+		const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
+		expect(lastCall?.jobsiteAddress?.region).toBe('NE');
+		expect(lastCall?.jobsiteAddress?.city).toBe('Boston');
+		expect(lastCall?.jobsiteAddress?.postalCode).toBe('02110');
+	});
 });

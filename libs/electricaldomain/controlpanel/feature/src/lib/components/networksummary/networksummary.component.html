@@ -1,48 +1,74 @@
 <h4>Network</h4>
 <table>
-    <tr>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Id</th>
-        <th></th>
-        <th></th>
-        <th></th>
-        <th></th>
-    </tr>
+  <tr>
+    <th>Name</th>
+    <th>Type</th>
+    <th>Id</th>
+    <th></th>
+    <th></th>
+    <th></th>
+    <th></th>
+  </tr>
 
-    <ng-container *ngFor="let component of network.Components; let i = index">
-        <tr>
-            <td>{{component.Name}}</td>
-            <td>{{component.Discriminator}}</td>
-            <td>{{component.Id}}</td>
-            <td><a [routerLink]="editLink(component)"><button>Edit</button></a></td>
-            <td><button (click)="delete(component)">Delete</button></td>
-            <td><button (click)="visibleCalculationRowIndex=(visibleCalculationRowIndex == i ? -1 : i)">Calculations</button></td>
-            <td><button (click)="visibleConnectionRowIndex=(visibleConnectionRowIndex == i ? -1 : i)">Connections</button></td>
-        </tr>
-        <tr [hidden]="visibleCalculationRowIndex !== i">
-            <td colspan="6">
-                <pre>{{calcsText(component)}}</pre>
-            </td>
-        </tr>
-        <tr [hidden]="visibleConnectionRowIndex !== i">
-            <td colspan="6">
-                <div *ngFor="let connection of connections(component)">
-                    <pre>
-Component1Id: {{connection.component1Id}}
-Component1ConnectorId: {{connection.component1ConnectorId}}
-Component2Id: {{connection.component2Id}}
-Component2ConnectorId: {{connection.component2ConnectorId}}
-                    </pre>
-                    <button (click)="deleteConnection(connection.component1Id,connection.component1ConnectorId,connection.component2Id,connection.component2ConnectorId)">Delete Connection</button>
-                    <br/>
-                </div>
-                <br/>
-                <label>This Connector Id</label><input #component1ConnectorId/><br/>
-                <label>Target Component Id</label><input #component2Id/><br/>
-                <label>Target Connector Id</label><input #component2ConnectorId/><br/>
-                <button (click)="addConnection(component.Id, component1ConnectorId.value, component2Id.value, component2ConnectorId.value)">Add Connection</button>
-            </td>
-        </tr>
-    </ng-container>
+  @for (component of network.Components; track component; let i = $index) {
+    <tr>
+      <td>{{ component.Name }}</td>
+      <td>{{ component.Discriminator }}</td>
+      <td>{{ component.Id }}</td>
+      <td>
+        <a [routerLink]="editLink(component)"><button>Edit</button></a>
+      </td>
+      <td><button (click)="delete(component)">Delete</button></td>
+      <td>
+        <button (click)="visibleCalculationRowIndex = visibleCalculationRowIndex == i ? -1 : i">Calculations</button>
+      </td>
+      <td>
+        <button (click)="visibleConnectionRowIndex = visibleConnectionRowIndex == i ? -1 : i">Connections</button>
+      </td>
+    </tr>
+    <tr [hidden]="visibleCalculationRowIndex !== i">
+      <td colspan="6">
+        <pre>{{ calcsText(component) }}</pre>
+      </td>
+    </tr>
+    <tr [hidden]="visibleConnectionRowIndex !== i">
+      <td colspan="6">
+        @for (connection of connections(component); track connection) {
+          <div>
+            <pre>
+Component1Id: {{ connection.component1Id }}
+Component1ConnectorId: {{ connection.component1ConnectorId }}
+Component2Id: {{ connection.component2Id }}
+Component2ConnectorId: {{ connection.component2ConnectorId }}
+                    </pre
+            >
+            <button
+              (click)="
+                deleteConnection(
+                  connection.component1Id,
+                  connection.component1ConnectorId,
+                  connection.component2Id,
+                  connection.component2ConnectorId
+                )
+              "
+            >
+              Delete Connection
+            </button>
+            <br />
+          </div>
+        }
+        <br />
+        <label>This Connector Id</label><input #component1ConnectorId /><br />
+        <label>Target Component Id</label><input #component2Id /><br />
+        <label>Target Connector Id</label><input #component2ConnectorId /><br />
+        <button
+          (click)="
+            addConnection(component.Id, component1ConnectorId.value, component2Id.value, component2ConnectorId.value)
+          "
+        >
+          Add Connection
+        </button>
+      </td>
+    </tr>
+  }
 </table>

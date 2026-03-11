@@ -1,5 +1,5 @@
 <div id="selectPropertiesContainer" *transloco="let t; read: 'modelsFeature'">
-  <ng-container *ngIf="gridOptions">
+  @if (gridOptions) {
     <div id="selectPropertiesDescription">
       <label [innerHtml]="description"></label>
     </div>
@@ -9,15 +9,21 @@
     <div class="buttons-section">
       <span>
         <b>{{ selectedProperties.length }}</b>
-        {{ t('newModelList.selectProperties.numberOfPropertiesSelected')}}
+        {{ t('newModelList.selectProperties.numberOfPropertiesSelected') }}
       </span>
       <button id="selectProperties-cancel" class="theme-button-outline" (click)="cancelAddPropertiesModal()">
         {{ t('newModelList.cancel') }}
       </button>
-      <button id="continue-confirm" class="theme-button-primary btn-primary" [disabled]="selectedProperties.length < 1 || selectedProperties.length > maxProperties"
-        (click)="onContinueToMapQuantities()" *ngIf="activeTabId === addFromFileTabId">
-        {{ t('newModelList.continue') }}
-      </button>
+      @if (activeTabId === addFromFileTabId) {
+        <button
+          id="continue-confirm"
+          class="theme-button-primary btn-primary"
+          [disabled]="selectedProperties.length < 1 || selectedProperties.length > maxProperties"
+          (click)="onContinueToMapQuantities()"
+        >
+          {{ t('newModelList.continue') }}
+        </button>
+      }
     </div>
-  </ng-container>
+  }
 </div>

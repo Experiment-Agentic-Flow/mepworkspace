@@ -41,6 +41,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
+import { PolygonUtils } from '../utils/polygon-utils';
 
 @Injectable({
   providedIn: 'root',
@@ -63,6 +64,7 @@ export class ObjectEventsProcessor {
     private legendProcessor: LegendProcessor,
     private mepToastService: MepToastService,
     private pendingSelectionManager: PendingSelectionManager,
+    private polygonUtils: PolygonUtils,
     private selectionRectangleService: SelectionRectangleService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
@@ -182,7 +184,7 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.areaTakeoff:
       case AnnotationGroupType.avoidanceArea: {
-        this.setPointsAndPositionForPolygonOnCanvas(object);
+        this.polygonUtils.recalculateAndSetPolygonPositionBasedOnPoints(object);
 
         ActiveCanvas.canvas.requestRenderAll();
 
@@ -265,6 +267,11 @@ export class ObjectEventsProcessor {
     const canvas = e.selected[0]?.canvas || e.deselected[0].canvas;
     const selectedObjects: FabricObject[] = canvas.getActiveObjects() as FabricObject[];
     const firstSelectedObject = selectedObjects[0];
+
+    if (this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing() && firstSelectedObject) {
+      this.handleEndpointSelection(firstSelectedObject);
+      return;
+    }
 
     // this is used for the second item to confirm that it was a valid selection after merge was clicked
     if (this.pendingSelectionManager.anyPendingSelection()) {
@@ -390,7 +397,8 @@ export class ObjectEventsProcessor {
       const group = this.utilities.selectObjectsByGroup(groupId);
       return group;
     });
-    this.annotationOutlineManager.create(groups);
+    const lengthTakeoffs = groups.filter((group) => group[0].groupType === AnnotationGroupType.lengthTakeoff);
+    this.annotationOutlineManager.create(lengthTakeoffs);
 
     this.sharedGraphicalTakeoffFacade.setSelectedAnnotations(selectedAnnotationIds, isExternal);
   }
@@ -471,7 +479,7 @@ export class ObjectEventsProcessor {
         fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
         fabricObject.polygon.points[fabricObject.id].y = centerCircle.y;
 
-        this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
+        this.polygonUtils.setPolygonPositionBasedOnPoints(fabricObject.polygon);
 
         if (fabricObject.type === MiscFabricType.polygonCircle) {
           this.calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
@@ -495,11 +503,6 @@ export class ObjectEventsProcessor {
   onMouseDown(e) {
     const object = e.target;
     if (!object) {
-      return;
-    }
-
-    if (this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing()) {
-      this.handleEndpointSelection(object);
       return;
     }
 
@@ -682,65 +685,6 @@ export class ObjectEventsProcessor {
           scaleX: this.MIN_LEGEND_SCALE,
         })
         .setCoords();
-    }
-  }
-
-  private setPointsAndPositionForPolygonOnCanvas(
-    polygon:
-      | FabricPolygonAnnotation
-      | FabricAreaTakeoffAnnotation
-      | FabricPolygonWorkspaceAnnotation
-      | FabricAvoidanceAreaAnnotation
-  ) {
-    const transformedPoints = this.getTransformedPointsForPolygon(polygon);
-    polygon.points = transformedPoints;
-
-    this.setPolygonPositionBasedOnPoints(polygon);
-  }
-
-  private getTransformedPointsForPolygon(
-    polygon:
-      | FabricPolygonAnnotation
-      | FabricAreaTakeoffAnnotation
-      | FabricPolygonWorkspaceAnnotation
-      | FabricAvoidanceAreaAnnotation
-  ) {
-    const matrix = polygon.calcTransformMatrix();
-    const transformedPoints = polygon.points
-      .map((point) => {
-        return new fabric.Point(point.x - polygon.pathOffset.x, point.y - polygon.pathOffset.y);
-      })
-      .map((pct) => {
-        return fabric.util.transformPoint(pct, matrix);
-      });
-
-    return transformedPoints;
-  }
-
-  private setPolygonPositionBasedOnPoints(
-    polygon:
-      | FabricPolygonAnnotation
-      | FabricAreaTakeoffAnnotation
-      | FabricPolygonWorkspaceAnnotation
-      | FabricAvoidanceAreaAnnotation
-  ) {
-    // _calcDimensions() use the points of polygon to calculate the dimensions and position
-    const calcDimensions = polygon._calcDimensions();
-
-    polygon.width = calcDimensions.width;
-    polygon.height = calcDimensions.height;
-
-    // pathOffset is the center of the polygon
-    polygon.pathOffset = new fabric.Point(
-      calcDimensions.left + calcDimensions.width / 2,
-      calcDimensions.top + calcDimensions.height / 2
-    );
-
-    // if polygon is not in a group (multi-select), set the left and top properties
-    // otherwise, the left and top properties are relative to the group
-    if (!polygon.group) {
-      polygon.left = calcDimensions.left - polygon.strokeWidth / 2;
-      polygon.top = calcDimensions.top - polygon.strokeWidth / 2;
     }
   }
 

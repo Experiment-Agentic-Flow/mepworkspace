@@ -1,0 +1,29 @@
+import { inject, Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import * as BidBreakdownActions from './bid-breakdown.actions';
+import { BidBreakdownPartialState } from './bid-breakdown.reducer';
+import { bidBreakdownQuery } from './bid-breakdown.selectors';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class BidBreakdownFacade {
+  private readonly store = inject(Store<BidBreakdownPartialState>);
+
+  bidBreakdownDefinitionsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded);
+  bidBreakdownDefinitions = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitions);
+  selectedBidBreakdownDefinition = this.store.selectSignal(bidBreakdownQuery.getSelectedBidBreakdownDefinition);
+
+  loadBidBreakdownDefinitions(): void {
+    this.store.dispatch(BidBreakdownActions.loadBidBreakdownDefinitions());
+  }
+
+  selectBidBreakdownDefinition(bidBreakdownDefinition: BidBreakdownDefinition): void {
+    this.store.dispatch(BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition }));
+  }
+
+  clearSelectedBidBreakdownDefinition(): void {
+    this.store.dispatch(BidBreakdownActions.clearSelectedBidBreakdownDefinition());
+  }
+}

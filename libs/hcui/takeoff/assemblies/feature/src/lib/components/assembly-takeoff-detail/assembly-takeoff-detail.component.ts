@@ -48,6 +48,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.handleTakeoffCountChange();
     this.handleTakeoffLengthChange();
     this.updateTakeoffOnFormEdit();
+    this.handleCatalogChange();
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
@@ -77,6 +78,19 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         this.initialDescription = this.initialDescription || description;
         this.takeoffForm.controls.description.setValue(description, { emitEvent: false });
         this.takeoffForm.controls.allAbsolute.setValue(false, { emitEvent: false });
+      });
+  }
+
+  private handleCatalogChange() {
+    this.coreTakeoffFacade.activeTakeoff$
+      .pipe(
+        filter((takeoff) => this.initialCatalog != takeoff?.catalog),
+        map((takeoff) => takeoff.catalog),
+        distinctUntilChanged(),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((catalog) => {
+        this.initialCatalog = catalog;
       });
   }
 
