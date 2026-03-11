@@ -1,10 +1,11 @@
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { BidBreakdownsComponent } from './bid-breakdowns.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('BidBreakdownsComponent', () => {
   let component: BidBreakdownsComponent;
@@ -13,17 +14,19 @@ describe('BidBreakdownsComponent', () => {
 
   const mockBidBreakdownData: BidBreakdownDefinition[] = [
     {
+      id: '1',
+      estimateId: 'estimate1',
       name: 'System',
-      unallocatedCost: 9999,
-      groupedBy: 'System',
-      roundTotal: '10',
+      groupedBy: ['System'],
+      roundTotal: 10,
       autoAllocationMethod: 'Material',
     },
     {
+      id: '2',
+      estimateId: 'estimate1',
       name: 'Unit',
-      unallocatedCost: 56757,
-      groupedBy: 'Unit',
-      roundTotal: '1000',
+      groupedBy: ['Unit'],
+      roundTotal: 1000,
       autoAllocationMethod: 'Labour',
     },
   ];
@@ -31,12 +34,13 @@ describe('BidBreakdownsComponent', () => {
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
-      loadBidBreakdowns: jest.fn(),
+      bidBreakdownDefinitionsLoaded: signal(true),
+      loadBidBreakdownDefinitions: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
 
     await TestBed.configureTestingModule({
-      imports: [BidBreakdownsComponent],
+      imports: [BidBreakdownsComponent, MockModule(SharedUserInterfaceMepSpinnerModule)],
       providers: [{ provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
     }).compileComponents();
 
@@ -49,28 +53,26 @@ describe('BidBreakdownsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call loadBidBreakdowns from facade', () => {
+    it('should call loadBidBreakdownDefinitions from facade', () => {
       fixture.detectChanges();
 
-      expect(bidBreakdownFacade.loadBidBreakdowns).toHaveBeenCalledTimes(1);
+      expect(bidBreakdownFacade.loadBidBreakdownDefinitions).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('bidBreakdownDefinitionsLoaded', () => {
+    it('should reflect bidBreakdownDefinitionsLoaded signal from facade', () => {
+      expect(component.bidBreakdownDefinitionsLoaded()).toBe(true);
     });
   });
 
   describe('bidBreakdownData', () => {
-    it('should return bid breakdown data from facade with correct structure', () => {
+    it('should return bid breakdown definitions from facade', () => {
       const data = component.bidBreakdownData();
 
       expect(data).toBeDefined();
       expect(Array.isArray(data)).toBe(true);
       expect(data).toEqual(mockBidBreakdownData);
-      expect(data!.length).toBe(2);
-
-      const firstItem = data![0];
-      expect(firstItem.name).toBeDefined();
-      expect(firstItem.unallocatedCost).toBeDefined();
-      expect(firstItem.groupedBy).toBeDefined();
-      expect(firstItem.roundTotal).toBeDefined();
-      expect(firstItem.autoAllocationMethod).toBeDefined();
     });
   });
 });
