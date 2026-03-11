@@ -98,7 +98,7 @@ npx nx lint sxmobile
 Coverage and test reports are generated under `testreports/sxmobile`:
 
 - HTML test report: `testreports/sxmobile/sxmobile.html`
-- Coverage report (HTML): `testreports/sxmobile/coverage/lcov-report/index.html`
+- Coverage report (HTML): `testreports\sxmobile\coverage/index.html`
 
 ### Build by Environment
 
