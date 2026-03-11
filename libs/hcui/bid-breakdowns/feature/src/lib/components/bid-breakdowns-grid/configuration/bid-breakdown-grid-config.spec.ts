@@ -64,35 +64,29 @@ describe('BidBreakdownGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-    it('should return grid options with correct dataSource', () => {
-      const options = service.getGridOptions(mockDataSource);
-
-      expect(options).toBeDefined();
-      expect(options.dataSource).toBe(mockDataSource);
-    });
 
     it('should set height to 100%', () => {
-      const options = service.getGridOptions(mockDataSource);
+      const options = service.getGridOptions();
 
       expect(options.height).toBe('100%');
     });
 
     it('should configure editing as disabled', () => {
-      const options = service.getGridOptions(mockDataSource);
+      const options = service.getGridOptions();
 
       expect(options.editing).toBeDefined();
       expect(options.editing.allowUpdating).toBe(false);
     });
 
     it('should configure multiple sorting', () => {
-      const options = service.getGridOptions(mockDataSource);
+      const options = service.getGridOptions();
 
       expect(options.sorting).toBeDefined();
       expect(options.sorting.mode).toBe('multiple');
     });
 
     it('should configure virtual scrolling', () => {
-      const options = service.getGridOptions(mockDataSource);
+      const options = service.getGridOptions();
 
       expect(options.scrolling).toBeDefined();
       expect(options.scrolling.mode).toBe('virtual');
@@ -101,7 +95,7 @@ describe('BidBreakdownGridConfig', () => {
     });
 
     it('should configure state storing', () => {
-      const options = service.getGridOptions(mockDataSource);
+      const options = service.getGridOptions();
 
       expect(options.stateStoring).toBeDefined();
       expect(options.stateStoring.enabled).toBe(true);
@@ -109,43 +103,21 @@ describe('BidBreakdownGridConfig', () => {
     });
 
     it('should set currency symbol based on region', () => {
-      const options = service.getGridOptions(mockDataSource);
+      const options = service.getGridOptions();
 
       expect(options.currencySymbol).toBe('$');
       expect(mockRegionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith('US');
     });
-
-    it('should accept array of BidBreakdownDefinition as dataSource', () => {
-      const mockData: BidBreakdownDefinition[] = [
-        {
-          name: 'System',
-          unallocatedCost: 9999,
-          groupedBy: 'System',
-          roundTotal: '10',
-          autoAllocationMethod: 'Material',
-        },
-        {
-          name: 'Unit',
-          unallocatedCost: 56757,
-          groupedBy: 'Unit',
-          roundTotal: '1000',
-          autoAllocationMethod: 'Labour',
-        },
-      ];
-
-      const options = service.getGridOptions(mockData);
-
-      expect(options.dataSource).toBe(mockData);
-    });
+    
 
     it('should get columns from column definition service', () => {
-      service.getGridOptions(mockDataSource);
+      service.getGridOptions();
 
       expect(mockColumnDefinition.getColumns).toHaveBeenCalled();
     });
 
     it('should include columns in grid options', () => {
-      const options = service.getGridOptions(mockDataSource);
+      const options = service.getGridOptions();
 
       expect(options.columns).toBeDefined();
       expect(options.columns.length).toBe(5);

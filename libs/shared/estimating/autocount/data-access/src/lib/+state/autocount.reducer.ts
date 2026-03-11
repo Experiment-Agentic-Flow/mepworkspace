@@ -14,7 +14,6 @@ import {
   closeContext,
   commitPendingMissedSymbols,
   createPatternSearch,
-  defineAISymbolRequest,
   definePrimarySearch,
   defineRepeatSearch,
   defineSecondarySearch,
@@ -23,7 +22,6 @@ import {
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
-  drawAISymbolRequest,
   drawPrimarySearch,
   drawResults,
   drawSecondarySearch,
@@ -114,9 +112,7 @@ const reducer = createReducer(
       case AutocountContextType.AddingMissedSymbols:
       case AutocountContextType.DrawingPrimarySearch:
       case AutocountContextType.DefiningPrimarySearch:
-      case AutocountContextType.DefiningRepeatSearch:
-      case AutocountContextType.DrawingAISymbolRequest:
-      case AutocountContextType.DefiningAISymbolRequest: {
+      case AutocountContextType.DefiningRepeatSearch: {
         state = { ...state, activeContext: { type: AutocountContextType.ListingResults } };
         break;
       }
@@ -534,7 +530,7 @@ const reducer = createReducer(
         (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
       );
 
-      const scheduleKeys = drawing.scheduleItems?.map(item => item.key) || [];
+      const scheduleKeys = drawing.scheduleItems?.map((item) => item.key) || [];
       const categories = [...drawing.categories, ...scheduleKeys];
       drawing.categories = categories;
 
@@ -577,20 +573,6 @@ const reducer = createReducer(
       ...state,
       pendingAIDetections: [...newPendingAIDetections],
       doneAIDetections: [...action.drawings],
-    };
-    return state;
-  }),
-  on(defineAISymbolRequest, (state, action) => {
-    state = {
-      ...state,
-      activeContext: { type: AutocountContextType.DefiningAISymbolRequest, area: action.area },
-    };
-    return state;
-  }),
-  on(drawAISymbolRequest, (state) => {
-    state = {
-      ...state,
-      activeContext: { type: AutocountContextType.DrawingAISymbolRequest },
     };
     return state;
   })

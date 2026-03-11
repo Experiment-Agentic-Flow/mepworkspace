@@ -1,4 +1,4 @@
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { createReducer, on } from '@ngrx/store';
 import * as Viewer3DActions from './viewer-3d.actions';
 

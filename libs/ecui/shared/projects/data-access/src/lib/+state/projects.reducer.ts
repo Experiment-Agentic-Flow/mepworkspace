@@ -2,9 +2,6 @@ import { ProjectsAction, ProjectsActionTypes } from './projects.actions';
 import { ProjectDto } from '../models/dto/project';
 import { ProjectTypeDto } from '../models/dto/project-type';
 import { ProjectDetails } from '../models/dto/project-details';
-import { ProjectItemDto } from '../models/dto/project-item';
-import { FolderItems } from '../models/dto/folder-items';
-import { ConnectFolderItem } from '../models/dto/connect-folder-item';
 
 export const ECUI_PROJECTS_FEATURE_KEY = 'ecui-projects';
 
@@ -25,8 +22,6 @@ export interface ProjectsState {
   projectType?: ProjectTypeDto[];
   createdProject?: ProjectDto;
   projectDetails: ProjectDetails;
-  folderItems: FolderItems;
-  getUpdatedItem: ProjectItemDto;
   projectUpdateError?: any;
   projectUpdated?: ProjectDto;
   createProjectError?: any;
@@ -43,8 +38,6 @@ export const initialProjectsState: ProjectsState = {
   loaded: false,
   projectType: [],
   projectDetails: undefined,
-  getUpdatedItem: undefined,
-  folderItems: undefined,
   createdProject: undefined
 };
 
@@ -96,25 +89,6 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
         ...state,
         projectDetailsError: action.payload
       }
-      break;
-    }
-
-    case ProjectsActionTypes.GotFolderItems: {
-      state = {
-        ...state,
-        folderItems: action.payload,
-        loaded: true
-      };
-      break;
-    }
-
-    case ProjectsActionTypes.ItemDescriptionUpdated: {
-
-      state = {
-        ...state,
-        getUpdatedItem: action.payload,
-        loaded: true
-      };
       break;
     }
 

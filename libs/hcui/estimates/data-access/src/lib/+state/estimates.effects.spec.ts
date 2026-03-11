@@ -14,7 +14,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -460,7 +460,7 @@ describe('HcuiEstimatesEffects', () => {
         jest.spyOn(projectApi, 'allProjects').mockReturnValue([
           { id: 'projectId1', name: 'projectName1' },
           { id: 'projectId1', name: 'projectName2' },
-        ] as ProjectResponse[]);
+        ] as Project[]);
         const estimate = {
           id: 'estimate-1',
           hasAccessToProject: testData.hasAccessToProject,
