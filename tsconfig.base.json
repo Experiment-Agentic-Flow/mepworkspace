@@ -208,6 +208,7 @@
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
       "@hcworkspace/fabui/shared/common/model": ["libs/fabui/shared/common/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/common/util": ["libs/fabui/shared/common/util/src/index.ts"],
       "@hcworkspace/fabui/shared/new-relic/data-access": ["libs/fabui/shared/new-relic/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/data-access": ["libs/fabui/shared/api-messages/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/feature": ["libs/fabui/shared/api-messages/feature/src/index.ts"],

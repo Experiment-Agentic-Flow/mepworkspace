@@ -345,7 +345,7 @@
               </div>
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="calendar_clock" size="sm" class="summary-item-icon"></modus-wc-icon>
-                <span>{{ item.estimatedCompletion }}</span>
+                <span>{{ item.estimatedCompletion | formatDateTime:'date' }}</span>
               </div>
               <div class="project-list__card-summary--summary-item">
                 <span>Type:</span>

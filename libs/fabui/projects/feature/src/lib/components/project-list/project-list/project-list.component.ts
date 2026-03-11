@@ -8,6 +8,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
 import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
 import {
   KeywordSearchField,
   SearchCriteria,
@@ -34,6 +35,7 @@ import {
   imports: [
     CommonModule,
     TranslocoModule,
+    FormatDateTimePipe,
     DxDataGridModule,
     DxListModule,
     RouterModule,
