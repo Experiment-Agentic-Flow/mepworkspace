@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, Signal } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { BidBreakdownGridComponent } from '../../components/bid-breakdowns-grid/bid-breakdown-grid.component';
 
 @Component({
@@ -9,14 +9,15 @@ import { BidBreakdownGridComponent } from '../../components/bid-breakdowns-grid/
   templateUrl: './bid-breakdowns.component.html',
   styleUrls: ['./bid-breakdowns.component.scss'],
   standalone: true,
-  imports: [CommonModule, BidBreakdownGridComponent],
+  imports: [CommonModule, BidBreakdownGridComponent, SharedUserInterfaceMepSpinnerModule],
 })
 export class BidBreakdownsComponent implements OnInit {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
-  bidBreakdownData: Signal<BidBreakdownDefinition[] | undefined> = this.bidBreakdownFacade.bidBreakdownDefinitions;
+  readonly bidBreakdownDefinitionsLoaded = this.bidBreakdownFacade.bidBreakdownDefinitionsLoaded;
+  readonly bidBreakdownData = this.bidBreakdownFacade.bidBreakdownDefinitions;
 
   ngOnInit(): void {
-    this.bidBreakdownFacade.loadBidBreakdowns();
+    this.bidBreakdownFacade.loadBidBreakdownDefinitions();
   }
 }

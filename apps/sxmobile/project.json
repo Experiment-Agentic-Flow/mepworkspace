@@ -135,7 +135,7 @@
             }
           ],
           "index": {
-            "input": "apps/sxmobile/src/index/peod-eu/index.prod-eu.html",
+            "input": "apps/sxmobile/src/index/prod-eu/index.prod-eu.html",
             "output": "index.html"
           },
           "optimization": true,

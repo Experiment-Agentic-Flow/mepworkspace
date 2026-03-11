@@ -99,7 +99,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
 
-     it('should return configuration with the supported details columns', () => {
+    it('should return configuration with the supported details columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(DetailsColumnsFactory);
       jest.spyOn(columnFactory, 'getAssemblyColumns').mockReturnValue(of(expectedColumns));
@@ -246,6 +246,81 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       subject.getDesignationsSearchConfig().subscribe();
 
       expect(assemblyLibrarySearchAdapterFactory.createDesignationsAdapter).toHaveBeenCalledWith('orderKey');
+    });
+
+    it('should create specialized assemblies search adapter with order key when user defined order feature is enabled', () => {
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createSpecializedAssemblyAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSpecializedAssembliesSearchConfig().subscribe();
+
+      expect(assemblyLibrarySearchAdapterFactory.createSpecializedAssemblyAdapter).toHaveBeenCalledWith('orderKey');
+    });
+  });
+
+  describe('Provider Details for Specialized Assemblies', () => {
+    it(`should return configuration that includes a translated name for the provider`, () => {
+      const expectedProviderName = 'Specialized Assemblies';
+      const validTranslationKey = `specializedAssemblyProviderName`;
+      const transloco = TestBed.inject(TranslocoService);
+
+      jest.spyOn(transloco, 'selectTranslate').mockImplementation((arg1, arg2, arg3) => {
+        if (arg1 === validTranslationKey) {
+          return of(expectedProviderName);
+        }
+        return of('');
+      });
+
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getSpecializedAssembliesSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerName).toEqual(expectedProviderName);
+    });
+
+    it('should return configuration with the provider key', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSpecializedAssembliesSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
+    });
+
+    it('should return configuration with search adapter', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createSpecializedAssemblyAdapter').mockReturnValue(<any>{});
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSpecializedAssembliesSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.searchAdapter).toEqual(<any>{});
+    });
+  });
+
+  describe('Column Configuration for Specialized Assemblies', () => {
+    it('should return configuration with the supported columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSpecializedAssembliesSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
+
+    it('should return configuration with the supported details columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(DetailsColumnsFactory);
+      jest.spyOn(columnFactory, 'getAssemblyColumns').mockReturnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSpecializedAssembliesSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(expectedColumns);
     });
   });
 });

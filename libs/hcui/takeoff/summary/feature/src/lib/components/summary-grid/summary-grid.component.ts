@@ -101,6 +101,7 @@ export class SummaryGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
   @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+  @ViewChild('downloadBomTemplate', { static: true }) downloadBomTemplate: TemplateRef<void>;
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly distributorManagementApi = inject(DistributorManagementApi);
@@ -299,11 +300,11 @@ export class SummaryGridComponent implements OnInit {
     }
   };
 
-  private downloadBom() {
+  protected downloadBom() {
     this.exportDataGrid(this.selectedRows$.value.length > 0);
   }
 
-  exportDataGrid(areSelectedRows: boolean) {
+  private exportDataGrid(areSelectedRows: boolean) {
     /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue.
     Temporarily disabling remoteOperations for filtering.*/
     (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
@@ -577,17 +578,40 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
+    const globalSettings = this.userSettingsApi.userSettings()?.[gridStoreKey];
+    if (!globalSettings?.columns || !this.estimate?.id) {
+      return globalSettings;
+    }
+
+    // Merge per-estimate grouping into the global column settings
+    const estimateGroupingKey = this.getEstimateGroupingKey(gridStoreKey);
+    const estimateGrouping: Record<string, number> | undefined =
+      this.userSettingsApi.userSettings()?.[estimateGroupingKey];
+
+    if (estimateGrouping) {
+      const columns = globalSettings.columns.map((col) => {
+        const groupIndex = estimateGrouping[col.dataField];
+        return groupIndex !== undefined ? { ...col, groupIndex } : col;
+      });
+      return { ...globalSettings, columns };
+    }
+
+    return globalSettings;
   }
 
   private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and exclude estimate-specific data
+    // Store column settings globally (without groupIndex) — shared across estimates
+    const columns = state.columns?.map(({ groupIndex, ...rest }) => rest);
     const settingsToStore = {
-      columns: state.columns, // Stores visibility, width and order
+      columns, // Stores visibility, width and order (without grouping)
       filterValues: state.filterValues,
       filterPanel: state.filterPanel,
     };
     this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
+  }
+
+  private getEstimateGroupingKey(gridStoreKey: string): string {
+    return `${gridStoreKey}_grouping_${this.estimate?.id}`;
   }
 
   private setupGridOptions() {
@@ -648,14 +672,10 @@ export class SummaryGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'summary-download-bom',
         dataProductId: 'downloadBomButton',
-        itemClicked: () => {
-          this.downloadBom();
-        },
-        iconOnly: true,
-        templateCssClass: 'ticons ticons-file_download',
+        htmlTemplateRef: this.downloadBomTemplate,
         tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },
       {
@@ -758,10 +778,10 @@ export class SummaryGridComponent implements OnInit {
     )
 
     this.stateService.publishItemsForDistributorPricing(
-      this.applicationId,
+      this.applicationId, 
       this.estimate?.id,
-      items
-    );
+       items
+      );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
       this.router.navigate(['/summary/pricing']);
@@ -900,6 +920,23 @@ export class SummaryGridComponent implements OnInit {
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.requestOptions.groupKeys = [...groupKeys];
+    this.saveEstimateGrouping(groupKeys);
+  }
+
+  private saveEstimateGrouping(groupKeys: string[]) {
+    if (!this.estimate?.id) {
+      return;
+    }
+    const estimateGroupingKey = this.getEstimateGroupingKey(summaryGrid_settingsKey);
+    if (groupKeys.length > 0) {
+      const grouping: Record<string, number> = {};
+      groupKeys.forEach((key, index) => {
+        grouping[key] = index;
+      });
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, grouping);
+    } else {
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, undefined);
+    }
   }
 
   private setupGetPriceButtonOptions() {
@@ -942,7 +979,7 @@ export class SummaryGridComponent implements OnInit {
 
   private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-
+      
       return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
         (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
     } else {
