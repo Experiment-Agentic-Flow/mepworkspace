@@ -4,6 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { take } from 'rxjs';
 
 @Component({
   template: `
@@ -28,7 +29,10 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
     private contentViewTypeService: ContentViewTypeService
   ) {
     super();
-    this.contentViewTypeService.viewType$.subscribe((viewType) => (this.contentViewType = viewType));
+    this.contentViewTypeService.viewType$.pipe(take(1)).subscribe((viewType) => {
+      this.contentViewType = viewType;
+      console.log('Content view type loaded:', viewType);
+    });
   }
   
   getSourceText(lineItem: EstimateLineItem): string {
