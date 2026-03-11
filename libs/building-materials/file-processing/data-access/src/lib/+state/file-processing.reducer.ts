@@ -99,8 +99,8 @@ const reducer = createReducer(
       uploadedBy: 'Current User',
       countries: metadata.countries as Country[],
       currency: metadata.currency as Currency,
-      ucc: '',
-      assignedTo: '',
+      ucc: '2342',
+      assignedTo: 'Current User',
       uploadedAt: now,
     };
     // ---

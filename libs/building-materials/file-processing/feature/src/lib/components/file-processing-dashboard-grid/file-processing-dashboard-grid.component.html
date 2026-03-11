@@ -36,7 +36,7 @@
         >
       </div>
     </div>
-    <dxi-column dataField="id" caption="Job No" />
+    <dxi-column dataField="fileNo" caption="Job No" [minWidth]="80" />
     <dxi-column dataField="fileName" caption="File Name" />
     <dxi-column dataField="manufacturerName" caption="Manufacturer" />
     <dxi-column dataField="ucc" caption="UCC" />
@@ -88,13 +88,25 @@
         </div>
       }
     </div>
-    <dxi-column dataField="priceEffectiveAt" caption="Price Effective Date" dataType="date" format="MM/dd/yyyy" />
+    <dxi-column
+      dataField="priceEffectiveAt"
+      caption="Price Effective Date"
+      dataType="date"
+      format="MM/dd/yyyy"
+      [minWidth]="200"
+    />
     <dxi-column dataField="assignedTo" caption="Assign to" />
-    <dxi-column dataField="updatedAt" caption="Last Modified Date" dataType="date" format="MM/dd/yyyy" />
+    <dxi-column
+      dataField="updatedAt"
+      caption="Last Modified Date"
+      dataType="date"
+      format="MM/dd/yyyy"
+      [minWidth]="200"
+    />
     <dxi-column dataField="uploadedBy" caption="Uploaded By" />
     <dxi-column dataField="uploadedAt" caption="Uploaded Date" dataType="date" format="MM/dd/yyyy" />
-    <dxi-column dataField="countries" caption="Country" />
-    <dxi-column dataField="currency" caption="Currency" />
+    <dxi-column dataField="countries" caption="Country" [minWidth]="80" />
+    <dxi-column dataField="currency" caption="Currency" [minWidth]="80" />
     <dxi-column
       type="buttons"
       caption=""
