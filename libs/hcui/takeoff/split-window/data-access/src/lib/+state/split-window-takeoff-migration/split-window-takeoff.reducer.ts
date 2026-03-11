@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../split-window-drawing-broadcast.actions';
 
 export const SPLIT_WINDOW_TAKEOFF_FEATURE_KEY = 'splitWindowTakeoff';
 

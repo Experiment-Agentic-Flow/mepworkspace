@@ -10,18 +10,18 @@ import {
   SPLIT_WINDOW_DRAWING_FEATURE_KEY,
   windowDrawingReducer,
 } from './+state/split-window-drawing.reducer';
-import { BroadcastSplitWindowDrawingEffects } from './+state/split-window-orchestration/split-window-drawing-migration/broadcast-split-window-drawing.effects';
+import { BroadcastSplitWindowDrawingEffects } from './+state/split-window-drawing-migration/broadcast-split-window-drawing.effects';
 import { SplitWindowDrawingDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-delete.orchestrator.effects';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-link-unlink.orchestrator.effects';
 import { SplitWindowDrawingTakeoffOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-takeoff.orchestrator.effects';
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-update.orchestrator.effects';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
-import { ConsumeSplitWindowTakeoffEffects } from './+state/split-window-orchestration/split-window-takeoff-migration/consume-split-window-takeoff.effects';
+import { ConsumeSplitWindowTakeoffEffects } from './+state/split-window-takeoff-migration/consume-split-window-takeoff.effects';
 import {
   SPLIT_WINDOW_TAKEOFF_FEATURE_KEY,
   initialState as splitWindowTakeoffInitialState,
   splitWindowTakeoffReducer,
-} from './+state/split-window-orchestration/split-window-takeoff-migration/split-window-takeoff.reducer';
+} from './+state/split-window-takeoff-migration/split-window-takeoff.reducer';
 import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-delete.orchestrator.effects';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-link-unlink.orchestrator.effects';
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff.orchestrator.effects';
