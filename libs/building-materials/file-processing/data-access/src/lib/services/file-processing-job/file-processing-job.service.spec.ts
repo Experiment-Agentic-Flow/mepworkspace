@@ -26,7 +26,7 @@ describe('FileProcessingJobService', () => {
   });
 
   describe('getFiles', () => {
-    it('should return 6 mock jobs after 1000ms delay when mockResponse is true', fakeAsync(() => {
+    it('should return empty array after 1000ms delay when mockResponse is true', fakeAsync(() => {
       let result: FileProcessingJob[] | undefined;
 
       service.getFiles(true).subscribe((res) => (result = res));
@@ -34,18 +34,16 @@ describe('FileProcessingJobService', () => {
       expect(result).toBeUndefined();
       tick(1000);
 
-      expect(result).toBeDefined();
-      expect(result!.length).toBe(6);
+      expect(result).toEqual([]);
     }));
 
-    it('should return mock jobs by default (mockResponse defaults to true)', fakeAsync(() => {
+    it('should return empty array by default (mockResponse defaults to true)', fakeAsync(() => {
       let result: FileProcessingJob[] | undefined;
 
       service.getFiles().subscribe((res) => (result = res));
       tick(1000);
 
-      expect(result).toBeDefined();
-      expect(result!.length).toBe(6);
+      expect(result).toEqual([]);
     }));
 
     it('should GET from the correct endpoint when mockResponse is false', () => {
