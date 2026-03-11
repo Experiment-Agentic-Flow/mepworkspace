@@ -1,0 +1,29 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.specialized-takeoff-container {
+  height: 100%;
+}
+
+:host ::ng-deep #specializedTakeoffPanel #sharedTakeoffPanel {
+  .header {
+    width: 100% !important;
+    background-color: $col_neutral_white;
+    border-bottom: 1px solid $col_neutral_gray_2;
+  }
+
+  .panel-footer {
+    width: 100% !important;
+  }
+
+  #takeoffPanelForm {
+    height: 100%;
+  }
+
+  #detailsSection {
+    height: 100%;
+
+    > :first-child {
+      height: 100%;
+    }
+  }
+}
