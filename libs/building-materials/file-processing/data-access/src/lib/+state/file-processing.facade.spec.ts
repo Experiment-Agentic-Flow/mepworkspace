@@ -260,11 +260,51 @@ describe('FileProcessingFacade', () => {
   describe('saveFileMetadataSuccess$', () => {
     it('should emit when saveFileMetadataSuccess action is dispatched', async () => {
       const emitPromise = firstValueFrom(facade.saveFileMetadataSuccess$);
-      store.dispatch(FileProcessingActions.saveFileMetadataSuccess({ response: { id: '1', status: 'Done' } }));
 
+      store.dispatch(
+        FileProcessingActions.saveFileMetadataSuccess({
+          response: { id: '1', status: 'Done' },
+          metadata: { manufacturer: '1', fileName: 'report.xlsx' },
+        })
+      );
       const result = await emitPromise;
 
       expect(result.type).toBe(FileProcessingActions.saveFileMetadataSuccess.type);
+    });
+  });
+
+  describe('fileProcessingJobs$', () => {
+    it('should emit null initially', async () => {
+      const jobs = await firstValueFrom(facade.fileProcessingJobs$);
+
+      expect(jobs).toBeNull();
+    });
+
+    it('should emit jobs array after getFilesSuccess', async () => {
+      const files = [{ id: '1' }, { id: '2' }] as any[];
+      store.dispatch(FileProcessingActions.getFilesSuccess({ files }));
+
+      const jobs = await firstValueFrom(facade.fileProcessingJobs$);
+
+      expect(jobs).toEqual(files);
+    });
+
+    it('should emit empty array after getFilesFailure', async () => {
+      store.dispatch(FileProcessingActions.getFilesFailure({ error: 'fetch error' }));
+
+      const jobs = await firstValueFrom(facade.fileProcessingJobs$);
+
+      expect(jobs).toEqual([]);
+    });
+  });
+
+  describe('getFiles()', () => {
+    it('should dispatch getFiles action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFiles();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFiles());
     });
   });
 });
