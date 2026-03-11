@@ -70,7 +70,7 @@ The communication layer is lightweight and purely signal-based. The Broadcaster 
 ### The Signaling Flow
 
 1.  **Process Start ⏳:** The Initiating tab starts its local `TakeoffOrchestrator` and broadcasts an `InProgress` message.
-2.  **UI Blocking (Interlock) 🔒:** The Receiving tab’s Reducer catches this message, immediately triggers a **Full-UI Spinner** (not in all cases, for ScaleChange we don't trigger a spinner) and sync the necessary state. This prevents the user from performing any other action or starting a conflicting process in the secondary tab while the logic is executing elsewhere.
+2.  **UI Blocking (Interlock) 🔒:** The Receiving tab’s Reducer catches this message, immediately triggers a **Full-UI Spinner** and sync the necessary state. This prevents the user from performing any other action or starting a conflicting process in the secondary tab while the logic is executing elsewhere.
 3.  **Terminal Status ✅/❌:** Upon local completion, the Broadcaster sends a `Success` or `Failed` message.
 4.  **Unlock & Sync 🔄:** The Receiving tab’s Reducer clears the busy state and removes the spinner.
     - **On Success:** It triggers the **Consume Effects** to perform lightweight data synchronization (e.g., refreshing a grid) without ever re-running the heavy Orchestrator logic.
