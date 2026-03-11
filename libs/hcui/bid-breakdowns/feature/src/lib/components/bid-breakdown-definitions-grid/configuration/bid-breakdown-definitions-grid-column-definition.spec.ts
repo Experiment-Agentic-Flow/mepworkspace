@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
+import { BidBreakdownDefinitionsGridColumnDefinition } from './bid-breakdown-definitions-grid-column-definition';
 import { MockService } from 'ng-mocks';
 
-describe('BidBreakdownGridColumnDefinition', () => {
-  let service: BidBreakdownGridColumnDefinition;
+describe('BidBreakdownDefinitionsGridColumnDefinition', () => {
+  let service: BidBreakdownDefinitionsGridColumnDefinition;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
@@ -17,10 +17,10 @@ describe('BidBreakdownGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [BidBreakdownGridColumnDefinition, { provide: TranslocoService, useValue: translocoService }],
+      providers: [BidBreakdownDefinitionsGridColumnDefinition, { provide: TranslocoService, useValue: translocoService }],
     });
 
-    service = TestBed.inject(BidBreakdownGridColumnDefinition);
+    service = TestBed.inject(BidBreakdownDefinitionsGridColumnDefinition);
   });
 
   it('should be created', () => {
@@ -91,18 +91,18 @@ describe('BidBreakdownGridColumnDefinition', () => {
     it('should translate column captions', () => {
       service.getColumns();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.name');
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.name');
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownsGrid.columns.unallocatedCost'
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.unallocatedCost'
       );
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownsGrid.columns.groupedBy'
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.groupedBy'
       );
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownsGrid.columns.roundTotal'
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.roundTotal'
       );
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownsGrid.columns.autoAllocationMethod'
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.autoAllocationMethod'
       );
     });
   });

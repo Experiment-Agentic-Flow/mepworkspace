@@ -2,11 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
+import { BidBreakdownDefinitionsGridColumnDefinition } from './bid-breakdown-definitions-grid-column-definition';
 
 @Injectable()
-export class BidBreakdownGridConfig {
-  private readonly columnDefinitions = inject(BidBreakdownGridColumnDefinition);
+export class BidBreakdownDefinitionsGridConfig {
+  private readonly columnDefinitions = inject(BidBreakdownDefinitionsGridColumnDefinition);
   private readonly regionService = inject(RegionService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
 

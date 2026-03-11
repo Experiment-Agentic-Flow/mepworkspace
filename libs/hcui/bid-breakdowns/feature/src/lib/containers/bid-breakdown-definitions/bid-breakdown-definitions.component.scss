@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.bid-breakdowns-container {
+.bid-breakdown-definitions-container {
   background-color: $col_neutral_white;
   overflow: hidden;
   height: 100%;
@@ -10,7 +10,7 @@
     height: calc(100% - 35px);
   }
 
-  #bidBreakdownsGrid {
+  #bidBreakdownDefinitionsGrid {
     width: 100%;
     overflow: auto;
 
