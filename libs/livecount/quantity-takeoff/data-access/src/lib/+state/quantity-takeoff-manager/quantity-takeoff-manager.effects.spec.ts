@@ -150,7 +150,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       // Dispatch rowSelected with undefined (deselecting)
       actions$.next(QuantityTakeoffAction.rowSelected({ value: undefined }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.clear3DObjectsToHighlight());
+      expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
     });
 
     it('should dispatch clear action when selected row has Manual origin', () => {
@@ -166,7 +166,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       actions$.next(QuantityTakeoffAction.rowSelected({ value: manualRow }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.clear3DObjectsToHighlight());
+      expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
     });
 
     it('should NOT emit when selected row origin is not Manual', () => {
@@ -213,7 +213,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
 
         expect(emits[0]).toEqual(
-          QuantityTakeoffAction.set3DObjectsToHighlight({
+          QuantityTakeoffAction.setObjects3DIdentifiers({
             value: { referenceId, modelIndices: returnedIndices },
           })
         );
@@ -245,7 +245,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       // Make intent explicit
       expect(emits.length).toBe(1);
-      expect(emits[0]).toEqual(QuantityTakeoffAction.clear3DObjectsToHighlight());
+      expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
     });
   });
 
@@ -267,7 +267,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.rowSelected({ value: childRow }));
 
       expect(emits[0]).toEqual(
-        QuantityTakeoffAction.set3DObjectsToHighlight({
+        QuantityTakeoffAction.setObjects3DIdentifiers({
           value: { referenceId: 'ref-child', modelIndices: [3] },
         })
       );
