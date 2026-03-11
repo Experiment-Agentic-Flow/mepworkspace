@@ -53,10 +53,7 @@
     slot="footer"
     color="primary"
     id="save-modal-btn"
-    [disabled]="
-      !uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid ||
-      uploadFileStatus() !== uploadFileStatusList.Done
-    "
+    [disabled]="!uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid || !isFileUploaded()"
     (buttonClick)="onSave()"
     >Save</modus-wc-button
   >

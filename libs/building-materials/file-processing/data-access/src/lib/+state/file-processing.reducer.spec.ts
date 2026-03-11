@@ -310,6 +310,32 @@ describe('FileProcessing Reducer', () => {
       expect(result.fileProcessingJobs).toHaveLength(2);
       expect(result.fileProcessingJobs![1].id).toBe(response.id);
     });
+
+    it('should set priority to High when effectiveDate is truthy', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [],
+      };
+      const action = FileProcessingActions.saveFileMetadataSuccess({
+        response,
+        metadata: { ...metadata, effectiveDate: '2026-04-01' },
+      });
+      const result = fileProcessingReducer(previousState, action);
+      expect(result.fileProcessingJobs![0].priority).toBe('High');
+    });
+
+    it('should set priority to Medium when effectiveDate is falsy', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [],
+      };
+      const action = FileProcessingActions.saveFileMetadataSuccess({
+        response,
+        metadata: { ...metadata, effectiveDate: '' },
+      });
+      const result = fileProcessingReducer(previousState, action);
+      expect(result.fileProcessingJobs![0].priority).toBe('Medium');
+    });
   });
 
   describe('saveFileMetadataFailure', () => {

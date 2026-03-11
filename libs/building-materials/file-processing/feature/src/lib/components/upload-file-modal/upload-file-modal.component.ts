@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   effect,
@@ -36,6 +37,10 @@ export class UploadFileModalComponent implements OnInit {
   readonly showFileToast = signal(false);
   readonly toastInfo = signal<{ message: string; type: 'error' | 'success' } | null>(null);
 
+  readonly isFileUploaded = computed<boolean>(
+    () => this.uploadFileStatus() === UploadFileStatus.Done && !!this.selectedFile()
+  );
+
   private readonly maxFileSizeBytes = 100 * 1024 * 1024;
   private readonly validFileTypes = ['xlsx'];
   private readonly toastMessages = {
@@ -47,7 +52,7 @@ export class UploadFileModalComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (!!this.selectedFile() && this.uploadFileStatus() === UploadFileStatus.Done) {
+      if (this.isFileUploaded()) {
         this.showMetadata.set(true);
       }
     });
@@ -89,7 +94,7 @@ export class UploadFileModalComponent implements OnInit {
   }
 
   closeModal(): void {
-    if (this.selectedFile() && this.uploadFileStatus() === UploadFileStatus.Done) {
+    if (this.isFileUploaded()) {
       document.querySelector<HTMLDialogElement>('#discard-upload-modal')?.showModal();
       return;
     }
