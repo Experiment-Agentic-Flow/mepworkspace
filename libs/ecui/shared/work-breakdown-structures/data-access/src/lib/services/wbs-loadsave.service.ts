@@ -11,7 +11,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 import { Guid } from "guid-typescript";
 import { WbsHierarchyDto } from "../models/dto/wbshierarchy";
-import { WbsHierarchyService } from "./wbsHierarchy.service";
+import { WbsHierarchyService } from "./wbshierarchy.service";
 
 export interface PostChunk<T> {
   chunkIndex: number;
@@ -67,7 +67,7 @@ export class WbsLoadSaveService  {
   public readonly wbsHierarchiesLoadFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
   public readonly isWbsHierarchiesLoaded$ = new BehaviorSubject<boolean>(null);
   unsubscribe = new Subject<void>();
-
+  
   wbsHierarchyBatchChunkSize = 200;
   wbsItemBatchChunkSize = 500;  
   wbsItemBatchConcurrencyLimit = 5;
@@ -135,8 +135,7 @@ export class WbsLoadSaveService  {
   constructor(
     private readonly wbsTypeService: WbsTypeService,
     private readonly wbsHierarchyService: WbsHierarchyService,
-    private readonly wbsItemService: WbsService)
-    {
+    private readonly wbsItemService: WbsService) {
     }
 
     importItems(wbsHierarchyId: string, formData: FormData) {
@@ -463,41 +462,34 @@ export class WbsLoadSaveService  {
     }      
 
     public createWbsHierarchy(wbsHierarchyToCreate: WbsHierarchy) {
-      this.createWbsHierarchies([wbsHierarchyToCreate]);
-    }
-
-    public createWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
-      const dtos: WbsTypeDto[] = [];
-
-      wbsHierarchies.forEach(wbsHierarchyToCreate => {
-        if ( ! wbsHierarchyToCreate.id) 
-          wbsHierarchyToCreate.id = Guid.create().toString();
-        
-        wbsHierarchyToCreate.wbsHierarchyTypeDto.rootWorkBreakDownTypeId = wbsHierarchyToCreate.id;
-
-        dtos.push(wbsHierarchyToCreate.wbsHierarchyTypeDto);
-        wbsHierarchyToCreate.wbsTypes.forEach(wbsType => {
-          if ( ! wbsType.id) 
-            wbsType.id = Guid.create().toString();
-
-          wbsType.wbsTypeDto.isOnline = wbsHierarchyToCreate.isOnline;
-          wbsType.wbsTypeDto.isJobCostCategory = wbsHierarchyToCreate.isJobCostCategory;
-          
-          wbsType.wbsTypeDto.rootWorkBreakDownTypeId = wbsHierarchyToCreate.id;
-          dtos.push(wbsType.wbsTypeDto);
-        });
-      });
+      if ( ! wbsHierarchyToCreate.id) 
+        wbsHierarchyToCreate.id = Guid.create().toString();
       
+      wbsHierarchyToCreate.wbsHierarchyTypeDto.rootWorkBreakDownTypeId = wbsHierarchyToCreate.id;
+
+      const dtos = [wbsHierarchyToCreate.wbsHierarchyTypeDto];
+      wbsHierarchyToCreate.wbsTypes.forEach(wbsType => {
+        if ( ! wbsType.id) 
+          wbsType.id = Guid.create().toString();
+
+        wbsType.wbsTypeDto.isOnline = wbsHierarchyToCreate.isOnline;
+        wbsType.wbsTypeDto.isJobCostCategory = wbsHierarchyToCreate.isJobCostCategory;
+        
+        wbsType.wbsTypeDto.rootWorkBreakDownTypeId = wbsHierarchyToCreate.id;
+        dtos.push(wbsType.wbsTypeDto);
+      });
+
       return this.wbsTypeService.addHierarchy(dtos).subscribe({ 
         next: (result) => { 
           this.addWbsHierarchyFromWbsTypeDtos(result);
         }, 
         error: (error: HttpErrorResponse) => {
           // we don't report an id here because we don't have a created wbsHierarchy or wbsTypes to get the id from
-          this.wbsHierarchiesCreateFailed$.next({wbsHierarchies: wbsHierarchies, error: error});
+          this.wbsHierarchyCreateFailed$.next({ wbsHierarchy: wbsHierarchyToCreate, error: error });
         }
       });
     }
+
 
     public addWbsItemsFromWbsItemDtos(wbsItemDtos: WbsItemDto[]): WbsItem[] {
       const wbsItems: WbsItem[] = [];
