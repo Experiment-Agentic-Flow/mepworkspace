@@ -2,9 +2,9 @@
 
 **MepWorkspace Trigger**  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-V2PWTS-latest)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)    
-[![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-V2PWTS)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-3649)  
+[![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-V2PWTS)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)  
 **WorkspaceSXMobile**  
-[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-PCSXM-latest)](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM-latest)  
+[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-PCSXM-latest)](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM/latest)  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-PCSXM)](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM)
 
 SXMobile is an Angular application in the MEP Workspace Monorepo focused on mobile-first workflows for product search, quick list management, and requisition submission.
