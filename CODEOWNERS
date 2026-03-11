@@ -9,14 +9,14 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Phoenix                dan_roberts@trimble.com neil_clayton@trimble.com richard_klopfer@trimble.com william_peck@trimble.com karen_hughes@trimble.com
 @@@Willow                 alex_neacsu@trimble.com anca_handaric@trimble.com danut_iarca@trimble.com satbir_bains@trimble.com vijayabaskar_e@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com nicoleta_hermeneanu@trimble.com nicolae_tipeiu@trimble.com george_trasca@trimble.com
-@@@Analytics              ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
+@@@Analytics              ron_niave@trimble.com sonaz_jazny@trimble.com
 @@@Twine                  dan_roberts@trimble.com richard_klopfer@trimble.com
-@@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com
+@@@Atom                   sergiu_solomon@trimble.com george_folea@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
 @@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
-@@@SysQue                 mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com emanuela_suciu@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
+@@@SysQue                 mallikarjuna_dronadula@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com rostyslav_kurylo@trimble.com
 @@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com
@@ -34,7 +34,7 @@ apps/building-materials/                            @@SoftServe
 apps/building-materials-publications/               @@SoftServe
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven
-apps/ecui/                                          @@Atom
+apps/ecui/                                          @@Atom @@Twine
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
@@ -70,7 +70,7 @@ libs/fabui/                                         @@Corsa
 libs/fabui-design/                                  @@Corsa
 libs/hangers/                                       @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
-libs/ecui/                                          @@Atom
+libs/ecui/                                          @@Atom @@Twine
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@Fireflies
 libs/vendorweb3d/                                   @@Fireflies
