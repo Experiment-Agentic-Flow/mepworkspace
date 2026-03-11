@@ -33,8 +33,8 @@ describe('SliderPanelComponent', () => {
     component = fixture.componentInstance;
     jest.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => {
       const styleDeclaration: CSSStyleDeclaration = {
-        left: component.slideDirection === 'left' ? (component.isOpen ? component.panelWidth + 'px' : 0) : 'unset',
-        right: component.slideDirection === 'right' ? (component.isOpen ? component.panelWidth + 'px' : 0) : 'unset',
+        left: component.slideDirection === 'left' ? (component.isOpen ? component.panelWidth : 0) : 'unset',
+        right: component.slideDirection === 'right' ? (component.isOpen ? component.panelWidth : 0) : 'unset',
       } as CSSStyleDeclaration;
 
       return styleDeclaration;

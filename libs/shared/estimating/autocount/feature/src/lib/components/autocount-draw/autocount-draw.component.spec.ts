@@ -205,6 +205,8 @@ describe('AutocountDrawComponent', () => {
         url: '_url_',
         name: '_name_',
         workspaceName: '_workspaceName_',
+        isAutomated: false,
+        isAutoScheduleDetection: false,
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
@@ -219,7 +221,6 @@ describe('AutocountDrawComponent', () => {
         layerId: null,
         subSearches: [],
         totalCounted: 0,
-        isAutomated: false,
       };
     });
 

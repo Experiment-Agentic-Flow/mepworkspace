@@ -390,6 +390,7 @@
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/application/navigation/api": ["libs/shared/application/navigation/api/src/index.ts"],
       "@hcworkspace/shared/application/navigation/data-access": [
         "libs/shared/application/navigation/data-access/src/index.ts"
       ],
