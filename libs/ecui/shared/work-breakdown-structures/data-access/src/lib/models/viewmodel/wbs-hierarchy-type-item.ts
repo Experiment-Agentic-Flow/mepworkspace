@@ -3,6 +3,7 @@
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { WbsItemDto} from "../dto/wbsitem";
 import { WbsTypeClients, WbsTypeDto } from "../dto/wbstype";
+import { WbsHierarchyDto } from "../dto/wbshierarchy";
 
 export class WbsType {
   public wbsTypeDto: WbsTypeDto;
@@ -319,6 +320,58 @@ export class WbsHierarchy {
     return wbsTypesOrdered;
   }
 
+  static fromDto(dto: WbsHierarchyDto): WbsHierarchy {
+    const wbsHierarchy = new WbsHierarchy();
+
+    wbsHierarchy.id = dto.id;
+    wbsHierarchy.isOnline = dto.isOnline;
+    wbsHierarchy.code = dto.code;
+    wbsHierarchy.name = dto.name;
+    wbsHierarchy.order = dto.order;
+    wbsHierarchy.wbsTypeClient = dto.wbsTypeClient;
+    wbsHierarchy.clientId = dto.clientId;
+    wbsHierarchy.isJobCostCategory = dto.isJobCostCategory;
+    wbsHierarchy.createdBy = dto.createdBy;
+    wbsHierarchy.lastModified = dto.lastModified;    
+    wbsHierarchy.wbsTypes = [];
+    
+    dto.wbsTypes.forEach((wbsTypeMin) => {
+      const wbsTypeDto = new WbsTypeDto();
+      wbsTypeDto.id = wbsTypeMin.id; 
+      wbsTypeDto.code = wbsTypeMin.code; 
+      wbsTypeDto.name = wbsTypeMin.name;
+      wbsTypeDto.wbsTypeClient = dto.wbsTypeClient;
+      wbsTypeDto.clientId = dto.clientId;
+      wbsTypeDto.isJobCostCategory = dto.isJobCostCategory;
+      wbsTypeDto.createdBy = dto.createdBy;
+      wbsTypeDto.lastModified = dto.lastModified;           
+      const wbsType = new WbsType(wbsTypeDto);
+      wbsHierarchy.wbsTypes.push(wbsType);
+    });
+
+    return wbsHierarchy;
+  }
+
+  static toDto(wbsHierarchy: WbsHierarchy): WbsHierarchyDto {
+    const dto = new WbsHierarchyDto();
+
+    dto.id = wbsHierarchy.id;
+    dto.isOnline = wbsHierarchy.isOnline;
+    dto.code = wbsHierarchy.code;
+    dto.name = wbsHierarchy.name;
+    dto.order = wbsHierarchy.order;
+    dto.wbsTypeClient = wbsHierarchy.wbsTypeClient;
+    dto.clientId = wbsHierarchy.clientId;
+    dto.isJobCostCategory = wbsHierarchy.isJobCostCategory;
+    dto.createdBy = wbsHierarchy.createdBy;
+    dto.lastModified = wbsHierarchy.lastModified;    
+    
+    dto.wbsTypes = wbsHierarchy.wbsTypes.map((wbsType) => { return { id: wbsType.id, code: wbsType.code, name: wbsType.name }});
+
+    return dto;
+  }
+
+  
   // create WbsHierarchies from wbsTypeDtos
   static getHierarchiesFromWbsTypeDtos(systemWbsTypeDtos: WbsTypeDto[], justTheseWbsTypeIds?: string[]): WbsHierarchy[] {
     const wbsHierarchies: WbsHierarchy[] = [];

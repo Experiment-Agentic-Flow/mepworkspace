@@ -3,7 +3,7 @@ import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryById, RepositoryByKey, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -23,12 +23,17 @@ import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/Es
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
+import { TypeId } from '../../../data/TypeId';
+import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { EstimateDataSource, EstimateDataSourceParts } from '../../../data/EstimateDataSource';
+import { WbsHierarchy as WbsHierarchyForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     let subject: EstimateItemsSpreadsheetRowCellCommandExecuter;
     let translation: TranslocoService;
     let viewState: ViewState;
+    let estimateViewRecManager: EstimateViewRecManager;
     let modalAdapters: ModalAdapter[];
     let undoRedoStack: UndoRedoStack;
     let snackbarService: SnackbarService;
@@ -36,7 +41,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     let userAppSettingManager: UserAppSettingManager
     let unitRepository: UnitRepository;
     let unitRepositoryByKey =  new RepositoryByKey<UnitWithCode>("code");    
-
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
     const esSvc = <any> {
@@ -58,12 +62,33 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         updateWbsEstimateIntersects(item: any) { return of(true); },
         addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
         deleteWbsEstimateIntersects(id: string) { return of(true); },
+        batchAddWbsHierarchies(hiers: any[]) { return of(hiers); },
+        batchAddWbsItems(dtos: any[]) { return of(dtos); },
         get wbsItemIntersectsUpdated$() {return of(undefined)},
         get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
         get wbsItemIntersectsDeleted$() {return of(undefined)},
         get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
 
     };
+    const transition = <any>{
+      loadNewWbsHierarchies(estimate: Estimate, wbsHierarchies: WbsHierarchyForService[], typeId: TypeId) { 
+          // do the basics so our test expectations can be checked
+          const estimateDataSourceParts = new EstimateDataSourceParts(); 
+          estimateDataSourceParts.wbsHierarchies = wbsHierarchies;
+          EstimateDataSource.connectEstimatePartsMongo(estimate, estimateDataSourceParts)
+          for (const wbsHierachy of wbsHierarchies) {
+            let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
+            let wbsTypeCodeBottom = wbsTypeBottom.code;
+            
+            estimate.estimateItems.forEach(ei => {
+                let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
+                if ( ! wbsItem) {
+                    ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
+                }
+            });
+          }      
+        },
+    };    
     const ecNotifier = new EstimateChangeNotifier();
 
 
@@ -101,6 +126,71 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         setSettingByKeys(value, key1, key2) {},
     };
 
+
+    function createSimpleHierarchy(estimate: Estimate, nameAndCodeAndId: string, count = 1, estimateClientId = ""): WbsHierarchy {
+      const hier = new WbsHierarchy(estimate, nameAndCodeAndId, nameAndCodeAndId, nameAndCodeAndId, [])
+
+      hier.id = nameAndCodeAndId;
+
+      hier.code = nameAndCodeAndId;
+      hier.name = nameAndCodeAndId;
+      hier.order = 0;
+      hier.isOnline = true;
+      hier.wbsTypes = [];
+
+      hier.wbsTypeClient = WbsTypeClients.system;
+      hier.clientId = "";
+      if (estimateClientId) {
+          hier.wbsTypeClient = WbsTypeClients.estimate;
+          hier.clientId = estimateClientId;
+      }
+
+      let wbsTypeParent: WbsType = undefined;
+      for (let index = 0; index < count; ++index) {
+        let levelNameAndCodeAndId = nameAndCodeAndId + " Level " + (index+1);
+        let wbsType = new WbsType(estimate, "", "", "");
+        wbsType.order = index+1;
+        wbsType.id = "id_" + levelNameAndCodeAndId;
+        wbsType.name = levelNameAndCodeAndId;
+        wbsType.code = hier.code + "#" + (index + 1);
+        wbsType.isOnline = hier.isOnline;
+
+        wbsType.wbsTypeClient = WbsTypeClients.system;
+        if (estimateClientId) {
+            wbsType.wbsTypeClient = WbsTypeClients.estimate;
+            wbsType.clientId = estimateClientId;
+        }
+
+        if (wbsTypeParent) {
+          wbsType.parentWbsType = wbsTypeParent;
+          wbsType.parentWbsTypeId = wbsType.parentWbsType.id;
+        }
+        
+        const wbsItem = new WbsItem(estimate, "", "", "");
+        wbsItem.id = "id_wbsItem " + levelNameAndCodeAndId;
+        wbsItem.code = "code wbsitem " + levelNameAndCodeAndId;
+        wbsItem.name = "name wbsitem " + levelNameAndCodeAndId;
+        wbsItem.wbsType = wbsType;
+        if (wbsTypeParent && wbsTypeParent.wbsItems[0]) {
+          wbsItem.parentWbsItem = wbsTypeParent.wbsItems[0];
+        }
+          
+        estimate.wbsItems.add(wbsItem);
+        wbsType.wbsItems.add(wbsItem);
+
+        wbsType.wbsHierarchy = hier;
+        hier.wbsTypes.push(wbsType);
+
+        estimate.wbsTypes.add(wbsType);
+
+        wbsTypeParent = wbsType;
+      }
+        
+      estimate.wbsHierarchies.add(hier);
+
+      return hier;
+    }
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [
@@ -126,7 +216,15 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         viewState.columns[0].hidden = true;
         viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
 
-        modalAdapters = [];
+        let estimate = new Estimate("0", "est");
+        estimateViewRecManager = new EstimateViewRecManager(viewState, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+        estimateViewRecManager.viewRecParent = estimate;
+        estimateViewRecManager.estimate = estimate;
+        viewState.viewRecManager = estimateViewRecManager;
+
+        modalAdapters = [
+          new ModalAdapter(ModalAdapterIds.SimpleModal, new BsComponentModalComponent())
+        ];
 
         unitRepository = unitRepositoryStub as UnitRepository;
 
@@ -135,7 +233,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         translation = TestBed.inject(TranslocoService);
         spreadsheetClipboard = new SpreadsheetClipboard();
         userAppSettingManager = TestBed.inject(UserAppSettingManager);
-        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, unitRepository, snackbarService, translation, modalAdapters, userAppSettingManager);
+        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, unitRepository, transition, wbsLoadSave, snackbarService, translation, modalAdapters, userAppSettingManager);
     });
 
     it("should query and execute Filldown", () => {
@@ -374,10 +472,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         ei.takeoffUnit = 'sqft';
         estimate.estimateItems.add(ei);
 
-        let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
         estimateViewRecManager.viewRecParent = estimate;
         estimateViewRecManager.estimate = estimate;
-        subject.viewState.viewRecManager = estimateViewRecManager;
 
         expect(subject.executeClipboardPaste()).toBeTruthy();
         expect(ei.parentItemId).toBeUndefined();
@@ -441,8 +537,218 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     });
 
-    it('should check And Paste Value To Cell', () => {
+    describe('execute Clipboard Paste between estimates', () => {
+      let viewStateSpy;
+      let estimateSource: Estimate;
+      let estimateDest: Estimate;
+      let row: SpreadsheetClipboardRow;
+      let ei: EstimateItem;
+      let existingDestEstimateItem: EstimateItem;
 
+      beforeEach(() => {
+        viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: true, ranges: [{ row1: 0, column1: 0 }] } as any);
+
+        estimateSource = new Estimate("1", "EstSource");
+        estimateDest = new Estimate("2", "EstDest");
+  
+        subject.clipboard = new SpreadsheetClipboard();
+        subject.clipboard.viewRecParent = estimateSource;
+        
+        existingDestEstimateItem = new EstimateItem(estimateDest, 'eidest1');
+        estimateDest.estimateItems.add(existingDestEstimateItem);
+
+        ei = new EstimateItem(estimateSource, '1');
+        row = new SpreadsheetClipboardRow();
+        row.entity = ei;
+        subject.clipboard.rowEntries = [row];
+  
+        estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(estimateDest, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+        estimateViewRecManager.viewRecParent = estimateDest;
+        estimateViewRecManager.estimate = estimateDest;
+      });
+
+      it('execute Clipboard Paste between estimates - should deal with no est-specific WBSes', () => {
+        expect(estimateDest.estimateItems.length).toBe(1);
+        expect(estimateDest.wbsTypes.length).toBe(0);
+        expect(estimateDest.wbsItems.length).toBe(0);            
+
+        // ACT!
+        subject.executeClipboardPaste();
+        
+        expect(estimateDest.estimateItems.length).toBe(2);
+        expect(estimateDest.wbsTypes.length).toBe(0);
+        expect(estimateDest.wbsItems.length).toBe(0);            
+      });
+
+      it('should deal with two est-specific WBSes in source but *not* dest', async () => {
+        const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+        const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
+        
+        const wbsHier_2level = createSimpleHierarchy(estimateSource, "testMerge2", 2, estimateSource.id);
+        const bottomWbsType21 = wbsHier_2level.wbsTypes[0];
+        const bottomWbsType22 = wbsHier_2level.wbsTypes[1];
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType21.code, bottomWbsType21.wbsItems.last());
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType22.code, bottomWbsType22.wbsItems.last());
+  
+        // check initial state of dest estimate
+        expect(estimateDest.estimateItems.length).toBe(1);
+        expect(estimateDest.wbsTypes.length).toBe(0);
+        expect(estimateDest.wbsItems.length).toBe(0);
+  
+        expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType1.code]).toBeUndefined();
+        expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType21.code]).toBeUndefined();
+        expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType22.code]).toBeUndefined();
+
+        // ACT!
+        subject.executeClipboardPaste();
+        
+        expect(estimateDest.estimateItems.length).toBe(2);
+        expect(estimateDest.wbsTypes.length).toBe(3);
+        expect(estimateDest.wbsItems.length).toBe(6);      
+
+        // make sure we have initialized the unassigned item refs
+        expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType1.code].isUnassignedWbsItem).toBeTrue();
+        expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType21.code].isUnassignedWbsItem).toBeTrue();
+        expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType22.code].isUnassignedWbsItem).toBeTrue();
+
+        expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_1level.wbsTypes[0].code)).toBeTruthy();
+        expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_2level.wbsTypes[0].code)).toBeTruthy();
+        expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_2level.wbsTypes[1].code)).toBeTruthy();
+  
+        let item = estimateDest.estimateItems.last();
+        let wbsItem = item.wbsItemsByCode[bottomWbsType1.code];
+        expect(wbsItem).toBeTruthy();
+        // is wbs item 1 correctly assigned?
+        expect(wbsItem.code).toBe(bottomWbsType1.wbsItems.last().code);
+        wbsItem = item.wbsItemsByCode[bottomWbsType21.code];
+        expect(wbsItem).toBeTruthy();
+        // is wbs item 21 correctly assigned?
+        expect(wbsItem.code).toBe(bottomWbsType21.wbsItems.last().code);
+        wbsItem = item.wbsItemsByCode[bottomWbsType21.code];
+        expect(wbsItem).toBeTruthy();
+        // is wbs item 21 correctly assigned?
+        expect(wbsItem.code).toBe(bottomWbsType21.wbsItems.last().code);
+        wbsItem = item.wbsItemsByCode[bottomWbsType22.code];
+        expect(wbsItem).toBeTruthy();
+        // is wbs item 22 correctly assigned?
+        expect(wbsItem.code).toBe(bottomWbsType22.wbsItems.last().code);
+      });
+
+      it('should deal with two est-specific WBSes, one of which is already in the dest', () => {
+        const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+        const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
+        
+        const wbsHier_2level = createSimpleHierarchy(estimateSource, "testMerge2", 2, estimateSource.id);
+        const bottomWbsType21 = wbsHier_2level.wbsTypes[0];
+        const bottomWbsType22 = wbsHier_2level.wbsTypes[1];
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType21.code, bottomWbsType21.wbsItems.last());
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType22.code, bottomWbsType22.wbsItems.last());
+  
+        const wbsHier_1levelDest = createSimpleHierarchy(estimateDest, "testMerge1", 1, estimateDest.id);
+  
+        expect(estimateDest.estimateItems.length).toBe(1);
+        expect(estimateDest.wbsTypes.length).toBe(1);
+        expect(estimateDest.wbsItems.length).toBe(1);
+  
+        // ACT!
+        subject.executeClipboardPaste();
+        
+        //estimateItemsRepository = estimateDest.estimateItems;
+        //wbsTypesRepository = estimateDest.wbsTypes;
+  
+        // item added?
+        expect(estimateDest.estimateItems.length).toBe(2);
+  
+        expect(estimateDest.wbsTypes.length).toBe(3);
+        expect(estimateDest.wbsItems.length).toBe(5);    
+  
+        expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_1level.wbsTypes[0].code)).toBeTruthy();
+        expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_2level.wbsTypes[0].code)).toBeTruthy();
+        expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_2level.wbsTypes[1].code)).toBeTruthy();
+  
+        let item = estimateDest.estimateItems.last();
+        let wbsItem = item.wbsItemsByCode[bottomWbsType1.code];
+        expect(wbsItem).toBeTruthy();
+        // wbs item 1 correctly assigned?
+        expect(wbsItem.code).toBe(bottomWbsType1.wbsItems.last().code);
+        wbsItem = item.wbsItemsByCode[bottomWbsType21.code];
+        expect(wbsItem).toBeTruthy();
+        // wbs item 2 correctly assigned?
+        expect(wbsItem.code).toBe(bottomWbsType21.wbsItems.last().code);
+        wbsItem = item.wbsItemsByCode[bottomWbsType21.code];
+        expect(wbsItem).toBeTruthy();
+        expect(wbsItem.code).toBe(bottomWbsType21.wbsItems.last().code);
+        wbsItem = item.wbsItemsByCode[bottomWbsType22.code];
+        expect(wbsItem).toBeTruthy();
+        // wbs item 2 correctly assigned?
+        expect(wbsItem.code).toBe(bottomWbsType22.wbsItems.last().code);
+      });
+  
+      it('should deal with mis-aligned est-specific WBSes', () => {
+        const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+        const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
+  
+        // misaligned (2 level instead of 1 level)
+        const wbsHier_2levelDest = createSimpleHierarchy(estimateDest, "testMerge1", 2, estimateDest.id);
+  
+        const simpleModal = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
+        const spyOnModal = spyOn(simpleModal, 'show');
+  
+        expect(estimateDest.estimateItems.length).toBe(1);
+        
+        expect(estimateDest.wbsTypes.length).toBe(2); // already there
+        expect(estimateDest.wbsItems.length).toBe(2); // already there
+  
+        // ACT!
+        subject.executeClipboardPaste();
+        
+        // item added?
+        expect(estimateDest.estimateItems.length).toBe(2);
+  
+        expect(estimateDest.wbsTypes.length).toBe(2); // no change
+        expect(estimateDest.wbsItems.length).toBe(2); // no change
+      });      
+
+      it('should deal service failure on batchAddWbsHierarchies', async () => {
+        const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+        const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
+
+        const spyOnbatchAddWbsHierarchies = spyOn(wbsLoadSave, 'batchAddWbsHierarchies').and.returnValue(throwError(() => new Error('error')) as any);        
+        const spyOnbatchAddWbsItems = spyOn(wbsLoadSave, 'batchAddWbsItems').and.callThrough();
+        const spyOnSnackBar = spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError').and.callThrough();        
+
+        // ACT!
+        subject.executeClipboardPaste();
+        expect(spyOnbatchAddWbsHierarchies).toHaveBeenCalled();
+        expect(spyOnbatchAddWbsItems).not.toHaveBeenCalled();
+        expect(spyOnSnackBar).toHaveBeenCalled();
+      });
+
+      it('should deal service failure on batchAddWbsItems', async () => {
+        const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+        const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
+        ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
+
+        const spyOnbatchAddWbsItems = spyOn(wbsLoadSave, 'batchAddWbsItems').and.returnValue(throwError(() => new Error('error')) as any);        
+        const spyOnSnackBar = spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError').and.callThrough();        
+
+        // ACT!
+        subject.executeClipboardPaste();
+
+        expect(spyOnbatchAddWbsItems).toHaveBeenCalled();        
+        expect(spyOnSnackBar).toHaveBeenCalled();
+      });
+
+      afterAll(() => {
+        TestBed.resetTestingModule();
+      });      
+    });
+
+    it('should check And Paste Value To Cell', () => {
         let row = new ViewRow();
         row.dataItem = new EstimateItemParentHeader(new Estimate('1', 'est'), '2');
         let spy = spyOn(viewState, "getRowAtIndex").and.returnValue(row);
@@ -631,6 +937,25 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.queryClipboardPasteInsert(new CommandState())).toBeTruthy();
     });
 
+    it('should fail query Clipboard Paste Insert when cross-estimate paste', () => {
+      const estimateSource = new Estimate("id-source");
+      const estimateDest = new Estimate("id-dest");
+
+      estimateViewRecManager.viewRecParent = estimateDest;
+      estimateViewRecManager.estimate = estimateDest;
+
+      let row = new SpreadsheetClipboardRow();
+      row.entity = new EstimateItem(estimateSource, '1');
+      subject.clipboard.rowEntries = [row];
+      subject.clipboard.viewRecParent = estimateSource;
+
+      let row1 = new ViewRow();
+      row1.dataItem = new EstimateItem(estimateDest, '2');
+      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
+
+      expect(subject.queryClipboardPasteInsert(new CommandState())).toBeFalsy();
+    });
+
     it('should Query Clipboard Paste Insert 2', () => {
         let clipRow = new SpreadsheetClipboardRow();
         clipRow.entity = new EstimateItem('1', '1');
@@ -694,7 +1019,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
         spyOn(subject.viewState.viewTable, 'getRowByIndex').and.returnValue(undefined);
-        subject.parentItemId = '1';
         expect(subject.executeClipboardPasteInsert()).toBeTruthy();
         expect(subject.clipboard.rowEntries.length).toBe(1);
     });

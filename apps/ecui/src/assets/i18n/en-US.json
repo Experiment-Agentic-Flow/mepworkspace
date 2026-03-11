@@ -2042,6 +2042,12 @@
       "message": "If you copy text from a different program, Firefox won't let you paste it into Estimation Construct unless you enable a special Firefox setting.",
       "buttonText": "Resolve..."
     },
+    "clipboardErrors": {
+      "pasteCompletedButWithSomeIssuesTitle": "The Paste completed but with some issues",
+      "estSpecificWbsHierarchySkippedOnPaste": "WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
+      "estSpecificWbsHierarchyCreationFailedOnPaste": "Paste failed, because creating estimate-specific WBS Hierarchy failed",
+      "estSpecificWbsItemCreationFailedOnPaste": "Paste failed, because creating estimate-specific WBS Item failed"
+    },
     "clipboardInstruction": {
       "title": "Instructions",
       "line1": "1) Open a new Tab or new Window in FireFox",

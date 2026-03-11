@@ -76,6 +76,25 @@ describe(WbsService.name, () => {
     expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/`);
   });
 
+  it('should batchAdd', () => {
+    const service: WbsService = TestBed.inject(WbsService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const toSend1 = new WbsItemDto();
+    const toSend2 = new WbsItemDto();
+
+    let results = [];
+    service.batchAdd([toSend1, toSend2]).subscribe(result => {
+      results = results.concat(result);
+    });
+
+    const testRequest = httpTestingController.expectOne(`${config.wbsURI}/workbreakdowns/batchadd`);
+    testRequest.flush([toSend1, toSend2]);
+
+    expect(results.length).toBe(2);
+    expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/batchadd`);
+  });
+
   it('should getAllWbsEstimateIntersects', () => {
     const service: WbsService = TestBed.inject(WbsService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -191,6 +210,7 @@ describe(WbsService.name, () => {
 export class WbsServiceStub extends CrudServiceStub {
   static provide() { return { provide: WbsService, useFactory: () => new WbsServiceStub() } }
 
+  batchAdd(items: object[]) { return of([]) }
   getWbsItems() { return of([]) }
   getAllWbsEstimateIntersects(estimateId: string) { return of([]) }
   getWbsEstimateIntersects(estimateId: string, wbsTypeId: string) { return of([]) }

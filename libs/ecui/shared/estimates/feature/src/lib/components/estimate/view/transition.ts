@@ -419,20 +419,26 @@ export class Transition {
     }
 
     public loadNewWbsHierarchy(wbsHierachy: WbsHierarchyVM, viewRecTypeId: TypeId) {
+      this.loadNewWbsHierarchies(this.estimate, [wbsHierachy], viewRecTypeId);
+    }
+
+    public loadNewWbsHierarchies(estimate: Estimate, wbsHierachies: WbsHierarchyVM[], viewRecTypeId: TypeId) {
       try {
-          const estimate = this.estimate;
           const estimateDataSourceParts = new EstimateDataSourceParts(); 
-          estimateDataSourceParts.wbsHierarchies = [wbsHierachy];
-          this.estimateLoader.loadMongo(estimate, estimateDataSourceParts);
-          let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
-          let wbsTypeCodeBottom = wbsTypeBottom.code;
+          estimateDataSourceParts.wbsHierarchies = wbsHierachies;
+          EstimateDataSource.connectEstimatePartsMongo(estimate, estimateDataSourceParts)
           
-          estimate.estimateItems.forEach(ei => {
-              let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
-              if ( ! wbsItem) {
-                  ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
-              }
-          });
+          for (const wbsHierachy of wbsHierachies) {
+            let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
+            let wbsTypeCodeBottom = wbsTypeBottom.code;
+            
+            estimate.estimateItems.forEach(ei => {
+                let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
+                if ( ! wbsItem) {
+                    ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
+                }
+            });
+          }
 
           this.setupFieldInfos(estimate);
           const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);
