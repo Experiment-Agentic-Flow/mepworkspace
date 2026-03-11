@@ -46,10 +46,10 @@
         <modus-wc-icon
           size="xs"
           custom-class="status-icon mr-1"
-          [name]="jobStatusIcon[cell.value]"
-          [variant]="cell.value === FileProcessingJobStatus.InProgress ? 'outlined' : 'solid'"
+          [name]="fileJobStatusIcon[cell.value]"
+          [variant]="cell.value === FileJobStatus.InProgress ? 'outlined' : 'solid'"
         ></modus-wc-icon>
-        <span class="status-label">{{ jobStatusLabel[cell.value] }}</span>
+        <span class="status-label">{{ fileJobStatusLabel[cell.value] }}</span>
       </div>
       <dx-tooltip
         class="active-step-tooltip"
@@ -63,12 +63,12 @@
             @for (step of cell.data.steps; track step.name) {
               <div [class]="'step-row d-flex p-1 ' + (step.status?.toLowerCase() || '')">
                 <modus-wc-icon
-                  [name]="jobStepStatusIcon[step.status]"
+                  [name]="fileJobStepStatusIcon[step.status]"
                   size="xs"
                   custom-class="mr-2"
                   variant="solid"
                 ></modus-wc-icon>
-                <span>{{ jobStepNameLabel[step.name] }}</span>
+                <span>{{ fileJobStepNameLabel[step.name] }}</span>
               </div>
             }
           </div>
@@ -82,7 +82,7 @@
           <modus-wc-icon
             size="xs"
             custom-class="priority-icon mr-1"
-            [name]="jobPriorityIcon[cell.value]"
+            [name]="fileJobPriorityIcon[cell.value]"
           ></modus-wc-icon>
           <span class="priority-label">{{ cell.value }}</span>
         </div>

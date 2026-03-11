@@ -6,11 +6,11 @@ import {
   Country,
   Currency,
   FileProcessingEntity,
-  FileProcessingJob,
-  FileProcessingJobStatus,
-  FileProcessingJobStepName,
-  FileProcessingJobStepStatus,
-  JobPriority,
+  FileJob,
+  FileJobStatus,
+  FileJobStepName,
+  FileJobStepStatus,
+  FileJobPriority,
   Manufacturer,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -23,7 +23,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
   manufacturers: Manufacturer[];
-  fileProcessingJobs: FileProcessingJob[] | null;
+  fileProcessingJobs: FileJob[] | null;
 }
 
 export interface FileProcessingPartialState {
@@ -79,21 +79,21 @@ const reducer = createReducer(
     const manufacturerName =
       state.manufacturers.find((m) => m.id === metadata.manufacturer)?.name ?? metadata.manufacturer;
     const now = new Date().toISOString();
-    const newJob: FileProcessingJob = {
+    const newJob: FileJob = {
       id: response.id,
       fileNo: (state.fileProcessingJobs?.length ?? 0) + 1,
       fileName: metadata.fileName,
       manufacturerName,
-      status: FileProcessingJobStatus.InProgress,
-      activeStep: FileProcessingJobStepName.Ingestion,
+      status: FileJobStatus.InProgress,
+      activeStep: FileJobStepName.Ingestion,
       steps: [
-        { name: FileProcessingJobStepName.Ingestion, status: FileProcessingJobStepStatus.InProgress },
-        { name: FileProcessingJobStepName.Mapping, status: FileProcessingJobStepStatus.NotStarted },
-        { name: FileProcessingJobStepName.BusinessRulesConfiguration, status: FileProcessingJobStepStatus.NotStarted },
-        { name: FileProcessingJobStepName.RawDataTransformation, status: FileProcessingJobStepStatus.NotStarted },
-        { name: FileProcessingJobStepName.MatchingAndComparison, status: FileProcessingJobStepStatus.NotStarted },
+        { name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress },
+        { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted },
+        { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.NotStarted },
+        { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.NotStarted },
+        { name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.NotStarted },
       ],
-      priority: JobPriority.Medium,
+      priority: FileJobPriority.Medium,
       priceEffectiveAt: metadata.effectiveDate,
       updatedAt: now,
       uploadedBy: 'Current User',

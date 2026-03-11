@@ -1,4 +1,4 @@
-export enum JobPriority {
+export enum FileJobPriority {
   Urgent = 'Urgent',
   High = 'High',
   Medium = 'Medium',
