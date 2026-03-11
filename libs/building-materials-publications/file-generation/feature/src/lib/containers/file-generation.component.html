@@ -1,1 +1,22 @@
-<p>file-generation works!</p>
+<div class="file-generation-container">
+  <div class="file-generation-header">
+    <div class="file-generation-titles">
+      <h1 class="file-generation-title">List of Files</h1>
+      <p class="file-generation-subtitle">View available generated files</p>
+    </div>
+    <div class="file-generation-actions">
+      <modus-wc-button class="generate-button" color="primary" size="md" (click)="openGenerateNewFileWizard()"
+        >Generate New File</modus-wc-button
+      >
+    </div>
+  </div>
+
+  @if (showNoFilesMessage) {
+    <div class="file-generation-content">
+      <modus-wc-card class="no-files-message" bordered="true">
+        <div slot="title" class="no-files-message-title">No files yet</div>
+        <div slot="subtitle" class="no-files-message-subtitle">Please generate new file</div>
+      </modus-wc-card>
+    </div>
+  }
+</div>

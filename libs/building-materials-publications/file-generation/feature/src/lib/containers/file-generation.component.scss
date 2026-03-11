@@ -1,0 +1,63 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
+
+.file-generation-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px;
+  color: var(--modus-wc-color-gray-7);
+  background-color: var(--modus-wc-color-base-100);
+
+  .file-generation-header {
+    display: flex;
+
+    .file-generation-titles {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+
+      .file-generation-title {
+        font-size: 20px;
+        font-weight: 400;
+        margin: 0;
+        color: var(--modus-wc-color-gray-10);
+      }
+
+      .file-generation-subtitle {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--modus-wc-color-gray-6);
+      }
+    }
+
+    .file-generation-actions {
+      display: flex;
+      flex: 1;
+      justify-content: flex-end;
+    }
+  }
+
+  .file-generation-content {
+    .no-files-message {
+      .no-files-message-title,
+      .no-files-message-subtitle {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        color: var(--modus-wc-color-gray-6);
+        font-weight: 400;
+      }
+
+      .no-files-message-title {
+        font-size: 18px;
+      }
+
+      .no-files-message-subtitle {
+        font-size: 14px;
+      }
+    }
+  }
+}
