@@ -22,21 +22,19 @@ describe('FileGenerationComponent', () => {
   });
 
   it('should render page header content', () => {
-    const title = nativeElement.querySelector('.file-generation-title');
-    const subtitle = nativeElement.querySelector('.file-generation-subtitle');
-    const generateButton = nativeElement.querySelector('modus-wc-button');
+    const title = nativeElement.querySelector('.file-generation-header .title');
 
     expect(title?.textContent?.trim()).toBe('List of Files');
-    expect(subtitle?.textContent?.trim()).toBe('View available generated files');
-    expect(generateButton?.textContent?.trim()).toBe('Generate New File');
   });
 
   it('should show the no files message by default', () => {
-    const noFilesTitle = nativeElement.querySelector('.no-files-message-title');
-    const noFilesSubtitle = nativeElement.querySelector('.no-files-message-subtitle');
+    const noFilesTitle = nativeElement.querySelector('.no-files-message-titles .title');
+    const noFilesSubtitle = nativeElement.querySelector('.no-files-message-titles .subtitle');
+    const generateButton = nativeElement.querySelector('.no-files-message modus-wc-button');
 
     expect(noFilesTitle?.textContent?.trim()).toBe('No files yet');
     expect(noFilesSubtitle?.textContent?.trim()).toBe('Please generate new file');
+    expect(generateButton?.textContent?.trim()).toBe('Generate New File');
   });
 
   it('should hide the no files message when showNoFilesMessage is false', () => {
@@ -44,7 +42,10 @@ describe('FileGenerationComponent', () => {
     fixture.detectChanges();
 
     const noFilesCard = nativeElement.querySelector('.no-files-message');
+    const fileGenerationContent = nativeElement.querySelector('.file-generation-content');
+
     expect(noFilesCard).toBeNull();
+    expect(fileGenerationContent).toBeTruthy();
   });
 
   it('should call openGenerateNewFileWizard when clicking generate button', () => {
