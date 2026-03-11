@@ -6,33 +6,32 @@ import { BidBreakdownDefinition, BidBreakdownDefinitionView } from '@hcworkspace
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
-import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { BidBreakdownDefinitionsGridColumnDefinition } from './configuration/bid-breakdown-definitions-grid-column-definition';
+import { BidBreakdownDefinitionsGridConfig } from './configuration/bid-breakdown-definitions-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 
 const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
 @Component({
-  selector: 'mep-bid-breakdown-grid',
-  templateUrl: './bid-breakdown-grid.component.html',
-  styleUrls: ['./bid-breakdown-grid.component.scss'],
+  selector: 'mep-bid-breakdown-definitions-grid',
+  templateUrl: './bid-breakdown-definitions-grid.component.html',
+  styleUrls: ['./bid-breakdown-definitions-grid.component.scss'],
   standalone: true,
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
-  providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
+  providers: [BidBreakdownDefinitionsGridConfig, BidBreakdownDefinitionsGridColumnDefinition],
 })
-export class BidBreakdownGridComponent {
+export class BidBreakdownDefinitionsGridComponent {
   data = input<BidBreakdownDefinition[]>([]);
 
-  private readonly gridConfig = inject(BidBreakdownGridConfig);
+  private readonly gridConfig = inject(BidBreakdownDefinitionsGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
   private readonly router = inject(Router);
   private readonly translocoService = inject(TranslocoService);
-
   gridOptions: MEPGridOptions;
 
   constructor() {
     this.gridOptions = this.gridConfig.getGridOptions();
-    this.gridOptions.stateStoring.storageKey = `bid-breakdown-grid-user-state-${this.authenticateApi.userId()}`;
+    this.gridOptions.stateStoring.storageKey = `bid-breakdown-definitions-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onRowDblClick = this.onRowDblClick;
 
     effect(() => {
@@ -48,14 +47,14 @@ export class BidBreakdownGridComponent {
       estimateId: definition.estimateId,
       name: definition.name,
       groupedBy: definition.groupedBy
-        .map((group) => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownsGrid.${group}`))
+        .map((group) => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownDefinitionsGrid.${group}`))
         .join(' > '),
       roundTotal:
         definition.roundTotal === 0
-          ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownsGrid.noRounding')
+          ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding')
           : definition.roundTotal,
       autoAllocationMethod: this.translocoService.translate(
-        `bidBreakdownFeature.bidBreakdownsGrid.${definition.autoAllocationMethod}`
+        `bidBreakdownFeature.bidBreakdownDefinitionsGrid.${definition.autoAllocationMethod}`
       ),
       unallocatedCost: 0,
     };

@@ -1,6 +1,6 @@
 {
   "bidBreakdowns": "Répartition des offres",
-  "bidBreakdownsGrid": {
+  "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Nom",
       "unallocatedCost": "Coût non attribué",
