@@ -8,20 +8,20 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule, MockService } from 'ng-mocks';
-import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
-import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { BidBreakdownDefinitionsGridComponent } from './bid-breakdown-definitions-grid.component';
+import { BidBreakdownDefinitionsGridConfig } from './configuration/bid-breakdown-definitions-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 
 // Unmock the component for this test file
-jest.unmock('./bid-breakdown-grid.component');
+jest.unmock('./bid-breakdown-definitions-grid.component');
 
-describe('BidBreakdownGridComponent', () => {
-  let component: BidBreakdownGridComponent;
-  let fixture: ComponentFixture<BidBreakdownGridComponent>;
+describe('BidBreakdownDefinitionsGridComponent', () => {
+  let component: BidBreakdownDefinitionsGridComponent;
+  let fixture: ComponentFixture<BidBreakdownDefinitionsGridComponent>;
   let mockAuthenticateApi: AuthenticateApi;
   let bidBreakdownFacade: BidBreakdownFacade;
   let routerMock: { navigate: jest.Mock };
-  let bidBreakdownGridConfig: BidBreakdownGridConfig;
+  let bidBreakdownGridConfig: BidBreakdownDefinitionsGridConfig;
   let translocoService: TranslocoService;
 
   const mockBidBreakdownData: BidBreakdownDefinition[] = [
@@ -49,7 +49,7 @@ describe('BidBreakdownGridComponent', () => {
    */
   function createFixture(userId = 'test-user-123'): void {
     mockAuthenticateApi.userId = signal(userId);
-    fixture = TestBed.createComponent(BidBreakdownGridComponent);
+    fixture = TestBed.createComponent(BidBreakdownDefinitionsGridComponent);
     component = fixture.componentInstance;
   }
 
@@ -57,7 +57,7 @@ describe('BidBreakdownGridComponent', () => {
     mockAuthenticateApi = MockService(AuthenticateApi, {
       userId: signal('test-user-123'),
     });
-    bidBreakdownGridConfig = MockService(BidBreakdownGridConfig);
+    bidBreakdownGridConfig = MockService(BidBreakdownDefinitionsGridConfig);
     bidBreakdownGridConfig.getGridOptions = jest.fn().mockReturnValue({
       dataSource: [],
       stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
@@ -80,7 +80,7 @@ describe('BidBreakdownGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        BidBreakdownGridComponent,
+        BidBreakdownDefinitionsGridComponent,
         MockModule(SharedUserInterfaceMepGridModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -97,9 +97,9 @@ describe('BidBreakdownGridComponent', () => {
         { provide: TranslocoService, useValue: translocoService },
       ],
     })
-      .overrideComponent(BidBreakdownGridComponent, {
+      .overrideComponent(BidBreakdownDefinitionsGridComponent, {
         set: {
-          providers: [{ provide: BidBreakdownGridConfig, useValue: bidBreakdownGridConfig }],
+          providers: [{ provide: BidBreakdownDefinitionsGridConfig, useValue: bidBreakdownGridConfig }],
         },
       })
       .compileComponents();
@@ -117,7 +117,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should set per-user storageKey with userId', () => {
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
+      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-definitions-grid-user-state-test-user-123');
     });
 
     it('should set dataSource to transformed view data after input change', () => {
@@ -135,9 +135,9 @@ describe('BidBreakdownGridComponent', () => {
         id: 'bid-1',
         estimateId: 'est-1',
         name: 'Test Item 1',
-        groupedBy: 'bidBreakdownFeature.bidBreakdownsGrid.Phase',
+        groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase',
         roundTotal: 1000,
-        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownsGrid.Labour',
+        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Labour',
         unallocatedCost: 0,
       });
 
@@ -146,17 +146,17 @@ describe('BidBreakdownGridComponent', () => {
         id: 'bid-2',
         estimateId: 'est-1',
         name: 'Test Item 2',
-        groupedBy: 'bidBreakdownFeature.bidBreakdownsGrid.Material',
-        roundTotal: 'bidBreakdownFeature.bidBreakdownsGrid.noRounding',
-        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownsGrid.Material',
+        groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material',
+        roundTotal: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding',
+        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material',
         unallocatedCost: 0,
       });
 
       // Verify translate was called for each translated field
-      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.Phase');
-      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.Labour');
-      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.Material');
-      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.noRounding');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.Labour');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding');
     });
 
     it('should initialize with empty dataSource for default empty input', () => {
@@ -189,7 +189,7 @@ describe('BidBreakdownGridComponent', () => {
 
       const dataSource = component.gridOptions.dataSource as BidBreakdownDefinitionView[];
       expect(dataSource[0].groupedBy).toBe(
-        'bidBreakdownFeature.bidBreakdownsGrid.Phase > bidBreakdownFeature.bidBreakdownsGrid.Work Area'
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase > bidBreakdownFeature.bidBreakdownDefinitionsGrid.Work Area'
       );
     });
 
@@ -221,9 +221,9 @@ describe('BidBreakdownGridComponent', () => {
       id: 'bid-1',
       estimateId: 'est-1',
       name: 'Test Item 1',
-      groupedBy: 'bidBreakdownFeature.bidBreakdownsGrid.Phase',
+      groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase',
       roundTotal: 1000,
-      autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownsGrid.Labor',
+      autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Labor',
       unallocatedCost: 0,
     };
 

@@ -3050,6 +3050,40 @@ describe('MEPGridComponent', () => {
 
       expect(columnContextMenuService.addMenuItems).toHaveBeenCalledWith(event, false);
     });
+
+    it('should add mep-grid-context-menu class to .dx-context-menu elements when showContextMenu is enabled', (done) => {
+      const { fixture, component } = initComponent({ showContextMenu: true, filterRow: {} });
+      fixture.detectChanges();
+      const contextMenuEl = document.createElement('div');
+      contextMenuEl.classList.add('dx-context-menu');
+      document.body.appendChild(contextMenuEl);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      requestAnimationFrame(() => {
+        expect(contextMenuEl.classList.contains('mep-grid-context-menu')).toBe(true);
+        document.body.removeChild(contextMenuEl);
+        done();
+      });
+    });
+
+    it('should NOT add mep-grid-context-menu class to .dx-context-menu elements when showContextMenu is disabled', (done) => {
+      const { fixture, component } = initComponent({ showContextMenu: false, filterRow: {} });
+      fixture.detectChanges();
+      const contextMenuEl = document.createElement('div');
+      contextMenuEl.classList.add('dx-context-menu');
+      document.body.appendChild(contextMenuEl);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      requestAnimationFrame(() => {
+        expect(contextMenuEl.classList.contains('mep-grid-context-menu')).toBe(false);
+        document.body.removeChild(contextMenuEl);
+        done();
+      });
+    });
   });
 
   describe('setupColumnAutoFitOnSeparatorDblClick', () => {

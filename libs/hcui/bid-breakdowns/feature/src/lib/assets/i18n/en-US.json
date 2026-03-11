@@ -1,6 +1,6 @@
 {
   "bidBreakdowns": "Bid Breakdowns",
-  "bidBreakdownsGrid": {
+  "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Name",
       "unallocatedCost": "Unallocated Cost",
