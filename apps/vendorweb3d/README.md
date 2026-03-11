@@ -100,7 +100,7 @@ npx nx lint vendorweb3d
 Coverage and test reports are generated under `testreports/vendorweb3d`:
 
 - HTML test report: `testreports/vendorweb3d/vendorweb3d.html`
-- Coverage report (HTML): `testreports/vendorweb3d/coverage/lcov-report/index.html`
+- Coverage report (HTML): `testreports\vendorweb3d\coverage/index.html`
 
 ### Build by Environment
 
@@ -128,7 +128,7 @@ See [Workspace README](../../README.md) for workspace-wide prerequisites, setup,
 
 ## Licensing <a name="licensing" id="licensing"></a>
 
-!!!!!TODO: VendorWeb3d uses multiple license layers:
+VendorWeb3d uses multiple license layers:
 
 - **Product entitlement license (business access):**
 	- Business access requires one of these license paths: **TSL license** or **Mobile (EMS) license**.
