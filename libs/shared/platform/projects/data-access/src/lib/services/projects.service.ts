@@ -34,18 +34,18 @@ export class ProjectsService {
   }
 
   createProject(project) {
-    return this.httpClient.post<any>(`${this.projectConfig.connectURI}/projects`, project);
+    return this.httpClient.post<ProjectResponse>(`${this.projectConfig.connectURI}/projects`, project);
   }
 
   // this endpoint is not used for the SDK implementation, but it's required to be implemented
   // because this service is the interface that is used also for procurement project
   // where this method is needed in order to fetch the project with the pset from the backend
   getProject(projectId) {
-    return this.httpClient.get<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
+    return this.httpClient.get<ProjectResponse>(`${this.projectConfig.connectURI}/projects/${projectId}`);
   }
 
   editProject(project) {
-    return this.httpClient.patch<any>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
+    return this.httpClient.patch<ProjectResponse>(`${this.projectConfig.connectURI}/projects/${project.id}`, project);
   }
 
   addUsersToProject(projectId, user) {

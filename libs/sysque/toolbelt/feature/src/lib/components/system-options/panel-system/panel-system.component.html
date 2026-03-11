@@ -1,21 +1,22 @@
 <div class="p-system">
   <div class="p-container">
-    <div class="panel-name" #panelContainer
-   >
-      <dx-select-box #panelBoxContainer 
-        style="width: 100%;" 
-        [dataSource]="panelsList" 
-        displayExpr="panelName" 
+    <div class="panel-name" #panelContainer>
+      <dx-select-box
+        #panelBoxContainer
+        style="width: 100%"
+        [dataSource]="panelsList"
+        displayExpr="panelName"
         placeholder="Panel Name"
-        (onValueChanged)="onPanelValueChanged($event)" 
+        (onValueChanged)="onPanelValueChanged($event)"
         (onFocusIn)="onFocusIn()"
-        itemTemplate="item"  
+        itemTemplate="item"
         [dropDownOptions]="{
-          width: this.calculatedWidth, 
+          width: this.calculatedWidth,
           resizeEnabled: true,
-          minWidth: 380
+          minWidth: 380,
         }"
-        [searchEnabled]="true">
+        [searchEnabled]="true"
+      >
         <div *dxTemplate="let data of 'item'">
           <span>
             <span>{{ data.projectName }} : {{ data.panelName }} </span>
@@ -25,10 +26,11 @@
           <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
         </div>
       </dx-select-box>
-    </div>   
+    </div>
   </div>
 
-  <sysque-check-box-container *ngIf="!addFittingMode" (circuitListUpdated)="getUpdatedCircuit($event)"
-    [data]="checkBoxConfigs">
-  </sysque-check-box-container>
+  @if (!addFittingMode) {
+    <sysque-check-box-container (circuitListUpdated)="getUpdatedCircuit($event)" [data]="checkBoxConfigs">
+    </sysque-check-box-container>
+  }
 </div>

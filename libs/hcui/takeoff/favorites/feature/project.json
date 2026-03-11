@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/takeoff/favorites/feature/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/favorites/feature/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/favorites/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-favorites-feature"]
     }

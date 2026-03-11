@@ -1,5 +1,20 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, PLATFORM_ID, Inject, ViewChild, TemplateRef, ViewContainerRef, OnDestroy, ApplicationRef, Injector } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnChanges,
+  SimpleChanges,
+  PLATFORM_ID,
+  Inject,
+  ViewChild,
+  TemplateRef,
+  ViewContainerRef,
+  OnDestroy,
+  ApplicationRef,
+  Injector,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
 import { PortalModule } from '@angular/cdk/portal';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -8,7 +23,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 @Component({
   selector: 'fabui-modal',
   standalone: true,
-  imports: [CommonModule, PortalModule, TranslocoModule],
+  imports: [PortalModule, TranslocoModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -17,7 +32,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     },
   ],
   templateUrl: './modal.component.html',
-  styleUrls: ['./modal.component.scss']
+  styleUrls: ['./modal.component.scss'],
 })
 export class ModalComponent implements OnChanges, OnDestroy {
   @Input() visible = false;
@@ -83,19 +98,12 @@ export class ModalComponent implements OnChanges, OnDestroy {
       const modalContainer = document.createElement('div');
       modalContainer.classList.add('fabui-modal-container');
       document.body.appendChild(modalContainer);
-      this.portalOutlet = new DomPortalOutlet(
-        modalContainer,
-        this.appRef,
-        this.injector
-      );
+      this.portalOutlet = new DomPortalOutlet(modalContainer, this.appRef, this.injector);
     }
 
     // Create template portal and attach it
     if (!this.templatePortal) {
-      this.templatePortal = new TemplatePortal(
-        this.modalTemplate,
-        this.viewContainerRef
-      );
+      this.templatePortal = new TemplatePortal(this.modalTemplate, this.viewContainerRef);
     }
 
     if (!this.portalOutlet.hasAttached()) {
@@ -119,4 +127,3 @@ export class ModalComponent implements OnChanges, OnDestroy {
     this.closed.emit();
   }
 }
-

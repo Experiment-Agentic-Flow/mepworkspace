@@ -1,0 +1,27 @@
+<div *dxTemplate="let cell of 'versionTemplate'" class="version-cell-container">
+  <ng-container *transloco="let t; read: 'modelsFeature.newModelList'">
+    <button
+      #addNewVersionBtn
+      mepRowHoverInit
+      ancestorSelector=".dx-data-row"
+      (rowHoverChange)="onRowHover($event, addNewVersionBtn)"
+      class="version-add-icon-button"
+      [class.row-hovered]="isThisRowHovered(addNewVersionBtn)"
+      type="button"
+    >
+      <img class="version-add-icon-image" src="assets/images/add-new-version.svg" />
+    </button>
+    <dx-tooltip
+      [target]="addNewVersionBtn"
+      position="top"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+      [hideOnOutsideClick]="false"
+      [wrapperAttr]="{ class: 'add-new-version-tooltip' }"
+    >
+      <div *dxTemplate="let _ of 'content'">
+        {{ t('addNewVersionTooltip') }}
+      </div>
+    </dx-tooltip>
+  </ng-container>
+</div>

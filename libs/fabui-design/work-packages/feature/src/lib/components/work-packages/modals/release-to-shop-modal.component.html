@@ -1,0 +1,78 @@
+<modus-wc-modal
+  [modalId]="modalId"
+  backdrop="default"
+  customClass="release-to-shop-modal"
+  [showClose]="false"
+  (close)="onModalClose()">
+  <div slot="header" class="modal-header">
+    <h2>Release to Shop</h2>
+    <modus-wc-button
+      variant="borderless"
+      size="sm"
+      shape="square"
+      aria-label="Close modal"
+      (buttonClick)="onCancel()">
+      <modus-wc-icon name="close" decorative size="sm" class="notranslate" slot="icon-only"></modus-wc-icon>
+    </modus-wc-button>
+  </div>
+
+  <div slot="content" class="modal-content">
+    <div class="summary-section">
+      <div class="summary-item success">
+        <modus-wc-icon name="check_circle" decorative size="md"></modus-wc-icon>
+        <div class="summary-text">
+          <span class="count">{{ eligibleCount() }}</span>
+          <span class="label">packages will be released</span>
+        </div>
+      </div>
+
+      @if (skippedCount() > 0) {
+        <div class="summary-item warning">
+          <modus-wc-icon name="info" decorative size="md"></modus-wc-icon>
+          <div class="summary-text">
+            <span class="count">{{ skippedCount() }}</span>
+            <span class="label">packages will be skipped (not in Draft status)</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (eligiblePackages().length > 0) {
+      <div class="packages-list">
+        <h4>Packages to be released:</h4>
+        <ul>
+          @for (pkg of eligiblePackages(); track pkg.id) {
+            <li>{{ pkg.name }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (skippedPackages().length > 0) {
+      <div class="packages-list skipped">
+        <h4>Packages to be skipped:</h4>
+        <ul>
+          @for (pkg of skippedPackages(); track pkg.id) {
+            <li>
+              <span>{{ pkg.name }}</span>
+              <span class="status-label">({{ pkg.status }})</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+
+  <div slot="footer" class="modal-footer">
+    <modus-wc-button variant="outlined" (buttonClick)="onCancel()">
+      Cancel
+    </modus-wc-button>
+    <modus-wc-button
+      variant="filled"
+      color="primary"
+      [disabled]="eligibleCount() === 0"
+      (buttonClick)="onConfirm()">
+      Release {{ eligibleCount() }} Packages
+    </modus-wc-button>
+  </div>
+</modus-wc-modal>

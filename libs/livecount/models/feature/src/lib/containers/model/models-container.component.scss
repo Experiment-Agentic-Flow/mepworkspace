@@ -2,4 +2,87 @@
     height: 100%;
     overflow: hidden;
   }
+
+/* Custom spinner styles for model conversion - scoped to add model container only */
+/* Using > child combinator to target ONLY direct children, preventing cascade to nested #models-container */
+::ng-deep #new-models-container {
+  /* 1. The Dark Overlay */
+  > .mep-spinner-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.3); /* Controls the dimming */
+    opacity: 1 !important; /* CRITICAL FIX: Prevents the whole container from being transparent */
+    z-index: 10000;
+  }
+
+  /* 2. The White Card Container */
+  > .mep-spinner-background::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 370px;
+    height: 120px;
+    background: #ffffff !important;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10001;
+    pointer-events: none;
+  }
+
+  /* 3. The Spinner (Smaller & Tighter Spacing) */
+  > .mep-spinner {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    width: 25px !important;
+    height: 25px !important;
+    z-index: 10002;
+    transform: translateY(-15px);
+  }
+
+  /* Spinner Circles Animation */
+  > .mep-spinner div {
+    box-sizing: border-box;
+    display: block;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 4px solid #005f9e;
+    border-radius: 50%;
+    animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    border-color: #005f9e transparent transparent transparent;
+  }
+
+  > .mep-spinner div:nth-child(1) {
+    animation-delay: -0.45s;
+  }
+
+  > .mep-spinner div:nth-child(2) {
+    animation-delay: -0.3s;
+  }
   
+  > .mep-spinner div:nth-child(3) {
+    animation-delay: -0.15s;
+  }
+
+  /* 4. The Text Label (Moved Upwards) */
+  > .mep-spinner-text {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    width: fit-content !important;
+    height: 20px !important;
+    z-index: 10002;
+    color: #333333;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(25px);
+  }
+} 

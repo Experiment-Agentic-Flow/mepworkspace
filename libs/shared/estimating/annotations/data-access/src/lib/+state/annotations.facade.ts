@@ -64,7 +64,10 @@ export class AnnotationsFacade {
           return false;
         }
 
-        if (replacedGroup.estimateLineItemId !== savedGroup.estimateLineItemId) {
+        if (
+          ('estimateLineItemId' in replacedGroup && replacedGroup.estimateLineItemId) !==
+          ('estimateLineItemId' in savedGroup && savedGroup.estimateLineItemId)
+        ) {
           // the group was (un)linked or linked to a different item
           return true;
         }
@@ -82,7 +85,6 @@ export class AnnotationsFacade {
   );
 
   currentAnnotation$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup);
-  isAnnotationGroupsUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupError);
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
@@ -255,10 +257,6 @@ export class AnnotationsFacade {
 
   resetCurrentAnnotationGroup() {
     this.store.dispatch(AnnotationActions.resetCurrentAnnotationGroup());
-  }
-
-  updateAnnotationsGroups(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.store.dispatch(AnnotationActions.updateAnnotationGroups(annotationGroups));
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
@@ -456,7 +454,7 @@ export class AnnotationsFacade {
 
   handleGroupDeletion(groupToDeleteId: string) {
     const annotationGroupToDelete = this.annotationGroups().find((group) => group.id === groupToDeleteId);
-    if ('takeoffId' in annotationGroupToDelete.annotations[0] && annotationGroupToDelete.annotations[0].takeoffId) {
+    if ('estimateLineItemId' in annotationGroupToDelete && annotationGroupToDelete.estimateLineItemId) {
       this.store.dispatch(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling(annotationGroupToDelete));
     } else {
       this.deleteAnnotationGroupById(groupToDeleteId);
@@ -480,7 +478,7 @@ export class AnnotationsFacade {
   }
 
   handleGroupPersistence(data: AnnotationGroupPersistenceData) {
-    if (data.groupsToSave.some((group) => group.estimateLineItemId)) {
+    if (data.groupsToSave.some((group) => 'estimateLineItemId' in group && group.estimateLineItemId)) {
       this.store.dispatch(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(data));
     } else {
       this.persistGroups(data);

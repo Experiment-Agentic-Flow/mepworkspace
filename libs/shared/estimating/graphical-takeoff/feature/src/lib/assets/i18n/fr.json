@@ -1,4 +1,11 @@
 {
+  "cancel": "Annuler",
+  "annotationMergeToast": {
+    "toastContent": "Sélectionnez l'annotation pour fusionner"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Sélectionnez la section pour rester lié à l'estimation"
+  },
   "contextMenu": {
     "addPoint": "Ajouter un point",
     "split": "Fractionner",
@@ -69,15 +76,8 @@
     "nameLabel": "Nom"
   },
   "linkedView": {
-    "secondStepInstructions": {
-      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",
-      "nextButton": "Suivant",
-      "cancelButton": "Annuler"
-    },
-    "firstStepInstructions": {
-      "content": "Placez le premier nœud sur le dessin.",
-      "cancelButton": "Annuler"
-    }
+    "secondStepInstructions": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud.",
+    "firstStepInstructions": "Placez le premier nœud sur le dessin."
   },
   "projectsWithoutConnect": {
     "title": "Ajouter une image",
@@ -209,11 +209,11 @@
     "ignorePathways": "Ignorer les chemins",
     "orthogonalRoute": "Itinéraire orthogonale",
     "directRoute": "Itinéraire direct",
+    "directRoutes": "Itinéraires directs",
     "multipleRoutes": "Plusieurs itinéraires",
     "orthogonalRoutes": "Voies orthogonales",
     "snackbar": {
       "selectEndpoint": "Sélectionnez le point de terminaison auquel vous souhaitez vous connecter.",
-      "cancelButton": "Annuler",
       "createEndpointOnDrawing": "Dessinez et nommez le nouveau point de terminaison auquel vous souhaitez vous connecter."
     },
     "toast": {

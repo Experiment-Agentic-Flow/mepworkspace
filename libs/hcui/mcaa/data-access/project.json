@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/mcaa/data-access/jest.config.ts"
+        "jestConfig": "libs/hcui/mcaa/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/mcaa/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-mcaa-data-access"]
     }

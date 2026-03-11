@@ -533,7 +533,7 @@ describe('AssembliesEffects', () => {
         expect(effect.searchForItems$).toBeObservable(
           hot('-a-|', { a: AssembliesActions.searchForItemsFailure({ error: errorResponse }) })
         );
-        expect(toastSpy).toBeCalledTimes(1);
+        expect(toastSpy).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -786,7 +786,7 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
-        expect(spy).toBeCalledWith(discoveryItemsResponse, LaborUnits.TrimbleLabor);
+        expect(spy).toHaveBeenCalledWith(discoveryItemsResponse, LaborUnits.TrimbleLabor);
       });
     });
 
@@ -853,7 +853,7 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
-        expect(updateDiscoveryItemsWithCustomPropertiesSpy).toBeCalledWith([discoveryItem], LaborUnits.TrimbleLabor);
+        expect(updateDiscoveryItemsWithCustomPropertiesSpy).toHaveBeenCalledWith([discoveryItem], LaborUnits.TrimbleLabor);
       });
     });
   });
@@ -947,6 +947,7 @@ describe('AssembliesEffects', () => {
       const assembliesResponse = of([
         {
           id: '854925',
+          key: 'A1',
           description: 'Asset',
           created: '10.02.2023',
           modified: '10.02.2023',
@@ -954,6 +955,7 @@ describe('AssembliesEffects', () => {
         },
         {
           id: '466752',
+          key: 'A2',
           description: 'Asset Creation ',
           created: '09.02.2023',
           modified: '09.02.2023',
@@ -983,12 +985,14 @@ describe('AssembliesEffects', () => {
       const assembliesResponse = of([
         {
           id: '854925',
+          key: 'A1',
           description: 'Asset',
           created: '10.02.2023',
           modified: '10.02.2023',
         },
         {
           id: '466752',
+          key: 'A2',
           description: 'Asset Creation ',
           created: '09.02.2023',
           modified: '09.02.2023',

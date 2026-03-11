@@ -11,24 +11,28 @@
             (onItemClick)="handleItemClick($event)"
           >
             <div class="menu-item" *dxTemplate="let item of 'items'">
-              <div class="menu-item-container" [ngClass]="{ 'selected': item.name === selectedItem }">
-                <div *ngIf="item.name === selectedItem" class="selected-item-border"></div>
+              <div class="menu-item-container" [ngClass]="{ selected: item.name === selectedItem }">
+                @if (item.name === selectedItem) {
+                  <div class="selected-item-border"></div>
+                }
                 <img class="item-icon" src="assets/img/IconmenuItems.png" alt="logo" />
                 {{ item.name }}
               </div>
-              <div *ngIf="item.hasSubItems">
-                <div
-                  *ngFor="let subItem of item.subItems"
-                  class="subItems-container"
-                  (click)="handleSubItemClick($event, subItem)"
-                >
-                  <div class="menu-item-container" [ngClass]="{ 'selected': subItem === selectedItem }">
-                    <div *ngIf="subItem === selectedItem" class="selected-item-border"></div>
-                    <img class="item-icon" src="assets/img/IconmenuItems.png" alt="logo" />
-                    {{ subItem }}
-                  </div>
+              @if (item.hasSubItems) {
+                <div>
+                  @for (subItem of item.subItems; track subItem) {
+                    <div class="subItems-container" (click)="handleSubItemClick($event, subItem)">
+                      <div class="menu-item-container" [ngClass]="{ selected: subItem === selectedItem }">
+                        @if (subItem === selectedItem) {
+                          <div class="selected-item-border"></div>
+                        }
+                        <img class="item-icon" src="assets/img/IconmenuItems.png" alt="logo" />
+                        {{ subItem }}
+                      </div>
+                    </div>
+                  }
                 </div>
-              </div>
+              }
             </div>
           </dx-menu>
         </div>
@@ -41,15 +45,18 @@
           <h2 class="system-type-title">{{ this.title }}</h2>
           <sysque-text-button [button]="importSystemsButtonValues" />
           <div class="list-container">
-            <div *ngFor="let column of data.columnsName; let i = index">
-              <modus-checkbox
-                *ngIf="i === 0 && exportButtonClicked"
-                (checkboxClick)="onCheckboxChange($event)"
-                class="checkbox-container"
-                unchecked
-              ></modus-checkbox>
-              {{ column }}
-            </div>
+            @for (column of data.columnsName; track column; let i = $index) {
+              <div>
+                @if (i === 0 && exportButtonClicked) {
+                  <modus-checkbox
+                    (checkboxClick)="onCheckboxChange($event)"
+                    class="checkbox-container"
+                    unchecked
+                  ></modus-checkbox>
+                }
+                {{ column }}
+              </div>
+            }
           </div>
           <dx-list
             [height]="500"
@@ -91,9 +98,11 @@
 
           <sysque-text-button [button]="addButtonValues" />
           <div class="export-container">
-            <div *ngIf="exportButtonClicked" class="cancel-request-button-container">
-              <sysque-text-button [button]="cancelRequestButtonValues"></sysque-text-button>
-            </div>
+            @if (exportButtonClicked) {
+              <div class="cancel-request-button-container">
+                <sysque-text-button [button]="cancelRequestButtonValues"></sysque-text-button>
+              </div>
+            }
             <div class="export-button-container">
               <sysque-text-button [button]="exportSystemsButtonValues"></sysque-text-button>
             </div>
@@ -102,7 +111,9 @@
       </div>
     </div>
     <div style="width: 100%; padding-left: 12px; padding-right: 12px">
-      <alert *ngIf="showWarning" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      @if (showWarning) {
+        <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      }
     </div>
   </div>
   <div class="bottom-container">

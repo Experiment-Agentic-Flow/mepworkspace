@@ -1,0 +1,58 @@
+@if (visible()) {
+  <div class="suggestion-overlay" [class.collapsed]="collapsed()" [class.compact]="isCompact()">
+    <!-- Header with selection count -->
+    <div class="overlay-header" (click)="toggleCollapsed()">
+      <div class="header-left">
+        <modus-wc-icon name="cursor" decorative size="sm"></modus-wc-icon>
+        <span class="header-title">Auto Select</span>
+      </div>
+      <div class="header-right">
+        @if (pathSelectionMode()) {
+          <span class="header-path-hint">Click end element… <kbd>Esc</kbd></span>
+        } @else {
+          <span class="header-count">{{ selectionLabel() }}</span>
+        }
+        <modus-wc-icon
+          [name]="collapsed() ? 'chevron_up' : 'chevron_down'"
+          decorative
+          size="sm"
+          class="collapse-icon">
+        </modus-wc-icon>
+      </div>
+    </div>
+
+    @if (!collapsed()) {
+      <div class="overlay-body">
+        <!-- Transient status message -->
+        @if (statusMessage()) {
+          <div class="status-section">
+            <div class="status-message" [class.status-info]="statusType() === 'info'"
+                 [class.status-success]="statusType() === 'success'"
+                 [class.status-error]="statusType() === 'error'">
+              {{ statusMessage() }}
+            </div>
+          </div>
+        }
+
+        <!-- Keyboard Shortcuts -->
+        <div class="shortcuts-section">
+          <div class="shortcut-item">
+            <kbd>R</kbd>
+            <span class="shortcut-label">Grow selection forward</span>
+            <modus-wc-icon name="arrow_right" decorative size="sm" class="direction-forward"></modus-wc-icon>
+          </div>
+          <div class="shortcut-item">
+            <kbd>T</kbd>
+            <span class="shortcut-label">Grow selection backward</span>
+            <modus-wc-icon name="arrow_left" decorative size="sm" class="direction-backward"></modus-wc-icon>
+          </div>
+          <div class="shortcut-item" [class.active]="pathSelectionMode()">
+            <kbd>P</kbd>
+            <span class="shortcut-label">Select path to element</span>
+            <modus-wc-icon name="pin" decorative size="sm" class="direction-pin"></modus-wc-icon>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

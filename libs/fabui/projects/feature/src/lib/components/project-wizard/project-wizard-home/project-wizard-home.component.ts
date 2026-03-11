@@ -2,12 +2,18 @@ import { CommonModule } from '@angular/common';
 import { Component, effect, inject, input, InputSignal, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
 type IntegrationsPreference = 'include' | 'skip';
 type HomeFormGroup = FormGroup<{
 	preference: FormControl<IntegrationsPreference>;
+}>;
+type HomeOption = Readonly<{
+	value: IntegrationsPreference;
+	labelKey: string;
+	descriptionKey: string;
+	featureKeys: readonly string[];
 }>;
 
 @Component({
@@ -31,31 +37,27 @@ export class ProjectWizardHomeComponent {
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
-	private readonly transloco = inject(TranslocoService);
 
-  readonly formLabel = this.transloco.translate('projects.wizard.steps.home.formLabel');
-  readonly formDescription = this.transloco.translate('projects.wizard.steps.home.formDescription');
-
-	readonly options: ReadonlyArray<{ value: IntegrationsPreference; label: string; description: string; features: string[] }> = [
+	readonly options: readonly HomeOption[] = [
 		{
 			value: 'include',
-			label: this.transloco.translate('projects.wizard.steps.home.connectExistingLabel'),
-			description: this.transloco.translate('projects.wizard.steps.home.connectExistingDescription'),
-      features: [
-        this.transloco.translate('projects.wizard.steps.home.connectExistingFeature1'),
-        this.transloco.translate('projects.wizard.steps.home.connectExistingFeature2'),
-        this.transloco.translate('projects.wizard.steps.home.connectExistingFeature3')
-      ],
+			labelKey: 'connectExistingLabel',
+			descriptionKey: 'connectExistingDescription',
+			featureKeys: [
+				'connectExistingFeature1',
+				'connectExistingFeature2',
+				'connectExistingFeature3',
+			],
 		},
 		{
 			value: 'skip',
-			label: this.transloco.translate('projects.wizard.steps.home.newProjectLabel'),
-			description: this.transloco.translate('projects.wizard.steps.home.newProjectDescription'),
-      features: [
-        this.transloco.translate('projects.wizard.steps.home.newProjectFeature1'),
-        this.transloco.translate('projects.wizard.steps.home.newProjectFeature2'),
-        this.transloco.translate('projects.wizard.steps.home.newProjectFeature3')
-      ],
+			labelKey: 'newProjectLabel',
+			descriptionKey: 'newProjectDescription',
+			featureKeys: [
+				'newProjectFeature1',
+				'newProjectFeature2',
+				'newProjectFeature3',
+			],
 		},
 	];
 

@@ -32,5 +32,12 @@
     "lessThanOrEqual": "Less than or equal to",
     "greaterThanOrEqual": "Greater than or equal to",
     "between": "Between"
+  },
+  "contextMenu": {
+    "sortAscending": "Sort Ascending",
+    "sortDescending": "Sort Descending",
+    "clearSorting": "Clear Sorting",
+    "fitContent": "Fit Content",
+    "fitContentAllColumns": "Fit Content (all columns)"
   }
 }

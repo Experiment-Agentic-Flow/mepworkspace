@@ -13,8 +13,8 @@ import { ProjectsService } from "./projects.service";
 })
 export class ProjectsResolverService  {
   constructor(
-    private actions$: Actions,
-    private projectsService: ProjectsService,
+    private readonly actions$: Actions,
+    private readonly projectsService: ProjectsService,
   ) {}
 
   resolve() {

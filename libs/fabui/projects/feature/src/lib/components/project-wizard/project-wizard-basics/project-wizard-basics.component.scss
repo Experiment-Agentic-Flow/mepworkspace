@@ -1,74 +1,155 @@
 .wizard-step-form {
   display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  @media (max-width: 1200px) {
+    flex-direction: column;
+  }
+}
+
+.wizard-step-form__col1 {
+  min-width: 16rem;
+  display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
+}
+
+.wizard-step-form__col2 {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .wizard-step-form__fieldset {
   margin: 0;
   padding: 1rem;
-  border-radius: 0.75rem;
-  border: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+  border-radius: var(--rounded-box);
+  background-color: var(--modus-wc-color-base-100);
+  border: 0px solid var(--modus-wc-color-base-200);
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
 }
 
 .wizard-step-form__legend {
   font-weight: 600;
-  margin-bottom: 0.75rem;
+	font-size: 1.1rem;
+  width: auto;
+  padding: 0 0.5rem;
 }
 
 .wizard-step-form__grid {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+
+  & .wizard-step-form__field-group {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+
+    & .wizard-step-form__field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+
+      & .wizard-step-form__label {
+        font-weight: 500;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+
+        & .input-required {
+          color: var(--fab-color-status-error);
+        }
+      }
+      & input[type="text"],
+      & input[type="date"],
+      & select, & textarea {
+        width: 100%;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 }
 
-.wizard-step-form__field-group {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.75rem;
-}
-
+/*
 .wizard-step-form__field {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 0.5rem;
+
+  &.wizard-step-form__option-group {
+    flex-grow: 0;
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+    overflow: hidden;
+    min-width: 40%;
+    max-width: 40%;
+    gap: 0.5rem;
+    padding: 1rem;
+    background-color: var(--modus-wc-color-base-200);
+    border-radius: var(--rounded-box);
+
+    @media (max-width: 768px) {
+      min-width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  &.wizard-step-form__form-group {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    background-color: var(--modus-wc-color-base-100);
+    border-radius: var(--rounded-box);
+    & input[type="text"] {
+      flex-grow: 1;
+    }
+  }
+
+}
+*/
+
+/*--- photo ---*/
+.wizard-step-form__file-dropzone {
+  width: 100% !important;
+  height: auto !important;
 }
 
-.wizard-step-form__label {
-  font-size: 0.875rem;
-  color: #4b5563;
-}
-
-.wizard-step-form__field > input,
-.wizard-step-form__field > select,
-.wizard-step-form__field > textarea {
+.wizard-step-form__photo-preview {
+  position: relative;
   width: 100%;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid #d1d5db;
-  background-color: #ffffff;
-  resize: vertical;
-}
-
-.wizard-step-form__readout {
+  height: 9rem;
+  margin-bottom: 0rem;
+  background-color: var(--modus-wc-color-base-200);
+  text-align: center;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  border: 1px dashed #d1d5db;
-  background-color: #ffffff;
-  min-height: 5rem;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
 }
 
-.wizard-step-form__value {
-  font-weight: 600;
-  color: #111827;
+.wizard-step-form__photo-preview:hover {
+  background-color: var(--modus-wc-color-base-300);
 }
 
-.wizard-step-form__placeholder {
-  color: #9ca3af;
-  font-size: 0.875rem;
+.wizard-step-form__photo-preview-image {
+  border-radius: 0.5rem;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
 }

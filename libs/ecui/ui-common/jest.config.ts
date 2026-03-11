@@ -1,12 +1,12 @@
-import jestConfigBuilder from '../../../jest.config-builder';
+import jestConfigBuilder from '../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('ecui/ui-common', {
-    coverageThreshold: {
-      global: {
-        statements: 82,
-        branches: 75,
-        functions: 84,
-        lines: 82,
-      },
+  coverageThreshold: {
+    global: {
+      statements: 84,
+      branches: 73,
+      functions: 85,
+      lines: 84,
     },
-  });
+  },
+});

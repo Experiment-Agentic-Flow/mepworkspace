@@ -1,13 +1,13 @@
-import { Injectable, inject, Signal } from '@angular/core';
+import { Injectable, Signal, computed, inject, signal } from '@angular/core';
 import {
   createGridOptions,
   createSelectionOptions,
-  createToolbarOptions,
   MEPGridOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
+import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { BreakdownItem } from '@hcworkspace/hcui/closeout/model';
+import { getDefaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Injectable()
 export class CostAllocationWbsGridConfig {
@@ -15,13 +15,17 @@ export class CostAllocationWbsGridConfig {
   private readonly translocoService = inject(TranslocoService);
 
   getGridOptions(
-    dataSource: BreakdownItem[],
-    currencySymbol: Signal<string>,
-    getToBeDistributedAmount: () => number
+    dataSource: WbsCostAllocation[],
+    onCreateNewTag: () => void,
+    onClearClick: () => void,
+    onSelectionChanged: (event: any) => void,
+    selectedItemKeys: Signal<string[]>,
+    onRowUpdating?: (e: any) => void
   ): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
-      keyExpr: 'id',
+      onSelectionChanged: onSelectionChanged,
+      keyExpr: 'tagId',
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
       columnAutoWidth: false,
@@ -29,57 +33,60 @@ export class CostAllocationWbsGridConfig {
       allowColumnReordering: false,
       editing: {
         allowUpdating: true,
-        mode: 'cell'
+        mode: 'cell',
       },
       selection: createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
-        selectAllMode: 'page'
+        selectAllMode: 'page',
       }),
       sorting: {
-        mode: 'none'
+        mode: 'none',
       },
       filterRow: {
-        visible: false
+        visible: false,
       },
       scrolling: {
         mode: 'standard',
-        showScrollbar: 'always'
+        showScrollbar: 'always',
       },
-      summary: {
-        totalItems: [
-          {
-            column: 'breakdown',
-            summaryType: 'count',
-            customizeText: () => {
-              const amount = getToBeDistributedAmount();
-              const formatted = amount.toFixed(2);
-              return 'To be distributed: ' + currencySymbol() + formatted;
-            },
-            alignment: 'right',
-            cssClass: 'allocation-summary-text'
-          },
-          {
-            column: 'percentage',
-            summaryType: 'count',
-            customizeText: () => '',
-            cssClass: 'summary-cell-empty'
-          },
-          {
-            column: 'amount',
-            summaryType: 'count',
-            customizeText: () => '',
-            cssClass: 'summary-cell-empty'
-          },
-          {
-            column: 'containsTakeoffs',
-            summaryType: 'count',
-            customizeText: () => '',
-            cssClass: 'summary-cell-empty'
-          }
-        ] as any[]
-      }
+      toolbarOptions: {
+        visible: true,
+        showColumnGrouping: false,
+        reorderItems: {
+          isVisible: signal(false),
+          isDisabled: signal(false),
+        },
+        items: [
+          getDefaultCustomButtonToolbarItem({
+            id: 'wbs-clear',
+            itemClicked: () => onClearClick(),
+            templateCssClass: 'theme-btn-text-primary btn-clear-selection',
+            text: this.translocoService.translate('closeoutFeature.wbsCostAllocation.clear'),
+            isDisabled: computed(() => selectedItemKeys().length === 0),
+            tooltip: computed(() =>
+              selectedItemKeys().length > 0
+                ? this.translocoService.translate('closeoutFeature.wbsCostAllocation.clearValuesTooltip')
+                : this.translocoService.translate('closeoutFeature.wbsCostAllocation.clearValuesTooltipDisabled')
+            ),
+            location: 'after',
+          }),
+        ],
+        showColumnPicker: false,
+      },
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: this.translocoService.translate('closeoutFeature.wbsCostAllocation.noBreakdowns'),
+        message: this.translocoService.translate('closeoutFeature.wbsCostAllocation.noBreakdownsMessage'),
+        showOnlyOnInitialLoad: false,
+        buttonText: this.translocoService.translate('closeoutFeature.wbsCostAllocation.newBreakdownTag'),
+        buttonAction: onCreateNewTag,
+      },
     });
+
+    if (onRowUpdating) {
+      options.onRowUpdating = onRowUpdating;
+    }
 
     return options;
   }

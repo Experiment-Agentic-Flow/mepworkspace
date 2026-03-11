@@ -3,16 +3,24 @@ import { ProjectsState, PROJECTS_FEATURE_KEY } from './projects.reducer';
 
 const getProjectsState = createFeatureSelector<ProjectsState>(PROJECTS_FEATURE_KEY);
 const getProjects = createSelector(getProjectsState, (state) => state.projects);
+const getSelectedProject = createSelector(getProjectsState, (state) => state.selectedProject);
+const getSelectedProjectLoading = createSelector(getProjectsState, (state) => state.selectedProjectLoading);
 const getTotalProjectCount = createSelector(getProjectsState, (state) => state.totalProjectCount);
+const getTotalAssembliesCount = createSelector(getProjectsState, (state) => state.totalAssembliesCount);
 const getTotalActiveProjects = createSelector(getProjectsState, (state) => state.totalActiveProjects);
 const getTotalAvgCompletion = createSelector(getProjectsState, (state) => state.totalAvgCompletion);
+const getPagination = createSelector(getProjectsState, (state) => state.pagination);
 const getLoading = createSelector(getProjectsState, (state) => state.loading);
 const getError = createSelector(getProjectsState, (state) => state.error);
 export const projectsQuery = {
   getProjects,
+  getSelectedProject,
+  getSelectedProjectLoading,
   getTotalProjectCount,
+  getTotalAssembliesCount,
   getTotalActiveProjects,
   getTotalAvgCompletion,
+  getPagination,
   getLoading,
   getError,
 };

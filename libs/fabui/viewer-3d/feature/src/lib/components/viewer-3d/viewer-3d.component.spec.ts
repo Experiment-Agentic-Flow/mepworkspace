@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Viewer3DComponent } from './viewer-3d.component';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
-import { BehaviorSubject } from 'rxjs';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { BehaviorSubject } from 'rxjs';
+import { Viewer3DComponent } from './viewer-3d.component';
 
 describe('Viewer3DComponent', () => {
   let component: Viewer3DComponent;
@@ -13,7 +13,7 @@ describe('Viewer3DComponent', () => {
   // Subjects for mocking observables
   let billOfMaterialsSubject: BehaviorSubject<BOMItem[]>;
   let loadingSubject: BehaviorSubject<boolean>;
-  let errorSubject: BehaviorSubject<string | null>;
+  let errorSubject: BehaviorSubject<{ message: string } | null>;
 
   // Mock data
   const mockBillOfMaterials: BOMItem[] = [
@@ -52,14 +52,14 @@ describe('Viewer3DComponent', () => {
       status: 'shipped',
       weight: 35.0,
       size: '18 inch x 12 inch',
-},
+    },
   ];
 
   beforeEach(async () => {
     // Initialize behavior subjects
     billOfMaterialsSubject = new BehaviorSubject<BOMItem[]>([]);
     loadingSubject = new BehaviorSubject<boolean>(false);
-    errorSubject = new BehaviorSubject<string | null>(null);
+    errorSubject = new BehaviorSubject<{ message: string } | null>(null);
 
     // Create mock facade
     mockViewer3DFacade = {
@@ -80,11 +80,8 @@ describe('Viewer3DComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: Viewer3DFacade, useValue: mockViewer3DFacade }
-      ],
-    })
-    .compileComponents();
+      providers: [{ provide: Viewer3DFacade, useValue: mockViewer3DFacade }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Viewer3DComponent);
     component = fixture.componentInstance;
@@ -138,7 +135,7 @@ describe('Viewer3DComponent', () => {
       const newFixture = TestBed.createComponent(Viewer3DComponent);
       const newComponent = newFixture.componentInstance;
 
-      errorSubject.next('Network error');
+      errorSubject.next({ message: 'Network error' });
       tick();
 
       expect(newComponent.error()).toBe('Network error');
@@ -171,6 +168,18 @@ describe('Viewer3DComponent', () => {
 
     it('should only call getBillOfMaterials once', () => {
       component.ngOnInit();
+      expect(mockViewer3DFacade.getBillOfMaterials).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onRetryOrRefresh', () => {
+    it('should call getBillOfMaterials on facade', () => {
+      component.onRetryOrRefresh();
+      expect(mockViewer3DFacade.getBillOfMaterials).toHaveBeenCalled();
+    });
+
+    it('should only call getBillOfMaterials once', () => {
+      component.onRetryOrRefresh();
       expect(mockViewer3DFacade.getBillOfMaterials).toHaveBeenCalledTimes(1);
     });
   });

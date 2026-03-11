@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { map, Subject, merge } from 'rxjs';
+import { map, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
@@ -16,7 +16,6 @@ import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
  */
 @Injectable({ providedIn: 'any' })
 export class QuantityTakeoffManagerFacade {
-  isTakeoffManagerLoaded$ = this.store.select(quantityTakeoffManagerQuery.getTakeoffManagerLoaded);
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
@@ -61,7 +60,11 @@ export class QuantityTakeoffManagerFacade {
       map(() => ({ isSuccess: false }))
     )
   );
-  private destroy$ = new Subject<void>();
+
+  loadTakeoffManager$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.loadTakeoffManager));
+
+  takeoffManagerLoadedSuccess$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess));
+
   constructor(
     private store: Store<any>,
     private actions$: Actions
@@ -73,10 +76,6 @@ export class QuantityTakeoffManagerFacade {
 
   clearRowSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearRowSelection());
-  }
-
-  resetIsTakeoffManagerLoaded() {
-    this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }
 
   resetIsTakeoffItemDeleted() {
@@ -140,13 +139,21 @@ export class QuantityTakeoffManagerFacade {
   }
 
   createDeleteTakeoffEntrySignalRConnection() {
-    this.store.dispatch(
-      quantityTakeoffManagerAction.createDeleteTakeoffEntrySignalRConnection()
-    );
+    this.store.dispatch(quantityTakeoffManagerAction.createDeleteTakeoffEntrySignalRConnection());
   }
 
   disconnectDeleteTakeoffEntrySignalR() {
     this.store.dispatch(quantityTakeoffManagerAction.disconnectDeleteTakeoffEntrySignalR());
+  }
+
+  createSaveTakeoffWithAnnotationsSignalRConnection() {
+    this.store.dispatch(
+      quantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection()
+    );
+  }
+
+  disconnectSaveTakeoffWithAnnotationsSignalR() {
+    this.store.dispatch(quantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR());
   }
 
   updateTakeoffEntry(
@@ -155,10 +162,10 @@ export class QuantityTakeoffManagerFacade {
     parentToUpdate?: ConnectFileItem
   ) {
     this.store.dispatch(
-      quantityTakeoffManagerAction.updateTakeoffEntry({ 
+      quantityTakeoffManagerAction.updateTakeoffEntry({
         itemToUpdate,
         propertyName,
-        parentToUpdate 
+        parentToUpdate,
       })
     );
   }
@@ -167,7 +174,11 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
   }
 
-  ngOnDestroy() {
-    this.destroy$.next();
+  loadTakeoffManager(parentId?: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.loadTakeoffManager({ parentId }));
+  }
+
+  takeoffManagerLoadedSuccess(parentId?: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess({ parentId }));
   }
 }

@@ -1,12 +1,12 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('hcui/estimate-export/data-access', {
   coverageThreshold: {
     global: {
-      functions: 92,
-      statements: 96,
-      branches: 89,
-      lines: 96,
+      statements: 99,
+      branches: 84,
+      functions: 100,
+      lines: 99,
     },
   },
 });

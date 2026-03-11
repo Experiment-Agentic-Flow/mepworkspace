@@ -1,6 +1,5 @@
 import { SafeUrl } from "@angular/platform-browser";
 import { ProjectBaseDto } from './project-base';
-import { ProjectItemTypes } from "./project-item-types";
 
 export class ProjectDto extends ProjectBaseDto {
     static constraints = {
@@ -42,11 +41,4 @@ export class ProjectDto extends ProjectBaseDto {
 export class ProjectToCreate extends ProjectDto {
     pickedConnectProjectId: string;
     mappedFolderNames: {[name: string]: string;}
-}
-
-export class UpdateItemDesc {
-    projectId: string;
-    connectId: string;
-    value: string;
-    itemType: ProjectItemTypes;
 }

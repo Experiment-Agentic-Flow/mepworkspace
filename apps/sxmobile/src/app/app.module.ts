@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { provideAnimations } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import {
@@ -67,9 +67,7 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
   imports: [
     AppEndpointModule,
     BrowserModule,
-    BrowserAnimationsModule,
     CommonModule,
-    HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
@@ -161,6 +159,8 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
       loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
+    provideAnimations(),
+    provideHttpClient(withInterceptorsFromDi()),
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

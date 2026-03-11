@@ -91,6 +91,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextFromLayerList(int index) => ActionsHelper.ReturnText(_byManageLayersList, index: index);
 
+    public void WaitUntilLayerByIndexIsVisible(int index) => WaitHelper.WaitUntilElementAtIndexIsVisible(_byManageLayersList, index: index);
+
     public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(_byNewLayerNameField, newLayerNameField);
 
     public void WaitUntilCloseLayerSliderButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byCloseLayerSliderButton);
@@ -103,6 +105,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToolbarLayerDropdown);
 
+    public void WaitUntilLayerNameFieldIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byNewLayerNameField);
+
+    public void WaitUntilLayerSliderIsClosed() => WaitHelper.WaitUntilElementIsInvisible(_byCloseLayerSliderButton);
+
+    public void WaitUntilNewLayerNameFieldIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewLayerNameField);
+    public void WaitUntilNewLayerNameFieldIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byNewLayerNameField);
+    public void WaitUntilConfirmImportButtonIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byConfirmImportButton);
     #endregion Methods
   }
 }

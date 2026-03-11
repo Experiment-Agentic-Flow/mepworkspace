@@ -32,7 +32,7 @@ validateDevExtremeLicense();
 export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('toast') toastComponent!: CustomToastComponent;
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
 
   tabletView = false;
@@ -41,19 +41,20 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   navigationBar: boolean = false;
   search: boolean = false;
   isSidebarExpanded: boolean = false;
+  windowRef = window;
 
   constructor(
-    private router: Router,
+    private readonly router: Router,
     public navigationStateService: NavigationStateService,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: SxmobileProjectsFacade,
-    private projectsService: ProjectsService,
-    private aptrinsicService: AptrinsicService,
-    private activatedRoute: ActivatedRoute,
+    private readonly mepAuthenticateFacade: MepAuthenticateFacade,
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly projectsService: ProjectsService,
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade,
-    private requisitionsFacade: SxmobileRequisitionsFacade,
-    private swUpdate: SwUpdate,
-    private customToastControlService: CustomToastControlService
+    private readonly requisitionsFacade: SxmobileRequisitionsFacade,
+    private readonly swUpdate: SwUpdate,
+    private readonly customToastControlService: CustomToastControlService
   ) {}
 
   ngOnInit() {
@@ -173,7 +174,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.swUpdate.versionUpdates.subscribe((event) => {
       if (event.type === 'VERSION_READY') {
         alert('A new version is available. The page will now reload.');
-        window.location.reload();
+        this.windowRef.location.reload();
       }
     });
   }

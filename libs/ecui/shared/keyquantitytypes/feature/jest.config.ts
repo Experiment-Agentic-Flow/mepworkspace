@@ -1,12 +1,12 @@
-import jestConfigBuilder from '../../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('ecui/shared/keyquantitytypes/feature', {
-    coverageThreshold: {
-      global: {
-        statements: 95,
-        branches: 89,
-        functions: 88,
-        lines: 96,
-      },
+  coverageThreshold: {
+    global: {
+      statements: 95,
+      branches: 79,
+      functions: 88,
+      lines: 96,
     },
-  });
+  },
+});

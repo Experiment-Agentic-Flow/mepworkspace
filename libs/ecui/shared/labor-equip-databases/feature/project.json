@@ -5,6 +5,11 @@
   "sourceRoot": "libs/ecui/shared/labor-equip-databases/feature/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,14 +23,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/ecui/shared/labor-equip-databases/feature/jest.config.ts"
+        "jestConfig": "libs/ecui/shared/labor-equip-databases/feature/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/labor-equip-databases/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-labor-equip-databases-feature"]
-    }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
     }
   }
 }

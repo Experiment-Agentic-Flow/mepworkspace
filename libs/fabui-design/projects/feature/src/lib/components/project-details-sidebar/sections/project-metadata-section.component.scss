@@ -1,0 +1,37 @@
+// ============================================================
+// Project Metadata Section Component
+// Styles moved from parent ::ng-deep to component encapsulation
+// ============================================================
+
+@use 'sidebar-detail-item' as *;
+
+.details-section {
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.metadata-section {
+    .detail-item {
+      margin-bottom: 0.5rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .details-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+    margin: 0 0 0.375rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+@include sidebar-detail-item;
+
+// Dark mode handled automatically via --fab-* global variables

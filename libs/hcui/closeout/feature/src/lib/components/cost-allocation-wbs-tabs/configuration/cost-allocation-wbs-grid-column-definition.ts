@@ -2,7 +2,8 @@ import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { featureScopeName } from '../../../transloco.scope';
 
 @Injectable()
 export class CostAllocationWbsGridColumnDefinition {
@@ -17,45 +18,43 @@ export class CostAllocationWbsGridColumnDefinition {
   }
 
   private setupSubscriptions(): void {
-    this.hcuiEstimatesApi.currencySymbol$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((symbol) => {
-        this.currencySymbol = symbol;
-      });
+    this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((symbol) => {
+      this.currencySymbol = symbol;
+    });
   }
 
   getColumns(): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
-      this.getBreakdownColumn(),
-      this.getPercentageColumn(),
-      this.getAmountColumn(),
-      this.getContainsTakeoffsColumn()
+      this.getTagNameColumn(),
+      this.getAllocatedPercentageColumn(),
+      this.getAllocatedCostColumn(),
+      this.getContainsTakeoffsColumn(),
     ];
 
     return columns;
   }
 
-  private getBreakdownColumn(): MEPColumnOptions {
+  private getTagNameColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'breakdown',
-      caption: 'Breakdown',
+      dataField: 'tagName',
+      caption: 'Breakdown', //todo: translation
       allowEditing: false,
       allowFiltering: false,
       allowSorting: false,
       allowResizing: false,
       allowReordering: false,
-      minWidth: 200
+      minWidth: 200,
     });
   }
 
-  private getPercentageColumn(): MEPColumnOptions {
+  private getAllocatedPercentageColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'percentage',
+      dataField: 'allocatedPercentage',
       caption: '%',
       dataType: 'number',
       format: {
         type: 'fixedPoint',
-        precision: 2
+        precision: 3,
       },
       alignment: 'right',
       allowEditing: true,
@@ -65,21 +64,28 @@ export class CostAllocationWbsGridColumnDefinition {
       allowReordering: false,
       width: 140,
       editorOptions: {
-        min: 0,
-        max: 100,
-        step: 0.01
-      }
+        format: '#0.000',
+        step: 0,
+        validationMessageMode: 'auto'
+      },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 100.0,
+          message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationPercent`),
+        }),
+      ],
     });
   }
 
-  private getAmountColumn(): MEPColumnOptions {
+  private getAllocatedCostColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'amount',
+      dataField: 'allocatedCost',
       caption: this.currencySymbol || '$',
       dataType: 'number',
       format: {
         type: 'fixedPoint',
-        precision: 2
+        precision: 2,
       },
       alignment: 'right',
       allowEditing: true,
@@ -87,15 +93,15 @@ export class CostAllocationWbsGridColumnDefinition {
       allowSorting: false,
       allowResizing: false,
       allowReordering: false,
-      visible: false,
-      width: 140
+      visible: true,
+      width: 140,
     });
   }
 
   private getContainsTakeoffsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'containsTakeoffs',
-      caption: 'Contains Takeoffs',
+      caption: 'Contains Takeoffs', //todo: translation
       dataType: 'string',
       allowEditing: false,
       alignment: 'center',
@@ -107,7 +113,7 @@ export class CostAllocationWbsGridColumnDefinition {
       calculateCellValue: (rowData: any) => {
         return rowData.containsTakeoffs === true ? '✓' : '';
       },
-      cssClass: 'contains-takeoffs-column'
+      cssClass: 'contains-takeoffs-column',
     });
   }
 }
