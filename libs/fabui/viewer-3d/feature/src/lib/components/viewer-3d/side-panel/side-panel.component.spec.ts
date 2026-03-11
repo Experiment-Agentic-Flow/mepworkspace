@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SimpleChange } from '@angular/core';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { SidePanelComponent } from './side-panel.component';
 
@@ -267,6 +267,25 @@ describe('SidePanelComponent', () => {
 
     const event = { fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent;
     component.onGridOptionChanged(event);
+    tick();
+
+    expect(channel.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'GRID_STATE_CHANGE',
+        payload: state,
+      })
+    );
+  }));
+
+  it('should broadcast grid state when selectedRowKeys changes', fakeAsync(() => {
+    const channel = BroadcastChannelMock.instances[0];
+    const state = { selectedRowKeys: ['1', '2'] };
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue(state),
+      hideColumnChooser: jest.fn(),
+    };
+
+    component.onGridOptionChanged({ fullName: 'selectedRowKeys' } as DxDataGridTypes.OptionChangedEvent);
     tick();
 
     expect(channel.postMessage).toHaveBeenCalledWith(

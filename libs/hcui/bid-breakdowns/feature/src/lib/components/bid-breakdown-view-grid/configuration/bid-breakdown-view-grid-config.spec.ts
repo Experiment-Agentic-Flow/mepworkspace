@@ -1,7 +1,6 @@
 import { signal, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -51,75 +50,6 @@ describe('BidBreakdownViewGridConfig', () => {
     { dataField: 'overheadPerQty', caption: 'Overhead/Qty' },
     { dataField: 'markupPerQty', caption: 'Markup/Qty' },
     { dataField: 'adjustmentsPerQty', caption: 'Adjustments/Qty' },
-  ];
-
-  const mockBidBreakdownViewData: BidBreakdownView[] = [
-    {
-      description: 'Test Item 1',
-      total: 1000,
-      totalPerQty: 10,
-      quantity: 100,
-      totalMaterialAndLabor: 800,
-      material: 500,
-      totalLaborHrs: 10.5,
-      totalLabor: 300,
-      labor: 250,
-      laborHrs: 8.333,
-      laborFact: 25,
-      laborFactHrs: 0.833,
-      indLabor: 25,
-      indLaborHrs: 0.833,
-      equipment: 50,
-      genExp: 50,
-      subcontractors: 0,
-      quotes: 0,
-      adjustments: 0,
-      overhead: 75,
-      markup: 75,
-      materialPerQty: 5,
-      totalLaborPerQty: 3,
-      totalMaterialAndLaborPerQty: 8,
-      equipmentPerQty: 0.5,
-      genExpPerQty: 0.5,
-      subcontractorsPerQty: 0,
-      quotesPerQty: 0,
-      overheadPerQty: 0.75,
-      markupPerQty: 0.75,
-      adjustmentsPerQty: 0,
-    },
-    {
-      description: 'Test Item 2',
-      total: 500,
-      totalPerQty: 5,
-      quantity: 100,
-      totalMaterialAndLabor: 400,
-      material: 250,
-      totalLaborHrs: 5.25,
-      totalLabor: 150,
-      labor: 125,
-      laborHrs: 4.167,
-      laborFact: 12.5,
-      laborFactHrs: 0.416,
-      indLabor: 12.5,
-      indLaborHrs: 0.416,
-      equipment: 25,
-      genExp: 25,
-      subcontractors: 0,
-      quotes: 0,
-      adjustments: 0,
-      overhead: 37.5,
-      markup: 37.5,
-      materialPerQty: 2.5,
-      totalLaborPerQty: 1.5,
-      totalMaterialAndLaborPerQty: 4,
-      equipmentPerQty: 0.25,
-      genExpPerQty: 0.25,
-      subcontractorsPerQty: 0,
-      quotesPerQty: 0,
-      overheadPerQty: 0.375,
-      markupPerQty: 0.375,
-      adjustmentsPerQty: 0,
-    },
   ];
 
   beforeEach(() => {
@@ -173,11 +103,8 @@ describe('BidBreakdownViewGridConfig', () => {
 
   describe('getGridOptions', () => {
     it('should return properly configured grid options', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
-
+      const gridOptions = service.getGridOptions();
       expect(gridOptions).toBeDefined();
-      expect(gridOptions.dataSource).toBeDefined();
-      expect(gridOptions.dataSource).toBe(mockBidBreakdownViewData);
       expect(gridOptions.height).toBe('100%');
       expect(gridOptions.editing.allowUpdating).toBe(false);
       expect(gridOptions.sorting.mode).toBe('multiple');
@@ -188,25 +115,68 @@ describe('BidBreakdownViewGridConfig', () => {
   });
 
   describe('toolbar options', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
     it('should have toolbar options defined', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions();
 
       expect(gridOptions.toolbarOptions).toBeDefined();
       expect(gridOptions.toolbarOptions.visible).toBe(true);
       expect(gridOptions.toolbarOptions.showColumnPicker).toBe(true);
       expect(gridOptions.toolbarOptions.columnPickerLocation).toBe('right');
     });
+
+    it('should configure download BidBreakdown button toolbar item', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.toolbarOptions.items).toBeDefined();
+      expect(gridOptions.toolbarOptions.items).toHaveLength(2);
+
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
+      expect(exportButton.id).toBe('downloadBidBreakdown');
+      expect(exportButton.dataProductId).toBe('downloadBidBreakdownButton');
+      expect(exportButton.template).toBe('customHtmlAction');
+      expect(exportButton.htmlTemplateRef).toBeNull();
+      expect(exportButton.disabled).toBe(false);
+    });
+
+    it('should translate tooltip text for download BidBreakdown button', () => {
+      jest.spyOn(mockTranslocoService, 'translate').mockReturnValue('Download bid breakdown');
+      const gridOptions = service.getGridOptions();
+
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
+      expect(exportButton.tooltipText).toBe('Download bid breakdown');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(expect.stringContaining('export.downloadTooltip'));
+    });
+
+    it('should set htmlTemplateRef on toolbar item when a template is provided', () => {
+      const mockTemplate = {} as TemplateRef<unknown>;
+      const gridOptions = service.getGridOptions(undefined, mockTemplate);
+
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
+      expect(exportButton.htmlTemplateRef).toBe(mockTemplate);
+    });
+
+    it('should use custom html toolbar template for local icon rendering', () => {
+      const gridOptions = service.getGridOptions();
+
+      const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
+      expect(exportButton.template).toBe('customHtmlAction');
+      expect(exportButton.htmlTemplateRef).toBeNull();
+    });
   });
 
   describe('currency symbol', () => {
     it('should set currencySymbol based on region service', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions();
 
       expect(mockRegionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalled();
       expect(gridOptions.currencySymbol).toBe('$');
 
       jest.spyOn(mockRegionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue('£');
-      const gridOptionsWithPound = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptionsWithPound = service.getGridOptions();
 
       expect(gridOptionsWithPound.currencySymbol).toBe('£');
     });
@@ -214,7 +184,7 @@ describe('BidBreakdownViewGridConfig', () => {
 
   describe('columns', () => {
     it('should retrieve and set columns from column definition service', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions();
 
       expect(mockColumnDefinition.getColumns).toHaveBeenCalled();
       expect(gridOptions.columns).toBeDefined();
@@ -224,7 +194,7 @@ describe('BidBreakdownViewGridConfig', () => {
 
   describe('noDataInfoGraphic', () => {
     it('should have noDataInfoGraphic configured with translated title for template-based rendering', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions();
       const transaltionSpy = jest.spyOn(mockTranslocoService, 'translate');
 
       expect(gridOptions.noDataInfoGraphic).toBeDefined();
@@ -248,8 +218,8 @@ describe('BidBreakdownViewGridConfig', () => {
     ].forEach(({ scenario, template, shouldBeDefined }) => {
       it(`should handle messageTemplate when ${scenario}`, () => {
         const gridOptions = template
-          ? service.getGridOptions(mockBidBreakdownViewData, template)
-          : service.getGridOptions(mockBidBreakdownViewData);
+          ? service.getGridOptions(template, undefined as TemplateRef<any>)
+          : service.getGridOptions(undefined, undefined as TemplateRef<any>);
 
         if (shouldBeDefined) {
           expect(gridOptions.noDataInfoGraphic.messageTemplate).toBeDefined();
@@ -263,15 +233,22 @@ describe('BidBreakdownViewGridConfig', () => {
 
   describe('toolbar items', () => {
     it('should have toolbar items array defined', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions();
 
       expect(gridOptions.toolbarOptions.items).toBeDefined();
-      expect(gridOptions.toolbarOptions.items.length).toEqual(1);
+      expect(gridOptions.toolbarOptions.items.length).toEqual(2);
       expect(Array.isArray(gridOptions.toolbarOptions.items)).toBe(true);
     });
 
+    it('should order items as downloadBidBreakdown first and allocateCost second', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.toolbarOptions.items[0].id).toBe('downloadBidBreakdown');
+      expect(gridOptions.toolbarOptions.items[1].id).toBe('allocateCost');
+    });
+
     it('should have allocate cost button configured with translations and navigation', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions();
       const allocateCostButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'allocateCost');
 
       expect(allocateCostButton).toBeDefined();
