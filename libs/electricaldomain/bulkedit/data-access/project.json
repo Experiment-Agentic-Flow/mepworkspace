@@ -1,0 +1,10 @@
+{
+  "name": "electricaldomain-bulkedit-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/bulkedit/data-access/src",
+  "prefix": "lib",
+  "tags": ["scope:electricaldomain", "type:data-access"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project electricaldomain-bulkedit-data-access --web",
+  "targets": {}
+}

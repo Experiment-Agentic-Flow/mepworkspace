@@ -1,4 +1,4 @@
-import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -19,9 +19,10 @@ import { CanvasTool, MODES, scaleCalibrationToolName } from '@hcworkspace/shared
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasContextMenuComponent } from '../canvas-context-menu/canvas-context-menu.component';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
 
@@ -42,19 +43,7 @@ describe('CanvasComponent', () => {
   };
 
   let annotationsApi: AnnotationsApi;
-
   let intervalUtils: IntervalUtils;
-
-  @Component({
-    selector: 'mep-canvas-context-menu',
-    template: '',
-    standalone: false,
-  })
-  class ContextMenuComponentStubComponent {
-    @Input() target;
-    @Input() isInAdderMode;
-    @Input() adderElevationPaneOpen;
-  }
 
   beforeEach(() => {
     canvasManager = MockService(CanvasManager);
@@ -105,7 +94,7 @@ describe('CanvasComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [CanvasComponent, ContextMenuComponentStubComponent],
+      declarations: [CanvasComponent, MockComponent(CanvasContextMenuComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -122,7 +111,7 @@ describe('CanvasComponent', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -462,7 +451,7 @@ describe('CanvasComponent', () => {
       component.foregroundCanvasElementRef = { nativeElement: document.createElement('canvas') };
 
       const canvasSpy = jest.spyOn(document, 'createElement').mockClear();
-      const drawImageSpy = jest.spyOn<any, any>(CanvasRenderingContext2D.prototype, 'drawImage').mockClear();
+      const drawImageSpy = jest.spyOn(CanvasRenderingContext2D.prototype, 'drawImage').mockClear();
 
       const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
       captureLogRocketCanvas();
@@ -472,7 +461,7 @@ describe('CanvasComponent', () => {
 
       // Check that the src of the image is set
       expect(component.canvasContainerElementRef.nativeElement.style.backgroundImage).toContain(
-        'url(data:image/png;base64'
+        'url("data:image/png;base64'
       );
     });
 

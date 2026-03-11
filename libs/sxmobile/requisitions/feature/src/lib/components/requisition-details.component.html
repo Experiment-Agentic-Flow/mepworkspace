@@ -1,27 +1,34 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
-  <ng-container *ngIf="!showSpinner">
-    <div class="header-container">
-    <mep-subheader class="mep-subheader-class"
-    [displaySearchInput]="false" 
-    [displayInfoContainer]="true"
-    [displayInfoButton]="false" 
-    [displayBackArrowButton]="true" 
-    [subheaderTitle]="'Requisition Details'"
-    [navigateDestination]="'/requisitions'"></mep-subheader>
+@if (!showSpinner) {
+  <div class="header-container">
+    <mep-subheader
+      class="mep-subheader-class"
+      [displaySearchInput]="false"
+      [displayInfoContainer]="true"
+      [displayInfoButton]="false"
+      [displayBackArrowButton]="true"
+      [subheaderTitle]="'Requisition Details'"
+      [navigateDestination]="'/requisitions'"
+    ></mep-subheader>
   </div>
-  </ng-container>
+}
 
-<div class="requisition-details-content" *ngIf="!showSpinner">
-      <div class="requisition-details">
-       <div class="d-flex flex-row justify-content-between">
+@if (!showSpinner) {
+  <div class="requisition-details-content">
+    <div class="requisition-details">
+      <div class="d-flex flex-row justify-content-between">
         <div class="flex-column d-flex w-100">
           <div class="requisition-name-info">
             <span class="item-name">{{ getFormattedRequisitionName() }}</span>
-            <span class="badge badge-text-tertiary"
-                  [ngClass]="{'badge-dark': selectedRequisition?.status === RequisitionStatuses.Submitted,
-                        'badge-success': selectedRequisition?.status === RequisitionStatuses.Approved,
-                        'badge-danger': selectedRequisition?.status === RequisitionStatuses.Rejected}">
-                    {{ selectedRequisition?.status }}
+            <span
+              class="badge badge-text-tertiary"
+              [ngClass]="{
+                'badge-dark': selectedRequisition?.status === RequisitionStatuses.Submitted,
+                'badge-success': selectedRequisition?.status === RequisitionStatuses.Approved,
+                'badge-danger': selectedRequisition?.status === RequisitionStatuses.Rejected,
+              }"
+            >
+              {{ selectedRequisition?.status }}
             </span>
           </div>
           <div class="item-description-container flex-row flex-wrap d-flex">
@@ -38,105 +45,117 @@
         </div>
       </div>
     </div>
-    
-    <div class="requisition-additional-details" *ngIf="!showSpinner && !loadFailure">
-    <div class="page-title">Delivery Details</div>
-    <div class="requisition-additional-details-items">
-      <div class="item-description-container flex-column d-flex">
-        <div class="item-description align-items-center d-flex font-weight-bold" *ngIf="selectedRequisition?.formattedAddress?.length">
-          <span class="icon icon-marker icon-smallest d-inline-flex"></span>
-          <span class="item-description-label">Deliver To:</span>
-          <span class="item-description-value">{{ selectedRequisition.formattedAddress }}</span>
-         </div>
-        <div class="item-description align-items-center d-flex font-weight-bold">
-          <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
-          <span class="item-description-label">Need by date: </span>
-          <span class="item-description-value">{{ selectedRequisition?.needByDate | date: 'MM/dd/yyyy' }}</span>
+
+    @if (!showSpinner && !loadFailure) {
+      <div class="requisition-additional-details">
+        <div class="page-title">Delivery Details</div>
+        <div class="requisition-additional-details-items">
+          <div class="item-description-container flex-column d-flex">
+            @if (selectedRequisition?.formattedAddress?.length) {
+              <div class="item-description align-items-center d-flex font-weight-bold">
+                <span class="icon icon-marker icon-smallest d-inline-flex"></span>
+                <span class="item-description-label">Deliver To:</span>
+                <span class="item-description-value">{{ selectedRequisition.formattedAddress }}</span>
+              </div>
+            }
+            <div class="item-description align-items-center d-flex font-weight-bold">
+              <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
+              <span class="item-description-label">Need by date: </span>
+              <span class="item-description-value">{{ selectedRequisition?.needByDate | date: 'MM/dd/yyyy' }}</span>
+            </div>
+            @if (selectedRequisition?.comment?.length) {
+              <div class="item-description d-flex font-weight-bold">
+                <span class="icon icon-comment icon-smallest d-inline-flex"></span>
+                <span class="item-description-label">Comment: </span>
+                <span class="item-description-value">{{ selectedRequisition?.comment }}</span>
+              </div>
+            }
+          </div>
         </div>
-        <div class="item-description d-flex font-weight-bold"
-             *ngIf="selectedRequisition?.comment?.length">
-          <span class="icon icon-comment icon-smallest d-inline-flex"></span>
-          <span class="item-description-label">Comment: </span>
-          <span class="item-description-value">{{ selectedRequisition?.comment }}</span>
+        <div class="page-title">Items ({{ selectedRequisition?.items?.length }})</div>
+        <div class="requisition-items">
+          @for (product of selectedRequisition?.items; track product) {
+            <div class="product-details-container flex-column justify-content-between">
+              <div class="product-main-info">
+                <div class="product-image">
+                  @if (!productImageLoadStateMap[product.id]) {
+                    <mep-skeleton-image-loader width="70px" height="70px"></mep-skeleton-image-loader>
+                  }
+
+                  <img
+                    [src]="product?.thumbnail || '/assets/images/placeholder-image.svg'"
+                    alt="Product Image"
+                    class="img-fluid"
+                    [ngClass]="{ 'hide-product-img': !productImageLoadStateMap[product.id] }"
+                    (load)="setImageLoadedState(product.id)"
+                  />
+                </div>
+                <div class="product-info">
+                  <div class="product-name">
+                    {{ product?.description }}
+                  </div>
+                  <div class="product-options">
+                    <ul class="list-unstyled mb-0">
+                      <li>
+                        <div class="product-option">
+                          <div class="product-option-label">Manufacturer:</div>
+                          <div class="product-option-value">{{ product?.manufacturerName || '-' }}</div>
+                        </div>
+                      </li>
+                      <li>
+                        <div class="product-option">
+                          <div class="product-option-label">Catalog Code:</div>
+                          <div class="product-option-value">{{ product?.manufacturerCatalogCode || '-' }}</div>
+                        </div>
+                      </li>
+                      <li>
+                        <div class="product-option">
+                          <div class="product-option-label">ERP Cost Code:</div>
+                          <div class="product-option-value">{{ product?.costCode || '-' }}</div>
+                        </div>
+                      </li>
+                      <li>
+                        <div class="product-option product-quantity">
+                          {{ product?.quantity }} {{ product?.quantityUom }}
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div
+                  class="d-flex flex-row justify-content-start justify-content-md-end w-100 product-quantity-container"
+                >
+                  {{ product?.quantity }} {{ product?.quantityUom }}
+                </div>
+              </div>
+              @if (product?.comment?.length) {
+                <div class="d-flex comment-wrapper w-100">
+                  <div class="d-flex w-100 comment-text-container">
+                    <i class="d-inline-block icon icon-comment mr-2"></i>
+                    <span class="comment-text">{{ product?.comment }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
         </div>
       </div>
-    </div>
-    <div class="page-title">Items ({{ selectedRequisition?.items?.length }})</div>
-    <div class="requisition-items">
-      <ng-container *ngFor="let product of selectedRequisition?.items">
-        <div class="product-details-container flex-column justify-content-between">
-          <div class="product-main-info">
-            <div class="product-image">
-              <mep-skeleton-image-loader width="70px" height="70px" *ngIf="!productImageLoadStateMap[product.id]"></mep-skeleton-image-loader>
-
-              <img
-                [src]="product?.thumbnail || '/assets/images/placeholder-image.svg'"
-                alt="Product Image"
-                class="img-fluid"
-                [ngClass]="{ 'hide-product-img': !productImageLoadStateMap[product.id] }"
-                (load)="setImageLoadedState(product.id)"
-              />
-            </div>
-            <div class="product-info">
-              <div class="product-name">
-                {{ product?.description }}
-              </div>
-              <div class="product-options">
-                <ul class="list-unstyled mb-0">
-                  <li>
-                    <div class="product-option">
-                      <div class="product-option-label">Manufacturer:</div>
-                      <div class="product-option-value">{{ product?.manufacturerName || '-' }}</div>
-                    </div>
-                  </li>
-                  <li>
-                    <div class="product-option">
-                      <div class="product-option-label">Catalog Code:</div>
-                      <div class="product-option-value">{{ product?.manufacturerCatalogCode || '-' }}</div>
-                    </div>
-                  </li>
-                  <li>
-                    <div class="product-option">
-                      <div class="product-option-label">ERP Cost Code:</div>
-                      <div class="product-option-value">{{ product?.costCode || '-' }}</div>
-                    </div>
-                  </li>
-                  <li>
-                    <div class="product-option product-quantity">
-                      {{ product?.quantity }} {{ product?.quantityUom }}
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div
-              class="d-flex flex-row  justify-content-start justify-content-md-end w-100 product-quantity-container">
-              {{ product?.quantity }} {{ product?.quantityUom }}
-            </div>
-          </div>
-          <div class="d-flex comment-wrapper w-100" *ngIf="product?.comment?.length">
-            <div class="d-flex w-100 comment-text-container">
-              <i class="d-inline-block icon icon-comment mr-2"></i>
-              <span class="comment-text">{{ product?.comment }}</span>
-            </div>
-          </div>
-        </div>
-      </ng-container>
-    </div>
+    }
   </div>
-</div>
+}
 
-<div class="error-container" *ngIf="loadFailure">
-  <div class="error-icon">
-    <span [ngClass]="'icon-cancel-circle-outline'"></span>
+@if (loadFailure) {
+  <div class="error-container">
+    <div class="error-icon">
+      <span [ngClass]="'icon-cancel-circle-outline'"></span>
+    </div>
+    <div class="error-message">Oops, something went wrong</div>
+    <button
+      class="reload-button theme-button-primary-outline align-items-center d-flex"
+      type="submit"
+      (click)="reloadPage()"
+    >
+      Reload the page
+    </button>
   </div>
-  <div class="error-message">Oops, something went wrong</div>
-  <button
-    class="reload-button theme-button-primary-outline align-items-center d-flex"
-    role="button"
-    type="submit"
-    (click)="reloadPage()"
-  >
-    Reload the page
-  </button>
-</div>
+}

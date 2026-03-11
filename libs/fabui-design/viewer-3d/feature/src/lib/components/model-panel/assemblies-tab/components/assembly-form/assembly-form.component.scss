@@ -1,0 +1,157 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.assembly-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  margin: 0 12px 12px 12px;
+  border: 1px solid var(--fab-color-border-default);
+
+  &.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// Prefix + Number row — stretch ensures labels align at the same height
+.name-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.prefix-field,
+.number-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prefix-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.number-field {
+  flex: 0 0 auto;
+  width: 110px;
+}
+
+.name-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 12px;
+  color: #6a6e79;
+
+  modus-wc-icon {
+    color: var(--modus-primary, #0063a3);
+  }
+
+  span {
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content, #252a2e);
+  }
+}
+
+.domain-buttons {
+  display: flex;
+  gap: 8px;
+
+  .domain-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--fab-color-surface-page);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6a6e79;
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: var(--fab-color-surface-secondary);
+      border-color: var(--fab-color-border-strong);
+    }
+
+    &.active {
+      background: var(--modus-primary, #0063a3);
+      border-color: var(--modus-primary, #0063a3);
+      color: white;
+
+      modus-wc-icon {
+        color: white;
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+}
+
+.color-preview-group {
+  .color-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--fab-radius-sm);
+    border: 2px solid var(--fab-color-border-default);
+    box-shadow: var(--fab-shadow-card);
+    }
+
+    .color-label {
+      font-size: 12px;
+      color: #90939f;
+      font-style: italic;
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--fab-color-border-default);
+
+  modus-wc-button {
+    display: inline-flex;
+  }
+}
+
+// Spinning animation
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables

@@ -1,0 +1,25 @@
+{
+  "profile": {
+    "manageTrimbleId": "Manage My Trimble ID",
+    "error": "Failed to load profile data"
+  },
+  "signOut": {
+    "signOut": "Sign Out",
+    "confirm": "Are you sure you want to sign out?"
+  },
+  "legal": {
+    "title": "Legal",
+    "privacyNotice": "Privacy Notice",
+    "termsOfUse": "Terms of Use",
+    "caNotice": "CA Notice at Collection",
+    "privacyChoices": "Your Privacy Choices (US)"
+  },
+  "links": {
+    "myProfile": "My profile",
+    "myProducts": "My products",
+    "network": "The Network",
+    "supportCenter": "Support center",
+    "setMcaToken": "Set MCAA Token",
+    "regionSetting": "Region Setting"
+  }
+}

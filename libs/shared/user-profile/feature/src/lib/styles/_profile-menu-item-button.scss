@@ -1,0 +1,28 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.profile-menu-item-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: $spacing-02;
+  background: transparent;
+  padding: 0;
+
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  line-height: $tb_button_height;
+  text-align: left;
+  color: $col_neutral_gray_10;
+  border: none;
+  cursor: pointer;
+
+  i {
+    font-size: $font-size-16;
+    line-height: inherit;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}

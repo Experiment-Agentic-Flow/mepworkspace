@@ -1,38 +1,9 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
   '[GraphicalTakeoff] Save Annotations Failure',
   props<{ error: any }>()
-);
-
-export const updateAnnotationGroupsSuccess = createAction(
-  '[GraphicalTakeoff] Update Annotation Groups Success',
-  props<{ annotationGroups: AnnotationGroup[] }>()
-);
-
-export const updateAnnotationGroupsFailure = createAction(
-  '[GraphicalTakeoff] Update Annotation Groups Failure',
-  props<{ message: any }>()
-);
-
-export const updateLineItemsAnnotationGroups = createAction(
-  '[GraphicalTakeoff] Update Line Items Annotation Groups',
-  props<{
-    updateLineItemsBatch: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[];
-  }>()
-);
-
-export const updateLineItemsByChangingAnnotationGroups = createAction(
-  '[GraphicalTakeoff] Update Line Items By Changing Annotation Groups',
-  props<{
-    updateLineItemsBatch: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[];
-  }>()
 );
 
 export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeoff Completed');

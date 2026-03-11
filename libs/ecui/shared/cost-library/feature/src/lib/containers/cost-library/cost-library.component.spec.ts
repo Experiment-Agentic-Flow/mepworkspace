@@ -1212,16 +1212,6 @@ describe(CostLibraryComponent.name, () => {
     expect(component.sub).toBeUndefined();
   });
 
-  //TODO: fix intermittent failure: Error getting library
-  xit('should catchError when an error happens - ngOnInit()', () => {
-    const Service = TestBed.inject(CostLibraryService);
-    spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError('error') as any);
-    spyOn(window.console, 'log').and.returnValue((<any>{ log: 'error' }) as any);
-    component.ngOnInit();
-    catchError(() => of());
-    expect(window.console.log).toHaveBeenCalledWith('Error getting library', 'error');
-  });
-
   it('should catchError when an error happens - onLibraryUpdated', () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const error = 'Error adding cost center';

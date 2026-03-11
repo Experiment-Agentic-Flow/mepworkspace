@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
@@ -78,7 +79,7 @@ export class AnnotationQuantityProcessor {
     let totalSegments = 0;
     let totalArea = 0;
     let countedSegments = 0;
-    const annotations = sortBy(annotationGroup.annotations, 'ordinal'); //always count groups in an ordinal order
+    const annotations = sortBy(annotationGroup.annotations as Annotation[], 'ordinal'); //always count groups in an ordinal order
     annotations.forEach((annotation, i) => {
       const isCountGroup =
         annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
@@ -159,7 +160,7 @@ export class AnnotationQuantityProcessor {
       }
     });
 
-    if (annotationGroup.totalIsoLength) {
+    if ('totalIsoLength' in annotationGroup && annotationGroup.totalIsoLength) {
       totalLength = annotationGroup.totalIsoLength;
       countedLength = annotationGroup.totalIsoLength;
     }

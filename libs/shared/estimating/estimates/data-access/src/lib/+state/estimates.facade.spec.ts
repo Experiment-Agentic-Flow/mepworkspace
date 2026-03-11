@@ -13,7 +13,7 @@ import {
   PhysicalDrawing,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatePartialState, EstimatesState } from './estimates.reducer';
@@ -270,7 +270,7 @@ describe('EstimatesFacade', () => {
         id: 'test2',
         name: 'Test 2',
       },
-    ] as ProjectResponse[];
+    ] as Project[];
     facade.loadAllEstimatesInfo(userProjects);
     const action = dispatchSpy.mock.calls[0][0];
 

@@ -1,9 +1,10 @@
 import { IEnvironment } from './ienvironment';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+import { getWindowHostname } from './environment.utils';
 
-// As both the staging (stg) and QA environments use the same build,  
-// we need to check which host the user is on to handle redirects accordingly.  
-const isStage = window.location.hostname.includes('stg-vendorweb3d');
+// As both the staging (stg) and QA environments use the same build,
+// we need to check which host the user is on to handle redirects accordingly.
+const isStage = getWindowHostname().includes('stg-vendorweb3d');
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -36,3 +37,4 @@ export const environment: IEnvironment = {
     allowBasicAccessForUsersWithoutLicense: true
   },
 };
+

@@ -1,3 +1,5 @@
+import { DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
@@ -18,9 +20,15 @@ import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 export class TranslationLanguageChanged {
   private unsubscribe = new Subject<void>();
 
-  constructor(private translation: TranslocoService, private languageChanged: (event?: TranslocoEvents) => void) {
+  constructor(
+    private translation: TranslocoService,
+    private languageChanged: (event?: TranslocoEvents) => void,
+    private destroyRef: DestroyRef = undefined
+  ) {
+    const unsubscribeOperator = this.destroyRef ? takeUntilDestroyed(this.destroyRef) : takeUntil(this.unsubscribe);
+
     if (this.translation.langChanges$) {
-      this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.translation.langChanges$.pipe(unsubscribeOperator).subscribe(() => {
         if (this.languageChanged)
           this.languageChanged();
       });
@@ -29,8 +37,8 @@ export class TranslationLanguageChanged {
     if (this.translation.events$) {
       this.translation.events$
         .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-        .pipe(takeUntil(this.unsubscribe))
-        .subscribe((e) => {
+        .pipe(unsubscribeOperator)
+        .subscribe((e: TranslocoEvents) => {
           this.translationEvent(e);
         });
       }

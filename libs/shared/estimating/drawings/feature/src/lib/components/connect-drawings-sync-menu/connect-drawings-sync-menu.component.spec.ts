@@ -1,10 +1,10 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -31,7 +31,9 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       success: jest.fn(),
     });
 
-    projectFilesFacade = MockService(ProjectFilesFacade, {});
+    projectFilesFacade = MockService(ProjectFilesFacade, {
+      renameFileInConnect: jest.fn().mockName('renameFileInConnect'),
+    });
 
     projectsApi = MockService(ProjectsApi, {
       selectedProject: signal(undefined),
@@ -71,7 +73,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
         { provide: MepToastService, useValue: mepToastService },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: ProjectsApi, useValue: projectsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -99,11 +101,11 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       // ARRANGE
       const selectedProject = {
         rootId: 'test-project-root-id',
-      } as ProjectResponse;
+      } as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [
-        { id: 'single-connect-file-id', pid: 'single-connect-folder-id' },
-        { id: 'multiple-connect-file-id', pid: 'multiple-connect-folder-id' },
+        { id: 'single-connect-file-id', tp: FILE_TYPE, pid: 'single-connect-folder-id' },
+        { id: 'multiple-connect-file-id', tp: FILE_TYPE, pid: 'multiple-connect-folder-id' },
       ] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
       const allActiveDrawings = [
@@ -189,9 +191,9 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
 
     it('should show success toast and return early if there are no drawings to sync', async () => {
       // ARRANGE
-      const selectedProject = {} as ProjectResponse;
+      const selectedProject = {} as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
-      const filesAndFolders = [{ id: 'connect-file-id_1' }] as FSObject[];
+      const filesAndFolders = [{ id: 'connect-file-id_1', tp: FILE_TYPE }] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
       const allActiveDrawings = [
         {
@@ -219,7 +221,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     it('should show error toast if some uploads fail, but still show progress for those that succeed', async () => {
       const selectedProject = {
         rootId: 'test-project-root-id',
-      } as ProjectResponse;
+      } as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
@@ -332,6 +334,303 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       component.onPublishDialogDone();
 
       expect(component.showPublishDialog()).toBe(false);
+    });
+  });
+
+  describe('replaceIllegalFilenameCharacters', () => {
+    it('should trim spaces and leading/trailing dots', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('  ..My Plan..  ');
+
+      expect(result).toBe('My Plan');
+    });
+
+    it('should remove asterisks and encode reserved characters', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('Plan *#1?.pdf');
+
+      expect(result).toBe('Plan %231%3F.pdf');
+    });
+
+    it('should remove only asterisks when they are present', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A*B*C.txt');
+
+      expect(result).toBe('ABC.txt');
+    });
+
+    it('should remove leading dots and keep inner dots', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('..v1.2.3');
+
+      expect(result).toBe('v1.2.3');
+    });
+
+    it('should remove trailing dots and keep inner dots', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('v1.2.3...');
+
+      expect(result).toBe('v1.2.3');
+    });
+
+    it('should keep inner double dots unchanged', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A..B');
+
+      expect(result).toBe('A..B');
+    });
+
+    it('should keep spaces unencoded after encoding', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('My Plan 01.pdf');
+
+      expect(result).toBe('My Plan 01.pdf');
+    });
+
+    it('should encode < character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A<B');
+
+      expect(result).toBe('A%3CB');
+    });
+
+    it('should encode > character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A>B');
+
+      expect(result).toBe('A%3EB');
+    });
+
+    it('should encode : character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A:B');
+
+      expect(result).toBe('A%3AB');
+    });
+
+    it('should encode " character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A"B');
+
+      expect(result).toBe('A%22B');
+    });
+
+    it('should encode / character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A/B');
+
+      expect(result).toBe('A%2FB');
+    });
+
+    it('should encode \\ character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A\\B');
+
+      expect(result).toBe('A%5CB');
+    });
+
+    it('should encode | character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A|B');
+
+      expect(result).toBe('A%7CB');
+    });
+
+    it('should encode ? character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A?B');
+
+      expect(result).toBe('A%3FB');
+    });
+
+    it('should remove trailing dot after characters', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('ABC..');
+
+      expect(result).toBe('ABC');
+    });
+  });
+
+  describe('syncDrawingsNameToTrimbleConnect', () => {
+    it('should not sync drawing names to trimble connect if there are not differences', async () => {
+      const selectedProject = { rootId: 'root-id_1' } as Project;
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
+      const filesAndFolders = [
+        { id: 'connect-file-id_1', nm: 'drawing 1.pdf', tp: FILE_TYPE, pid: 'root-id_1' },
+      ] as FSObject[];
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
+      const allActiveDrawings = [
+        {
+          id: 'drawing-id_1',
+          name: 'drawing 1',
+          pdfPath: 'test-pdf_1',
+          pngPath: 'test-png_1',
+          connectFileId: 'connect-file-id_1',
+        } as Drawing,
+        { id: 'not-drawing' } as Drawing,
+      ];
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
+
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockImplementation();
+
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      await component.syncDrawingsNameToTrimbleConnect();
+
+      expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
+      expect(drawingsFacade.patchDrawing).not.toHaveBeenCalled();
+      expect(projectFilesFacade.renameFileInConnect).not.toHaveBeenCalled();
+      expect(projectsApi.getFilesAndFolders).not.toHaveBeenCalled();
+    });
+
+    it('should sync drawing names to trimble connect if drawings have different names', async () => {
+      const selectedProject = {} as Project;
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
+      const filesAndFolders = [
+        { id: 'connect-file-id_1', nm: 'old drawing name.pdf', tp: FILE_TYPE, pid: 'root-id_1' },
+      ] as FSObject[];
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
+      const allActiveDrawings = [
+        {
+          id: 'drawing-id_1',
+          name: 'new drawing name',
+          pdfPath: 'test-pdf_1',
+          pngPath: 'test-png_1',
+          connectFileId: 'connect-file-id_1',
+        } as Drawing,
+      ];
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
+
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockImplementation();
+
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      await component.syncDrawingsNameToTrimbleConnect();
+
+      expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
+      expect(drawingsFacade.patchDrawing).not.toHaveBeenCalled();
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalled();
+      expect(projectFilesFacade.renameFileInConnect).toHaveBeenCalledWith('connect-file-id_1', 'new drawing name.pdf');
+    });
+
+    it('should sync drawings names to trimble connect if drawings names are not in trimble connect', async () => {
+      const selectedProject = { rootId: 'root-id_1' } as Project;
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
+      const filesAndFolders = [
+        { id: 'different-connect-file-id_1', nm: 'different drawing name.pdf', tp: FILE_TYPE, pid: 'root-id_1' },
+      ] as FSObject[];
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
+      const allActiveDrawings = [
+        {
+          id: 'drawing-id_1',
+          name: 'new drawing name',
+          pdfPath: 'test-pdf_1',
+          pngPath: 'test-png_1',
+          connectFileId: 'connect-file-id_1',
+        } as Drawing,
+        {
+          id: 'drawing-id_2',
+          name: 'new drawing name 2',
+          pdfPath: 'test-pdf_2',
+          pngPath: 'test-png_2',
+        } as Drawing,
+      ];
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
+
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockImplementation(async (file: File, folderId: string) => {
+        const connectFileId = `new-file_${file.name}_to-folder_${folderId}`;
+        return { connectFileIdPromise: Promise.resolve(connectFileId) };
+      });
+
+      globalThis.fetch = jest.fn().mockImplementation((url: string) => {
+        return Promise.resolve({
+          blob: () => Promise.resolve(new Blob([`file content from ${url}`], { type: 'application/octet-stream' })),
+        });
+      });
+
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      await component.syncDrawingsNameToTrimbleConnect();
+
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalled();
+      expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(2);
+
+      expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'new drawing name.pdf' }),
+        selectedProject.rootId
+      );
+      expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'new drawing name 2.pdf' }),
+        selectedProject.rootId
+      );
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledTimes(2);
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_1', {
+        connectFileId: 'new-file_new drawing name.pdf_to-folder_root-id_1',
+      });
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_2', {
+        connectFileId: 'new-file_new drawing name 2.pdf_to-folder_root-id_1',
+      });
+      expect(projectFilesFacade.renameFileInConnect).not.toHaveBeenCalled();
+    });
+
+    it('should sync drawings names to trimble connect with unique drawing name', async () => {
+      const selectedProject = { rootId: 'root-id_1' } as Project;
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
+      const filesAndFolders = [
+        { id: 'connect-file-id_1', nm: 'existing-drawing-name.pdf', tp: FILE_TYPE, pid: 'root-id_1' },
+      ] as FSObject[];
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
+      const allActiveDrawings = [
+        {
+          id: 'drawing-id',
+          name: 'existing-drawing-name',
+          pdfPath: 'test-pdf',
+          pngPath: 'test-png',
+        } as Drawing,
+      ];
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
+
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockImplementation(async (file: File, folderId: string) => {
+        const connectFileId = `new-file_${file.name}_to-folder_${folderId}`;
+        return { connectFileIdPromise: Promise.resolve(connectFileId) };
+      });
+
+      globalThis.fetch = jest.fn().mockImplementation((url: string) => {
+        return Promise.resolve({
+          blob: () => Promise.resolve(new Blob([`file content from ${url}`], { type: 'application/octet-stream' })),
+        });
+      });
+
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      await component.syncDrawingsNameToTrimbleConnect();
+
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalled();
+      expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
+
+      expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'existing-drawing-name (1).pdf' }),
+        selectedProject.rootId
+      );
+
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id', {
+        connectFileId: 'new-file_existing-drawing-name (1).pdf_to-folder_root-id_1',
+      });
+
+      expect(projectFilesFacade.renameFileInConnect).not.toHaveBeenCalled();
     });
   });
 });

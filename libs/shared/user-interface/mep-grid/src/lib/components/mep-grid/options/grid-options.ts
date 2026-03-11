@@ -1,19 +1,20 @@
-import { createExcelExportOptions } from './excel-export-options';
+import { TemplateRef } from '@angular/core';
+import { dxDataGridOptions } from 'devextreme/ui/data_grid';
+import { cloneDeep } from 'lodash';
 import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions, MEPEditingOptions } from './editing-options';
-import { createGroupingOptions, MEPGroupingOptions } from './grouping-options';
+import { createExcelExportOptions } from './excel-export-options';
 import { createFilterOptions } from './filter-options';
+import { createGroupPanelOptions } from './group-panel-options';
+import { createGroupingOptions, MEPGroupingOptions } from './grouping-options';
+import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { createPagingOptions } from './paging-options';
 import { createScrollOptions } from './scroll-options';
 import { createSelectionOptions, MEPSelectionOptions } from './selection-options';
 import { createStateStoreOptions } from './state-store-options';
-import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
-import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
-import { cloneDeep } from 'lodash';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
-import { createGroupPanelOptions } from './group-panel-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface MEPGridOptions
@@ -26,13 +27,23 @@ export interface MEPGridOptions
   columnAutoWidth?: boolean;
   toolbarOptions?: MEPToolbarOptions;
   selection?: MEPSelectionOptions;
-  noDataInfoGraphic?: { imageSrc: string; title?: string; message: string; showOnlyOnInitialLoad?: boolean };
+  noDataInfoGraphic?: {
+    imageSrc: string;
+    title?: string;
+    message: string;
+    messageTemplate?: TemplateRef<any>;
+    showOnlyOnInitialLoad?: boolean;
+    buttonText?: string;
+    buttonAction?: () => void;
+  };
   grouping?: MEPGroupingOptions;
   showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;
   showSelectedItemsCount?: boolean;
   showFiltersCount?: boolean;
   onEditorPreparing?: (event: any) => void;
+  showContextMenu?: boolean;
+  showSortMenuItems?: boolean;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -70,6 +81,8 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   filterRow: createFilterOptions(),
   showSelectedItemsCount: false,
   showFiltersCount: false,
+  showContextMenu: false,
+  showSortMenuItems: false,
 };
 
 /**

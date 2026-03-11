@@ -409,13 +409,10 @@ See [Annotation](../annotations/model/src/lib/server/annotation-domain/annotatio
   - a length takeoff annotation group, [AnnotationGroup](../annotations/model/src/lib/server/annotation-domain/annotation-group.ts)<[LengthTakeoffAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts)>, is made up of [LengthTakeoffCircleAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts)s (representing the points) and [LengthTakeoffLineAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts)s (representing the segments)
   - a note annotation group, [AnnotationGroup](../annotations/model/src/lib/server/annotation-domain/annotation-group.ts)<[NoteAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/note-annotation.ts)>, is made up of a single annotation, a [NoteAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/note-annotation.ts)
 
-**[UngroupedAnnotation](../annotations/model/src/lib/client/ungrouped-annotation.ts)**
-
-- is a "flat" representation of an annotation that also includes properties that are only stored at the group level (e.g. description); this representation is only used on the client side to retain properties when mapped to fabric objects
-
 **[FabricAnnotation](./model/src/lib/fabric-objects/annotation/fabric.annotation.ts)**
 
 - is an instance of a [fabric object](https://fabric5.fabricjs.com/docs/fabric.Object.html) that represents an annotation
+- it is a "flat" representation of an annotation: it includes properties that are only stored at the group level (e.g. description)
 
 ### Measurement (Run)
 

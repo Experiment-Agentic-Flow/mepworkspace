@@ -1,0 +1,127 @@
+<div *transloco="let tl" class="hidescrollbar takeoff-calculator-container">
+    <div class="row">
+      <div class="col">
+        <span class="formula-name">{{ tl('editFormula.testCalculation') }}</span>
+      </div>
+    </div>
+    <div id="variableField" [class]="isEditMember() ? 'variables-container variables-container--edit-member' : 'variables-container variables-container--edit-assemblies'">
+      @for (variable of assembliesFormulaCalculatorVariablesList; track variable.id(); let ix = $index) {
+        <div class="variable-item">
+          <div class="row justify-content-between align-items-end mb-1">
+            <div class="col-12">
+              @if (variable.hasChoices()) {
+                <auto-complete
+                  [id]="variable.id()"
+                  [searchProvider]="variable.choicesSearchProvider"
+                  [textInput]="variable.textInputLogic"
+                  [includeMagicLabel]="true"
+                  [label]="variable.variable.name"
+                  [alwaysShowLabel]="true"
+                  placeHolder=""
+                  width="100%"
+                  menuWidth="100%"
+                  [title]="variable.toolTip()"
+                  [isBubbleErrorToolTip]="true"
+                  [rightPlaceholder]="variable?.variable?.unit ? variable.variable.unit : ' '"
+                  [rightTextTitle]="variable.variable.unit"
+                  rightTextSize="12px"
+                  [overrideCss]="true"
+                  (suggestionSelected)="onVariableChoiceSelected($event, variable)"
+                  (suggestionEntered)="onVariableChoiceEntered(variable)"
+                >
+                </auto-complete>
+              } @else {
+                <text-input
+                  #variableInput
+                  [id]="variable.id()"
+                  [textInput]="variable.textInputLogic"
+                  [includeMagicLabel]="true"
+                  [label]="variable.variable.name"
+                  [alwaysShowLabel]="true"
+                  [title]="variable.toolTip()"
+                  [isBubbleErrorToolTip]="true"
+                  [rightPlaceholder]="variable?.variable?.unit ? variable.variable.unit : ' '"
+                  [rightTextTitle]="variable.variable.unit"
+                  rightTextSize="12px"
+                  [isCssMedium]="true"
+                  (inputTextChanged)="onEnteringVariableValue($event, variable)"
+                  (editingComplete)="onChangeVariableValue(variable)"
+                >
+                </text-input>
+              }
+            </div>
+
+            @if (
+              assembliesFormulaCalculatorVariablesList.length < 5 &&
+              assembliesFormulaCalculatorVariablesList.length - 1 === ix &&
+              ((variable.textInputLogic.hasError && variable.textInputLogic.focused) || variable.textInputLogic.hoverErrorIcon)
+            ) {
+              <div class="variable-error-spacer"></div>
+            }
+            @if (assembliesFormulaCalculatorVariablesList.length >= 5 && assembliesFormulaCalculatorVariablesList.length - 1 === ix && variable.textInputLogic.hasError) {
+              <div class="variable-error-spacer"></div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div>
+      <div class="row" id="qtyResult">
+        <div class="col-12">
+          <text-input
+            id="calculationResultInputId"
+            [textInput]="calculationResultLogic"
+            [includeMagicLabel]="true"
+            [label]="calculationResultLabel()"
+            [alwaysShowLabel]="true"
+            [placeHolder]="resultPlaceholder()"
+            [rightPlaceholder]="resultUnit()"
+            [rightTextTitle]="resultUnit()"
+            rightTextSize="12px"
+            [isCssMedium]="true"
+            [isReadOnly]="true"
+            [backgroundColor]="'grey'"
+          ></text-input>
+        </div>
+      </div>
+
+      @if (assembliesFormulaCalculatorState.errorMessage()) {
+        <div class="row justify-content-between message-row">
+          <div class="col">
+            <div class="mb-0">
+              <label class="text-area-label text-area-label-spaced" for="errorFieldControlTextarea">
+                {{ tl('takeoffCalculator.definitionErrorLabel') }}
+              </label>
+              <textarea
+                class="form-control text-area-error"
+                id="errorFieldControlTextarea"
+                rows="3"
+                [value]="assembliesFormulaCalculatorState.errorMessage()"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (assembliesFormulaCalculatorState.warningMessage()) {
+        <div class="row justify-content-between message-row">
+          <div class="col">
+            <div class="mb-0">
+              <label class="text-area-label text-area-label-spaced" for="warningMessageTextarea">
+                {{ tl('takeoffCalculator.warningMessageLabel') }}
+              </label>
+              <textarea
+                class="form-control text-area-warning"
+                id="warningMessageTextarea"
+                rows="3"
+                [value]="assembliesFormulaCalculatorState.warningMessage()"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+</div>

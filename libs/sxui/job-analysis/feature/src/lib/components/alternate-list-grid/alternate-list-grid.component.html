@@ -24,137 +24,141 @@
       </h3>
     </div>
   </div>
-  <div *ngIf="jobRequestDetailsData?.altItems.length === 0">
-    <div class="Items-count-container row">
-      <div class="item-count-div">
-        <div id="alternateItemsCount" class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
+  @if (jobRequestDetailsData?.altItems.length === 0) {
+    <div>
+      <div class="Items-count-container row">
+        <div class="item-count-div">
+          <div id="alternateItemsCount" class="Items-count col-6">{{ getAlternateItemsCountText() }}</div>
+        </div>
+      </div>
+      <div class="row alternate-list-add-items">
+        <div>
+          <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
+          <h3 id="noAlternateItemsFoundTitle">{{ t('noItemsFound') }}</h3>
+          <dx-button
+            id="addAlternateItemBtn"
+            (onClick)="onAddItemClick()"
+            icon="/assets/icons/add.svg"
+            stylingMode="contained"
+            text="{{ t('addItems') }}"
+            type="default"
+          >
+          </dx-button>
+        </div>
       </div>
     </div>
-    <div class="row alternate-list-add-items">
-      <div>
-        <img src="/assets/images/sad.svg" alt="{{ t('noItems') }}" />
-        <h3 id="noAlternateItemsFoundTitle">{{ t('noItemsFound') }}</h3>
-        <dx-button
-          id="addAlternateItemBtn"
-          (onClick)="onAddItemClick()"
-          icon="/assets/icons/add.svg"
-          stylingMode="contained"
-          text="{{ t('addItems') }}"
-          type="default"
+  }
+
+  @if (jobRequestDetailsData?.altItems.length) {
+    <div class="row">
+      <div id="gridContainer">
+        <dx-data-grid
+          id="alternateListGrid"
+          #dataGridRef
+          [dataSource]="jobRequestDetailsData?.altItems"
+          keyExpr="id"
+          [showBorders]="true"
+          (onSelectionChanged)="onSelectionChanged($event)"
         >
-        </dx-button>
+          <dxo-sorting mode="multiple"></dxo-sorting>
+          <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+          <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
+          <dxo-toolbar>
+            <dxi-item
+              cssClass="custom-column-chooser-btn"
+              location="before"
+              name="columnChooserButton"
+              [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
+            ></dxi-item>
+            <dxi-item id="alternateItemsCount" location="before" cssClass="list-count" name="listCount">
+              {{ getAlternateItemsCountText() }}
+            </dxi-item>
+            <dxi-item location="after">
+              <div class="actions-container">
+                <span [ngClass]="disableDeleteIcon ? 'btn-disabled' : ''" (click)="onDeleteIconClick()">
+                  <img
+                    id="deleteAlternateItemBtn"
+                    class="delte-icon"
+                    src="/assets/images/delete.svg"
+                    alt="{{ t('deleteIcon') }}"
+                  />
+                </span>
+                <dx-button
+                  id="addAlternateItemBtn"
+                  (onClick)="onAddItemClick()"
+                  icon="/assets/icons/add.svg"
+                  stylingMode="contained"
+                  text="{{ t('addItems') }}"
+                  type="default"
+                >
+                </dx-button>
+              </div>
+            </dxi-item>
+          </dxo-toolbar>
+          <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
+          <dxi-column
+            dataField="resUpc"
+            [alignment]="'left'"
+            caption="{{ t('upc') }}"
+            [allowHeaderFiltering]="false"
+            [allowSorting]="false"
+            cellTemplate="customCellTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="resManufacturer"
+            caption="{{ t('manufacturer') }}"
+            [allowHeaderFiltering]="true"
+            [allowSorting]="true"
+            filterType="exclude"
+            cellTemplate="customCellTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="resManufacturerCatalogCode"
+            caption="{{ t('manufacturerCatalogCode') }}"
+            [allowHeaderFiltering]="false"
+            [allowSorting]="false"
+            cellTemplate="customCellTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="description"
+            [allowSorting]="false"
+            caption="{{ t('description') }}"
+            [allowHeaderFiltering]="false"
+            cellTemplate="customCellTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="price"
+            [alignment]="'left'"
+            [allowSorting]="false"
+            caption="{{ t('price') }}"
+            [allowHeaderFiltering]="false"
+            cellTemplate="customCurrencyCellTemplate"
+          ></dxi-column>
+          <dxi-column
+            dataField="alternateSource"
+            [allowSorting]="true"
+            caption="{{ t('alternateSource') }}"
+            [allowHeaderFiltering]="true"
+            filterType="exclude"
+            cellTemplate="customCellTemplate"
+          ></dxi-column>
+          <div
+            *dxTemplate="let cell of 'customCellTemplate'"
+            [attr.data-test-row]="cell.rowIndex"
+            [attr.data-test-field]="cell.column.dataField"
+          >
+            {{ cell.data[cell.column.dataField] }}
+          </div>
+
+          <div
+            *dxTemplate="let cell of 'customCurrencyCellTemplate'"
+            [attr.data-test-row]="cell.rowIndex"
+            [attr.data-test-field]="cell.column.dataField"
+          >
+            {{ cell.data[cell.column.dataField] | number: '1.2-2' }}
+          </div>
+        </dx-data-grid>
       </div>
     </div>
-  </div>
-
-  <div class="row" *ngIf="jobRequestDetailsData?.altItems.length">
-    <div id="gridContainer">
-      <dx-data-grid
-        id="alternateListGrid"
-        #dataGridRef
-        [dataSource]="jobRequestDetailsData?.altItems"
-        keyExpr="id"
-        [showBorders]="true"
-        (onSelectionChanged)="onSelectionChanged($event)"
-      >
-        <dxo-sorting mode="multiple"></dxo-sorting>
-        <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
-        <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
-        <dxo-toolbar>
-          <dxi-item
-            cssClass="custom-column-chooser-btn"
-            location="before"
-            name="columnChooserButton"
-            [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
-          ></dxi-item>
-          <dxi-item id="alternateItemsCount" location="before" cssClass="list-count" name="listCount">
-            {{ getAlternateItemsCountText() }}
-          </dxi-item>
-          <dxi-item location="after">
-            <div class="actions-container">
-              <span [ngClass]="disableDeleteIcon ? 'btn-disabled' : ''" (click)="onDeleteIconClick()">
-                <img
-                  id="deleteAlternateItemBtn"
-                  class="delte-icon"
-                  src="/assets/images/delete.svg"
-                  alt="{{ t('deleteIcon') }}"
-                />
-              </span>
-              <dx-button
-                id="addAlternateItemBtn"
-                (onClick)="onAddItemClick()"
-                icon="/assets/icons/add.svg"
-                stylingMode="contained"
-                text="{{ t('addItems') }}"
-                type="default"
-              >
-              </dx-button>
-            </div>
-          </dxi-item>
-        </dxo-toolbar>
-        <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
-        <dxi-column
-          dataField="resUpc"
-          [alignment]="'left'"
-          caption="{{ t('upc') }}"
-          [allowHeaderFiltering]="false"
-          [allowSorting]="false"
-          cellTemplate="customCellTemplate"
-        ></dxi-column>
-        <dxi-column
-          dataField="resManufacturer"
-          caption="{{ t('manufacturer') }}"
-          [allowHeaderFiltering]="true"
-          [allowSorting]="true"
-          filterType="exclude"
-          cellTemplate="customCellTemplate"
-        ></dxi-column>
-        <dxi-column
-          dataField="resManufacturerCatalogCode"
-          caption="{{ t('manufacturerCatalogCode') }}"
-          [allowHeaderFiltering]="false"
-          [allowSorting]="false"
-          cellTemplate="customCellTemplate"
-        ></dxi-column>
-        <dxi-column
-          dataField="description"
-          [allowSorting]="false"
-          caption="{{ t('description') }}"
-          [allowHeaderFiltering]="false"
-          cellTemplate="customCellTemplate"
-        ></dxi-column>
-        <dxi-column
-          dataField="price"
-          [alignment]="'left'"
-          [allowSorting]="false"
-          caption="{{ t('price') }}"
-          [allowHeaderFiltering]="false"
-          cellTemplate="customCurrencyCellTemplate"
-        ></dxi-column>
-        <dxi-column
-          dataField="alternateSource"
-          [allowSorting]="true"
-          caption="{{ t('alternateSource') }}"
-          [allowHeaderFiltering]="true"
-          filterType="exclude"
-          cellTemplate="customCellTemplate"
-        ></dxi-column>
-        <div
-          *dxTemplate="let cell of 'customCellTemplate'"
-          [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField"
-        >
-          {{ cell.data[cell.column.dataField] }}
-        </div>
-
-        <div
-          *dxTemplate="let cell of 'customCurrencyCellTemplate'"
-          [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField"
-        >
-          {{ cell.data[cell.column.dataField] | number:'1.2-2' }}
-        </div>
-      </dx-data-grid>
-    </div>
-  </div>
+  }
 </div>

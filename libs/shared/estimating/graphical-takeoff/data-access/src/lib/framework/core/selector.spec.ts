@@ -127,13 +127,13 @@ describe('Selector', () => {
     });
   });
 
-  describe('getObjectsByMeasurementId()', () => {
+  describe('getObjectsByGroupOrMultiPageId()', () => {
     it('should return the annotations list which contains multiPageId', () => {
       jest
         .spyOn(ActiveCanvas.canvas, 'getObjects')
         .mockReturnValue([{ multiPageId: 'multiPageId:1' }, { multiPageId: 'multiPageId:2' }] as FabricObject[]);
 
-      const result = Selector.getObjectsByMeasurementId('multiPageId:1');
+      const result = Selector.getObjectsByGroupOrMultiPageId('multiPageId:1');
       expect(result).toEqual([{ multiPageId: 'multiPageId:1' }] as FabricObject[]);
     });
 
@@ -142,7 +142,7 @@ describe('Selector', () => {
         .spyOn(ActiveCanvas.canvas, 'getObjects')
         .mockReturnValue([{ groupId: 'groupId:1' }, { groupId: 'groupId:2' }] as FabricObject[]);
 
-      const result = Selector.getObjectsByMeasurementId('groupId:1');
+      const result = Selector.getObjectsByGroupOrMultiPageId('groupId:1');
       expect(result).toEqual([{ groupId: 'groupId:1' }]);
     });
 
@@ -153,7 +153,7 @@ describe('Selector', () => {
         { multiPageId: 'multiPageId:1', ordinal: 1 },
       ] as FabricObject[]);
 
-      const result = Selector.getObjectsByMeasurementId('multiPageId:1');
+      const result = Selector.getObjectsByGroupOrMultiPageId('multiPageId:1');
 
       expect(result).toEqual([
         { multiPageId: 'multiPageId:1', ordinal: 1 },
@@ -167,7 +167,7 @@ describe('Selector', () => {
         .spyOn(ActiveCanvas.canvas, 'getObjects')
         .mockReturnValue([{ multiPageId: 'multiPageId:1' }, { multiPageId: 'multiPageId:2' }] as FabricObject[]);
 
-      const result = Selector.getObjectsByMeasurementId('multiPageId:3');
+      const result = Selector.getObjectsByGroupOrMultiPageId('multiPageId:3');
       expect(result).toEqual([]);
     });
   });

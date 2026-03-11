@@ -74,7 +74,6 @@ describe('EstimateItemCommandExecuter', () => {
     uploadImage(formData: FormData) { },
     downloadImage(id: string) { },
     update(id: string, patch: JsonPatch) { return of(undefined) },
-    updateItemsByIds() { return of([new Item()]) },
     getItemsByIds() { return of([new ItemDto()]) }
   };
 

@@ -161,4 +161,32 @@ describe('Aptrinsic Service', () => {
       );
     });
   });
+
+  describe('aptrinsicSetGlobalContext', () => {
+    it('should call window set globalContext', () => {
+      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
+      window['aptrinsic'] = () => {};
+      const aptrinsicSpy = jest
+        .spyOn(
+          window as unknown as { aptrinsic: (action: string, event: object, properties: object) => void },
+          'aptrinsic'
+        )
+        .mockImplementation(() => {});
+
+        const context = { foo: 'bar' };
+        aptrinsicService.aptrinsicSetGlobalContext(context);
+
+        expect(aptrinsicSpy).toHaveBeenCalledWith('set', 'globalContext', context);
+    });
+
+    it('should NOT call window set globalContext when gainsight has not been initialised', () => {
+      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
+      window['aptrinsic'] = undefined;
+
+      const context = { foo: 'bar' };
+      aptrinsicService.aptrinsicSetGlobalContext(context);
+
+      expect(window['aptrinsic']).toBeUndefined();
+    });
+  });
 });

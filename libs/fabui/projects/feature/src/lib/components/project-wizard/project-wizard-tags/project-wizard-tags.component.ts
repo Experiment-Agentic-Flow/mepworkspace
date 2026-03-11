@@ -6,7 +6,7 @@ import {
 	FormGroup,
 	ReactiveFormsModule,
 } from '@angular/forms';
-import { Project } from '@hcworkspace/fabui/projects/models';
+import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
@@ -29,9 +29,9 @@ type TagsFormGroup = FormGroup<{
 	styleUrls: ['./project-wizard-tags.component.scss'],
 })
 export class ProjectWizardTagsComponent {
-	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
+	readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
-	readonly valueChange = output<Partial<Project>>();
+	readonly valueChange = output<Partial<ProjectWizardDraft>>();
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);

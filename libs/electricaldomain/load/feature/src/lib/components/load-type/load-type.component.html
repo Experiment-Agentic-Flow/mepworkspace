@@ -13,11 +13,13 @@
                 <div class="load-type-container" [class.disabled]="!isInputEnabledSignal()">
                     <mat-select id="loadType" class="load-type-text-input-content dropdown-icon-24"
                         [(ngModel)]="loadType.id" (selectionChange)="onUpdateLoadTypeId($event)" [disabled]="!isInputEnabledSignal()">
-                        <mat-option class="load-type-text-input-content mat-option-type"
-                            *ngFor="let item of loadTypeOptions.id.availableOptions"
+                        @for (item of loadTypeOptions.id.availableOptions; track item) {
+<mat-option class="load-type-text-input-content mat-option-type"
+                           
                             [value]="item.value" [disabled]="!item.available">
                             {{item.description}}
                         </mat-option>
+}
                     </mat-select>
                 </div>
             </div>
@@ -30,17 +32,20 @@
             <!-- 2nd column -->
             <div class="col" style="padding-left:60px;">
                 <!-- IsDomesticLighting -->
-                <div *ngIf="showIsDomesticLighting()" style="padding-bottom:10px;">
+                @if (showIsDomesticLighting()) {
+<div style="padding-bottom:10px;">
                     <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType.isDomesticLighting"
                         (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
                         [label]="t('load.type.domesticLightingCircuit')"
                         [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
+}
 
                 <!-- SocketUsedByInstructedOrSkilledPerson -->
                 <!-- Sometimes this property is named "SocketSupervised" -->
-                <div *ngIf="showSocketUsedByInstructedOrSkilledPerson()" style="padding-bottom:10px;">
+                @if (showSocketUsedByInstructedOrSkilledPerson()) {
+<div style="padding-bottom:10px;">
                     <modus-checkbox id="socketUsedByInstructedOrSkilledPerson" #socketUsedByInstructedOrSkilledPerson
                         [checked]="loadType.socketUsedByInstructedOrSkilledPerson"
                         (checkboxClick)="onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)"
@@ -48,20 +53,24 @@
                         [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
+}
 
                 <!-- SocketNotInDwelling -->
                 <!-- Sometimes this property is named "SocketSupervised" -->
-                <div *ngIf="showSocketNotInDwelling()" style="padding-bottom:10px;">
+                @if (showSocketNotInDwelling()) {
+<div style="padding-bottom:10px;">
                     <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType.socketNotInDwelling"
                         (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
                         [label]="t('load.type.socketNotInDwelling')"
                         [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
+}
 
                 <!-- SocketUsedUnderSupervision -->
                 <!-- Sometimes this property is named "SocketInstructed" -->
-                <div *ngIf="showSocketUsedUnderSupervision()" style="padding-bottom:10px;">
+                @if (showSocketUsedUnderSupervision()) {
+<div style="padding-bottom:10px;">
                     <modus-checkbox id="socketUsedUnderSupervision" #socketUsedUnderSupervision
                         [checked]="loadType.socketUsedUnderSupervision"
                         (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
@@ -69,6 +78,7 @@
                         [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
+}
 
                 <!-- SocketIsForSpecificEquipment -->
                 <!-- Sometimes this property is named "SocketIdentified" -->
@@ -77,7 +87,8 @@
                     ? t('load.type.socketIsForSpecificEquipmentNen')
                     : t('load.type.socketIsForSpecificEquipmentNotNen');
 
-                <div *ngIf="showSocketIsForSpecificEquipment()" style="padding-bottom:10px;">
+                @if (showSocketIsForSpecificEquipment()) {
+<div style="padding-bottom:10px;">
                     <modus-checkbox id="socketIsForSpecificEquip" #socketIsForSpecificEquipment
                         [checked]="loadType.socketIsForSpecificEquipment"
                         (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
@@ -85,6 +96,7 @@
                         [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
+}
 
                 <!-- 30mARcdIsRequiredMessage -->
                 @let is30mARcdRequiredMessage =
@@ -92,15 +104,18 @@
                     ? t('load.type.is30mARcdRequired')
                     : t('load.type.is30mARcdNotRequired');
                 
-                <div *ngIf="show30mARcdIsRequiredMessage()">
+                @if (show30mARcdIsRequiredMessage()) {
+<div>
                     <div id="30mARcdIsRequiredMessage" class="protectionMessage">
                         {{is30mARcdRequiredMessage}}
                     </div>
                     <div style="padding-bottom:10px;"></div>
                 </div>
+}
                 
                 <!-- InstalledInLocationWhichRequiresAfdd -->
-                <div *ngIf="showInstalledInLocationWhichRequiresAfdd()" class="table" style="padding-bottom:10px;">
+                @if (showInstalledInLocationWhichRequiresAfdd()) {
+<div class="table" style="padding-bottom:10px;">
                     <!-- 1st row -->
                     <div class="row">
                         <!-- 1st column -->
@@ -119,6 +134,7 @@
                         </div>
                     </div>
                 </div>
+}
 
                 <!-- AfddIsRequiredMessage -->
                 @let isAfddRequiredMessage =
@@ -126,12 +142,14 @@
                     ? t('load.type.isAfddRequired')
                     : t('load.type.isAfddNotRequired');
                 
-                <div *ngIf="showAfddIsRequiredMessage()">
+                @if (showAfddIsRequiredMessage()) {
+<div>
                     <div id="afddIsRequiredMessage" class="protectionMessage">
                         {{isAfddRequiredMessage}}
                     </div>
                     <div style="padding-bottom:10px;"></div>
                 </div>
+}
 
                 <!-- LengthToFirstFitting -->
                 @if(this.loadType && this.loadTypeOptions.lengthToFirstFitting.available) {

@@ -8,7 +8,6 @@ import {
   OnInit,
   QueryList,
   signal,
-  Signal,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
@@ -27,6 +26,7 @@ import {
   AnnotationGroupType,
   AnnotationWith,
   DescriptionByTakeoffIds,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -53,7 +53,6 @@ import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -465,12 +464,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
             this.takeoffPanelFacade.takeoffPanelCancelled();
           }
 
-          if (
-            (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
-            (linkingProgress === undefined ||
-              linkingProgress === LinkedViewStep.notStarted ||
-              linkingProgress === LinkedViewStep.secondLinkAdded)
-          ) {
+          if ((this.isScaleSet || !selectedDrawing?.isDigitalDrawing) && !linkingProgress) {
             this.openAndEnableBottomPanel();
           } else {
             this.closeAndDisableBottomPanel();
@@ -538,11 +532,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
-    const updateTakeoffSagaRequest =
-      this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
-        allData,
-        this.estimatesApi.selectedEstimateId()
-      );
+    const updateTakeoffSagaRequest = this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
+      allData,
+      this.estimatesApi.selectedEstimateId()
+    );
     this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest);
   }
 
@@ -569,7 +562,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
       this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
-      this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(data.groupsToSave);
+      this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(data.groupsToSave as TakeoffAnnotationGroup[]);
       this.coreTakeoffFacade.commitTakeoff();
     }
   }
@@ -582,20 +575,21 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     const annotationGroup = annotationGroups[annotationGroups.length - 1];
     const groupQuantities = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
 
-    const drawingId = annotationGroup.multiPageId
-      ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
-          return Boolean('multiDrawingLink' in annotation && annotation.multiDrawingLink);
-        }).multiDrawingLink.allCounts[0].revisionId
-      : annotationGroup.drawingId;
+    const drawingId =
+      'multiPageId' in annotationGroup && annotationGroup.multiPageId
+        ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
+            return Boolean('multiDrawingLink' in annotation && annotation.multiDrawingLink);
+          }).multiDrawingLink.allCounts[0].revisionId
+        : annotationGroup.drawingId;
 
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      measurementId: annotationGroup.multiPageId || annotationGroup.id,
+      measurementId: ('multiPageId' in annotationGroup && annotationGroup.multiPageId) || annotationGroup.id,
       estimateId: annotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
-      annotationSourceName: annotationGroup.sourceName,
+      annotationSourceName: ('sourceName' in annotationGroup && annotationGroup.sourceName) || undefined,
       drawingId: drawingId,
       annotationGroupsToSave: isLinkToEstimatingStep ? null : annotationGroups,
     });
@@ -634,6 +628,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           break;
         case TakeoffContainerType.Recommended:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
+          break;
+        case TakeoffContainerType.Specialized:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Specialized;
           break;
       }
     }
@@ -773,14 +770,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       ?.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((linkingProgress) => {
         switch (linkingProgress) {
-          case LinkedViewStep.notStarted:
-          case LinkedViewStep.secondLinkAdded:
-          case undefined:
-            this.openAndEnableBottomPanel();
-            break;
-          case LinkedViewStep.started:
-          case LinkedViewStep.firstLinkAdded:
+          case LinkedViewStep.addingFirstLink:
+          case LinkedViewStep.addingSecondLink:
             this.closeAndDisableBottomPanel();
+            break;
+          default:
+            this.openAndEnableBottomPanel();
             break;
         }
       });

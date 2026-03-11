@@ -1,3 +1,4 @@
+import { CommonAnnotationGroupProps, CommonMaybeInWorkspaceGroupProps } from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { AnnotationType } from '../enums/annotation-type';
 import {
@@ -22,3 +23,6 @@ export type DimensionVertexAnnotation = CommonDimensionAnnotationProps &
   };
 
 export type DimensionAnnotation = DimensionVertexAnnotation | DimensionLineAnnotation;
+
+export type DimensionAnnotationGroup = CommonAnnotationGroupProps<DimensionAnnotation> &
+  CommonMaybeInWorkspaceGroupProps;

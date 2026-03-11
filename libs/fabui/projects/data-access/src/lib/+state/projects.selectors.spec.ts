@@ -8,21 +8,31 @@ describe('projectsQuery', () => {
 				id: '1',
 				name: 'Project One',
 				startDate: '2024-01-01T00:00:00.000Z',
-				location: 'Denver',
-				status: 'in-progress' as any,
-				priority: 'high' as any,
+				status: 'in-progress',
+				priority: 'high',
 				description: 'Demo project',
 				materialType: 'steel',
-				budget: 1000,
-				spent: 100,
+				projectType: 'HVAC',
 				estimatedCompletion: '2024-02-01T00:00:00.000Z',
-				completion: 20,
-				teamSize: 5,
+				jobsiteAddress: {
+					city: 'Denver',
+					stateProvince: 'CO',
+				},
 			},
 		],
+		selectedProject: {
+			id: '2',
+			name: 'Selected Project',
+			status: 'pending',
+			priority: 'medium',
+			materialType: 'aluminum',
+		},
+		selectedProjectLoading: false,
 		totalProjectCount: 25,
+		totalAssembliesCount: 5,
 		totalActiveProjects: 10,
 		totalAvgCompletion: 65,
+		pagination: { totalItems: 25, pageIndex: 0, pageSize: 50 },
 		loading: true,
 		error: { message: 'boom' },
 	};
@@ -35,12 +45,32 @@ describe('projectsQuery', () => {
 		expect(projectsQuery.getTotalProjectCount.projector(mockState)).toBe(25);
 	});
 
+	it('should select total assemblies count', () => {
+		expect(projectsQuery.getTotalAssembliesCount.projector(mockState)).toBe(5);
+	});
+
 	it('should select total active projects', () => {
 		expect(projectsQuery.getTotalActiveProjects.projector(mockState)).toBe(10);
 	});
 
 	it('should select total average completion', () => {
 		expect(projectsQuery.getTotalAvgCompletion.projector(mockState)).toBe(65);
+	});
+
+	it('should select selected project', () => {
+		expect(projectsQuery.getSelectedProject.projector(mockState)).toEqual(mockState.selectedProject);
+	});
+
+	it('should select selected project loading flag', () => {
+		expect(projectsQuery.getSelectedProjectLoading.projector(mockState)).toBe(false);
+	});
+
+	it('should select pagination metadata', () => {
+		expect(projectsQuery.getPagination.projector(mockState)).toEqual({
+			totalItems: 25,
+			pageIndex: 0,
+			pageSize: 50,
+		});
 	});
 
 	it('should select loading flag', () => {

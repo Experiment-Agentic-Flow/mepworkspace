@@ -12,7 +12,6 @@ import {
   LATEST_ANNOTATION_VERSION,
   OrderDirection,
   SCALE_TO_BE_CALIBRATED_ID,
-  UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, getStyleOpacity } from '@hcworkspace/shared/estimating/annotations/util';
@@ -653,36 +652,6 @@ export class CanvasManager {
     return true;
   }
 
-  /**
-   * Converts json annotation objects into fabric objects
-   */
-  enlivenObjects(annotations: UngroupedAnnotation[]) {
-    const enlivenedObjects = [];
-    annotations.forEach((obj) => {
-      try {
-        if (!obj || !obj.type) {
-          throw new Error('The type of the object to be enlivened is falsy.');
-        }
-
-        const klass = fabric.util.getKlass(obj.type, undefined);
-        klass.fromObject(obj, function (enlivened, error) {
-          if (error) {
-            throw error;
-          }
-          if (!enlivened) {
-            throw new Error('Enlivened object is falsy.');
-          }
-
-          enlivenedObjects.push(enlivened);
-        });
-      } catch (err) {
-        this.logger.error('Failed to enliven deserialized annotation object.', err);
-      }
-    });
-
-    return enlivenedObjects;
-  }
-
   private setAllObjectsSpecialStyle() {
     const objects = ActiveCanvas.canvas.getObjects();
 
@@ -704,21 +673,6 @@ export class CanvasManager {
       ...takeoffInProgress,
       isLinkToEstimatingStep: false,
     });
-  }
-
-  //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
-  pauseActiveTool() {
-    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (tool && 'paused' in tool) {
-      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: true }, false);
-    }
-  }
-
-  resumeActiveTool() {
-    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (tool && 'paused' in tool) {
-      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: false }, false);
-    }
   }
 
   private panAndZoomToSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
@@ -749,7 +703,7 @@ export class CanvasManager {
       return;
     }
 
-    let objectsToSave = [];
+    let objectsToSave: FabricAnnotation[] = [];
     let canSave = false;
 
     const objectGroup = Selector.getObjectGroup(properties.groupId);
@@ -829,8 +783,8 @@ export class CanvasManager {
     objects.forEach((obj) => ActiveCanvas.canvas.bringToFront(obj));
   }
 
-  changeAnnotationZOrder(object, direction: OrderDirection) {
-    let changeOrderFuncName;
+  changeAnnotationZOrder(object: FabricAnnotation, direction: OrderDirection) {
+    let changeOrderFuncName: 'bringForward' | 'sendBackwards' | 'bringToFront' | 'sendToBack';
     switch (direction) {
       case 'forward':
         changeOrderFuncName = 'bringForward';
@@ -897,7 +851,6 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
-    this.resumeActiveTool();
   }
 
   undoInRun() {
@@ -1046,7 +999,7 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = LATEST_ANNOTATION_VERSION;
 
-    const reviewAnnotations = [];
+    const reviewAnnotations: FabricReviewCircle[] = [];
     matches.forEach((match) => {
       if (match.counted) {
         options.selected = false;

@@ -1,29 +1,30 @@
 <div class="contacts-view-container fx-flex-fill fx-layout-column" *transloco="let t; read: 'contacts'">
   <div>
-    <mep-contacts-panel
-      #contactsPanel
-      *ngIf="isPanelOpen$ | async"
-      id="contactsPanel"
-      [width]="320"
-      [isPanelOpen]="isPanelOpen$ | async"
-      [isSpinnerVisible]="isSpinnerVisible$ | async"
-      [selectedContact]="selectedContact"
-      (closeContactsPanel)="onCloseContactsPanel()"
-      (saveContact)="onSaveContact($event)"
-      (deleteContact)="onDeleteContact($event)"
-      (contactChanged)="onFormContactChanged($event)"
-      (keepEditing)="onKeepEditing()"
-    >
-    </mep-contacts-panel>
+    @if (isPanelOpen$ | async) {
+      <mep-contacts-panel
+        #contactsPanel
+        id="contactsPanel"
+        [width]="'320px'"
+        [isPanelOpen]="isPanelOpen$ | async"
+        [isSpinnerVisible]="isSpinnerVisible$ | async"
+        [selectedContact]="selectedContact"
+        (closeContactsPanel)="onCloseContactsPanel()"
+        (saveContact)="onSaveContact($event)"
+        (deleteContact)="onDeleteContact($event)"
+        (contactChanged)="onFormContactChanged($event)"
+        (keepEditing)="onKeepEditing()"
+      >
+      </mep-contacts-panel>
+    }
   </div>
 
-  <div class='fx-flex-fill' id="contactsComponent" *ngIf="hasContacts; else showNoItems">
-    <div class="contacts-container mep-grid mep-grid-list">
-      <mep-grid id="gridContacts" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+  @if (hasContacts) {
+    <div class="fx-flex-fill" id="contactsComponent">
+      <div class="contacts-container mep-grid mep-grid-list">
+        <mep-grid id="gridContacts" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+      </div>
     </div>
-  </div>
-
-  <ng-template #showNoItems>
+  } @else {
     <mep-toolbar
       id="contactsActionToolBar"
       [toolbarItems]="toolbarItems"
@@ -31,12 +32,14 @@
       (actionItemClicked)="onActionItemClicked($event)"
     >
     </mep-toolbar>
-    <div *ngIf="!hasContacts" id="noItemsCardContainer">
-      <div id="noItemsCard">
-        <div id="noItemsMessage">
-          {{ t('noContact') }}
+    @if (!hasContacts) {
+      <div id="noItemsCardContainer">
+        <div id="noItemsCard">
+          <div id="noItemsMessage">
+            {{ t('noContact') }}
+          </div>
         </div>
       </div>
-    </div>
-  </ng-template>
+    }
+  }
 </div>

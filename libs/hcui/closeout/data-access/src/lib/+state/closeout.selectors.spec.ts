@@ -1,6 +1,6 @@
-import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel, Breakdown } from '../models';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
+import { Breakdown, BreakdownPayloadModel, ContractPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '../models';
+import { closeoutQuery } from './closeout.selectors';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -476,6 +476,43 @@ describe('Closeout Selectors', () => {
       const result = closeoutQuery.getLineItemBreakdowns(storeState);
 
       expect(result).toEqual(lineItemBreakdowns);
+    });
+  });
+
+  describe('getCostAllocations()', () => {
+    it('should return costAllocations from state', () => {
+      const costAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        },
+        {
+          id: 'ca-2',
+          estimateId: 'est-1',
+          description: 'Material',
+          costGroupName: 'Material',
+          costGroupId: 'cg-2',
+          costItemId: 'ci-2',
+          cost: 200,
+          wbsCostAllocations: [],
+        },
+      ];
+      storeState.closeout.costAllocations = costAllocations;
+      const result = closeoutQuery.getCostAllocations(storeState);
+      expect(result).toEqual(costAllocations);
+      expect(result.length).toEqual(2);
+    });
+
+    it('should return empty array when no cost allocations', () => {
+      storeState.closeout.costAllocations = [];
+      const result = closeoutQuery.getCostAllocations(storeState);
+      expect(result).toEqual([]);
     });
   });
 });

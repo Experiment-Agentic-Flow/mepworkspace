@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 
 enum TextColor {
-  Completed = "#FFFFFF",
-  Failed = "#FFFFFF",
-  CompletedWarning = "#252A2E"
+  Completed = '#FFFFFF',
+  Failed = '#FFFFFF',
+  CompletedWarning = '#252A2E',
 }
 
 enum BackgroundColor {
-  Completed = "#006638",
-  Failed = "#DA212C",
-  CompletedWarning = "#FBAD26"
+  Completed = '#006638',
+  Failed = '#DA212C',
+  CompletedWarning = '#FBAD26',
 }
 
 @Component({
@@ -20,36 +20,38 @@ enum BackgroundColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <mep-chip class="cell-container" *ngIf="cell.data.status"
-        id="priceFileProcessingStatus"
-        text="{{ cell.data.status }}"
-        [color]="getTextColor(cell.data.status, cell.data.processedPercentage)"
-        [backgroundColor]="getBackgroundColor(cell.data.status, cell.data.processedPercentage)"
-        [showClearButton]="false"
-      ></mep-chip>
+      @if (cell.data.status) {
+        <mep-chip
+          class="cell-container"
+          id="priceFileProcessingStatus"
+          text="{{ cell.data.status }}"
+          [color]="getTextColor(cell.data.status, cell.data.processedPercentage)"
+          [backgroundColor]="getBackgroundColor(cell.data.status, cell.data.processedPercentage)"
+          [showClearButton]="false"
+        ></mep-chip>
+      }
     </div>
   `,
   styles: [
     `
       .cell-container {
-        padding: 12px 0px
+        padding: 12px 0px;
       }
     `,
   ],
-  standalone: false
+  standalone: false,
 })
 export class PriceFileProcessingStatusCellTemplateComponent {
   public getTextColor = (cellValue: string, processedPercentage: number) => {
-    return (processedPercentage > 0 && processedPercentage < 100) ? 
-    this.getEnumValue(TextColor, cellValue + "Warning") :
-    this.getEnumValue(TextColor, cellValue)
-    
+    return processedPercentage > 0 && processedPercentage < 100
+      ? this.getEnumValue(TextColor, cellValue + 'Warning')
+      : this.getEnumValue(TextColor, cellValue);
   };
 
   public getBackgroundColor = (cellValue: string, processedPercentage: number) => {
-    return (processedPercentage > 0 && processedPercentage < 100) ?
-    this.getEnumValue(BackgroundColor, cellValue + "Warning") :
-    this.getEnumValue(BackgroundColor, cellValue)
+    return processedPercentage > 0 && processedPercentage < 100
+      ? this.getEnumValue(BackgroundColor, cellValue + 'Warning')
+      : this.getEnumValue(BackgroundColor, cellValue);
   };
 
   private getEnumValue<T>(enumObject: T, cellValue: string) {
@@ -57,5 +59,5 @@ export class PriceFileProcessingStatusCellTemplateComponent {
     const key = keys.find((key: string) => key.toLowerCase() === cellValue.replace(/\s/g, '').toLowerCase());
 
     return key ? enumObject[key] : '';
-  };
+  }
 }

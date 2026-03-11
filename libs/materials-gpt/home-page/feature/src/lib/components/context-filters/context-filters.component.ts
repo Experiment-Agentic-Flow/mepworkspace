@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
@@ -7,7 +6,7 @@ import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
   templateUrl: './context-filters.component.html',
   styleUrls: ['./context-filters.component.scss'],
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
 })
 export class ContextFiltersComponent {
   @Output() contextSelected = new EventEmitter<DocumentType | undefined>();

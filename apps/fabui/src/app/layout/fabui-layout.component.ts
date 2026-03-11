@@ -3,10 +3,12 @@ import { Component, OnDestroy, OnInit, signal, HostListener, inject } from '@ang
 import { Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { Subject } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
+import { isNavLinkActive } from './navigation-helpers';
 
 interface MenuItem {
   id: string;
@@ -26,7 +28,8 @@ interface MenuItem {
   imports: [
     CommonModule,
     RouterModule,
-    TranslocoModule
+    TranslocoModule,
+    ApiMessagesModalComponent
   ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss']
@@ -256,27 +259,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    * For example, /projects/:id should keep the /projects tab active
    */
   isLinkActive(href: string): boolean {
-    if (!href || href === '#') return false;
-
-    const currentUrl = this.router.url;
-
-    // Special handling for root route "/" to prevent it from matching everything
-    if (href === '/' || href === '/home') {
-      // Only match exactly / or /home (with optional query params)
-      const urlWithoutQuery = currentUrl.split('?')[0];
-      return urlWithoutQuery === '/' || urlWithoutQuery === '/home';
-    }
-
-    // Exact match
-    if (currentUrl === href) return true;
-
-    // Child route match: /projects should be active for /projects/123
-    // Remove trailing slashes for comparison
-    const normalizedHref = href.replace(/\/$/, '');
-    const normalizedUrl = currentUrl.split('?')[0].replace(/\/$/, ''); // Remove query params and trailing slash
-
-    // Check if current URL starts with the href (child route)
-    return normalizedUrl.startsWith(normalizedHref + '/');
+    return isNavLinkActive(this.router.url, href);
   }
 
   /**
@@ -308,4 +291,3 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     return iconMap[svgIcon] || 'circle';
   }
 }
-

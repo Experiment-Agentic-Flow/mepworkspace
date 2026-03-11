@@ -1,12 +1,12 @@
-import { EMPTY, Subject, of } from "rxjs";
-import { QuotesOrdersService } from "./quotes-orders.service";
-import { QuotesOrdersListResolver } from "./quotes-orders-list-resolver.service";
-import { TestBed } from "@angular/core/testing";
-import { HttpClientTestingModule } from "@angular/common/http/testing";
-import { StateService } from "../application-services/state.service";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { OrdersActions } from "@hcworkspace/sxui/orders/data-access";
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { OrdersActions } from '@hcworkspace/sxui/orders/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { EMPTY, Subject, of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { QuotesOrdersListResolver } from './quotes-orders-list-resolver.service';
+import { QuotesOrdersService } from './quotes-orders.service';
 
 describe('QuotesOrdersListResolverService', () => {
   let actions$: Subject<any>;
@@ -15,11 +15,11 @@ describe('QuotesOrdersListResolverService', () => {
   let stateService: StateService;
 
   const stateServiceStub = {
-    selectedProject$: EMPTY
+    selectedProject$: EMPTY,
   };
 
   const quotesOrdersServiceStub = {
-    loadQuotesAndOrders:() => {}
+    loadQuotesAndOrders: () => {},
   };
 
   beforeEach(() => {
@@ -30,8 +30,8 @@ describe('QuotesOrdersListResolverService', () => {
         QuotesOrdersListResolver,
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuotesOrdersService, useFactory: () => quotesOrdersServiceStub },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
 
     service = TestBed.inject(QuotesOrdersService);
@@ -46,7 +46,7 @@ describe('QuotesOrdersListResolverService', () => {
   it('should provide true on loadQuotesOrders action', () => {
     const emits = [];
     const serviceSpy = spyOn(service, 'loadQuotesAndOrders');
-    stateService.selectedProject$ = of({ id: 'projectId', name: 'projectName' } as ProjectResponse);
+    stateService.selectedProject$ = of({ id: 'projectId', name: 'projectName' } as Project);
 
     resolver.resolve().subscribe((result) => emits.push(result));
     actions$.next(OrdersActions.loadOrderSummariesSuccess({ orderSummaries: undefined }));
