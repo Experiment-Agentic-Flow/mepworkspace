@@ -5,7 +5,7 @@ import { KeyboardEventKey } from "../../common/keyboard";
 import { BaseButton } from "../base-button";
 import { NgClass, NgStyle } from "@angular/common";
 import { DxTooltipModule } from "devextreme-angular";
-
+import { Position } from 'devextreme/common';
 // theere are the properties that control how the button is rendered
 class RenderState {
   divHeight: string = "";
@@ -52,6 +52,7 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
   @Input() disabledColor: string;
   @Input() invertSvg = false;
   @Input() useDxTooltip = false;
+  @Input() tooltipPosition: Position = 'bottom';
   
   public readonly highlightSquareClass = "highlight-square";
   public readonly highlightCircleClass = "highlight-circle";

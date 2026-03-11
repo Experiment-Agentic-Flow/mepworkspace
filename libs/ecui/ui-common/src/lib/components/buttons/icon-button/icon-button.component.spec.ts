@@ -40,6 +40,15 @@ describe(IconButtonComponent.name, () => {
     expect(helper.mustHaveIds([`${component.id}Button`, `${component.id}IconDiv`])).toEqual([]);
   });
 
+  it('tooltipPosition should default to bottom', () => {
+    expect(component.tooltipPosition).toBe('bottom');
+  });
+
+  it('tooltipPosition should accept custom value', () => {
+    component.tooltipPosition = 'left';
+    expect(component.tooltipPosition).toBe('left');
+  });
+
   it('buttonClicked', () => {
     expect(component.pressed).toBeFalsy();
     component.clickCount = 0;

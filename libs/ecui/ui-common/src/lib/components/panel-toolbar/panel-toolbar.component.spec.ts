@@ -27,6 +27,15 @@ describe(PanelToolbarComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
+  it('tooltipPosition should default to bottom', () => {
+    expect(component.tooltipPosition).toBe('bottom');
+  });
+
+  it('tooltipPosition should accept custom value', () => {
+    component.tooltipPosition = 'left';
+    expect(component.tooltipPosition).toBe('left');
+  });
+
   it('toolbarClick', () => {
     setupItems();
     expect(component.expanded).toBeFalsy();
