@@ -82,7 +82,8 @@ describe('AppComponent', () => {
 
   it('should decode token and map user card data on init', () => {
     (jwt_decode as jest.Mock).mockReturnValue({
-      exp: '2099-01-00T00:00:00.000Z',
+      sub: 'test',
+      exp: 1111,
       picture: 'https://example.com/profile.jpg',
       email: ['test@trimble.com'],
       name: 'Test User',
@@ -105,7 +106,8 @@ describe('AppComponent', () => {
 
   it('should keep avatarSrc undefined for default profile images', () => {
     (jwt_decode as jest.Mock).mockReturnValue({
-      exp: '2099-01-00T00:00:00.000Z',
+      sub: 'test',
+      exp: 1111,
       picture: 'https://example.com/default_profile.jpg',
       email: ['test@trimble.com'],
       name: 'Test User',
@@ -122,7 +124,8 @@ describe('AppComponent', () => {
 
   it('should set safe defaults when optional claims are missing', () => {
     (jwt_decode as jest.Mock).mockReturnValue({
-      exp: '2099-01-00T00:00:00.000Z',
+      sub: 'test',
+      exp: 1111,
     });
 
     const fixture = TestBed.createComponent(AppComponent);
