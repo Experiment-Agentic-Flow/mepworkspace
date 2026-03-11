@@ -82,6 +82,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.selectedItemsChanged.emit(selectedAllocations);
     };
     this.gridOptions.onOptionChanged = (e: any) => {
+      // Matches changes to column filter properties so selection is cleared when a filter is applied
       const filterChangePattern = /columns\[\d+\]\.(filterValue|filterValues|selectedFilterOperation)/;
       if (filterChangePattern.test(e.fullName)) {
         e.component.clearSelection();
