@@ -93,7 +93,7 @@ const reducer = createReducer(
         { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.NotStarted },
         { name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.NotStarted },
       ],
-      priority: FileJobPriority.Medium,
+      priority: metadata.effectiveDate ? FileJobPriority.High : FileJobPriority.Medium,
       priceEffectiveAt: metadata.effectiveDate,
       updatedAt: now,
       uploadedBy: 'Current User',

@@ -1,5 +1,5 @@
-<div class="file-processing-dashboard-grid-container mt-4">
-  <p class="file-number mb-2">{{ files().length }} files</p>
+<div class="file-processing-dashboard-grid-container">
+  <p class="file-number">{{ files().length }} files</p>
   <dx-data-grid
     class="file-processing-dashboard-grid"
     [dataSource]="files()"
@@ -26,21 +26,34 @@
     <div *dxTemplate="let data of 'manufacturerGroupTemplate'" class="manufacturer-group-template ml-3">
       <div class="w-100 h-100 d-flex flex-row justify-content-between align-items-center">
         <p>{{ data.value }}</p>
-        <modus-wc-button
-          size="sm"
-          color="tertiary"
-          class="h-100 d-flex align-items-center open-btn-wrapper"
-          custom-class="d-flex flex-row-reverse mx-3"
-        >
-          <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
-        >
       </div>
     </div>
+
+    <dxo-summary>
+      <dxi-group-item
+        column="ucc"
+        summaryType="min"
+        displayFormat="{0}"
+        [showInGroupFooter]="false"
+        [alignByColumn]="true"
+        cssClass="ucc-summary"
+      />
+      <dxi-group-item
+        column="updatedAt"
+        summaryType="max"
+        displayFormat="{0}"
+        valueFormat="MM/dd/yyyy"
+        [showInGroupFooter]="false"
+        [alignByColumn]="true"
+      />
+    </dxo-summary>
+
     <dxi-column dataField="fileNo" caption="Job No" [minWidth]="80" />
     <dxi-column dataField="fileName" caption="File Name" />
     <dxi-column dataField="manufacturerName" caption="Manufacturer" />
     <dxi-column dataField="ucc" caption="UCC" />
-    <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
+    <!-- Status column is temporarily removed as the API is not yet providing the status and steps data. Will be added back once the API is ready. -->
+    <!-- <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
     <div *dxTemplate="let cell of 'statusTemplate'">
       <div [id]="'file-name-' + cell.data.id" [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
         <modus-wc-icon
@@ -74,7 +87,7 @@
           </div>
         </div>
       </dx-tooltip>
-    </div>
+    </div> -->
     <dxi-column dataField="priority" caption="Priority" cellTemplate="priorityTemplate" />
     <div *dxTemplate="let cell of 'priorityTemplate'">
       @if (cell.value) {
@@ -118,7 +131,7 @@
       cellTemplate="actionsTemplate"
     />
     <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center">
-      <modus-wc-button size="sm" color="tertiary" custom-class="d-flex flex-row-reverse">
+      <modus-wc-button size="sm" color="tertiary" custom-class="open-btn">
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >
     </div>

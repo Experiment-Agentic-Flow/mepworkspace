@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { delay, Observable, of } from 'rxjs';
-import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, FileJobPriority, FileJobStatus } from '@hcworkspace/building-materials/file-processing/model';
 
 @Injectable({
   providedIn: 'root',

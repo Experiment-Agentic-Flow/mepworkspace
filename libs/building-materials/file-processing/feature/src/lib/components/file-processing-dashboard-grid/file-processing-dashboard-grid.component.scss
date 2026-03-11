@@ -5,14 +5,11 @@
     font-weight: 600;
     font-size: 12px;
     color: $col_neutral_gray_6;
+    margin-bottom: 6px;
   }
 
   .manufacturer-group-template {
     height: 48px;
-
-    .open-btn-wrapper {
-      border-left: 1px solid #e0e0e0;
-    }
   }
 }
 
@@ -70,6 +67,20 @@
               &.dx-group-row {
                 color: #171c1e;
                 border-bottom: 1px solid #e0e0e0;
+
+                td[aria-colindex='5'],
+                td[aria-colindex='9'] {
+                  .dx-datagrid-summary-item {
+                    font-weight: 400;
+                    padding-left: 16px;
+                  }
+                }
+
+                .dx-command-edit {
+                  .open-btn {
+                    display: none;
+                  }
+                }
               }
 
               &.dx-data-row {
@@ -78,6 +89,11 @@
 
                 .dx-command-edit {
                   border-left: 1px solid #e0e0e0;
+
+                  .open-btn {
+                    display: flex;
+                    flex-direction: row-reverse;
+                  }
                 }
               }
 
