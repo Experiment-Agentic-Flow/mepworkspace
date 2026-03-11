@@ -8,18 +8,18 @@ import { RegionService } from '@hcworkspace/shared/utilities/region';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
-import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
-import { BidBreakdownGridConfig } from './bid-breakdown-grid-config';
+import { BidBreakdownDefinitionsGridColumnDefinition } from './bid-breakdown-definitions-grid-column-definition';
+import { BidBreakdownDefinitionsGridConfig } from './bid-breakdown-definitions-grid-config';
 
-describe('BidBreakdownGridConfig', () => {
-  let service: BidBreakdownGridConfig;
+describe('BidBreakdownDefinitionsGridConfig', () => {
+  let service: BidBreakdownDefinitionsGridConfig;
   let mockDataSource: DataSource;
-  let mockColumnDefinition: BidBreakdownGridColumnDefinition;
+  let mockColumnDefinition: BidBreakdownDefinitionsGridColumnDefinition;
   let mockRegionService: RegionService;
   let mockApplicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(() => {
-    mockColumnDefinition = MockService(BidBreakdownGridColumnDefinition, {
+    mockColumnDefinition = MockService(BidBreakdownDefinitionsGridColumnDefinition, {
       getColumns: jest.fn(() => [
         { dataField: 'name', caption: 'Name' },
         { dataField: 'unallocatedCost', caption: 'Unallocated Cost' },
@@ -42,14 +42,14 @@ describe('BidBreakdownGridConfig', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        BidBreakdownGridConfig,
-        { provide: BidBreakdownGridColumnDefinition, useValue: mockColumnDefinition },
+        BidBreakdownDefinitionsGridConfig,
+        { provide: BidBreakdownDefinitionsGridColumnDefinition, useValue: mockColumnDefinition },
         { provide: RegionService, useValue: mockRegionService },
         { provide: ApplicationSettingsApi, useValue: mockApplicationSettingsApi },
       ],
     });
 
-    service = TestBed.inject(BidBreakdownGridConfig);
+    service = TestBed.inject(BidBreakdownDefinitionsGridConfig);
 
     mockDataSource = new DataSource({
       store: new ArrayStore({
@@ -108,7 +108,7 @@ describe('BidBreakdownGridConfig', () => {
       expect(options.currencySymbol).toBe('$');
       expect(mockRegionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith('US');
     });
-    
+
 
     it('should get columns from column definition service', () => {
       service.getGridOptions();

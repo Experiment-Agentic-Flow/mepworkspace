@@ -4,12 +4,12 @@ import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockModule, MockService } from 'ng-mocks';
-import { BidBreakdownsComponent } from './bid-breakdowns.component';
+import { BidBreakdownDefinitionsComponent } from './bid-breakdown-definitions.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-describe('BidBreakdownsComponent', () => {
-  let component: BidBreakdownsComponent;
-  let fixture: ComponentFixture<BidBreakdownsComponent>;
+describe('BidBreakdownDefinitionsComponent', () => {
+  let component: BidBreakdownDefinitionsComponent;
+  let fixture: ComponentFixture<BidBreakdownDefinitionsComponent>;
   let bidBreakdownFacade: BidBreakdownFacade;
 
   const mockBidBreakdownData: BidBreakdownDefinition[] = [
@@ -40,11 +40,11 @@ describe('BidBreakdownsComponent', () => {
     spyOnAllFunctions(bidBreakdownFacade);
 
     await TestBed.configureTestingModule({
-      imports: [BidBreakdownsComponent, MockModule(SharedUserInterfaceMepSpinnerModule)],
+      imports: [BidBreakdownDefinitionsComponent, MockModule(SharedUserInterfaceMepSpinnerModule)],
       providers: [{ provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(BidBreakdownsComponent);
+    fixture = TestBed.createComponent(BidBreakdownDefinitionsComponent);
     component = fixture.componentInstance;
   });
 
