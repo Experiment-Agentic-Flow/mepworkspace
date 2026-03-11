@@ -2,15 +2,10 @@
   <div class="project-list__layout--header">
     <div class="project-list__layout--header-top">
       <h1>{{ 'projects.title' | transloco }}</h1>
-      <a [routerLink]="['/projects/new/wizard']">
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'primary'">
-            <modus-wc-icon name="add" size="xs"></modus-wc-icon>
-            <span>New project</span>
-        </modus-wc-button>
-		  </a>
+      <a [routerLink]="['/projects/new/wizard']" class="modus-wc-btn modus-wc-btn-primary modus-wc-btn-md modus-wc-btn-filled">
+        <span class="modus-icons">add</span>
+        <span>{{ 'projects.newProject' | transloco }}</span>
+      </a>
     </div>
     <div class="project-list__layout--widget-container">
       <fabui-project-list-stats></fabui-project-list-stats>
