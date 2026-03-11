@@ -51,12 +51,12 @@
       margin-left: 20px;
       color: $col_blue_dark;
       background-color: #ffffff;
-      border: 1px solid $col_trimble_blue_light;
+      border: 1px solid $col_blue_light;
       border-radius: 2px;
 
       &:hover:enabled {
-        background-color: $col_gray_2;
-        color: $col_trimble_gray;
+        background-color: $col_neutral_gray_2;
+        color: $col_trimble_brand_neutral_gray;
       }
     }
   }
@@ -71,26 +71,26 @@
     padding-right: 20px;
 
     & .cancel-button {
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
       background-color: #ffffff;
-      border: 1px solid $col_trimble_gray;
+      border: 1px solid $col_trimble_brand_neutral_gray;
       border-radius: 2px;
 
       &:hover:enabled {
-        background-color: $col_gray_2;
-        color: $col_trimble_gray;
+        background-color: $col_neutral_gray_2;
+        color: $col_trimble_brand_neutral_gray;
       }
     }
 
     & .save-overlay-button {
       color: $col_blue_dark;
       background-color: #ffffff;
-      border: 1px solid $col_trimble_blue_light;
+      border: 1px solid $col_blue_light;
       border-radius: 2px;
 
       &:hover:enabled {
-        background-color: $col_gray_2;
-        color: $col_trimble_gray;
+        background-color: $col_neutral_gray_2;
+        color: $col_trimble_brand_neutral_gray;
       }
     }
   }

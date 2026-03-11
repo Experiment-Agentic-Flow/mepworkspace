@@ -1,4 +1,4 @@
-import { Injector, runInInjectionContext, signal, provideZoneChangeDetection } from '@angular/core';
+import { Injector, provideZoneChangeDetection, runInInjectionContext, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -6,6 +6,7 @@ import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributio
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { MockService } from 'ng-mocks';
@@ -21,6 +22,7 @@ describe('DistributionBoardComponent', () => {
   let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
   let routeParamsSubject$: Subject<any>;
   let distributionBoardSubject$: Subject<any>;
+  let gainsightHelperService: jest.Mocked<GainsightHelperService>;
 
   beforeEach(async () => {
     saveService = { emitSaveProtectionEvent: jest.fn() } as unknown as jest.Mocked<ProtectivedeviceSaveService>;
@@ -43,6 +45,11 @@ describe('DistributionBoardComponent', () => {
       setClientConfiguration: jest.fn()
     } as unknown as jest.Mocked<UiConfigReaderService>;
 
+    gainsightHelperService = {
+      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      identifyGainsightUser: jest.fn(),
+    } as unknown as jest.Mocked<GainsightHelperService>
+
     await TestBed.configureTestingModule({
       imports: [
         DistributionBoardComponent,
@@ -61,6 +68,7 @@ describe('DistributionBoardComponent', () => {
         { provide: ProtectivedeviceSaveService, useValue: saveService },
         { provide: UiConfigReaderService, useValue: uiConfigReaderService },
         { provide: ApplyStateService, useValue: MockService(ApplyStateService) },
+        { provide: GainsightHelperService, useValue: gainsightHelperService },
         { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } },
         provideMockStore(),
         provideZoneChangeDetection()
@@ -114,6 +122,7 @@ describe('DistributionBoardComponent', () => {
       expect(getDbOptionsSpy).toHaveBeenCalledTimes(2);
       expect(getDbOptionsSpy).toHaveBeenNthCalledWith(1, 'prjX', 'dbX');
       expect(getDbOptionsSpy).toHaveBeenNthCalledWith(2, 'prjY', 'dbY');
+      expect(gainsightHelperService.prepareGainsightWhenAccessModeExternal).toHaveBeenCalledTimes(2);
     });
   }));
 

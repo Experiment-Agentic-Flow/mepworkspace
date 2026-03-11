@@ -13,7 +13,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationMergeProcessor } from './annotation-merge.processor';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import { ObjectFactory } from './object-factory';
 import { PendingSelectionManager } from './pending-selection.manager';
 import Selector from './selector';

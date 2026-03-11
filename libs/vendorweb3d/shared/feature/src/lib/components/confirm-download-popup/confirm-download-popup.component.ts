@@ -10,7 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
   standalone: false,
 })
 export class ConfirmDownloadPopupComponent implements OnInit {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   popupConfig = {
     class: 'route-folder-popup',
     width: '448px',
@@ -25,7 +25,7 @@ export class ConfirmDownloadPopupComponent implements OnInit {
 
   description: string;
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(private readonly popupControlService: PopupControlService) {}
 
   ngOnInit(): void {
     this.popupControlService.confirmDownloadPopupDescription

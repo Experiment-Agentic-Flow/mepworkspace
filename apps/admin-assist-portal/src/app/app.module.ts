@@ -28,13 +28,18 @@ import { LoginOrchestrationStateService } from "./module-services/login-ochestra
 import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
 import { AppEndpointModule } from "./app-endpoint.module";
-import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
-import * as adminReducer from './+state/admin-assist/admin-assist.reducer';
+import * as spinnerReducer from './+state/spinner/spinner.reducer';
+import * as toastMessageReducer from './+state/toast-message/toast-message.reducer';
 import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
 import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
 import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
-import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
-import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
+import { AdminAssistPortalStateService } from "./module-services/admin-assist-portal-state.service";
+import { AdminAssistPortalTransitionFeatureModule, TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
+import { AdminAssistPortalBranchConfigFeatureModule, BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
+import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-constants";
+import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
+import { erpRegistrationReducer } from "./+state/erp-registration/erp-registration.reducer";
+import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registration.effects";
 
 @NgModule({
   declarations: [AppComponent],
@@ -63,15 +68,19 @@ import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-porta
     },
     { 
       provide: HomeStateServiceInterface, 
-      useExisting: AdminAssistStateService 
+      useExisting: AdminAssistPortalStateService 
     },
     { 
       provide: BranchSearchStateServiceInterface, 
-      useExisting: AdminAssistStateService 
+      useExisting: AdminAssistPortalStateService 
     }, 
     {
       provide: TransitionStateServiceInterface,
-      useExisting: AdminAssistStateService 
+      useExisting: AdminAssistPortalStateService 
+    },
+    {
+      provide: BranchConfigStateServiceInterface,
+      useExisting: AdminAssistPortalStateService
     }
   ],
   imports: [
@@ -90,18 +99,24 @@ import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-porta
         strictActionSerializability: false,
       },
     }),
-    StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
-    StoreModule.forFeature(adminReducer.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
-    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects]),
+    StoreModule.forFeature(AdminAssistPortalConstants.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.SPINNER_FEATURE_KEY, spinnerReducer.spinnerReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.TOAST_MESSAGE_FEATURE_KEY, toastMessageReducer.toastMessageReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.ERP_REGISTRATION_FEATURE_KEY, erpRegistrationReducer),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects, ErpRegistrationEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoLocaleModule,
     BrowserAnimationsModule,
     ModusAngularComponentsModule,
+    AdminAssistPortalSharedFeatureModule,
+    AdminAssistPortalTransitionFeatureModule,
     AdminAssistPortalLoginFeatureModule,
     AdminAssistPortalHomeFeatureModule,
-    AdminAssistPortalBranchSearchFeatureModule
+    AdminAssistPortalBranchSearchFeatureModule,
+    AdminAssistPortalBranchConfigFeatureModule
   ],
   bootstrap: [AppComponent],
 })

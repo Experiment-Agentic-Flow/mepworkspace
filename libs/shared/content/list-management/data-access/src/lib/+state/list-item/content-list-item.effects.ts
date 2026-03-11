@@ -145,8 +145,9 @@ export class ContentListItemEffects {
         ListItemActions.itemDeletedSuccess,
         ListsActions.listDeletedSuccess
       ),
-      switchMap(() => {
-        return this.contentListManagementService.sanitizedItemsCount().pipe(
+      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
+      switchMap(([_, categories]) => {
+        return this.contentListManagementService.sanitizedItemsCount(categories).pipe(
           map((count: number) => {
             return ListItemActions.sanitizedItemsCountSuccess({ sanitizedCount: count });
           }),

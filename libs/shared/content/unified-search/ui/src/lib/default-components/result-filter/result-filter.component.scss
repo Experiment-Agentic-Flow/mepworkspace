@@ -4,13 +4,13 @@
   height: 100%;
 
   .result-filter-header {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     height: 44px;
     display: flex;
 
     .title {
       font-size: 18px;
-      color: $col_gray_8;
+      color: $col_neutral_gray_8;
       padding: 8px;
       flex: 1 100%;
       font-weight: 600;
@@ -19,7 +19,7 @@
     .close-icon-holder {
       height: 44px;
       font-size: 20px;
-      color: $col_gray_8;
+      color: $col_neutral_gray_8;
       flex: 2;
       padding: 10px 8px;
     }
@@ -57,7 +57,7 @@
     flex-direction: row-reverse;
     gap: 10px;
     padding: 5px;
-    border-top: 1px solid $col_gray_2;
+    border-top: 1px solid $col_neutral_gray_2;
 
     #close-button {
       order: 2;

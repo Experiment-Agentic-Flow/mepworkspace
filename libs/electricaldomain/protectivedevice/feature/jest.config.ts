@@ -26,16 +26,19 @@ module.exports = {
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-feature/coverage',
     coverageThreshold: {
       global: {
-        branches: 1,
-        functions: 1,
-        lines: 1,
-        statements: 1
-      }
+        statements: 83,
+        branches: 56,
+        functions: 75,
+        lines: 82,
+      },
     },
     moduleNameMapper: {
       "^@/(.*)$": "<rootDir>/src/$1",
       '^flat': '<rootDir>/../../../../node_modules/flat/index.js',
       '^availableLanguages': '<rootDir>/../../../common/data-access/src/lib/common.models',
+      '^apps/(.*)$': '<rootDir>/../../../../apps/$1',
+      '^libs/(.*)$': '<rootDir>/../../../../libs/$1',
+      '^@hcworkspace/(.*)$': '<rootDir>/../../../../libs/$1/src/index.ts',
     },
     reporters: [
       'default',

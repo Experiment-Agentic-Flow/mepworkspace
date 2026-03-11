@@ -2,17 +2,14 @@
   "name": "fabui-projects-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui/projects/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "fabui",
   "projectType": "library",
-  "tags": [],
+  "tags": ["domain:fabui", "type:feature", "scope:fabui-projects"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/fabui/projects/feature/**/*.ts",
-          "libs/fabui/projects/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/fabui/projects/feature/**/*.ts", "libs/fabui/projects/feature/**/*.html"]
       }
     },
     "test": {

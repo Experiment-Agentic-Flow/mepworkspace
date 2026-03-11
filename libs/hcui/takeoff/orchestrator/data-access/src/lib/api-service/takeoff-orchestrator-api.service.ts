@@ -1,6 +1,6 @@
 import { Inject, Injectable, signal, Signal } from '@angular/core';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -23,7 +23,7 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   transactionIdSignal: Signal<string>;
 
   constructor(
-    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
+    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub: { url: string; hubName: string },
     private store: Store<TakeoffOrchestratorPartialState>,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private actions$: Actions
@@ -32,8 +32,8 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
-  linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$.pipe(map(() => undefined));
-  unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$.pipe(map(() => undefined));
+  linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$.pipe(map(() => {}));
+  unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$.pipe(map(() => {}));
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   updateTakeoffSuccess$ = this.actions$.pipe(
     ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
@@ -75,7 +75,7 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
-  setTakeoffAnnotationGroups(annotationGroups: AnnotationGroup[]) {
+  setTakeoffAnnotationGroups(annotationGroups: TakeoffAnnotationGroup[]) {
     this.takeoffOrchestratorFacade.setTakeoffAnnotationGroups(annotationGroups);
   }
 }

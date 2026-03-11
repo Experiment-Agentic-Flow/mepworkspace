@@ -5,8 +5,8 @@ using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
-using System.Threading;
 using Xunit;
 
 namespace liveCount_e2e.Helper
@@ -28,6 +28,8 @@ namespace liveCount_e2e.Helper
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
+    private CanvasSnackbarPage _canvasSnackBarPage;
+    private UserSettingsHelper _userSettingsHelper;
 
     #endregion Private Variables
 
@@ -47,7 +49,9 @@ namespace liveCount_e2e.Helper
       LC_AssertHelper assertHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       UserSettingsPage userSettingsPage,
-      WaitHelper waitHelper
+      WaitHelper waitHelper,
+      CanvasSnackbarPage canvasSnackBarPage,
+      UserSettingsHelper userSettingsHelper
       )
     {
       _assertHelper = assertHelper;
@@ -63,6 +67,8 @@ namespace liveCount_e2e.Helper
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
+      _canvasSnackBarPage = canvasSnackBarPage;
+      _userSettingsHelper = userSettingsHelper;
     }
 
     #endregion Constructor
@@ -111,25 +117,38 @@ namespace liveCount_e2e.Helper
 
     public void MergeManualCountAnnotation(int xCoord, int yCoord, PointCoords[] xyCoords)
     {
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xCoord, yCoord, "merge");
-      _waitHelper.PowerNap("large");
+      _canvasSnackBarPage.IsSnackbarMergeVisible();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
     }
 
-    public void SetPolarCountingModeAndDegree(int angleByIndex, string polarModeState)
+    public void SetPolarCountingModeAndDegree(int angleByIndex, string ignorePolarForCount)
     {
       // index of 5 = 90 degrees
       // index of 4 = 45 degrees
-      // ignorePolarModeState : "SelectCheckbox" = do not ignore polar mode state
-      // ignorePolarModeState : "DeselectCheckbox" = ignore polar mode state
+      // ignorePolarForCount : "SelectCheckbox" = follow active polar mode
+      // ignorePolarForCount : "DeselectCheckbox" = ignore enabled polar mode
 
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
-      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(angleByIndex);
-      Thread.Sleep(5000);
-      _userSettingsPage.SelectDeselectPolarModeCountCheckbox(polarModeState);
-      Thread.Sleep(5000);
+
+      if (angleByIndex == 4)
+      {
+        _userSettingsHelper.Click45PolarAngleIfNotAlreadySelected();
+      }
+      else if (angleByIndex == 5)
+      {
+        _userSettingsHelper.Click90DegreePolarIfNotAlreadySelected();
+      }
+
+      if (ignorePolarForCount == "DeselectCheckbox")
+      {
+        _userSettingsHelper.SetIgnoreStatePolarModeCounting(false);
+      }
+      else if (ignorePolarForCount == "SelectCheckbox")
+      {
+        _userSettingsHelper.SetIgnoreStatePolarModeCounting(true);
+      }
     }
 
     public void SetPolarDegreeAndTurnOnPolarForCounting(int angleByIndex, string polarModeState)
@@ -146,7 +165,6 @@ namespace liveCount_e2e.Helper
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(drawingIndex);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
-      _waitHelper.PowerNap("medium");
       ManualCountPropertiesValidation(expectedStyleData, expectedAnnotationType, expectedTotalCount);
     }
   }

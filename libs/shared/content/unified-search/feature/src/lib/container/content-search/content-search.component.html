@@ -1,25 +1,30 @@
 <div class="content-search-container">
   <div
-  class="content-search-view"
-  [mepSpinner]="!isFeatureScopeAdded"
-  mepSpinnerSize="medium"
-  mepSpinnerPosition="centre"
->
+    class="content-search-view"
+    [mepSpinner]="!isFeatureScopeAdded"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
+  >
     <as-split direction="horizontal" unit="pixel" (dragEnd)="onDragEnd($event)">
       <as-split-area [minSize]="minSliderWidth" [size]="currentSliderWidth" [maxSize]="maxSliderWidth">
         <div class="side-panel" [hidden]="isResultFilterPanelOpen$ | async">
-          <div class="search-panel" *ngIf="showSearchPanel$ | async">
-            <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
-          </div>
-          <div class="search-filter-panel" *ngIf="showSearchFilterPanel$ | async">
-            <mep-content-search-filter-panel></mep-content-search-filter-panel>
-          </div>
+          @if (showSearchPanel$ | async) {
+            <div class="search-panel">
+              <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
+            </div>
+          }
+          @if (showSearchFilterPanel$ | async) {
+            <div class="search-filter-panel">
+              <mep-content-search-filter-panel></mep-content-search-filter-panel>
+            </div>
+          }
         </div>
 
-        <div class="result-filter-panel" *ngIf="isResultFilterPanelOpen$ | async">
-          <mep-content-search-result-filter-panel></mep-content-search-result-filter-panel>
-        </div>
-
+        @if (isResultFilterPanelOpen$ | async) {
+          <div class="result-filter-panel">
+            <mep-content-search-result-filter-panel></mep-content-search-result-filter-panel>
+          </div>
+        }
       </as-split-area>
       <as-split-area size="*">
         <div class="main-panel">
@@ -32,9 +37,11 @@
             >
             </mep-content-search-action-panel>
           </div>
-          <div class="search-results-toolbar" *ngIf="showSearchResultsToolbar$ | async">
-            <mep-content-search-results-toolbar></mep-content-search-results-toolbar>
-          </div>
+          @if (showSearchResultsToolbar$ | async) {
+            <div class="search-results-toolbar">
+              <mep-content-search-results-toolbar></mep-content-search-results-toolbar>
+            </div>
+          }
           <div class="search-results-panel">
             <mep-content-search-results-panel
               [options]="options.searchResults"

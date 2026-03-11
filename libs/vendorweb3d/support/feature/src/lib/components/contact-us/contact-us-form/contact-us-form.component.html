@@ -1,9 +1,10 @@
 <div class="contact-us-form">
   <form [formGroup]="contactUsForm" (ngSubmit)="onSubmit()">
     <div class="input-container">
-      <label>Full Name</label>
+      <label for="fullName">Full Name</label>
       <dx-text-box
         ngDefaultControl
+        [inputAttr]="{ id: 'fullName' }"
         valueChangeEvent="input"
         [formControl]="fullName"
         validationMessageMode="always"
@@ -14,9 +15,10 @@
     </div>
 
     <div class="input-container">
-      <label>Business Email Address</label>
+      <label for="email">Business Email Address</label>
       <dx-text-box
         ngDefaultControl
+        [inputAttr]="{ id: 'email' }"
         valueChangeEvent="input"
         [formControl]="email"
         [validationStatus]="email.invalid && email.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"
@@ -26,9 +28,10 @@
     </div>
 
     <div class="input-container">
-      <label>Company Name (Optional)</label>
+      <label for="companyName">Company Name (Optional)</label>
       <dx-text-box
         ngDefaultControl
+        [inputAttr]="{ id: 'companyName' }"
         valueChangeEvent="input"
         [formControl]="companyName"
         width="100%"
@@ -37,9 +40,10 @@
     </div>
 
     <div class="input-container">
-      <label>Job Title (Optional)</label>
+      <label for="jobTitle">Job Title (Optional)</label>
       <dx-text-box
         ngDefaultControl
+        [inputAttr]="{ id: 'jobTitle' }"
         valueChangeEvent="input"
         [formControl]="jobTitle"
         width="100%"
@@ -49,9 +53,10 @@
     </div>
 
     <div class="input-container">
-      <label>Message</label>
+      <label for="message">Message</label>
       <dx-text-area
         ngDefaultControl
+        [inputAttr]="{ id: 'message' }"
         valueChangeEvent="input"
         [formControl]="message"
         [validationStatus]="message.invalid && message.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"

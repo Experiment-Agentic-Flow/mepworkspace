@@ -2,18 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import {
+  invisibleUnicodeText,
   OriginType,
   PropertyDetail,
   PsetDefinition,
-  QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { getCovertedPropertyValue } from '../utils/unit-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { getUnitForPropertyType } from '../utils/unit-conversion.util';
 import { ChangeSetDetails } from '../models/change-set-details';
-import {
-  ConnectFileProcessingRequest,
-} from '../models/data-processor';
+import { ConnectFileProcessingRequest } from '../models/data-processor';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -29,7 +27,6 @@ describe('ConnectFileProcessor', () => {
     mockConnectFileItems = [
       {
         id: '1',
-        itemType: QuantityTakeoffItemType.objectType,
         referenceId: 'ref1',
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -38,7 +35,6 @@ describe('ConnectFileProcessor', () => {
       },
       {
         id: '2',
-        itemType: QuantityTakeoffItemType.objectType,
         referenceId: 'ref2',
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -47,7 +43,6 @@ describe('ConnectFileProcessor', () => {
       },
       {
         id: '3',
-        itemType: QuantityTakeoffItemType.objectType,
         referenceId: 'ref3',
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -98,7 +93,6 @@ describe('ConnectFileProcessor', () => {
       const threeDItems: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
@@ -106,7 +100,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 2 },
@@ -117,7 +110,6 @@ describe('ConnectFileProcessor', () => {
       const manualItems: ConnectFileItem[] = [
         {
           id: 'custom-manual-id-A',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref-manual-1',
           origin: OriginType.manual,
           parentId: 'model-1_Product A',
@@ -130,7 +122,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: 'custom-manual-id-B',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref-manual-2',
           origin: OriginType.manual,
           parentId: 'model-1_Product B',
@@ -144,11 +135,6 @@ describe('ConnectFileProcessor', () => {
       ];
 
       const changeSetDetails: ChangeSetDetails[] = [
-        {
-          id: 'model-1_Product A',
-          estimateId: 'est-1',
-          changesets: [{ fieldName: 'itemType', value: 'customType' }],
-        },
         {
           id: 'model-1_1',
           estimateId: 'est-1',
@@ -203,12 +189,7 @@ describe('ConnectFileProcessor', () => {
       expect(headerA.origin).toBe(OriginType.varies);
       expect(headerB.origin).toBe(OriginType.varies);
 
-      // 7. Verify itemType propagation to both 3D and manual children
-      const threeDChild = result.find((item) => item.id === 'model-1_1');
-      expect(threeDChild.itemType).toBe('customType');
-      expect(manualUnderA.itemType).toBe('customType');
-
-      // 8. Verify 3D element has changeset applied
+      // 7. Verify 3D element has changeset applied
       expect(threeDElement.count.value).toBe(50);
       expect(threeDElement.count.isManuallyEdited).toBe(true);
 
@@ -312,7 +293,6 @@ describe('ConnectFileProcessor', () => {
     it('should group items by combination of property fields', () => {
       mockConnectFileItems.push({
         id: '4',
-        itemType: QuantityTakeoffItemType.objectType,
         referenceId: 'ref4',
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -372,7 +352,6 @@ describe('ConnectFileProcessor', () => {
       const itemsWithStringCounts: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: '10' as any }, // String value
@@ -380,7 +359,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: '20.5' as any }, // String value with decimal
@@ -409,7 +387,6 @@ describe('ConnectFileProcessor', () => {
       const itemsWithMissingProps: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -417,7 +394,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 20 },
@@ -436,26 +412,138 @@ describe('ConnectFileProcessor', () => {
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
-      // Should have 2 headers - one for undefined and one for M_RPC Beetle
+      // Should have 2 headers - one for invisibleUnicodeText and one for M_RPC Beetle
       const headers = result.filter((item) => item.parentId === null);
       expect(headers.length).toBe(2);
 
-      // Find undefined property header
-      const undefinedHeader = headers.find((h) => h.id === 'model-1_');
+      // Find invisibleUnicodeText header (for undefined property)
+      const undefinedHeader = headers.find((h) => h.itemDescription === '\u200B\u200C\u200D');
       expect(undefinedHeader).toBeDefined();
       expect(undefinedHeader.count.value).toBe(10);
 
       // Find M_RPC Beetle header
-      const beetleHeader = headers.find((h) => h.id === 'model-1_M_RPC Beetle');
+      const beetleHeader = headers.find((h) => h.itemDescription === 'M_RPC Beetle');
       expect(beetleHeader).toBeDefined();
       expect(beetleHeader.count.value).toBe(20);
+    });
+
+    it('should group items with missing or empty Product Name using invisibleUnicodeText', () => {
+      const mixedItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          // Product Name field is undefined (missing from BIM)
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 2 },
+          'Product Name,Product_model-1': '', // Product Name field is empty string
+        },
+        {
+          id: '3',
+          referenceId: 'ref3',
+          origin: OriginType.model3D,
+          count: { value: 3 },
+          'Product Name,Product_model-1': 'EMT Conduit 3/4"', // Valid Product Name
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: mixedItems,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      // Items with undefined and empty string should be grouped together
+      // Item with valid value should be in a separate group
+      expect(result.length).toBe(5); // 2 headers + 3 children
+
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(2);
+
+      // Find header for undefined/empty items - will display as "Unassigned" in UI
+      const unassignedHeader = headers.find((h) => h.itemDescription === '\u200B\u200C\u200D');
+      expect(unassignedHeader).toBeDefined();
+      expect(unassignedHeader.count.value).toBe(3); // 1 (undefined) + 2 (empty string)
+
+      // Find header for valid Product Name
+      const validHeader = headers.find((h) => h.itemDescription === 'EMT Conduit 3/4"');
+      expect(validHeader).toBeDefined();
+      expect(validHeader.count.value).toBe(3);
+    });
+
+    it('should use invisibleUnicodeText in composite keys when groupBy fields are missing', () => {
+      const psetWithHeight = [
+        ...mockPsetDefinitions,
+        {
+          pSetName: 'Product',
+          propertyName: 'HEIGHT',
+          propertyType: PropertyType.LengthMeasure, // Type 0 triggers / 1000 conversion in metric
+        },
+      ];
+
+      const itemsWithPartialData: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          'Product Name,Product_model-1': 'Steel Beam',
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 2 },
+          'Product Name,Product_model-1': 'Steel Beam',
+          'HEIGHT,Product_model-1': 300,
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: itemsWithPartialData,
+        groupBy: ['Product Name,Product_model-1', 'HEIGHT,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: true, // This causes 300 -> 0.3
+        psetDefinitions: psetWithHeight,
+        changeSetDetails: [],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      expect(result.length).toBe(4);
+
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(2);
+
+      // Group 1: Missing field uses invisibleUnicodeText
+      const partialHeader = headers.find((h) => h.id.includes(invisibleUnicodeText));
+      expect(partialHeader).toBeDefined();
+
+      // Group 2: Value 300 was converted to 0.3 because isMetricJob is true
+      // Search for '0.3' instead of '300'
+      const completeHeader = headers.find((h) => h.id.includes('0.3'));
+      expect(completeHeader).toBeDefined();
+
+      // Extra safety: Verify the property value inside the header is correct
+      expect(completeHeader['HEIGHT,Product_model-1'].value).toBe(0.3);
     });
 
     it('should use compositeKey as id when modelId is falsy', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -463,7 +551,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -489,7 +576,6 @@ describe('ConnectFileProcessor', () => {
       expect(children.length).toBe(2);
       expect(children[0]).toEqual({
         id: '1',
-        itemType: 'Object',
         referenceId: 'ref1',
         origin: 'Model3D',
         count: { value: 5 },
@@ -509,7 +595,6 @@ describe('ConnectFileProcessor', () => {
       });
       expect(children[1]).toEqual({
         id: '2',
-        itemType: 'Object',
         referenceId: 'ref2',
         origin: 'Model3D',
         count: { value: 10 },
@@ -533,7 +618,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -541,7 +625,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -596,7 +679,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: 'element-1',
           parentId: 'parent-1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: {
@@ -632,7 +714,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: 'element-2',
           parentId: 'parent-1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.manual,
           count: {
@@ -714,7 +795,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: '1',
           parentId: null,
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -722,7 +802,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: '2',
           parentId: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -730,7 +809,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: '3',
           parentId: null,
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref3',
           origin: OriginType.model3D,
           count: { value: 15 },
@@ -738,7 +816,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: '4',
           parentId: '3',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref4',
           origin: OriginType.model3D,
           count: { value: 7 },
@@ -764,7 +841,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: '1',
           parentId: undefined, // Should be treated as a parent
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 10 },
@@ -772,7 +848,6 @@ describe('ConnectFileProcessor', () => {
         {
           id: '2',
           parentId: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -825,7 +900,6 @@ describe('ConnectFileProcessor', () => {
       ]);
       const item: ConnectFileItem = {
         id: '1',
-        itemType: QuantityTakeoffItemType.objectType,
         referenceId: 'ref1',
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -901,7 +975,6 @@ describe('ConnectFileProcessor', () => {
         const items = [
           {
             id: '1',
-            itemType: 'TypeA',
             referenceId: 'ref1',
             origin: 'origin1',
             count: {
@@ -935,7 +1008,6 @@ describe('ConnectFileProcessor', () => {
           },
           {
             id: '2',
-            itemType: 'TypeA',
             referenceId: 'ref1',
             origin: 'origin1',
             count: {
@@ -1045,7 +1117,6 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 2 },
@@ -1058,7 +1129,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 3 },
@@ -1087,7 +1157,6 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1100,7 +1169,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1132,7 +1200,6 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1141,7 +1208,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1176,7 +1242,6 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1189,7 +1254,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1221,7 +1285,6 @@ describe('ConnectFileProcessor', () => {
       const items = [
         {
           id: '1',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1231,7 +1294,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: '2',
-          itemType: 'TypeA',
           referenceId: 'ref1',
           origin: 'origin1',
           count: { value: 1 },
@@ -1263,112 +1325,6 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
-  describe('filterItemsByType', () => {
-    const items: ConnectFileItem[] = [
-      {
-        id: '1',
-        itemType: QuantityTakeoffItemType.objectType,
-        referenceId: 'ref1',
-        origin: OriginType.model3D,
-        count: { value: 1 },
-      },
-      {
-        id: '2',
-        itemType: QuantityTakeoffItemType.beam,
-        referenceId: 'ref2',
-        origin: OriginType.model3D,
-        count: { value: 1 },
-      },
-      {
-        id: '3',
-        itemType: QuantityTakeoffItemType.objectType,
-        referenceId: 'ref3',
-        origin: OriginType.model3D,
-        count: { value: 1 },
-      },
-    ];
-
-    it('should return all items when selectedItemTypes is empty', () => {
-      const result = processor.filterItemsByType(items, []);
-      expect(result).toEqual(items);
-    });
-
-    it('should return all items when selectedItemTypes is null', () => {
-      const result = processor.filterItemsByType(items, null);
-      expect(result).toEqual(items);
-    });
-
-    it('should filter items by single item type', () => {
-      const result = processor.filterItemsByType(items, [QuantityTakeoffItemType.objectType]);
-      expect(result.length).toBe(2);
-
-      expect(result.length).toBe(2);
-      expect(result.every((item) => item.itemType === QuantityTakeoffItemType.objectType)).toBe(true);
-    });
-
-    it('should filter items by multiple item types', () => {
-      const result = processor.filterItemsByType(items, [
-        QuantityTakeoffItemType.objectType,
-        QuantityTakeoffItemType.beam,
-      ]);
-      expect(result.length).toBe(3);
-      expect(
-        result.every((item) =>
-          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.beam].includes(
-            item.itemType as QuantityTakeoffItemType
-          )
-        )
-      ).toBe(true);
-    });
-
-    it('should return empty array when no items match selected types', () => {
-      const result = processor.filterItemsByType(items, ['nonexistentType']);
-      expect(result.length).toBe(0);
-    });
-
-    it('should return empty array when items is empty', () => {
-      const result = processor.filterItemsByType([], [QuantityTakeoffItemType.objectType]);
-      expect(result).toEqual([]);
-    });
-
-    it('should return empty array when items is null', () => {
-      const result = processor.filterItemsByType(null, [QuantityTakeoffItemType.objectType]);
-      expect(result).toEqual([]);
-    });
-
-    it('should return all items when selectedItemTypes is undefined', () => {
-      const items: ConnectFileItem[] = [
-        {
-          id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-        },
-      ];
-      const result = processor.filterItemsByType(items, undefined);
-      expect(result).toEqual(items);
-    });
-
-    it('should perform efficiently with large datasets', () => {
-      // Create a large array of items
-      const largeItemSet: ConnectFileItem[] = Array.from({ length: 10000 }, (_, i) => ({
-        id: i.toString(),
-        itemType: i % 2 === 0 ? QuantityTakeoffItemType.objectType : QuantityTakeoffItemType.beam,
-        referenceId: `ref${i}`,
-        origin: OriginType.model3D,
-        count: { value: 1 },
-      }));
-
-      const startTime = performance.now();
-      const result = processor.filterItemsByType(largeItemSet, [QuantityTakeoffItemType.objectType]);
-      const endTime = performance.now();
-
-      expect(result.length).toBe(5000);
-      expect(endTime - startTime).toBeLessThan(50);
-    });
-  });
-
   describe('convertAndAggregateItemsByGroup - Change Set Application', () => {
     let processor: ConnectFileProcessor;
 
@@ -1380,7 +1336,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1411,7 +1366,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1450,7 +1404,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1488,7 +1441,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1535,7 +1487,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1575,7 +1526,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1622,7 +1572,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1661,7 +1610,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1700,7 +1648,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1740,7 +1687,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1779,7 +1725,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1819,7 +1764,6 @@ describe('ConnectFileProcessor', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
@@ -1854,70 +1798,6 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
-  describe('propagateItemTypeChangeToChildElement', () => {
-    let processor: ConnectFileProcessor;
-    let childItem: ConnectFileItem;
-    let changeSetMap: Map<string, ChangeSetDetails>;
-
-    beforeEach(() => {
-      processor = TestBed.inject(ConnectFileProcessor);
-
-      // Setup a basic child item
-      childItem = {
-        id: 'child-1',
-        parentId: 'parent-1',
-        itemType: 'door',
-        referenceId: 'ref-child-1',
-        origin: OriginType.model3D,
-      };
-
-      // Setup an empty change set map
-      changeSetMap = new Map<string, ChangeSetDetails>();
-    });
-
-    it('should update child itemType when parent has itemType change', () => {
-      // Setup change set for parent with itemType change
-      const parentChangeSet: ChangeSetDetails = {
-        id: 'parent-1',
-        estimateId: 'est-1',
-        changesets: [{ fieldName: 'itemType', value: 'window' }],
-      };
-      changeSetMap.set('parent-1', parentChangeSet);
-
-      // Call the private method using type assertion to access it
-      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
-
-      // Assert that the child's itemType was updated
-      expect(childItem.itemType).toBe('window');
-    });
-
-    it('should not update child itemType when parent has no changes', () => {
-      // Setup empty change set for parent
-      const parentChangeSet: ChangeSetDetails = {
-        id: 'parent-1',
-        estimateId: 'est-1',
-        changesets: [],
-      };
-      changeSetMap.set('parent-1', parentChangeSet);
-
-      // Call the private method
-      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
-
-      // Assert that the child's itemType remains unchanged
-      expect(childItem.itemType).toBe('door');
-    });
-
-    it('should not update child itemType when parent is not in change set map', () => {
-      // Don't add any parent to the change set map
-
-      // Call the private method
-      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
-
-      // Assert that the child's itemType remains unchanged
-      expect(childItem.itemType).toBe('door');
-    });
-  });
-
   describe('createHeadersAndChildItems - Deletion Scenarios', () => {
     let processor: ConnectFileProcessor;
     let mockGroups: Map<string, ConnectFileItem[]>;
@@ -1934,7 +1814,6 @@ describe('ConnectFileProcessor', () => {
       const groupItems = [
         {
           id: 'item1',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
@@ -1942,7 +1821,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: 'item2',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 2 },
@@ -1950,7 +1828,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: 'item3',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 3 },
@@ -2043,7 +1920,6 @@ describe('ConnectFileProcessor', () => {
       mockGroups.set('Group2', [
         {
           id: 'item3',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 3 },
@@ -2051,7 +1927,6 @@ describe('ConnectFileProcessor', () => {
         },
         {
           id: 'item4',
-          itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 3 },
@@ -2131,6 +2006,276 @@ describe('ConnectFileProcessor', () => {
       expect(child).toBeDefined();
       expect(child.parentId).toBe(header.id);
       expect(child.itemDescription).toBe('Group1 (2)'); // Index should be 2 as it's the only remaining item
+    });
+  });
+
+  describe('filterAndClassifyItemsByIfcClass', () => {
+    let processor: ConnectFileProcessor;
+
+    beforeEach(() => {
+      processor = TestBed.inject(ConnectFileProcessor);
+    });
+
+    it('should return empty array when items is null', () => {
+      const result = processor.filterAndClassifyItemsByIfcClass(null, 'Mechanical', null);
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when items is undefined', () => {
+      const result = processor.filterAndClassifyItemsByIfcClass(undefined, 'Mechanical', null);
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when items array is empty', () => {
+      const result = processor.filterAndClassifyItemsByIfcClass([], 'Mechanical', null);
+      expect(result).toEqual([]);
+    });
+
+    it('should classify items by IFC class name and assign correct itemType for Mechanical industry', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcPipeSegment',
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcDuctSegment',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(2);
+      expect(result[0].itemType).toEqual('pipe');
+      expect(result[1].itemType).toEqual('duct');
+    });
+
+    it('should classify items with unrecognized IFC class as other', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcUnknownClass',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].itemType).toEqual('other');
+    });
+
+    it('should filter items when selectedItemTypes is provided', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcPipeSegment',
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcDuctSegment',
+        },
+        {
+          id: '3',
+          referenceId: 'ref3',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcValve',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', ['pipe', 'valve']);
+
+      expect(result.length).toEqual(2);
+      expect(result[0].itemType).toEqual('pipe');
+      expect(result[1].itemType).toEqual('valve');
+    });
+
+    it('should return all applicable items when selectedItemTypes is empty array', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcPipeSegment',
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcDuctSegment',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', []);
+
+      expect(result.length).toEqual(2);
+    });
+
+    it('should handle case-insensitive IFC class name matching', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IFCPIPESEGMENT',
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'ifcductsegment',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(2);
+      expect(result[0].itemType).toEqual('pipe');
+      expect(result[1].itemType).toEqual('duct');
+    });
+
+    it('should classify items correctly for Electrical industry', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcLightFixture',
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcOutlet',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Electrical', null);
+
+      expect(result.length).toEqual(2);
+      expect(result[0].itemType).toEqual('lightingFixture');
+      expect(result[1].itemType).toEqual('outletsAndReceptacles');
+    });
+
+    it('should classify items correctly for default (Architectural) industry', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcWall',
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcDoor',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, undefined, null);
+
+      expect(result.length).toEqual(2);
+      expect(result[0].itemType).toEqual('wall');
+      expect(result[1].itemType).toEqual('door');
+    });
+
+    it('should preserve all original item properties while adding itemType', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: 'test-id-1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          ifcClassName: 'IfcPipeSegment',
+          estimateId: 'est-1',
+          jobModelId: 'model-1',
+          'Length,Dimensions_model-1': { value: 100, propertyType: PropertyType.LengthMeasure },
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual('test-id-1');
+      expect(result[0].referenceId).toEqual('ref1');
+      expect(result[0].origin).toEqual(OriginType.model3D);
+      expect(result[0].count.value).toEqual(5);
+      expect(result[0].estimateId).toEqual('est-1');
+      expect(result[0].jobModelId).toEqual('model-1');
+      expect(result[0]['Length,Dimensions_model-1'].value).toEqual(100);
+      expect(result[0].itemType).toEqual('pipe');
+    });
+
+    it('should resolve IFC class name from Common Type and File Format when ifcClassName is missing', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: null,
+          'Common Type,Reference Object': 'PipeSegment',
+          'File Format,Reference Object': 'Ifc',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].itemType).toEqual('pipe');
+    });
+
+    it('should classify as other when ifcClassName is missing and Common Type/File Format are incomplete', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: null,
+          'Common Type,Reference Object': 'PipeSegment',
+          'File Format,Reference Object': null,
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: undefined,
+          'Common Type,Reference Object': null,
+          'File Format,Reference Object': 'Ifc',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(2);
+      expect(result[0].itemType).toEqual('other');
+      expect(result[1].itemType).toEqual('other');
     });
   });
 });

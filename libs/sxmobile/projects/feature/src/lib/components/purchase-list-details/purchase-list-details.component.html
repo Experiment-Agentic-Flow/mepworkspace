@@ -1,95 +1,113 @@
-<div class="list-details-container position-relative w-100 d-block"
-     [ngClass]="{'list-details-container-collapsed':!displaySearchInput}">
+<div
+  class="list-details-container position-relative w-100 d-block"
+  [ngClass]="{ 'list-details-container-collapsed': !displaySearchInput }"
+>
   <mep-subheader
     (infoBtnClick)="openInfoPopup()"
     [data]="selectedList"
     [nameProperty]="'name'"
     [searchString]="searchText"
-    [navigateDestination]="'/projects/'+selectedProject?.id"
+    [navigateDestination]="'/projects/' + selectedProject?.id"
     [displaySearchInput]="displaySearchInput"
     (searchValueChanged)="onSearchChange($event)"
-    [displaySearchCancelButton]="true">
+    [displaySearchCancelButton]="true"
+  >
     <div class="filters-wrapper" subheader-content>
-      <mep-button   *ngIf="industrySwitcherVisible"
-                    #industrySwitcherBtn
-                    class="industry-switcher-button"
-                    [isToggleBtn]="false"
-                    [iconClass]="getIconClasses().mainIconClass"
-                    [active]="userHasSelected"
-                    [buttonText]="selectedIndustry"
-                    (click)="openSwitcherPopup()">
-                    <span [ngClass]="getIconClasses().chevronIconClass"></span>
-      </mep-button>
-      <mep-button #filtersBtn
-                  [isToggleBtn]="false"
-                  [iconClass]="{'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters}"
-                  [active]="!!totalFilters"
-                  [disabled]="!productsLength && !totalFilters"
-                  [buttonText]="filtersButtonText"
-                  (click)="handleFiltersBtnClick()"
+      @if (industrySwitcherVisible) {
+        <mep-button
+          #industrySwitcherBtn
+          class="industry-switcher-button"
+          [isToggleBtn]="false"
+          [iconClass]="getIconClasses().mainIconClass"
+          [active]="userHasSelected"
+          [buttonText]="selectedIndustry"
+          (click)="openSwitcherPopup()"
+        >
+          <span [ngClass]="getIconClasses().chevronIconClass"></span>
+        </mep-button>
+      }
+      <mep-button
+        #filtersBtn
+        [isToggleBtn]="false"
+        [iconClass]="{ 'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters }"
+        [active]="!!totalFilters"
+        [disabled]="!productsLength && !totalFilters"
+        [buttonText]="filtersButtonText"
+        (click)="handleFiltersBtnClick()"
       ></mep-button>
     </div>
   </mep-subheader>
 </div>
-<div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}"
-     [mepSpinner]="showSpinner" mepSpinnerSize="medium"
-     #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
-     [ngStyle]="{ 'max-height': getMaxHeight }">
-  <div class="results-wrapper d-flex w-100" *ngIf="productsLength">
-    <div>
-      <span class="results-text">{{ totalItems$ | async }} results</span>
+<div
+  class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}"
+  [mepSpinner]="showSpinner"
+  mepSpinnerSize="medium"
+  #productsContainer
+  [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
+  [ngStyle]="{ 'max-height': getMaxHeight }"
+>
+  @if (productsLength) {
+    <div class="results-wrapper d-flex w-100">
+      <div>
+        <span class="results-text">{{ totalItems$ | async }} results</span>
+      </div>
+      <div>
+        <mep-sort-button
+          [firstBtn]="sortFirstBtn"
+          [secondBtn]="sortSecondBtn"
+          [activeBtn]="sortFirstBtn"
+          prefix="sort"
+          (changed)="sortDirectionChanged($event)"
+        ></mep-sort-button>
+      </div>
     </div>
-    <div>
-      <mep-sort-button
-        [firstBtn]="sortFirstBtn"
-        [secondBtn]="sortSecondBtn"
-        [activeBtn]="sortFirstBtn"
-        prefix="sort"
-        (changed)="sortDirectionChanged($event)"></mep-sort-button>
-    </div>
-  </div>
+  }
   <div class="products-grid">
-    <ng-container *ngFor="let item of items">
+    @for (item of items; track item) {
       <mep-product-tile [item]="item"></mep-product-tile>
-    </ng-container>
-    <div class="pagination-wrapper" *ngIf="isPaginationVisible">
-      <modus-pagination [activePage]="paginationDetails?.pageNumber"
-                        [maxPage]="paginationDetails.totalPages"
-                        (pageChange)="onPageChange($event)"
-                        min-page="1"
-      ></modus-pagination>
+    }
+    @if (isPaginationVisible) {
+      <div class="pagination-wrapper">
+        <modus-pagination
+          [activePage]="paginationDetails?.pageNumber"
+          [maxPage]="paginationDetails.totalPages"
+          (pageChange)="onPageChange($event)"
+          min-page="1"
+        ></modus-pagination>
+      </div>
+    }
+  </div>
+</div>
+@if (!productsLength && !showSpinner) {
+  <div class="no-data-wrapper d-flex text-center align-items-center flex-column">
+    <i class="icon icon-medium icon-search d-flex no-data-icon"></i>
+    <p class="pt-3 no-data-title">No results matched criteria.</p>
+    <span class="px-3 no-data-helper-text"
+      >Try modifying your criteria or add your product to <br />Quick List as custom item</span
+    >
+
+    <div class="add-custom-item-container d-flex justify-content-start">
+      <button
+        id="addCustomItemFromQuickList"
+        class="theme-button-outline align-items-center d-flex"
+        type="submit"
+        (click)="redirectToAddCustomItem()"
+      >
+        <span class="dx-icon-plus mr-2"></span> Add custom item
+      </button>
     </div>
   </div>
-</div>
-<div class="no-data-wrapper d-flex text-center align-items-center flex-column"
-     *ngIf="!productsLength && !showSpinner">
-  <i class="icon icon-medium icon-search d-flex no-data-icon"></i>
-  <p class="pt-3 no-data-title">No results matched criteria.</p>
-  <span class="px-3 no-data-helper-text">Try modifying your criteria or add your product to <br />Quick List as custom item</span>
+}
 
-  <div class="add-custom-item-container d-flex justify-content-start">
-    <button id='addCustomItemFromQuickList'
-            class='theme-button-outline align-items-center d-flex'
-            role="button"
-            type='submit'
-            (click)="redirectToAddCustomItem()">
-      <span class="dx-icon-plus mr-2"></span> Add custom item
-    </button>
-  </div>
-</div>
-
-<ng-container *ngIf="infoPopupVisible$ | async">
-  <mep-default-popup
-    [type]="PopupTypes.Info"
-    [title]="selectedList.name"
-  >
+@if (infoPopupVisible$ | async) {
+  <mep-default-popup [type]="PopupTypes.Info" [title]="selectedList.name">
     <div popup-body>
       <mep-purchase-list-popup-content [selectedList]="selectedList"></mep-purchase-list-popup-content>
     </div>
   </mep-default-popup>
-</ng-container>
+}
 
-<ng-container *ngIf="filtersPopupVisible$ | async">
+@if (filtersPopupVisible$ | async) {
   <mep-default-popup
     [id]="PopupTypes.Filters + 'PopupContent'"
     [type]="PopupTypes.Filters"
@@ -113,9 +131,9 @@
       ></mep-filters-popup-footer>
     </div>
   </mep-default-popup>
-</ng-container>
+}
 
-<ng-container *ngIf="industryPopupVisible$ | async">
+@if (industryPopupVisible$ | async) {
   <mep-default-popup
     [type]="PopupTypes.IndustrySwitcher"
     [title]="'Select Industry'"
@@ -124,23 +142,23 @@
     [extendFooter]="true"
   >
     <div popup-body>
-      <mep-industry-switcher-popup-content 
-        [selectedIndustry]="selectedIndustry" 
+      <mep-industry-switcher-popup-content
+        [selectedIndustry]="selectedIndustry"
         (industrySelected)="onIndustrySelected($event)"
       >
       </mep-industry-switcher-popup-content>
     </div>
     <div popup-footer>
-      <mep-industry-switcher-popup-footer 
-      (resultsShown)="handleIndustryChange($event)"
-      (closePopUp)="onCancelIndustrySwitcherPopup($event)"
+      <mep-industry-switcher-popup-footer
+        (resultsShown)="handleIndustryChange($event)"
+        (closePopUp)="onCancelIndustrySwitcherPopup($event)"
       >
       </mep-industry-switcher-popup-footer>
     </div>
   </mep-default-popup>
-</ng-container>
+}
 
-<ng-container *ngIf="productPopupVisible$ | async">
+@if (productPopupVisible$ | async) {
   <mep-default-popup
     [type]="PopupTypes.Product"
     [titleImage]="selectedProduct.image"
@@ -152,8 +170,10 @@
       <mep-product-details-popup-content [product]="selectedProduct"></mep-product-details-popup-content>
     </div>
     <div popup-footer>
-      <mep-product-details-popup-footer [product]="selectedProduct"
-                                        (extendFooterEvent)="onExtendFooter($event)"></mep-product-details-popup-footer>
+      <mep-product-details-popup-footer
+        [product]="selectedProduct"
+        (extendFooterEvent)="onExtendFooter($event)"
+      ></mep-product-details-popup-footer>
     </div>
   </mep-default-popup>
-</ng-container>
+}

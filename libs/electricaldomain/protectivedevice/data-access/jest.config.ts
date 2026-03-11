@@ -24,14 +24,17 @@ module.exports = {
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-data-access/coverage',
     coverageThreshold: {
       global: {
-        branches: 1,
-        functions: 1,
-        lines: 1,
-        statements: 1
-      }
+        statements: 87,
+        branches: 76,
+        functions: 79,
+        lines: 88,
+      },
     },
     moduleNameMapper: {
-      "^@/(.*)$": "<rootDir>/src/$1"
+      "^@/(.*)$": "<rootDir>/src/$1",
+      '^apps/(.*)$': '<rootDir>/../../../../apps/$1',
+      '^libs/(.*)$': '<rootDir>/../../../../libs/$1',
+      '^@hcworkspace/(.*)$': '<rootDir>/../../../../libs/$1/src/index.ts',
     },
     reporters: [
       'default',

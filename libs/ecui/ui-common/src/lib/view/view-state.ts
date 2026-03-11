@@ -682,6 +682,8 @@ export class ViewState {
                     // this.grid.grid.autoSizeRows(0, rows.length);
                 });
             }
+          
+          this._grid.resetNumberOfPaddingRows();
         }
     }
 
@@ -1209,7 +1211,7 @@ export class ViewState {
         return true;
     }
 
-    public applyUserChange(viewRec: ViewRec, fieldName: string, value: any, method: ChangeMethod, recTypeId: string = this.viewTable.viewRecTypeId): boolean {
+    public applyUserChange(viewRec: ViewRec, fieldName: string, value: any, method: ChangeMethod): boolean {
         //const recTypeId = this.viewTable.viewRecTypeId;
         let changed = false;
         // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)

@@ -1,16 +1,19 @@
 <div class="grid-container" [class.hidden]="!totalResultCount">
-  <p *ngIf="totalResultCount" class="files-count">
-    {{ totalResultCount }}
-    <ng-container [ngPlural]="totalResultCount.toString()">
-      <ng-template ngPluralCase="=1">file</ng-template>
-      <ng-template ngPluralCase="other">files</ng-template>
-    </ng-container>
-  </p>
-  <mep-uploads-grid-search
-    *ngIf="searchEnabled"
-    [searchText]="searchText"
-    (searchTextChange)="searchTextChange($event)"
-  ></mep-uploads-grid-search>
+  @if (totalResultCount) {
+    <p class="files-count">
+      {{ totalResultCount }}
+      <ng-container [ngPlural]="totalResultCount.toString()">
+        <ng-template ngPluralCase="=1">file</ng-template>
+        <ng-template ngPluralCase="other">files</ng-template>
+      </ng-container>
+    </p>
+  }
+  @if (searchEnabled) {
+    <mep-uploads-grid-search
+      [searchText]="searchText"
+      (searchTextChange)="searchTextChange($event)"
+    ></mep-uploads-grid-search>
+  }
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -43,16 +46,17 @@
           <span class="file-name-text" [attr.id]="'file-name-' + mkc.data.id">
             {{ mkc.data.fileName }}
           </span>
-          <dx-tooltip
-            *ngIf="mkc.data.catalogSupplierName"
-            [target]="'#file-name-' + mkc.data.id"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'">Supplier Name: {{ mkc.data.catalogSupplierName }}</div>
-          </dx-tooltip>
+          @if (mkc.data.catalogSupplierName) {
+            <dx-tooltip
+              [target]="'#file-name-' + mkc.data.id"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'">Supplier Name: {{ mkc.data.catalogSupplierName }}</div>
+            </dx-tooltip>
+          }
         </div>
       </dxi-column>
       <dxi-column
@@ -115,6 +119,7 @@
         alignment="left"
         [minWidth]="300"
         [headerFilter]="{ dataSource: documentTypeHeaderFilter, allowSearch: true }"
+        filterType="exclude"
       >
         <div *dxTemplate="let mkc of 'documentType'">
           <div class="document-type-data-row">
@@ -135,21 +140,17 @@
         fixedPosition="right"
       >
         <div *dxTemplate="let mkc of 'action'" class="action-data-row">
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Completed || mkc.data.status === uploadStatus.Failed">
+          @if (mkc.data.status === uploadStatus.Completed || mkc.data.status === uploadStatus.Failed) {
             <div class="action-pair">
-              <ng-container
-                *ngIf="mkc.data.documentType !== DocumentType.Catalog && mkc.data.status === uploadStatus.Completed"
-                [ngTemplateOutlet]="previewTpl"
-                [ngTemplateOutletContext]="{ mkc }"
-              ></ng-container>
-              <ng-container
-                *ngIf="mkc.data.documentType === DocumentType.Catalog && mkc.data.status === uploadStatus.Completed"
-                [ngTemplateOutlet]="downloadTpl"
-                [ngTemplateOutletContext]="{ mkc }"
-              ></ng-container>
+              @if (mkc.data.documentType !== DocumentType.Catalog && mkc.data.status === uploadStatus.Completed) {
+                <ng-container [ngTemplateOutlet]="previewTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+              }
+              @if (mkc.data.documentType === DocumentType.Catalog && mkc.data.status === uploadStatus.Completed) {
+                <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+              }
               <ng-container [ngTemplateOutlet]="deleteTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
             </div>
-          </ng-container>
+          }
         </div>
         <!-- Reusable templates -->
         <ng-template #deleteTpl let-mkc="mkc">
@@ -216,7 +217,12 @@
     (closePopup)="closeConfirmationPopup()"
     (proceed)="deleteFile()"
   ></mep-confirmation-popup>
-  <ng-container *ngIf="showPdfPreviewPopup">
-    <mep-pdf-preview-popup [visible]="showPdfPreviewPopup" [pdfBytes]="pdfBytes" [previewFileName]="previewFileName" (closePopup)="closePdfPreviewPopup()"></mep-pdf-preview-popup>
-  </ng-container>
+  @if (showPdfPreviewPopup) {
+    <mep-pdf-preview-popup
+      [visible]="showPdfPreviewPopup"
+      [pdfBytes]="pdfBytes"
+      [previewFileName]="previewFileName"
+      (closePopup)="closePdfPreviewPopup()"
+    ></mep-pdf-preview-popup>
+  }
 </div>

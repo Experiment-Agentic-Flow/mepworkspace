@@ -4,3 +4,4 @@ export * from './lib/components/item-manufacturer/item-manufacturer.component';
 export * from './lib/components/item-size/item-size.component';
 export * from './lib/components/item-type/item-type.component';
 export * from './lib/shared-estimating-user-interface-content.module';
+export * from './lib/components/labor-hours-cell-template/labor-hours-cell-template.component';

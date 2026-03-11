@@ -13,14 +13,6 @@
     "updateAnnotationsFailed": "Failed to update annotations",
     "updateTakeoffSuccess": "Takeoff successfully updated"
   },
-  "annotationMergeToast": {
-    "toastContent": "Sélectionner l'annotation à fusionner",
-    "cancelButton": "Annuler"
-  },
-  "annotationSplitToast": {
-    "toastContent": "Sélectionner la section pour rester lié à l'estimation",
-    "cancelButton": "Annuler"
-  },
   "split": {
     "success": "L'annotation a été divisée avec succès",
     "failure": "L'annotation n'a pas été divisée avec succès"

@@ -26,16 +26,13 @@
 }
 
 :host ::ng-deep {
-  .dx-texteditor.dx-editor-outlined {
-    margin-bottom: 16px;
-  }
-
   .dx-placeholder::before {
     color: $neutral-prog-grey4;
     font-style: normal;
   }
 
   .dx-texteditor.dx-editor-outlined {
+    margin-bottom: 16px;
     border: 1px solid $neutral-prog-grey6;
     border-radius: 4px;
   }

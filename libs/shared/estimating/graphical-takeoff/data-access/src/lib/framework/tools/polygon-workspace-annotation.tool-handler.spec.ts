@@ -10,7 +10,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
@@ -83,11 +83,10 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       setCoords: jest.fn().mockName('obj.setCoords'),
       ...options,
     }));
-    (objectFactory.buildPolyVertex as jest.Mock).mockImplementation((options, left, top, radius) => ({
+    (objectFactory.buildPolyVertex as jest.Mock).mockImplementation((left, top) => ({
       type: 'polyVertex',
       left: left,
       top: top,
-      radius: radius,
       set: jest
         .fn()
         .mockName('obj.set')
@@ -96,7 +95,6 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
           return this;
         }),
       setCoords: jest.fn().mockName('obj.setCoords'),
-      ...options,
     }));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {

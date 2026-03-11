@@ -6,14 +6,14 @@
 
 :host ::ng-deep .content-search {
   #header-container {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
+    border-left: 1px solid $col_neutral_gray_2;
+    border-right: 1px solid $col_neutral_gray_2;
     max-height: 48px;
   }
   #breadcrumb-container {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
-    border-top: 1px solid $col_gray_2;
+    border-left: 1px solid $col_neutral_gray_2;
+    border-right: 1px solid $col_neutral_gray_2;
+    border-top: 1px solid $col_neutral_gray_2;
     max-height: 32px;
     #breadcrumb-panel-view {
       max-height: 32px;
@@ -28,12 +28,12 @@
 
 .assembly-toolbar-container {
   height: 48px;
-  background: $col_gray_half;
-  border-bottom: 1px solid $col_gray_2;
-  border-right: 1px solid $col_gray_2;
+  background: #f9f9fb;
+  border-bottom: 1px solid $col_neutral_gray_2;
+  border-right: 1px solid $col_neutral_gray_2;
 
   .dx-toolbar {
-    background: $col_gray_half;
+    background: #f9f9fb;
     ::ng-deep.dx-toolbar-items-container {
       height: 46px;
     }
@@ -63,7 +63,7 @@
 
   .trimble-icon-anchor {
     @include trimble-icon-wrapper;
-    background: $col_gray_half;
+    background: #f9f9fb;
   }
 
   .assembly-dx-toolbar {
@@ -88,7 +88,7 @@
       border-color ease-in-out 0.3s;
 
     ::ng-deep path {
-      fill: $col_gray_8 !important;
+      fill: $col_neutral_gray_8 !important;
       transition: ease-in-out 0.3s;
     }
 
@@ -104,15 +104,15 @@
 
     &:not(.active):hover {
       background-color: unset !important;
-      border-bottom-color: $col_gray_2;
-      color: $col_gray_10;
+      border-bottom-color: $col_neutral_gray_2;
+      color: #474655;
 
       .toolbar-icon {
         &::before {
           color: inherit !important;
         }
         ::ng-deep path {
-          fill: $col_gray_10 !important;
+          fill: #474655 !important;
         }
       }
     }
@@ -124,13 +124,13 @@
     opacity: 0.5;
 
     & > i:before {
-      color: $col_gray_8;
+      color: $col_neutral_gray_8;
       border-color: none;
     }
 
     .svg-icon-toolbar ::ng-deep svg {
       path {
-        fill: $col_gray_8;
+        fill: $col_neutral_gray_8;
       }
     }
   }
@@ -140,5 +140,5 @@
   .fx-flex-48 {
     @include fx-flex(48px);
   }
-  border-left: 1px solid $col_gray_2;
+  border-left: 1px solid $col_neutral_gray_2;
 }

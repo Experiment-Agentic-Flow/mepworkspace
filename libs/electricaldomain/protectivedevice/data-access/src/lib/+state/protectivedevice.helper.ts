@@ -12,3 +12,13 @@ export const updateCurrentStateProtectiveDevice = (state: ProtectivedeviceState,
         }
     }
 });
+
+export const ROUTE_PATTERNS = [
+  { regex: /\/cable\/([^/]+)\/([^/]+)\/protection/ },
+  { regex: /\/db\/([^/]+)\/([^/]+)\/incomerprotection/ },
+  { regex: /\/supply\/([^/]+)\/([^/]+)\/protection/ },
+  { regex: /\/pd\/combination\/([^/]+)\/([^/]+)\/([^/]+)/ },
+  { regex: /\/pd\/ocpd\/([^/]+)\/([^/]+)\/([^/]+)/ },
+  { regex: /\/pd\/addonrcd\/([^/]+)\/([^/]+)\/([^/]+)/ },
+  { regex: /\/pd\/addonafdd\/([^/]+)\/([^/]+)\/([^/]+)/ },
+];

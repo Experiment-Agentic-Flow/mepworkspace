@@ -3,6 +3,7 @@ import { CloseoutService } from './closeout.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
+import { DeleteWbsCostAllocationRequest } from '@hcworkspace/hcui/closeout/model';
 
 describe('CloseoutService', () => {
   let httpTestingController: HttpTestingController;
@@ -355,6 +356,42 @@ describe('CloseoutService', () => {
 
       const request = httpTestingController.expectOne('http://estimatelineitem.service/labor/detail/test');
       expect(request.request.method).toEqual('GET');
+    });
+  });
+
+  describe('getCostAllocation()', () => {
+    it('should get cost allocation by estimate id', () => {
+      closeoutService.getCostAllocation('est1').subscribe();
+
+      const req = httpTestingController.expectOne('http://service/closeouts/costallocation/est1');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('updateCostAllocation()', () => {
+    it('should post cost allocation updates for the given estimate id', () => {
+      const updates = [{ wbsId: 'wbs-1', amount: 500 }];
+      closeoutService.updateCostAllocation(updates).subscribe();
+
+      const req = httpTestingController.expectOne('http://service/closeouts/costallocation');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(updates);
+    });
+  });
+
+  describe('deleteCostAllocation()', () => {
+    it('should delete a cost allocation', () => {
+      const payload: DeleteWbsCostAllocationRequest = {
+        estimateId: 'est1',
+        costAllocationIds: ['ca-1'],
+        tagIds: ['t1'],
+      } as DeleteWbsCostAllocationRequest;
+
+      closeoutService.deleteCostAllocation(payload).subscribe();
+
+      const req = httpTestingController.expectOne('http://service/closeouts/costallocation');
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.body).toEqual(payload);
     });
   });
 });

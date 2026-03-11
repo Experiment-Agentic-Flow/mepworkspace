@@ -24,9 +24,8 @@ import { CategoriesListComponent } from './components/home-page-content/categori
 import { HeaderWrapperComponent } from './components/home-page-content/common/header-wrapper/header-wrapper.component';
 import { HomePageContentComponent } from './components/home-page-content/home-page-content.component';
 import { HomePageBannerComponent } from './components/home-page-banner/home-page-banner.component';
-import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dSharedFeatureModule, SplitCamelCasePipe } from '@hcworkspace/vendorweb3d/shared/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SplitCamelCasePipe } from '@hcworkspace/vendorweb3d/shared/feature';
 
 export const homePageRoutes: Route[] = [
   {

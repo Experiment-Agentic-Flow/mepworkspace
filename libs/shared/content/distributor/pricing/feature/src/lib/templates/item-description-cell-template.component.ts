@@ -12,12 +12,13 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angu
     >
       <div class="cell-container" *transloco="let t; read: 'distributorPricing'">
         <div class="tooltip-container" #alternateTooltip>
-          <img
-            id="alternateIcon"
-            *ngIf="cell.data.isAlternate"
-            [attr.data-test-field]="alternateIcon"
-            src="assets/shared/images/alternate-item.svg"
-          />
+          @if (cell.data.isAlternate) {
+            <img
+              id="alternateIcon"
+              [attr.data-test-field]="alternateIcon"
+              src="assets/shared/images/alternate-item.svg"
+            />
+          }
 
           <dx-tooltip
             [target]="alternateTooltip"
@@ -26,12 +27,10 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angu
             width="auto"
             height="138"
             [wrapperAttr]="{
-              class: 'custom-tooltip'
-            }">
-            <mep-alternate-dialog
-              id="alternateDialog"
-              [title]="t('dialogTitle')"
-              [itemDetails]="cell.data">
+              class: 'custom-tooltip',
+            }"
+          >
+            <mep-alternate-dialog id="alternateDialog" [title]="t('dialogTitle')" [itemDetails]="cell.data">
             </mep-alternate-dialog>
           </dx-tooltip>
         </div>
@@ -43,6 +42,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angu
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class ItemDescriptionCellTemplateComponent {}

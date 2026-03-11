@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .estimate-wbs-container {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   overflow: hidden;
   height: 100%;
   padding: 16px 16px 0;
@@ -18,7 +18,7 @@
 
 #wbsInfoMessage {
   padding: 16px 16px 0;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 }
 
 :host ::ng-deep .mep-grid-list {

@@ -9,6 +9,7 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -49,7 +50,8 @@ export class TakeoffOrchestratorEffects {
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private authenticateApi: AuthenticateApi,
-    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
+    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE)
+    private takeoffSagaHub: { url: string; hubName: string },
     private store: Store<TakeoffOrchestratorPartialState>,
     private notifyService: EstimateItemUpdateNotificationsService
   ) {}
@@ -82,7 +84,7 @@ export class TakeoffOrchestratorEffects {
         const onTakeoffCreated$ = hub
           .on<{
             estimateLineItems: EstimateLineItem[];
-            annotationGroups: AnnotationGroup[];
+            annotationGroups: TakeoffAnnotationGroup[];
           }>('CreateLineItemsAnnotationCompleted')
           .pipe(
             map((takeoffInformation) => {

@@ -49,10 +49,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       PointCoords[] xyCoords1 = { new(200, 205) };
 
       _linkedViewHelper.CreateLinkedViewOnDifferentDrawing();
-      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyLinkedViewLinkText(xyCoords, xyCoords1, "MultiPageDrawing1");
       _graphicalTakeoffAnnotationPage.ClickLinkedViewLinkText();
-      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyContextMenuForLinkedView(300, 300);
     }
 
@@ -78,10 +76,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _linkedViewHelper.CreateLinkedViewOnSameDrawing();
-      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyLinkedViewLinkText(xyCoords, xyCoords1, "MultiPageDrawing1");
       _graphicalTakeoffAnnotationPage.ClickLinkedViewLinkText();
-      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyContextMenuForLinkedView(85, 85);
     }
   }

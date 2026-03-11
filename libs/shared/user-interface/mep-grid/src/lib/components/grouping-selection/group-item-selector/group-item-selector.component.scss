@@ -17,13 +17,13 @@
   padding-left: 19px;
   padding-right: 19px;
   & i {
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     font-size: 24px;
 
     &:hover {
       cursor: pointer;
-      color: $col_gray_dark_3;
-      background-color: $col_gray_1;
+      color: $col_neutral_gray_3;
+      background-color: $col_neutral_gray_1;
     }
   }
 }

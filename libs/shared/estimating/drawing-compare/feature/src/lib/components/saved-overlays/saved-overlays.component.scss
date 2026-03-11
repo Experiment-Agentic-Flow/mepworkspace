@@ -39,12 +39,15 @@
 
 :host ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
   background-color: $col_blue_pale !important;
-  color: $col_trimble_gray !important;
+  color: $col_trimble_brand_neutral_gray !important;
 }
 
-:host ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused:not(.dx-list-item-selected) {
-  background-color: $col_white !important;
-  color: $col_trimble_gray !important;
+:host
+  ::ng-deep
+  .dx-list:not(.dx-list-select-decorator-enabled)
+  .dx-list-item.dx-state-focused:not(.dx-list-item-selected) {
+  background-color: $col_neutral_white !important;
+  color: $col_trimble_brand_neutral_gray !important;
 }
 
 :host ::ng-deep .overlay-toggle-button {
@@ -75,13 +78,13 @@
 }
 
 ::ng-deep .overlay-toggle-button .dx-switch-container > .dx-switch-inner > .dx-switch-handle:before {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   width: 9px;
   height: 9px;
 }
 
 ::ng-deep .overlay-toggle-button .dx-switch-container > .dx-switch-inner > .dx-switch-handle {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   width: 9px;
   height: 9px;
   flex-basis: 9px;
@@ -99,7 +102,7 @@
 
 #drawingComparePanelHeaderSubtitle {
   padding-top: 20px;
-  color: $col_gray_8;
+  color: $col_neutral_gray_8;
 }
 
 .toggle-realign-buttons {
@@ -109,7 +112,7 @@
 }
 
 .realign-button {
-  color: $col_trimble_blue;
+  color: $col_blue;
   font-weight: $font-weight-bold;
   padding: 0 0 0 0;
   margin-top: 10px;

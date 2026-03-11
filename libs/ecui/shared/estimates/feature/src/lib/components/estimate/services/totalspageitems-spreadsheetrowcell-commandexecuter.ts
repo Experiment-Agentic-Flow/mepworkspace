@@ -411,7 +411,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
         let allItems: TotalsPageItem[];
 
         if (estimate)
-            allItems = estimate.totalsPageItems.getAll().sort((a,b) => a.order - b.order);
+            allItems = estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
 
         rows = rows.filter(row => ! ViewRow.isDummyRow(row));
         if (rows.length) {
@@ -546,7 +546,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
         if (! nItems)
             return totalsPageItems;
 
-        const allItems = estimate.totalsPageItems.getAll().sort((a,b) => a.order - b.order);
+        const allItems = estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
 
         //behave like paste insert
         const ranges = this.viewState.getSelection().ranges;

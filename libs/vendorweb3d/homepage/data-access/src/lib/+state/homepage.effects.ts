@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Vendorweb3dHomePageFacade } from './homepage.facade';
-import { HOMEPAGE_FEATURE_KEY, initialState } from './homepage.reducer';
+import { HomePageState, initialState } from './homepage.reducer';
+import { selectHomePageState } from './homepage.selectors';
 import { HomePageService } from '../services/homepage.service';
-import { HomePageState } from './homepage.reducer';
 import * as HomePageActions from './homepage.actions';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -17,7 +17,7 @@ export class Vendorweb3dHomePageEffects {
     protected homePageFacade: Vendorweb3dHomePageFacade,
     protected homePageService: HomePageService,
     protected stateRestoreService: StateRestoreService,
-    private store: Store<{ homepage: HomePageState }>
+    private readonly store: Store<{ homepage: HomePageState }>
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -27,7 +27,7 @@ export class Vendorweb3dHomePageEffects {
   initEffect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HomePageActions.homePageEffectsInit),
-      withLatestFrom(this.store.select(HOMEPAGE_FEATURE_KEY)),
+      withLatestFrom(this.store.select(selectHomePageState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
 

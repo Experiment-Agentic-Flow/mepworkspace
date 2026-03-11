@@ -1,5 +1,5 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
@@ -110,6 +110,35 @@ const reducer = createReducer(
     getBulkCombinationOptionsResponse: getBulkCombinationOptionsResponse
   })),
   on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks, (state, { isExemptFromEarthFaultSelectivityChecks, deviceType }) => {
+    const currentState = state.deviceCombinationEntity?.currentState;
+    if (!currentState) return state;
+
+    // Map deviceType to property name
+    const deviceMap: Record<CircuitProtectionDeviceType, keyof typeof currentState> = {
+      [CircuitProtectionDeviceType.Ocpd]: 'ocpd',
+      [CircuitProtectionDeviceType.AddOnRcd]: 'rcd',
+      [CircuitProtectionDeviceType.AddOnAfdd]: 'afdd',
+    };
+
+    const deviceKey = deviceMap[deviceType];
+    if (!deviceKey || !currentState[deviceKey]) return state;
+
+    return {
+      ...state,
+      deviceCombinationEntity: {
+        ...state.deviceCombinationEntity,
+        currentState: {
+          ...currentState,
+          [deviceKey]: {
+            ...currentState[deviceKey],
+            isExemptFromEarthFaultSelectivityChecks,
+          },
+        },
+      },
+    };
+  }),
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {

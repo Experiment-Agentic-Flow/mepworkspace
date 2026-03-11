@@ -1,8 +1,13 @@
 import { createAction, props } from '@ngrx/store';
-import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  PaginatedProduct,
+  TreeNode,
+  Schedule,
+  FilterParam,
+  Filters,
+  FiltersState,
+} from '@hcworkspace/vendorweb3d/search/model';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
-import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
-import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchState } from './search.reducer';
 
 export const loadTreeData = createAction(

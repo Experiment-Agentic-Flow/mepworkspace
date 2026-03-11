@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/content/distributor/management/feature/src/test.ts",
-        "jestConfig": "libs/shared/content/distributor/management/feature/jest.config.ts"
+        "jestConfig": "libs/shared/content/distributor/management/feature/jest.config.ts",
+        "tsConfig": "libs/shared/content/distributor/management/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-management-feature"]
     }

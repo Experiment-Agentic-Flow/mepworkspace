@@ -1,8 +1,0 @@
-@use '../../../../../../common/styles/common.styles.scss' as *;
-
-.side-nav {
-    @extend .common-side-nav;
-    min-width: 207px;
-    width: auto; // This will override the width from .common-side-nav i.e. width: 207px;
-    --mat-sidenav-container-divider-color: transparent;
-}

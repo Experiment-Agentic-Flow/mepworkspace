@@ -2,8 +2,14 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationGroupType,
+  AnnotationType,
+  PathwayAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AutoBranchingRoutesInfo,
+  ColorUtilities,
   LengthTakeoffProcessor,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -35,13 +41,20 @@ import { NgSelectModule } from '@ng-select/ng-select';
           [placeholder]="routeType()"
         >
           <ng-template ng-option-tmp let-item="item">
-            <label (click)="drawPathwayRoute(item.id)">
+            <label
+              (mouseenter)="onPathwayHover(item.id)"
+              (mouseleave)="onPathwayLeave()"
+              (click)="drawPathwayRoute(item.id)"
+            >
               {{ item.description }}
 
               <span>
                 @if (item.length) {
                   {{ item.length }} {{ uom() }}
                 }
+                <span class="pathway-preview">
+                  <span class="color-circle" [style.background-color]="item.color"></span>
+                </span>
                 <i class="modus-icons" [class.selected]="item.selected">check</i>
               </span>
             </label>
@@ -79,7 +92,9 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   readonly pathways = computed(() => {
     return this.annotationsApi
       .annotationGroups()
-      .filter((group) => group.annotations[0].groupType === AnnotationGroupType.pathway);
+      .filter(
+        (group): group is PathwayAnnotationGroup => group.annotations[0].groupType === AnnotationGroupType.pathway
+      );
   });
 
   readonly routeType = computed(() => {
@@ -89,6 +104,8 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.multipleRoutes');
       case 'orthogonal':
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.orthogonalRoutes');
+      case 'direct':
+        return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.directRoutes');
       default:
         const pathwayDescription = this.pathways().find((p) => p.id === routeType.pathwayId).customDescription;
         return pathwayDescription;
@@ -120,6 +137,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
                 ? undefined
                 : (route.length * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier()).toFixed(2),
             selected: Boolean(this.selectedPathwayId() && this.selectedPathwayId() === route.pathwayId),
+            color: this.getPathwayColor(route.pathwayId),
           };
         });
 
@@ -135,6 +153,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   constructor() {
     effect(() => {
       if (this.pathwaysInfo().length) {
+        this.hideOnOutsideClickListener?.remove();
         this.hideOnOutsideClickListener = this.outsideClickService.listenToOutsideClick(
           () => this.elementRef.nativeElement,
           () => {
@@ -148,22 +167,28 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
     });
   }
 
+  onPathwayHover(pathwayId: string) {
+    this.sharedGraphicalTakeoffFacade.highlightAnnotationGroupOnHover(pathwayId);
+  }
+
+  onPathwayLeave() {
+    this.sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight();
+  }
+
   drawPathwayRoute(pathwayId: string) {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => route.pathwayId === pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.updateDefaultRouteType({ pathwayId });
   }
 
   drawOrthogonalRoute() {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => !route.pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.updateDefaultRouteType('orthogonal');
   }
 
   drawDirectRoute() {
@@ -171,13 +196,33 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
       routesPerStartPoint[0].startPointCoords,
       this.autoBranchingRoutesInfo().endpointCoords,
     ]);
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.updateDefaultRouteType('direct');
   }
 
   ngOnDestroy() {
     this.hide();
+  }
+
+  private getPathwayColor(pathwayId: string): string {
+    const pathway = this.pathways().find((p) => p.id === pathwayId);
+    const firstLineAnnotation = pathway?.annotations?.find((a) => a.type === AnnotationType.line);
+
+    if (!firstLineAnnotation?.baseStroke) {
+      return;
+    }
+
+    const color = firstLineAnnotation.baseStroke;
+    const opacity = firstLineAnnotation.opacity ?? 1;
+
+    return ColorUtilities.convertHexToRGBA(color, opacity);
+  }
+
+  private updateDefaultRouteType(routeType: AutoBranchingRoutesInfo['defaultRouteType']) {
+    const current = this.autoBranchingRoutesInfo();
+    if (current) {
+      this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({ ...current, defaultRouteType: routeType });
+    }
   }
 
   private hide() {

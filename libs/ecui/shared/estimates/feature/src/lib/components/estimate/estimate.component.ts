@@ -14,6 +14,7 @@ import {
   inject
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { cloneDeep } from 'lodash';
 import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -282,6 +283,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
+  featureEnableAlternates: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -444,6 +446,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   estimateDataAccess: EstimateDataAccess;
 
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  wbsHierarchyAlternateCandidates: WbsHierarchy[] = [];
 
   public readonly spinnerLoading = computed(() => {
     // EDA may not be ready yet
@@ -484,8 +487,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitRepository: UnitRepository,
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
-    private formulaEngineService: FormulaEngineService,
-    private commandRouter: CommandRouter,
+    public commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
@@ -498,13 +500,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-      this.chipHelper = new ChipHelper(this.viewState);
-      this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+    const formulaEngineService = inject(FormulaEngineService);
+
+    this.chipHelper = new ChipHelper(this.viewState);
+    this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = true;
           this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
+          this.featureEnableAlternates = data.Twine_Alternates ?? false;
+          this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
 
@@ -575,10 +580,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
       if (wbsHierarchy) {
-        // let parts = new EstimateDataSourceParts();
-        // parts.wbsHierarchies = [wbsHierarchy];
-        // EstimateDataSource.connectWbsParts(this.estimate, parts);
-
         this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
       }
@@ -1273,7 +1274,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
 
-  private addSingleItemToEstimate(
+  public addSingleItemToEstimate(
     whoAdded: string,
     costLibraryId: string,
     costLibraryItemId: string,
@@ -1400,12 +1401,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsLoadSave.getAllWbsEstimateIntersects(estimateId),
       this.estimateItemsService.getByEstimateId(estimateId),
       this.viewInfoLoader.projectViewService.getForProject(projectId),
-      of([]),//this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
+      this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
-      .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
-        CostType.cleanupCostTypes(ct);
-        this.gotEstimateData(ct, kqt, wh, wei, ei, projectViews, et, le);
+      .subscribe(([costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData]) => {
+        // Uncomment the lines below to download the loaded estimate data to a file for testing and development purposes.
+        // Note that you should remove the file from the list of ignore .ts files from tsconfig.lib.json
+        // exportEstimateLoadDataToFile({
+        //    costTypes, keyQuantityTypes, 
+        //    wbsHierarchies, wbsItemDtos: [], wbsTypeDtos: [],
+        //    wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData });
+        CostType.cleanupCostTypes(costTypes);
+        this.gotEstimateData(costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData);      
 
         setTimeout(() => {
           this.estimateIsLoading.set(false);
@@ -1414,18 +1421,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private scheduleLoadHistoryFromService(estimateItemIds: string[]) {    
+    const ids = [...estimateItemIds];
+    if (!this.changeHelper.containsChangesForId(this.estimate.id))  
+      ids.push(this.estimate.id); // add in the estimate id for estimate tab on the history panel
+    
     this.changeHelper.isLoading = true;
-    this.loadHistorySubject.next(estimateItemIds);
+    this.loadHistorySubject.next(ids);
   }
 
-  private executeLoadHistoryFromService(estimateItemIds: string[]) {
-    const missingIds = estimateItemIds.filter(id => !this.changeHelper.containsChangesForEstimateItem(id));
-    if (missingIds.length === 0) {
+  private executeLoadHistoryFromService(ids: string[]) {
+    const nonLoadedIds = ids.filter(id => !this.changeHelper.containsChangesForId(id));
+    if (nonLoadedIds.length === 0) {
       this.changeHelper.isLoading = false;
       return;
     }
 
-    this.estimateItemHistoryService.getItemsHistory(missingIds).pipe(takeUntil(this.unsubscribe)).subscribe({
+    this.estimateItemHistoryService.getItemsHistory(nonLoadedIds).pipe(takeUntil(this.unsubscribe)).subscribe({
       next: (dtos: TrackableChangeDto[]) => {
         this.changeHelper.isLoading = false;
         this.changeHelper.receiveTrackableChanges(this.estimate, dtos);
@@ -1433,7 +1444,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       error: (_) => {
         this.changeHelper.isLoading = false;
         const message = this.translation.translate('changeHistory.historyServiceLoadRequestFailed');
-        this.showSnackbar(message, SnackbarEntryMessageType.Error);
+        this.showSnackbar(message, SnackbarEntryMessageType.Error); 
       }
     });
   }
@@ -1441,14 +1452,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private showTrackableChangeUpdateErrorMessage(trackableChanges: TrackableChangeUpdate[], error?: HttpErrorResponse) {
     let message = "";
 
-    if (trackableChanges.length === 1 && trackableChanges[0].typeIdOfRecord === TypeId.EstimateInfo) {
+    if (trackableChanges.length === 1 && trackableChanges[0].typeIdOfRecord === TypeId.Estimate) {
       const update = trackableChanges[0];
       const parts = update.baseChangeFieldName.split(".");
       const section = parts[1];
       const fieldName = parts[2];
-      const sectionKey = "fieldDisplayNames.estimateInfo.section." + section;
+      const sectionKey = "fieldDisplayNames.estimateInfo.sectionNames." + section;
       const sectionText = this.translation.translate(sectionKey);
-      const fieldDisplayNameKey = "fieldDisplayNames.estimateInfo." + section + "." + fieldName;
+      const fieldDisplayNameKey = "fieldDisplayNames.estimate.estimateInfo.sections." + section + "." + fieldName;
       const fieldDisplayNameText = this.translation.translate(fieldDisplayNameKey);
       const translocoKey = "estimateInfo.errorMessage.updateFailedSectionFieldName";
 
@@ -1497,7 +1508,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    takeoffServiceResults: any,
+    estimateItemDtos: any,
     projectViews: ProjectViewDto[],
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
@@ -1527,6 +1538,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
+    this.estimate.enableAlternates = this.featureEnableAlternates;
 
     this.estimateStatusBar.estimate = this.estimate;
     this.estimateStatusBar.costTypes = costTypes;
@@ -1537,6 +1549,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setEstimate(this.estimate, this.estimateDataAccess);
 
     if (this.estimate.projectId) {
+      // MEPTW-6343 it seems inefficient to load all estimates for the project just to get the names for the title bar, 
+      // but we need the estimate names to show in the title bar dropdown. We can optimize this later by having an API 
+      // that just returns the estimate names and ids for a project.
       this.estimatesFacade.loadAll();
     }
 
@@ -1564,11 +1579,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setTotalsPageItems(totalsPageItemDtos);
 
     // Check against UT w/ null
-    if (takeoffServiceResults) {
-      this.estimateItemsLoaded(takeoffServiceResults);
+    if (estimateItemDtos) {
+      this.estimateItemsLoaded(estimateItemDtos);
     }
-
-    this.loadCombineLikeItemsInfo();
 
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(
       this.estimate.costTypes.getAll(),
@@ -1593,7 +1606,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.onOpenSidePanel();
       this.selectedEstimateLoading = false;
     }
+    
     this.changeHelper.setEstimate(this.estimate);
+
     this.wbsHierarchiesChanged();
 
     this.setEstimateItemFieldInfoDisplayCategories();
@@ -1908,6 +1923,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.undoRedoActiveEntryChangedSubject) {
       this.undoRedoActiveEntryChangedSubject.unsubscribe();
       this.undoRedoActiveEntryChangedSubject = undefined;
+    }
+
+    if (this.estimateViewRecManager) {
+      this.estimateViewRecManager.destroy();
     }
 
     this.multiWindowManager.unregister();
@@ -2892,8 +2911,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     ];
   }
 
-  wbsHierarchyAlternateCandidates: WbsHierarchy[] = [];
-
   private wbsHierarchiesChanged() {
     this.loadItemTotalsByWbsViews();
     this.reloadAlternateComponent();
@@ -3113,8 +3130,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.multiWindowManager.sendMessageToChild('renameEstimate', { estimate: this.estimate.mepEstimate.mepEstimateDto });
 
       this.sharedEstimateService.updateEstimateName(this.estimate.id, this.estimate.name);
-      this.estimateDataAccess.updateEstimate();
-      this.estimatesFacade.updateEstimate(this.estimate.mepEstimate.mepEstimateDto);      
+
+      let estimateFieldName = data.fieldName;
+      let newValue = FieldPath.getValueFromPropertyPath(this.estimate, estimateFieldName);
+      let trackableChangeUpdate = new TrackableChangeUpdate(
+        this.estimate.id,
+        this.estimate.id,
+        TypeId.Estimate,
+        estimateFieldName,
+        data.oldValue,
+        newValue
+      );
+  
+      trackableChangeUpdate.baseItemId = this.estimate.id;
+      trackableChangeUpdate.changeMethod = ChangeMethod.Edit;
+  
+      this.estimateDataAccess.updateItem(TypeId.Estimate, this.estimate, estimateFieldName, trackableChangeUpdate, ChangeMethod.Edit);
+  
+      const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
+      this.changeHelper.receiveChange(cm);    
+
+      this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
     }
   }
 
@@ -3136,37 +3172,32 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     } 
 
+    let estimateFieldName = Estimate.nameof('estimateInfo') + '.' + data.fieldName;
+    let newValue = FieldPath.getValueFromPropertyPath(this.estimate.estimateInfo, data.fieldName);
     let trackableChangeUpdate = new TrackableChangeUpdate(
-      this.estimate.estimateInfo.id,
-      this.estimate.estimateInfo.id,
-      TypeId.EstimateInfo,
-      data.fieldName,
+      this.estimate.id,
+      this.estimate.id,
+      TypeId.Estimate,
+      estimateFieldName,
       data.oldValue,
-      FieldPath.getValueFromPropertyPath(this.estimate.estimateInfo, data.fieldName)
+      newValue
     );
 
-    this.estimateDataAccess.updateItem(TypeId.EstimateInfo, this.estimate.estimateInfo, data.fieldName, trackableChangeUpdate, ChangeMethod.Edit);
+    this.estimate.mepEstimate.setFieldValue(trackableChangeUpdate.baseChangeFieldName, newValue);
+
+    trackableChangeUpdate.baseItemId = this.estimate.id;
+    trackableChangeUpdate.changeMethod = ChangeMethod.Edit;
+
+    this.estimateDataAccess.updateItem(TypeId.Estimate, this.estimate, estimateFieldName, trackableChangeUpdate, ChangeMethod.Edit);
 
     // possible that some header rows getters might use these job size or job unit
     if (data.fieldName === this.fieldNameForJobSize || data.fieldName === this.fieldNameForJobUnit) {
       this.viewState.invalidateGrid(false);
     }
 
-    this.estimatesFacade.updateEstimate(this.estimate.mepEstimate.mepEstimateDto);
+    this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
 
-    // For CM UI RAD only
-    // TODO: Delete when Est CM is ready
-    const tcu = new TrackableChangeUpdate(
-      this.estimate.id,
-      this.estimate.id,
-      Estimate.typeId,
-      FieldPath.nameof("estimateInfo") + "." + data.fieldName,
-      data.oldValue,
-      this.estimate.getFieldValue(data.fieldName)
-    );
-
-    tcu.changeMethod = ChangeMethod.Edit;
-    const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), tcu);
+    const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
     this.changeHelper.receiveChange(cm);
   }
 
@@ -3738,9 +3769,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   } 
 
   navigateToDrawingsPage() {
-    const estimateHasChildWindow = this.multiWindowManager.hasRegisteredChild();
+    const isAnyChildRegistered = this.multiWindowManager.isAnyChildRegistered();
 
-    if (!estimateHasChildWindow) {
+    if (!isAnyChildRegistered) {
       this.estimatesFacade.openingCanvasTab(true);
 
       this.multiWindowManager.promoteToParent();
@@ -3749,6 +3780,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
       );
       window.open(url, "_blank");
+    } else {
+      this.showSnackbar(this.translation.translate("app.drawingsAlreadyOpened"), SnackbarEntryMessageType.Warning);
     }
   }
 

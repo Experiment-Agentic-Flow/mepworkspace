@@ -1,35 +1,39 @@
-import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
-import { ProtectivedeviceFacade } from '../../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { DeviceComponent } from '../../../../../../common/components/device/src/lib/device/device.component';
-import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { loader, providerUiConfig } from '../../transloco.scope';
 import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-base';
-import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
-import { provideUiConfig } from '../../../../../../common/data-access/src/lib/common.functions';
-import { UiconfigDirective } from '../../../../../../common/directives/src/lib/uiconfig/uiconfig.directive';
+import { DeviceComponent } from 'libs/electricaldomain/common/components/device/src/lib/device/device.component';
+import { UiconfigDirective } from 'libs/electricaldomain/common/directives/src/lib/uiconfig/uiconfig.directive';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import {
+  CircuitProtectionDeviceType,
+  DeviceType,
+  DeviceUseCase,
+  VoltageLevel,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Component({
-    selector: 'mep-protectivedevice-addonafdd',
-    imports: [CommonModule, MatToolbarModule, TranslocoDirective, DeviceComponent, UiconfigDirective],
-    templateUrl: './protectivedevice-addonafdd.component.html',
-    styleUrl: './protectivedevice-addonafdd.component.scss',
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    providers: [
-        provideTranslocoScope({
-            scope: 'common',
-            loader: loader,
-        }),
-        provideUiConfig(...providerUiConfig),
-    ]
+  selector: 'mep-protectivedevice-addonafdd',
+  imports: [MatToolbarModule, TranslocoDirective, DeviceComponent, UiconfigDirective],
+  templateUrl: './protectivedevice-addonafdd.component.html',
+  styleUrl: './protectivedevice-addonafdd.component.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
+    provideUiConfig(...providerUiConfig),
+  ],
 })
 export class ProtectivedeviceAddonafddComponent extends ProtectivedeviceSingleBaseComponent {
-
   @Input() set projectId(value: string | null | undefined) {
     this._projectId = value ?? null;
   }
@@ -46,7 +50,7 @@ export class ProtectivedeviceAddonafddComponent extends ProtectivedeviceSingleBa
 
   readonly useCase: DeviceUseCase = {
     voltageLevel: VoltageLevel.LowVoltage,
-    deviceType: DeviceType.Afdd
+    deviceType: DeviceType.Afdd,
   } as DeviceUseCase;
 
   constructor(
@@ -54,10 +58,17 @@ export class ProtectivedeviceAddonafddComponent extends ProtectivedeviceSingleBa
     translocoService: TranslocoService,
     protectivedeviceFacade: ProtectivedeviceFacade,
     navigationService: ProtectivedeviceSelectorNavigationService,
+    gainsightHelperService: GainsightHelperService,
     uiConfigReaderService: UiConfigReaderService
   ) {
-    super(route, translocoService, protectivedeviceFacade, navigationService);
-  
+    super(
+      route,
+      translocoService,
+      protectivedeviceFacade,
+      navigationService,
+      gainsightHelperService,
+      uiConfigReaderService
+    );
   }
 
   ocpdHasAfdd(): boolean {

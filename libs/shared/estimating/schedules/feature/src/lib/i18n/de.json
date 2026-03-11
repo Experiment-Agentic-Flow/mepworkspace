@@ -2,5 +2,31 @@
   "schedules": {
     "title": "Zeitpläne",
     "description": "Zeitpläne verwalten und organisieren"
+  },
+  "scheduleCategories": {
+    "Communications": "[Communications]",
+    "ConduitsAndRaceways": "[Conduits and Raceways]",
+    "ControlsAndSensors": "[Controls and Sensors]",
+    "Dampers": "[Dampers]",
+    "DuctFittings": "[Duct Fittings]",
+    "Ducts": "[Ducts]",
+    "FireAlarm": "[Fire Alarm]",
+    "FireProtectionSystems": "[Fire Protection Systems]",
+    "Insulation": "[Insulation]",
+    "ScheduleLightingFixtures": "[Lighting Fixtures]",
+    "MechanicalEquipment": "[Mechanical Equipment]",
+    "MotorizedAndHVACEquipment": "[Motorized and HVAC Equipment]",
+    "MotorsAndControls": "[Motors and Controls]",
+    "OutletsAndReceptacles": "[Outlets and Receptacles]",
+    "PipeFittings": "[Pipe Fittings]",
+    "Pipes": "[Pipes]",
+    "PlumbingFixtures": "[Plumbing Fixtures]",
+    "PowerDistributionEquipment": "[Power Distribution Equipment]",
+    "Security": "[Security]",
+    "SwitchesAndSensors": "[Switches and Sensors]",
+    "TanksAndStorage": "[Tanks and Storage]",
+    "TerminalUnits": "[Terminal Units]",
+    "TrapsAndDrains": "[Traps and Drains]",
+    "Valves": "[Valves]"
   }
 }

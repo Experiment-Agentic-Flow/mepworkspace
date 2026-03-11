@@ -9,11 +9,8 @@ import { DownloadService } from '../../services/download/download.service';
 import { ProductDetailsService } from '../../services/product/product-details.service';
 import { Action, Store } from '@ngrx/store';
 import { StateRestoreService } from '../../services/state-restore/state-restore.service';
-import {
-  DOWNLOAD_FILES_FEATURE_KEY,
-  downloadFilesInitialState,
-  Vendorweb3dDownloadFilesState,
-} from './download-files.reducer';
+import { downloadFilesInitialState, Vendorweb3dDownloadFilesState } from './download-files.reducer';
+import { getDownloadFilesState } from './download-files.selectors';
 
 @Injectable()
 export class Vendorweb3dDownloadFilesEffects {
@@ -33,7 +30,7 @@ export class Vendorweb3dDownloadFilesEffects {
   initEffect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DownloadFilesActions.downloadsEffectsInit),
-      withLatestFrom(this.store.select(DOWNLOAD_FILES_FEATURE_KEY)),
+      withLatestFrom(this.store.select(getDownloadFilesState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, downloadFilesInitialState);
 

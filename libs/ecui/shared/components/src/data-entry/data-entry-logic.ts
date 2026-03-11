@@ -20,7 +20,6 @@ export class DataEntryLogic {
     checkBoxComboBoxHasOkCancel = false;
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
-    textColor = "";
     noBorder = false;
     showPlaceHolders: boolean;
     placeHolder: string;
@@ -363,7 +362,7 @@ export class DataEntryLogic {
         }
     }
 
-    onComboChanged(selected: { id: string, name: string }) {
+    onComboChanged(selected: { id: string, name?: string }) {
         this.comboBoxSelectedId = selected.id;
         const selectedItem = this.comboBoxSource.find(i=>i.id === selected.id)
         if (this.dataEntryInfo.fieldName) {
@@ -411,7 +410,7 @@ export class DataEntryLogic {
             this.fieldLostFocus(this.id, this.dataEntryInfo.fieldName);
     }
 
-    onCheckboxComboChanged(selected: { id: number}) {
+    onCheckboxComboChanged(id: string) {
         // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on
         if (this.dataEntryInfo.fieldName && ! this.checkBoxComboBoxHasOkCancel) {
             this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);

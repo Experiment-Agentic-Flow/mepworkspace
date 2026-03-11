@@ -24,7 +24,7 @@ import { cloneDeep } from 'lodash';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { Guid } from 'guid-typescript';
@@ -58,6 +58,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
+  isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DxLoaderReplacement);
   transactionId: string = Guid.create().toString();
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
@@ -100,7 +101,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         const requestOptions: RequestOptions = {
           filterOptions: this.filter,
         };
-        this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
+
+        if (this.isDxLoaderReplacementEnabled()) {
+          this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
+        } else {
+          this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
+        }
       });
 
     if (!this.hasGraphicalTakeoff) {
@@ -139,6 +145,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onAuditTrailGridReplaceRowClicked(item: EstimateLineItem) {
     this.itemToReplace = cloneDeep(item);
     this.isReplaceTakeoffPanelOpen = true;
+  }
+
+  onReplaceItemPanelClosed() {
+    this.isReplaceTakeoffPanelOpen = false;
+    this.itemToReplace = null;
   }
 
   onAuditTrailGridReplaceAssemblyClicked(assembly: EstimateLineItem) {
@@ -188,5 +199,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onWbsUpdateSuccess() {
     this.reloadAuditTrail();
     this.takeoffFacade.resetIsUpdatedWbsSuccessfully();
+  }
+
+  onReplacementSuccess() {
+    // Reload the grid to fetch the updated item data
+    this.reloadAuditTrail();
+    // Clear the itemToReplace reference to prevent stale data
+    this.itemToReplace = null;
+    this.assemblyToReplace = null;
+    // Clear grid selection to force fresh data on next replace
+    this.auditTrailGrid.clearRowSelection();
   }
 }

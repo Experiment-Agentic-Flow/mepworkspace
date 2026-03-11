@@ -1,6 +1,7 @@
-import { ManualCountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { MaybeDecorated } from '../common/fabric.common-decoration-props';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricManualCountTakeoffAnnotation = UngroupedAnnotation<ManualCountTakeoffAnnotation> &
+export type FabricManualCountTakeoffAnnotation = FabricAnnotationProperties<ManualCountTakeoffAnnotation> &
   fabric.Circle &
-  MaybeDecorated & { supportHover?: boolean };
+  MaybeDecorated;

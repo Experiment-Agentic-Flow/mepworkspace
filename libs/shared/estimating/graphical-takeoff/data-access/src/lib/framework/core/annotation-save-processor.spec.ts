@@ -12,7 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FabricAnnotation, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { FabricAnnotationConverter } from './fabric-annotation-converter';
 import Selector from './selector';
@@ -33,10 +33,11 @@ describe('AnnotationSaveProcessor', () => {
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
-      handleGroupPersistence: jest.fn(),
-      updateLinkedViewAnnotation: jest.fn(),
-      setPendingAnnotationGroups: jest.fn(),
-      commitPendingAnnotationGroupsByMultiPageId: jest.fn(),
+      handleGroupPersistence: jest.fn().mockName('handleGroupPersistence'),
+      updateLinkedViewAnnotation: jest.fn().mockName('updateLinkedViewAnnotation'),
+      setPendingAnnotationGroups: jest.fn().mockName('setPendingAnnotationGroups'),
+      commitPendingAnnotationGroupsByMultiPageId: jest.fn().mockName('commitPendingAnnotationGroupsByMultiPageId'),
+      commitPendingAnnotationGroupById: jest.fn().mockName('commitPendingAnnotationGroupById'),
     });
     spyOnAllFunctions(annotationsApi);
 
@@ -422,6 +423,71 @@ describe('AnnotationSaveProcessor', () => {
         count: 2,
         segment: 1,
       });
+    });
+  });
+
+  describe('setPendingAnnotationGroups', () => {
+    it('should do nothing if no fabricAnnotations provided', () => {
+      annotationSaveProcessor.setPendingAnnotationGroups([]);
+      expect(fabricAnnotationConverter.toAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsApi.setPendingAnnotationGroups).not.toHaveBeenCalled();
+    });
+
+    it('should call annotationsApi setPendingAnnotationGroups', () => {
+      const fabricAnnotations = [{ groupId: 'group1' }, { groupId: 'group2' }] as FabricAnnotation[];
+      const annotationsGroups = [{ id: 'group1' }, { id: 'group2' }] as AnnotationGroup[];
+
+      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(annotationsGroups);
+
+      annotationSaveProcessor.setPendingAnnotationGroups(fabricAnnotations);
+
+      expect(fabricAnnotationConverter.toAnnotationGroups).toHaveBeenCalledWith(fabricAnnotations);
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(annotationsGroups);
+    });
+  });
+
+  describe('commitPendingAnnotationGroup', () => {
+    it('should call annotationsApi commitPendingAnnotationGroupById', () => {
+      const groupId = 'testGroupId';
+
+      jest
+        .spyOn(Selector, 'getObjectGroup')
+        .mockReturnValue([{ id: 'annotation1' }, { id: 'annotation2' }] as FabricAnnotation[]);
+
+      jest
+        .spyOn(fabricAnnotationConverter, 'toAnnotationGroups')
+        .mockReturnValue([{ id: groupId }] as AnnotationGroup[]);
+
+      annotationSaveProcessor.commitPendingAnnotationGroup(groupId);
+
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith([{ id: groupId }]);
+      expect(annotationsApi.commitPendingAnnotationGroupById).toHaveBeenCalledWith(groupId);
+    });
+
+    it('should do nothing if no annotationGroups returned from converter', () => {
+      const groupId = 'testGroupId';
+      jest.spyOn(Selector, 'getObjectGroup').mockReturnValue([]);
+      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue([]);
+
+      annotationSaveProcessor.commitPendingAnnotationGroup(groupId);
+
+      expect(annotationsApi.setPendingAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsApi.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing if the group is not found into converted annotation groups', () => {
+      const groupId = 'testGroupId';
+      jest
+        .spyOn(Selector, 'getObjectGroup')
+        .mockReturnValue([{ id: 'annotation1' }, { id: 'annotation2' }] as FabricAnnotation[]);
+      jest
+        .spyOn(fabricAnnotationConverter, 'toAnnotationGroups')
+        .mockReturnValue([{ groupId: 'differentGroupId' } as any]);
+
+      annotationSaveProcessor.commitPendingAnnotationGroup(groupId);
+
+      expect(annotationsApi.setPendingAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsApi.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
     });
   });
 });

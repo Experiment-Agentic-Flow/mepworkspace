@@ -2,7 +2,7 @@ import { Component, computed, effect, forwardRef, ViewChild } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, NG_VALIDATORS, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { StateService } from '../../application-services/state.service';

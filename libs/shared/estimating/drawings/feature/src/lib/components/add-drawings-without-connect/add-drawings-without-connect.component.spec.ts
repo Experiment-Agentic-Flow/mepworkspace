@@ -1,13 +1,15 @@
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
+import { DrawingFileUploaderComponent } from '../drawing-file-uploader/drawing-file-uploader.component';
 import { AddDrawingsWithoutConnectComponent } from './add-drawings-without-connect.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { signal, provideZoneChangeDetection } from '@angular/core';
-import { By } from '@angular/platform-browser';
 
 describe('AddDrawingsWithoutConnectComponent', () => {
   let component: AddDrawingsWithoutConnectComponent;
@@ -26,8 +28,15 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
     });
 
+    jest.spyOn(console, 'error').mockImplementation();
+
     await TestBed.configureTestingModule({
-      declarations: [AddDrawingsWithoutConnectComponent],
+      declarations: [
+        AddDrawingsWithoutConnectComponent,
+        MockComponent(DrawingFileUploaderComponent),
+        MockComponent(LinkEstimateWithoutProjectComponent),
+        MockComponent(AddDrawingsAutoRenameCheckboxComponent),
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -40,7 +49,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -1,8 +1,0 @@
-{
-  "name": "shared-estimating-graphical-takeoff-settings-api",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/shared/estimating/graphical-takeoff-settings/api/src",
-  "prefix": "mep",
-  "tags": ["scope:estimating", "type:api"],
-  "projectType": "library"
-}

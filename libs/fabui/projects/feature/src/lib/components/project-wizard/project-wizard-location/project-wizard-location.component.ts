@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, InputSignal, output } from '@angular/core';
+import { Component, effect, inject, input, InputSignal, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
 	FormBuilder,
@@ -8,24 +8,21 @@ import {
 	ReactiveFormsModule,
 	Validators,
 } from '@angular/forms';
-import { Project } from '@hcworkspace/fabui/projects/models';
+import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
 type LocationFormGroup = FormGroup<{
-	location: FormControl<string>;
-	locationRegion: FormControl<string | null>;
-	addressLine1: FormControl<string>;
+	region: FormControl<string | null>;
+	addressLine1: FormControl<string | null>;
 	addressLine2: FormControl<string | null>;
-	city: FormControl<string>;
-	state: FormControl<string>;
-	postalCode: FormControl<string>;
-	shippingStreetAddress: FormControl<string | null>;
-	shippingCity: FormControl<string | null>;
-	shippingProvinceState: FormControl<string | null>;
-	shippingPostalCode: FormControl<string | null>;
-	shippingCountry: FormControl<string | null>;
-	shippingSpecialInstructions: FormControl<string | null>;
+	addressLine3: FormControl<string | null>;
+	city: FormControl<string | null>;
+	stateProvince: FormControl<string | null>;
+	postalCode: FormControl<string | null>;
+	country: FormControl<string | null>;
 }>;
 
 @Component({
@@ -37,30 +34,45 @@ type LocationFormGroup = FormGroup<{
 	styleUrls: ['./project-wizard-location.component.scss'],
 })
 export class ProjectWizardLocationComponent {
-	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
+	readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
-	readonly valueChange = output<Partial<Project>>();
+	readonly valueChange = output<Partial<ProjectWizardDraft>>();
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
+	private readonly pickListFacade = inject(PickListFacade);
 
 	readonly form: LocationFormGroup = this.formBuilder.group({
-		location: this.formBuilder.control<string>('', { nonNullable: true, validators: [Validators.required] }),
-		locationRegion: this.formBuilder.control<string | null>(null),
-		addressLine1: this.formBuilder.control<string>('', { nonNullable: true, validators: [Validators.required] }),
+		region: this.formBuilder.control<string | null>(null),
+		addressLine1: this.formBuilder.control<string | null>(null),
 		addressLine2: this.formBuilder.control<string | null>(null),
-		city: this.formBuilder.control<string>('', { nonNullable: true, validators: [Validators.required] }),
-		state: this.formBuilder.control<string>('', { nonNullable: true, validators: [Validators.required] }),
-		postalCode: this.formBuilder.control<string>('', { nonNullable: true, validators: [Validators.required] }),
-		shippingStreetAddress: this.formBuilder.control<string | null>(null),
-		shippingCity: this.formBuilder.control<string | null>(null),
-		shippingProvinceState: this.formBuilder.control<string | null>(null),
-		shippingPostalCode: this.formBuilder.control<string | null>(null),
-		shippingCountry: this.formBuilder.control<string | null>(null),
-		shippingSpecialInstructions: this.formBuilder.control<string | null>(null),
+		addressLine3: this.formBuilder.control<string | null>(null),
+		city: this.formBuilder.control<string | null>(null),
+		stateProvince: this.formBuilder.control<string | null>(null),
+		postalCode: this.formBuilder.control<string | null>(null),
+		country: this.formBuilder.control<string | null>(null),
 	});
 
+	readonly picklists = signal<Record<string, PickListItem[]>>({});
+	readonly countryOptions = signal<PickListItem[]>([]);
+	readonly regionOptions = signal<PickListItem[]>([]);
+
 	constructor() {
+		this.pickListFacade.getPickList(['country', 'locationRegion']);
+		this.pickListFacade.picklist$
+			.pipe(takeUntilDestroyed())
+			.subscribe((picklists) => {
+				const mapped: Record<string, PickListItem[]> = {};
+				picklists.forEach((list) => {
+					if (list?.name) {
+						mapped[list.name.toLowerCase()] = list.items ?? [];
+					}
+				});
+				this.picklists.set(mapped);
+				this.countryOptions.set(this.picklists()['country'] ?? []);
+				this.regionOptions.set(this.picklists()['locationregion'] ?? []);
+			});
+
 		this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
 			this.valueChange.emit(this.mapFormValueToProject(value));
 			this.validityChange.emit(this.form.valid);
@@ -68,21 +80,17 @@ export class ProjectWizardLocationComponent {
 
 		effect(() => {
 			const draft = this.project();
+			const jobsiteAddress = draft.jobsiteAddress ?? {};
 			this.form.patchValue(
 				{
-					location: draft.location ?? '',
-					locationRegion: draft.locationRegion ?? null,
-					addressLine1: draft.addressLine1 ?? '',
-					addressLine2: draft.addressLine2 ?? null,
-					city: draft.city ?? '',
-					state: draft.state ?? '',
-					postalCode: draft.postalCode ?? '',
-					shippingStreetAddress: draft.shippingStreetAddress ?? null,
-					shippingCity: draft.shippingCity ?? null,
-					shippingProvinceState: draft.shippingProvinceState ?? null,
-					shippingPostalCode: draft.shippingPostalCode ?? null,
-					shippingCountry: draft.shippingCountry ?? null,
-					shippingSpecialInstructions: draft.shippingSpecialInstructions ?? null,
+					region: jobsiteAddress.region ?? null,
+					addressLine1: jobsiteAddress.addressLine1 ?? null,
+					addressLine2: jobsiteAddress.addressLine2 ?? null,
+					addressLine3: jobsiteAddress.addressLine3 ?? null,
+					city: jobsiteAddress.city ?? null,
+					stateProvince: jobsiteAddress.stateProvince ?? null,
+					postalCode: jobsiteAddress.postalCode ?? null,
+					country: jobsiteAddress.country ?? null,
 				},
 				{ emitEvent: false }
 			);
@@ -91,21 +99,18 @@ export class ProjectWizardLocationComponent {
 		});
 	}
 
-	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<Project> {
+	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<ProjectWizardDraft> {
 		return {
-			location: value.location ?? '',
-			locationRegion: value.locationRegion ?? undefined,
-			addressLine1: value.addressLine1 ?? undefined,
-			addressLine2: value.addressLine2 ?? undefined,
-			city: value.city ?? undefined,
-			state: value.state ?? undefined,
-			postalCode: value.postalCode ?? undefined,
-			shippingStreetAddress: value.shippingStreetAddress ?? undefined,
-			shippingCity: value.shippingCity ?? undefined,
-			shippingProvinceState: value.shippingProvinceState ?? undefined,
-			shippingPostalCode: value.shippingPostalCode ?? undefined,
-			shippingCountry: value.shippingCountry ?? undefined,
-			shippingSpecialInstructions: value.shippingSpecialInstructions ?? undefined,
+			jobsiteAddress: {
+				region: value.region ?? undefined,
+				addressLine1: value.addressLine1 ?? undefined,
+				addressLine2: value.addressLine2 ?? undefined,
+				addressLine3: value.addressLine3 ?? undefined,
+				city: value.city ?? undefined,
+				stateProvince: value.stateProvince ?? undefined,
+				postalCode: value.postalCode ?? undefined,
+				country: value.country ?? undefined,
+			},
 		};
 	}
 }

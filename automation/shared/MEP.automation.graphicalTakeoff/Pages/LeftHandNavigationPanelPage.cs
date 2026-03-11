@@ -40,6 +40,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickTakeoffLink() => ActionsHelper.Click(_byTakeoffLink);
 
+    public void IsTakeoffLinkVisible() => ActionsHelper.IsElementVisible(_byTakeoffLink);
+
     #endregion Methods
   }
 }

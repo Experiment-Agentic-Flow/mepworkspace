@@ -14,7 +14,7 @@
   gap: 8px;
 
   & .text {
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $primary-font;
     font-style: normal;
     font-size: 12px;
@@ -47,7 +47,7 @@
     justify-content: center;
     align-items: center;
     padding: 16px;
-    
+
     width: 223px;
     height: 126px;
   }
@@ -71,6 +71,6 @@
     line-height: 19px;
     padding: 12px 16px;
     gap: 16px;
-    color: $col_blue_light_1;
+    color: $col_blue;
   }
 }

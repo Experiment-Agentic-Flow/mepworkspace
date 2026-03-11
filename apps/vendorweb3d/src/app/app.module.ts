@@ -4,10 +4,10 @@ import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { CommonModule } from '@angular/common';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideTransloco, TranslocoModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { provideAnimations } from '@angular/platform-browser/animations';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import * as env from '../environments/environment';
@@ -47,7 +47,7 @@ import {
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { SharedStateServiceInterface } from '@hcworkspace/vendorweb3d/shared/feature';
-import { ALLOW_TID_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
@@ -62,9 +62,7 @@ import LogRocket from 'logrocket';
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    BrowserAnimationsModule,
     CommonModule,
-    HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], { scrollPositionRestoration: 'enabled' }),
     StoreModule.forRoot(reducers, {
@@ -112,8 +110,8 @@ import LogRocket from 'logrocket';
       useFactory: () => env.environment.termsCommonTag,
     },
     {
-      provide: ALLOW_TID_USERS_WITHOUT_LICENSE,
-      useValue: env.environment.features.allowTIDUsersWithoutLicense
+      provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE,
+      useValue: env.environment.features.allowBasicAccessForUsersWithoutLicense
     },
     {
       provide: HTTP_INTERCEPTORS,
@@ -162,6 +160,8 @@ import LogRocket from 'logrocket';
       loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
+    provideHttpClient(withInterceptorsFromDi()),
+    provideAnimations(),
   ],
   bootstrap: [AppComponent],
 })

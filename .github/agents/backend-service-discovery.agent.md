@@ -1,8 +1,9 @@
 ---
 name: Backend Service Discovery
 description: Discover and document backend service APIs, Swagger specs, DTOs, and authentication requirements
-tools: ['execute/runInTerminal', 'read/readFile', 'search/codebase', 'search/fileSearch', 'search/textSearch']
-infer: true
+tools: ['execute', 'read', 'search', 'web', 'agent']
+user-invokable: false
+disable-model-invocation: false
 ---
 
 ## Purpose & Persona
@@ -338,7 +339,7 @@ Before returning results, perform these checks:
 
 ### Blocker
 
-❌ **Cannot proceed with PRD generation** - backend API specification is required but could not be retrieved.
+❌ **Cannot proceed with Spec generation** - backend API specification is required but could not be retrieved.
 
 ### Required Actions
 
@@ -373,14 +374,12 @@ Before returning results, perform these checks:
 
 See [backend-service-discovery/examples/](../skills/backend-service-discovery/examples/) for real-world examples demonstrating complete service discovery output including API endpoints, authentication requirements, and data models from MEP platform services.
 
-## Integration with Tech Researcher Agents
+## Integration with Tech Researcher Agent
 
-This agent is invoked by Tech Researcher variants in Step 3: Backend Service Discovery of their workflows:
-- `tech-researcher.agent.md` (Step 3)
-- `tech-researcher-epic.agent.md` (Step 3)
-- `tech-researcher-spike.agent.md` (Step 3)
+This agent is invoked by the polymorphic `tech-researcher` agent in Step 3: Backend Service Discovery of its workflow.
+- `tech-researcher.agent.md` (Step 3) — Handles Story/Task/Bug/Epic/Spike variants automatically
 
-### Invocation Pattern (per `.github/agents/_shared/subagent-invocation-guide.md`)
+### Invocation Pattern (per `.github/skills/specs-subagent-invocation/SKILL.md`)
 
 **Standard Template** (Story/Task):
 
@@ -436,7 +435,20 @@ Include sample request/response examples for validation:
 2. On success: Proceed to next step; section becomes reference for developers
 3. On unavailability: Document limitation with error details; flag as requiring manual API documentation review; proceed with limitation note
 
-For detailed invocation guidance and output integration, see `.github/agents/_shared/subagent-invocation-guide.md` and `.github/agents/_shared/error-handling-guidelines.md`.
+For detailed invocation guidance and output integration, see `.github/skills/specs-subagent-invocation/SKILL.md` and `.github/skills/specs-error-handling/SKILL.md`.
+
+## Jira Operations Policy
+
+**NO JIRA OPERATIONS**: This agent does not interact with Jira.
+
+**Scope**: Backend service discovery and API documentation only.
+
+**Prohibited**:
+- ❌ Do NOT post Jira comments
+- ❌ Do NOT invoke any Jira MCP tools
+- ❌ Do NOT update Jira fields or status
+
+**Why**: This agent is invoked by Tech Researcher as a subagent. All output must be embedded in Technical Context Markdown file only.
 
 ## Constraints
 

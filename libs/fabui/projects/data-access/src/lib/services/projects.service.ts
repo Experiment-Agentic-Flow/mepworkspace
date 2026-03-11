@@ -1,70 +1,70 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
-import { environment } from 'apps/fabui/src/environments/environment';
+import { Injectable, inject } from '@angular/core';
+import {
+  CreateProjectRequest,
+  Project,
+  SearchProjectsRequest,
+  SearchProjectsResponse,
+  UpdateProjectRequest,
+} from '@hcworkspace/fabui/projects/model';
+import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
 import { map, Observable } from 'rxjs';
+import { ProjectsDataAccessConfig } from '../config/projects.config';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
-  constructor(private httpClient: HttpClient) {}
 
-  getProjects(
-    page: number = 1,
-    pageSize: number = 100
-  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
-    const searchParams = {
-      // Optional params:
-      // status: undefined,
-      // priority: undefined,
-      // projectType: undefined,
-      // materialType: undefined,
-      // location: undefined,
-      // searchTerm: undefined,
-      pagination: {
-        page: page,
-        pageSize: pageSize,
-        sortBy: 'name',
-        sortOrder: 'asc',
-      },
+  private readonly httpClient = inject(HttpClient);
+  private dataAccessConfig: ProjectsDataAccessConfig = inject(ProjectsDataAccessConfig);
+
+  constructor() {}
+
+  //--- get projects
+  searchProjects(request: SearchProjectsRequest, apiMessagesContext?: string): Observable<SearchProjectsResponse> {
+    const options = this.buildContextOptions(apiMessagesContext);
+
+    return this.httpClient
+      .post<SearchProjectsResponse>(`${this.dataAccessConfig.corsaApiUrl}/project/search`, request, options)
+      .pipe(
+      map((result) => ({
+        ...result,
+        data: result.data ?? [],
+        pagination: result.pagination ?? {},
+        totalProjectCount: result.pagination?.totalItems ?? 0, //available in pagination metadata
+        totalAssembliesCount: result.totalAssembliesCount ?? 0,
+        totalActiveProjects: result.totalActiveProjects ?? 0,
+        totalAvgCompletion: result.totalAvgCompletion ?? 0,
+      }))
+      );
+  }
+
+  getProjectById(id: string, apiMessagesContext?: string): Observable<Project> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.get<Project>(`${this.dataAccessConfig.corsaApiUrl}/project/${id}`, options);
+  }
+
+  createProject(request: CreateProjectRequest, apiMessagesContext?: string): Observable<Project> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.post<Project>(`${this.dataAccessConfig.corsaApiUrl}/project`, request, options);
+  }
+
+  updateProject(id: string, request: UpdateProjectRequest, apiMessagesContext?: string): Observable<Project> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.put<Project>(`${this.dataAccessConfig.corsaApiUrl}/project/${id}`, request, options);
+  }
+
+  deleteProject(id: string, apiMessagesContext?: string): Observable<void> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.delete<void>(`${this.dataAccessConfig.corsaApiUrl}/project/${id}`, options);
+  }
+
+  private buildContextOptions(apiMessagesContext?: string): { context?: ReturnType<typeof withApiMessagesContext> } {
+    if (!apiMessagesContext) {
+      return {};
+    }
+
+    return {
+      context: withApiMessagesContext(apiMessagesContext),
     };
-    return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
-      map((result) => {
-        const pagination = result.pagination;
-        return {
-          projects: result.projects as Project[],
-          totalCount: pagination.totalCount,
-          stats: result.stats || {
-            totalActiveProjects: 0,
-            totalAvgCompletion: 0,
-          },
-        };
-      })
-    );
-  }
-
-  createProject(projectData: Partial<Project>): Observable<Project> {
-    const validProject = this.validateProjectData({ ...projectData });
-    return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
-  }
-
-  deleteProject(project: Project): Observable<Project> {
-    return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
-  }
-
-  private validateProjectData(projectData: Partial<Project>): Partial<Project> {
-    projectData.description = projectData.description || 'No description';
-    projectData.status = projectData.status || ProjectStatus.Planning;
-    projectData.priority = projectData.priority || ProjectPriority.Medium;
-    projectData.materialType = projectData.materialType || 'mixed';
-    projectData.shippingCity = projectData.city;
-    projectData.shippingStreetAddress = [projectData.addressLine1, projectData.addressLine2].filter(Boolean).join(' ');
-    projectData.shippingProvinceState = projectData.state;
-    projectData.shippingPostalCode = projectData.postalCode;
-
-    // Delete unneeded fields
-    projectData.location = projectData.locationRegion;
-    delete projectData.locationRegion;
-
-    return projectData;
   }
 }

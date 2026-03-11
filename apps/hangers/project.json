@@ -275,7 +275,8 @@
         "polyfills": "apps/hangers/src/polyfills.ts",
         "styles": [],
         "scripts": [],
-        "assets": []
+        "assets": [],
+        "tsConfig": "apps/hangers/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hangers"]
     }

@@ -1,0 +1,78 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockModule, MockService } from 'ng-mocks';
+import { BidBreakdownsComponent } from './bid-breakdowns.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+
+describe('BidBreakdownsComponent', () => {
+  let component: BidBreakdownsComponent;
+  let fixture: ComponentFixture<BidBreakdownsComponent>;
+  let bidBreakdownFacade: BidBreakdownFacade;
+
+  const mockBidBreakdownData: BidBreakdownDefinition[] = [
+    {
+      id: '1',
+      estimateId: 'estimate1',
+      name: 'System',
+      groupedBy: ['System'],
+      roundTotal: 10,
+      autoAllocationMethod: 'Material',
+    },
+    {
+      id: '2',
+      estimateId: 'estimate1',
+      name: 'Unit',
+      groupedBy: ['Unit'],
+      roundTotal: 1000,
+      autoAllocationMethod: 'Labour',
+    },
+  ];
+
+  beforeEach(async () => {
+    bidBreakdownFacade = MockService(BidBreakdownFacade, {
+      bidBreakdownDefinitions: signal(mockBidBreakdownData),
+      bidBreakdownDefinitionsLoaded: signal(true),
+      loadBidBreakdownDefinitions: jest.fn(),
+    });
+    spyOnAllFunctions(bidBreakdownFacade);
+
+    await TestBed.configureTestingModule({
+      imports: [BidBreakdownsComponent, MockModule(SharedUserInterfaceMepSpinnerModule)],
+      providers: [{ provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(BidBreakdownsComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should call loadBidBreakdownDefinitions from facade', () => {
+      fixture.detectChanges();
+
+      expect(bidBreakdownFacade.loadBidBreakdownDefinitions).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('bidBreakdownDefinitionsLoaded', () => {
+    it('should reflect bidBreakdownDefinitionsLoaded signal from facade', () => {
+      expect(component.bidBreakdownDefinitionsLoaded()).toBe(true);
+    });
+  });
+
+  describe('bidBreakdownData', () => {
+    it('should return bid breakdown definitions from facade', () => {
+      const data = component.bidBreakdownData();
+
+      expect(data).toBeDefined();
+      expect(Array.isArray(data)).toBe(true);
+      expect(data).toEqual(mockBidBreakdownData);
+    });
+  });
+});

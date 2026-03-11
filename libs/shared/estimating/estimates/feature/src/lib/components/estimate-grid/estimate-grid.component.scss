@@ -18,7 +18,7 @@
   height: 100%;
 
   ::ng-deep.dx-datagrid-nodata {
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
   }
 }
 
@@ -33,7 +33,7 @@
   align-items: center;
   justify-content: center;
   height: calc(100% - 50px);
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 }
 
 .centeredSadFaceMessageCard {
@@ -43,7 +43,7 @@
   justify-content: center;
   width: 400px;
   height: 213px;
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
   border-radius: 32px;
 
   background-image: url('/assets/estimation/images/sad-faces.svg');

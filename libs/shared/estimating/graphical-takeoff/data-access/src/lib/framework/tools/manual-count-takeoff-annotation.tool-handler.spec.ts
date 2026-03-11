@@ -9,6 +9,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
+  DecorationSpecialTypes,
   FabricManualCountTakeoffAnnotation,
   MODES,
   MultiPageRunInfo,
@@ -22,7 +23,7 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
@@ -127,14 +128,23 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    decoration.attach = jest.fn().mockImplementation((objToDecorate) => {
+      objToDecorate.decorations = [];
+    });
+
     jest
       .spyOn(Decoration, 'drawText')
       .mockImplementation((text: string, options) =>
         Object.assign({ specialType: 'textDecoration', text: text, set: jest.fn(() => 'decoration.set') }, options)
       );
-    decoration.attach = jest.fn().mockImplementation((objToDecorate) => {
-      objToDecorate.decorations = [];
-    });
+    jest
+      .spyOn(Decoration, 'drawLink')
+      .mockImplementation((options: any) =>
+        Object.assign(
+          { specialType: DecorationSpecialTypes.linkDecoration, setCoords: jest.fn().mockName('decoration.setCoords') },
+          options
+        )
+      );
 
     workspaceUtil = MockService(WorkspaceUtil, {
       getDetailScale: jest.fn().mockReturnValue({ workspaceId: '' }),
@@ -634,7 +644,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(addedCircle.workspaceId).toEqual('workspaceId');
       });
 
-      it('should build multi-page circle on continuedRun', () => {
+      it('should build multi-page circle on continuedRun and display multi-page link', () => {
         const mockDrawingCounts: DrawingCount[] = [];
 
         const mockRunInfo: MultiPageRunInfo = {
@@ -696,8 +706,26 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           thisDrawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: mockRunInfo.drawingCounts,
         });
-
         expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
+        expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+
+        expect(Decoration.drawLink).toHaveBeenCalledWith({
+          position: 'left',
+          multiDrawingLink: addedCircle.multiDrawingLink,
+        });
+
+        const resultsFromDrawLink = (Decoration.drawLink as jest.Mock).mock.results;
+        const linkDecoration = resultsFromDrawLink[0].value;
+        expect(linkDecoration).toEqual(
+          expect.objectContaining({
+            specialType: DecorationSpecialTypes.linkDecoration,
+            position: 'left',
+            multiDrawingLink: addedCircle.multiDrawingLink,
+          })
+        );
+        expect(linkDecoration.setCoords).toHaveBeenCalled();
+
+        expect(decoration.attach).toHaveBeenCalledWith(addedCircle, linkDecoration, true);
       });
     });
 

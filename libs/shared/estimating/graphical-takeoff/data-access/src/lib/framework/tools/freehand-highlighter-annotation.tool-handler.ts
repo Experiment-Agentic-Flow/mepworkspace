@@ -3,10 +3,10 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ColorUtilities } from '../../utils/color-utilities';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
-import { AnnotationObjectStyler } from '../core/annotation.object.styler';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -20,7 +20,6 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler {
-  private readonly annotationObjectStyler = inject(AnnotationObjectStyler);
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
@@ -56,7 +55,7 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
 
       const style = this.annotationStylesApi.activeStyle();
 
-      this.canvas.freeDrawingBrush.color = this.annotationObjectStyler.convertHexToRGBA(
+      this.canvas.freeDrawingBrush.color = ColorUtilities.convertHexToRGBA(
         style.highlighterColor,
         StyleConstants.STYLE_OPTIONS.highlighterOpacity
       );

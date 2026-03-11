@@ -74,7 +74,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterColorBlue();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
   }
 }

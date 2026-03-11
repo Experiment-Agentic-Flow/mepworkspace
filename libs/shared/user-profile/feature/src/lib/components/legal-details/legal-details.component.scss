@@ -1,0 +1,26 @@
+@use 'trimbleThemes/theme.scss' as *;
+@use '../../styles/profile-menu-item-button';
+
+.legal-section {
+  display: flex;
+  flex-direction: column;
+
+  .legal-toggle {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .legal-links {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-02;
+    padding-left: 14px;
+    margin-top: $spacing-02;
+  }
+}
+
+.legal-icon {
+  width: $spacing-03;
+  height: $spacing-03;
+  padding-top: 1px;
+}

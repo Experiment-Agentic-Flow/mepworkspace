@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { Component, OnDestroy, OnInit, Renderer2, inject } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -13,7 +13,7 @@ import { AppState, Storage } from './+state/app.reducer';
 
 validateDevExtremeLicense();
 @Component({
-  selector: 'app-root',
+  selector: 'fabui-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: false,
@@ -24,17 +24,16 @@ export class AppComponent implements OnInit, OnDestroy {
   private initialized = false;
   showLayout$: Observable<boolean>;
 
-  constructor(
-    private navigationFacade: NavigationFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private readonly store: Store<AppState>,
-    private translocoService: TranslocoService,
-    private readonly renderer: Renderer2,
-    private toastService: MepToastService,
-    private actions$: Actions,
-    private router: Router,
-    private activatedRoute: ActivatedRoute
-  ) {
+  private readonly navigationFacade = inject(NavigationFacade);
+  private readonly mepAuthenticateFacade = inject(MepAuthenticateFacade);
+  private readonly store = inject<Store<AppState>>(Store);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly renderer = inject(Renderer2);
+  private readonly toastService = inject(MepToastService);
+  private readonly actions$ = inject(Actions);
+  private readonly router = inject(Router);
+
+  constructor() {
     let isSidebarExpanded = false;
 
     this.navigationFacade.isSidebarExpandedOverride$.pipe(take(1)).subscribe((expanded) => {
@@ -48,16 +47,18 @@ export class AppComponent implements OnInit, OnDestroy {
     const initialShowLayout =
       !this.router.url.includes('/login') &&
       !this.router.url.includes('/logout') &&
-      !this.router.url.includes('/externalRedirect');
+      !this.router.url.includes('/externalRedirect') &&
+      !this.router.url.includes('/detached-bom');
 
     this.showLayout$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => {
         const currentUrl = this.router.url;
-        // Hide layout for login, logout, external redirect routes
+        // Hide layout for login, logout, external redirect, and detached BOM routes
         return !currentUrl.includes('/login') &&
               !currentUrl.includes('/logout') &&
-              !currentUrl.includes('/externalRedirect');
+              !currentUrl.includes('/externalRedirect') &&
+              !currentUrl.includes('/detached-bom');
       }),
       startWith(initialShowLayout)
     );

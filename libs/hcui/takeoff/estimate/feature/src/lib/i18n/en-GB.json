@@ -126,6 +126,7 @@
     "searchForReplacementTitle": "Search for Replacement",
     "assemblyToReplace": "Assembly To Replace",
     "selectReplacement": "Select Replacement",
+    "takeoffTypeValidationMessage": "Only assemblies with matching takeoff type can be selected",
     "replaceCheckboxText": "Replace all {{numberOfAssemblies}} identical assemblies in the Audit Trail",
     "grid": {
       "takeoffType": "Takeoff Type",

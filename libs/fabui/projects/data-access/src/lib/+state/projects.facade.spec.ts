@@ -3,6 +3,7 @@ import { Actions } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Subject, firstValueFrom } from 'rxjs';
+import { Project } from '@hcworkspace/fabui/projects/model';
 
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
@@ -10,22 +11,21 @@ import { projectsQuery } from './projects.selectors';
 
 const iso = '2024-01-01T00:00:00.000Z';
 
-const createProject = (overrides: Partial<any> = {}) => ({
+const createProject = (overrides: Partial<Project> = {}): Project => ({
 	id: '1',
 	name: 'Demo Project',
 	startDate: iso,
-	location: 'Denver',
 	status: 'in-progress',
 	priority: 'high',
 	description: 'Test project',
 	materialType: 'steel',
-	budget: 1000,
-	spent: 100,
-	estimatedCompletion: iso,
-	completion: 20,
-	teamSize: 5,
+	projectType: 'HVAC',
+	jobsiteAddress: {
+		city: 'Denver',
+		stateProvince: 'CO',
+	},
 	...overrides,
-}) as any;
+});
 
 describe('ProjectsFacade', () => {
 	let facade: ProjectsFacade;
@@ -68,26 +68,50 @@ describe('ProjectsFacade', () => {
 		await expect(firstValueFrom(facade.error$)).resolves.toBeNull();
 	});
 
-	it('should dispatch getProjects with provided paging', () => {
-		facade.getProjects(2, 50);
-		expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.getProjects({ page: 2, pageSize: 50 }));
-	});
-
-	it('should dispatch getProjects with defaults when omitted', () => {
-		facade.getProjects();
-		expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.getProjects({ page: 1, pageSize: 100 }));
+	it('should dispatch getProjects with request payload', () => {
+		const request = { pagination: { type: 'offset', pageIndex: 1, pageSize: 50 } } as any;
+		facade.getProjects(request, 'projects-list');
+		expect(store.dispatch).toHaveBeenCalledWith(
+			ProjectsActions.getProjects({ request, apiMessagesContext: 'projects-list' })
+		);
 	});
 
 	it('should dispatch createProject action', () => {
-		const project = createProject({ id: 'create' });
-		facade.createProject(project);
-		expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject({ project }));
+		const project = {
+			name: 'Create Project',
+			description: 'Create Description',
+			status: 'pending',
+			priority: 'medium',
+			materialType: 'steel',
+			projectType: 'HVAC',
+			startDate: iso,
+		};
+		facade.createProject(project, 'project-create');
+		expect(store.dispatch).toHaveBeenCalledWith(
+			ProjectsActions.createProject({ project, apiMessagesContext: 'project-create' })
+		);
+	});
+
+	it('should dispatch updateProject action', () => {
+		const project = {
+			name: 'Update Project',
+			description: 'Update Description',
+			status: 'in-progress',
+			priority: 'high',
+			materialType: 'steel',
+			startDate: iso,
+		};
+		facade.updateProject('project-1', project, 'project-update');
+		expect(store.dispatch).toHaveBeenCalledWith(
+			ProjectsActions.updateProject({ id: 'project-1', project, apiMessagesContext: 'project-update' })
+		);
 	});
 
 	it('should dispatch deleteProject action', () => {
-		const project = createProject({ id: 'delete' });
-		facade.deleteProject(project);
-		expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteProject({ project }));
+		facade.deleteProject('delete-1', 'project-delete');
+		expect(store.dispatch).toHaveBeenCalledWith(
+			ProjectsActions.deleteProject({ id: 'delete-1', apiMessagesContext: 'project-delete' })
+		);
 	});
 
 	it('should emit createProjectSuccess$ when action is observed', async () => {
@@ -100,6 +124,20 @@ describe('ProjectsFacade', () => {
 	it('should emit createProjectFailure$ when action is observed', async () => {
 		const action = ProjectsActions.createProjectFailure({ error: { message: 'fail' } });
 		const emission = firstValueFrom(facade.createProjectFailure$ as unknown as any);
+		actionsSubject.next(action);
+		await expect(emission).resolves.toEqual(action);
+	});
+
+	it('should emit updateProjectSuccess$ when action is observed', async () => {
+		const action = ProjectsActions.updateProjectSuccess({ project: createProject({ id: 'updated' }) });
+		const emission = firstValueFrom(facade.updateProjectSuccess$ as unknown as any);
+		actionsSubject.next(action);
+		await expect(emission).resolves.toEqual(action);
+	});
+
+	it('should emit updateProjectFailure$ when action is observed', async () => {
+		const action = ProjectsActions.updateProjectFailure({ error: { message: 'update failed' } });
+		const emission = firstValueFrom(facade.updateProjectFailure$ as unknown as any);
 		actionsSubject.next(action);
 		await expect(emission).resolves.toEqual(action);
 	});

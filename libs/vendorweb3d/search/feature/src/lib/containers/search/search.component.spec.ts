@@ -59,9 +59,9 @@ describe('SearchComponent', () => {
   let productDetailsSubject: Subject<any>;
   let isBasicTreeStructure$: BehaviorSubject<boolean>;
   let authenticationStateSubject: BehaviorSubject<{
+      hasBasicAccess: boolean;
       hasExtendedAccess: boolean;
       isAuthenticated: boolean;
-      hasUnlicensedTIDAccess: boolean;
     }>;
   let router: Router;
   let searchFacadeStub: any;
@@ -78,9 +78,9 @@ describe('SearchComponent', () => {
     isBasicTreeStructure$ = new BehaviorSubject<boolean>(false);
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
     authenticationStateSubject = new BehaviorSubject({
-      hasExtendedAccess: true,
+      hasBasicAccess: true,
+      hasExtendedAccess: false,
       isAuthenticated: true,
-      hasUnlicensedTIDAccess: false,
     });
     productDetailsSubject = new Subject<any>();
 
@@ -148,9 +148,9 @@ describe('SearchComponent', () => {
     };
 
     authenticationStateSubject = new BehaviorSubject({
-      hasExtendedAccess: true,
+      hasBasicAccess: true,
+      hasExtendedAccess: false,
       isAuthenticated: true,
-      hasUnlicensedTIDAccess: false,
     });
 
     const mockUserAccessLevelFacade = {
@@ -236,21 +236,21 @@ describe('SearchComponent', () => {
   it('should subscribe to user access level on initialization', () => {
     component.ngOnInit();
 
-    expect(component.hasExtendedAccess).toBe(true);
-    expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+    expect(component.hasBasicAccess).toBe(true);
+    expect(component.hasExtendedAccess).toBe(false);
   });
 
   it('should update both properties when authenticationState$ emits new value', () => {
     component.ngOnInit();
 
     authenticationStateSubject.next({
-      hasExtendedAccess: false,
+      hasBasicAccess: false,
+      hasExtendedAccess: true,
       isAuthenticated: true,
-      hasUnlicensedTIDAccess: true,
     });
 
-    expect(component.hasExtendedAccess).toBe(false);
-    expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
+    expect(component.hasBasicAccess).toBe(false);
+    expect(component.hasExtendedAccess).toBe(true);
   });
 
   it('should call list of methods on init', () => {
@@ -552,19 +552,19 @@ describe('SearchComponent', () => {
 
   describe('openDownloadList', () => {
     test.each([
-      { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shouldCall: true },
-      { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
-      { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
-      { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shouldCall: false },
+      { hasBasicAccess: false, hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: false, hasExtendedAccess: false, shouldCall: false },
     ])(
       'openDownloadList should call switchPopups when openDownloadList is called',
-      ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense, shouldCall }) => {
-        component.hasExtendedAccess = hasExtendedAccess;
-        component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
 
         component.openDownloadList();
 
-        if (shouldCall) {
+        if (testCase.shouldCall) {
           expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
         } else {
           expect(popupService.switchPopup).not.toHaveBeenCalled();
@@ -575,19 +575,19 @@ describe('SearchComponent', () => {
 
   describe('openDownloadHistory', () => {
     test.each([
-      { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shouldCall: true },
-      { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
-      { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
-      { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shouldCall: false },
+      { hasBasicAccess: false, hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: false, hasExtendedAccess: false, shouldCall: false },
     ])(
       'openDownloadHistory should call switchPopups when openDownloadHistory is called',
-      ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense, shouldCall }) => {
-        component.hasExtendedAccess = hasExtendedAccess;
-        component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
 
         component.openDownloadHistory();
 
-        if (shouldCall) {
+        if (testCase.shouldCall) {
           expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
           expect((component as any).fileDownloadService.openHistoryTab.next).toHaveBeenCalledWith(true);
         } else {
@@ -900,32 +900,40 @@ describe('SearchComponent', () => {
     });
 
     test.each([
-      { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, expectedValue: true },
-      { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, expectedValue: true },
-      { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: true, expectedValue: true },
-      { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, expectedValue: false },
+      { hasBasicAccess: false, hasExtendedAccess: true,  expectedValue: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false, expectedValue: true },
+      { hasBasicAccess: true,  hasExtendedAccess: true,  expectedValue: true },
+      { hasBasicAccess: false, hasExtendedAccess: false, expectedValue: false },
     ])(
       'should initialize download notifications',
-      ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense, expectedValue }) => {
-        component.hasExtendedAccess = hasExtendedAccess;
-        component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
 
         component.initDownloadNotifications();
 
-        expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(expectedValue);
+        expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(testCase.expectedValue);
       }
     );
 
-    it('should update toastConfig and show toast notification', () => {
-      component.hasExtendedAccess = true;
-      component.isAuthenticatedWithTIDButNoLicense = false;
+    test.each([
+      { hasBasicAccess: false, hasExtendedAccess: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false },
+      { hasBasicAccess: true,  hasExtendedAccess: true },
+      { hasBasicAccess: false, hasExtendedAccess: false },
+    ])(
+      'should update toastConfig and show toast notification for all access levels',
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
+        
+        component.initDownloadNotifications();
 
-      component.initDownloadNotifications();
-
-      expect(component.toastConfig).toEqual({ message: 'Test Toast' });
-      expect(component.showToastNotification).toBe(true);
-      expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
-    });
+        expect(component.toastConfig).toEqual({ message: 'Test Toast' });
+        expect(component.showToastNotification).toBe(true);
+        expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
+      }
+    );
   });
 
   describe('initProductView', () => {

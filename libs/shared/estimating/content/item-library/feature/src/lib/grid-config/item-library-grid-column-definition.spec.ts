@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WritableSignal, signal } from '@angular/core';
 import { MockService } from 'ng-mocks';
+import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
@@ -429,8 +429,8 @@ describe('ItemLibraryGridColumnDefinition', () => {
       expect(column).toEqual(
         expect.objectContaining({
           customCellTemplate: {
-            templateName: 'mepTimeFormattedTooltip',
-            component: TimeFormattedTooltipCellTemplateComponent,
+            templateName: 'mepLaborHoursCell',
+            component: LaborHoursCellTemplateComponent,
           },
         })
       );
@@ -516,13 +516,13 @@ describe('ItemLibraryGridColumnDefinition', () => {
         );
       });
 
-      it(`${testCase.column} should have mepTimeFormattedTooltip custom cell template `, () => {
+      it(`${testCase.column} should have LaborHoursCellTemplateComponent custom cell template `, () => {
         const column = getColumn(testCase.column);
         expect(column).toEqual(
           expect.objectContaining({
             customCellTemplate: {
-              templateName: 'mepTimeFormattedTooltip',
-              component: TimeFormattedTooltipCellTemplateComponent,
+              templateName: 'mepLaborHoursCell',
+              component: LaborHoursCellTemplateComponent,
             },
           })
         );

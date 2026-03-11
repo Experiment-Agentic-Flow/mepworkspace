@@ -14,7 +14,7 @@
       margin-right: 10px;
       width: 40px;
       height: 40px;
-  
+
       img {
         width: 100%;
         object-fit: contain;
@@ -31,11 +31,11 @@
         overflow: hidden;
         white-space: nowrap;
         width: 60%;
-  
+
         @media screen and (max-width: 767px) {
           @include fx-flex-width(75%);
         }
-  
+
         .product-name {
           font-size: $font-size-16;
           font-weight: $font-weight-semi-bold;
@@ -65,16 +65,16 @@
             top: 50%;
             transform: translateY(-50%);
           }
-  
+
           .theme-input {
-            border: 2px solid $col_trimble_blue;
+            border: 2px solid $col_blue;
             border-radius: 4px;
             min-width: 256px;
             height: 34px;
             box-sizing: border-box;
             padding-right: 30px;
           }
-    
+
           .icon-close {
             right: 10px;
             cursor: pointer;
@@ -91,7 +91,7 @@
           }
         }
       }
-  
+
       .product-options {
         .list-unstyled {
           margin-bottom: 10px !important;
@@ -99,7 +99,7 @@
           li {
             .product-option {
               display: flex;
-    
+
               &-label,
               &-value {
                 line-height: 18px;
@@ -107,11 +107,11 @@
                 font-weight: $font-weight-bold;
                 color: $col_neutral_gray_6;
               }
-    
+
               &-label {
                 margin-right: 5px;
               }
-    
+
               &-value {
                 word-break: break-word;
                 text-overflow: ellipsis;
@@ -121,21 +121,21 @@
           }
         }
       }
-  
+
       .product-comment {
         background-position: center;
         display: flex;
         justify-content: flex-end;
         flex-grow: 1;
-       
+
         .comment-icon {
           padding: 0;
           margin-left: 10px;
-  
+
           i {
             width: 20px !important;
             height: 20px !important;
-          }      
+          }
         }
       }
     }
@@ -156,7 +156,7 @@
       min-width: 40px;
       align-items: center;
       justify-content: center;
-      background-color: $col_trimble_blue;
+      background-color: $col_blue;
       border-radius: 4px;
       margin-left: 8px;
       color: $col_neutral_white;
@@ -188,7 +188,7 @@
 
       .theme-input {
         height: 32px;
-        border: 2px solid $col_trimble_blue;
+        border: 2px solid $col_blue;
         resize: none;
         padding: 3px 30px;
         box-sizing: border-box;
@@ -243,7 +243,7 @@
         height: 16px;
         margin-left: 8px;
       }
-    } 
+    }
   }
 }
 

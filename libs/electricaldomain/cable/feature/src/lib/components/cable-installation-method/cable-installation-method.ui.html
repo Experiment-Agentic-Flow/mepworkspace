@@ -1,33 +1,45 @@
-<div class="inst-method-container" *ngIf="{setting: instMethod$ | async, opts: instMethodOpts$ | async} as instMethod">
-    @if(instMethod.setting && instMethod.opts) {
-        <div class="inst-method-section-header">
-            <div class="inst-method-section-label-container" *transloco="let t">
-                <label class="inst-method-section-label-text">{{t('cable.details.installationMethod')}}</label>
-            </div>
+@if ({setting: instMethod$ | async, opts: instMethodOpts$ | async}; as instMethod) {
+<div class="inst-method-container">
+  @if(instMethod.setting && instMethod.opts) {
+  <div class="inst-method-section-header">
+    <div class="inst-method-section-label-container" *transloco="let t">
+      <label class="inst-method-section-label-text">{{t('cable.details.installationMethod')}}</label>
+    </div>
+  </div>
+
+  <div class="inst-method-content-container">
+    @if (instMethod.opts.id !== undefined && instMethod.setting.id !== undefined) {
+    <div class="details-section-dropdown-container" style="flex-direction: column">
+      <div class="details-section-dropdown-header-container" *transloco="let t">
+        <label class="details-section-dropdown-header-label-text">{{t(('cable.details.method'))}}</label>
+      </div>
+      <div class="inst-method-dropdown-position-container">
+        <div class="details-section-dropdown-container">
+          <div
+            class="details-section-dropdown-input-container dropdown-input-container"
+            style="width: 400px"
+            [class.disabled]="!isInputEnabledSignal()"
+          >
+            <mat-select
+              id="instMethod"
+              class="details-section-dropdown-input-text dropdown-icon-16"
+              [(ngModel)]="instMethod.setting.id"
+              (selectionChange)="onUpdateInstMethod($event, instMethod.setting)"
+              style="font-weight: 700"
+              [disabled]="!isInputEnabledSignal()"
+            >
+              @for (item of instMethod.opts.id.availableOptions; track item) {
+              <mat-option class="details-section-dropdown-input-text dropdown-option-notick" [value]="item.value"
+                >{{item.description}}</mat-option
+              >
+              }
+            </mat-select>
+          </div>
         </div>
-        
-        <div class="inst-method-content-container">
-            <div class="details-section-dropdown-container" style="flex-direction: column;"
-                *ngIf="instMethod.opts.id !== undefined && instMethod.setting.id !== undefined">
-                <div class="details-section-dropdown-header-container" *transloco="let t">
-                    <label class="details-section-dropdown-header-label-text">{{t(('cable.details.method'))}}</label>
-                </div>
-                <div class="inst-method-dropdown-position-container">
-                    <div class="details-section-dropdown-container">
-                        <div class="details-section-dropdown-input-container dropdown-input-container" style="width: 400px;" [class.disabled]="!isInputEnabledSignal()">
-                            <mat-select id="instMethod" class="details-section-dropdown-input-text dropdown-icon-16"
-                                [(ngModel)]="instMethod.setting.id"
-                                (selectionChange)="onUpdateInstMethod($event, instMethod.setting)"
-                                style="font-weight: 700;"
-                                [disabled]="!isInputEnabledSignal()">
-                                <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
-                                    *ngFor="let item of instMethod.opts.id.availableOptions"
-                                    [value]="item.value">{{item.description}}</mat-option>
-                            </mat-select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </div>
+    </div>
     }
+  </div>
+  }
 </div>
+}

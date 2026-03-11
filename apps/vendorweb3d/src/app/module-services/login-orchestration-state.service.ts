@@ -15,15 +15,15 @@ export class LoginOrchestrationStateService extends StateService {
   license$: Observable<TrimbleLicense>;
   subscriptionIdSKU$: Observable<string>;
 
-  hasUnlicensedTIDAccess$: Observable<boolean>;
+  hasBasicAccess$: Observable<boolean>;
   hasExtendedAccess$: Observable<boolean>;
   isAuthenticated$: Observable<boolean>;
 
   constructor(
-    private customerFacade: CustomerFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade,
-    private userAccessLevelFacade: UserAccessLevelFacade 
+    private readonly customerFacade: CustomerFacade,
+    private readonly appSettingsFacade: ApplicationSettingsFacade,
+    private readonly licenseFacade: LicenseFacade,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade 
   ) {
     super();
     this.customer$ = this.customerFacade.customer$;
@@ -31,7 +31,7 @@ export class LoginOrchestrationStateService extends StateService {
     this.license$ = this.licenseFacade.license$;
     this.subscriptionIdSKU$ = of('vendorweb3dSku');
 
-    this.hasUnlicensedTIDAccess$ = this.userAccessLevelFacade.hasUnlicensedTIDAccess$;
+    this.hasBasicAccess$ = this.userAccessLevelFacade.hasBasicAccess$;
     this.hasExtendedAccess$ = this.userAccessLevelFacade.hasExtendedAccess$;
     this.isAuthenticated$ = this.userAccessLevelFacade.isAuthenticated$;
   } 

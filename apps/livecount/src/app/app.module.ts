@@ -33,6 +33,7 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedMepChatBotDataAccessModule } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -47,10 +48,9 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
+import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
-import {
-  SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
@@ -70,12 +70,13 @@ import {
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
+  provideSchedulesListDeletionHandler,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -163,6 +164,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -191,7 +193,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
     SharedDrawingsDataAccessModule,
-    SharedGraphicalTakeoffSettingsDataAccessModule,
+    SharedUserCompanySettingsDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
     LivecountJobsDataAccessModule,
@@ -204,7 +206,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     // intercept routes in store
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
-    !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
+    ...(env.environment.production ? [] : [StoreDevtoolsModule.instrument({ connectInZone: true })]),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
@@ -279,6 +281,9 @@ import { TranslocoHttpLoader } from './transloco.loader';
             console.error(e);
           }
         },
+        track: (eventName: string, properties: Record<string, any>) => {
+          LogRocket.track(eventName, properties);
+        },
       }),
     },
     {
@@ -321,11 +326,18 @@ import { TranslocoHttpLoader } from './transloco.loader';
       const featureFlagsApi = inject(FeatureFlagsApi);
       const licenseApi = inject(LicenseApi);
 
+      const forceEnableAiFeatures = computed(() => ['BS-SB-LCCP'].includes(licenseApi.productSku()));
+
       const disableAiFeatures = computed(() =>
         ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
           licenseApi.productSku()
         )
       );
+
+      const feature_ai = (flagName: string) => {
+        const ff = featureFlagsApi.getFlagStatus(flagName);
+        return computed(() => (forceEnableAiFeatures() ? true : !disableAiFeatures() && ff()));
+      };
 
       return {
         feature_addersElevation: signal(true),
@@ -333,33 +345,38 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
-        feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
-        feature_ai_takeoff_all: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
-        ),
-        feature_ai_scales: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
-        ),
-        feature_ai_symbol_suggestion: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
-        ),
-        feature_ai_rename: computed(
+        feature_ai_takeoff_receptacles: (() => {
+          const ff = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles');
+          return computed(() => forceEnableAiFeatures() || ff());
+        })(),
+        feature_ai_takeoff_all: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffAll'),
+        feature_ai_scales: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffScales'),
+        feature_ai_symbol_library: computed(
           () =>
-            !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
+            !disableAiFeatures() &&
+            featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary')()
         ),
-        feature_autoBranching: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
-        ),
-        feature_ai_takeoff_schedules: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
-      ),
+        feature_ai_rename: feature_ai('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'),
+        feature_autoBranching: feature_ai('TruEst_LC_2DCanvas_AutoBranching'),
+        feature_ai_takeoff_schedules: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),
       };
     }),
-    provideGraphicalTakeoffSettingsConfig(() => {
+    provideUserCompanySettingsConfig(() => {
       return {
         feature_companyDetails: signal(false),
       };
     }),
+    provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
+      const authenticateApi = inject(AuthenticateApi);
+      return {
+        canSignOut: authenticateApi.hasIdToken,
+        useNewUserProfilePanel: authenticateApi.hasIdToken,
+        networkUrl: signal('https://networkcommunity.trimble.com/livecount-608'),
+        
+      };
+    }),
+    provideSchedulesListDeletionHandler(),
+    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },

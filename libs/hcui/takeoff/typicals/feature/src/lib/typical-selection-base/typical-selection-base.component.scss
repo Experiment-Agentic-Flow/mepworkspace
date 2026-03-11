@@ -1,0 +1,102 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+$typical-list-max-height: 152px; // ~5 items visible before scrolling
+
+#typicalContextMenuHeader,
+#typicalDropDownMenuHeader {
+  height: auto;
+  padding: 12px $spacing-02;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semi-bold;
+}
+
+#typicalDropDownMenuFooter,
+#typicalContextMenuFooter {
+  border-top: 1px solid #ccc;
+
+  button.theme-button-ghost {
+    width: 100%;
+    padding: 0 $spacing-02;
+    font-size: $font-size-14;
+    font-weight: $font-weight-regular;
+    height: $spacing-06;
+    color: $col_trimble_brand_neutral_gray;
+    display: flex;
+    align-items: center;
+    border: none;
+
+    &:hover {
+      border-radius: $spacing-01;
+      font-weight: $font-weight-semi-bold;
+    }
+
+    &:active {
+      border: none;
+    }
+  }
+}
+
+#typicalContextMenuFooter {
+  margin-top: $spacing-02;
+  button {
+    margin-top: $spacing-01;
+  }
+}
+
+.typical-item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .dx-list-item-content {
+  padding: $spacing-02;
+}
+
+::ng-deep .dx-list-item {
+  border: none;
+
+  &.dx-state-hover {
+    border-radius: $spacing-01;
+  }
+}
+
+::ng-deep .dx-empty-message {
+  font-style: $font-style-italic;
+  padding-top: 0;
+}
+
+:host ::ng-deep .dx-list.typical-list-scrollable {
+  max-height: $typical-list-max-height;
+  height: auto;
+
+  .dx-scrollable-wrapper,
+  .dx-scrollable-container,
+  .dx-scrollable-content,
+  .dx-scrollview-content {
+    max-height: $typical-list-max-height;
+  }
+
+  .dx-scrollable-container {
+    overflow-y: auto !important;
+
+    &::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    &::-webkit-scrollbar-thumb {
+      width: 5px;
+      background-color: $col_neutral_gray_1;
+      border-radius: 3px;
+    }
+
+    ::ng-deep .dx-empty-message {
+      font-style: $font-style-italic;
+      padding-top: 0;
+    }
+  }
+
+  .dx-scrollbar-vertical,
+  .dx-scrollbar-horizontal {
+    display: none !important;
+  }
+}

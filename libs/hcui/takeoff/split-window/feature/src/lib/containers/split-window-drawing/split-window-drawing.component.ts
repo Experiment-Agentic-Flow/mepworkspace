@@ -10,19 +10,22 @@ import {
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, AnnotationGroupType, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationWith,
+  TakeoffAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, filter, take, withLatestFrom } from 'rxjs';
-import { FeatureFlags } from '../../../../../split-window-flags';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -46,7 +49,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly drawingCompareApi = inject(DrawingCompareApi);
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly estimatesApi = inject(EstimatesApi);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
@@ -57,10 +59,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isPrimaryDrawingDisabled = false;
-
-  isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
-  );
 
   private selectedEstimateId: string;
   private userId: string;
@@ -186,27 +184,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
-    if (this.isUpdateFaultToleranceEnabled()) {
-      // Process all annotation groups (both linked and unlinked) in a single batch using AnnotationPersistencePreparationService
-      const updateTakeoffSagaRequest =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
-          allData,
-          this.estimatesApi.selectedEstimateId()
-        );
-
-      this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
-    }
-    // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
-    else {
-      const { unlinkedPersistenceData, linkedPersistenceData } =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage(allData);
-
-      this.splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups(linkedPersistenceData);
-      this.annotationsApi.persistGroups(unlinkedPersistenceData);
-    }
+    const updateTakeoffSagaRequest = this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
+      allData,
+      this.estimatesApi.selectedEstimateId()
+    );
+    this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
   }
 
-  private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
+  private deleteLinkedAnnotationGroup(annotationGroup: TakeoffAnnotationGroup) {
     this.splitWindowDrawingFacade.startDeleteTakeoff(
       [annotationGroup.estimateLineItemId],
       [annotationGroup.id],
@@ -284,7 +269,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       });
   }
 
-  @HostListener('window:beforeunload', ['$event'])
+  @HostListener('window:beforeunload')
   beforeUnloadHandler() {
     this.splitWindowDrawingFacade.combineWindowDrawing();
     this.focusMainApplicationWindow();
@@ -299,7 +284,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
       this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
-      this.splitWindowDrawingFacade.commitTakeoff(data.groupsToSave);
+      this.splitWindowDrawingFacade.commitTakeoff(data.groupsToSave as TakeoffAnnotationGroup[]);
     }
   }
 
@@ -310,22 +295,23 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
     // so we calculate correctly quantities (using allCounts from multiDrawingLink)
     const annotationGroup = annotationGroups[annotationGroups.length - 1];
 
-    const drawingId = annotationGroup.multiPageId
-      ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
-          return Boolean('multiDrawingLink' in annotation && annotation.multiDrawingLink);
-        }).multiDrawingLink.allCounts[0].revisionId
-      : annotationGroup.drawingId;
+    const drawingId =
+      'multiPageId' in annotationGroup && annotationGroup.multiPageId
+        ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
+            return Boolean('multiDrawingLink' in annotation && annotation.multiDrawingLink);
+          }).multiDrawingLink.allCounts[0].revisionId
+        : annotationGroup.drawingId;
 
     const groupQuantities = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
 
     this.splitWindowDrawingFacade.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      measurementId: annotationGroup.multiPageId || annotationGroup.id,
+      measurementId: ('multiPageId' in annotationGroup && annotationGroup.multiPageId) || annotationGroup.id,
       estimateId: annotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
-      annotationSourceName: annotationGroup.sourceName,
+      annotationSourceName: ('sourceName' in annotationGroup && annotationGroup.sourceName) || undefined,
       drawingId: drawingId,
       annotationGroupsToSave: isLinkToEstimatingStep ? null : annotationGroups,
     });

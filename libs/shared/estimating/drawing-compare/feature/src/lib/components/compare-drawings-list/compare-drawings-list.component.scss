@@ -4,10 +4,10 @@
   height: calc(100% - 40px);
   border-bottom: 1px solid $col_neutral_gray_2;
   display: flex;
-  border: 1px solid $col_neutral_gray_2; 
+  border: 1px solid $col_neutral_gray_2;
 }
 
-.project-folders-container{
+.project-folders-container {
   width: 22%;
 }
 
@@ -28,12 +28,11 @@
   }
 }
 
-
 #file-list-container {
   width: 78%;
 }
 
-#compareDrawingsList{
+#compareDrawingsList {
   height: calc(100% - 52px);
   padding: 0 4px 0 4px;
 }
@@ -41,19 +40,17 @@
 :host ::ng-deep #drawingCompareList {
   font-size: $font-size-regular;
   line-height: 19px;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 
   & .dx-data-row.dx-state-hover > td {
-    background-color: $col_blue_pale_2;
+    background-color: $col_blue_pale;
     cursor: pointer;
     & div.dx-template-wrapper {
-      background-color: $col_blue_pale_2;
+      background-color: $col_blue_pale;
     }
   }
 
   & .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td {
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
   }
 }
-
-

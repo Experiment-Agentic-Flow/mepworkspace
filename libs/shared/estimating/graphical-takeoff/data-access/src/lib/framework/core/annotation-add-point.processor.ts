@@ -4,9 +4,12 @@ import {
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  FabricPathwayAnnotation,
+  FabricPathwayCircleAnnotation,
+  FabricPathwayLineAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AttachPoint } from '../models/attach-point';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import Connection from './connection';
 import Utilities from './utilities';
 
@@ -20,10 +23,13 @@ export class AnnotationAddPointProcessor {
   ) {}
 
   addPointToLine(
-    group: FabricLengthTakeoffAnnotation[],
-    selectedObject: FabricLengthTakeoffLineAnnotation,
+    group: (FabricLengthTakeoffAnnotation | FabricPathwayAnnotation)[],
+    selectedObject: FabricLengthTakeoffLineAnnotation | FabricPathwayLineAnnotation,
     canvasClickPoint: { x: number; y: number }
-  ): { group: FabricLengthTakeoffAnnotation[]; addedPoint: FabricLengthTakeoffCircleAnnotation } {
+  ): {
+    group: (FabricLengthTakeoffAnnotation | FabricPathwayAnnotation)[];
+    addedPoint: FabricLengthTakeoffCircleAnnotation | FabricPathwayCircleAnnotation;
+  } {
     // FROM:
     //  prevCircle              line              nextCircle
     //       v                   v                    v
@@ -38,11 +44,16 @@ export class AnnotationAddPointProcessor {
     const clickedPoint = new fabric.Point(canvasClickPoint.x, canvasClickPoint.y);
     const line = selectedObject;
     const newLine = this.utilities.cloneDistinct(line);
-    const [prevCircle, nextCircle] = group.filter((obj): obj is FabricLengthTakeoffCircleAnnotation => {
-      return Boolean(
-        'connectionIds' in obj && obj.connectionIds?.find((connectionId) => connectionId.lineId === line.id)
-      );
-    });
+    const [prevCircle, nextCircle] = group.filter(
+      (obj): obj is FabricLengthTakeoffCircleAnnotation | FabricPathwayCircleAnnotation => {
+        return Boolean(
+          'connectionIds' in obj && obj.connectionIds?.find((connectionId) => connectionId.lineId === line.id)
+        );
+      }
+    ) as [
+      FabricLengthTakeoffCircleAnnotation | FabricPathwayCircleAnnotation,
+      FabricLengthTakeoffCircleAnnotation | FabricPathwayCircleAnnotation,
+    ];
     const canvas = line.canvas;
 
     // remove existing connections
@@ -51,8 +62,18 @@ export class AnnotationAddPointProcessor {
 
     // create the new circle
     const addedPoint = this.utilities.cloneDistinct(prevCircle);
-    addedPoint.multiDrawingLink = null; // reset the multi-drawing link
-    addedPoint.supportHover = false; // reset the support hover
+    if ('multiDrawingLink' in addedPoint) {
+      addedPoint.multiDrawingLink = null; // reset the multi-drawing link
+    }
+
+    if ('supportHover' in addedPoint) {
+      addedPoint.supportHover = false; // reset the support hover
+    }
+
+    if ('adder' in addedPoint) {
+      addedPoint.adder = 0; // reset the adder
+    }
+
     addedPoint.counted = true; // new point is always counted
     this.utilities.setObjectSpecialStyle(addedPoint);
 
@@ -63,23 +84,17 @@ export class AnnotationAddPointProcessor {
       }
     });
 
-    newLine.set({
-      ordinal: line.ordinal + 2,
-    });
+    newLine.ordinal = line.ordinal + 2;
 
     // find where on the line the circle should go (as opposed to moving the line to connect to the new point)
     const newCircleLocation = this.movePointToLine(clickedPoint, line);
-    addedPoint.set({
-      ordinal: line.ordinal + 1,
-      adder: 0,
-      top: newCircleLocation.y,
-      left: newCircleLocation.x,
-    });
+    addedPoint.ordinal = line.ordinal + 1;
+    addedPoint.top = newCircleLocation.y;
+    addedPoint.left = newCircleLocation.x;
 
-    // clean up any left-over connections (such as from the line before prevCircle)
-    addedPoint.connectionIds?.forEach((c) => {
-      Connection.disconnect(addedPoint, c.lineId);
-    });
+    // clean up any left-over connections
+    addedPoint.connections = [];
+    addedPoint.connectionIds = [];
 
     // add the new connections
     this.utilities.connectLineToCircle(line, prevCircle, AttachPoint.start);

@@ -11,6 +11,7 @@ import {
 } from '../models/index';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
+import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable({
   providedIn: 'root'
@@ -194,6 +195,22 @@ export class CloseoutService {
     const headers = new HttpHeaders().set("skipLicense", "");
     return this.httpClient.post<FinalPricingTOMmodel>(this.closeoutBaseUri + '/v2/finalpricing/totals', payload, { headers });
   }
-
   //END CLOSEOUT USING LINE ITEM DATA
+
+  getCostAllocation(estimateId: string): Observable<CostAllocation[]> {
+    return this.httpClient.get<CostAllocation[]>(`${this.closeoutBaseUri}/costallocation/${estimateId}`);
+  }
+
+  updateCostAllocation(update: UpdateWbsCostAllocation[]): Observable<CostAllocation[]> {
+    return this.httpClient.post<CostAllocation[]>(
+      `${this.closeoutBaseUri}/costallocation`,
+      update
+    );
+  }
+
+  deleteCostAllocation(deleteWbsCostAllocationRequest: DeleteWbsCostAllocationRequest): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.closeoutBaseUri}/costallocation`, {
+      body: deleteWbsCostAllocationRequest,
+    });
+  }
 }

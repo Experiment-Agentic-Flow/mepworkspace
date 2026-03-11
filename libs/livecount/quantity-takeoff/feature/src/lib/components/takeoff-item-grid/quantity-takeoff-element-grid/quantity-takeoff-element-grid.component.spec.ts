@@ -19,18 +19,19 @@ import { clearSelectedAnnotation } from '../../../constants/constants';
 import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffOPFSService,
-  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, ArchitecturalItemTypes } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
   let fixture: ComponentFixture<TakeoffElementGridComponent>;
   let actions$: Observable<any>;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
+  let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 
   const takeoffManagerFacade = MockService<QuantityTakeoffManagerFacade>(QuantityTakeoffManagerFacade);
 
@@ -40,7 +41,7 @@ describe('TakeoffElementGridComponent', () => {
     (takeoffManagerFacade as any).selectedRowItem$ = of({
       id: '1',
       itemDescription: 'item',
-      itemType: QuantityTakeoffItemType.other,
+      itemType: ArchitecturalItemTypes.objectType,
       estimateId: '1',
       origin: OriginType.manual,
     });
@@ -63,10 +64,6 @@ describe('TakeoffElementGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     getAllDocumentNames: () => [],
     userId$: EMPTY,
-  });
-
-  const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-    getItemTypes: () => <any>{},
   });
 
   const quantityTakeoffOPFSServiceMock = MockService(QuantityTakeoffOPFSService, {
@@ -114,7 +111,6 @@ describe('TakeoffElementGridComponent', () => {
       declarations: [TakeoffElementGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
@@ -124,6 +120,9 @@ describe('TakeoffElementGridComponent', () => {
         {
           provide: QuantityTakeoffGridsNewRowManagementService,
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
+        },
+        {
+          provide: FeatureFlagsApi,useValue: {getFlagStatus: jest.fn().mockReturnValue(() => false),},
         },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -363,7 +362,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -396,7 +395,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -420,7 +419,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -511,7 +510,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -551,6 +550,42 @@ describe('TakeoffElementGridComponent', () => {
         data: { count: { annotationId: '1234' } },
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith(clearSelectedAnnotation);
+    });
+  });
+
+  describe('createSelectionOptions', () => {
+    beforeEach(() => {
+      featureFlagsApi = TestBed.inject(FeatureFlagsApi) as jest.Mocked<FeatureFlagsApi>;
+      createComponent();
+    });
+    it('should NOT configure multiselect selection options when LC_3DQTO_Multiselect flag is disabled', () => {
+      featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => false);
+
+      component['setUpGridOptions']();
+
+      expect(component.gridOptions.selection).not.toEqual(
+        expect.objectContaining({
+         mode: 'multiple',
+         selectAllMode: 'page',
+         allowSelectAll: true,
+         showCheckBoxesMode: 'onClick',
+        })
+      );
+    });
+
+    it('should configure multiselect selection options when LC_3DQTO_Multiselect flag is enabled', () => {
+      featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+
+      component['setUpGridOptions']();
+
+      expect(component.gridOptions.selection).toEqual(
+        expect.objectContaining({
+          mode: 'multiple',
+          selectAllMode: 'page',
+          allowSelectAll: true,
+          showCheckBoxesMode: 'onClick',
+        })
+      );
     });
   });
 
@@ -630,79 +665,6 @@ describe('TakeoffElementGridComponent', () => {
     });
   });
 
-  describe('onDisposing', () => {
-    it('should cancel new row changes when grid is disposing', () => {
-      const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
-      jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'cancelNewRowChanges');
-      createComponent();
-      fixture.detectChanges();
-      component.gridOptions.onDisposing({
-        component: {
-          option: jest.fn().mockImplementation((optionName) => {
-            if (optionName === 'editing') {
-              return {
-                changes: [
-                  {
-                    type: 'insert',
-                  },
-                ],
-              };
-            }
-          }),
-        },
-      } as any);
-
-      expect(quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges).toHaveBeenCalled();
-    });
-
-    it('should set active add takeoff workflow none when grid is disposing', () => {
-      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
-      jest.spyOn(quantityTakeoffGridsCoordinatorService, 'setActiveAddTakeoffWorkflow');
-      createComponent();
-      fixture.detectChanges();
-      component.gridOptions.onDisposing({
-        component: {
-          option: jest.fn().mockImplementation((optionName) => {
-            if (optionName === 'editing') {
-              return {
-                changes: [
-                  {
-                    type: 'insert',
-                  },
-                ],
-              };
-            }
-          }),
-        },
-      } as any);
-
-      expect(quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow).toHaveBeenCalledWith(
-        AddTakeoffWorkflow.None
-      );
-    });
-
-    it('should not cancel new row changes when there are no new row changes', () => {
-      const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
-      jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'cancelNewRowChanges');
-      createComponent();
-      fixture.detectChanges();
-
-      component.gridOptions.onDisposing({
-        component: {
-          option: jest.fn().mockImplementation((optionName) => {
-            if (optionName === 'editing') {
-              return {
-                changes: [],
-              };
-            }
-          }),
-        },
-      } as any);
-
-      expect(quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges).not.toHaveBeenCalled();
-    });
-  });
-
   describe('deSelecting the rows', () => {
     it('should clear the Takeoff Element selection if the user has clicked Takeoff Item', () => {
       createComponent();
@@ -710,7 +672,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: null,
@@ -727,7 +689,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '2',
@@ -744,7 +706,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '2',
@@ -752,7 +714,7 @@ describe('TakeoffElementGridComponent', () => {
       let selectedRow = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '22',
@@ -871,7 +833,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -885,21 +847,21 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
 
       component.gridOptions.onInitNewRow(mockEvent);
 
-      expect(mockEvent.data.itemType).toBe(QuantityTakeoffItemType.other);
+      expect(mockEvent.data.itemType).toBe(ArchitecturalItemTypes.objectType);
     });
 
     it('should always set origin to manual', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.model3D,
       } as any;
@@ -913,7 +875,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -927,7 +889,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '3D Model Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.model3D,
         jobModelId: 'model-123',
@@ -942,7 +904,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Mixed Origin Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.varies,
         jobModelId: 'model-456',
@@ -957,7 +919,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Manual Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
         jobModelId: 'model-789',
@@ -972,7 +934,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -987,7 +949,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'First Element',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -1003,7 +965,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;

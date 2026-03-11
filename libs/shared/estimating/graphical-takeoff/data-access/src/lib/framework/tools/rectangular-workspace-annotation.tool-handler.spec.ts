@@ -11,7 +11,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -33,7 +33,6 @@ describe('RectangleWorkspaceTool', () => {
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
-    annotationObjectStyler.convertHexToRGBA = jest.fn().mockImplementation((hex, o) => `(${hex},${o})`);
 
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
     spyOnAllFunctions(annotationSaveProcessor);
@@ -121,13 +120,11 @@ describe('RectangleWorkspaceTool', () => {
   describe('onMouseDown', () => {
     it('should add a rectangle workspace object', () => {
       ObjectUtils.generateGuid = jest.fn().mockReturnValue('newTestId');
-      jest.spyOn(annotationStylesApi, 'activeStyle').mockReturnValue({ fillColor: '#abc' } as Style);
+      jest.spyOn(annotationStylesApi, 'activeStyle').mockReturnValue({ fillColor: '#AABBCC' } as Style);
       StyleConstants.STYLE_OPTIONS.fillOpacity = 0.1;
 
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
 
-      expect(annotationObjectStyler.convertHexToRGBA).toHaveBeenCalledTimes(1);
-      expect(annotationObjectStyler.convertHexToRGBA).toHaveBeenCalledWith('#abc', 0.1);
       expect(canvas.add).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'rectangleWorkspace',
@@ -136,7 +133,7 @@ describe('RectangleWorkspaceTool', () => {
           groupId: 'newTestId',
           groupType: 'rectangleWorkspace',
           fontSize: '20',
-          fill: '(#abc,0.1)',
+          fill: 'rgba(170, 187, 204, 0.1)',
         })
       );
     });

@@ -3,7 +3,7 @@
 dialog {
   width: 480px;
   border: none;
-  border-left: 8px solid $col_red_1;
+  border-left: 8px solid $col_red_dark;
   border-radius: 8px;
   box-shadow: 0px 0px 8px 0px #3635454d;
   padding: 18px 20px 18px 10px;
@@ -24,7 +24,7 @@ dialog {
       grid-area: icon;
 
       font-size: 20px;
-      color: $col_red_1;
+      color: $col_red_dark;
     }
 
     h4 {

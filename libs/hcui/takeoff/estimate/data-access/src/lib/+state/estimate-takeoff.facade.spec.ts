@@ -177,15 +177,6 @@ describe('EstimateTakeoffFacade', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isLineItemsQuantitiesUpdated$ should return true if line item has been updated', () => {
-    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemsQuantitiesUpdated, true);
-
-    const emits = [];
-    subject.isLineItemsQuantitiesUpdated$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(true);
-  });
-
   it('updateLineItemsQuantities() should dispatch an updateLineItemsQuantities() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 
@@ -365,7 +356,7 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-   it('isAssemblyReplaced should return when assembly is replaced', () => {
+  it('isAssemblyReplaced should return when assembly is replaced', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, true);
     storeMock.refreshState();
 
@@ -376,5 +367,22 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(subject.isAssemblyReplaced()).toBe(false);
   });
-  
+
+  it('isAssemblyReplaced$ should return true if assembly has been replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, true);
+
+    const emits = [];
+    subject.isAssemblyReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('isAssemblyReplaced$ should return false if assembly has not been replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, false);
+
+    const emits = [];
+    subject.isAssemblyReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(false);
+  });
 });

@@ -23,7 +23,7 @@ import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import Connection from './connection';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -69,15 +69,16 @@ export class AnnotationDeleteProcessor {
     this.deleteObjects(objects, removeGroup);
   }
 
-  deleteObject(object, removeGroup = false) {
+  deleteObject(object, removeGroup = false): boolean {
     return this.deleteObjects([object], removeGroup);
   }
 
-  deleteObjects(objects: any[], removeGroups = false) {
+  deleteObjects(objects: any[], removeGroups = false): boolean {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
     if (
       tool &&
       (tool.name === AnnotationGroupType.areaTakeoff ||
+        tool.name === AnnotationGroupType.pathway ||
         tool.name === AnnotationGroupType.polygon ||
         tool.name === AnnotationGroupType.polygonWorkspace ||
         tool.name === AnnotationGroupType.avoidanceArea ||

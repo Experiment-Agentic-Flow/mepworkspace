@@ -40,9 +40,11 @@
               [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
               mepClearButton
             />
-            <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidEstimateName">
-              {{ t('mepEstimates.estimates.nameRequired') }}
-            </label>
+            @if (showErrorForWhitespaceInvalidEstimateName) {
+              <label class="theme-input-error-message">
+                {{ t('mepEstimates.estimates.nameRequired') }}
+              </label>
+            }
           </div>
           @if (isTruEst_DuplicateEstimateWithOptions()) {
             <div class="duplicate-options">
@@ -52,13 +54,13 @@
               <div class="form-group">
                 <input
                   type="checkbox"
-                  [formControlName]="duplicateAll"
-                  [id]="duplicateAll"
+                  [formControlName]="copyAll"
+                  [id]="copyAll"
                   class="theme-checkbox"
-                  (change)="onDuplicateAll()"
+                  (change)="onCopyAll()"
                   [indeterminate]="isPartiallyChecked"
                 />
-                <label for="duplicateAll" class="theme-checkbox-label theme-input-label">
+                <label for="copyAll" class="theme-checkbox-label theme-input-label">
                   {{ t('mepEstimates.estimates.duplicateEstimateOptions.duplicateAll') }}
                 </label>
               </div>

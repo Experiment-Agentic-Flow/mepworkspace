@@ -43,7 +43,7 @@ describe('ModusWcDateFormatPipe', () => {
     });
 
     it('returns empty string for unsupported formats', () => {
-      expect(pipe.isoToPicker(isoValue, 'mm-dd-yyyy')).toBe('');
+      expect(pipe.isoToPicker(isoValue, 'mm-dd-yy')).toBe('');
     });
   });
 
@@ -78,7 +78,7 @@ describe('ModusWcDateFormatPipe', () => {
     });
 
     it('returns empty string for unsupported formats', () => {
-      expect(pipe.pickerToIso('03-15-2024', 'mm-dd-yyyy')).toBe('');
+      expect(pipe.pickerToIso('03-15-2024', 'mm-dd-yy')).toBe('');
     });
   });
 

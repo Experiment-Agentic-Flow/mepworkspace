@@ -54,7 +54,7 @@ export class SchedulesDrawingThumbnailsListComponent {
       }
     });
 
-    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.schedulesFacade.aiSchedules$])
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.schedulesFacade.aiSchedulesPending$])
       .pipe(takeUntilDestroyed())
       .subscribe(([activeDrawings, aiSchedules]) => {
         const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
@@ -89,7 +89,6 @@ export class SchedulesDrawingThumbnailsListComponent {
   }
 
   disableUnselectedDrawings() {
-    if (this.drawingsDisabled) return;
     this.drawingsDisabled = true;
 
     this.drawings = this.drawings.map((drawing) => {

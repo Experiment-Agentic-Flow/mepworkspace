@@ -46,22 +46,22 @@ describe('ProductPopupFilesComponent', () => {
     expect(component.dataSource).toEqual([...MOCK_FILES]);
   });
 
+ it('should set icon based on hasBasicAccess input', () => {
+    component.hasBasicAccess = true;
+    component.ngOnInit();
+    expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
+
+    component.hasBasicAccess = false;
+    component.ngOnInit();
+    expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
+  });
+
   it('should set icon based on hasExtendedAccess input', () => {
     component.hasExtendedAccess = true;
     component.ngOnInit();
     expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
 
     component.hasExtendedAccess = false;
-    component.ngOnInit();
-    expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
-  });
-
-  it('should set icon based on isAuthenticatedWithTIDButNoLicense input', () => {
-    component.isAuthenticatedWithTIDButNoLicense = true;
-    component.ngOnInit();
-    expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
-
-    component.isAuthenticatedWithTIDButNoLicense = false;
     component.ngOnInit();
     expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
   });

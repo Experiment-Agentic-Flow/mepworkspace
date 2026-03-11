@@ -21,4 +21,17 @@ describe('createGroupingOptions', () => {
     expect(options.allowCollapsing).toBeTruthy();
     expect(options.expandMode).toEqual('buttonClick');
   });
+
+  it('should call onGroupingSelectionChanged when invoked', () => {
+    const spy = jest.fn();
+    const options = createGroupingOptions({ onGroupingSelectionChanged: spy });
+    const groupKeys = ['group1', 'group2'];
+    options.onGroupingSelectionChanged(groupKeys);
+    expect(spy).toHaveBeenCalledWith(groupKeys);
+  });
+
+  it('should use default onGroupingSelectionChanged if not overridden', () => {
+    const options = createGroupingOptions();
+    expect(() => options.onGroupingSelectionChanged(['default'])).not.toThrow();
+  });
 });

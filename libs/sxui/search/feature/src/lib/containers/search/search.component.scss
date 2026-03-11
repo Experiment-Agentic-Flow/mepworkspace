@@ -8,10 +8,9 @@
     @extend .theme-button-secondary;
   }
 
-
   #header-container {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
+    border-left: 1px solid $col_neutral_gray_2;
+    border-right: 1px solid $col_neutral_gray_2;
     max-height: 48px;
   }
   #searchPanelView {
@@ -25,7 +24,6 @@
   #action-panel-view {
     padding: 11px 11px 12px;
     background: white;
-
 
     #filterSearch {
       height: 28px;
@@ -87,7 +85,7 @@
 
   .result-filter-header {
     background: white;
-    border-bottom: 1px solid #B7B9C3;
+    border-bottom: 1px solid #b7b9c3;
     height: 56px;
     border-top: 0;
     line-height: 37px;

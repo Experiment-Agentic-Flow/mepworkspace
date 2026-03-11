@@ -1,0 +1,167 @@
+import { NgModule } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule, Store } from '@ngrx/store';
+import { firstValueFrom } from 'rxjs';
+
+import * as FileGenerationActions from './file-generation.actions';
+import { FileGenerationEffects } from './file-generation.effects';
+import { FileGenerationFacade } from './file-generation.facade';
+import { FileGenerationEntity } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { FILE_GENERATION_FEATURE_KEY, FileGenerationState, fileGenerationReducer } from './file-generation.reducer';
+
+interface TestSchema {
+  fileGeneration: FileGenerationState;
+}
+
+describe('FileGenerationFacade', () => {
+  let facade: FileGenerationFacade;
+  let store: Store<TestSchema>;
+  const createFileGenerationEntity = (id: string, name = ''): FileGenerationEntity => ({
+    id,
+    name: name || `name-${id}`,
+  });
+
+  describe('used in NgModule', () => {
+    beforeEach(() => {
+      @NgModule({
+        imports: [
+          StoreModule.forFeature(FILE_GENERATION_FEATURE_KEY, fileGenerationReducer),
+          EffectsModule.forFeature([FileGenerationEffects]),
+        ],
+        providers: [FileGenerationFacade],
+      })
+      class CustomFeatureModule {}
+
+      @NgModule({
+        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
+      })
+      class RootModule {}
+      TestBed.configureTestingModule({ imports: [RootModule] });
+
+      store = TestBed.inject(Store);
+      facade = TestBed.inject(FileGenerationFacade);
+    });
+
+    it('loadAll() should return empty list with loaded == true', async () => {
+      let list = await firstValueFrom(facade.allFileGeneration$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
+
+      facade.init();
+
+      list = await firstValueFrom(facade.allFileGeneration$);
+      isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(true);
+    });
+
+    it('allFileGeneration$ should return the loaded list; and loaded flag == true', async () => {
+      let list = await firstValueFrom(facade.allFileGeneration$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
+
+      store.dispatch(
+        FileGenerationActions.loadFileGenerationSuccess({
+          fileGeneration: [createFileGenerationEntity('AAA'), createFileGenerationEntity('BBB')],
+        })
+      );
+
+      list = await firstValueFrom(facade.allFileGeneration$);
+      isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
+    });
+
+    it('should return undefined for selectedFileGeneration$ when no entity is selected', async () => {
+      const selected = await firstValueFrom(facade.selectedFileGeneration$);
+
+      expect(selected).toBeUndefined();
+    });
+
+    it('should return the selected entity when selectedId is set', async () => {
+      const entities = [createFileGenerationEntity('AAA', 'Entity A'), createFileGenerationEntity('BBB', 'Entity B')];
+
+      store.dispatch(FileGenerationActions.loadFileGenerationSuccess({ fileGeneration: entities }));
+
+      store.dispatch(
+        FileGenerationActions.updateFileGenerationState({
+          restoredState: { selectedId: 'AAA' } as any,
+        })
+      );
+
+      const selected = await firstValueFrom(facade.selectedFileGeneration$);
+
+      expect(selected).toBeDefined();
+      expect(selected?.id).toBe('AAA');
+      expect(selected?.name).toBe('Entity A');
+    });
+
+    it('should dispatch fileGenerationInit action when init() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.init();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.fileGenerationInit());
+    });
+
+    it('should handle loadFileGenerationFailure action', async () => {
+      store.dispatch(FileGenerationActions.loadFileGenerationFailure({ error: 'Test error' }));
+
+      const isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(isLoaded).toBe(false);
+    });
+
+    it('should reset state when resetState action is dispatched', async () => {
+      store.dispatch(
+        FileGenerationActions.loadFileGenerationSuccess({
+          fileGeneration: [createFileGenerationEntity('AAA'), createFileGenerationEntity('BBB')],
+        })
+      );
+
+      let list = await firstValueFrom(facade.allFileGeneration$);
+      expect(list.length).toBe(2);
+
+      store.dispatch(FileGenerationActions.resetState());
+
+      list = await firstValueFrom(facade.allFileGeneration$);
+      const isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
+    });
+
+    it('should update state when updateFileGenerationState action is dispatched', async () => {
+      const entities = [createFileGenerationEntity('AAA'), createFileGenerationEntity('BBB')];
+
+      store.dispatch(
+        FileGenerationActions.updateFileGenerationState({
+          restoredState: {
+            ids: ['AAA', 'BBB'],
+            entities: {
+              AAA: entities[0],
+              BBB: entities[1],
+            },
+            loaded: true,
+            selectedId: 'AAA',
+          } as any,
+        })
+      );
+
+      const list = await firstValueFrom(facade.allFileGeneration$);
+      const isLoaded = await firstValueFrom(facade.loaded$);
+      const selected = await firstValueFrom(facade.selectedFileGeneration$);
+
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
+      expect(selected?.id).toBe('AAA');
+    });
+  });
+});

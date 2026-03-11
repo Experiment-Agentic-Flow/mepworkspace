@@ -79,9 +79,18 @@ export class UnitBase {
 }
 
 export class UnitWithCode {
+    static constraints = {
+      code: {
+        minLength: UnitDto.constraints.code.minLength,
+        maxLength: UnitDto.constraints.code.maxLength,
+      },
+      name: {
+        minLength: UnitDto.constraints.name.minLength,
+        maxLength: UnitDto.constraints.name.maxLength,
+      },
+    }
 
     constructor(public code: string, public unitBase: UnitBase) {
-        
     }
 
     get name(): string {

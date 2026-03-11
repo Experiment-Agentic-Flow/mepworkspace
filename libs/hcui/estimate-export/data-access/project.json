@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/hcui/estimate-export/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-estimate-export-data-access"],
       "configurations": {

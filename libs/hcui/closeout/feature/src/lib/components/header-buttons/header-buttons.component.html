@@ -1,0 +1,22 @@
+@if (costAllocationEnabled() && costAllocationFilter) {
+  <button
+    id="btnAllocateCost"
+    class="btn theme-button-primary-outline"
+    type="button"
+    [title]="costAllocationTooltip() | transloco"
+    (click)="onCostAllocationClick()"
+  >
+    {{ 'closeoutFeature.allocateCost' | transloco }}
+  </button>
+}
+
+<button
+  [id]="buttonId"
+  [attr.data-product-id]="dataProductId"
+  [disabled]="disabled"
+  class="btn btn-primary action-button"
+  type="button"
+  (click)="onClick()"
+>
+  {{ buttonText }}
+</button>

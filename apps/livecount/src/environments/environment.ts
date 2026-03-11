@@ -10,7 +10,7 @@ export const environment: IEnvironment = {
   production: false,
   productId: '7aac7237-b154-4263-85c4-c432e633792e',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-localhost&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-localhost%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4300/login',
   clientIdQ: '&client_id=',
   consumerKey: '3ed728f3-6447-4ac6-b315-ac8c2b141c7f',

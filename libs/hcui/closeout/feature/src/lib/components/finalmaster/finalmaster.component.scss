@@ -32,9 +32,9 @@
 
 .line-item {
   margin: 0 15px;
-  background-color: $col_gray_half;
-  border-right: 1px solid $col_gray_1;
-  border-left: 1px solid $col_gray_1;
+  background-color: #f9f9fb;
+  border-right: 1px solid $col_neutral_gray_1;
+  border-left: 1px solid $col_neutral_gray_1;
   height: 65px;
 }
 
@@ -71,7 +71,7 @@
 
 .small-section-holder {
   margin-bottom: 8px;
-  box-shadow: 0 1px 0 0 $col_gray_1;
+  box-shadow: 0 1px 0 0 $col_neutral_gray_1;
 }
 
 .final-pricing-title {

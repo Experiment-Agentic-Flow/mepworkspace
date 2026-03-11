@@ -1,5 +1,5 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { createAction, props } from '@ngrx/store';
 
@@ -44,19 +44,10 @@ export const setTakeoffInProgressQty = createAction(
 
 export const commitTakeoff = createAction(
   '[Split Window Drawing] Commit Takeoff',
-  (payload: { annotationGroups: AnnotationGroup[] }) => ({ payload })
+  (payload: { annotationGroups: TakeoffAnnotationGroup[] }) => ({ payload })
 );
 
 export const cancelTakeoff = createAction('[Split Window Drawing] Cancel Takeoff');
-
-export const updateLineItemsByChangingAnnotationGroups = createAction(
-  '[Split Window Drawing] Update Line Items By Changing Annotation Groups',
-  (payload: {
-    batchToSend: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[];
-  }) => ({ payload })
-);
 
 export const updateTakeoffWithSaga = createAction(
   '[Split Window Drawing] Update Takeoff With Saga',
@@ -102,7 +93,6 @@ export const SplitWindowActions = {
   setTakeoffInProgressQty,
   commitTakeoff,
   cancelTakeoff,
-  updateLineItemsByChangingAnnotationGroups,
   cancelLinkAnnotation,
   toggleTakeoffOnDrawingCompare,
   setIsWindowDrawingLoaded,

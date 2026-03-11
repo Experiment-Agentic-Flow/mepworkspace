@@ -17,8 +17,10 @@
       <mep-select-model (modelSelected)="onModelSelected($event)"> </mep-select-model>
     </div>
     <div class="item-types-selection-container">
-      <mep-select-model-item-types *ngIf="isModelSelected" (itemTypeSelectionChanged)="onItemTypesSelected($event)">
-      </mep-select-model-item-types>
+      @if (isModelSelected) {
+        <mep-select-model-item-types (itemTypeSelectionChanged)="onItemTypesSelected($event)">
+        </mep-select-model-item-types>
+      }
     </div>
   </div>
   <div class="continue-buttons">

@@ -31,6 +31,8 @@
   },
   "providerName": "Baugruppenbibliothek",
   "designationProviderName": "[Name]",
+  "specializedAssemblyProviderName": "Specialized Assembly",
+  "specializedAssemblySearchTextMessage": "Select takeoff type to begin using contextual menus for rapid takeoffs.",
   "beginYourSearchTextTitle": "[Select a List]",
   "beginYourSearchTextMessage": "[Select a list on the left to see your designations]"
 }

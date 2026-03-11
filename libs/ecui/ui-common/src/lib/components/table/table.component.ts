@@ -48,7 +48,7 @@ export class TableGetRowInfo {
 export class TableComponent implements OnInit {
   public focusOnTextInput = false;
   private _rowCollection: {id: string}[] = [];
-  private selectedRow: {id: string};
+  protected selectedRow: {id: string};
   public columnInfos: ColumnInfo[];
 
   @Input() id: string;
@@ -138,7 +138,7 @@ export class TableComponent implements OnInit {
   @Output() isRowHasError = new EventEmitter<boolean>();
 
   @Output() onMoreMenuItem = new EventEmitter<{ row: {id: string}, menuItem: string }>();
-  @Output() onRowOrderChange = new EventEmitter<{ previousIndex: number, currentIndex: number }>();
+  @Output() onRowOrderChange = new EventEmitter<{ previousIndex: number, currentIndex: number, updatedTableRows: any[] }>();
 
   @Output() textEditChanged = new EventEmitter<{ row: {id: string}, fieldName: string, newValue: string }>();
   //@Output() findTextChanged = new EventEmitter<string>();

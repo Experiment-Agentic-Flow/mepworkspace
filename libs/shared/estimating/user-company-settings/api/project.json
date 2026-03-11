@@ -1,0 +1,8 @@
+{
+  "name": "shared-estimating-user-company-settings-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/user-company-settings/api/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:api"],
+  "projectType": "library"
+}

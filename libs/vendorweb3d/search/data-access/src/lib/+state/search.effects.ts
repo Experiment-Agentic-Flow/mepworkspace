@@ -6,7 +6,8 @@ import { catchError, map, concatMap, switchMap, withLatestFrom } from 'rxjs/oper
 import { of } from 'rxjs';
 import { SearchService } from '../services/search.service';
 import { Action, Store } from '@ngrx/store';
-import { initialState, SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
+import { initialState, Vendorweb3dSearchState } from './search.reducer';
+import { getSearchState } from './search.selectors';
 import { StateRestoreService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable()
@@ -16,7 +17,7 @@ export class Vendorweb3dSearchEffects {
     protected searchFacade: Vendorweb3dSearchFacade,
     protected searchService: SearchService,
     protected stateRestoreService: StateRestoreService,
-    private store: Store<{ search: Vendorweb3dSearchState }>
+    private readonly store: Store<{ search: Vendorweb3dSearchState }>
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -26,7 +27,7 @@ export class Vendorweb3dSearchEffects {
   initEffect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SearchActions.searchEffectsInit),
-      withLatestFrom(this.store.select(SEARCH_FEATURE_KEY)),
+      withLatestFrom(this.store.select(getSearchState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
 

@@ -77,7 +77,7 @@ describe('Lazy Loaded Modules', () => {
     { path: 'drawing-viewer', description: 'detached graphical takeoff module' },
     { path: 'split-window-takeoff', description: 'split-window takeoff feature module' },
     { path: 'primary-drawing', description: 'split drawing feature module' },
-    { path: 'settings', description: 'graphical-takeoff-settings feature module' },
+    { path: 'settings', description: 'user-company-settings feature module' },
     { path: 'mycontent/companywbs', description: 'company WBS routes' },
     { path: 'estimatewbs', description: 'estimate WBS routes' },
   ];
@@ -263,13 +263,15 @@ describe('Breadcrumb Label Functions', () => {
     { path: 'contacts', breadcrumbData: 'Contacts Breadcrumb' },
     { path: 'all-estimates', breadcrumbData: 'All Estimates Breadcrumb' },
     { path: 'quotation', breadcrumbData: 'Quotation Breadcrumb' },
+    { path: 'bid-breakdowns', breadcrumbData: 'Bid Breakdown Breadcrumb' },
+    { path: 'bid-breakdown-view', breadcrumbData: 'Bid Breakdown View Breadcrumb' },
   ];
 
   it.each(breadcrumbLabelRoutes)(
     'should return breadcrumbData for $path route label',
     ({ path, breadcrumbData }) => {
       const route = appRoutes.find((r) => r.path === path);
-      
+
       const mockSnapshot = {
         data: { breadcrumbData },
       };

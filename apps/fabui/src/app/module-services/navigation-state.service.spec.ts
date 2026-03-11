@@ -1,13 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject } from 'rxjs';
-import { NavigationStateService } from './navigation-state.service';
 import enUS from '../../assets/i18n/en-US.json';
+import { NavigationStateService } from './navigation-state.service';
 
 describe('NavigationStateService', () => {
   let service: NavigationStateService;
@@ -18,7 +18,6 @@ describe('NavigationStateService', () => {
   let featureFlagDataSubject: BehaviorSubject<any>;
 
   beforeEach(() => {
-
     // Create subjects for reactive streams
     menuTypeSubject = new BehaviorSubject<string>('Home');
     featureFlagDataSubject = new BehaviorSubject<any>({});
@@ -245,13 +244,9 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const sandboxItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
         expect(sandboxItem).toBeDefined();
-        expect(sandboxItem?.items?.length).toBe(2);
-
-        const projectsDemo = sandboxItem?.items?.find((item: Menu) => item.id === 'projectsDemo');
-        expect(projectsDemo?.text).toBe('menu.projectsDemo');
-
-        const settings = sandboxItem?.items?.find((item: Menu) => item.id === 'settings');
-        expect(settings?.text).toBe('menu.settings');
+        expect(sandboxItem?.items?.length).toBe(1);
+        const viewer3d = sandboxItem?.items?.find((item: Menu) => item.id === 'viewer3d');
+        expect(viewer3d?.text).toBe('3D Viewer');
         done();
       });
     });
@@ -431,7 +426,7 @@ describe('NavigationStateService', () => {
     it('should call defaultMenu through menuOptions$ subscription', (done) => {
       // This test ensures defaultMenu is called
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuTop.length).toBe(2);
+        expect(menuOptions.menuTop.length).toBe(3);
         expect(menuOptions.menuBottom.length).toBe(0);
         done();
       });

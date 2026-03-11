@@ -41,7 +41,7 @@ export class AnnotationSelectionManager {
     let allAnnotations: FabricObject[] = [];
 
     distinctMeasurementIds.forEach((measurementId) => {
-      const group = Selector.getObjectsByMeasurementId(measurementId);
+      const group = Selector.getObjectsByGroupOrMultiPageId(measurementId);
 
       allAnnotations = allAnnotations.concat(group);
     });

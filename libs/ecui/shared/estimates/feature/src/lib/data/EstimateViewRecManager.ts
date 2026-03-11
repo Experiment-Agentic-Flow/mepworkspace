@@ -38,7 +38,6 @@ import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/featu
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
-import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 
 
@@ -146,6 +145,11 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
   trackableChangeHappened(trackableChange: TrackableChange) {
     this.trackableChangeHappenedSubject.next(trackableChange);
+  }
+
+  public destroy(): void {
+    this.totalsPageEngineSub?.unsubscribe();
+    this.totalsPageEngineSub = undefined;
   }
 
   private styleFieldValue(row: ViewRow, value: any, fieldName: string, dataType: DataType): CssStyleOverride {
@@ -461,7 +465,6 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     if (!this.totalsPageEngine) {
       this.totalsPageEngine = new TotalsPageEngine();
       this.totalsPageEngineSub = this.totalsPageEngine.done$.subscribe((event) => {
-        const tpe = event as TotalsPageEngine;
         const tpiTotal = this.estimate.totalsPageItems.find((tpi) => tpi.isGrandTotal);
         this.estimate.total = tpiTotal ? tpiTotal.calculatedTotals.total : 0;
         this.estimate.loadNetCostsFromItems();
@@ -488,7 +491,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     this.totalsPageEngine.markups = this.estimate.totalsPageItems
       .getAll()
       .filter((m) => m.active)
-      .sort((a, b) => a.order - b.order);
+      .sort((a,b) => TotalsPageItem.sort(a,b));
 
     this.totalsPageEngine.items = this.estimate.estimateItems.filter(item => item.isNormalItem);
 

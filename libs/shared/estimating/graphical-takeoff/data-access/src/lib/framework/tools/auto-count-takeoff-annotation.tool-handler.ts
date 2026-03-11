@@ -8,7 +8,7 @@ import {
 import { last, sortBy } from 'lodash';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -105,7 +105,6 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.options.fill = lastPoint.fill;
     this.options.layerId = lastPoint.layerId;
     this.options.locked = Boolean(lastPoint.locked);
-    this.options.multiPageId = lastPoint.multiPageId;
     this.options.opacity = lastPoint.opacity;
     this.options.ordinal = lastPoint.ordinal;
     this.options.pointText = lastPoint.pointText || '';

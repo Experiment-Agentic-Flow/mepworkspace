@@ -28,17 +28,16 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickLayerDropdown();
       _canvasLayerPage.ClickManageLayers();
       _canvasLayerPage.ClickAddNewLayerButton();
-      _waitHelper.PowerNap("large");
+      _canvasLayerPage.WaitUntilLayerNameFieldIsClickable();
       _canvasLayerPage.SendKeysNewLayerNameField("LCN Auto Layer");
       _canvasLayerPage.ClickDefaultStyleDropdown();
       _canvasLayerPage.MoveToStyleDropDown();
-      _actionsHelper.PressUpArrowKey();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("_LCN AUTO STYLE");
       _canvasLayerPage.ClickCreateLayerButton();
       _canvasLayerPage.WaitUntilCustomLayerIsVisible();
       _canvasLayerPage.WaitUntilCloseLayerSliderButtonIsClickable();
       _canvasLayerPage.ClickCloseLayerSliderButton();
-      _waitHelper.PowerNap("large");
+      _canvasLayerPage.WaitUntilLayerSliderIsClosed();
     }
 
     public void CreateCustomLayerWithNoAssociatedStyle(string layerName)
@@ -47,10 +46,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickLayerDropdown();
       _canvasLayerPage.ClickManageLayers();
       _canvasLayerPage.ClickAddNewLayerButton();
-      _waitHelper.PowerNap("large");
+      _canvasLayerPage.WaitUntilNewLayerNameFieldIsVisible();
       _canvasLayerPage.SendKeysNewLayerNameField(layerName);
       _canvasLayerPage.ClickCreateLayerButton();
-      _waitHelper.PowerNap("large");
+      _canvasLayerPage.WaitUntilNewLayerNameFieldIsInvisible();
     }
 
     public void ImportLayerTemplate(string layerTemplateName)
@@ -61,7 +60,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickLayerTemplateDropdown();
       _canvasLayerPage.ClickSpecificRecordLayerTemplateComboBox(layerTemplateName);
       _canvasLayerPage.ClickConfirmImportButton();
-      _waitHelper.PowerNap("large");
+      _canvasLayerPage.WaitUntilConfirmImportButtonIsInvisible();
     }
 
     public void SelectLayerByNameFromDropdown(string layerName)

@@ -2,9 +2,16 @@ import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { Phone, User } from '@hcworkspace/admin-assist-portal/app';
+import { Phone } from '@hcworkspace/admin-assist-portal/app';
 import { PhoneCellTemplateComponent } from './phone-cell-template.component';
-import { PhoneNumberFormatPipe } from '../../pipes/phone-number-format.pipe';
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'phoneNumberFormat' })
+class MockPhoneNumberFormatPipe implements PipeTransform {
+  transform(): string {
+    return 'Fake Phone Number';
+  }
+}
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -42,8 +49,8 @@ describe('PhoneCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, PhoneCellTemplateComponent, PhoneNumberFormatPipe]
+        imports: [DxDataGridModule, DxTemplateModule, MockPhoneNumberFormatPipe],
+        declarations: [WrapperComponent, PhoneCellTemplateComponent]
       }).compileComponents();
     })
   );
@@ -73,7 +80,7 @@ describe('PhoneCellTemplateComponent', () => {
     const phoneSpan = fixture.debugElement.nativeElement.querySelector('#phone0') as HTMLSpanElement;
 
     expect(phoneSpan).toBeTruthy();
-    expect(phoneSpan.textContent).toEqual('(123) 456-7890');
+    expect(phoneSpan.textContent).toEqual('Fake Phone Number');
   }));
 
   it('should handle no phones gracefully', fakeAsync(() => {

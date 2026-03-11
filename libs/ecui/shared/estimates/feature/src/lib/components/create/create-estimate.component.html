@@ -25,12 +25,13 @@
         </div>
         <div style="width: 345px;">
           <auto-complete
-            rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px"
+            [rightIconIsMaterial]="true" [rightIcon]="'arrow_drop_down'" iconSize="24px"
             height="48px" width="345px" menuWidth="100%"
             [id]="'units-combo'"
-            label="{{tl('libraries.systemLevelTables.tableName.units')}}" includeMagicLabel="true"
+            label="{{tl('libraries.systemLevelTables.tableName.units')}}" [includeMagicLabel]="true"
             placeHolder="{{tl('itemsContainer.placeHolders.takeoffUnit')}}"
             [textInput]="unitLogic"
+            [turnOffError]="!unitsAreLoaded"
             [title]="unitLogic.value"
             [isBubbleErrorToolTip]="true"
             [searchProvider]="unitSearchProvider"

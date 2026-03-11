@@ -6,7 +6,7 @@
 }
 
 :host ::ng-deep .dx-switch.dx-state-hover .dx-switch-handle:before {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 }
 
 :host ::ng-deep .dx-switch.dx-state-hover .dx-switch-handle {
@@ -14,14 +14,14 @@
 }
 
 :host ::ng-deep .dx-switch-handle:before {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   border-radius: 100%;
   width: 16px;
   height: 16px;
 }
 
 :host ::ng-deep .dx-switch-handle {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   border-radius: 100%;
   width: 16px;
   height: 16px;
@@ -29,7 +29,7 @@
 }
 
 :host ::ng-deep .dx-switch.dx-state-focused .dx-switch-handle:before {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   margin-top: 0;
 }
 
@@ -39,7 +39,7 @@
 
 :host ::ng-deep .dx-switch-on-value {
   .dx-switch-handle:before {
-    background-color: $col_white;
+    background-color: $col_neutral_white;
   }
   .dx-switch-container {
     background-color: $col_blue_light;
@@ -50,7 +50,7 @@
   width: 40px;
   height: 20px;
   border-radius: 12px;
-  background-color: $col_gray_5;
+  background-color: $col_neutral_gray_5;
   border: 0;
 
   .dx-switch-off {
@@ -62,13 +62,13 @@
   }
 
   .dx-switch.dx-state-disabled {
-    background-color: $col_gray_3;
+    background-color: #bfbfc6;
   }
 }
 
 :host ::ng-deep .dx-switch.dx-state-hover .dx-switch-container {
   border: 2px solid $col_blue_light;
-  background-color: $col_gray_5;
+  background-color: $col_neutral_gray_5;
   margin: 0;
   padding: 0;
 }
@@ -93,5 +93,5 @@
 }
 
 .toggle-label {
-  color: $col_gray_8;
+  color: $col_neutral_gray_8;
 }

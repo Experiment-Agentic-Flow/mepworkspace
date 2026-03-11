@@ -64,29 +64,29 @@ describe('ProductListItemComponent', () => {
 
    describe('handleProductClick', () => {
     test.each([
-      { isDisabled: true, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shiftKey: true, ctrlKey: true },
-      { isDisabled: true, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shiftKey: true, ctrlKey: false },
-      { isDisabled: true, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shiftKey: false, ctrlKey: true },
-      { isDisabled: true, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shiftKey: false, ctrlKey: false },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: true, shiftKey: true, ctrlKey: true },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: true, shiftKey: true, ctrlKey: false },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: true, shiftKey: false, ctrlKey: true },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: true, shiftKey: false, ctrlKey: false },
 
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shiftKey: true, ctrlKey: true },
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shiftKey: true, ctrlKey: false },
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shiftKey: false, ctrlKey: true },
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shiftKey: false, ctrlKey: false },
+      { isDisabled: true, hasBasicAccess: true, hasExtendedAccess: false, shiftKey: true, ctrlKey: true },
+      { isDisabled: true, hasBasicAccess: true, hasExtendedAccess: false, shiftKey: true, ctrlKey: false },
+      { isDisabled: true, hasBasicAccess: true, hasExtendedAccess: false, shiftKey: false, ctrlKey: true },
+      { isDisabled: true, hasBasicAccess: true, hasExtendedAccess: false, shiftKey: false, ctrlKey: false },
 
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: true, ctrlKey: true },
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: true, ctrlKey: false },
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: false, ctrlKey: true },
-      { isDisabled: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: false, ctrlKey: false },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: true, ctrlKey: true },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: true, ctrlKey: false },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: false, ctrlKey: true },
+      { isDisabled: true, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: false, ctrlKey: false },
 
-      { isDisabled: false, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: true, ctrlKey: true },
-      { isDisabled: false, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: true, ctrlKey: false },
-      { isDisabled: false, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: false, ctrlKey: true },
-      { isDisabled: false, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shiftKey: false, ctrlKey: false },
+      { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false,  shiftKey: true, ctrlKey: true },
+      { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: true, ctrlKey: false },
+      { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: false, ctrlKey: true },
+      { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: false, ctrlKey: false },
 
-      { isDisabled: false, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shiftKey: false, ctrlKey: false },
-      { isDisabled: false, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shiftKey: false, ctrlKey: false },
-      { isDisabled: false, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: true, shiftKey: false, ctrlKey: false },
+      { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: false, ctrlKey: false },
+      { isDisabled: false, hasBasicAccess: true, hasExtendedAccess: false, shiftKey: false, ctrlKey: false },
+      { isDisabled: false, hasBasicAccess: true, hasExtendedAccess: true, shiftKey: false, ctrlKey: false },
     ])('should emit productClicked when select or remove selection condition not met', (testCase) => {
       const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
       const mockData = MOCK_ITEM;
@@ -95,8 +95,8 @@ describe('ProductListItemComponent', () => {
       jest.spyOn(mockEvent, 'stopPropagation');
 
       component.isDisabled = testCase.isDisabled;
+      component.hasBasicAccess = testCase.hasBasicAccess;
       component.hasExtendedAccess = testCase.hasExtendedAccess;
-      component.isAuthenticatedWithTIDButNoLicense = testCase.isAuthenticatedWithTIDButNoLicense;
 
       component.handleProductClick(mockEvent, mockData);
 
@@ -105,41 +105,39 @@ describe('ProductListItemComponent', () => {
     });
 
     test.each([
-      // hasExtendedAccess = true scenarios
-      { shiftKey: true, ctrlKey: false, selected: false, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, expectedEmit: 'selectProducts', isShiftPressed: true },
-      { shiftKey: false, ctrlKey: true, selected: false, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, expectedEmit: 'selectProducts', isShiftPressed: false },
-      { shiftKey: true, ctrlKey: false, selected: true, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, expectedEmit: 'removeSelectedProduct', isShiftPressed: true },
-      { shiftKey: false, ctrlKey: true, selected: true, hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, expectedEmit: 'removeSelectedProduct', isShiftPressed: false },
+      { shiftKey: true, ctrlKey: false, selected: false, hasBasicAccess: true, hasExtendedAccess: false,  expectedEmit: 'selectProducts', isShiftPressed: true },
+      { shiftKey: false, ctrlKey: true, selected: false, hasBasicAccess: true, hasExtendedAccess: false, expectedEmit: 'selectProducts', isShiftPressed: false },
+      { shiftKey: true, ctrlKey: false, selected: true,  hasBasicAccess: true, hasExtendedAccess: false,  expectedEmit: 'removeSelectedProduct', isShiftPressed: true },
+      { shiftKey: false, ctrlKey: true, selected: true,  hasBasicAccess: true, hasExtendedAccess: false, expectedEmit: 'removeSelectedProduct', isShiftPressed: false },
       
-      // isAuthenticatedWithTIDButNoLicense = true scenarios
-      { shiftKey: true, ctrlKey: false, selected: false, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, expectedEmit: 'selectProducts', isShiftPressed: true },
-      { shiftKey: false, ctrlKey: true, selected: false, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, expectedEmit: 'selectProducts', isShiftPressed: false },
-      { shiftKey: true, ctrlKey: false, selected: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, expectedEmit: 'removeSelectedProduct', isShiftPressed: true },
-      { shiftKey: false, ctrlKey: true, selected: true, hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, expectedEmit: 'removeSelectedProduct', isShiftPressed: false },
+      { shiftKey: true, ctrlKey: false, selected: false, hasBasicAccess: false, hasExtendedAccess: true,  expectedEmit: 'selectProducts', isShiftPressed: true },
+      { shiftKey: false, ctrlKey: true, selected: false, hasBasicAccess: false, hasExtendedAccess: true, expectedEmit: 'selectProducts', isShiftPressed: false },
+      { shiftKey: true, ctrlKey: false, selected: true,  hasBasicAccess: false, hasExtendedAccess: true, expectedEmit: 'removeSelectedProduct', isShiftPressed: true },
+      { shiftKey: false, ctrlKey: true, selected: true,  hasBasicAccess: false, hasExtendedAccess: true, expectedEmit: 'removeSelectedProduct', isShiftPressed: false },
     ])('should emit selectProducts when the product is clicked with shift and selected is false', 
-      ({ shiftKey, ctrlKey, selected, hasExtendedAccess, isAuthenticatedWithTIDButNoLicense, expectedEmit, isShiftPressed }) => {
+       (testCase) => {
       const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
       const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
       const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
       const mockData = MOCK_ITEM;
 
-      const mockEvent = new MouseEvent('click', { shiftKey, ctrlKey });
+      const mockEvent = new MouseEvent('click', { shiftKey: testCase.shiftKey, ctrlKey: testCase.ctrlKey });
       jest.spyOn(mockEvent, 'stopPropagation');
 
       component.isDisabled = false;
-      component.hasExtendedAccess = hasExtendedAccess;
-      component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
-      component.selected = selected;
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
+      component.selected = testCase.selected;
 
       component.handleProductClick(mockEvent, mockData);
 
       expect(mockEvent.stopPropagation).toHaveBeenCalled();
       
-      if (expectedEmit === 'selectProducts') {
-        expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed });
+      if (testCase.expectedEmit === 'selectProducts') {
+        expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: testCase.isShiftPressed });
         expect(removeSelectedProductSpy).not.toHaveBeenCalled();
       } else {
-        expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed });
+        expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: testCase.isShiftPressed });
         expect(selectProductsSpy).not.toHaveBeenCalled();
       }
       

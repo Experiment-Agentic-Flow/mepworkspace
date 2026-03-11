@@ -3,12 +3,13 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroupType,
   AnnotationType,
-  AvoidanceAreaAnnotation,
+  AvoidanceAreaAnnotationGroup,
+  PathwayAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { LengthTakeoffProcessor } from '../length-takeoff/length-takeoff.processor';
 import { AutoBranchingProcessor } from './auto-branching.processor';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 export type AutoBranchingRoutesInfo = {
   allRoutes: {
@@ -20,7 +21,7 @@ export type AutoBranchingRoutesInfo = {
   }[][];
   endpointCoords: Point;
   pointer: Point;
-  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'mix';
+  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'direct' | 'mix';
 };
 
 @Injectable({
@@ -38,23 +39,20 @@ export class AutoBranchingManager {
    * @param endpointId - ID of the endpoint annotation
    * @param pointer - Optional pointer coordinates for UI auto routing branching display, if the pointer is not set then the connection is finalized immediately.
    */
-  connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
+  async connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
     const { startPointsCoords, endpointCoords, pathways, avoidanceAreas } = this.getGeometryDataFromAnnotations(
       endpointId,
       startPointIds
     );
 
-    const { allRoutes, smallestDistanceRoutes } = this.autoBranchingProcessor.generateRoutesPerStartPoints(
+    const { allRoutes, smallestDistanceRoutes } = await this.autoBranchingProcessor.generateRoutesPerStartPoints(
       startPointsCoords,
       endpointCoords,
       pathways,
       avoidanceAreas
     );
 
-    this.lengthTakeoffProcessor.createGroup(
-      smallestDistanceRoutes.map((x) => x.points),
-      'pending'
-    );
+    this.lengthTakeoffProcessor.createGroup(smallestDistanceRoutes.map((x) => x.points));
 
     if (pointer) {
       this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
@@ -94,7 +92,7 @@ export class AutoBranchingManager {
   private getGeometryDataFromAnnotations(endpointId: string, startPointIds: string[]) {
     const startPointsCoords: Point[] = [];
     let endpointCoords: Point;
-    const pathways: { id: string; points: Point[] }[] = [];
+    const pathways: { id: string; segments: { start: Point; end: Point }[] }[] = [];
     const avoidanceAreas: Point[][] = [];
 
     this.annotationsApi.annotationGroups().forEach((group) => {
@@ -116,18 +114,13 @@ export class AutoBranchingManager {
         case AnnotationGroupType.pathway: {
           pathways.push({
             id: group.id,
-            points: group.annotations
-              .filter((annotation) => annotation.type === AnnotationType.circle)
-              .map((annotation) => ({
-                x: annotation.left,
-                y: annotation.top,
-              })),
+            segments: this.getPathwaySegments(group.annotations as PathwayAnnotation[]),
           });
           break;
         }
 
         case AnnotationGroupType.avoidanceArea: {
-          group.annotations.forEach((annotation: AvoidanceAreaAnnotation) => {
+          (group as AvoidanceAreaAnnotationGroup).annotations.forEach((annotation) => {
             avoidanceAreas.push(annotation.points);
           });
           break;
@@ -135,5 +128,31 @@ export class AutoBranchingManager {
       }
     });
     return { startPointsCoords, endpointCoords, pathways, avoidanceAreas };
+  }
+
+  private getPathwaySegments(annotations: PathwayAnnotation[]) {
+    const segments: { start: Point; end: Point }[] = [];
+
+    const lines = annotations.filter((annotation) => annotation.type === AnnotationType.line);
+    const circles = annotations.filter((annotation) => annotation.type === AnnotationType.circle);
+
+    lines.forEach((line) => {
+      const lineId = line.id;
+      const circleStart = circles.find((circle) =>
+        circle.connectionIds.find((con) => con.attach === 'start' && con.lineId === lineId)
+      );
+      const circleEnd = circles.find((circle) =>
+        circle.connectionIds.find((con) => con.attach === 'end' && con.lineId === lineId)
+      );
+
+      if (circleStart && circleEnd) {
+        segments.push({
+          start: { x: circleStart.left, y: circleStart.top },
+          end: { x: circleEnd.left, y: circleEnd.top },
+        });
+      }
+    });
+
+    return segments;
   }
 }

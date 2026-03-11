@@ -7,6 +7,8 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { UserAccessLevelFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('LoginOrchestrationStateService', () => {
+  let loginOrchestrationStateService: LoginOrchestrationStateService;
+
   beforeEach(() => {
     const appSettingsFacadeStub: Partial<ApplicationSettingsFacade> = {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,8 +33,8 @@ describe('LoginOrchestrationStateService', () => {
     };
 
     const userAccessLevelFacadeStub: Partial<UserAccessLevelFacade> = {
+      hasBasicAccess$: of(false),
       hasExtendedAccess$: of(true),
-      hasUnlicensedTIDAccess$: of(false),
       isAuthenticated$: of(true),
     };
 
@@ -45,36 +47,34 @@ describe('LoginOrchestrationStateService', () => {
         { provide: UserAccessLevelFacade, useFactory: () => userAccessLevelFacadeStub },
       ],
     });
+
+    loginOrchestrationStateService = TestBed.inject(LoginOrchestrationStateService);
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(LoginOrchestrationStateService);
-    expect(subject).toBeTruthy();
+    expect(loginOrchestrationStateService).toBeTruthy();
   });
 
   describe('customer$', () => {
     it('should provide the customer', () => {
-      const subject = TestBed.inject(LoginOrchestrationStateService);
       const emits = [];
-      subject.customer$.subscribe((e) => emits.push(e));
+      loginOrchestrationStateService.customer$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
     });
   });
 
   describe('applicationSettings$', () => {
     it('should provide the applicationSettings', () => {
-      const subject = TestBed.inject(LoginOrchestrationStateService);
       const emits = [];
-      subject.applicationSettings$.subscribe((e) => emits.push(e));
+      loginOrchestrationStateService.applicationSettings$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({ region: 'region', industry: 'industry' });
     });
   });
 
   describe('license$', () => {
     it('should provide the license', () => {
-      const subject = TestBed.inject(LoginOrchestrationStateService);
       const emits = [];
-      subject.license$.subscribe((e) => emits.push(e));
+      loginOrchestrationStateService.license$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({
         accountId: '123456',
         sku: 'TEST_SKU',
@@ -84,37 +84,33 @@ describe('LoginOrchestrationStateService', () => {
 
     describe('subscriptionIdSKU$', () => {
       it('should provide the subscriptionIdSKU', () => {
-        const subject = TestBed.inject(LoginOrchestrationStateService);
         const emits = [];
-        subject.subscriptionIdSKU$.subscribe((e) => emits.push(e));
+        loginOrchestrationStateService.subscriptionIdSKU$.subscribe((e) => emits.push(e));
         expect(emits[0]).toEqual('vendorweb3dSku');
       });
     });
   });
 
-  describe('hasExtendedAccess$', () => {
-    it('should provide the hasExtendedAccess$', () => {
-      const subject = TestBed.inject(LoginOrchestrationStateService);
+ describe('hasBasicAccess$', () => {
+    it('should provide the hasBasicAccess$', () => {
       const emits: boolean[] = [];
-      subject.hasExtendedAccess$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toBe(true);
+      loginOrchestrationStateService.hasBasicAccess$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toBe(false);
     });
   });
 
-  describe('hasUnlicensedTIDAccess$', () => {
-    it('should provide the hasUnlicensedTIDAccess$', () => {
-      const subject = TestBed.inject(LoginOrchestrationStateService);
+  describe('hasExtendedAccess$', () => {
+    it('should provide the hasExtendedAccess$', () => {
       const emits: boolean[] = [];
-      subject.hasUnlicensedTIDAccess$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toBe(false);
+      loginOrchestrationStateService.hasExtendedAccess$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toBe(true);
     });
   });
 
   describe('isAuthenticated$', () => {
     it('should provide the isAuthenticated$', () => {
-      const subject = TestBed.inject(LoginOrchestrationStateService);
       const emits: boolean[] = [];
-      subject.isAuthenticated$.subscribe((e) => emits.push(e));
+      loginOrchestrationStateService.isAuthenticated$.subscribe((e) => emits.push(e));
       expect(emits[0]).toBe(true);
     });
   });

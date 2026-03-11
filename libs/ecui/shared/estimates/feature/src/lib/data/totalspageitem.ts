@@ -206,6 +206,22 @@ export class TotalsPageItem extends TotalsPageItemBase {
         : source;
     }
 
+    static sort(a: { type: TotalsPageItemType, order: number }, b: { type: TotalsPageItemType, order: number }): number {
+      if (a.type === TotalsPageItemType.NetCosts || b.type === TotalsPageItemType.GrandTotal)
+        return -1;
+
+      if (a.type === TotalsPageItemType.GrandTotal || b.type === TotalsPageItemType.NetCosts)
+        return 1;
+
+      if (a.order < b.order)
+        return -1;
+
+      if (a.order > b.order)
+        return 1;
+
+      return 0;
+    }
+
     public clone(copyTo?: TotalsPageItem): TotalsPageItem {
       const copyFrom = this;
 
@@ -278,73 +294,45 @@ export class TotalsPageItem extends TotalsPageItemBase {
     }
 
     static loadItemsIntoEstimate(estimate: Estimate, totalsPageItemDtos: TotalsPageItemDto[], costTypeCodes: string[], estimateDataAccess: EstimateDataAccess, translation: TranslocoService) {
-        const totalsPageItems = totalsPageItemDtos ? totalsPageItemDtos.map(dto => TotalsPageItem.fromDto(dto)) : [];
-        const totalsPageItemsHaveOrder = totalsPageItems.some(tpi => tpi.order !== 0);
+        const allTtotalsPageItems = totalsPageItemDtos ? totalsPageItemDtos.map(dto => TotalsPageItem.fromDto(dto)) : [];
+        let netCost = allTtotalsPageItems.find(tpi => tpi.isNetCosts);
+        let grandTotal = allTtotalsPageItems.find(tpi => tpi.isGrandTotal);
+        let totalsPageItems = allTtotalsPageItems.filter(tpi => !tpi.isNetCosts && !tpi.isGrandTotal);
+
+        if (netCost) {
+            netCost.estimate = estimate; 
+            netCost.order = 0;
+        } else {
+            netCost = TotalsPageItem.createNetCostItem(estimate, translation);
+            netCost.estimate = estimate; 
+            estimateDataAccess.addItem(TotalsPageItem.typeId, netCost, ChangeMethod.Initialize);
+        }
+
+        if (grandTotal) {
+            grandTotal.estimate = estimate; 
+            grandTotal.order = 0;
+        } else {
+            grandTotal = TotalsPageItem.createGrandTotalItem(estimate, translation);
+            grandTotal.estimate = estimate; 
+            estimateDataAccess.addItem(TotalsPageItem.typeId, grandTotal, ChangeMethod.Initialize);
+        }
+
+        const totalsPageItemsHaveOrder = totalsPageItems.every(tpi => tpi.order !== 0);
         
-        if (totalsPageItemsHaveOrder)
-            totalsPageItems.sort((a, b) => a.order - b.order)
-        else {
+        totalsPageItems.sort((a, b) => a.order - b.order);
+        
+        if ( ! totalsPageItemsHaveOrder) {
             let order = 1;
             totalsPageItems.forEach(tpi => tpi.order = order++);
         }
 
         estimate.totalsPageItems.clear(); 
-        let netCost = totalsPageItems.find(tpi => tpi.isNetCosts);
-        let grandTotal = totalsPageItems.find(tpi => tpi.isGrandTotal);
-        const oldNetCost = totalsPageItems.find(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Net Costs");
-        const oldGrandTotal = totalsPageItems.find(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Grand Total");
-
-        if (oldNetCost) { 
-            estimateDataAccess.deleteItem(TotalsPageItem.typeId, oldNetCost, ChangeMethod.Initialize);
-            totalsPageItems.remove(oldNetCost);
-        }
-        if (oldGrandTotal) { 
-            estimateDataAccess.deleteItem(TotalsPageItem.typeId, oldGrandTotal, ChangeMethod.Initialize);
-            totalsPageItems.remove(oldGrandTotal);
-        }
-
-        if (totalsPageItems.length === 0) {
-            let order = 1;
-            totalsPageItems.push(TotalsPageItem.createNetCostItem(estimate, translation));                
-            totalsPageItems.push(TotalsPageItem.createGrandTotalItem(estimate, translation)); 
-            totalsPageItems.forEach(tpi => { 
-                tpi.order = order++; 
-                tpi.estimate = estimate; 
-                estimateDataAccess.addItem(TotalsPageItem.typeId, tpi, ChangeMethod.Initialize);
-            });
-        } else {
-            if ( ! netCost) {
-                netCost = TotalsPageItem.createNetCostItem(estimate, translation);
-                netCost.order = totalsPageItems[0].order/2;
-                netCost.estimate = estimate
-                estimateDataAccess.addItem(TotalsPageItem.typeId, netCost, ChangeMethod.Initialize);
-
-                totalsPageItems.push(netCost);
-                totalsPageItems.sort((a, b) => a.order - b.order);
-            }
-
-            if ( ! grandTotal) {
-                grandTotal = TotalsPageItem.createGrandTotalItem(estimate, translation);
-                let order = 2;
-                totalsPageItems.forEach(tpi => { 
-                    if (order < tpi.order) 
-                        order = tpi.order + 1;
-                });
-                
-                grandTotal.order = order;
-                grandTotal.estimate = estimate
-
-                estimateDataAccess.addItem(TotalsPageItem.typeId, netCost, ChangeMethod.Initialize);
-                totalsPageItems.push(grandTotal);
-            }
-        }
+        estimate.totalsPageItems.add(netCost);
+        estimate.totalsPageItems.add(grandTotal);
     
         totalsPageItems.forEach(tpi => { 
             tpi.estimate = estimate;
             tpi.clearCalculatedTotals(costTypeCodes);
-            if(tpi.isGrandTotal) {
-               tpi.order = totalsPageItems.length;
-            }
             estimate.totalsPageItems.add(tpi); 
         });
     }
@@ -357,7 +345,6 @@ export class TotalsPageItem extends TotalsPageItemBase {
         if (name)
             item.name = name;
         
-        item.order = 1;
         return item;
     }
 
@@ -369,7 +356,6 @@ export class TotalsPageItem extends TotalsPageItemBase {
         if (name)
             item.name = name;
 
-        item.order = 2;
         return item;
     }
 

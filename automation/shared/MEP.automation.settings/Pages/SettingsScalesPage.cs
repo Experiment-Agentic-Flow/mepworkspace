@@ -48,6 +48,8 @@ namespace MEP.automation.settings.Pages
 
     public void ClickCustomLcnScale() => ActionsHelper.Click(_byScalesListName);
 
+    public void IsCustomLncScaleClickable() => WaitHelper.WaitUntilElementIsClickable(_byCustomScaleName);
+
     public void ClickDeleteScaleButton() => ActionsHelper.Click(_byDeleteScaleButton);
 
     public void ClickDrawingLengthUnitsDropdownArrow() => ActionsHelper.Click(_byScaleDropdownArrow, 1);
@@ -59,6 +61,7 @@ namespace MEP.automation.settings.Pages
     public void IsCreateScaleDialogVsible() => WaitHelper.WaitUntilElementIsVisible(_byScaleNameTextField);
 
     public bool IsCustomScaleVisible() => ActionsHelper.IsElementVisible(_byCustomScaleName, 2000);
+    public bool IsCustomScaleInvisible() => ActionsHelper.IsElementInvisible(_byCustomScaleName, 2000);
 
     public void IsScaleNameFieldEnabled() => ActionsHelper.IsElementEnabled(_byScaleNameTextField);
 

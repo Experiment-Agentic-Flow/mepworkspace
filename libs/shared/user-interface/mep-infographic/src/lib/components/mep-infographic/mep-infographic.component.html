@@ -1,15 +1,40 @@
 <div class="infographic-container">
   <div class="infographic-content">
     <div class="infographic-img">
-      <svg-icon [src]="imageSrc"
-      [svgStyle]="{'height.px': imageHeight, 'width.px': imageWidth, 'stroke': imageStroke, 'fill': imageFill, 'stroke-width.px': imageStrokeWidth}"></svg-icon>
+      <svg-icon
+        [src]="imageSrc"
+        [svgStyle]="{
+          'height.px': imageHeight,
+          'width.px': imageWidth,
+          stroke: imageStroke,
+          fill: imageFill,
+          'stroke-width.px': imageStrokeWidth,
+        }"
+      ></svg-icon>
     </div>
     <div class="infographic-text">
       <div class="infographic-title">
         <h2>{{ title }}</h2>
       </div>
-      <div class="infographic-message" [innerHTML]="message"></div>
+      <div class="infographic-message">
+        @if (messageTemplate) {
+          <ng-container *ngTemplateOutlet="messageTemplate"></ng-container>
+        } @else {
+          <div [innerHTML]="message"></div>
+        }
+      </div>
       <ng-template [ngTemplateOutlet]="buttonTemplate"></ng-template>
+      @if (buttonText && buttonAction) {
+        <div class="infographic-actions">
+          <button
+            type="button"
+            class="theme-button-primary-outline-small btn-action-primary-dwg"
+            (click)="buttonAction()"
+          >
+            {{ buttonText }}
+          </button>
+        </div>
+      }
     </div>
   </div>
 </div>

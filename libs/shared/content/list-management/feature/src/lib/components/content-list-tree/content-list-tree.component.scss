@@ -4,7 +4,7 @@
   flex: 1 1 auto;
   overflow-y: auto;
   position: relative;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 }
 
 :host ::ng-deep .mep-toolbar .dx-toolbar-items-container {
@@ -17,12 +17,12 @@
   font-size: $font-size-14;
 
   .dx-row.dx-selection > .dx-treelist-cell-expandable {
-    background-color: $col_gray_light;
-    border-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
+    border-color: $col_neutral_gray_light;
 
     .dx-treelist-text-content {
       color: $col_blue;
-      background-color: $col_gray_light;
+      background-color: $col_neutral_gray_light;
     }
   }
 
@@ -32,7 +32,7 @@
 
   .dx-treelist-rowsview .dx-selection.dx-row > td {
     border: none;
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 
   .ticons.ticons-check {
@@ -51,12 +51,12 @@
   }
 
   .dx-treelist-rowsview .dx-row-focused.dx-data-row:not(.dx-selection.dx-row) > td:not(.dx-focused) {
-    background-color: $col_white;
-    color: $col_trimble_gray;
+    background-color: $col_neutral_white;
+    color: $col_trimble_brand_neutral_gray;
   }
 
   .dx-treelist-focus-overlay {
-    border-color: $col_white;
+    border-color: $col_neutral_white;
   }
 
   // Following the upgrade to DevExtreme 24.1 an additional margin was added to .dx-treelist-rowsview .dx-treelist-collapsed/expanded
@@ -77,7 +77,7 @@
   .dx-toolbar-before {
     width: 0%;
 
-     #sanitizedItemsButton.santitized-items-active {
+    #sanitizedItemsButton.santitized-items-active {
       background-color: $col_blue_pale !important;
     }
   }

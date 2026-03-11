@@ -17,7 +17,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -38,7 +38,6 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
-    annotationObjectStyler.convertHexToRGBA = jest.fn().mockImplementation((hex, opacity) => `rgba(${hex},${opacity})`);
 
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
@@ -252,19 +251,21 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       });
 
       it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ highlighterColor: 'abc' } as Style));
+        jest
+          .spyOn(annotationStylesApi, 'activeStyle')
+          .mockImplementation(signal({ highlighterColor: '#abc123' } as Style));
 
         tool.onMouseMove();
 
         expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
-          `rgba(abc,${StyleConstants.STYLE_OPTIONS.highlighterOpacity})`
+          `rgba(171, 193, 35, ${StyleConstants.STYLE_OPTIONS.highlighterOpacity})`
         );
       });
 
       it('should set the width as style.highlighterWidth on canvas.freeDrawingBrush', () => {
         jest
           .spyOn(annotationStylesApi, 'activeStyle')
-          .mockImplementation(signal({ strokeWidth: 15, highlighterWidth: 20 } as Style));
+          .mockImplementation(signal({ strokeWidth: 15, highlighterWidth: 20, highlighterColor: '#FF5733' } as Style));
 
         tool.onMouseMove();
 
