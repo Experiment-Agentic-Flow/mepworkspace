@@ -169,6 +169,11 @@ describe('CostAllocationGridComponent', () => {
       expect(component.gridOptions.showSortMenuItems).toBe(true);
     });
 
+    it('should set onOptionChanged handler', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.onOptionChanged).toBeDefined();
+    });
+
     it('should emit itemCountChanged with the number of allocations', () => {
       const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
       fixture.componentRef.setInput('costAllocations', mockCostAllocations);
@@ -806,7 +811,7 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
     });
   });
-  
+
   describe('refreshGridDimensions', () => {
     it('should call updateDimensions on the dxGrid instance', () => {
       const updateDimensionsMock = jest.fn();
@@ -836,6 +841,62 @@ describe('CostAllocationGridComponent', () => {
     it('should not throw when dxGrid instance is undefined', () => {
       component.mepGrid = { dxGrid: {} } as any;
       expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+  });
+
+  describe('onOptionChanged - clear selection on filter', () => {
+    let mockClearSelection: jest.Mock;
+    let mockComponent: any;
+
+    beforeEach(() => {
+      component.ngOnInit();
+      mockClearSelection = jest.fn();
+      mockComponent = { clearSelection: mockClearSelection };
+    });
+
+    it('should clear selection when filterValue changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).toHaveBeenCalled();
+    });
+
+    it('should clear selection when filterValues changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[2].filterValues',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).toHaveBeenCalled();
+    });
+
+    it('should clear selection when selectedFilterOperation changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[1].selectedFilterOperation',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).toHaveBeenCalled();
+    });
+
+    it('should not clear selection for non-filter option changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'dataSource',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).not.toHaveBeenCalled();
+    });
+
+    it('should not clear selection for column sorting changes', () => {
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].sortOrder',
+        component: mockComponent,
+      } as any);
+
+      expect(mockClearSelection).not.toHaveBeenCalled();
     });
   });
 });
