@@ -11,7 +11,7 @@
     "cancelConfirmation": {
       "title": "Leave?",
       "message": "Your work will not be saved",
-      "leave": "Yes, leave",
+      "leave": "Yes, Leave",
       "stay": "Stay"
     }
   },
