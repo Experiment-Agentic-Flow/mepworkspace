@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -11,6 +11,9 @@ import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
   providedIn: 'root',
 })
 export class TakeoffOrchestratorFacade {
+  private store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
+  private actions$ = inject(Actions);
+
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
@@ -19,11 +22,6 @@ export class TakeoffOrchestratorFacade {
   linkErrorInformation$ = this.actions$.pipe(ofType(linkLineItemAnnotationFailed));
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   takeoffAnnotationGroups = this.store.selectSignal(takeoffOrchestratorQuery.getTakeoffAnnotationGroups);
-
-  constructor(
-    private store: Store<TakeoffOrchestratorPartialState>,
-    private actions$: Actions
-  ) {}
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));

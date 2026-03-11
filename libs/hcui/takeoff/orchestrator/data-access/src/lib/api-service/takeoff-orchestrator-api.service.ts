@@ -1,4 +1,4 @@
-import { Inject, Injectable, signal, Signal } from '@angular/core';
+import { Injectable, inject, signal, Signal } from '@angular/core';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
@@ -22,12 +22,10 @@ import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selecto
 export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   transactionIdSignal: Signal<string>;
 
-  constructor(
-    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub: { url: string; hubName: string },
-    private store: Store<TakeoffOrchestratorPartialState>,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private actions$: Actions
-  ) {}
+  private takeoffSagaHub = inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) as { url: string; hubName: string };
+  private store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
+  private takeoffOrchestratorFacade = inject(TakeoffOrchestratorFacade);
+  private actions$ = inject(Actions);
 
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);

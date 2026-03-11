@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -114,22 +114,20 @@ import { DrawingsFacade } from './drawings.facade';
   providedIn: 'root',
 })
 export class DrawingsEffects implements OnInitEffects {
-  constructor(
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
-    private actions$: Actions,
-    private annotationsApi: AnnotationsApi,
-    private drawingsConfigService: DrawingsConfigService,
-    private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
-    private estimatesApi: EstimatesApi,
-    private logger: Logger,
-    private mepToastService: MepToastService,
-    private notificationsDotnetCoreService: NotificationsDotnetCoreService,
-    private store: Store<any>,
-    private translocoService: TranslocoService,
-    private trimbleConversionPageReviewer: TrimbleConversionPageReviewer,
-    private trimbleConversionService: TrimbleConversionService
-  ) {}
+  private config = inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
+  private actions$ = inject(Actions);
+  private annotationsApi = inject(AnnotationsApi);
+  private drawingsConfigService = inject(DrawingsConfigService);
+  private drawingsFacade = inject(DrawingsFacade);
+  private drawingsService = inject(DrawingsService);
+  private estimatesApi = inject(EstimatesApi);
+  private logger = inject(Logger);
+  private mepToastService = inject(MepToastService);
+  private notificationsDotnetCoreService = inject(NotificationsDotnetCoreService);
+  private store = inject(Store) as Store<any>;
+  private translocoService = inject(TranslocoService);
+  private trimbleConversionPageReviewer = inject(TrimbleConversionPageReviewer);
+  private trimbleConversionService = inject(TrimbleConversionService);
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
@@ -760,9 +758,11 @@ export class DrawingsEffects implements OnInitEffects {
         }
 
         if (this.drawingsConfigService.delegateScaleChangeHandling) {
-          return of(DrawingsEvents.externalScaleChangeRequested({ newScale, drawing, scaleMultiplierRatio: scaleMultiplier }));          
+          return of(
+            DrawingsEvents.externalScaleChangeRequested({ newScale, drawing, scaleMultiplierRatio: scaleMultiplier })
+          );
         }
-        
+
         this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
         const isUpdateAnnotationValid =
           newScale?.scaleType !== ScaleType.NoScale &&

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   TakeoffOrchestratorCommands,
   TakeoffOrchestratorCommandsUnion,
@@ -9,14 +9,14 @@ import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.acti
 
 @Injectable()
 export class ConsumeTakeoffOrchestratorCommandsEffects {
-  constructor(private actions$: Actions<TakeoffOrchestratorCommandsUnion>) {}
+  private actions$ = inject(Actions) as Actions<TakeoffOrchestratorCommandsUnion>;
 
   updateTakeoff$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(TakeoffOrchestratorCommands.updateTakeoff),
       map((action) => {
         return TakeoffOrchestratorActions.updateTakeoff({
-          updateTakeoffInformation: action.updateTakeoffInformation
+          updateTakeoffInformation: action.updateTakeoffInformation,
         });
       })
     );

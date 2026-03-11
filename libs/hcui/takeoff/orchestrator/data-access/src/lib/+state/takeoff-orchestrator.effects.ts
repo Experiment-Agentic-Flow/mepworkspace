@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
@@ -41,20 +41,17 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class TakeoffOrchestratorEffects {
-  constructor(
-    private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
-    private actionsHub$: Actions<HubAction>,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
-    private takeoffOrchestratorService: TakeoffOrchestratorService,
-    private automaticFittingsFacade: AutomaticFittingsFacade,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private authenticateApi: AuthenticateApi,
-    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE)
-    private takeoffSagaHub: { url: string; hubName: string },
-    private store: Store<TakeoffOrchestratorPartialState>,
-    private notifyService: EstimateItemUpdateNotificationsService
-  ) {}
+  private actions$ = inject<Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>>(Actions as any);
+  private actionsHub$ = inject<Actions<HubAction>>(Actions as any);
+  private toastService = inject(MepToastService);
+  private translocoService = inject(TranslocoService);
+  private takeoffOrchestratorService = inject(TakeoffOrchestratorService);
+  private automaticFittingsFacade = inject(AutomaticFittingsFacade);
+  private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private authenticateApi = inject(AuthenticateApi);
+  private takeoffSagaHub = inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) as { url: string; hubName: string };
+  private store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
+  private notifyService = inject(EstimateItemUpdateNotificationsService);
 
   private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
     string,
