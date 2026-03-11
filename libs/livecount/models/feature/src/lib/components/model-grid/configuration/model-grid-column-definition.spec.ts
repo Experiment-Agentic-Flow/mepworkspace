@@ -43,7 +43,18 @@ describe('ModelGridColumnDefinition', () => {
           validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
-          {
+      {
+        propertyName: 'version',
+        expected: {
+          dataField: 'version',
+          alignment: 'left',
+          allowSorting: true,
+          allowEditing: false,
+          width: '7%',
+          cssClass: 'read-only-cell',
+        },
+      }
+        ,{
         propertyName: 'status',
         expected: {
           dataField: 'status',

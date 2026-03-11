@@ -102,7 +102,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysNoteTextField("UpdatedText");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
 
     public void UpdateNoteStyleProperties()

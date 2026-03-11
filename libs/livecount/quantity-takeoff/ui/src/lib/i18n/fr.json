@@ -23,6 +23,9 @@
     "cancel": "Annuler",
     "models": "Modèles",
     "propertySets": "Ensembles de propriétés",
-    "all": "Tous"
+    "propertyTypes": "Types de propriétés",
+    "all": "Tous",
+    "quantityProperties": "Propriétés de quantité",
+    "descriptiveProperties": "Propriétés descriptives"
   }
 }

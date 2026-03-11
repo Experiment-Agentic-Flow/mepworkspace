@@ -150,18 +150,6 @@ input[type='number'] {
     border-color: #0063A3;
 }
 
-.common-side-nav {
-    display: flex;
-    min-width: 207px;
-    width: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    flex-shrink: 0;
-    align-self: stretch;
-    background-color: #FFF;
-    --mat-sidenav-container-divider-color: transparent;
-}
-
 .common-nav-list-item {
     display: flex;
     align-items: flex-start;

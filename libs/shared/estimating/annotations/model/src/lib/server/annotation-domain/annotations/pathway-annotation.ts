@@ -1,3 +1,4 @@
+import { CommonAnnotationGroupProps, CommonMaybeInWorkspaceGroupProps } from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import {
   CommonCircleAnnotationProps,
@@ -18,3 +19,9 @@ export type PathwayCircleAnnotation = CommonPathwayAnnotationProps &
 export type PathwayLineAnnotation = CommonPathwayAnnotationProps & CommonLineAnnotationProps;
 
 export type PathwayAnnotation = PathwayCircleAnnotation | PathwayLineAnnotation;
+
+export type PathwayAnnotationGroup = CommonAnnotationGroupProps<PathwayAnnotation> &
+  CommonMaybeInWorkspaceGroupProps & {
+    /** Pathway description. */
+    customDescription: string;
+  };

@@ -42,6 +42,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
+import { MepGridColumnContextMenuService } from '../../services/mep-grid-column-context-menu.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
 import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
@@ -94,15 +95,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
   filtersCount = signal(0);
+  itemCount: Signal<number>;
 
-  private isDataGridEmpty$ = new BehaviorSubject(false);
+  private itemCount$ = new BehaviorSubject(0);
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
+  // Computed signals for semantic state
+  private readonly isGridEmpty = computed(() => this.itemCount() === 0);
+  private readonly hasFewerThanTwoItems = computed(() => this.itemCount() < 2);
   private readonly disabledColor = '#F1F1F6';
-  private isGridEmpty: Signal<boolean>;
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
   private readonly FILTERS_COUNT_ID = 'filtersCount';
   private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
@@ -111,10 +115,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService,
     private filterRowConfigurationService: FilterRowConfigurationService,
-    private customCellTemplateLoaderService: CustomCellTemplateLoaderService
+    private customCellTemplateLoaderService: CustomCellTemplateLoaderService,
+    private mepGridColumnContextMenuService: MepGridColumnContextMenuService
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
-    this.isGridEmpty = toSignal(this.isDataGridEmpty$);
+    this.itemCount = toSignal(this.itemCount$);
   }
 
   private composeEventHandlers() {
@@ -205,6 +210,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
+    this.initializeItemCount(this.gridOptions.dataSource);
+
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
@@ -221,6 +228,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       () =>
         !!this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() ||
         this.isGridEmpty() ||
+        this.hasFewerThanTwoItems() ||
         this.mepGridRowEditingService.isNewRowActive()
     );
   }
@@ -228,16 +236,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
-    if (this.gridOptions.noDataInfoGraphic)
-      this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
-        if (e.fullName === 'dataSource') {
-          this.setupDataGridEmptyStream(e.value);
-        }
-      });
+    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+      if (e.fullName === 'dataSource') {
+        this.initializeItemCount(e.value);
+      }
+    });
 
     //set up toolbar before loading the Group state
     this.prepareToolbar();
     this.loadColumnGroupingState();
+    this.setupColumnAutoFitOnSeparatorDblClick();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -297,7 +305,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.mepGridRowEditingService.onCellPrepared(event);
     if (event.rowType === 'header') {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
-        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) =>
+        event.cellElement.addEventListener('mouseover', (_: MouseEvent) =>
           this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex])
         );
       }
@@ -326,13 +334,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   mouseOverCellHandler(cellElement: HTMLElement, column: MEPColumnOptions) {
     const headerElement = cellElement.querySelector('.dx-datagrid-text-content');
-    this.setElementTooltipFromColumn(headerElement, column);
-  }
 
-  setElementTooltipFromColumn(element: Element, column: MEPColumnOptions) {
-    if (element && column) {
+    // set element tooltip per column options
+    if (headerElement && column) {
       let tooltip = column.columnHeaderTooltip ?? column.caption;
-      element.setAttribute('title', tooltip);
+      headerElement.setAttribute('title', tooltip);
     }
   }
 
@@ -454,6 +460,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onGridContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    if (this.gridOptions.showContextMenu) {
+      this.mepGridColumnContextMenuService.addMenuItems(e, this.gridOptions.showSortMenuItems);
+    }
     this.onContextMenuPreparing.emit(e);
   }
 
@@ -568,6 +577,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupGridColumnPicker(gridToolbarItems: any[]) {
     const columnPickerId = 'columnPicker';
+    // Column picker was alrerady added, nothing to do
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
 
     const pickerLocation = this.gridOptions.toolbarOptions.columnPickerLocation || 'left';
@@ -627,6 +637,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
           } else {
             if (this.isGridEmpty()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            } else if (this.hasFewerThanTwoItems()) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
             } else if (this.mepGridRowEditingService.isNewRowActive()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
             }
@@ -738,13 +750,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    this.setupDataGridEmptyStream(this.gridOptions.dataSource);
-
-    this.isInfoGraphicVisible$ = this.isDataGridEmpty$.pipe(
+    this.isInfoGraphicVisible$ = this.itemCount$.pipe(
       map(
-        (isEmpty) =>
-          (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
-          (isEmpty && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
+        (count) =>
+          (count === 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+          (count === 0 && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
       ),
       tap(() => {
         isInitialLoad = false;
@@ -752,18 +762,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
-  private setupDataGridEmptyStream(dataSource) {
+  private initializeItemCount(dataSource) {
     if (dataSource instanceof DataSource) {
       dataSource.on('changed', () => {
-        this.isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+        this.itemCount$.next(this.dxGrid.instance.totalCount());
       });
     }
     if (dataSource instanceof Array) {
-      this.isDataGridEmpty$.next(dataSource.length === 0);
+      this.itemCount$.next(dataSource.length);
     }
     if (dataSource instanceof CustomStore) {
       dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
-        this.isDataGridEmpty$.next(e.data.length === 0);
+        this.itemCount$.next(e.totalCount);
       });
     }
   }
@@ -869,5 +879,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnDestroy(): void {
     this.destroyed$.next();
+  }
+
+  /** When context menu is enabled, double-clicking near a column separator auto-fits that column. */
+  private setupColumnAutoFitOnSeparatorDblClick(): void {
+    if (!this.gridOptions.showContextMenu) return;
+    this.mepGridColumnContextMenuService.setupColumnAutoFitOnSeparatorDblClick(
+      this.dxGridElementRef.nativeElement,
+      this.dxGrid.instance,
+      this.destroyed$
+    );
   }
 }

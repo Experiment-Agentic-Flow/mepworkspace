@@ -4,7 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
-import { invisibleUnicodeText, stripInvisibleUnicodeCharacters } from '../../../constants/constants';
+import { invisibleUnicodeText, stripInvisibleUnicodeCharacters } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { featureScopeName } from '../../../transloco.scope';

@@ -3,7 +3,7 @@ import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/share
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricCircleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';

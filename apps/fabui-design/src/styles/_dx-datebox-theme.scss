@@ -1,0 +1,307 @@
+// ============================================================
+// DevExtreme DateBox - Modus Theme
+// ============================================================
+// Shared mixins for styling DevExtreme DateBox to match Modus components.
+//
+// Ownership boundary:
+// - This file owns DateBox field/input/button behavior.
+// - Calendar popup visuals are owned globally by _dx-calendar-overrides.scss.
+//
+// Usage:
+//   ::ng-deep { @include dx-datebox-modus-light; }
+//   :host-context([data-theme='modus-modern-dark']),
+//   :host-context([data-theme='modus-classic-dark']) {
+//     ::ng-deep { @include dx-datebox-modus-dark; }
+//   }
+// ============================================================
+
+@mixin dx-datebox-reset-underlined {
+  &.dx-editor-underlined,
+  .dx-editor-underlined,
+  &.dx-editor-filled.dx-editor-underlined {
+    border-bottom: 0 !important;
+
+    .dx-texteditor,
+    .dx-texteditor-input-wrapper,
+    .dx-texteditor-input-container,
+    .dx-texteditor-input,
+    input {
+      border-bottom: 0 !important;
+    }
+
+    &::before,
+    &::after,
+    .dx-texteditor::before,
+    .dx-texteditor::after,
+    .dx-texteditor-input-wrapper::before,
+    .dx-texteditor-input-wrapper::after,
+    .dx-texteditor-input-container::before,
+    .dx-texteditor-input-container::after {
+      display: none !important;
+      content: none !important;
+      border-bottom: 0 !important;
+    }
+  }
+}
+
+@mixin dx-datebox-modus-light {
+  .dx-datebox {
+    width: 100%;
+    display: block;
+
+    &.dx-widget {
+      border: none !important;
+      background: transparent !important;
+    }
+
+    @include dx-datebox-reset-underlined;
+
+    // Main host wrapper (Modus-like input shell)
+    .dx-dropdowneditor-input-wrapper {
+      background-color: var(--modus-wc-color-fill-input, #ffffff) !important;
+      box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
+      border-radius: 0.375rem !important;
+      min-height: 40px !important;
+      height: 40px !important;
+      border: 0 !important;
+      display: flex;
+      align-items: center;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100%;
+      box-sizing: border-box;
+
+      &::before,
+      &::after {
+        display: none !important;
+        content: none !important;
+      }
+    }
+
+    // Keep text editor internals transparent and borderless.
+    .dx-texteditor,
+    .dx-texteditor-container,
+    .dx-texteditor-input-wrapper,
+    .dx-texteditor-input-container {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      min-height: 40px !important;
+      height: 40px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex;
+      align-items: center;
+
+      &::before,
+      &::after {
+        display: none !important;
+        content: none !important;
+      }
+    }
+
+    .dx-texteditor-container,
+    .dx-texteditor-input-container {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dx-texteditor-input,
+    input.dx-texteditor-input {
+      font-size: 0.875rem !important;
+      font-weight: 400;
+      color: var(--modus-wc-color-base-content, #171c1e) !important;
+      background: transparent !important;
+      border: 0 !important;
+      outline: none !important;
+      width: 100%;
+      height: 100% !important;
+      line-height: 40px !important;
+      padding: 0 12px !important;
+      box-sizing: border-box;
+
+      &::placeholder {
+        color: var(--modus-wc-color-base-content-secondary, #90939f) !important;
+        opacity: 1 !important;
+      }
+    }
+
+    // Mask overlay causes double text in some DX modes.
+    .dx-texteditor-input-mask,
+    .dx-mask,
+    .dx-mask-wrapper,
+    .dx-placeholder {
+      display: none !important;
+    }
+
+    .dx-dropdowneditor-field-wrapper {
+      padding-right: 36px !important;
+    }
+
+    .dx-texteditor-buttons-container {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+      position: absolute !important;
+      right: 0 !important;
+    }
+
+    .dx-dropdowneditor-button,
+    .dx-clear-button-area {
+      width: 32px !important;
+      min-width: 32px !important;
+      height: 40px !important;
+      min-height: 40px !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+
+    .dx-dropdowneditor-button {
+      border-radius: 0 0.375rem 0.375rem 0 !important;
+      cursor: pointer;
+
+      .dx-icon,
+      .dx-dropdowneditor-icon {
+        display: none !important;
+      }
+
+      &::before {
+        content: 'calendar_today' !important;
+        font-family: 'modus-icons' !important;
+        font-size: 1.125rem !important;
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+        line-height: 1 !important;
+      }
+
+      &:hover:not(.dx-state-disabled) {
+        background-color: var(--modus-wc-color-fill-input-hover, #f6f6f7) !important;
+      }
+
+      &:active:not(.dx-state-disabled) {
+        background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
+      }
+    }
+
+    .dx-clear-button-area {
+      .dx-icon-clear {
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+        font-size: 0.875rem;
+      }
+
+      &:hover {
+        background-color: var(--modus-wc-color-fill-input-hover, #f6f6f7) !important;
+      }
+    }
+
+    &:hover:not(.dx-state-disabled) {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #0063a3) !important;
+        background-color: var(--modus-wc-color-fill-input-hover, #f9fafb) !important;
+      }
+    }
+
+    &.dx-state-focused {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow:
+          inset 0 0 0 1px var(--modus-wc-color-primary, #0063a3),
+          0 0 0 2px var(--modus-wc-color-primary-light, #cce7f5) !important;
+      }
+    }
+
+    // Red border only when invalid badge is explicitly active.
+    &.dx-invalid.dx-show-invalid-badge,
+    &.dx-state-invalid.dx-show-invalid-badge {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #da212c) !important;
+      }
+
+      &.dx-state-focused .dx-dropdowneditor-input-wrapper {
+        box-shadow:
+          inset 0 0 0 1px var(--modus-wc-color-danger, #da212c),
+          0 0 0 2px var(--modus-wc-color-danger-light, #fcd9db) !important;
+      }
+    }
+
+    // Keep neutral border when invalid state exists without badge UI.
+    &.dx-invalid:not(.dx-show-invalid-badge),
+    &.dx-state-invalid:not(.dx-show-invalid-badge) {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
+      }
+    }
+
+    &.dx-state-disabled {
+      .dx-dropdowneditor-input-wrapper {
+        background-color: var(--modus-wc-color-gray-1, #f1f1f6) !important;
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-gray-4, #cbcdd6) !important;
+        cursor: not-allowed !important;
+      }
+
+      .dx-texteditor-input {
+        color: var(--modus-wc-color-gray-6, #6a6e79) !important;
+        cursor: not-allowed !important;
+      }
+
+      .dx-dropdowneditor-button::before {
+        color: var(--modus-wc-color-gray-5, #90939f) !important;
+      }
+    }
+  }
+}
+
+@mixin dx-datebox-modus-dark {
+  .dx-datebox {
+    .dx-dropdowneditor-input-wrapper {
+      background-color: var(--modus-wc-color-fill-input, #2a2a2a) !important;
+      box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #464b52) !important;
+    }
+
+    &:hover:not(.dx-state-disabled) {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #4da6ff) !important;
+        background-color: var(--modus-wc-color-fill-input-hover, #333333) !important;
+      }
+    }
+
+    &.dx-state-focused {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow:
+          inset 0 0 0 1px var(--modus-wc-color-primary, #4da6ff),
+          0 0 0 2px rgba(77, 166, 255, 0.3) !important;
+      }
+    }
+
+    .dx-texteditor-input {
+      color: var(--modus-wc-color-base-content, #e0e0e0) !important;
+
+      &::placeholder {
+        color: var(--modus-wc-color-base-content-secondary, #b7b9c3) !important;
+      }
+    }
+
+    .dx-dropdowneditor-button::before,
+    .dx-clear-button-area .dx-icon-clear {
+      color: var(--modus-wc-color-base-content-secondary, #b7b9c3) !important;
+    }
+
+    &.dx-invalid.dx-show-invalid-badge,
+    &.dx-state-invalid.dx-show-invalid-badge {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #ff6b6b) !important;
+      }
+
+      &.dx-state-focused .dx-dropdowneditor-input-wrapper {
+        box-shadow:
+          inset 0 0 0 1px var(--modus-wc-color-danger, #ff6b6b),
+          0 0 0 2px rgba(255, 107, 107, 0.3) !important;
+      }
+    }
+  }
+}

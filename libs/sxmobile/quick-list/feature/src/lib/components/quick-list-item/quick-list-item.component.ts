@@ -48,8 +48,8 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
   }
 
   constructor(
-    private quickListFacade: SxmobileQuickListFacade,
-    private customToastControlService: CustomToastControlService
+    private readonly quickListFacade: SxmobileQuickListFacade,
+    private readonly customToastControlService: CustomToastControlService
   ) {}
 
   get isCommentVisible(): boolean {

@@ -1,4 +1,4 @@
-import { QueryList, signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, QueryList, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
@@ -17,8 +17,11 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
+  CountTakeoffAnnotationGroup,
   CrudOperation,
   DescriptionByTakeoffIds,
+  ManualCountTakeoffAnnotationGroup,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -37,7 +40,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -53,7 +55,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
-import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -82,7 +83,6 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
-  let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
   let mepAuthenticationApi: AuthenticateApi;
   let gridRefreshService: GridRefreshService;
@@ -176,7 +176,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     linkedViewService = MockService(LinkedViewService, {
       get linkingProgress$() {
-        return of(LinkedViewStep.notStarted);
+        return of(undefined);
       },
     });
     spyOnAllFunctions(linkedViewService);
@@ -231,17 +231,13 @@ describe('GraphicalTakeoffComponent', () => {
       clearSelectedAnnotations: jest.fn(),
       persistGroups: jest.fn(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
-      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
     });
 
     mepDialogService = MockService(MepDialogService, {
       deleteConfirmation: () => ({
         afterClosed$: EMPTY,
       }),
-    });
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -298,12 +294,11 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -753,7 +748,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -794,7 +789,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -808,7 +803,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
         createComponent();
         component.isScaleSet = true;
@@ -835,7 +830,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -860,7 +855,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
       component.isBottomPanelOpen = true;
@@ -879,44 +874,38 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     [
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: true },
+      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
@@ -1112,6 +1101,14 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Assemblies);
     });
 
+    it('should show specialized takeoff component on bottom panel when Specialized tab is clicked', () => {
+      component.setActiveContainer(TakeoffContainerType.Specialized);
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Specialized);
+    });
+
     it('should set isBottomPanelVisible on true when toolbar item changes and isBottomPanelVisible is false', () => {
       component.isBottomPanelVisible.set(false);
       component.closeAndDisableBottomPanel();
@@ -1147,6 +1144,7 @@ describe('GraphicalTakeoffComponent', () => {
       { containerType: TakeoffContainerType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
       { containerType: TakeoffContainerType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
       { containerType: TakeoffContainerType.Recommended, toolbarOption: ToolbarOptions.Recommended },
+      { containerType: TakeoffContainerType.Specialized, toolbarOption: ToolbarOptions.Specialized },
     ].forEach(({ containerType, toolbarOption }) => {
       it('should set the activeContainer correctly when calling openAndEnableBottomPanel', () => {
         createComponent();
@@ -1525,7 +1523,7 @@ describe('GraphicalTakeoffComponent', () => {
             estimateId: 'estimateId',
             sourceName: 'receptacles',
             drawingId: 'drawing-1',
-          } as AnnotationGroup;
+          } as CountTakeoffAnnotationGroup;
           const annotationGroupPersistenceData = {
             groupsToSave: [annotationGroup],
             groupIdsToDelete: [],
@@ -1613,7 +1611,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         it('should stop the spinner when linkErrorInformation$ emits', () => {
           stateService.linkSuccessResult$ = EMPTY;
-          takeoffOrchestratorApi.linkErrorInformation$ = of({ linkErrorInformation: { errorMessage: 'error' } });
+          takeoffOrchestratorApi.linkErrorInformation$ = of(undefined);
 
           const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           const component = fixture.componentInstance;
@@ -1701,7 +1699,7 @@ describe('GraphicalTakeoffComponent', () => {
                 },
               },
             ],
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           const component = fixture.componentInstance;
@@ -1751,155 +1749,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       describe('when there is more than 1 group to create/to update that should not be committed', () => {
-        it('should update line items for linked annotations groups and persist any unlinked annotations when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
-          const linkedAnnotationGroupToCreate: AnnotationGroup = {
-            id: 'linkedCreateId',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup;
-          const linkedAnnotationGroupToUpdate: AnnotationGroup = {
-            id: 'linkedUpdateId',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup;
-          const unlinkedAnnotationGroupToCreate: AnnotationGroup = {
-            id: 'unlinkedCreateId',
-            estimateId: 'estimate1Id',
-          } as AnnotationGroup;
-          const unlinkedAnnotationGroupToUpdate: AnnotationGroup = {
-            id: 'unlinkedUpdateId',
-            estimateId: 'estimate1Id',
-          } as AnnotationGroup;
-
-          const sourcePersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [
-              linkedAnnotationGroupToCreate,
-              linkedAnnotationGroupToUpdate,
-              unlinkedAnnotationGroupToCreate,
-              unlinkedAnnotationGroupToUpdate,
-            ],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-
-          const linkedPersistenceData = [
-            {
-              itemIds: [],
-              annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToCreate,
-                countedCount: 1,
-                countedLength: 2,
-              },
-            },
-            {
-              itemIds: [],
-              annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToUpdate,
-                countedCount: 3,
-                countedLength: 4,
-              },
-            },
-          ];
-          const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-
-          jest
-            .spyOn(featureFlagsApi, 'getFlagStatus')
-            .mockImplementation((flag) =>
-              flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
-            );
-          jest
-            .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
-            .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
-          jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
-          jest.spyOn(annotationsApi, 'persistGroups').mockImplementation();
-
-          const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-            annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
-
-          createComponent();
-          linkedAnnotationGroupsPersistenceRequiresHandling$.next(sourcePersistenceData);
-
-          expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(
-            sourcePersistenceData
-          );
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledWith(
-            linkedPersistenceData
-          );
-          expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
-          expect(annotationsApi.persistGroups).toHaveBeenCalledWith(unlinkedPersistenceData);
-        });
-
-        it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
-          const createGroups: AnnotationGroup[] = [
-            { id: 'create2', estimateId: 'estimate1Id', estimateLineItemId: 'estimateLineItemId' } as AnnotationGroup,
-            { id: 'create3', estimateId: 'estimate1Id', estimateLineItemId: 'estimateLineItemId' } as AnnotationGroup,
-          ];
-          const updateGroups: AnnotationGroup[] = [
-            { id: 'update1', estimateId: 'estimate1Id', estimateLineItemId: 'estimateLineItemId' } as AnnotationGroup,
-          ];
-          const sourcePersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [...createGroups, ...updateGroups],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-
-          const linkedPersistenceData = [
-            {
-              itemIds: [],
-              annotationDetails: { annotationGroup: createGroups[0], countedCount: 1, countedLength: 2 },
-            },
-            {
-              itemIds: [],
-              annotationDetails: { annotationGroup: createGroups[1], countedCount: 5, countedLength: 6 },
-            },
-            {
-              itemIds: [],
-              annotationDetails: { annotationGroup: updateGroups[0], countedCount: 3, countedLength: 4 },
-            },
-          ];
-          const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-          jest
-            .spyOn(featureFlagsApi, 'getFlagStatus')
-            .mockImplementation((flag) =>
-              flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
-            );
-          jest
-            .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
-            .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
-          jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
-          jest.spyOn(annotationsApi, 'persistGroups').mockImplementation();
-
-          const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-            annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
-
-          createComponent();
-          linkedAnnotationGroupsPersistenceRequiresHandling$.next(sourcePersistenceData);
-
-          expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(
-            sourcePersistenceData
-          );
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledWith(
-            linkedPersistenceData
-          );
-          expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
-          expect(annotationsApi.persistGroups).toHaveBeenCalledWith(unlinkedPersistenceData);
-        });
-
-        it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
+        it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined', () => {
           const linkedAnnotationGroupsToUpdate = [
             {
               id: 'annotationGroup1Id',
@@ -1951,12 +1801,6 @@ describe('GraphicalTakeoffComponent', () => {
             .mockReturnValue(updateTakeoffInformation);
 
           jest.spyOn(graphicalTakeoffFacade, 'updateTakeoff').mockImplementation();
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-            if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
-              return signal(true);
-            }
-            return signal(false);
-          });
 
           createComponent();
 
@@ -1981,7 +1825,7 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'annotationGroupId',
           estimateId: 'estimateId',
           estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup;
+        } as TakeoffAnnotationGroup;
 
         const selectedEstimateId = signal('selectedEstimateId');
 
@@ -2184,14 +2028,12 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
       [
-        { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
-        { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
+        { linkedViewStep: LinkedViewStep.addingFirstLink, expectedResults: [true, false] },
+        { linkedViewStep: LinkedViewStep.addingSecondLink, expectedResults: [true, false] },
         { linkedViewStep: undefined, expectedResults: [false, true] },
       ].forEach((testCase) => {
         it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
-          const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+          const linkingProgress$ = new BehaviorSubject(undefined);
           jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(linkingProgress$);
 
           createComponent();
@@ -2462,6 +2304,7 @@ describe('GraphicalTakeoffComponent', () => {
         TakeoffContainerType.HVAC,
         TakeoffContainerType.Library,
         TakeoffContainerType.Recommended,
+        TakeoffContainerType.Specialized,
       ].forEach((testCase) => {
         it(`should set the ${testCase} container`, () => {
           createComponent();

@@ -55,10 +55,10 @@ export class RequestLicenseFormComponent implements OnInit, OnDestroy {
   protected readonly FormValidTypes = FormValidTypes;
 
   constructor(
-    private authFacade: MepAuthenticateFacade,
-    private formBuilder: FormBuilder,
-    private requestLicenseService: RequestLicenseService,
-    private requestLicenseFacade: Vendorweb3dRequestLicenseFacade
+    private readonly authFacade: MepAuthenticateFacade,
+    private readonly formBuilder: FormBuilder,
+    private readonly requestLicenseService: RequestLicenseService,
+    private readonly requestLicenseFacade: Vendorweb3dRequestLicenseFacade
   ) {}
 
   ngOnInit() {

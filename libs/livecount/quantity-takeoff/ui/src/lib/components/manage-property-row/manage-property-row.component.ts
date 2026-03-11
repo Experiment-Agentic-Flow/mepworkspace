@@ -28,6 +28,7 @@ export class ManagePropertyRowComponent {
   @Input() isActiveList: boolean;
   @Input() modelList: FilterableItem[] = [];
   @Input() propertySetsList: FilterableItem[] = [];
+  @Input() propertyTypesList: FilterableItem[] = [];
 
   @Output() itemStateChanged = new EventEmitter<string>();
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();

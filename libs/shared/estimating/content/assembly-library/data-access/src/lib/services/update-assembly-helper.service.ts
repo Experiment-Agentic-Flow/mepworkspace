@@ -146,6 +146,8 @@ export class UpdateAssemblyHelperService {
         assemblyItemCalculationBase: component.calculationType,
         itemProps: {
           isQuotedItem: component.isQuotedItem,
+          upc: component.upc,
+          tsi: component.tsi,
         },
       } as ContentItem;
     });
@@ -183,6 +185,7 @@ export class UpdateAssemblyHelperService {
           sizeString: item.size,
           unitPrice: item.unitPrice,
           upc: item.itemProps?.upc,
+          tsi: item.itemProps?.tsi,
         }) as DesignationComponent
     );
   }

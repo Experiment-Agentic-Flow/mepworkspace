@@ -56,7 +56,7 @@ export class UploadsGridComponent implements OnInit {
   pdfBytes: ArrayBuffer | null = null;
   isDownloading: boolean = false;
   previewFileName: string | null = null;
-  documentTypeHeaderFilter = DocumentTypeHeaderFilter; 
+  documentTypeHeaderFilter = DocumentTypeHeaderFilter;
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
@@ -69,10 +69,14 @@ export class UploadsGridComponent implements OnInit {
     this.subscribeToToggleSearch();
     this.subscribeToDownload();
     this.subscribeToFilePreview();
-    this.dataSource = this.uploadsFacade.getGridDataSource((count) => {
-      this.totalResultCount = count;
-      this.totalResultCountChange.emit(count);
-    });
+    this.dataSource = this.uploadsFacade.getGridDataSource(
+      (count) => {
+        this.totalResultCount = count;
+        this.totalResultCountChange.emit(count);
+      },
+      undefined,
+      () => this.extractDocumentTypeFilter()
+    );
   }
 
   onGridContentReady() {
@@ -152,6 +156,24 @@ export class UploadsGridComponent implements OnInit {
         this.pdfBytes = previewFile;
       }
     });
+  }
+
+  extractDocumentTypeFilter(): string | undefined {
+    const excluded = this.dataGrid?.instance?.columnOption('documentType', 'filterValues') as
+      | string[]
+      | null
+      | undefined;
+      
+    if (!excluded?.length) {
+      return;
+    }
+
+    const included = DocumentTypeHeaderFilter.filter((filter) => !excluded.includes(filter.value));
+    if (!included.length) {
+      return;
+    }
+
+    return included.map((filter) => `documentTypes=${encodeURIComponent(filter.value)}`).join('&');
   }
 
   closePdfPreviewPopup(): void {

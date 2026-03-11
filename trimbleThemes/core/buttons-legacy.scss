@@ -10,7 +10,7 @@
   border-radius: 2px;
 
   background-color: colors.$col_blue;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
 
   &:hover {
     background-color: colors.$col_blue_light;
@@ -26,8 +26,8 @@
   }
 
   &.specialty-color {
-    background-color: colors.$col_trimble_yellow;
-    color: colors.$col_trimble_gray;
+    background-color: colors.$col_yellow;
+    color: colors.$col_trimble_brand_neutral_gray;
 
     &:hover {
       background-color: colors.$col_yellow_dark;
@@ -35,12 +35,12 @@
 
     &:focus {
       outline: none;
-      background-color: colors.$col_yellow_dark_2;
+      background-color: colors.$col_yellow_dark;
     }
   }
 
   &.outlined {
-    background-color: colors.$col_blue_pale_2;
+    background-color: colors.$col_blue_pale;
     color: colors.$col_blue_dark;
     border: 1px solid colors.$col_blue_dark;
 

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { DuplicateOptions, EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -114,7 +114,12 @@ describe('HcuiEstimateDataService', () => {
   describe('copyEstimate', () => {
     it('should make a httpClient POST request with correct URL to copy estimate endpoint', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
+      const duplicateOptions = {
+        copyCloseout: true,
+        copyDrawings: true,
+        copyEstimateLineItems: false,
+        copyEstimateWbs: false,
+      } as DuplicateOptions;
       const estimateToCreate = {
         transactionId: 'transactionId',
         generateNewProject: false,
@@ -128,6 +133,7 @@ describe('HcuiEstimateDataService', () => {
           physicalDrawings: [{ id: 'drawing1', name: 'Drawing 1' }],
         } as HcuiEstimate,
         customerForest: 'customerForestId',
+        duplicateOptions: duplicateOptions,
       } as EstimateToCreate;
 
       service.copyEstimateWithTakeoff(estimateToCreate).subscribe();
@@ -148,6 +154,7 @@ describe('HcuiEstimateDataService', () => {
       expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
       expect(requestResult.request.body.workBreakdownTreeList).toEqual([{ id: '1', name: 'Phase' }]);
       expect(requestResult.request.body.physicalDrawings).toEqual([{ id: 'drawing1', name: 'Drawing 1' }]);
+      expect(requestResult.request.body.options.duplicateOptions).toEqual(duplicateOptions);
     });
   });
 });

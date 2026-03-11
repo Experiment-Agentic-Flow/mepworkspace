@@ -9,8 +9,8 @@ import { ManufacturersData } from '@hcworkspace/vendorweb3d/manufacturers/model'
 })
 export class ManufacturersService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   getManufacturers(

@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, input, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ChallengeService, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
@@ -26,9 +26,9 @@ export class ReportFittingIssuesPopupFormComponent implements OnInit {
   }
 
   constructor(
-    private formBuilder: FormBuilder,
-    private challengeService: ChallengeService,
-    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
+    private readonly formBuilder: FormBuilder,
+    private readonly challengeService: ChallengeService,
+    private readonly fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
   ) {}
 
   ngOnInit() {

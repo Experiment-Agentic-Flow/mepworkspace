@@ -9,7 +9,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/electricaldomain/protectivedevice/data-access/jest.config.ts"
+        "jestConfig": "libs/electricaldomain/protectivedevice/data-access/jest.config.ts",
+        "tsConfig": "libs/electricaldomain/protectivedevice/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/electricaldomain-protectivedevice-data-access"]
     }

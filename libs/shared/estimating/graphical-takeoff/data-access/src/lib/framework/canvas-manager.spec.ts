@@ -9,7 +9,10 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CalibrationKnownLength,
+  CircleStyle,
   ImageName,
+  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -20,11 +23,8 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -38,6 +38,8 @@ import {
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -57,7 +59,7 @@ import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import AnnotationSaveProcessor from './core/annotation-save-processor';
+import { AnnotationSaveProcessor } from './core/annotation-save-processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
@@ -80,7 +82,6 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolHandler } from './tools/tool.handler';
 import { CanvasToolsHandler } from './tools/tools.handler';
-import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
@@ -92,7 +93,6 @@ describe('CanvasManager', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
-  let canvasStyleMapper: CanvasStyleMapper;
   let canvasToolHandlersProvider: CanvasToolHandlersProvider;
   let canvasToolsHandler: CanvasToolsHandler;
   let connection: Connection;
@@ -109,7 +109,7 @@ describe('CanvasManager', () => {
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -139,8 +139,6 @@ describe('CanvasManager', () => {
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
-
-    canvasStyleMapper = MockService(CanvasStyleMapper);
 
     canvasToolHandlersProvider = MockService(CanvasToolHandlersProvider);
     spyOnAllFunctions(canvasToolHandlersProvider);
@@ -246,12 +244,12 @@ describe('CanvasManager', () => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings() {
         return signal({ polarModeEnabled: false } as CanvasSettings);
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     fabric.MepCanvas ||= function () {} as any;
     jest.spyOn(fabric, 'MepCanvas').mockImplementation(function () {
@@ -335,7 +333,6 @@ describe('CanvasManager', () => {
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
-        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: CanvasToolHandlersProvider, useValue: canvasToolHandlersProvider },
         { provide: CanvasToolsHandler, useValue: canvasToolsHandler },
         { provide: Connection, useValue: connection },
@@ -352,7 +349,7 @@ describe('CanvasManager', () => {
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -462,7 +459,7 @@ describe('CanvasManager', () => {
     });
 
     it('should set polar mode', async () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
         signal({
           polarModeEnabled: true,
         } as CanvasSettings)
@@ -634,40 +631,6 @@ describe('CanvasManager', () => {
       canvasManager.bindConnectedObjects(objects);
 
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
-    });
-  });
-
-  describe('pauseActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to true', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.pauseActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
-        false
-      );
-    });
-  });
-
-  describe('resumeActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to false', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resumeActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false },
-        false
-      );
     });
   });
 
@@ -1156,7 +1119,6 @@ describe('CanvasManager', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'resumeActiveTool');
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1164,7 +1126,6 @@ describe('CanvasManager', () => {
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
-        expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
 
@@ -1816,7 +1777,7 @@ describe('CanvasManager', () => {
         style: {
           id: '1',
           name: 'style1',
-          pointStyle: 'arrow',
+          pointStyle: CircleStyle.cross,
           strokeWidth: 1,
           highlighterWidth: 2,
           linePattern: LinePatternType.DashDot,
@@ -1824,10 +1785,9 @@ describe('CanvasManager', () => {
           lineColor: 'blue',
           highlighterColor: 'yellow',
           pointText: 'text1',
-          transparency: 0.5,
+          transparency: 0,
           pointColor: 'green',
           fillColor: 'red',
-          opacity: 1,
           symbolPointId: 'id1',
         },
         layerId: 'layerId',
@@ -1841,23 +1801,6 @@ describe('CanvasManager', () => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
         (objectFactory.buildCircle as jest.Mock).mockReturnValue(fabricCircle);
 
-        jest.spyOn(canvasStyleMapper, 'mapToCanvasProperties').mockReturnValue({
-          baseFill: 'red',
-          baseStroke: 'blue',
-          strokeWidth: 1,
-          baseVertexStroke: 'green',
-          highlighterColor: 'yellow',
-          highlighterWidth: 2,
-          linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-          styleId: '1',
-          circleStyle: 'arrow',
-          radius: 3,
-          transparency: 0.5,
-          pointText: 'text1',
-          opacity: 1,
-          symbolPointId: 'id1',
-        });
-
         jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
       });
 
@@ -1867,25 +1810,18 @@ describe('CanvasManager', () => {
 
         const options = { actionType: ActionType.createGroup };
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach((result) => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
             strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
             styleId: '1',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
@@ -1908,25 +1844,18 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach((result) => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
             strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
             styleId: '1',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
@@ -1953,25 +1882,18 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach(() => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
             strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
             styleId: '1',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
@@ -1998,26 +1920,19 @@ describe('CanvasManager', () => {
 
         canvasManager.drawSearchResults(resultsToDraw);
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach((result) => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
-            strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            strokeWidth: 1,
             styleId: '1',
             takeoffId: 'takeoffId',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
@@ -3087,23 +3002,25 @@ describe('CanvasManager', () => {
     });
 
     it('should load new annotations on the canvas and remove old ones', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       // Wrap raw annotation objects into annotation group expected by loadAnnotations()
       const annotationGroups = <AnnotationGroup[]>[
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3124,22 +3041,24 @@ describe('CanvasManager', () => {
     });
 
     it('should load annotations on the canvas and select previously selected objects by id', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3165,22 +3084,24 @@ describe('CanvasManager', () => {
     });
 
     it('should load annotations on the canvas and select only one previously selected object by id', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3207,7 +3128,7 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
@@ -3235,16 +3156,18 @@ describe('CanvasManager', () => {
     });
 
     it('should disable takeoffs when loading annotations if takeoffEditing is disabled', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = [
         {
@@ -3281,16 +3204,18 @@ describe('CanvasManager', () => {
     it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', async function () {
       ActiveCanvas.detached = false;
 
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = [
         {
@@ -3326,8 +3251,9 @@ describe('CanvasManager', () => {
     });
 
     it(`should set the workspaces position to 'Send To Back'`, async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
 
@@ -3638,11 +3564,13 @@ describe('CanvasManager', () => {
     it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async () => {
       jest.useFakeTimers();
 
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
@@ -3661,12 +3589,12 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear();
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      const annotationGroups = <AnnotationGroup[]>[
+      const annotationGroups = [
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
-        },
+          annotations: objects as LengthTakeoffAnnotation[],
+        } as LengthTakeoffAnnotationGroup,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue([]);
       await canvasManager.loadAnnotations(annotationGroups);
@@ -3685,14 +3613,16 @@ describe('CanvasManager', () => {
     });
 
     it('should not remove any review circles', async () => {
-      const oldAnnotationObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldAnnotationObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
       const oldReviewCircle = { id: 3, groupType: MiscFabricGroupType.reviewCircle } as FabricReviewCircle;
       const oldMissedSymbol = { id: 5, groupType: MiscFabricGroupType.autocountMissedSymbol } as FabricReviewCircle;
 
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [
         oldMissedSymbol,
@@ -3714,7 +3644,7 @@ describe('CanvasManager', () => {
         } as any,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(
-        canvasManager.enlivenObjects(objects)
+        JSON.parse(JSON.stringify(objects))
       );
       await canvasManager.loadAnnotations(annotationGroups2);
 

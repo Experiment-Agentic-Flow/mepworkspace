@@ -14,8 +14,8 @@ export class RequestLicenseComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   pageMode: PageMode = PAGE_MODE_FORM;
   constructor(
-    private requestLicenseFacade: Vendorweb3dRequestLicenseFacade,
-    private router: Router
+    private readonly requestLicenseFacade: Vendorweb3dRequestLicenseFacade,
+    private readonly router: Router
   ) {}
 
   ngOnInit() {

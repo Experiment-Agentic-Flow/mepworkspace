@@ -378,6 +378,8 @@ export class AssemblyLibrarySearchService {
         },
       },
       catalog: Catalog.ItemLibrary,
+      upc: contentListItem.itemProps?.upc,
+      tsi: contentListItem.itemProps?.tsi,
     } as LengthCountAssemblyComponent;
   }
 

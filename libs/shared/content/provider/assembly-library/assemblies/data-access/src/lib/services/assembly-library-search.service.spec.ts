@@ -30,7 +30,7 @@ describe('AssemblyLibrarySearchService', () => {
       providers: [
         AssemblyLibrarySearchService,
         { provide: LIST_MANAGEMENT_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
-         { provide: ASSEMBLY_BASE_URI, useFactory: () => 'https://assemblyService.com' },
+        { provide: ASSEMBLY_BASE_URI, useFactory: () => 'https://assemblyService.com' },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
@@ -314,7 +314,9 @@ describe('AssemblyLibrarySearchService', () => {
 
       const emits = [];
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getFoldersByParentId(parentId, [categoryId, categoryRegion]).subscribe((response) => emits.push(response));
+      subject
+        .getFoldersByParentId(parentId, [categoryId, categoryRegion])
+        .subscribe((response) => emits.push(response));
 
       const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
       const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&Categories=${categoryRegion}&ParentId=${parentId}`;
@@ -367,7 +369,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should get folders by the parent id with entityId', () => {
-     const httpTestingController = TestBed.inject(HttpTestingController);
+      const httpTestingController = TestBed.inject(HttpTestingController);
       const listManagerBaseURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
       const categoryId = 'Estimating:Assemblies';
       const assemblies = 'Estimating%3AAssemblies';
@@ -392,7 +394,9 @@ describe('AssemblyLibrarySearchService', () => {
 
       const emits = [];
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getFoldersByParentId(parentId, [categoryId], null, entityId).subscribe((response) => emits.push(response));
+      subject
+        .getFoldersByParentId(parentId, [categoryId], null, entityId)
+        .subscribe((response) => emits.push(response));
 
       const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
       const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&ParentId=${parentId}&EntityId=${entityId}`;
@@ -443,12 +447,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
-            assemblyType: 'C'
+            assemblyType: 'C',
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
-            assemblyType: 'LnC'
+            assemblyType: 'LnC',
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -487,7 +491,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-2',
             name: 'description-2',
-            assemblyType: 'LnC'
+            assemblyType: 'LnC',
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -559,12 +563,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
-            assemblyType: 'C'
+            assemblyType: 'C',
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
-            assemblyType: 'LnC'
+            assemblyType: 'LnC',
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -779,7 +783,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 5.1,
+                [LaborUnits.Labor2]: 5.1 * 1.25,
+                [LaborUnits.Labor3]: 5.1 * 1.5,
+              },
             },
           },
           {
@@ -810,7 +818,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 10.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0, [LaborUnits.Labor2]: 10.0 * 1.25, [LaborUnits.Labor3]: 10.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 10.0,
+                [LaborUnits.Labor2]: 10.0 * 1.25,
+                [LaborUnits.Labor3]: 10.0 * 1.5,
+              },
             },
           },
           {
@@ -841,7 +853,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
           {
@@ -872,7 +888,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
         ],
@@ -921,7 +941,7 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.url).toEqual(expectedUrl);
     });
 
-     it('should return emptyResponse if assembly items are returned as null', () => {
+    it('should return emptyResponse if assembly items are returned as null', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const assemblyId = 'assembly-id';
       const pageSize = 100;
@@ -1080,7 +1100,11 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'accubid',
               value: 5.1,
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 5.1,
+                [LaborUnits.Labor2]: 5.1 * 1.25,
+                [LaborUnits.Labor3]: 5.1 * 1.5,
+              },
             },
             isQuotedItem: false,
           },
@@ -1115,6 +1139,63 @@ describe('AssemblyLibrarySearchService', () => {
             isQuotedItem: true,
           },
         ],
+      });
+    });
+
+    describe('UPC and TSI mapping', () => {
+      it('should map upc and tsi fields from ContentListItem to LengthCountAssemblyComponent', () => {
+        const contentSearchService = TestBed.inject(ContentListManagementService);
+        const coontentListItemsByIds: ContentListItemsByIdsResponse = {
+          itemCount: 1,
+          missingCount: 0,
+          requestedCount: 1,
+          items: [
+            {
+              id: '1',
+              description: 'Test Component',
+              itemProps: {
+                size: '1/2"',
+                priceQuantity: 0,
+                laborQuantity: 0,
+                measureType: 'Count',
+                unitPrice: 1,
+                laborHours: 1,
+                labor2Hours: 2,
+                labor3Hours: 3,
+                necaNormal: 4,
+                necaDifficult: 5,
+                necaVeryDifficult: 6,
+                upc: '123456789012',
+                tsi: 'TSI-12345',
+              },
+              listId: '1',
+              source: AssemblyItemSourceType.ContentListManager,
+              sourceIdentifier: '1',
+            },
+          ],
+        } as ContentListItemsByIdsResponse;
+
+        jest.spyOn(contentSearchService, 'getItemsByIds').mockReturnValue(of(coontentListItemsByIds));
+
+        const subject = TestBed.inject(AssemblyLibrarySearchService);
+        const assembly = {
+          items: [
+            {
+              sourceId: '1',
+              source: AssemblyItemSourceType.ContentListManager,
+              quantity: 1,
+              frequency: 1,
+              calculationBase: CalculationBaseType.Count,
+              isQuotedItem: false,
+            } as any,
+          ],
+        } as LengthCountAssemblyDetail;
+
+        const emits = [];
+        subject.loadAssemblyComponentDetails(assembly).subscribe((results) => emits.push(results));
+
+        expect(emits[0].items[0].upc).toEqual('123456789012');
+        expect(emits[0].items[0].tsi).toEqual('TSI-12345');
       });
     });
 
@@ -1202,7 +1283,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 5.1,
+                [LaborUnits.Labor2]: 5.1 * 1.25,
+                [LaborUnits.Labor3]: 5.1 * 1.5,
+              },
             },
           },
         ],
@@ -1403,7 +1488,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 5.1,
+                [LaborUnits.Labor2]: 5.1 * 1.25,
+                [LaborUnits.Labor3]: 5.1 * 1.5,
+              },
             },
           },
         ],
@@ -1664,7 +1753,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 5.1,
+                [LaborUnits.Labor2]: 5.1 * 1.25,
+                [LaborUnits.Labor3]: 5.1 * 1.5,
+              },
             },
           },
           {
@@ -1695,7 +1788,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 10.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0, [LaborUnits.Labor2]: 10.0 * 1.25, [LaborUnits.Labor3]: 10.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 10.0,
+                [LaborUnits.Labor2]: 10.0 * 1.25,
+                [LaborUnits.Labor3]: 10.0 * 1.5,
+              },
             },
           },
           {
@@ -1726,7 +1823,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
           {
@@ -1757,7 +1858,11 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
         ],
@@ -1806,7 +1911,7 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.url).toEqual(expectedUrl);
     });
 
-     it('should return emptyResponse if assembly items are returned as null', () => {
+    it('should return emptyResponse if assembly items are returned as null', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const assemblyId = 'assembly-id';
       const pageSize = 100;
@@ -1844,7 +1949,7 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.url).toEqual(expectedUrl);
     });
   });
-  
+
   describe('getSeededAssembliesByKeywordSearch', () => {
     it('should make a request to the API endpoint and convert the results to a search response', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -1889,7 +1994,9 @@ describe('AssemblyLibrarySearchService', () => {
       } as AssemblyLibrarySearchResponse;
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getSeededAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
+      subject
+        .getSeededAssembliesByKeywordSearch(pageNumber, size, searchString)
+        .subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
       const expectedUrl = `https://assemblyService.com/seededassemblies/search`;
@@ -1919,7 +2026,9 @@ describe('AssemblyLibrarySearchService', () => {
       } as AssemblyLibrarySearchResponse;
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getSeededAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
+      subject
+        .getSeededAssembliesByKeywordSearch(pageNumber, size, searchString)
+        .subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
       const expectedUrl = `https://assemblyService.com/seededassemblies/search`;
@@ -1973,12 +2082,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'seeded description-1',
-            assemblyType: 'C'
+            assemblyType: 'C',
           },
           {
             assemblyId: 'id-2',
             name: 'seeded description-2',
-            assemblyType: 'LnC'
+            assemblyType: 'LnC',
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -2017,7 +2126,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-2',
             name: 'seeded description-2',
-            assemblyType: 'LnC'
+            assemblyType: 'LnC',
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -2089,12 +2198,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'seeded description-1',
-            assemblyType: 'C'
+            assemblyType: 'C',
           },
           {
             assemblyId: 'id-2',
             name: 'seeded description-2',
-            assemblyType: 'LnC'
+            assemblyType: 'LnC',
           },
         ] as LengthCountAssemblyDetail[],
       });

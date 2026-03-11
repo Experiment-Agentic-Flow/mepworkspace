@@ -13,12 +13,12 @@ export class DownloadNotificationsService {
   productIdsSubject = new BehaviorSubject<number[]>(null);
   productIds$ = this.productIdsSubject.asObservable();
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    private toastControlService: ToastControlService,
-    private downloadFilesService: DownloadFilesService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+    private readonly toastControlService: ToastControlService,
+    private readonly downloadFilesService: DownloadFilesService,
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade
   ) {}
 
   initDownloadFilesFailedNotification(): void {

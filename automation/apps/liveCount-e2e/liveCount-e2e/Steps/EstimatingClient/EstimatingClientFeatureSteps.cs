@@ -83,7 +83,6 @@ namespace liveCount_e2e.Steps.EstimatingClient
       _debugToolsSidePanelPage.ClickDebugToolsButton();
       _debugToolsSidePanelPage.ClickFilterAnnotationsByIdButton();
       _canvasLeftHandNavigationToolbarPage.ClickFilterAnnotationsPanelButton();
-      _waitHelper.PowerNap("medium");
     }
 
     [When(@"the estimator unlinks a linked length annotation")]
@@ -102,7 +101,6 @@ namespace liveCount_e2e.Steps.EstimatingClient
       _debugToolsSidePanelPage.ClickDebugToolsButton();
       _debugToolsSidePanelPage.ClickSelectTakeoffButton();
       _debugToolsSidePanelPage.ClickUnlinkTakeoffAnnotationButton();
-      _waitHelper.PowerNap("medium");
     }
   }
 }

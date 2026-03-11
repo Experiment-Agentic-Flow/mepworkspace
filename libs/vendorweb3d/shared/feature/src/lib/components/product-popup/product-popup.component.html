@@ -4,44 +4,45 @@
   </div>
 
   <div class="popup-content-container" popup-body>
-    <mep-product-popup-files
-      *ngIf="productFilesList.length; else noData"
-      [files]="productFilesList"
-      [hasExtendedAccess]="hasExtendedAccess"
-      [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
-      [isDownloading]="isDownloading"
-      (add)="addFilesToDownloadList($event)"
-      (download)="initiateFileDownload($event)"
-    ></mep-product-popup-files>
+    @if (productFilesList.length) {
+      <mep-product-popup-files
+        [files]="productFilesList"
+        [hasBasicAccess]="hasBasicAccess"
+        [hasExtendedAccess]="hasExtendedAccess"
+        [isDownloading]="isDownloading"
+        (add)="addFilesToDownloadList($event)"
+        (download)="initiateFileDownload($event)"
+      ></mep-product-popup-files>
+    } @else {
+      <div class="no-data">
+        <img src="assets/images/icons/search-file-icon.svg" alt="No files found" />
+        <p class="no-data-message">No files available on this product</p>
+      </div>
+    }
     <div>
       <div class="actions-container">
-        <mep-product-popup-actions
-          *ngIf="productFilesList.length"
-          class="actions"
-          [hasExtendedAccess]="hasExtendedAccess"
-          [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
-          [isDownloading]="isDownloading"
-          [isDownloadingSingleFile]="isDownloadingSingleFile"
-          [toastNotification]="showToastNotification"
-          (add)="addFilesToDownloadList($event)"
-          (download)="initiateFileDownload($event)"
-        ></mep-product-popup-actions>
+        @if (productFilesList.length) {
+          <mep-product-popup-actions
+            class="actions"
+            [hasBasicAccess]="hasBasicAccess"
+            [hasExtendedAccess]="hasExtendedAccess"
+            [isDownloading]="isDownloading"
+            [isDownloadingSingleFile]="isDownloadingSingleFile"
+            [toastNotification]="showToastNotification"
+            (add)="addFilesToDownloadList($event)"
+            (download)="initiateFileDownload($event)"
+          ></mep-product-popup-actions>
+        }
       </div>
-      <mep-toast
-        *ngIf="showToastNotification"
-        [toastConfig]="toastConfig"
-        (showToastNotificationChange)="showToastNotificationChange($event)"
-        (reviewList)="openDownloadList()"
-        (reviewHistory)="openDownloadHistory()"
-      >
-      </mep-toast>
+      @if (showToastNotification) {
+        <mep-toast
+          [toastConfig]="toastConfig"
+          (showToastNotificationChange)="showToastNotificationChange($event)"
+          (reviewList)="openDownloadList()"
+          (reviewHistory)="openDownloadHistory()"
+        >
+        </mep-toast>
+      }
     </div>
   </div>
 </mep-base-popup>
-
-<ng-template #noData>
-  <div class="no-data">
-    <img src="assets/images/icons/search-file-icon.svg" />
-    <p class="no-data-message">No files available on this product</p>
-  </div>
-</ng-template>

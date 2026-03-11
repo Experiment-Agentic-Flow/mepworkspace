@@ -66,5 +66,17 @@ describe('MEPGridComponent', () => {
       const component = fixture.componentInstance;
       expect(component.loadCellLookupData(<any>{})).toBeUndefined();
     });
+
+    it('should call loadCellLookupData when extension method exists', () => {
+      const expectedLookupResult = { id: 1 } as any
+
+      const fixture = TestBed.createComponent(MockCellTemplate);
+      const component = fixture.componentInstance;
+      component.extensionMethods = {
+        loadCellLookupData: () => expectedLookupResult,
+      };
+      var result = component.loadCellLookupData(<any>{});
+      expect(result).toEqual(expectedLookupResult);
+    });
   });
 });

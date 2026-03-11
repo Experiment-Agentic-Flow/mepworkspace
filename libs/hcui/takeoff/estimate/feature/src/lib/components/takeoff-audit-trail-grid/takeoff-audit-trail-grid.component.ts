@@ -37,7 +37,7 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { WbsCellTemplateComponent, WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -131,10 +131,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
-
-  private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
-  );
 
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   private itemUpdates$: Observable<string | void> = inject(
@@ -582,6 +578,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
+
+        if (this.selectedRows.value[0]?.isAssembly) {
+          this.onRowUpdated({ key: this.selectedRows.value[0].id });
+        }
+
         if (isUnlinkedSuccessfully) {
           const unlinkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
@@ -599,11 +600,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
     this.takeoffOrchestratorApi.updateTakeoffSuccess$
-      .pipe(
-        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
-        takeUntil(this.unsubscribe$),
-        filter(() => this.isUpdateFaultToleranceEnabled())
-      )
+      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
         auditTrailExpandedRowDetails.forEach((item) => {
           if (
@@ -638,12 +635,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.onToggleSpinner(false);
     });
 
-    combineLatest([this.annotationsApi.isAnnotationGroupsUpdated$, this.annotationsApi.isAnnotationGroupDeleted$])
+    this.annotationsApi.isAnnotationGroupDeleted$
       .pipe(
-        filter(
-          ([isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
-            isAnnotationGroupsUpdated || isAnnotationGroupDeleted
-        ),
+        filter((isAnnotationGroupDeleted) => !!isAnnotationGroupDeleted),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
@@ -943,54 +937,75 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (this.contextMenuComponentRef) {
       this.contextMenuComponentRef.destroy();
     }
-
     if (e.row.rowType !== 'data') {
       return;
     }
 
-    if (!this.mepGrid.dxGrid.instance.getSelectedRowsData().some((item) => item.id === e.row.data.id)) {
-      this.mepGrid.dxGrid.instance.selectRows([e.row.data.id], false);
-    }
+    this.ensureRowIsSelected(e.row.data.id);
+    this.createContextMenuComponent(e);
+  }
 
+  private ensureRowIsSelected(rowId: string): void {
+    const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+    const isRowSelected = selectedRowsData.some((item) => item.id === rowId);
+
+    if (!isRowSelected) {
+      this.mepGrid.dxGrid.instance.selectRows([rowId], false);
+    }
+  }
+
+  private createContextMenuComponent(e: ContextMenuPreparingEvent): void {
     runInInjectionContext(this.environmentInjector, () => {
-      // Use the modern Angular API to create the standalone component
       const componentRef = createComponent(MepGridContextMenuComponent<TakeoffContextMenuAction>, {
         environmentInjector: this.environmentInjector,
       });
-
-      const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(
-        this.mepGrid.dxGrid.instance.getSelectedRowsData(),
-        this.hasGraphicalTakeoff,
-        this.isTypicalsEnabled()
-      );
-
-      // Wire up custom component outputs for nested/child items
-      menuDefinition.forEach((menuItem) => {
-        if (menuItem.items && menuItem.items.length > 0) {
-          menuItem.items.forEach((subMenuItem) => {
-            if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
-              subMenuItem.customComponentOutputs = {
-                createNewTypical: () => this.openCreateTypicalsDialog(),
-              };
-            }
-          });
-        }
-      });
+      const menuDefinition = this.getMenuDefinitionWithWiredOutputs();
 
       componentRef.instance.menuOptions = menuDefinition;
       componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action }) => {
         this.handleContextMenuAction(action);
       });
       componentRef.changeDetectorRef.detectChanges();
-      const htmlElement = componentRef.location.nativeElement;
-      e.items = [
-        {
-          // Use the rendered component as HTML content
-          template: () => htmlElement,
-        },
-      ];
+
+      this.attachMenuToEvent(e, componentRef);
+
       this.contextMenuComponentRef = componentRef;
     });
+  }
+
+  private getMenuDefinitionWithWiredOutputs() {
+    const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(
+      this.mepGrid.dxGrid.instance.getSelectedRowsData(),
+      this.hasGraphicalTakeoff,
+      this.isTypicalsEnabled()
+    );
+
+    menuDefinition.forEach((menuItem) => {
+      if (!menuItem.items?.length) {
+        return;
+      }
+
+      menuItem.items.forEach((subMenuItem) => {
+        if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
+          subMenuItem.customComponentOutputs = {
+            createNewTypical: () => this.openCreateTypicalsDialog(),
+          };
+        }
+      });
+    });
+    return menuDefinition;
+  }
+
+  private attachMenuToEvent(
+    e: ContextMenuPreparingEvent,
+    componentRef: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>
+  ): void {
+    const htmlElement = componentRef.location.nativeElement;
+    e.items = [
+      {
+        template: () => htmlElement,
+      },
+    ];
   }
 
   private handleContextMenuAction(action: TakeoffContextMenuAction): void {

@@ -18,7 +18,7 @@ export const updateCombinationOptionsFailure = createAction('[Protective Device 
 export const changeDeviceUpdateCombinationOptions = createAction('[Protective Device Change Device Update Combination Options]',
     props<{ projectId: string, ownerId: string, locationId: string, currentState: DeviceCombination }>());
 
-export const applyCombinationChanges = createAction('[Protective Device Apply Combination Changes]', props<{ projectId: string, ownerId: string, locationId: string }>());
+export const applyCombinationChanges = createAction('[Protective Device Apply Combination Changes]', props<{ projectId: string, ownerId: string, locationId: string, triggeredFrom?: string }>());
 export const applyCombinationChangesSuccess = createAction('[Protective Device Apply Combination Changes] Success', props<{ applyResponse: ApplyResponse }>());
 export const applyCombinationChangesFailure = createAction('[Protective Device Apply Combination Changes] Failure', props<{ error: any }>());
 export const emitCombinationTriggeredEvents = createAction('[Protective Device Emit Combination Triggered Events]', props<{ eventIds: string[] }>());
@@ -43,3 +43,5 @@ export const getCombinationOptionsForConductorFailure = createAction('[Protectiv
 export const getBulkCombinationOptions = createAction('[Protective Device Get Bulk Combination Options]', props<{ projectId: string, ownerId: string }>());
 export const getBulkCombinationOptionsSuccess = createAction('[Protective Device Get Bulk Combination Options] Success', props<{ getBulkCombinationOptionsResponse: DeviceCombinationEntityByLocationId }>());
 export const getBulkCombinationOptionsFailure = createAction('[Protective Device Get Bulk Combination Options] Failure', props<{ error: any }>());
+
+export const setIsExemptFromEarthFaultSelectivityChecks = createAction('[Protective Device Set Is Exempt From Earth Fault Selectivity Checks]', props<{ isExemptFromEarthFaultSelectivityChecks: boolean, deviceType: CircuitProtectionDeviceType }>());

@@ -21,7 +21,7 @@
 
 .selected-drawing-view {
   height: 100%;
-  background: $col_white;
+  background: $col_neutral_white;
   width: calc(100% - 210px);
 }
 
@@ -31,20 +31,20 @@
 
 //Keep for now as waiting on ux to see if this is needed
 // ::ng-deep .left-split-area.as-split-area {
-//   background: $col_white;
+//   background: $col_neutral_white;
 // }
 
 // ::ng-deep .left-split-area aside {
-//   background: $col_white !important;
+//   background: $col_neutral_white !important;
 //   border-right: 1px solid $col_neutral_gray_0;
 //   & > header {
-//     background: $col_white !important;
+//     background: $col_neutral_white !important;
 //     border-bottom: 1px solid $col_neutral_gray_0;
 //   }
 // }
 
 // ::ng-deep as-split.horizontal-split > [role="separator"].as-split-gutter{
-//  background: $col_white !important;
+//  background: $col_neutral_white !important;
 // }
 
 ::ng-deep #scheduleReaderPopup .dx-popup-content {
@@ -79,7 +79,7 @@
   //justify-content: center;
   width: 400px;
   height: 112px;
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
   border-radius: 32px;
 
   background-repeat: no-repeat;
@@ -138,7 +138,7 @@
   font-size: $font-size-24;
   padding: 0 16px;
   color: $col_trimble_brand_neutral_gray;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 }
 
 .close-toolbar-item {
@@ -148,7 +148,6 @@
 ::ng-deep #scheduleReaderPopup > div {
   border-radius: 8px;
 }
-
 
 .header-toolbar {
   display: flex;

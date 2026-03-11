@@ -6,7 +6,7 @@
 
 :host ::ng-deep #mepGrid .dx-datagrid-group-text-content {
   margin-right: 8px;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   padding-right: 0;
 }
 
@@ -14,7 +14,7 @@
   padding-right: 16px;
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   margin-top: 9px;
 }
 
@@ -23,7 +23,7 @@
   top: calc(50% - 10px);
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   padding-left: 8px;
 }
 
@@ -78,5 +78,43 @@
   font-family: $sans-serif;
   font-weight: $font-weight-regular;
   font-size: $font-size-small;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+::ng-deep .dx-context-menu {
+  &,
+  * {
+    cursor: default !important;
+  }
+  .dx-menu-item {
+    padding: 4px 0 4px 12px;
+    border-radius: 4px;
+
+    .dx-menu-item-text {
+      font-size: $font-size-14;
+    }
+
+    .dx-menu-item-content {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dx-icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    &.dx-state-disabled .dx-menu-item-text {
+      opacity: 0.5;
+    }
+
+    &:is(.dx-state-hover, :hover):not(.dx-menu-separator, .dx-state-disabled) {
+      background-color: $col_blue_pale !important;
+
+      :is(.dx-menu-item-content, .dx-menu-item-content *) {
+        cursor: pointer !important;
+      }
+    }
+  }
 }

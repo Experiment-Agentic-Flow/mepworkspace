@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, ViewChild } fr
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
@@ -57,11 +57,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  private initializeConnectIframe(
-    connectEnvironment: ConnectEnvironment,
-    token: string,
-    connectProject: ProjectResponse
-  ) {
+  private initializeConnectIframe(connectEnvironment: ConnectEnvironment, token: string, connectProject: Project) {
     var currentIframe = this.explorerIframe.nativeElement as HTMLIFrameElement;
 
     currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);

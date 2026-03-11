@@ -1,13 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, CableTypeOptions, CableTypeSelectionOption } from '@hcworkspace/electricaldomain/cable/data-access';
 import {MatSelectChange, MatSelectModule} from '@angular/material/select';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HighlightPipe } from '../../../../../../common/pipes/highlight.pipe';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 @Component({
@@ -24,11 +26,17 @@ export class CableTypeUi {
   searchText: string = '';
 
   isInputEnabledSignal: Signal<boolean>;
+  currentStateCableTypeIdSignal = signal<number | undefined>(undefined);
 
-  constructor(private cableFacade: CableFacade) {
-    this.cableTypeId$ = cableFacade.cableTypeId$;
-    this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  private cableTypeOptionMap: Map<number, CableTypeSelectionOption> = new Map();
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
+
+  constructor() {
+    this.cableTypeId$ = this.cableFacade.cableTypeId$;
+    this.cableTypeIdOpts$ = this.cableFacade.fetchedCableTypeOptions$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    this.currentStateCableTypeIdSignal.set(this.cableFacade.cableTypeIdSignal());
   }
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
@@ -85,10 +93,36 @@ export class CableTypeUi {
     return codesText;
   }
 
-  onUpdateCableType(event: MatSelectChange): void {
+
+  onUpdateCableType(event: MatSelectChange<number>, options: CableTypeOptions | undefined): void {
     console.log("Entered the \"onUpdateCableType\" function");
     console.log(event);
-    this.cableFacade.typeIdChanged(event.value);
+
+    if (!options) {
+      return;
+    }
+
+    // Optimize lookup using a Map for O(1) access
+    // The map is updated only when options change, to avoid rebuilding it on every user selection
+    this.updateCableTypeOptionMap(options);
+
+    const currentStateCableTypeId = this.currentStateCableTypeIdSignal();
+    const userSelectedOption = this.cableTypeOptionMap.get(event.value);
+    const currentStateOption = currentStateCableTypeId !== undefined
+      ? this.cableTypeOptionMap.get(currentStateCableTypeId)
+      : undefined;
+
+    if (userSelectedOption && currentStateOption && event.value !== currentStateCableTypeId) {
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+        ComponentId: this.cableFacade.cableIdSignal(),
+        NewTypeId: userSelectedOption.value,
+        OldTypeId: currentStateOption.value,
+        NewTypeDescription: userSelectedOption.description + ' ' + this.addAndFormatCodesText(userSelectedOption.codes ?? []),
+        OldTypeDescription: currentStateOption.description + ' ' + this.addAndFormatCodesText(currentStateOption.codes ?? []),
+      });
+      this.cableFacade.typeIdChanged(event.value);
+      this.currentStateCableTypeIdSignal.set(event.value);
+    }
   }
 
   filterOptions(options: any[], search: string): any[] {
@@ -108,6 +142,16 @@ export class CableTypeUi {
   onSelectOpened(opened: boolean) {
     if (!opened) {
       this.searchText = '';
+    }
+  }
+
+  updateCableTypeOptionMap(opts: CableTypeOptions): void {
+    // Only rebuild the map if options have changed
+    // Since cable type options are always the same, this will run only once
+    if (this.cableTypeOptionMap.size === 0) {
+      for (const option of opts.id.availableOptions) {
+        this.cableTypeOptionMap.set(option.value, option);
+      }
     }
   }
 }

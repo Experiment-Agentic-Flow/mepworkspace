@@ -11,14 +11,14 @@
   max-height: 110px;
   min-height: 70px;
   font-size: 14px;
-  color: $col_gray_10;
+  color: #474655;
   .nodatatext-content {
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 600px;
     height: 100%;
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     border-radius: 25px;
     padding: 8px;
     p {

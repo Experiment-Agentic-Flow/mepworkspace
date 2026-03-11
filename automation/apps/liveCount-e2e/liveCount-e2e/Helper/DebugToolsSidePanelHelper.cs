@@ -4,6 +4,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using OpenQA.Selenium.Support.UI;
 using System;
 
 namespace liveCount_e2e.Helper
@@ -20,7 +21,6 @@ namespace liveCount_e2e.Helper
     private DebugToolsSidePanelPage _debugToolsSidePanelPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -37,7 +37,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper = new GraphicalTakeoffAnnotationDrawHelper(webDriverManager);
       _canvasDrawingDropdownPage = new CanvasDrawingDropdownPage(webDriverManager);
       _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(webDriverManager);
-      _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
     }
 
@@ -70,9 +69,7 @@ namespace liveCount_e2e.Helper
     {
       LaunchDebugToolsAndSetDrawMode("Length");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _waitHelper.PowerNap("medium");
       _canvasKeyboardShortcutsHelper.ToggleVerticalTakeoffShortcut();
-      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
@@ -88,19 +85,17 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.ClickSpecificRecordTakeoffModeCombobox(takeoffMode);
       _debugToolsSidePanelPage.ClickAddTakeoffButton();
       _debugToolsSidePanelPage.ClickDebugToolsButton();
-      _waitHelper.PowerNap("large");
+      EnsureDrawNewIsSelected();
     }
 
     public void LinkAnnotationToEstimating(string takeoffMode, PointCoords[] xyPointCoords)
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
       _debugToolsSidePanelPage.ClickSelectExistingButton();
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _debugToolsSidePanelPage.ClickLinkExistingAnnotationButton();
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      SetDebugDrawStateToDefault();
     }
 
     public void UnlinkAnnotaton()
@@ -110,9 +105,7 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
       _debugToolsSidePanelPage.ClickSelectTakeoffButton();
       _debugToolsSidePanelPage.ClickUnlinkTakeoffAnnotationButton();
-      _waitHelper.PowerNap("medium");
       _debugToolsSidePanelPage.ClickDebugToolsButton();
-      _waitHelper.PowerNap("large");
     }
 
     public void UpdateTakeoffItemDescription(string itemDescription)
@@ -122,17 +115,16 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
       _debugToolsSidePanelPage.SendKeysDescriptionField(itemDescription);
       _debugToolsSidePanelPage.ClickUpdateDescriptionButton();
-      _waitHelper.PowerNap("large");
       _debugToolsSidePanelPage.ClickDebugToolsButton();
-      _waitHelper.PowerNap("large");
     }
 
-    private void SetDebugDrawStateToDefault()
-    {
-      LaunchDebugToolsAndSetDrawMode("Length");
-      _debugToolsSidePanelPage.ClickDrawNewButton();
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
-    }
+    // pending removal once daily run completes
+    //private void SetDebugDrawStateToDefault()
+    //{
+    //  LaunchDebugToolsAndSetDrawMode("Length");
+    //  _debugToolsSidePanelPage.ClickDrawNewButton();
+    //  _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
+    //}
 
     public void DrawLinkedLengthWithMultipleAdders
       (
@@ -208,5 +200,24 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
+    public void EnsureDrawNewIsSelected()
+    {
+      // Check if Draw New is disabled (which means it's ACTIVE)
+      if (!_debugToolsSidePanelPage.IsDrawNewButtonEnabled(maxWaitMs: 1000))
+      {
+        // Draw New is already active (disabled button = active mode), do nothing
+        return;
+      }
+
+      // Draw New is enabled (clickable), which means it's INACTIVE
+      // Click it to activate Draw New mode
+      _debugToolsSidePanelPage.ClickDrawNewButton(maxWaitMs: 1000);
+
+      // Verify: Draw New should now be disabled (active)
+      if (_debugToolsSidePanelPage.IsDrawNewButtonEnabled(maxWaitMs: 1000))
+      {
+        throw new Exception("Failed to activate 'Draw new' mode after clicking the button.");
+      }
+    }
   }
 }

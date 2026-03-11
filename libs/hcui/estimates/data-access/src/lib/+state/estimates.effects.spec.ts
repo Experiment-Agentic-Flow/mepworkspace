@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { DuplicateOptions, EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -14,7 +14,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -460,7 +460,7 @@ describe('HcuiEstimatesEffects', () => {
         jest.spyOn(projectApi, 'allProjects').mockReturnValue([
           { id: 'projectId1', name: 'projectName1' },
           { id: 'projectId1', name: 'projectName2' },
-        ] as ProjectResponse[]);
+        ] as Project[]);
         const estimate = {
           id: 'estimate-1',
           hasAccessToProject: testData.hasAccessToProject,
@@ -772,9 +772,17 @@ describe('HcuiEstimatesEffects', () => {
       const transactionId = 'transactionId';
       jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
       const newEstimateName = 'newName';
+      const duplicateOptions = {
+        copyCloseout: true,
+        copyDrawings: true,
+        copyEstimateLineItems: false,
+        copyEstimateWbs: false,
+      } as DuplicateOptions;
+
       const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
         isOnCopyEstimateWithTakeoff: true,
         estimateName: newEstimateName,
+        duplicateOptions: duplicateOptions,
       });
 
       authenticateApi.userId$ = of(userId);
@@ -804,6 +812,7 @@ describe('HcuiEstimatesEffects', () => {
         generateNewProject: false,
         customerForest: `MepWbsCustomerForest_tenant_${environmentType}`,
         withTakeoff: true,
+        duplicateOptions: duplicateOptions,
       } as EstimateToCreate;
 
       effects.initializeCopyEstimateWithTakeoff$.subscribe((result) => {
@@ -841,9 +850,16 @@ describe('HcuiEstimatesEffects', () => {
       const transactionId = 'transactionId';
       jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
       const newEstimateName = 'newName';
+      const duplicateOptions = {
+        copyCloseout: true,
+        copyDrawings: true,
+        copyEstimateLineItems: false,
+        copyEstimateWbs: false,
+      } as DuplicateOptions;
       const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
         isOnCopyEstimateWithTakeoff: true,
         estimateName: newEstimateName,
+        duplicateOptions: duplicateOptions,
       });
 
       authenticateApi.userId$ = of(userId);
@@ -876,6 +892,7 @@ describe('HcuiEstimatesEffects', () => {
         generateNewProject: false,
         customerForest: `MepWbsCustomerForest_tenant_${environmentType}`,
         withTakeoff: true,
+        duplicateOptions: duplicateOptions,
       } as EstimateToCreate;
 
       effects.initializeCopyEstimateWithTakeoff$.subscribe((result) => {
@@ -912,10 +929,16 @@ describe('HcuiEstimatesEffects', () => {
       const userId = 'userId';
       const transactionId = 'transactionId';
       jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
-
+      const duplicateOptions = {
+        copyCloseout: true,
+        copyDrawings: true,
+        copyEstimateLineItems: false,
+        copyEstimateWbs: false,
+      } as DuplicateOptions;
       const action = HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
         isOnCopyEstimateWithTakeoff: true,
         estimateName: undefined,
+        duplicateOptions: duplicateOptions,
       });
 
       authenticateApi.userId$ = of(userId);
@@ -944,6 +967,7 @@ describe('HcuiEstimatesEffects', () => {
         generateNewProject: false,
         customerForest: `MepWbsCustomerForest_tenant_${environmentType}`,
         withTakeoff: true,
+        duplicateOptions: duplicateOptions,
       } as EstimateToCreate;
 
       effects.initializeCopyEstimateWithTakeoff$.subscribe((result) => {

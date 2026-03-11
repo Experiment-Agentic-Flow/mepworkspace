@@ -121,7 +121,6 @@
                 [fieldName]="columnInfo.fieldName"
                 [isCssMedium]="true"
                 [label]="columnInfo.label"
-                [align]="columnInfo.align ? columnInfo.align : 'left'"
                 [columnHeadersLogic]="columnHeadersLogic"
                 [notSortable]="notSortable"
               ></sorting-column-header>
@@ -139,7 +138,7 @@
         style="overflow:auto;"
         [ngStyle]="{ height: fullSize ? '' : 'calc(100% - 65px)', 'min-height': fullSize ? '150px' : ''}"
         >
-        @for (row of columnHeadersLogic.rows; track row; let rowIndex = $index) {
+        @for (row of columnHeadersLogic.rows; track row.id; let rowIndex = $index) {
           <tr
             [id]="'table-row:' + row.id"
             tabindex="0"

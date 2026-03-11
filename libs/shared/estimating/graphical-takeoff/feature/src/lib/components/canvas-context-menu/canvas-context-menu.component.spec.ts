@@ -1,18 +1,23 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationEndpoint, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationEndpoint,
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationType,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasSettings,
-  GraphicalTakeoffSettings,
+  UserCompanySettings,
   verticalLength,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   SharedGraphicalTakeoffFeatures,
   TakeoffInProgress,
@@ -21,6 +26,7 @@ import {
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
   AnnotationMergeProcessor,
+  AnnotationSaveProcessor,
   AnnotationSplitProcessor,
   AutoBranchingManager,
   CanvasManager,
@@ -31,7 +37,12 @@ import {
   PendingSelectionManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FabricLengthTakeoffAnnotation, FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricLengthTakeoffAnnotation,
+  FabricObject,
+  FabricPathwayAnnotation,
+  FabricPathwayCircleAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -62,9 +73,10 @@ describe('CanvasContextMenuComponent', () => {
   let measurementsFeatures: MeasurementsFeatures;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let stateService: StateService;
   let pendingSelectionManager: PendingSelectionManager;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
 
   beforeEach(() => {
     stateService = {
@@ -84,6 +96,9 @@ describe('CanvasContextMenuComponent', () => {
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -119,16 +134,16 @@ describe('CanvasContextMenuComponent', () => {
       multiPage: signal(true),
     });
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings$() {
         return of({ verticalLength: 'Adder' } as CanvasSettings);
       },
       canvasSettings: signal({} as CanvasSettings),
 
-      graphicalTakeoffSettings$: of({} as GraphicalTakeoffSettings),
-      graphicalTakeoffSettings: signal({} as GraphicalTakeoffSettings),
+      userCompanySettings$: of({} as UserCompanySettings),
+      userCompanySettings: signal({} as UserCompanySettings),
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
@@ -178,6 +193,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: CanvasManager, useValue: canvasManager },
@@ -192,9 +208,9 @@ describe('CanvasContextMenuComponent', () => {
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -462,7 +478,7 @@ describe('CanvasContextMenuComponent', () => {
           describe('Elevations (vertical length is type Elevation)', () => {
             beforeEach(() => {
               jest
-                .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+                .spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get')
                 .mockReturnValue(of({ verticalLength: verticalLength.elevation } as CanvasSettings));
 
               createComponent();
@@ -748,6 +764,36 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.addToRun');
 
               item.callback();
+              expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
+            });
+
+            it('should add point on pathway line if selected object is pathway line and then select the new point', () => {
+              selectedObject.groupType = AnnotationGroupType.pathway;
+              selectedObject.type = AnnotationType.line;
+
+              const point = { x: 1, y: 1 };
+              const pathwayGroup = [{ id: 'test' }] as FabricPathwayAnnotation[];
+              contextInfo.canvasClickPoint = point;
+              contextInfo.groups = [pathwayGroup];
+
+              (contextProcessor.canAddToRun as jest.Mock).mockReturnValue(true);
+
+              const addedPoint = { id: 'new-point-id' } as FabricPathwayCircleAnnotation;
+              jest
+                .spyOn(annotationAddPointProcessor, 'addPointToLine')
+                .mockReturnValue({ addedPoint, group: pathwayGroup });
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+              item.callback();
+
+              expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(
+                pathwayGroup,
+                selectedObject,
+                point
+              );
+              expect(annotationSaveProcessor.setPendingAnnotationGroups).toHaveBeenCalledWith(pathwayGroup);
+              expect(sharedGraphicalTakeoffFacade.setSelectedAnnotations).toHaveBeenCalledWith([addedPoint.id]);
               expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
             });
 
@@ -1110,15 +1156,48 @@ describe('CanvasContextMenuComponent', () => {
               expect(item).toBeUndefined();
             });
 
-            it('should show disabled "Connect to Endpoints" item when don\'t exist endpoints', () => {
+            it('should show enabled "Connect to Endpoints" item with submenu when no endpoints exist', () => {
               jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
 
               createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'connectToEndpoint');
               expect(item).toBeDefined();
-              expect(item.disabled).toBeTrue();
+              expect(item.disabled).toBeFalsy();
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+              expect(item.items.length).toBe(2);
+
+              const submenuItems: ContextMenuItem[] = item.items as ContextMenuItem[];
+              expect(submenuItems[0]).toEqual({
+                id: 'selectOnDrawing',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
+                iconClass: 'select-icon',
+                disabled: true,
+                callback: expect.any(Function),
+              });
+              expect(submenuItems[1]).toEqual({
+                id: 'newEndpoint',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
+                iconClass: 'new-endpoint-icon',
+                callback: expect.any(Function),
+              });
+            });
+
+            it('should activate create new endpoint when newEndpoint is clicked and no endpoints exist', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              contextInfo.objects = [
+                { id: 'selectedObjectId1', lastContextMenuPointer: { x: 0, y: 0 } } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              const newEndpointItem = item.items.find((subItem) => subItem.id === 'newEndpoint');
+              expect(newEndpointItem).toBeDefined();
+
+              newEndpointItem.callback();
+              expect(sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing).toHaveBeenCalledWith([
+                'selectedObjectId1',
+              ]);
             });
 
             it('should show enabled Connect to Endpoints item and sub-items when exist endpoints', () => {
@@ -1159,6 +1238,7 @@ describe('CanvasContextMenuComponent', () => {
                 id: 'selectOnDrawing',
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
                 iconClass: 'select-icon',
+                disabled: false,
                 callback: expect.any(Function),
               });
               expect(submenuItems[4]).toEqual({
@@ -1257,7 +1337,7 @@ describe('CanvasContextMenuComponent', () => {
               ).toBe(true);
             });
 
-            it('should show disabled Connect to Endpoints item when all endpoints are selected', () => {
+            it('should show enabled Connect to Endpoints item with submenu when all endpoints are selected', () => {
               jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
               const endPoints: AnnotationEndpoint[] = [
                 { annotationId: 'test-selected-object-id1', name: 'endpoint-name1' },
@@ -1271,8 +1351,24 @@ describe('CanvasContextMenuComponent', () => {
               createComponent().onShowing(e);
               const item = component.items.find((x) => x.id === 'connectToEndpoint');
               expect(item).toBeDefined();
-              expect(item.disabled).toBeTrue();
+              expect(item.disabled).toBeFalsy();
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+              expect(item.items.length).toBe(2);
+
+              const submenuItems: ContextMenuItem[] = item.items as ContextMenuItem[];
+              expect(submenuItems[0]).toEqual({
+                id: 'selectOnDrawing',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
+                iconClass: 'select-icon',
+                disabled: true,
+                callback: expect.any(Function),
+              });
+              expect(submenuItems[1]).toEqual({
+                id: 'newEndpoint',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
+                iconClass: 'new-endpoint-icon',
+                callback: expect.any(Function),
+              });
             });
 
             it('should connect the selected objects to endpoint', () => {

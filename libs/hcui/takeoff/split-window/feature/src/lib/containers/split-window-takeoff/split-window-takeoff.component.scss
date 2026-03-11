@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host .split-window-takeoff {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   height: 100%;
 
   &.hasBreadcrumbs {
@@ -40,7 +40,7 @@
   // Style the gutter toggle button
   .gutter-toggle-button {
     background-color: $col_neutral_gray_3;
-    
+
     &:hover {
       background-color: $col_neutral_gray_5;
     }

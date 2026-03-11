@@ -2,7 +2,7 @@
 
 #assembliesGridContainer {
   height: 100%;
-  background: $col_white;
+  background: $col_neutral_white;
 }
 
 #noListsContainer,
@@ -24,7 +24,7 @@
   justify-content: center;
   width: 400px;
   height: 213px;
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
   border-radius: 32px;
 
   background-repeat: no-repeat;
@@ -75,8 +75,8 @@
 :host ::ng-deep #assembliesGrid .dx-sortable-dragging .dx-datagrid {
   border-style: dashed;
   border-width: 1px;
-  border-color: $col_trimble_blue;
-  background-color: $col_gray_neutral_light;
+  border-color: $col_blue;
+  background-color: $col_neutral_gray_0;
   tr.dx-row.dx-data-row {
     border: none;
   }

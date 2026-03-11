@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -66,6 +66,8 @@ describe('TakeoffReplaceAssemblyComponent', () => {
   const searchProviderConfigsSubject = new BehaviorSubject([mockAssemblySearchConfig]);
   const selectedEstimateSubject = new BehaviorSubject(mockEstimate);
   const selectedEstimateIdSubject = new BehaviorSubject('test-estimate-id');
+  const selectedLineItemSubject = new BehaviorSubject<EstimateLineItem | null>(null);
+  const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
 
   class MockEstimatesApi {
     selectedEstimate$ = selectedEstimateSubject;
@@ -101,7 +103,8 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       setSelectedLineItem: jest.fn(),
       clearSelectedLineItem: jest.fn(),
       replaceAssembly: jest.fn(),
-      selectedLineItem$: of(null),
+      selectedLineItem$: selectedLineItemSubject.asObservable(),
+      isAssemblyReplaced$: isAssemblyReplacedSubject.asObservable(),
     };
 
     const contentServiceMock = {
@@ -135,7 +138,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceMock },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeMock },
         { provide: TakeoffContentService, useValue: contentServiceMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -164,6 +167,10 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
     it('should initialize with default values', () => {
       expect(component.showReplaceAssemblyDialog).toBe(false);
+    });
+
+    it('should initialize showMepBusy as false', () => {
+      expect(component.showMepBusy).toBe(false);
     });
 
     it('should expose ToolbarOptions getter', () => {
@@ -250,18 +257,89 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         estimateId: 'test-estimate-id',
       } as EstimateLineItem;
 
-      const selectedLineItemSubject = new BehaviorSubject<EstimateLineItem | null>(null);
-      estimateTakeoffFacade.selectedLineItem$ = selectedLineItemSubject.asObservable();
-
       fixture.detectChanges();
       flush();
 
-      expect(component.selectedReplacementAssembly).toBeNull();
+      expect(component.selectedReplacementAssembly()).toBeNull();
 
       selectedLineItemSubject.next(mockLineItem);
       flush();
 
-      expect(component.selectedReplacementAssembly).toEqual(mockLineItem);
+      expect(component.selectedReplacementAssembly()).toEqual(mockLineItem);
+    }));
+
+    it('should subscribe to isAssemblyReplaced$ and emit replacementSuccess when true', fakeAsync(() => {
+      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
+      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
+
+      jest.spyOn(component.replacementSuccess, 'emit');
+      jest.spyOn(component, 'onClose');
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
+      expect(component.onClose).not.toHaveBeenCalled();
+
+      isAssemblyReplacedSubject.next(true);
+      flush();
+
+      expect(component.replacementSuccess.emit).toHaveBeenCalled();
+      expect(component.onClose).toHaveBeenCalled();
+    }));
+
+    it('should not emit replacementSuccess when isAssemblyReplaced$ is false', fakeAsync(() => {
+      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
+      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
+
+      jest.spyOn(component.replacementSuccess, 'emit');
+      jest.spyOn(component, 'onClose');
+
+      fixture.detectChanges();
+      flush();
+
+      isAssemblyReplacedSubject.next(false);
+      flush();
+
+      expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
+      expect(component.onClose).not.toHaveBeenCalled();
+    }));
+
+    it('should subscribe to isAssemblyReplaced$ and emit replacementSuccess when true', fakeAsync(() => {
+      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
+      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
+
+      jest.spyOn(component.replacementSuccess, 'emit');
+      jest.spyOn(component, 'onClose');
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
+      expect(component.onClose).not.toHaveBeenCalled();
+
+      isAssemblyReplacedSubject.next(true);
+      flush();
+
+      expect(component.replacementSuccess.emit).toHaveBeenCalled();
+      expect(component.onClose).toHaveBeenCalled();
+    }));
+
+    it('should not emit replacementSuccess when isAssemblyReplaced$ is false', fakeAsync(() => {
+      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
+      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
+
+      jest.spyOn(component.replacementSuccess, 'emit');
+      jest.spyOn(component, 'onClose');
+
+      fixture.detectChanges();
+      flush();
+
+      isAssemblyReplacedSubject.next(false);
+      flush();
+
+      expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
+      expect(component.onClose).not.toHaveBeenCalled();
     }));
   });
 
@@ -404,6 +482,12 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       component.onClose();
       expect(component.showReplaceAssemblyDialog).toBe(false);
     });
+
+    it('should clear selected line item when onClose is called', () => {
+      jest.spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
+      component.onClose();
+      expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
+    });
   });
 
   describe('onReplaceAssembly', () => {
@@ -412,28 +496,39 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       flush();
     }));
 
-    it('should return early when selectedReplacementAssembly is null', () => {
-      component.selectedReplacementAssembly = null;
-      component.assemblyToReplace = {
+    it('should return early when selectedReplacementAssembly is null', fakeAsync(() => {
+      // Reset the shared subject to null before creating new component
+      selectedLineItemSubject.next(null);
+
+      // Create a fresh component so the signal starts with initialValue: null
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      // Don't emit any non-null value - signal stays at initialValue: null
+      newFixture.detectChanges();
+      flush();
+
+      newComponent.assemblyToReplace = {
         id: 'assembly-1',
         itemId: 'item-123',
       } as EstimateLineItem;
-      component.estimateId = 'test-estimate-id';
+      newComponent.estimateId = 'test-estimate-id';
 
       const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
-      const onCloseSpy = jest.spyOn(component, 'onClose');
+      const onCloseSpy = jest.spyOn(newComponent, 'onClose');
 
-      component.onReplaceAssembly();
+      newComponent.onReplaceAssembly();
 
       expect(replaceAssemblySpy).not.toHaveBeenCalled();
       expect(onCloseSpy).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should return early when assemblyToReplace is undefined', () => {
-      component.selectedReplacementAssembly = {
+    it('should return early when assemblyToReplace is undefined', fakeAsync(() => {
+      selectedLineItemSubject.next({
         id: 'replacement-1',
         itemId: 'item-456',
-      } as EstimateLineItem;
+      } as EstimateLineItem);
+      flush();
+
       component.assemblyToReplace = undefined;
       component.estimateId = 'test-estimate-id';
 
@@ -444,9 +539,9 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
       expect(replaceAssemblySpy).not.toHaveBeenCalled();
       expect(onCloseSpy).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should call replaceAssembly with correct parameters', () => {
+    it('should call replaceAssembly with correct parameters', fakeAsync(() => {
       const mockAssemblyToReplace: EstimateLineItem = {
         id: 'assembly-1',
         itemId: 'item-123',
@@ -460,7 +555,9 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       } as EstimateLineItem;
 
       component.assemblyToReplace = mockAssemblyToReplace;
-      component.selectedReplacementAssembly = mockReplacementAssembly;
+      selectedLineItemSubject.next(mockReplacementAssembly);
+      flush();
+
       component.estimateId = 'test-estimate-id';
       component.isReplaceAllEnabled = false;
 
@@ -474,9 +571,9 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         mockReplacementAssembly,
         false
       );
-    });
+    }));
 
-    it('should pass isReplaceAllEnabled as true when checkbox is enabled', () => {
+    it('should pass isReplaceAllEnabled as true when checkbox is enabled', fakeAsync(() => {
       const mockAssemblyToReplace: EstimateLineItem = {
         id: 'assembly-1',
         itemId: 'item-123',
@@ -488,7 +585,9 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       } as EstimateLineItem;
 
       component.assemblyToReplace = mockAssemblyToReplace;
-      component.selectedReplacementAssembly = mockReplacementAssembly;
+      selectedLineItemSubject.next(mockReplacementAssembly);
+      flush();
+
       component.estimateId = 'test-estimate-id';
       component.isReplaceAllEnabled = true;
 
@@ -502,9 +601,9 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         mockReplacementAssembly,
         true
       );
-    });
+    }));
 
-    it('should call onClose after calling replaceAssembly', () => {
+    it('should call onClose after calling replaceAssembly', fakeAsync(() => {
       const mockAssemblyToReplace: EstimateLineItem = {
         id: 'assembly-1',
         itemId: 'item-123',
@@ -516,7 +615,9 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       } as EstimateLineItem;
 
       component.assemblyToReplace = mockAssemblyToReplace;
-      component.selectedReplacementAssembly = mockReplacementAssembly;
+      selectedLineItemSubject.next(mockReplacementAssembly);
+      flush();
+
       component.estimateId = 'test-estimate-id';
 
       const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
@@ -525,8 +626,13 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       component.onReplaceAssembly();
 
       expect(replaceAssemblySpy).toHaveBeenCalled();
+
+      // Simulate successful replacement - component subscribes to isAssemblyReplaced$ and calls onClose when true
+      isAssemblyReplacedSubject.next(true);
+      flush();
+
       expect(onCloseSpy).toHaveBeenCalledTimes(1);
-    });
+    }));
   });
 
   describe('onContentSearchReady', () => {
@@ -564,6 +670,16 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     }));
 
+    it('should not set showMepBusy when data is null', fakeAsync(() => {
+      component.onContentSearchReady(mockContentSearchOptions);
+
+      component.showMepBusy = false;
+      selectedItemSubject.next({ data: null, providerKey: 'test' });
+      flush();
+
+      expect(component.showMepBusy).toBe(false);
+    }));
+
     it('should clear selected line item and not call prepareContentForTakeoff when data is undefined', fakeAsync(() => {
       component.onContentSearchReady(mockContentSearchOptions);
 
@@ -572,6 +688,16 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
       expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
       expect(contentService.prepareContentForTakeoff).not.toHaveBeenCalled();
+    }));
+
+    it('should not set showMepBusy when data is undefined', fakeAsync(() => {
+      component.onContentSearchReady(mockContentSearchOptions);
+
+      component.showMepBusy = false;
+      selectedItemSubject.next({ data: undefined, providerKey: 'test' });
+      flush();
+
+      expect(component.showMepBusy).toBe(false);
     }));
 
     describe('favorites provider selection', () => {
@@ -590,6 +716,23 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
         expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith('fav-assembly-123', Catalog.Assemblies);
+      }));
+
+      it('should set showMepBusy to true when valid favorite item is selected', fakeAsync(() => {
+        const mockEvent = {
+          providerKey: 'favorites',
+          data: {
+            source: Catalog.Assemblies,
+            sourceIdentifier: 'fav-assembly-123',
+          },
+        };
+
+        component.onContentSearchReady(mockContentSearchOptions);
+        component.showMepBusy = false;
+        selectedItemSubject.next(mockEvent);
+        flush();
+
+        expect(component.showMepBusy).toBe(true);
       }));
     });
 
@@ -610,6 +753,23 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
         expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith('assembly-999', Catalog.Assemblies);
       }));
+
+      it('should set showMepBusy to true when valid assembly item is selected', fakeAsync(() => {
+        const mockEvent = {
+          providerKey: Catalog.Assemblies,
+          data: {
+            id: 'assembly-999',
+            name: 'Test Assembly',
+          },
+        };
+
+        component.onContentSearchReady(mockContentSearchOptions);
+        component.showMepBusy = false;
+        selectedItemSubject.next(mockEvent);
+        flush();
+
+        expect(component.showMepBusy).toBe(true);
+      }));
     });
   });
 
@@ -627,6 +787,12 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(loadAndSetSpy).not.toHaveBeenCalled();
     });
 
+    it('should not set showMepBusy when selectedItems is null', () => {
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected(null);
+      expect(component.showMepBusy).toBe(false);
+    });
+
     it('should return early if selectedItems is undefined', () => {
       const loadAndSetSpy = jest.spyOn(component as any, 'loadAndSetSelectedAssembly');
 
@@ -635,12 +801,24 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(loadAndSetSpy).not.toHaveBeenCalled();
     });
 
+    it('should not set showMepBusy when selectedItems is undefined', () => {
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected(undefined);
+      expect(component.showMepBusy).toBe(false);
+    });
+
     it('should return early if selectedItems is empty array', () => {
       const loadAndSetSpy = jest.spyOn(component as any, 'loadAndSetSelectedAssembly');
 
       component.onEstimateAssemblySelected([]);
 
       expect(loadAndSetSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set showMepBusy when selectedItems is empty array', () => {
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected([]);
+      expect(component.showMepBusy).toBe(false);
     });
 
     it('should call loadAndSetSelectedAssembly with first item when valid array provided', () => {
@@ -655,6 +833,20 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       component.onEstimateAssemblySelected([mockAssembly]);
 
       expect(loadAndSetSpy).toHaveBeenCalledWith(mockAssembly);
+    });
+
+    it('should set showMepBusy to true when valid items are provided', () => {
+      const mockAssembly = {
+        id: 'assembly-1',
+        estimateId: 'estimate-1',
+        itemDescription: 'Test Assembly',
+      } as EstimateLineItem;
+      assemblyTakeoffService.getAssemblyContents.mockReturnValue(of([]));
+
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected([mockAssembly]);
+
+      expect(component.showMepBusy).toBe(true);
     });
   });
 
@@ -918,16 +1110,16 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(estimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', 'assembly-item-456', null);
     });
 
-    it('should map the count by subtracting 1', fakeAsync(() => {
+    it('should map the count', fakeAsync(() => {
       flush();
 
       component.numberOfAssemblies$?.subscribe((count) => {
-        expect(count).toBe(5);
+        expect(count).toBe(6);
       });
     }));
 
     it('should filter out counts of 0 or less after mapping', fakeAsync(() => {
-      estimateLineItemService.getItemsCount.mockReturnValue(of(1));
+      estimateLineItemService.getItemsCount.mockReturnValue(of(0));
 
       const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
       const newComponent = newFixture.componentInstance;
@@ -954,7 +1146,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
       component.numberOfAssemblies$?.subscribe((count) => {
         expect(count).toBeGreaterThan(0);
-        expect(count).toBe(5);
+        expect(count).toBe(6);
       });
     }));
 
@@ -981,6 +1173,500 @@ describe('TakeoffReplaceAssemblyComponent', () => {
     it('should pass null as sizeString parameter to match assemblies by itemId only', () => {
       const calls = estimateLineItemService.getItemsCount.mock.calls;
       expect(calls[0][2]).toBeNull();
+    });
+  });
+
+  describe('Takeoff Type Validation Computed Signals', () => {
+    beforeEach(fakeAsync(() => {
+      selectedLineItemSubject.next(null);
+      component.assemblyToReplace = {
+        id: 'assembly-1',
+        itemId: 'item-123',
+        assemblyType: AssemblyType.Count,
+      } as EstimateLineItem;
+
+      fixture.detectChanges();
+      flush();
+    }));
+
+    [
+      {
+        scenario: 'takeoff types match',
+        replacement: { id: 'replacement-1', assemblyType: AssemblyType.Count } as EstimateLineItem,
+        expectedMismatch: false,
+        expectedCanReplace: true,
+      },
+      {
+        scenario: 'takeoff types mismatch',
+        replacement: { id: 'replacement-1', assemblyType: AssemblyType.Length } as EstimateLineItem,
+        expectedMismatch: true,
+        expectedCanReplace: false,
+      },
+    ].forEach(({ scenario, replacement, expectedMismatch, expectedCanReplace }) => {
+      it(`should return ${expectedMismatch} for isTakeoffTypeMismatch and ${expectedCanReplace} for canReplaceAssembly when ${scenario}`, fakeAsync(() => {
+        selectedLineItemSubject.next(replacement);
+        flush();
+
+        expect(component.isTakeoffTypeMismatch()).toBe(expectedMismatch);
+        expect(component.canReplaceAssembly()).toBe(expectedCanReplace);
+      }));
+    });
+
+    it('should return false for isTakeoffTypeMismatch and false for canReplaceAssembly when no assembly is selected (fresh component)', fakeAsync(() => {
+      // Create a fresh component so signal starts at initialValue: null
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'assembly-1',
+        itemId: 'item-123',
+        assemblyType: AssemblyType.Count,
+      } as EstimateLineItem;
+      newFixture.detectChanges();
+      flush();
+
+      expect(newComponent.isTakeoffTypeMismatch()).toBe(false);
+      expect(newComponent.canReplaceAssembly()).toBe(false);
+    }));
+
+    it('should disable replace button when takeoff type mismatch', fakeAsync(() => {
+      const mismatchedAssembly = {
+        id: 'replacement-1',
+        assemblyType: AssemblyType.Length,
+      } as EstimateLineItem;
+
+      selectedLineItemSubject.next(mismatchedAssembly);
+      flush();
+      fixture.detectChanges();
+
+      expect(component.canReplaceAssembly()).toBe(false);
+    }));
+
+    describe('isTakeoffTypeMismatch', () => {
+      it('should return false when assemblyToReplace is null', fakeAsync(() => {
+        component.assemblyToReplace = null;
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.isTakeoffTypeMismatch()).toBe(false);
+      }));
+
+      [
+        { type: AssemblyType.Count, name: 'Count' },
+        { type: AssemblyType.Length, name: 'Length' },
+        { type: AssemblyType.LengthAndCount, name: 'LengthAndCount' },
+      ].forEach(({ type, name }) => {
+        it(`should return false when both assemblies have matching ${name} type`, fakeAsync(() => {
+          component.assemblyToReplace = {
+            id: 'assembly-1',
+            assemblyType: type,
+          } as EstimateLineItem;
+          selectedLineItemSubject.next({
+            id: 'replacement-1',
+            assemblyType: type,
+          } as EstimateLineItem);
+          flush();
+          expect(component.isTakeoffTypeMismatch()).toBe(false);
+        }));
+      });
+
+      [
+        {
+          original: AssemblyType.Count,
+          replacement: AssemblyType.Length,
+          originalName: 'Count',
+          replacementName: 'Length',
+        },
+        {
+          original: AssemblyType.Count,
+          replacement: AssemblyType.LengthAndCount,
+          originalName: 'Count',
+          replacementName: 'LengthAndCount',
+        },
+        {
+          original: AssemblyType.Length,
+          replacement: AssemblyType.Count,
+          originalName: 'Length',
+          replacementName: 'Count',
+        },
+        {
+          original: AssemblyType.Length,
+          replacement: AssemblyType.LengthAndCount,
+          originalName: 'Length',
+          replacementName: 'LengthAndCount',
+        },
+        {
+          original: AssemblyType.LengthAndCount,
+          replacement: AssemblyType.Count,
+          originalName: 'LengthAndCount',
+          replacementName: 'Count',
+        },
+        {
+          original: AssemblyType.LengthAndCount,
+          replacement: AssemblyType.Length,
+          originalName: 'LengthAndCount',
+          replacementName: 'Length',
+        },
+      ].forEach(({ original, replacement, originalName, replacementName }) => {
+        it(`should return true for ${originalName} vs ${replacementName} mismatch`, fakeAsync(() => {
+          component.assemblyToReplace = {
+            id: 'assembly-1',
+            assemblyType: original,
+          } as EstimateLineItem;
+          selectedLineItemSubject.next({
+            id: 'replacement-1',
+            assemblyType: replacement,
+          } as EstimateLineItem);
+          flush();
+          expect(component.isTakeoffTypeMismatch()).toBe(true);
+        }));
+      });
+    });
+
+    describe('warningIconPath', () => {
+      it('should return red warning icon path when isTakeoffTypeMismatch is true', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem;
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_red.svg');
+      }));
+
+      it('should return black warning icon path when isTakeoffTypeMismatch is false', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_black.svg');
+      }));
+
+      it('should return black icon when no replacement selected', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+        selectedLineItemSubject.next(null);
+        flush();
+
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_black.svg');
+      }));
+
+      it('should update icon path when mismatch state changes', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        // Start with matching types (black icon)
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_black.svg');
+
+        // Switch to mismatched types (red icon)
+        selectedLineItemSubject.next({
+          id: 'replacement-2',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_red.svg');
+      }));
+    });
+
+    describe('canReplaceAssembly', () => {
+      [
+        {
+          original: AssemblyType.Count,
+          replacement: AssemblyType.Count,
+          canReplace: true,
+          originalName: 'Count',
+          replacementName: 'Count',
+        },
+        {
+          original: AssemblyType.Length,
+          replacement: AssemblyType.Length,
+          canReplace: true,
+          originalName: 'Length',
+          replacementName: 'Length',
+        },
+        {
+          original: AssemblyType.LengthAndCount,
+          replacement: AssemblyType.LengthAndCount,
+          canReplace: true,
+          originalName: 'LengthAndCount',
+          replacementName: 'LengthAndCount',
+        },
+        {
+          original: AssemblyType.Count,
+          replacement: AssemblyType.Length,
+          canReplace: false,
+          originalName: 'Count',
+          replacementName: 'Length',
+        },
+        {
+          original: AssemblyType.Count,
+          replacement: AssemblyType.LengthAndCount,
+          canReplace: false,
+          originalName: 'Count',
+          replacementName: 'LengthAndCount',
+        },
+        {
+          original: AssemblyType.Length,
+          replacement: AssemblyType.Count,
+          canReplace: false,
+          originalName: 'Length',
+          replacementName: 'Count',
+        },
+        {
+          original: AssemblyType.Length,
+          replacement: AssemblyType.LengthAndCount,
+          canReplace: false,
+          originalName: 'Length',
+          replacementName: 'LengthAndCount',
+        },
+        {
+          original: AssemblyType.LengthAndCount,
+          replacement: AssemblyType.Count,
+          canReplace: false,
+          originalName: 'LengthAndCount',
+          replacementName: 'Count',
+        },
+        {
+          original: AssemblyType.LengthAndCount,
+          replacement: AssemblyType.Length,
+          canReplace: false,
+          originalName: 'LengthAndCount',
+          replacementName: 'Length',
+        },
+      ].forEach(({ original, replacement, canReplace, originalName, replacementName }) => {
+        it(`should return ${canReplace} when replacing ${originalName} with ${replacementName}`, fakeAsync(() => {
+          component.assemblyToReplace = {
+            id: 'assembly-1',
+            assemblyType: original,
+          } as EstimateLineItem;
+
+          selectedLineItemSubject.next({
+            id: 'replacement-1',
+            assemblyType: replacement,
+          } as EstimateLineItem);
+          flush();
+
+          expect(component.canReplaceAssembly()).toBe(canReplace);
+        }));
+      });
+
+      it('should return false when selectedReplacementAssembly is null (initial state)', fakeAsync(() => {
+        selectedLineItemSubject.next(null);
+
+        const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+        const newComponent = newFixture.componentInstance;
+
+        newComponent.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        newFixture.detectChanges();
+        flush();
+
+        expect(newComponent.selectedReplacementAssembly()).toBeNull();
+        expect(newComponent.canReplaceAssembly()).toBe(false);
+      }));
+
+      it('should return false when selectedLineItem$ emits empty string', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        selectedLineItemSubject.next('' as any);
+        flush();
+
+        expect(component.canReplaceAssembly()).toBe(false);
+      }));
+    });
+
+    describe('selectedReplacementAssembly update via facade', () => {
+      it('should update signal when facade emits new value', fakeAsync(() => {
+        const mockLineItem: EstimateLineItem = {
+          id: 'line-item-1',
+          itemId: 'item-123',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem;
+
+        selectedLineItemSubject.next(mockLineItem);
+        flush();
+
+        expect(component.selectedReplacementAssembly()).toEqual(mockLineItem);
+
+        // Emit a different item
+        const anotherItem: EstimateLineItem = {
+          id: 'line-item-2',
+          itemId: 'item-456',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        selectedLineItemSubject.next(anotherItem);
+        flush();
+
+        expect(component.selectedReplacementAssembly()).toEqual(anotherItem);
+      }));
+
+      it('should update computed signals when facade emits new values', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem;
+
+        // Emit a mismatched type first
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.isTakeoffTypeMismatch()).toBe(true);
+        expect(component.canReplaceAssembly()).toBe(false);
+
+        // Emit a matching type
+        selectedLineItemSubject.next({
+          id: 'replacement-2',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem);
+        flush();
+        expect(component.isTakeoffTypeMismatch()).toBe(false);
+        expect(component.canReplaceAssembly()).toBe(true);
+      }));
+    });
+
+    describe('Signal Filter and Null Handling', () => {
+      it('should not update signal when null is emitted due to filter', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        // Set a valid replacement first
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.selectedReplacementAssembly()).toBeTruthy();
+        expect(component.isTakeoffTypeMismatch()).toBe(false);
+
+        // Emit null - signal should retain previous value due to filter
+        selectedLineItemSubject.next(null);
+        flush();
+        // Signal retains last non-null value
+        expect(component.selectedReplacementAssembly()?.id).toBe('replacement-1');
+      }));
+
+      it('should prevent flickering by filtering null values', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem;
+
+        // Select mismatched item (red icon)
+        selectedLineItemSubject.next({
+          id: 'item-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_red.svg');
+
+        // Emit null (e.g., during selection change) - signal keeps last value, icon stays red
+        selectedLineItemSubject.next(null);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_red.svg');
+
+        // Select matching item - icon changes to black
+        selectedLineItemSubject.next({
+          id: 'item-2',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_black.svg');
+      }));
+
+      it('should update mismatch state when replacement changes', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        // Set to mismatch
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem);
+        flush();
+        expect(component.isTakeoffTypeMismatch()).toBe(true);
+
+        // Set to match
+        selectedLineItemSubject.next({
+          id: 'replacement-2',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.isTakeoffTypeMismatch()).toBe(false);
+      }));
+
+      it('should return false for mismatch when assemblyToReplace is null', fakeAsync(() => {
+        component.assemblyToReplace = null;
+
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+
+        expect(component.isTakeoffTypeMismatch()).toBe(false);
+      }));
+
+      it('should update mismatch state for all AssemblyType combinations', fakeAsync(() => {
+        const combinations = [
+          { original: AssemblyType.Count, replacement: AssemblyType.Count, isMismatch: false },
+          { original: AssemblyType.Count, replacement: AssemblyType.Length, isMismatch: true },
+          { original: AssemblyType.Count, replacement: AssemblyType.LengthAndCount, isMismatch: true },
+          { original: AssemblyType.Length, replacement: AssemblyType.Count, isMismatch: true },
+          { original: AssemblyType.Length, replacement: AssemblyType.Length, isMismatch: false },
+          { original: AssemblyType.Length, replacement: AssemblyType.LengthAndCount, isMismatch: true },
+          { original: AssemblyType.LengthAndCount, replacement: AssemblyType.Count, isMismatch: true },
+          { original: AssemblyType.LengthAndCount, replacement: AssemblyType.Length, isMismatch: true },
+          { original: AssemblyType.LengthAndCount, replacement: AssemblyType.LengthAndCount, isMismatch: false },
+        ];
+
+        combinations.forEach(({ original, replacement, isMismatch }) => {
+          component.assemblyToReplace = {
+            id: 'assembly-1',
+            assemblyType: original,
+          } as EstimateLineItem;
+
+          selectedLineItemSubject.next({
+            id: 'replacement-1',
+            assemblyType: replacement,
+          } as EstimateLineItem);
+          flush();
+
+          expect(component.isTakeoffTypeMismatch()).toBe(isMismatch);
+        });
+      }));
     });
   });
 
@@ -1013,8 +1699,8 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(checkbox).toBeTruthy();
     }));
 
-    it('should not render checkbox when numberOfAssemblies$ emits 0 or less (after filter)', fakeAsync(() => {
-      estimateLineItemService.getItemsCount.mockReturnValue(of(1));
+    it('should not render checkbox when numberOfAssemblies$ emits 0 or less', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(0));
 
       const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
       const newComponent = newFixture.componentInstance;
@@ -1171,7 +1857,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.numberOfAssemblies$).toBeDefined();
 
       component.numberOfAssemblies$?.subscribe((count) => {
-        expect(count).toBe(5);
+        expect(count).toBe(6);
       });
     }));
   });

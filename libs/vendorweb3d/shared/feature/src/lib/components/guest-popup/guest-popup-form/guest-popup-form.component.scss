@@ -84,6 +84,8 @@
 
   .dx-texteditor.dx-editor-outlined {
     margin-bottom: 16px;
+    border: 1px solid $neutral-prog-grey6;
+    border-radius: 4px;
   }
 
   .dx-placeholder::before {
@@ -91,11 +93,6 @@
     font-style: normal;
   }
 
-  .dx-texteditor.dx-editor-outlined {
-    border: 1px solid $neutral-prog-grey6;
-    border-radius: 4px;
-
-  }
   .dx-invalid.dx-texteditor {
     border: 1px solid $red-prog-red;
   }

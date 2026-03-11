@@ -137,6 +137,19 @@ label {
     letter-spacing: 0.5px;
     color: $col_neutral_gray_6;
 
+    .pathway-preview {
+      display: inline-flex;
+      align-items: center;
+
+      .color-circle {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        border: 1px solid $col_neutral_gray_6;
+      }
+    }
+
     i {
       opacity: 0;
 

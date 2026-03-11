@@ -19,7 +19,7 @@ describe('Environment File Validations', () => {
       }
     }
 
-    // Now check if any environment file has a key that has not been added 
+    // Now check if any environment file has a key that has not been added
     // to IEnvironmentTest (should prevent optional fields in the interface)
     const environmentKeys = Object.keys(environment);
     for (const environmentKey of environmentKeys) {
@@ -48,33 +48,14 @@ describe('Environment File Validations', () => {
 });
 
 describe('Environment Variables', () => {
-  let environment: IEnvironment;
-  const originalHostname = 'stg-vendorweb3d';
-
-  beforeEach(() => {
+  afterEach(() => {
     jest.resetModules();
   });
 
-  afterAll(() => {
-    Object.defineProperty(window, 'location', {
-      value: { hostname: originalHostname },
-      writable: true,
-    });
-  });
-
-  const loadEnvironment = async (mockHostname: string): Promise<IEnvironment> => {
-    Object.defineProperty(window, 'location', {
-      value: { hostname: mockHostname },
-      writable: true,
-    });
-
-    jest.resetModules(); // Clear module cache so `isStage` is re-evaluated
-    const envModule = await import('./environment.stg'); // Re-import the module
-    return envModule.environment;
-  };
-
   it('should use staging config when hostname includes "stg-vendorweb3d"', async () => {
-    environment = await loadEnvironment('stg-vendorweb3d');
+    jest.resetModules();
+    jest.doMock('./environment.utils', () => ({ getWindowHostname: () => 'stg-vendorweb3d.mepdevelopment.net' }));
+    const { environment } = await import('./environment.stg');
 
     expect(environment.consumerKey).toBe('17961390-ecdf-45f9-a9b3-289aca95c00b');
     expect(environment.productId).toBe('58fa4534-8938-47e1-a877-35e0a2c9d436');
@@ -83,7 +64,9 @@ describe('Environment Variables', () => {
   });
 
   it('should use QA config when hostname does not include "stg-vendorweb3d"', async () => {
-    environment = await loadEnvironment('qa-vendorweb3d');
+    jest.resetModules();
+    jest.doMock('./environment.utils', () => ({ getWindowHostname: () => 'qa-vendorweb3d.mepdevelopment.net' }));
+    const { environment } = await import('./environment.stg');
 
     expect(environment.consumerKey).toBe('a3f1e44a-e642-4f25-993a-f7f23750f6a0');
     expect(environment.productId).toBe('57f30bf5-affb-4388-be70-69298e8c97d0');

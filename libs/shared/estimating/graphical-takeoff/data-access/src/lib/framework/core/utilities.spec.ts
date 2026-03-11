@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -42,7 +42,7 @@ describe('Utilities', () => {
   let stateService: StateService;
   let localizationUtilities: LocalizationUtilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -82,15 +82,15 @@ describe('Utilities', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings$() {
         return of();
       },
-      get graphicalTakeoffSettings() {
+      get userCompanySettings() {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
@@ -120,7 +120,7 @@ describe('Utilities', () => {
         { provide: LocalizationUtilities, useValue: localizationUtilities },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
       ],
     });
   });
@@ -215,8 +215,10 @@ describe('Utilities', () => {
       });
 
       it(`should display decoration(s) for non-isometric length takeoff line`, function () {
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
+        const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2)[1];
         jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
+
+        decoration.attach(connectedLine, {} as FabricDecoration);
 
         const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
@@ -227,16 +229,19 @@ describe('Utilities', () => {
       });
 
       it('should not display decoration(s) for isometric length takeoff line', () => {
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'gid', {
-          isIsometric: true,
+        const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+          groupId: 'gid',
+          extension: { isIsometric: true },
         })[1];
         jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
+
+        decoration.attach(connectedLine, {} as FabricDecoration);
 
         const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).not.toHaveBeenCalled();
-        expect(connectedLine.showDecorations).not.toHaveBeenCalled();
+        expect(connectedLine.showDecorations).not.toHaveBeenCalledWith(true);
 
         expect(annotationsByGroup).toEqual([connectedLine]);
       });
@@ -248,7 +253,7 @@ describe('Utilities', () => {
       });
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
+        const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2)[1];
         jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
 
         decoration.attach(connectedLine, {} as FabricDecoration);
@@ -1008,7 +1013,7 @@ describe('Utilities', () => {
           }),
       } as any;
       jest
-        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get')
         .mockReturnValue(of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings));
       const utilities = TestBed.inject(Utilities);
 
@@ -1029,7 +1034,7 @@ describe('Utilities', () => {
             return Object.assign(this, props);
           }),
       } as any;
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(null));
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(null));
       const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
@@ -1049,7 +1054,7 @@ describe('Utilities', () => {
             return Object.assign(this, props);
           }),
       } as any;
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(
         of({
           showOutline: true,
           outlineColor: 'red',

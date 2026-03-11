@@ -2,7 +2,7 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -51,7 +51,8 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
-    getDataSourceConfiguration() {},
+    getDataSourceConfiguration() { },
+    getAuditTrailDataSource() { },
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
@@ -103,7 +104,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -148,6 +149,39 @@ describe('TakeoffAuditTrailComponent', () => {
       },
     };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
+  });
+
+  describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
+    it('should call getAuditTrailDataSource when isDxLoaderReplacementEnabled flag is true', () => {
+      jest.clearAllMocks();
+
+      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+
+      const estimateId = '12231-544324';
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
+      });
+
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(
+        estimateLineItemService,
+        'getAuditTrailDataSource'
+      );
+      const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
+
+      const testFixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
+      expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
+
+      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
+        estimateId
+      );
+    });
   });
 
   it('should refresh audit trail grid when refreshAuditTrail() is called', () => {
@@ -326,6 +360,39 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(component.isReplaceAssemblyDialogOpen).toBeFalsy();
       expect(component.assemblyToReplace).toBeNull();
+    });
+
+    it('should close the replace item panel when onReplaceItemPanelClosed is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+
+      component.isReplaceTakeoffPanelOpen = true;
+      component.itemToReplace = <any>{ id: 'item-id', description: 'test item' };
+
+      component.onReplaceItemPanelClosed();
+
+      expect(component.isReplaceTakeoffPanelOpen).toBeFalsy();
+      expect(component.itemToReplace).toBeNull();
+    });
+
+    it('should set isReplaceTakeoffPanelOpen to false when onReplaceItemPanelClosed is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.isReplaceTakeoffPanelOpen = true;
+
+      component.onReplaceItemPanelClosed();
+
+      expect(component.isReplaceTakeoffPanelOpen).toBeFalsy();
+    });
+
+    it('should clear itemToReplace when onReplaceItemPanelClosed is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.itemToReplace = <any>{ id: 'item-123', description: 'test description' };
+
+      component.onReplaceItemPanelClosed();
+
+      expect(component.itemToReplace).toBeNull();
     });
   });
 
@@ -519,5 +586,28 @@ describe('TakeoffAuditTrailComponent', () => {
     takeoffFinishedSubject.next();
     fixture.detectChanges();
     expect(component.isEditAssemblyTakeoffPanelOpen()).toBeFalsy();
+  });
+
+  it('should perform all cleanup operations in correct order when onReplacementSuccess() is called', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    const auditTrailGrid = fixture.debugElement
+      .query(By.directive(TakeoffAuditTrailGridComponent))
+      .injector.get(TakeoffAuditTrailGridComponent);
+    auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
+
+    component.itemToReplace = <any>{ id: 'item-id' };
+    component.assemblyToReplace = <any>{ id: 'assembly-id' };
+
+    const reloadAuditTrailSpy = jest.spyOn(component, 'reloadAuditTrail');
+    const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+
+    fixture.detectChanges();
+    component.onReplacementSuccess();
+
+    expect(reloadAuditTrailSpy).toHaveBeenCalled();
+    expect(component.itemToReplace).toBeNull();
+    expect(component.assemblyToReplace).toBeNull();
+    expect(clearRowSelectionSpy).toHaveBeenCalled();
   });
 });

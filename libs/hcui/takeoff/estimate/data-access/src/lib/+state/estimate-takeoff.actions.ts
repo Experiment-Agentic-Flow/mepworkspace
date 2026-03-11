@@ -135,7 +135,7 @@ export const replaceAssembly = createAction(
   }>()
 );
 
-export const replaceAssemblySuccess = createAction('[EstimateTakeoff] Replace Assembly Success');
+export const replaceAssemblySuccess = createAction('[EstimateTakeoff] Replace Assembly Success', props<{takeoffIds: string[], newDescription: string}>());
 
 export const linkAnnotation = createAction(
   '[EstimateTakeoff] Link Annotation',

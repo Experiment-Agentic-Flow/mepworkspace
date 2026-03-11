@@ -32,6 +32,8 @@
   },
   "providerName": "Bibliothèque des assemblages",
   "designationProviderName": "Désignations",
+  "specializedAssemblyProviderName": "Specialized Assembly",
+  "specializedAssemblySearchTextMessage": "Select takeoff type to begin using contextual menus for rapid takeoffs.",
   "beginYourSearchTextTitle": "Sélectionnez une liste",
   "beginYourSearchTextMessage": "Sélectionnez une liste sur la gauche pour voir vos désignations."
 }

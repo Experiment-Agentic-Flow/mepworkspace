@@ -19,13 +19,31 @@ import WorkspaceUtil from './utilities.workspace';
 @Injectable({
   providedIn: 'root',
 })
-export default class AnnotationSaveProcessor {
+export class AnnotationSaveProcessor {
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsApi: AnnotationsApi,
     private fabricAnnotationConverter: FabricAnnotationConverter,
     private workspaceUtil: WorkspaceUtil
   ) {}
+
+  setPendingAnnotationGroups(objects: FabricAnnotation[]) {
+    if (objects.length > 0) {
+      const pendingGroups = this.fabricAnnotationConverter.toAnnotationGroups(objects);
+      this.annotationsApi.setPendingAnnotationGroups(pendingGroups);
+    }
+  }
+
+  commitPendingAnnotationGroup(groupId: string) {
+    const canvasGroup = Selector.getObjectGroup(groupId) as FabricAnnotation[];
+    const groups = this.fabricAnnotationConverter.toAnnotationGroups(canvasGroup);
+    const group = groups.find((g) => g.id === groupId);
+    if (!group) {
+      return;
+    }
+    this.annotationsApi.setPendingAnnotationGroups([group]);
+    this.annotationsApi.commitPendingAnnotationGroupById(groupId);
+  }
 
   /**
    * Save objects of a specific group to the database

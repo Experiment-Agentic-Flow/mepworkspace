@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, Signal } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
 
@@ -36,7 +36,38 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ProcessingMetadata } from '../models/processing-metadata.interface';
+import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
+
+
+/**
+ * Interface for the fresh data object used in reprocessing checks
+ */
+interface FreshData {
+  psetDefinitions: ConnectFilePsetDefinition[];
+  changeSetDetails: ChangeSetDetails[];
+  manualTakeoffData: ConnectFileItem[];
+}
+
+/**
+ * Interface for checksums of various data sources
+ */
+interface DataChecksums {
+  changeSetChecksum: string;
+  manualTakeoffChecksum: string;
+  modelChecksums: Record<string, string>;
+}
+
+/**
+ * Interface for the result of checking if reprocessing is needed
+ */
+interface ReprocessingCheckResult {
+  needsReprocessing: boolean;
+  currentChecksums: DataChecksums;
+}
 
 /**
  * Quantity Takeoff OPFS Service
@@ -208,12 +239,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Load estimate items (parent items) from OPFS
-   * @param estimateId The ID of the estimate
    * @param projectFields Optional array of field names to include in the result (projection)
+   * @param estimateId Optional estimate ID (defaults to currently selected estimate)
    * @returns Observable of the loaded parent items
    */
-  loadEstimateItems(projectFields?: (keyof ConnectFileItem)[]): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
+  loadEstimateItems(projectFields?: (keyof ConnectFileItem)[], estimateId?: string): Observable<ConnectFileItem[]> {
+    const targetEstimateId = estimateId ?? this.estimateId;
+    return from(this.opfsService.loadEstimateItems(targetEstimateId)).pipe(
       switchMap((items) => {
         // If no projection needed or no items to process, return as-is
         if (!projectFields?.length || !items.length) {
@@ -239,7 +271,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       console.error('ParentId is required for loadEstimateElementsByParentId');
       return of([]);
     }
-    
+
     return from(this.opfsService.loadEstimateElementsForParent(this.estimateId, parentId)).pipe(
       switchMap((elements) => {
         // If no projection needed or no elements to process, return as-is
@@ -434,49 +466,48 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Promise<boolean> indicating whether the OPFS operations were successful
    * @remarks This method only handles OPFS operations. API calls are handled by the effects layer.
    */
-  async performTakeoffDeletion(
-    id: string,
-    parentToUpdate?: ConnectFileItem
-  ): Promise<boolean> {
+  async performTakeoffDeletion(id: string, parentToUpdate?: ConnectFileItem): Promise<boolean> {
     const parentId = parentToUpdate?.id;
-    
+
     if (parentId) {
       // Element deletion: delete element and replace parent in OPFS
       const elementDeleted = await this.deleteEstimateElement(id, parentId);
       const parentReplaced = parentToUpdate ? await this.replaceEstimateItem(parentToUpdate) : true;
-      
+
       if (!elementDeleted || !parentReplaced) {
-        console.error(`Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`);
+        console.error(
+          `Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`
+        );
         return false;
       }
-      
+
       return true;
     } else {
       // Item deletion: delete item and all its elements
       const itemDeleted = await this.deleteEstimateItem(id);
       const elementsDeleted = await this.deleteElementsByParentId(id);
-      
+
       if (!itemDeleted || !elementsDeleted) {
-        console.error(`Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`);
+        console.error(
+          `Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`
+        );
         return false;
       }
-      
+
       return true;
     }
   }
 
-  /**
+   /**
    * Download connect models from provided model list and save them to OPFS
-   * First deletes the estimate subdirectory to ensure clean data
+   * Only downloads models that don't already exist, preserving existing connect-files
    * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl
    * @returns Observable of boolean indicating whether all downloads were successful
    */
   downloadConnectModels(jobModelsList: Model3D[]): Observable<boolean> {
-    // Start the operation chain with directory cleanup
-    return this.cleanupEstimateDirectory().pipe(
-      // After cleanup, validate and process the models
-      switchMap(() => this.processModelFileDownloads(jobModelsList))
-    );
+    // Download only missing models - preserve existing connect-files
+    // The estimates directory (with processed results & metadata) is also preserved
+    return this.processModelFileDownloads(jobModelsList);
   }
 
   /**
@@ -561,7 +592,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           return of(true);
         }
 
-        // Download and save the model
+        // Download only if file doesn't exist
         return from(this.downloadAndSaveConnectFile(connectFileId, fileDownloadUrl));
       })
     );
@@ -587,8 +618,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       const modelData = await response.json();
 
       // Save the model data directly to OPFS
-      await this.opfsService.saveConnectFileData(connectFileId, modelData);
-      return true;
+      return await this.opfsService.saveConnectFileData(connectFileId, modelData);
     } catch (error) {
       console.error(`Failed to download or save model ${connectFileId}:`, error);
       return false;
@@ -610,42 +640,175 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
     const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
 
-    // Step 1: Fetch required data in parallel (conditionally based on hasModels)
+    return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
+      switchMap((existingMetadata) =>
+        this.fetchFreshData(hasModels, connectFileIds).pipe(
+          switchMap((freshData) =>
+            this.checkIfReprocessingNeeded(existingMetadata, freshData, jobModelsList, connectFileIds).pipe(
+              switchMap(({ needsReprocessing, currentChecksums }) => {
+                if (!needsReprocessing) {
+                  return of(true); // Fast path: skip processing
+                }
+
+                return this.cleanupAndProcess(freshData, connectFileIds, jobModelsList, isMetricJob, currentChecksums);
+              })
+            )
+          )
+        )
+      ),
+      catchError(() => of(false))
+    );
+  }
+
+  /**
+   * Fetch fresh data from server APIs
+   * Applies error fallbacks to ensure graceful degradation
+   */
+  private fetchFreshData(
+    hasModels: boolean,
+    connectFileIds: string[]
+  ): Observable<FreshData> {
     return forkJoin({
       psetDefinitions: hasModels
-        ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
-            catchError((error) => {
-              console.error('Error loading PSet definitions:', error);
-              return of([]);
-            })
-          )
+        ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(catchError(() => of([])))
         : of([]),
       changeSetDetails: hasModels
-        ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
-            catchError((error) => {
-              console.error('Error loading change sets:', error);
-              return of([]);
-            })
-          )
+        ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(catchError(() => of([])))
         : of([]),
-      manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
-        catchError((error) => {
-          console.error('Error loading manual takeoff data:', error);
-          return of([]);
-        })
-      ),
-    }).pipe(
-      // Step 2: Save fetched data to OPFS
-      switchMap((data) => this.saveDataToOPFS(data)),
+      manualTakeoffData: this.quantityTakeoffService
+        .getManualTakeoffEntries(this.estimateId)
+        .pipe(catchError(() => of([]))),
+    });
+  }
 
-      // Step 3: Process data with worker if data was saved successfully
-      switchMap((dataSaved) => {
-        if (!dataSaved) {
-          console.error('Cannot process data: prerequisite data save failed');
+  /**
+   * Check if reprocessing is needed by comparing checksums
+   */
+  private checkIfReprocessingNeeded(
+    existingMetadata: ProcessingMetadata | null,
+    freshData: FreshData,
+    jobModelsList: Model3D[],
+    connectFileIds: string[]
+  ): Observable<ReprocessingCheckResult> {
+    return from(this.calculateDataChecksums(freshData, jobModelsList, connectFileIds)).pipe(
+      map((currentChecksums) => ({
+        needsReprocessing: this.shouldReprocess(existingMetadata, currentChecksums),
+        currentChecksums,
+      }))
+    );
+  }
+
+  /**
+   * Cleanup, save data, process with worker, and save metadata
+   */
+  private cleanupAndProcess(
+    freshData: FreshData,
+    connectFileIds: string[],
+    jobModelsList: Model3D[],
+    isMetricJob: boolean,
+    currentChecksums: DataChecksums
+  ): Observable<boolean> {
+    return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
+      switchMap((cleanupSuccess) => {
+        if (!cleanupSuccess) {
           return of(false);
         }
-        return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob);
+
+        return this.saveDataToOPFS(freshData).pipe(
+          switchMap((dataSaved) => {
+            if (!dataSaved) {
+              return of(false);
+            }
+
+            return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob).pipe(
+              switchMap((processingSucceeded) => {
+                if (!processingSucceeded) {
+                  return of(false);
+                }
+
+                return this.saveProcessingMetadata(currentChecksums);
+              })
+            );
+          })
+        );
       })
+    );
+  }
+
+  /**
+   * Save processing metadata after successful processing
+   */
+  private saveProcessingMetadata(currentChecksums: DataChecksums): Observable<boolean> {
+    const newMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: currentChecksums.changeSetChecksum,
+      manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
+      modelChecksums: currentChecksums.modelChecksums,
+    };
+
+    return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
+      map((metadataSaved) => {
+        if (!metadataSaved) {
+          return false;
+        }
+        return true;
+      })
+    );
+  }
+
+  /**
+   * Calculate checksums for all data sources
+   * Uses SHA-256 for cryptographically secure change detection
+   */
+  private async calculateDataChecksums(
+    freshData: FreshData,
+    jobModelsList: Model3D[],
+    connectFileIds: string[]
+  ): Promise<DataChecksums> {
+    // Generate checksums in parallel for better performance
+    const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
+      generateChecksum(freshData.changeSetDetails),
+      generateChecksum(freshData.manualTakeoffData),
+    ]);
+
+    // Checksums for each model's configuration (grouping, selected types, etc.)
+    const modelConfigMap: Record<string, unknown> = {};
+    for (const model of jobModelsList) {
+      // Include model configuration that affects processing
+      modelConfigMap[model.connectFileId] = {
+        connectFileId: model.connectFileId,
+        groupingDefinition: model.groupingDefinition,
+        selectedItemTypes: model.selectedItemTypes,
+        // Add other model properties that affect processing
+      };
+    }
+    const modelChecksums = await generateModelChecksums(modelConfigMap);
+
+    return {
+      changeSetChecksum,
+      manualTakeoffChecksum,
+      modelChecksums,
+    };
+  }
+
+  /**
+   * Determine if reprocessing is needed based on metadata comparison
+   * Returns true if any data has changed or metadata doesn't exist
+   */
+  private shouldReprocess(
+    existingMetadata: ProcessingMetadata | null,
+    currentChecksums: DataChecksums
+  ): boolean {
+    // First-time processing: no metadata exists
+    if (!existingMetadata) {
+      return true;
+    }
+
+    // Compare all checksums at once - return true if ANY differ
+    return (
+      existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
+      existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
+      !areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
     );
   }
 
@@ -654,11 +817,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param data Object containing psetDefinitions, changeSetDetails, and manualTakeoffData
    * @returns Observable<boolean> indicating success or failure
    */
-  private saveDataToOPFS(data: {
-    psetDefinitions: ConnectFilePsetDefinition[];
-    changeSetDetails: ChangeSetDetails[];
-    manualTakeoffData: ConnectFileItem[];
-  }): Observable<boolean> {
+  private saveDataToOPFS(data: FreshData): Observable<boolean> {
     return from(
       (async () => {
         try {
@@ -670,7 +829,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           ]);
           return true;
         } catch (error) {
-          console.error('Failed to save prerequisite data to OPFS:', error);
           return false;
         }
       })()
@@ -689,11 +847,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     jobModelsList: Model3D[],
     isMetricJob: boolean
   ): Observable<boolean> {
+    const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
+    const estimateIndustry = hasExtendedItemTypesEnabled ? this.estimatesApi.selectedEstimateIndustry() : undefined;
+
     // Create request with minimal required information
     const request: ProcessConnectFileDataRequest = {
       connectFileIds,
       modelsList: jobModelsList,
       estimateId: this.estimateId,
+      estimateIndustry,
       isMetricJob,
     };
 
@@ -704,11 +866,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     ).pipe(
       map((response) => {
         const success = !!response?.success;
-
-        if (!success) {
-          console.error('Worker processing failed:', response?.errorMessage || 'Unknown error');
-        }
-
         return success;
       }),
       catchError((error) => {
@@ -806,9 +963,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   getModel3DIndicesAssociatedWithTakeoffItem$(parentId: string): Observable<number[]> {
     return this.loadEstimateElementsByParentId(parentId).pipe(
-      map((elements) =>
-        elements.map((el) => el.model3DItemIdIndex?.idx)
-      )
+      map((elements) => elements.map((el) => el.model3DItemIdIndex?.idx))
     );
   }
 

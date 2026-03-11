@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { Observable } from 'rxjs';
@@ -20,12 +20,11 @@ export class EcuiSharedEstimatesStateService extends StateService {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private annotationsFacade: AnnotationsFacade
   ) {
     super();
-    this.userSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$;
-
+    this.userSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$;
     this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(takeUntilDestroyed()).subscribe((measurementSystem) => {
       this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
     });      

@@ -11,41 +11,47 @@
         (onCopyCategoryToSystem)="onCopyCategoryToDestSystem()"
       ></sysque-manage-src-mode-panel-frame>
     </div>
-    <div *ngIf="showDialog" class="loading-overlay">
-      <dx-dialog>
-        <div class="dialog-content">
-          <p class="dialog-title">Replace Item</p>
-          <p class="dialog-body">{{ popUpMsgContent }}</p>
-        </div>
+    @if (showDialog) {
+      <div class="loading-overlay">
+        <dx-dialog>
+          <div class="dialog-content">
+            <p class="dialog-title">Replace Item</p>
+            <p class="dialog-body">{{ popUpMsgContent }}</p>
+          </div>
 
-        <span *ngIf="!isCopyCategory">
-          <modus-checkbox
-            class="replaceCheckBox"
-            (checkboxClick)="onReplaceAll($event)"
-            [checked]="replaceAll"
-            [label]="'Do this for additional occurrences'"
-          ></modus-checkbox>
-        </span>
-        <div class="button-grid">
-          <button class="button-cancel" (click)="onCancelClick()">Cancel</button>
-          <button class="button-proceed" (click)="onReplaceClick()">Proceed</button>
-        </div>
-      </dx-dialog>
-    </div>
+          @if (!isCopyCategory) {
+            <span>
+              <modus-checkbox
+                class="replaceCheckBox"
+                (checkboxClick)="onReplaceAll($event)"
+                [checked]="replaceAll"
+                [label]="'Do this for additional occurrences'"
+              ></modus-checkbox>
+            </span>
+          }
+          <div class="button-grid">
+            <button class="button-cancel" (click)="onCancelClick()">Cancel</button>
+            <button class="button-proceed" (click)="onReplaceClick()">Proceed</button>
+          </div>
+        </dx-dialog>
+      </div>
+    }
 
-    <div *ngIf="showHangerAlert" class="loading-overlay">
-      <dx-dialog>
-        <div class="dialog-content">
-          <p class="dialog-title">Specification Details Missing</p>
-          <p class="dialog-body">{{ popUpMsgContent }}</p>
-        </div>
+    @if (showHangerAlert) {
+      <div class="loading-overlay">
+        <dx-dialog>
+          <div class="dialog-content">
+            <p class="dialog-title">Specification Details Missing</p>
+            <p class="dialog-body">{{ popUpMsgContent }}</p>
+          </div>
 
-        <div class="button-grid">
-          <button class="button-cancel" (click)="onNoClick()">No</button>
-          <button class="button-proceed" (click)="onYesClick()">Yes</button>
-        </div>
-      </dx-dialog>
-    </div>
+          <div class="button-grid">
+            <button class="button-cancel" (click)="onNoClick()">No</button>
+            <button class="button-proceed" (click)="onYesClick()">Yes</button>
+          </div>
+        </dx-dialog>
+      </div>
+    }
 
     <div [ngClass]="{ 'v-line': true, 'v-line-manage-mode': true }"></div>
 
@@ -65,7 +71,9 @@
   <div class="done-scope">
     <div class="ds-1">
       <div style="width: 550px; max-width: -webkit-fill-available">
-        <alert *ngIf="showAlert" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+        @if (showAlert) {
+          <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+        }
       </div>
       <span class="bottom-container">
         <dx-button class="done-button" text="Done" (onClick)="onDoneClick()"></dx-button>

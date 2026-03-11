@@ -30,8 +30,8 @@ export class RouteFolderPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    private PopupControlService: PopupControlService,
-    private searchFacade: Vendorweb3dSearchFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
   ) {}
 
   ngOnInit(): void {
@@ -39,7 +39,7 @@ export class RouteFolderPopupComponent implements OnInit, OnDestroy {
   }
 
   handlePopupHiding() {
-    this.PopupControlService.switchPopup(false, PopupType.RouteFolder);
+    this.popupControlService.switchPopup(false, PopupType.RouteFolder);
   }
 
   private subscribeToToggleTreeViewBasicStructure(): void {

@@ -1,13 +1,34 @@
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
-
+import { of } from 'rxjs';
 import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
-import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, NavigationServiceAction, VoltageLevel } from '../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { NavigationServiceAction, CircuitProtectionDeviceType, DeviceUseCase, VoltageLevel, DeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+
+jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
+    GainsightAccount: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain', () => ({
+    ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
+    TokenParserService: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
+    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({}))
+}));
 
 class MockProtectivedeviceFacade {
     deviceCombinationEntity$ = of(null);
@@ -17,6 +38,7 @@ class MockProtectivedeviceFacade {
     getCombinationOptions = jest.fn();
     addDevice = jest.fn();
     removeDevice = jest.fn();
+    updateIsExemptFromEarthFaultSelectivityChecks = jest.fn();
     applyCombinationChanges = jest.fn();
 }
 
@@ -48,6 +70,8 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     let component: TestProtectivedeviceSingleComponent;
     let protectivedeviceFacade: MockProtectivedeviceFacade;
     let navigationService: MockNavigationService;
+    let gainsightHelperService: jest.Mocked<GainsightHelperService>;
+    let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
 
     // Shared test constants
     const projectId = 'project1';
@@ -55,11 +79,24 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     const locationId = 'location1';
 
     beforeEach(() => {
+
+        gainsightHelperService = {
+          prepareGainsightWhenAccessModeExternal : jest.fn(),
+          identifyGainsightUser: jest.fn(),
+        } as unknown as jest.Mocked<GainsightHelperService>;
+
+        uiConfigReaderService = {
+          getUiConfig : jest.fn(),
+          setClientConfiguration : jest.fn()
+        } as unknown as jest.Mocked<UiConfigReaderService>;
+
         TestBed.configureTestingModule({
             providers: [
                 { provide: ProtectivedeviceFacade, useClass: MockProtectivedeviceFacade },
                 { provide: ProtectivedeviceSelectorNavigationService, useClass: MockNavigationService },
                 { provide: TranslocoService, useClass: MockTranslocoService },
+                { provide: GainsightHelperService, useValue: gainsightHelperService },
+                { provide: UiConfigReaderService, useValue: uiConfigReaderService },
                 {
                     provide: ActivatedRoute,
                     useValue: {
@@ -121,8 +158,66 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
         expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId,CircuitProtectionDeviceType.Ocpd);
     });
 
-    it('should save cable protection when saveCableProtection is called', () => {
+    it('onUpdateIsExemptFromEarthFaultSelectivityChecks should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      const event = { isExempt: true, deviceType: deviceType };
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+      expect(protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
+    });
+
+    describe('saveCableProtection', () => {
+      const cases = [
+        {
+          desc: 'should call applyCombinationChanges with correct parameters when all IDs are present',
+          projectId: 'project1',
+          ownerId: 'owner1',
+          locationId: 'location1',
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: true,
+          expectedArgs: ['project1', 'owner1', 'location1', 'Ocpd UI']
+        },
+        {
+          desc: 'should not call applyCombinationChanges if _projectId is missing',
+          projectId: null,
+          ownerId: 'owner1',
+          locationId: 'location1',
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: false,
+          expectedArgs: null
+        },
+        {
+          desc: 'should not call applyCombinationChanges if _ownerId is missing',
+          projectId: 'project1',
+          ownerId: null,
+          locationId: 'location1',
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: false,
+          expectedArgs: null
+        },
+        {
+          desc: 'should not call applyCombinationChanges if _locationId is missing',
+          projectId: 'project1',
+          ownerId: 'owner1',
+          locationId: null,
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: false,
+          expectedArgs: null
+        }
+      ];
+
+      it.each(cases)('$desc', ({ projectId, ownerId, locationId, pdType, expected, expectedArgs }) => {
+        component['_projectId'] = projectId;
+        component['_ownerId'] = ownerId;
+        component['_locationId'] = locationId;
+        component['pdType'] = pdType;
+
         component.saveCableProtection();
-        expect(protectivedeviceFacade.applyCombinationChanges).toHaveBeenCalledWith(projectId, ownerId, locationId);
+
+        if (expected && expectedArgs !== null) {
+          expect(protectivedeviceFacade.applyCombinationChanges).toHaveBeenCalledWith(...expectedArgs);
+        } else {
+          expect(protectivedeviceFacade.applyCombinationChanges).not.toHaveBeenCalled();
+        }
+      });
     });
 });

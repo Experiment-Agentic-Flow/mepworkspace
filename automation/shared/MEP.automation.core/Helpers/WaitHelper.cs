@@ -119,6 +119,40 @@ namespace MEP.automation.core.Helpers
       _wait.Until(ExpectedConditions.InvisibilityOfElementLocated(locator));
     }
 
+    public void WaitUntilElementAtIndexIsInvisible(By locator, int index, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(driver =>
+      {
+        var elements = driver.FindElements(locator);
+        if (elements.Count > index)
+        {
+          return !elements[index].Displayed;
+        }
+        return true; // If the element doesn't exist, consider it invisible
+      });
+    }
+
+    public void WaitUntilElementAtIndexIsVisible(By locator, int index, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
+      _wait.Until(driver =>
+      {
+        try
+        {
+          var elements = driver.FindElements(locator);
+          if (elements.Count <= index) return false;
+
+          return elements[index].Displayed;
+        }
+        catch (StaleElementReferenceException)
+        {
+          return false;
+        }
+      });
+    }
+
     public IWebElement WaitUntilElementIsVisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);

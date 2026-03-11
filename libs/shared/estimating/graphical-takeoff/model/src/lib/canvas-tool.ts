@@ -63,7 +63,6 @@ export type PenAnnotationTool = { name: AnnotationGroupType.pen };
 export type DimensionAnnotationTool = { name: AnnotationGroupType.dimension };
 export type LinkedViewAnnotationTool = {
   name: AnnotationGroupType.linkedView;
-  paused: boolean;
   currentStep: LinkedViewStep;
 };
 export type ImageAnnotationTool = { name: AnnotationGroupType.image };
@@ -74,6 +73,8 @@ export type PathwayAnnotationTool = {
    * Value is `undefined` or not set when creating a new group (not adding to a run).
    */
   addToGroupId?: string;
+
+  additionStartId?: string;
 };
 export type AvoidanceAreaAnnotationTool = { name: AnnotationGroupType.avoidanceArea };
 
@@ -83,7 +84,6 @@ export type PatternSearchTool = { name: typeof patternSearchToolName } & (
   | { source: CanvasToolSource.autoCountSearch; secondarySearchArea: SecondarySearchArea }
   | { source: CanvasToolSource.autoRenameDrawing }
   | { source: CanvasToolSource.customSymbolPoint }
-  | { source: CanvasToolSource.aiSymbolRequest }
 );
 export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMissedSymbol };
 export type ManualDrawingAlignTool = {

@@ -10,9 +10,9 @@ import { switchMap } from 'rxjs/operators';
 })
 export class ConnectApplicationsGuard implements CanActivate {
   constructor(
-    private authenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
-    private router: Router
+    private readonly authenticateFacade: MepAuthenticateFacade,
+    private readonly licenseFacade: LicenseFacade,
+    private readonly router: Router
   ) {}
 
   canActivate(): Observable<boolean | UrlTree> {

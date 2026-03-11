@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { GetabComponent } from './getab.component';
 import {
@@ -12,14 +12,14 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { HeaderButtonsComponent } from '../header-buttons/header-buttons.component';
 
 describe('GetabComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
   let gridServiceStub: GridRowManagerService<GeneralExpenseViewModel>;
-  let featureFlagsApi: FeatureFlagsApi
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
@@ -27,6 +27,7 @@ describe('GetabComponent', () => {
 
     featureFlagsApi = MockService(FeatureFlagsApi);
     featureFlagsApi.isUkLicenseFlag$ = of(true);
+    featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(signal(false));
 
     gridServiceStub = MockService(GridRowManagerService);
     spyOnAllFunctions(gridServiceStub);
@@ -38,6 +39,7 @@ describe('GetabComponent', () => {
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
       imports: [
+        HeaderButtonsComponent,
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -53,7 +55,7 @@ describe('GetabComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -302,7 +304,7 @@ describe('GetabComponent', () => {
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {
-      featureFlagsApi.isUkLicenseFlag$ = of(false)
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
 
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;

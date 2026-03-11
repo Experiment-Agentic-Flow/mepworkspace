@@ -151,8 +151,8 @@ describe('AnnotationObjectStyler', () => {
 
       expect(obj.set).toHaveBeenCalledWith(
         expect.objectContaining({
-          stroke: 'rgba(160,241,205,0.01)',
-          fill: 'rgba(255,255,51,0.1)',
+          stroke: 'rgba(160, 241, 205, 0.01)',
+          fill: 'rgba(255, 255, 51, 0.1)',
         })
       );
     });
@@ -301,7 +301,7 @@ describe('AnnotationObjectStyler', () => {
 
           expect(obj.set).toHaveBeenCalledWith(
             expect.objectContaining({
-              fill: 'rgba(255,255,51,0.1)',
+              fill: 'rgba(255, 255, 51, 0.1)',
             })
           );
         })
@@ -318,7 +318,7 @@ describe('AnnotationObjectStyler', () => {
 
         expect(obj.set).toHaveBeenCalledWith(
           expect.objectContaining({
-            fill: 'rgba(206,255,51,0.1)',
+            fill: 'rgba(206, 255, 51, 0.1)',
           })
         );
       });
@@ -359,19 +359,6 @@ describe('AnnotationObjectStyler', () => {
             strokeDashArray: null,
           })
         );
-      });
-    });
-  });
-
-  describe('convertHexToRGBA', () => {
-    [
-      ['#000000', 0.1, 'rgba(0,0,0,0.1)'],
-      ['#aabbcc', 0.5, 'rgba(170,187,204,0.5)'],
-      ['#ffffff', 1, 'rgba(255,255,255,1)'],
-    ].forEach(([hex, opacity, rgba]) => {
-      it(`should convert ${hex} and ${opacity} to ${rgba}`, () => {
-        const result = annotationObjectStyler.convertHexToRGBA(hex as string, opacity as number);
-        expect(result).toBe(rgba as string);
       });
     });
   });

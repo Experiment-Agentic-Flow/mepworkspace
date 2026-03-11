@@ -1,3 +1,4 @@
+import { DuplicateOptions } from './duplicate-options';
 import { HcuiEstimate } from './hcui-estimate';
 
 export class EstimateToCreate {
@@ -8,4 +9,5 @@ export class EstimateToCreate {
   templateEstimateId?: string;
   customerForest?: string;
   withTakeoff?: boolean;
+  duplicateOptions?: DuplicateOptions;
 }

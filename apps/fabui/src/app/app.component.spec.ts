@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { AppComponent } from './app.component';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { Renderer2, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -19,7 +19,7 @@ describe('AppComponent', () => {
   let mockMepAuthenticateFacade: any;
   let mockToastService: any;
   let mockRouter: any;
-  let mockStore: any;
+  let mockStore: MockStore;
   let mockRenderer: any;
   let mockActionsSubject: any;
   let mockTranslocoService: any;
@@ -56,16 +56,14 @@ describe('AppComponent', () => {
       navigateByUrl: jest.fn()
     };
 
-    mockStore = {
-      dispatch: jest.fn(),
-      select: () => of({})
-    };    mockRenderer = {
+    mockRenderer = {
       listen: jest.fn().mockImplementation((obj, event, handler) => {
         // Save the handler for testing
         mockRenderer.storedHandler = handler;
         return () => {}; // Return the remove listener function
       })
     };
+
 
     mockTranslocoService = { 
       selectTranslate: () => of('translated'),
@@ -84,7 +82,7 @@ describe('AppComponent', () => {
       providers: [
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
-        { provide: Store, useValue: mockStore },
+        provideMockStore(),
         { provide: TranslocoService, useValue: mockTranslocoService },
         { provide: Renderer2, useValue: mockRenderer },
         { provide: MepToastService, useValue: mockToastService },
@@ -101,6 +99,9 @@ describe('AppComponent', () => {
       ]
     }).compileComponents();
     
+    mockStore = TestBed.inject(MockStore);
+    jest.spyOn(mockStore, 'dispatch');
+
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
   });

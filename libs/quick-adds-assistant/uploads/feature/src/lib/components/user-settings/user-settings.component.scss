@@ -1,11 +1,11 @@
-@use 'trimbleThemes/theme.scss' as *;
-@use 'variables.scss' as *;
+@use 'trimbleThemes/theme.scss' as theme;
+@use 'variables.scss' as variables;
 
 .user-initials-btn {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: $white;
+  background-color: variables.$white;
   color: white;
   font-weight: bold;
   text-align: center;
@@ -20,16 +20,16 @@
       padding: 0;
     }
     .dx-button-text {
-      font-size: $font-size-14;
-      color: $blue_dark;
-      font-weight: $font-weight-semi-bold;
+      font-size: theme.$font-size-14;
+      color: variables.$blue_dark;
+      font-weight: theme.$font-weight-semi-bold;
     }
   }
 }
 
 ::ng-deep .user-profile-popup {
   .dx-overlay-content {
-    background-color: $white;
+    background-color: variables.$white;
     border-radius: 4px !important;
   }
 }
@@ -43,14 +43,14 @@
 }
 
 .user-name {
-  font-size: $font-size-14;
+  font-size: theme.$font-size-14;
   line-height: 24px;
-  font-weight: $font-weight-bold;
+  font-weight: theme.$font-weight-bold;
 }
 
 .user-email {
   word-break: break-word;
-  font-size: $font-size-12;
+  font-size: theme.$font-size-12;
 }
 
 .logout-button {
@@ -62,10 +62,10 @@
   ::ng-deep {
     .dx-button-content {
       justify-content: start;
-      font-size: $font-size-12;
+      font-size: theme.$font-size-12;
       line-height: 18px;
-      color: $col_trimble_blue;
-      font-weight: $font-weight-bold;
+      color: theme.$col_blue;
+      font-weight: theme.$font-weight-bold;
       padding: 0;
     }
   }

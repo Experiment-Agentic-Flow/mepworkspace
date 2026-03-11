@@ -19,11 +19,11 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-header-row .dx-datagrid-text-content {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 }
 
@@ -45,14 +45,14 @@
   }
 }
 
-.items-count-cell{
+.items-count-cell {
   font-size: 14px;
   font-weight: 600;
   font-family: $primary-font;
 }
 
 .divider {
-  border-left: 2px solid #B7B9C3;
+  border-left: 2px solid #b7b9c3;
   height: 24px;
   margin: 10px 10px 10px 15px;
 }
@@ -136,6 +136,6 @@
   align-items: center;
 }
 
-:host ::ng-deep #bom-get-supplier-prices{
+:host ::ng-deep #bom-get-supplier-prices {
   margin-left: 10px;
 }

@@ -1,5 +1,5 @@
 <div class="actions">
-  @if (!isDownloading && !hasExtendedAccess && !isAuthenticatedWithTIDButNoLicense) {
+  @if (!isDownloading && !hasBasicAccess && !hasExtendedAccess) {
     <dx-button
       icon="/assets/images/icons/icon-need-sing-in.svg"
       class="btn sign-out-button"
@@ -22,7 +22,7 @@
     },
   }" -->
 
-  @if (!isDownloading && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)) {
+  @if (!isDownloading && (hasBasicAccess || hasExtendedAccess)) {
     <dx-drop-down-box
       fieldTemplate="field"
       labelMode="floating"

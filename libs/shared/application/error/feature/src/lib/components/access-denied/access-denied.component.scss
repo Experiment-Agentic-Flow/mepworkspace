@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-#accessDeniedContainer{
+#accessDeniedContainer {
   height: 100%;
 }
 
@@ -19,7 +19,7 @@
   justify-content: center;
   width: 500px;
   height: 255px;
-  background-color: $col_blue_pale_2;
+  background-color: $col_blue_pale;
   border-radius: 32px;
 
   background-image: url('/assets/shared/images/sad-faces.svg');

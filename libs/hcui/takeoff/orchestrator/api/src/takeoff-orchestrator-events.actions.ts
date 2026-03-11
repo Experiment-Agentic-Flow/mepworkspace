@@ -47,6 +47,3 @@ export const TakeoffOrchestratorEvents = {
   editTypicalFailed,
   scaleChangeInProgress,
 };
-
-const allTakeoffOrchestratorEvents = union(TakeoffOrchestratorEvents);
-export type TakeoffOrchestratorEventsUnion = typeof allTakeoffOrchestratorEvents;

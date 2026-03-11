@@ -7,13 +7,13 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -28,7 +28,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let layersFacade: LayersFacade;
   let stylesFacade: StylesFacade;
   let featureFlagsApi: FeatureFlagsApi;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
@@ -54,15 +54,18 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       featureFlagData$: EMPTY,
     });
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
-      get graphicalTakeoffSettings$() {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      get userCompanySettings$() {
         return of();
       },
-      get graphicalTakeoffSettings() {
+      get userCompanySettings() {
         return signal({});
       },
+      get canvasSettings$() {
+        return of();
+      },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     drawingsService = MockService(DrawingsService);
 
@@ -82,7 +85,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: DrawingsService, useValue: drawingsService },
       ],
     });
@@ -121,7 +124,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$', 'get').mockReturnValue(
+      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
         of({
           keyboardShortcuts: { pan: 'p' } as KeyboardShortcuts,
         })
@@ -135,7 +138,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if user settings are not defined', () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(of(undefined));
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .keyboardShortcuts$.pipe(take(1))
@@ -147,7 +150,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('polarSettings$', () => {
     it('should emit polar settings from canvas user settings', () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$', 'get').mockReturnValue(
+      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
         of({
           canvasSettings: {
             polarSettings: { polarCountEnabled: true } as PolarSettings,
@@ -163,7 +166,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if canvas user settings are not defined', () => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(of(undefined));
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .polarSettings$.pipe(take(1))

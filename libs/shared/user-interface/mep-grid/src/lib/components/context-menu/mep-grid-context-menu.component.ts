@@ -33,11 +33,10 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   @ViewChildren('customComponentContainer', { read: ViewContainerRef })
   customComponentContainers!: QueryList<ViewContainerRef>;
 
-  private componentRefs: ComponentRef<any>[] = [];
+  private readonly componentRefs: ComponentRef<any>[] = [];
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly renderer = inject(Renderer2);
-  private openSubmenuId: string | null = null;
 
   ngAfterViewInit(): void {
     this.loadCustomComponents();
@@ -72,19 +71,15 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     this.openSubmenu(submenuParent, submenu);
   }
 
-  isSubmenuOpen(menuId: string): boolean {
-    return this.openSubmenuId === menuId;
-  }
-
-  private findSubmenuElements(event: MouseEvent): { submenuParent: HTMLElement; submenu: HTMLElement } | null {
+  private findSubmenuElements(event: MouseEvent): { submenuParent: Element; submenu: Element } | null {
     const target = event.currentTarget as HTMLElement;
-    const submenuParent = target.closest('li.has-submenu') as HTMLElement | null;
+    const submenuParent = target.closest('li.has-submenu');
 
     if (!submenuParent) {
       return null;
     }
 
-    const submenu = submenuParent.querySelector('.submenu') as HTMLElement | null;
+    const submenu = submenuParent.querySelector('.submenu');
     if (!submenu) {
       return null;
     }
@@ -92,14 +87,14 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     return { submenuParent, submenu };
   }
 
-  private openSubmenu(submenuParent: HTMLElement, submenu: HTMLElement): void {
+  private openSubmenu(submenuParent: Element, submenu: Element): void {
     this.setSubmenuOpen(submenuParent);
     requestAnimationFrame(() => {
       this.positionSubmenu(submenuParent, submenu);
     });
   }
 
-  private setSubmenuOpen(parent: HTMLElement): void {
+  private setSubmenuOpen(parent: Element): void {
     const container = parent.closest('.context-menu-container');
     if (!container) {
       return;
@@ -114,21 +109,18 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     openItems.forEach((element) => this.renderer.removeClass(element, 'submenu-open'));
   }
 
-  private activateSubmenu(parent: HTMLElement): void {
+  private activateSubmenu(parent: Element): void {
     this.renderer.addClass(parent, 'submenu-open');
-
-    const anchor = parent.querySelector('a');
-    this.openSubmenuId = anchor?.id || null;
   }
 
-  private positionSubmenu(parentElement: HTMLElement, submenuElement: HTMLElement): void {
+  private positionSubmenu(parentElement: Element, submenuElement: Element): void {
     const measurements = this.getSubmenuMeasurements(parentElement, submenuElement);
     this.resetSubmenuPosition(submenuElement);
     this.setVerticalPosition(submenuElement, measurements);
     this.setHorizontalPosition(submenuElement, measurements);
   }
 
-  private getSubmenuMeasurements(parentElement: HTMLElement, submenuElement: HTMLElement) {
+  private getSubmenuMeasurements(parentElement: Element, submenuElement: Element) {
     const parentRect = parentElement.getBoundingClientRect();
     const submenuRect = submenuElement.getBoundingClientRect();
 
@@ -142,13 +134,13 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     };
   }
 
-  private resetSubmenuPosition(submenuElement: HTMLElement): void {
+  private resetSubmenuPosition(submenuElement: Element): void {
     const positions = ['top', 'bottom', 'left', 'right'];
     positions.forEach((position) => this.renderer.removeStyle(submenuElement, position));
   }
 
   private setVerticalPosition(
-    submenuElement: HTMLElement,
+    submenuElement: Element,
     measurements: ReturnType<typeof this.getSubmenuMeasurements>
   ): void {
     const shouldPositionFromBottom = this.shouldPositionFromBottom(measurements);
@@ -166,7 +158,7 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   private setHorizontalPosition(
-    submenuElement: HTMLElement,
+    submenuElement: Element,
     measurements: ReturnType<typeof this.getSubmenuMeasurements>
   ): void {
     const shouldPositionToLeft = this.shouldPositionToLeft(measurements);
@@ -242,7 +234,7 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   private createCustomComponent(submenuOption: MepGridContextMenu<T>): ComponentRef<any> {
-    return createComponent(submenuOption.customComponent!, {
+    return createComponent(submenuOption.customComponent, {
       environmentInjector: this.environmentInjector,
     });
   }

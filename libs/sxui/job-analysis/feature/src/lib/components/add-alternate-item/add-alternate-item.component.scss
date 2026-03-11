@@ -1,25 +1,25 @@
 @use 'trimbleThemes/theme.scss' as *;
-::ng-deep .alt-item-outer-wrapper{
+::ng-deep .alt-item-outer-wrapper {
   padding: 16px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
   height: calc(100vh - 40px);
-  .content-search-view .side-panel{
-    border-left: 1px solid $col_gray_11;
-    border-bottom: 1px solid $col_gray_11;
+  .content-search-view .side-panel {
+    border-left: 1px solid $col_neutral_gray_1;
+    border-bottom: 1px solid $col_neutral_gray_1;
   }
 
-  .dx-datagrid-pager{
-    border: 1px solid $col_gray_11;
+  .dx-datagrid-pager {
+    border: 1px solid $col_neutral_gray_1;
   }
 }
 
 ::ng-deep .add-alternate-item-wrapper {
-  border: 1px solid $col_gray_11;
+  border: 1px solid $col_neutral_gray_1;
   .add-alternate-item-breadcrumb {
     height: 49px;
     padding: 12px 24px;
     font-size: 16px;
-    background-color: $col-white;
+    background-color: $col_neutral_white;
 
     .breadcrumb .breadcrumb-inactive {
       color: #0063a3;
@@ -30,7 +30,7 @@
 
 .alt-item-search-wrapper {
   height: calc(100% - 48px) !important;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
 }
 
 ::ng-deep #testAltItemsSearch #action-panel-view {

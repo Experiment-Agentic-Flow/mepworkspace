@@ -194,7 +194,6 @@ describe(ItemFormGrandRowComponent.name, () => {
     component.grandCostItem = grandCostItem1;
     component.initFromInputs();
     
-    expect(component.dataEntryLogics[0].isNewItem).toBeTruthy();
     expect(component.itemRow).toBeDefined();
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });

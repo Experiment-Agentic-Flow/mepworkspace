@@ -31,12 +31,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoordsDrawingName);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoordsSheetNumber);
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
       _spinner.WaitForMepBlueSpinnerToBeInvisible(240000);
       _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
-      _waitHelper.PowerNap("large");
     }
 
     public void ManualRenameActiveDrawingCanvas(string updatedDrawingName)
@@ -46,7 +44,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameTextFieldCanvas();
       _graphicalTakeoffAnnotationPage.SendKeysDrawingRenameTextField(updatedDrawingName);
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameCommitButtonCanvas();
-      _waitHelper.PowerNap("large");
     }
 
     public void RenameDrawingOnDrawingsPage(string updatedDrawingName)
@@ -54,7 +51,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _drawingsPage.ClickDrawingNameByIndex(0);
       _drawingsPage.SendKeysDrawingRenameTextField(updatedDrawingName);
       _drawingsPage.ClickUploadedDateText(0);
-      _waitHelper.PowerNap("medium");
     }
   }
 }

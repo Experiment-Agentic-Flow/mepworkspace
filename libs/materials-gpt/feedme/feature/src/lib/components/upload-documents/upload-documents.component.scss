@@ -16,7 +16,7 @@
 
   .dx-state-hover,
   .dx-state-focused {
-    background-color: $col_trimble_blue_dark;
+    background-color: $col_trimble_brand_blue_dark;
   }
 
   img {
@@ -56,7 +56,7 @@
 ::ng-deep .dx-list-item {
   &.dx-state-hover,
   &.dx-state-focused {
-    background-color: $col_gray_neutral_light !important;
+    background-color: $col_neutral_gray_0 !important;
     color: $col_neutral_gray_10 !important;
   }
 }

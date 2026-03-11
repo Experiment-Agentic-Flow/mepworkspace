@@ -8,8 +8,8 @@
   padding-left: 8px;
   padding-top: 10px;
   height: 44px;
-  background-color: $col_gray_light;
-  color: $col_gray_8;
+  background-color: $col_neutral_gray_light;
+  color: $col_neutral_gray_8;
 }
 
 .grouping-details {
@@ -30,7 +30,7 @@
   padding-bottom: 8px;
   border-top: 1px solid #ddd;
 
-  &.no-selected-group{
+  &.no-selected-group {
     padding-bottom: 0px;
     border-top: none;
   }

@@ -4,6 +4,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import {
   EcuiGraphicalTakeoffFeatureModule,
   StateService as GraphicalTakeoffStateServiceInterface,
+  provideEcuiSharedGraphicalTakeoffConfig,
 } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -88,8 +89,7 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -169,7 +169,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
-import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -221,10 +221,7 @@ const env = browserWindow['__environment'] || {};
       useClass: HttpInterceptService,
       multi: true,
     },
-    provideSharedGraphicalTakeoffConfig(() => ({
-      feature_areaTool: signal(true),
-      feature_multiPage: signal(true),
-    })),
+    provideEcuiSharedGraphicalTakeoffConfig(),
     { provide: WindowToken, useFactory: windowProvider },
     provideTransloco({
       config: getTranslocoConfig(),
@@ -279,7 +276,7 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
-    provideGraphicalTakeoffSettingsConfig(() => {
+    provideUserCompanySettingsConfig(() => {
       return {
         feature_companyDetails: signal(environment.featureCompanyDetails)
       };
@@ -298,7 +295,7 @@ const env = browserWindow['__environment'] || {};
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
     SharedDrawingsDataAccessModule,
-    SharedGraphicalTakeoffSettingsDataAccessModule,
+    SharedUserCompanySettingsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),

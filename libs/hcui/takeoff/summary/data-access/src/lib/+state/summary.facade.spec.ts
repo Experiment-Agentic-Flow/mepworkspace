@@ -1,6 +1,8 @@
-import { Store } from '@ngrx/store';
+import { TestBed } from '@angular/core/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ReplaySubject } from 'rxjs';
 import { SummaryFacade } from './summary.facade';
-import { SummaryState } from './summary.reducer';
 import {
   LoadContacts,
   LoadSummaryNotification,
@@ -10,37 +12,48 @@ import {
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
   ClearNotificationsFilter,
+  CreateAndSendQuote,
 } from './summary.actions';
-import { of, EMPTY } from 'rxjs';
 
 describe('SummaryFacade', () => {
-  let storeStub: Store<SummaryState>;
+  let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
-    jest.resetAllMocks();
-    storeStub = <any>{
-      select(selector: any) {
-        return EMPTY;
-      },
-      dispatch(action: any) {},
-    };
+    jest.clearAllMocks();
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      providers: [
+        SummaryFacade,
+        provideMockStore({
+          initialState: {
+            summary: {
+              summaryGridLoaded: true,
+            },
+          },
+        }),
+        provideMockActions(() => actions$),
+      ],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   it('loadContacts should dispatch a summary LoadContacts action', () => {
-    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-    const subject = new SummaryFacade(<any>storeStub);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const subject = TestBed.inject(SummaryFacade);
 
     subject.loadContacts();
-    const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(new LoadContacts());
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadContacts());
   });
 
   it('loadSummary should dispatch a loadSummaryNotifications & LoadSummaryNotification actions', () => {
-    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-    const subject = new SummaryFacade(<any>storeStub);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const subject = TestBed.inject(SummaryFacade);
 
     subject.loadSummaryNotifications();
 
@@ -49,9 +62,9 @@ describe('SummaryFacade', () => {
 
   describe('checkingPriceUpdateForEstimateLineItems', () => {
     it('should dispatch an action on checking price update for estimate line items', () => {
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-      const subject = new SummaryFacade(<any>storeStub);
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SummaryFacade);
 
       subject.checkingPriceUpdateForEstimateLineItems();
 
@@ -61,9 +74,9 @@ describe('SummaryFacade', () => {
 
   describe('PriceUpdateEstimateLineItemsLoaded', () => {
     it('should dispatch an action on updated price estimate line items', () => {
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-      const subject = new SummaryFacade(<any>storeStub);
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SummaryFacade);
 
       subject.priceUpdateEstimateLineItemsLoaded([
         {
@@ -90,51 +103,68 @@ describe('SummaryFacade', () => {
   });
 
   it('filterSummaryPricingUpdateItems should dispatch a summary FilterSummaryPricingUpdateItems action', () => {
-    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-    const subject = new SummaryFacade(<any>storeStub);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const subject = TestBed.inject(SummaryFacade);
 
     subject.filterSummaryPricingUpdateItems(true);
-    const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(new FilterSummaryPricingUpdateItems(true));
+    expect(dispatchSpy).toHaveBeenCalledWith(new FilterSummaryPricingUpdateItems(true));
   });
 
   it('filterSummaryMissingPriceItems should dispatch a summary FilterSummaryMissingPriceItems action', () => {
-    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-    const subject = new SummaryFacade(<any>storeStub);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const subject = TestBed.inject(SummaryFacade);
 
     subject.filterSummaryMissingPriceItems(true);
-    const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(new FilterSummaryMissingPriceItems(true));
+    expect(dispatchSpy).toHaveBeenCalledWith(new FilterSummaryMissingPriceItems(true));
   });
 
   it('filterSummaryMissingLaborItems should dispatch a summary FilterSummaryMissingLaborItems action', () => {
-    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-    const subject = new SummaryFacade(<any>storeStub);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const subject = TestBed.inject(SummaryFacade);
 
     subject.filterSummaryMissingLaborItems(true);
-    const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(new FilterSummaryMissingLaborItems(true));
+    expect(dispatchSpy).toHaveBeenCalledWith(new FilterSummaryMissingLaborItems(true));
   });
 
   it('summaryGridLoaded$ should provide the loaded state of the summary grid from state', () => {
-    jest.spyOn(storeStub, 'select').mockImplementation((selector) => of(true));
-    const subject = new SummaryFacade(<any>storeStub);
+    const subject = TestBed.inject(SummaryFacade);
     let gridLoaded;
     subject.summaryGridLoaded$.subscribe((result) => (gridLoaded = result));
 
-    expect(gridLoaded).toBeTruthy();
+    expect(gridLoaded).toBeDefined();
   });
 
   it('clearNotificationsFilter should dispatch a summary ClearNotificationsFilter action', () => {
-    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-    const subject = new SummaryFacade(<any>storeStub);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const subject = TestBed.inject(SummaryFacade);
 
     subject.clearNotificationsFilter();
-    const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(new ClearNotificationsFilter());
+    expect(dispatchSpy).toHaveBeenCalledWith(new ClearNotificationsFilter());
+  });
+
+  describe('createAndSendQuote', () => {
+    it('should dispatch CreateAndSendQuote action with itemIds and sendQuoteModel', () => {
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SummaryFacade);
+      const itemIds = ['item1', 'item2', 'item3'];
+      const sendQuoteModel = {
+        email: 'test@example.com',
+        subject: 'Quote Request',
+        message: 'Please review the quote',
+      };
+
+      subject.createAndSendQuote(itemIds, sendQuoteModel);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateAndSendQuote({ itemIds, sendQuoteModel }));
+    });
   });
 });

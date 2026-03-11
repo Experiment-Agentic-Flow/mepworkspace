@@ -1,7 +1,6 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubaddgroupComponent } from './subaddgroup.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { NEVER, of } from 'rxjs';
@@ -12,6 +11,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HeaderButtonsComponent } from '../header-buttons/header-buttons.component';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
@@ -56,6 +56,7 @@ describe('SubaddgroupComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SubaddgroupComponent],
       imports: [
+        HeaderButtonsComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -64,13 +65,13 @@ describe('SubaddgroupComponent', () => {
           },
         }),
         TranslocoLocaleModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       providers: [
         SubaddgroupComponent,
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

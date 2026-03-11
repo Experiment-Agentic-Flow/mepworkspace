@@ -5,11 +5,10 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftCanvasPanelType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftCanvasPanelType, MODES, ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 
 @Injectable({
   providedIn: 'root',

@@ -17,8 +17,7 @@ describe('GridPaginationComponent', () => {
     fixture = TestBed.createComponent(GridPaginationComponent);
     component = fixture.componentInstance;
 
-    component.pageChangeEvent = new EventEmitter<any>();
-    component.pageSizeChangeEvent = new EventEmitter<any>();
+    component.paginationChangeEvent  = new EventEmitter<any>();
     
     fixture.detectChanges();
   });
@@ -31,47 +30,51 @@ describe('GridPaginationComponent', () => {
     expect(component.totalPages).toBe(0);
     expect(component.totalItems).toBe(0);
   });
-
-  it('should set the default currentPage to 1 and the default currentPageSize to 25', () => {
-    expect(component.currentPage).toBe(1);
-    expect(component.currentPageSize).toBe(25);
-  });
-
   it('should have the correct allowedPageSizes', () => {
     expect(component.allowedPageSizes).toEqual([
-      { label: '25', value: 25 },
-      { label: '50', value: 50 },
-      { label: '100', value: 100 }
+      { label: '25', value: '25' },
+      { label: '50', value: '50' },
+      { label: '100', value: '100' }
     ]);
   });
 
-  it('should update currentPage and emit pageChangeEvent on onPageChange', () => {
+  it('should update currentPage and emit paginationChangeEvent on onPageChange', () => {
     const event = { detail: { newPage: 2 } };
-    const pageChangeEventSpy = jest.spyOn(component.pageChangeEvent, 'emit');
+    const paginationChangeEventSpy = jest.spyOn(component.paginationChangeEvent, 'emit');
 
     component.onPageChange(event);
 
     expect(component.currentPage).toBe(2);
-    expect(pageChangeEventSpy).toHaveBeenCalledWith(2);
+    expect(paginationChangeEventSpy).toHaveBeenCalledWith({ currentPage: 2, currentPageSize: component.currentPageSize});
   });
 
-  it('should update currentPageSize and emit pageSizeChangeEvent on onInputChange', () => {
+  it('should update currentPageSize and emit paginationChangeEvent on onInputChange', () => {
     const event = { target: { value: 100 } };
-    const pageSizeChangeEventSpy = jest.spyOn(component.pageSizeChangeEvent, 'emit');
+    const paginationChangeEventSpy = jest.spyOn(component.paginationChangeEvent, 'emit');
 
     component.onInputChange(event);
 
     expect(component.currentPageSize).toBe(100);
-    expect(pageSizeChangeEventSpy).toHaveBeenCalledWith(100);
+    expect(paginationChangeEventSpy).toHaveBeenCalledWith({ currentPage: component.currentPage, currentPageSize: 100});
   });
 
   it('should return correct pagination info on updatePaginationInfo', () => {
     component.totalItems = 120;
+    component.totalPages = 5;
     component.currentPage = 2;
     component.currentPageSize = 25;
 
     const paginationInfo = component.updatePaginationInfo();
 
     expect(paginationInfo).toBe('26-50/ 120');
+  });
+
+  it('should return `0/ 0` if totalItems and totalPages are 0 on updatePaginationInfo', () => {
+    component.totalItems = 0;
+    component.totalPages = 0;
+
+    const paginationInfo = component.updatePaginationInfo();
+
+    expect(paginationInfo).toBe('0/ 0');
   });
 });

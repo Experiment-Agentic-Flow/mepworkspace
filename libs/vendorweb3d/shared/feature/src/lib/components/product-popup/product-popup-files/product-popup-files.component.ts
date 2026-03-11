@@ -33,8 +33,8 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   set files(value: ProductDetailsFile[]) {
     this.dataSource = value;
   }
+  @Input() hasBasicAccess: boolean;
   @Input() hasExtendedAccess: boolean;
-  @Input() isAuthenticatedWithTIDButNoLicense: boolean;
   @Input() isDownloading: boolean;
   @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId: number }>();
   @Output() add = new EventEmitter<DownloadOptions>();
@@ -50,14 +50,14 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
-  constructor(private downloadFilesFacade: Vendorweb3dDownloadFilesFacade) {}
+  constructor(private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade) {}
 
   ngOnInit(): void {
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.dataGrid?.instance.clearSelection();
     });
 
-    this.icon = (this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense)
+    this.icon = (this.hasBasicAccess || this.hasExtendedAccess)
       ? '/assets/images/icons/list-alt-add-24.svg'
       : '/assets/images/icons/download-list-no-access-icon.svg';
   }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, InputSignal, output } from '@angular/core';
+import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
 	FormBuilder,
@@ -8,9 +8,17 @@ import {
 	ReactiveFormsModule,
 	Validators,
 } from '@angular/forms';
-import { Project, ProjectPriority, ProjectStatus, TDateISO } from '@hcworkspace/fabui/projects/models';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
+import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
+
+import { TDateISODate, TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
+
+import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
+import { ColorPickerModule } from 'ngx-color-picker';
 
 type BasicsFormGroup = FormGroup<{
 	name: FormControl<string>;
@@ -18,19 +26,21 @@ type BasicsFormGroup = FormGroup<{
 	sequence: FormControl<string | null>;
 	suffix: FormControl<string | null>;
 	description: FormControl<string | null>;
-	status: FormControl<ProjectStatus>;
-	priority: FormControl<ProjectPriority>;
-	startDate: FormControl<TDateISO | null>;
-	endDate: FormControl<TDateISO | null>;
+	status: FormControl<string>;
+	priority: FormControl<string>;
+	startDate: FormControl<TDateISODate | null>;
+	estimatedCompletion: FormControl<TDateISODate | null>;
 	projectType: FormControl<string | null>;
 	materialType: FormControl<string | null>;
-	budget: FormControl<number | null>;
+	assignedShop: FormControl<string | null>;
+  color: FormControl<string | null>;
+  projectPhoto: FormControl<string | null>;
 }>;
 
 @Component({
 	selector: 'fabui-project-wizard-basics',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule, ModusWcFileDropzone, ColorPickerModule],
 	providers: [
 		{
 			provide: TRANSLOCO_SCOPE,
@@ -42,41 +52,70 @@ type BasicsFormGroup = FormGroup<{
 	styleUrls: ['./project-wizard-basics.component.scss'],
 })
 export class ProjectWizardBasicsComponent {
-	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
+	readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
-	readonly valueChange = output<Partial<Project>>();
+	readonly valueChange = output<Partial<ProjectWizardDraft>>();
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
-	private readonly translocoService = inject(TranslocoService);
+	private readonly pickListFacade = inject(PickListFacade);
 
 	readonly statuses = Object.values(ProjectStatus);
 	readonly priorities = Object.values(ProjectPriority);
-
+	readonly picklists = signal<Record<string, PickListItem[]>>({});
 	readonly form: BasicsFormGroup = this.formBuilder.group({
-		name: this.formBuilder.control<string>('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+		name: this.formBuilder.control<string>('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(2)]
+    }),
 		prefix: this.formBuilder.control<string | null>(null),
 		sequence: this.formBuilder.control<string | null>(null),
 		suffix: this.formBuilder.control<string | null>(null),
-		description: this.formBuilder.control<string | null>(null),
-		status: this.formBuilder.control<ProjectStatus>(ProjectStatus.Planning, {
+		description: this.formBuilder.control<string | null>(null, {
+			validators: [Validators.required],
+		}),
+		status: this.formBuilder.control<string>(ProjectStatus.Planning, {
 			nonNullable: true,
 			validators: [Validators.required],
 		}),
-		priority: this.formBuilder.control<ProjectPriority>(ProjectPriority.Medium, {
+		priority: this.formBuilder.control<string>(ProjectPriority.Medium, {
 			nonNullable: true,
 			validators: [Validators.required],
 		}),
-		startDate: this.formBuilder.control<TDateISO | null>(null, { validators: [Validators.required] }),
-		endDate: this.formBuilder.control<TDateISO | null>(null),
-		projectType: this.formBuilder.control<string | null>(null),
-		materialType: this.formBuilder.control<string | null>(null),
-		budget: this.formBuilder.control<number | null>(null, { validators: [Validators.min(0)] }),
+		startDate: this.formBuilder.control<TDateISODate | null>(null, { validators: [Validators.required] }),
+		estimatedCompletion: this.formBuilder.control<TDateISODate | null>(null),
+		projectType: this.formBuilder.control<string | null>(null, {
+			validators: [Validators.required],
+		}),
+		materialType: this.formBuilder.control<string | null>(null, {
+			validators: [Validators.required],
+		}),
+		assignedShop: this.formBuilder.control<string | null>(null),
+    color: this.formBuilder.control<string | null>(null),
+    projectPhoto: this.formBuilder.control<string | null>(null),
 	});
 
 	readonly projectNumber = computed(() => this.composeProjectNumber());
+	readonly statusOptions = computed(() => this.buildOptions('status', this.buildStatusFallback()));
+	readonly priorityOptions = computed(() => this.buildOptions('priority', this.buildPriorityFallback()));
+	readonly projectTypeOptions = computed(() => this.buildOptions('projectType'));
+	readonly materialTypeOptions = computed(() => this.buildOptions('materialType'));
+	readonly shopOptions = computed(() => this.buildOptions('shopOption'));
 
 	constructor() {
+		this.pickListFacade.getPickList(['status', 'priority', 'projectType', 'materialType', 'shopOption']);
+		this.pickListFacade.picklist$
+			.pipe(takeUntilDestroyed())
+			.subscribe((picklists) => {
+				const mapped: Record<string, PickListItem[]> = {};
+				picklists.forEach((list) => {
+					if (list?.name) {
+						mapped[list.name.toLowerCase()] = list.items ?? [];
+					}
+				});
+				this.picklists.set(mapped);
+			});
+
 		this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
 			this.valueChange.emit(this.mapFormValueToProject(value));
 			this.validityChange.emit(this.form.valid);
@@ -84,6 +123,17 @@ export class ProjectWizardBasicsComponent {
 
 		effect(() => {
 			const draft = this.project();
+			//--- convert ISO UTC date strings to yyyy-mm-dd for date input fields
+			let localISOStartDate: TDateISODate | null = null;
+			if (draft.startDate) {
+				const dateObject = new Date(draft.startDate);
+				localISOStartDate = this.inputValueFromDateObject(dateObject) as TDateISODate;
+			}
+			let localISOEstimatedCompletion: TDateISODate | null = null;
+			if (draft.estimatedCompletion) {
+				const dateObject = new Date(draft.estimatedCompletion);
+				localISOEstimatedCompletion = this.inputValueFromDateObject(dateObject) as TDateISODate;
+			}
 			this.form.patchValue(
 				{
 					name: draft.name ?? '',
@@ -93,11 +143,13 @@ export class ProjectWizardBasicsComponent {
 					description: draft.description ?? null,
 					status: draft.status ?? ProjectStatus.Planning,
 					priority: draft.priority ?? ProjectPriority.Medium,
-					startDate: draft.startDate ?? null,
-					endDate: draft.endDate ?? null,
+					startDate: localISOStartDate,
+					estimatedCompletion: localISOEstimatedCompletion,
 					projectType: draft.projectType ?? null,
 					materialType: draft.materialType ?? null,
-					budget: draft.budget ?? null,
+					assignedShop: draft.assignedShop ?? null,
+          color: draft.color ?? null,
+          projectPhoto: draft.projectPhoto ?? null,
 				},
 				{ emitEvent: false }
 			);
@@ -106,39 +158,28 @@ export class ProjectWizardBasicsComponent {
 		});
 	}
 
-	statusLabel(status: ProjectStatus): string {
-		switch (status) {
-			case ProjectStatus.Active:
-				return this.translocoService.translate('projects.status.ACTIVE');
-			case ProjectStatus.OnHold:
-				return this.translocoService.translate('projects.status.ON_HOLD');
-			case ProjectStatus.Completed:
-				return this.translocoService.translate('projects.status.COMPLETED');
-			case ProjectStatus.Planning:
-			default:
-				return this.translocoService.translate('projects.status.PLANNING');
-		}
+	//--- get yyyy-mm-dd from (local) Date object for date input
+	inputValueFromDateObject(date: Date): string {
+		let d = new Date(date), month = '' + (d.getMonth() + 1), day = '' + d.getDate(), year = d.getFullYear();
+		if (month.length < 2) { month = '0' + month; }
+		if (day.length < 2) { day = '0' + day; }
+		return [year, month, day].join('-');
 	}
 
-	priorityLabel(priority: ProjectPriority): string {
-		switch (priority) {
-			case ProjectPriority.Low:
-				return this.translocoService.translate('projects.priority.LOW');
-			case ProjectPriority.Medium:
-				return this.translocoService.translate('projects.priority.MEDIUM');
-			case ProjectPriority.High:
-				return this.translocoService.translate('projects.priority.HIGH');
-			case ProjectPriority.Critical:
-				return this.translocoService.translate('projects.priority.CRITICAL');
-			default:
-				return priority;
+	private mapFormValueToProject(value: BasicsFormGroup['value']): Partial<ProjectWizardDraft> {
+		//--- convert local yyyy-mm-dd to ISO UTC suitable for backend storage
+    let utcStartDate: TDateISODateTime | null = null;
+		if (value.startDate) {
+			const dateObject = new Date(value.startDate);
+			dateObject.setHours(0, 0, 0, 0); //set to local midnight
+			utcStartDate = dateObject.toISOString() as TDateISODateTime;
 		}
-	}
-
-	private mapFormValueToProject(value: BasicsFormGroup['value']): Partial<Project> {
-		const budgetControlValue = value.budget;
-		const normalizedBudget = this.normalizeBudget(budgetControlValue);
-
+		let utcEstimatedCompletion: TDateISODateTime | null = null;
+		if (value.estimatedCompletion) {
+			const dateObject = new Date(value.estimatedCompletion);
+			dateObject.setHours(0, 0, 0, 0); //set to local midnight
+			utcEstimatedCompletion = dateObject.toISOString() as TDateISODateTime;
+		}
 		return {
 			name: value.name ?? '',
 			prefix: value.prefix ?? undefined,
@@ -148,11 +189,13 @@ export class ProjectWizardBasicsComponent {
 			description: value.description ?? undefined,
 			status: value.status ?? ProjectStatus.Planning,
 			priority: value.priority ?? ProjectPriority.Medium,
-			startDate: value.startDate ?? undefined,
-			endDate: value.endDate ?? undefined,
+			startDate: utcStartDate,
+			estimatedCompletion: utcEstimatedCompletion,
 			projectType: value.projectType ?? undefined,
 			materialType: value.materialType ?? undefined,
-			budget: normalizedBudget,
+			assignedShop: value.assignedShop ?? undefined,
+      color: value.color ?? undefined,
+      projectPhoto: value.projectPhoto ?? undefined,
 		};
 	}
 
@@ -163,11 +206,73 @@ export class ProjectWizardBasicsComponent {
 		return parts.length > 0 ? parts.join('-') : undefined;
 	}
 
-	private normalizeBudget(rawValue: number | string | null | undefined): number | undefined {
-		if (rawValue === null || rawValue === undefined || rawValue === '') {
-			return undefined;
-		}
-		const parsed = typeof rawValue === 'number' ? rawValue : Number(rawValue);
-		return Number.isFinite(parsed) ? parsed : undefined;
+	private buildOptions(name: PickListName, fallback: PickListItem[] = []): PickListItem[] {
+		const key = name.toLowerCase();
+		const items = this.picklists()[key] ?? [];
+		return items.length > 0 ? items : fallback;
 	}
+
+	private buildStatusFallback(): PickListItem[] {
+		return this.statuses.map((status) => ({
+			value: status,
+		}));
+	}
+
+	private buildPriorityFallback(): PickListItem[] {
+		return this.priorities.map((priority) => ({
+			value: priority,
+		}));
+	}
+
+
+
+
+
+
+	onPhotoChange(event: CustomEvent<FileList>): void {
+		const files = event.detail;
+		const file = files?.item(0) ?? null;
+		if (!file) {
+			this.form.patchValue({ projectPhoto: null });
+			return;
+		}
+
+		if (!file.type.toLowerCase().startsWith('image/')) {
+			this.form.patchValue({ projectPhoto: null });
+			return;
+		}
+
+		const reader = new FileReader();
+		reader.onload = () => {
+			const result = typeof reader.result === 'string' ? reader.result : '';
+			this.form.patchValue({ projectPhoto: result || null });
+		};
+		reader.onerror = () => {
+			this.form.patchValue({ projectPhoto: null });
+		};
+		reader.readAsDataURL(file);
+	}
+
+  onPhotoPreviewClick(): void {
+    if (this.form.get('projectPhoto')?.value) {
+      this.form.patchValue({ projectPhoto: null });
+    }
+  }
+
+	onColorChange(color: string): void {
+		const value = (color ?? '').trim();
+		this.form.patchValue({
+			color: value || null,
+		});
+	}
+
+	onColorInput(event: Event): void {
+		const value = (event.target as HTMLInputElement | null)?.value?.trim() ?? '';
+		this.form.patchValue({
+			color: value || null,
+		});
+	}
+
+
+
 }

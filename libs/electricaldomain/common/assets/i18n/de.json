@@ -6,7 +6,9 @@
         "auto": "Automatisch",
         "rcdCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit einer Erdschlussschutzfunktion kombiniert.",
         "afddCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit der Lichtbogenfehlererkennungsfunktion kombiniert.",
-        "setByClientApplication": "Bitte richten Sie das Gerät mit der Client-Anwendung so ein, dass es hier sichtbar ist."
+        "setByClientApplication": "Bitte richten Sie das Gerät mit der Client-Anwendung so ein, dass es hier sichtbar ist.",
+        "deviceExemptFromEarthFaultSelectivityChecks": "Gerät ist von Erdschluss-Selektivitätsprüfungen ausgenommen",
+        "isExemptFromEarthFaultSelectivityChecksToolTip": "Dieses Kontrollkästchen bestätigt, dass die Bestimmung {{reg1}} sowie die Bestimmung {{reg2}} berücksichtigt wurden, insbesondere dort, wo der summierte Ableitstrom „nicht mehr als 30 % des Bemessungsfehlerstroms betragen darf“.\n\nVerwenden Sie dieses Kontrollkästchen, um die Prüfung der Erdschlussselektivität auszuschließen, wenn der RCD zum Schutz mehrerer Stromkreise verwendet wird."
     }, 
     "protection": {
         "overcurrentProtectiveDevice": "Überstromschutzgerät",

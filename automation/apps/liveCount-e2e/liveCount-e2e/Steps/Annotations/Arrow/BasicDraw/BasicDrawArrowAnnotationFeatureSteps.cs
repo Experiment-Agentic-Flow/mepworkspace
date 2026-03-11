@@ -179,14 +179,11 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationDetailsToolbarButton();
       _assertHelper.MessageAnnotaionDetailsPanelAssertHelper(_messageAnnotaionDetailsPanel);
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -242,7 +239,6 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
 
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(deleteArrowCoords);
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
-      _waitHelper.PowerNap("large");
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
@@ -270,7 +266,6 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _arrowHelper.DrawArrowAnnotationWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
-      _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
@@ -282,9 +277,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       PointCoords[] deselectArrowCoords = { new(100, 100) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
-      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectArrowCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());

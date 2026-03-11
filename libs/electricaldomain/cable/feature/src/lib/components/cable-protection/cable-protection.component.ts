@@ -103,6 +103,10 @@ export class CableProtectionComponent {
     }
   }
 
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+    this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
+  } 
+
   saveCableProtection(): void {
     if (this.ownerId && this.locationId) {
       this.protectivedeviceFacade.applyCombinationChanges(this.projectId, this.ownerId, this.locationId);

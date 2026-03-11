@@ -18,9 +18,9 @@ describe('HomePageHeaderComponent', () => {
 
   beforeEach(async () => {
     authenticationState$ = new BehaviorSubject({
+      hasBasicAccess: true,
       hasExtendedAccess: false,
       isAuthenticated: true,
-      isAuthenticatedWithTIDButNoLicense: true,
     });
     
     const popupControlServiceMock = {
@@ -32,9 +32,6 @@ describe('HomePageHeaderComponent', () => {
     });
 
     const userAccessLevelFacadeMock: Partial<UserAccessLevelFacade> = {
-      hasExtendedAccess$: of(false),
-      hasUnlicensedTIDAccess$: of(true),
-      isAuthenticated$: of(true),
       authenticationState$: authenticationState$.asObservable(),
     };
 
@@ -91,82 +88,82 @@ describe('HomePageHeaderComponent', () => {
   describe('authentication state subscription', () => {
     it('should set initial state when user is not authenticated', () => {
       authenticationState$.next({
+        hasBasicAccess: false,
         hasExtendedAccess: false,
         isAuthenticated: false,
-        hasUnlicensedTIDAccess: false,
       });
 
       fixture.detectChanges();
 
+      expect(component.hasBasicAccess).toBe(false);
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(false);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
     });
 
-    it('should set hasExtendedAccess to true when user is authenticated and has license', () => {
+     it('should set hasBasicAccess to true when user is authenticated with TID but no license', () => {
       authenticationState$.next({
-        hasExtendedAccess: true,
-        isAuthenticated: true,
-        hasUnlicensedTIDAccess: false,
-      });
-
-      fixture.detectChanges();
-
-      expect(component.hasExtendedAccess).toBe(true);
-      expect(component.isAuthenticated).toBe(true);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
-    });
-
-    it('should set isAuthenticatedWithTIDButNoLicense to true when user is authenticated with TID but no license', () => {
-      authenticationState$.next({
+        hasBasicAccess: true,
         hasExtendedAccess: false,
         isAuthenticated: true,
-        hasUnlicensedTIDAccess: true,
       });
 
       fixture.detectChanges();
 
+      expect(component.hasBasicAccess).toBe(true);
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(true);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
+    });
+    
+    it('should set hasExtendedAccess to true when user is authenticated and has license', () => {
+      authenticationState$.next({
+        hasBasicAccess: false,
+        hasExtendedAccess: true,
+        isAuthenticated: true,
+      });
+
+      fixture.detectChanges();
+
+      expect(component.hasBasicAccess).toBe(false);
+      expect(component.hasExtendedAccess).toBe(true);
+      expect(component.isAuthenticated).toBe(true);
     });
 
     it('should update properties when authentication state changes over time', () => {
       authenticationState$.next({
+        hasBasicAccess: false,
         hasExtendedAccess: false,
         isAuthenticated: false,
-        hasUnlicensedTIDAccess: false,
       });
 
       fixture.detectChanges();
 
+      expect(component.hasBasicAccess).toBe(false);
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(false);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
 
       authenticationState$.next({
+        hasBasicAccess: true,
         hasExtendedAccess: false,
         isAuthenticated: true,
-        hasUnlicensedTIDAccess: true,
       });
 
       fixture.detectChanges();
       
+      expect(component.hasBasicAccess).toBe(true);
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(true);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
 
       authenticationState$.next({
+        hasBasicAccess: false,
         hasExtendedAccess: true,
         isAuthenticated: true,
-        hasUnlicensedTIDAccess: false,
       });
 
       fixture.detectChanges();
       
+      expect(component.hasBasicAccess).toBe(false);
       expect(component.hasExtendedAccess).toBe(true);
       expect(component.isAuthenticated).toBe(true);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
     });
   });
 });

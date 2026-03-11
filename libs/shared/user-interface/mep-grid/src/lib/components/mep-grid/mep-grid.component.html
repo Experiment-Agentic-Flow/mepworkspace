@@ -38,17 +38,14 @@
     (selectionValueChanged)="gridOptions.selection.selectionValueChanged($event)"
   ></mep-common-header-cell-templates>
 
-  <mep-common-cell-templates
-    [extensionMethods]="gridOptions.extensionMethods"
-    [isGroupingApplied]="isGroupingApplied()"
-  ></mep-common-cell-templates>
+  <mep-common-cell-templates [extensionMethods]="gridOptions.extensionMethods"></mep-common-cell-templates>
 
   <!-- Transform mepTemplates specified declaritively into dxTemplates -->
-  <ng-container *ngFor="let template of mepTemplateDirectives">
+  @for (template of mepTemplateDirectives; track template) {
     <div *dxTemplate="let data of template.templateName" data-test="test">
       <ng-container *ngTemplateOutlet="template.tRef; context: { $implicit: data }"></ng-container>
     </div>
-  </ng-container>
+  }
 
   <!-- Inject dxTemplates that have been specified as part of the grid column options by providing a viewContainerRef -->
   <ng-template mepContentHost></ng-template>
@@ -59,13 +56,17 @@
   ></mep-toolbar-templates>
 </dx-data-grid>
 
-<mep-infographic
-  *ngIf="isInfoGraphicVisible$ | async"
-  id="noDataInfographic"
-  [title]="gridOptions.noDataInfoGraphic.title"
-  [message]="gridOptions.noDataInfoGraphic.message"
-  [imageSrc]="gridOptions.noDataInfoGraphic.imageSrc"
-></mep-infographic>
+@if (isInfoGraphicVisible$ | async) {
+  <mep-infographic
+    id="noDataInfographic"
+    [title]="gridOptions.noDataInfoGraphic.title"
+    [message]="gridOptions.noDataInfoGraphic.message"
+    [messageTemplate]="gridOptions.noDataInfoGraphic.messageTemplate"
+    [imageSrc]="gridOptions.noDataInfoGraphic.imageSrc"
+    [buttonText]="gridOptions.noDataInfoGraphic.buttonText"
+    [buttonAction]="gridOptions.noDataInfoGraphic.buttonAction"
+  ></mep-infographic>
+}
 
 <ng-template #columnPickerPopupTemplate>
   <mep-grid-column-picker
@@ -100,10 +101,7 @@
 
 <ng-template #filtersCountTemplate>
   @if (filtersCount() > 0) {
-    <mep-grid-filters-count
-      [filtersCount]="filtersCount()"
-      (clearFiltersClicked)="onClearFilters()"
-    >
+    <mep-grid-filters-count [filtersCount]="filtersCount()" (clearFiltersClicked)="onClearFilters()">
     </mep-grid-filters-count>
   }
 </ng-template>

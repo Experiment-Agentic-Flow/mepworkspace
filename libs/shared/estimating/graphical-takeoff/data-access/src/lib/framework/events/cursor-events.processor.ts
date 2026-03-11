@@ -9,7 +9,7 @@ import {
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 
@@ -21,7 +21,7 @@ export class CursorEventsProcessor {
   private lastCanvasMouseEvent: MouseEvent;
 
   constructor(
-    private annotatonObjectInfo: AnnotationObjectInfo,
+    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSaveProcessor: AnnotationSaveProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
@@ -34,7 +34,7 @@ export class CursorEventsProcessor {
   onMouseUp(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
 
-    if (UncountUtils.isUncountActive() && this.annotatonObjectInfo.isTakeoffType(target)) {
+    if (UncountUtils.isUncountActive() && this.annotationObjectInfo.isTakeoffType(target)) {
       target.counted = !target.counted;
       this.utilities.setObjectSpecialStyle(target);
       this.annotationSaveProcessor.saveGroupByObject(target, {

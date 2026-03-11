@@ -78,17 +78,14 @@ namespace liveCount_e2e.Helper
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(RightClickX, RightClickY, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("large");
     }
 
     public void UpdateLengthStyleAndPointProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateLengthStyleAnnotationProperties();
-      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelHelper.SetPointStyleAnnotationProperties("GFI");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("Annotation Description");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
@@ -204,11 +201,8 @@ namespace liveCount_e2e.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelPage.IsVisibleElevationSidePanelField();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysVerticalTakeoffValueField(elevationValue);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
 
     #endregion Scaled Length Methods
@@ -226,9 +220,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       Assert.Equal(previousValue, _graphicalTakeoffIsometricPage.ReturnTextPreviousRunQuantityText());
       SetIsometricLengthAnnotationQuantity("25");
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
-      _waitHelper.PowerNap("medium");
     }
 
     public void DrawBasicUnlinkedIsometricLength(PointCoords[] DrawCoords, string isoQuantity)
@@ -274,7 +266,6 @@ namespace liveCount_e2e.Helper
     {
       _graphicalTakeoffIsometricPage.WaitForVisibilityOfIsometricLengthInputDialog();
       _graphicalTakeoffIsometricPage.SendKeysIsometricQuantityField(isometricLength);
-      _waitHelper.PowerNap();
       _graphicalTakeoffIsometricPage.ClickSaveIsometricLengthButton();
     }
 

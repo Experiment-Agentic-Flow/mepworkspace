@@ -1,0 +1,88 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
+import { SpecializedTakeoffSearchComponent } from './specialized-takeoff-search.component';
+import { HcuiTakeoffCoreFeatureModule, TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { MockModule } from 'ng-mocks';
+
+describe('SpecializedTakeoffSearchComponent', () => {
+  var fixture: ComponentFixture<SpecializedTakeoffSearchComponent>;
+  var component: SpecializedTakeoffSearchComponent;
+  const workbenchAssembliesApi = {
+    getSpecializedAssembliesSearchConfig: jest.fn().mockReturnValue(of({} as ContentSearchProviderConfig)),
+  };
+  const assemblyFacade = {
+    assemblySelectedForTakeoff: jest.fn(),
+  };
+
+  function createComponent(): void {
+    fixture = TestBed.createComponent(SpecializedTakeoffSearchComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+  function getTakeoffSearchComponent() {
+    return fixture.debugElement.query(By.directive(TakeoffSearchComponent)).componentInstance;
+  }
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    await TestBed.configureTestingModule({
+      imports: [SpecializedTakeoffSearchComponent],
+      providers: [
+        { provide: WorkbenchAssembliesApi, useValue: workbenchAssembliesApi },
+        { provide: AssemblyFacade, useValue: assemblyFacade },
+      ],
+    })
+      .overrideComponent(SpecializedTakeoffSearchComponent, {
+        remove: { imports: [HcuiTakeoffCoreFeatureModule] },
+        add: { imports: [MockModule(HcuiTakeoffCoreFeatureModule)] },
+      })
+      .compileComponents();
+  });
+
+  describe('takeoff search', () => {
+    it('should be configured with specialized assembly providers on creation', () => {
+      const mockConfig: ContentSearchProviderConfig = { a: 1 } as any;
+      workbenchAssembliesApi.getSpecializedAssembliesSearchConfig.mockReturnValue(of(mockConfig));
+
+      // Act - initialize the component
+      createComponent();
+
+      const searchComponent = getTakeoffSearchComponent();
+      expect(searchComponent.providerConfigs).toEqual([mockConfig]);
+    });
+
+    it('should only configure the providers once', () => {
+      createComponent();
+
+      // Act - trigger change detection again
+      fixture.detectChanges();
+
+      expect(workbenchAssembliesApi.getSpecializedAssembliesSearchConfig).toHaveBeenCalledTimes(1);
+    });
+
+    it('should notify assembly facade with correct asembly details when assembly selected for takeoff', () => {
+      const mockTakeoffItem = {
+        providerKey: 'specialized_key',
+        item: { id: 'item-99', name: 'Test Assembly' },
+      };
+      createComponent();
+      const searchComponent = getTakeoffSearchComponent();
+
+      // Act - simulate takeoff clicked in the child search component
+      searchComponent.takeoffClicked.emit(mockTakeoffItem);
+
+      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith(
+        mockTakeoffItem.providerKey,
+        mockTakeoffItem.item.id,
+        mockTakeoffItem.item.name,
+        AssemblyCategory.Specialized
+      );
+    });
+  });
+});

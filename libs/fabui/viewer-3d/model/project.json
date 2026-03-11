@@ -1,0 +1,9 @@
+{
+  "name": "fabui-viewer-3d-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/viewer-3d/model/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:fabui", "type:model"],
+  "projectType": "library",
+  "targets": {}
+}

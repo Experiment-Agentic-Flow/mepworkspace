@@ -22,6 +22,7 @@ import dxDataGrid, {
 } from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
+import { MepGridColumnContextMenuService } from '../../services/mep-grid-column-context-menu.service';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import {
   createExtensionMethods,
@@ -124,13 +125,18 @@ describe('MEPGridComponent', () => {
         MockComponent(MepInfographicComponent),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
+    const columnContextMenuService = MockService(MepGridColumnContextMenuService, {
+      addMenuItems: jest.fn(),
+      fitColumn: jest.fn(),
+      fitAllColumns: jest.fn(),
+      setupColumnAutoFitOnSeparatorDblClick: jest.fn(),
+    });
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
     TestBed.overrideProvider(FilterRowConfigurationService, { useValue: filterRowConfigurationService });
+    TestBed.overrideProvider(MepGridColumnContextMenuService, { useValue: columnContextMenuService });
   }));
 
   it('should create', () => {
@@ -153,6 +159,7 @@ describe('MEPGridComponent', () => {
 
   it('should throw an error if the grid config does not contain any column options', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
+    fixture.componentInstance.gridOptions = { columns: null as any };
     expect(() => fixture.detectChanges()).toThrow();
   });
 
@@ -785,47 +792,80 @@ describe('MEPGridComponent', () => {
       ({ fixture, component } = initComponent());
     });
 
-    it('should addEventListener when expected', () => {
-      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const column2 = createColumnOptions({ caption: 'caption2', dataField: 'quantity' });
+    it('should add tooltip from column options or caption when not specified', () => {
+      const column1 = createColumnOptions({ caption: 'caption-1', dataField: 'quantity' });
+      const column2 = createColumnOptions({
+        caption: 'caption-2',
+        dataField: 'description',
+        columnHeaderTooltip: 'tooltip-1',
+      });
+      const column3 = createColumnOptions({ caption: 'caption-3', dataField: 'other' });
 
-      component.gridOptions.columns.push(column1);
-      component.gridOptions.columns.push(column2);
+      component.gridOptions.columns = [column1, column2, column3];
 
       fixture.detectChanges();
 
-      const cellElement = document.createElement('div');
+      const cellElementA = document.createElement('div');
+      const cellHeaderElementA = document.createElement('div');
+      const cellElementB = document.createElement('div');
+      const cellHeaderElementB = document.createElement('div');
 
       const cellPreparedEventWrongType = {
-        rowType: '',
+        rowType: 'other',
         columnIndex: 0,
-        cellElement: <any>cellElement,
+        cellElement: <any>cellElementA,
       } as CellPreparedEvent;
-      const cellPreparedEventBadColumn = {
-        rowType: 'header',
-        columnIndex: 3,
-        cellElement: <any>cellElement,
-      } as CellPreparedEvent;
-      const cellPreparedEvent = {
+
+      const cellPreparedEventFromOptions = {
         rowType: 'header',
         columnIndex: 1,
-        cellElement: <any>cellElement,
+        cellElement: <any>cellElementA,
       } as CellPreparedEvent;
 
-      jest.spyOn(cellElement, 'addEventListener');
+      const cellPreparedEventFromCaption = {
+        rowType: 'header',
+        columnIndex: 2,
+        cellElement: <any>cellElementB,
+      } as CellPreparedEvent;
 
-      component.onCellPrepared(cellPreparedEventWrongType);
-      expect(cellElement.addEventListener).not.toHaveBeenCalled();
+      const cellPreparedEventOutOfBoundsColumn = {
+        rowType: 'header',
+        columnIndex: 4,
+        cellElement: <any>cellElementA,
+      } as CellPreparedEvent;
 
-      component.onCellPrepared(cellPreparedEventBadColumn);
-      expect(cellElement.addEventListener).not.toHaveBeenCalled();
+      let mouseOverHandlerA;
+      jest.spyOn(cellElementA, 'addEventListener').mockImplementation((eventType, callback) => {
+        mouseOverHandlerA = callback;
+      });
+      jest.spyOn(cellHeaderElementA, 'setAttribute');
+      cellElementA.querySelector = () => cellHeaderElementA;
 
-      component.onCellPrepared(cellPreparedEvent);
-      expect(cellElement.addEventListener).not.toHaveBeenCalled();
+      let mouseOverHandlerB;
+      jest.spyOn(cellElementB, 'addEventListener').mockImplementation((eventType, callback) => {
+        mouseOverHandlerB = callback;
+      });
+      jest.spyOn(cellHeaderElementB, 'setAttribute');
+      cellElementB.querySelector = () => cellHeaderElementB;
 
       component.gridOptions.showColumnHeaderTooltips = true;
-      component.onCellPrepared(cellPreparedEvent);
-      expect(cellElement.addEventListener).toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventWrongType);
+      expect(cellElementA.addEventListener).not.toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventOutOfBoundsColumn);
+      expect(cellElementA.addEventListener).not.toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventFromOptions);
+
+      // Assert tooltip from column options
+      mouseOverHandlerA?.();
+      expect(cellHeaderElementA.setAttribute).toHaveBeenCalledWith('title', 'tooltip-1');
+
+      // Assert fallback tooltip from caption
+      component.onCellPrepared(cellPreparedEventFromCaption);
+      mouseOverHandlerB?.();
+      expect(cellHeaderElementB.setAttribute).toHaveBeenCalledWith('title', 'caption-3');
     });
 
     it('should setCellElementDisabled when expected', () => {
@@ -889,38 +929,6 @@ describe('MEPGridComponent', () => {
 
       component.setCellElementDisabled(cellElement);
       expect(cellElement.setAttribute).toHaveBeenCalled();
-    });
-
-    it('should mouseOverCellHandler', () => {
-      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const cellElement = document.createElement('div');
-
-      jest.spyOn(component, 'setElementTooltipFromColumn');
-      component.mouseOverCellHandler(cellElement, column1);
-      expect(component.setElementTooltipFromColumn).toHaveBeenCalled();
-    });
-
-    it('should setElementTooltipFromColumn', () => {
-      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const column2 = createColumnOptions({
-        caption: 'caption2',
-        dataField: 'quantity',
-        columnHeaderTooltip: 'tooltip2',
-      });
-      const cellElement = document.createElement('div');
-      let tooltip = '';
-
-      component.setElementTooltipFromColumn(cellElement, undefined);
-      tooltip = cellElement.getAttribute('title');
-      expect(tooltip).toBeFalsy();
-
-      component.setElementTooltipFromColumn(cellElement, column1);
-      tooltip = cellElement.getAttribute('title');
-      expect(tooltip).toBe('caption1');
-
-      component.setElementTooltipFromColumn(cellElement, column2);
-      tooltip = cellElement.getAttribute('title');
-      expect(tooltip).toBe('tooltip2');
     });
   });
 
@@ -1396,6 +1404,8 @@ describe('MEPGridComponent', () => {
 
     describe('Toolbar item', () => {
       it('should display the toolbar item as active when the item is clicked', () => {
+        // Set itemCount to 2 so reordering is not disabled
+        (component as any).itemCount$.next(2);
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1412,7 +1422,6 @@ describe('MEPGridComponent', () => {
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
-        reorderItems.itemClicked();
         reorderItems.itemClicked();
 
         expect(reorderItems.templateClass()).toEqual('');
@@ -1438,7 +1447,46 @@ describe('MEPGridComponent', () => {
         expect(reorderItems.isDisabled()).toBeTruthy();
       });
 
+      it('should not disable the toolbar item when there are at least 2 items', () => {
+        fixture.detectChanges();
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [{ id: 'item1' }, { id: 'item2' }],
+        });
+
+        expect(component.itemCount()).toEqual(2);
+        expect(reorderItems.isDisabled()).toBeFalsy();
+      });
+
+      it('should disable the toolbar item when there are less than 2 items', () => {
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [{ id: 'item1' }],
+        });
+
+        expect(component.itemCount()).toEqual(1);
+        expect(reorderItems.isDisabled()).toBeTruthy();
+      });
+
       describe('Tooltip', () => {
+        it('should display less than 2 disabled text when grid has less than 2 items', () => {
+          // Set itemCount to 1 to simulate having less than 2 items
+          (component as any).itemCount$.next(1);
+          fixture.detectChanges();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
+        });
+
         it('should display default disabled text when reordering was disabled by the consumer and no disabled text was provided', () => {
           component.gridOptions.toolbarOptions.reorderItems = {
             isVisible: signal(true),
@@ -1474,6 +1522,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           };
+
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1492,6 +1541,8 @@ describe('MEPGridComponent', () => {
           Object.defineProperty(rowEditingService, 'isNewRowActive', {
             get: jest.fn().mockReturnValue(signal(true)),
           });
+          // Set itemCount to 2 so the check for new row active is reached
+          (component as any).itemCount$.next(2);
           component.gridOptions.noDataInfoGraphic = {
             imageSrc: 'noData.svg',
             message: 'no data',
@@ -1507,6 +1558,8 @@ describe('MEPGridComponent', () => {
         });
 
         it('should show default text when the toolbar item is active', () => {
+          // Set itemCount to 2 so the default text is shown
+          (component as any).itemCount$.next(2);
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1537,6 +1590,8 @@ describe('MEPGridComponent', () => {
 
     describe('Row drag icons', () => {
       it('should show the drag icons when the reorder option is clicked', () => {
+        // Set itemCount to 2 so reordering is not disabled
+        (component as any).itemCount$.next(2);
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1578,6 +1633,8 @@ describe('MEPGridComponent', () => {
       });
 
       it('should NOT hide the row drag icons when some other option is changed', () => {
+        // Set itemCount to 2 so reordering is not disabled
+        (component as any).itemCount$.next(2);
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1771,7 +1828,6 @@ describe('MEPGridComponent', () => {
           });
         component.gridOptions.dataSource = dataSource;
         fixture.detectChanges();
-
         const eventData = { data: [], totalCount: 0 };
         dataSourceDataChangedCallBack(eventData);
         fixture.detectChanges();
@@ -1855,7 +1911,7 @@ describe('MEPGridComponent', () => {
           totalCount: jest.fn().mockName('totalCount').mockReturnValue(1), // first call has data
         } as any;
 
-        dataSourceDataChangedCallBack(); // initial load
+        dataSourceDataChangedCallBack();
         fixture.detectChanges();
 
         component.dxGrid.instance = {
@@ -1874,6 +1930,7 @@ describe('MEPGridComponent', () => {
       it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on initial load ONLY', () => {
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
+
         dataSource.on = jest
           .fn()
           .mockName('on')
@@ -2007,6 +2064,21 @@ describe('MEPGridComponent', () => {
             tooltipText: 'translated-tooltip',
           })
         );
+      });
+
+      it('should not add toolbar item when already configured', () => {
+        component.gridOptions.toolbarOptions.items = [
+          {
+            id: 'columnPicker',
+            location: 'after',
+            template: 'customAction',
+          },
+        ];
+        fixture.detectChanges();
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        // Should not add another columnPicker item
+        expect(toolbarArgs.items.filter((item) => item.id === 'columnPicker').length).toBe(1);
       });
     });
 
@@ -2673,6 +2745,21 @@ describe('MEPGridComponent', () => {
         );
       });
 
+      it('should not add toolbar item item when already configured', () => {
+        component.gridOptions.toolbarOptions.items = [
+          {
+            id: columnGroupingActionId,
+            location: 'after',
+            template: 'customAction',
+          },
+        ];
+        fixture.detectChanges();
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        // Should not add another columnPicker item
+        expect(toolbarArgs.items.filter((item) => item.id === columnGroupingActionId).length).toBe(1);
+      });
+
       describe('Grouping selection change', () => {
         it('should emit event while grouping selection change', () => {
           fixture.detectChanges();
@@ -2929,6 +3016,71 @@ describe('MEPGridComponent', () => {
       component.onGridContextMenuPreparing(event);
 
       expect(component.onContextMenuPreparing.emit).toHaveBeenCalledWith(event);
+    });
+
+    it('should call addMenuItems when showContextMenu is enabled', () => {
+      const { fixture, component } = initComponent({ showContextMenu: true, showSortMenuItems: true, filterRow: {} });
+      fixture.detectChanges();
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(columnContextMenuService.addMenuItems).toHaveBeenCalledWith(event, true);
+    });
+
+    it('should NOT call addMenuItems when showContextMenu is disabled', () => {
+      const { fixture, component } = initComponent({ showContextMenu: false, filterRow: {} });
+      fixture.detectChanges();
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(columnContextMenuService.addMenuItems).not.toHaveBeenCalled();
+    });
+
+    it('should pass showSortMenuItems flag to addMenuItems', () => {
+      const { fixture, component } = initComponent({ showContextMenu: true, showSortMenuItems: false, filterRow: {} });
+      fixture.detectChanges();
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(columnContextMenuService.addMenuItems).toHaveBeenCalledWith(event, false);
+    });
+  });
+
+  describe('setupColumnAutoFitOnSeparatorDblClick', () => {
+    const setupWithGrid = (showContextMenu: boolean) => {
+      const { fixture, component } = initComponent({ showContextMenu, filterRow: {} });
+      fixture.detectChanges();
+      const nativeElement = document.createElement('div');
+      component.dxGridElementRef = { nativeElement } as any;
+      return { component, nativeElement };
+    };
+
+    it('should call the service with the native element, grid instance and destroyed$ when showContextMenu is enabled', () => {
+      const { component, nativeElement } = setupWithGrid(true);
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+
+      component.ngAfterViewInit();
+
+      expect(columnContextMenuService.setupColumnAutoFitOnSeparatorDblClick).toHaveBeenCalledWith(
+        nativeElement,
+        component.dxGrid.instance,
+        expect.any(Object) // destroyed$ Subject
+      );
+    });
+
+    it('should NOT call the service when showContextMenu is disabled', () => {
+      const { component } = setupWithGrid(false);
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+
+      component.ngAfterViewInit();
+
+      expect(columnContextMenuService.setupColumnAutoFitOnSeparatorDblClick).not.toHaveBeenCalled();
     });
   });
 

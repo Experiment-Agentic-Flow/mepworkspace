@@ -1,18 +1,18 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host::ng-deep svg-icon {
-  --fill: #{$col_trimble_gray};
-  --stroke: #{$col_trimble_gray};
+  --fill: #{$col_trimble_brand_neutral_gray};
+  --stroke: #{$col_trimble_brand_neutral_gray};
 }
 
 :host::ng-deep .btn-active svg-icon {
-  --fill: #{$col_trimble_blue_mid};
-  --stroke: #{$col_trimble_blue_mid};
+  --fill: #{$col_blue};
+  --stroke: #{$col_blue};
 }
 
 .btn-active {
   background-color: $col_blue_pale !important;
-  color: $col_trimble_blue_mid !important;
+  color: $col_blue !important;
   border-radius: $spacing-01;
 }
 
@@ -60,7 +60,7 @@ button {
   background: transparent;
 
   .dx-popup-normal {
-    border: 1px solid $col_trimble_gray;
+    border: 1px solid $col_trimble_brand_neutral_gray;
     border-radius: $spacing-02;
     padding: 0;
   }
@@ -101,7 +101,7 @@ button {
     }
 
     &:hover {
-      background-color: $col_trimble_gray_light;
+      background-color: $col_neutral_gray_light;
     }
 
     &.btn-active {
@@ -111,7 +111,7 @@ button {
       letter-spacing: 0.15px;
 
       svg-icon {
-        --fill: #{$col_trimble_blue_mid};
+        --fill: #{$col_blue};
       }
     }
   }

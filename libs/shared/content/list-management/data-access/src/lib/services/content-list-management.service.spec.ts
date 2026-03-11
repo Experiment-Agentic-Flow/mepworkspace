@@ -123,12 +123,12 @@ describe('ContentListManagementService', () => {
       testRequest.flush({});
     });
 
-     it('should send the specified entityId as a query parameter', () => {
+    it('should send the specified entityId as a query parameter', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
 
       const entityId = 'entity-123';
-      subject.checkListExists('-', [], null,entityId).subscribe();
+      subject.checkListExists('-', [], null, entityId).subscribe();
 
       const testRequest = httpTestingController.expectOne((req) => req.params.get('entityId') === entityId);
       testRequest.flush({});
@@ -533,14 +533,18 @@ describe('ContentListManagementService', () => {
   });
 
   describe('sanitizedItemsCount', () => {
-    it('should call the specified URI to get the sanitized items count', () => {
+    it('should call the specified URI with categories params to get the sanitized items count', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
+      const categories = ['category1', 'category2'];
+
+      // Act
       const emits = [];
-      subject.sanitizedItemsCount().subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/sanitizedcount`);
+      subject.sanitizedItemsCount(categories).subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController
+        .expectOne(`${listManagementURI}/contentlist/items/sanitized/count?categories=category1&categories=category2`);
       testRequest.flush(5);
 
       expect(testRequest.request.method).toEqual('GET');

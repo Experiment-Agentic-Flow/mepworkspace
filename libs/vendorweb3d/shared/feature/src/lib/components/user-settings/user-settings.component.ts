@@ -16,7 +16,7 @@ import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-acc
   standalone: false,
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   isVisible = false;
   userDetails: AuthorizationClaims;
   hasExtendedAccess$: Observable<boolean>;
@@ -38,10 +38,10 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private popupControlService: PopupControlService,
-    private tokenParserService: TokenParserService,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly mepAuthenticateFacade: MepAuthenticateFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly tokenParserService: TokenParserService,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {

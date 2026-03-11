@@ -44,7 +44,7 @@ Use this skill when you need to:
 - Extract content from Google Docs attached to Jira tickets
 - Extract content from Google Presentations attached to Jira tickets
 - Enrich requirement briefs with detailed document content
-- Automate document analysis in PRD workflows
+- Automate document analysis in Specs workflows
 
 ## Core Capabilities
 
@@ -185,7 +185,7 @@ If n8n webhook returns 5xx errors or is unreachable, escalate with remediation: 
 
 #### 4. **Document Access Denied** 🟡 Add to Open Questions
 
-If a critical document returns 403 Forbidden, log in Open Questions and allow PRD generation to continue without that document's content.
+If a critical document returns 403 Forbidden, log in Open Questions and allow Specs generation to continue without that document's content.
 
 ### Pre-Output Validation Checklist
 

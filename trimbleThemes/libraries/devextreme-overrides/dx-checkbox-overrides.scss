@@ -4,19 +4,21 @@
 @mixin checkbox-icon($name, $width, $heigth, $font-size, $font-weight: 400) {
   ::ng-deep {
     //color part
-    .#{$name}-checkbox, .dx-checkbox {
+    .#{$name}-checkbox,
+    .dx-checkbox {
       .dx-checkbox-icon {
         border-radius: 0;
-        border-color: colors.$col_gray_4;
+        border-color: #aeaeb6;
         background-color: transparent;
       }
     }
 
-    .#{$name}-checkbox .dx-checkbox-checked, .dx-checkbox.dx-checkbox-checked {
+    .#{$name}-checkbox .dx-checkbox-checked,
+    .dx-checkbox.dx-checkbox-checked {
       .dx-checkbox-icon {
-        color: colors.$col_white;
+        color: colors.$col_neutral_white;
         background-color: colors.$col_blue_light;
-        border-color: colors.$col_trimble_blue_mid;
+        border-color: colors.$col_blue;
       }
     }
 
@@ -45,7 +47,6 @@
   }
 }
 
-@include checkbox-icon("small", 12px, 12px, 10px);
+@include checkbox-icon('small', 12px, 12px, 10px);
 
-@include checkbox-icon("large", 16px, 16px, 14px);
-
+@include checkbox-icon('large', 16px, 16px, 14px);

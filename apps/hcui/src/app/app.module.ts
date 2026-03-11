@@ -2,6 +2,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { EnvironmentProviders, NgModule, Provider, computed, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { HcuiBidBreakdownDataAccessModule } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -17,9 +18,7 @@ import {
   StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
-import {
-  HcuiSharedUtilBreadcrumbsModule,
-} from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { HcuiSharedUtilBreadcrumbsModule } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -33,7 +32,7 @@ import {
   HcuiTakeoffSplitWindowFeatureModule,
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/takeoff/typicals/feature';
 import { HcuiWbsOrchestrationDataAccessModule } from '@hcworkspace/hcui/wbs/orchestration/data-access';
 import {
   HttpInterceptService,
@@ -61,9 +60,7 @@ import {
   StateService as SharedContentPricingStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import {
-  SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
@@ -101,9 +98,9 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
@@ -141,19 +138,21 @@ import {
   reducer as projectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
-import {
-  SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
+
+import { featureScopeFactory as bidBreakdownFeatureScopeFactory } from '@hcworkspace/hcui/bid-breakdowns/feature';
+import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
@@ -161,7 +160,7 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoScope, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -234,6 +233,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -268,6 +268,9 @@ const providers: EnvironmentProviders | Provider = [
         } catch (e) {
           console.error(e);
         }
+      },
+      track: (eventName: string, properties: Record<string, any>) => {
+        LogRocket.track(eventName, properties);
       },
     }),
   },
@@ -325,8 +328,9 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_scales: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
       ),
-      feature_ai_symbol_suggestion: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
+      feature_ai_symbol_library: computed(
+        () =>
+          !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary')()
       ),
       feature_ai_rename: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
@@ -340,7 +344,7 @@ const providers: EnvironmentProviders | Provider = [
     };
   }),
 
-  provideGraphicalTakeoffSettingsConfig(() => {
+  provideUserCompanySettingsConfig(() => {
     return {
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
@@ -425,7 +429,13 @@ const providers: EnvironmentProviders | Provider = [
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
   },
   { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-  provideDrawingsConfig(() => ({delegateScaleChangeHandling: true})),
+  provideDrawingsConfig(() => ({ delegateScaleChangeHandling: true })),
+  provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
+    return {
+      networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
+      showMCAATokenLink: signal(true),
+    };
+  }),
   provideAssembliesListDeletionHandler(),
 ];
 if (env.environment.type === 'dev') {
@@ -459,8 +469,8 @@ if (env.environment.type === 'dev') {
     SharedEstimatingContentProviderTrimbleLibraryFeatureModule,
     SharedEstimatingContentProviderTrimbleLibraryDataAccessModule,
     SharedLegacyUtilsCommonModule,
-    BrowserModule,
     HttpClientModule,
+    BrowserModule,
     DxPopoverModule,
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -468,8 +478,9 @@ if (env.environment.type === 'dev') {
     DxMenuModule,
     HcuiEstimatesFeatureModule,
     SharedDrawingsDataAccessModule,
-    SharedGraphicalTakeoffSettingsDataAccessModule,
     SharedEstimatingContentTopazDataAccessModule,
+    SharedUserCompanySettingsDataAccessModule,
+    HcuiBidBreakdownDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiEstimatesDataAccessModule,

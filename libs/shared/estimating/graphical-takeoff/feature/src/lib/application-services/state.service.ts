@@ -1,6 +1,6 @@
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { KeyboardShortcuts, PolarSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { KeyboardShortcuts, PolarSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

@@ -3,6 +3,9 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { LaborCellTemplateComponent } from './labor-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { signal } from '@angular/core';
 
 class MockDxTemplateHost {
   setTemplate(): void {}
@@ -26,8 +29,15 @@ describe('LaborCellTemplateComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: DxTemplateHost, useClass: MockDxTemplateHost },
-        provideZoneChangeDetection()
+      providers: [
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            getFlagStatus: jest.fn().mockReturnValue(() => false),
+          },
+        },
+        { provide: DxTemplateHost, useClass: MockDxTemplateHost },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -41,6 +51,71 @@ describe('LaborCellTemplateComponent', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  describe('getCellTooltip', () => {
+    it('should return cell text for non-labor columns', () => {
+      const cell = {
+        column: { dataField: 'otherField' },
+        data: {
+          otherField: 100,
+        },
+        text: '100',
+      };
+
+      const result = component.getCellTooltip(cell);
+
+      expect(result).toBe('100');
+    });
+
+    it('should return cell text for labor column, isDesignation true, assemblyType Count, but TruEst_Designations_EditPriceLabor FF disabled', () => {
+      const cell = {
+        column: { dataField: 'labor' },
+        data: {
+          labor: 100,
+          isDesignation: true,
+          assemblyType: AssemblyType.Count,
+        },
+        text: '100',
+      };
+
+      const result = component.getCellTooltip(cell);
+
+      expect(result).toBe('100');
+    });
+
+    it('should return specific tooltip for labor column, isDesignation true and assemblyType other than Count', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === 'TruEst_Designations_EditPriceLabor' ? signal(true) : signal(false);
+      });
+
+      translocoService.translate = jest
+        .fn()
+        .mockReturnValue('')
+        .mockImplementation(() => {
+          ['takeoffSharedUi.notifications.laborReadOnlyTooltip', undefined, 'en'];
+        })
+        .mockReturnValue('Designation labor editing is only supported for count-based Designations');
+
+      fixture = TestBed.createComponent(LaborCellTemplateComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const cell = {
+        column: { dataField: 'labor' },
+        data: {
+          labor: 100,
+          isDesignation: true,
+          assemblyType: AssemblyType.Length,
+        },
+        text: '100',
+      };
+
+      const result = component.getCellTooltip(cell);
+
+      expect(result).toBe('Designation labor editing is only supported for count-based Designations');
+    });
   });
 
   describe('showCellNotification', () => {
@@ -69,12 +144,37 @@ describe('LaborCellTemplateComponent', () => {
       expect(result.visible).toBe(true);
     });
 
-    it('should return undefined when row is a designation item', () => {
+    it('should return undefined when row is a designation item having assemblyType other than Count', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === 'TruEst_Designations_EditPriceLabor' ? signal(true) : signal(false);
+      });
+
+      fixture = TestBed.createComponent(LaborCellTemplateComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const cell = {
         column: { dataField: 'labor' },
         data: {
           labor: 12,
           isDesignation: true,
+          assemblyType: AssemblyType.Length,
+        },
+      };
+
+      const result = component.showCellNotification(cell);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined when row is a designation item having assemblyType Count, but TruEst_Designations_EditPriceLabor FF is disabled', () => {
+      const cell = {
+        column: { dataField: 'labor' },
+        data: {
+          labor: 12,
+          isDesignation: true,
+          assemblyType: AssemblyType.Count,
         },
       };
 
@@ -84,6 +184,13 @@ describe('LaborCellTemplateComponent', () => {
     });
 
     it('should show missing value notification when labor is zero', () => {
+      translocoService.translate = jest
+        .fn()
+        .mockReturnValue('')
+        .mockImplementation(() => {
+          ['takeoffSharedUi.notifications.missingLaborTooltip', undefined, 'en'];
+        })
+        .mockReturnValue('Labor is missing');
       const cell = {
         column: { dataField: 'labor' },
         data: {
@@ -97,10 +204,11 @@ describe('LaborCellTemplateComponent', () => {
       expect(result.visible).toBe(true);
       expect(result.iconMode).toBe('image');
       expect(result.iconImageUrl).toBe('assets/shared/images/priority-amber.svg');
-      expect(result.notificationCssClass).toContain('amber');
+      expect(result.notificationCssClass).toBe('notification');
+      expect(result.tooltip).toBe('Labor is missing');
     });
 
-    it('should hide missing value notification when labor is greater than zero and not manually changed', () => {
+    it('should not return a missing value notification when labor is greater than zero and not manually changed', () => {
       const cell = {
         column: { dataField: 'labor' },
         data: {
@@ -111,8 +219,7 @@ describe('LaborCellTemplateComponent', () => {
 
       const result = component.showCellNotification(cell);
 
-      expect(result).toBeDefined();
-      expect(result.visible).toBe(false);
+      expect(result).toBeUndefined();
     });
 
     it('should return undefined for non-labor columns', () => {

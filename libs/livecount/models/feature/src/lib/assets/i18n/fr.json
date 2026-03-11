@@ -5,6 +5,8 @@
   },
   "newModelList": {
     "name": "Nom",
+    "version": "Version",
+    "addNewVersionTooltip": "Ajouter une nouvelle version",
     "status": "Statut",
     "dateFormat": "jj/mm/aaaa",
     "uploaded": "Téléchargé",
@@ -63,6 +65,9 @@
     },
     "selectContextMenu": {
       "all": "Tous"
+    },
+    "modelConversion": {
+      "processingModel": "Traitement du modèle 3D"
     },
     "addModelTemplate": {
       "templateDropdownLabel": "Modèle",

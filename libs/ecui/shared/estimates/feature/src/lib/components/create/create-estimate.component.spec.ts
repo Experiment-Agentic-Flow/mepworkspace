@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
@@ -16,8 +16,8 @@ import {
   EstimateError,
   MEPEstimateDto,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { UiCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
-import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UiCommonModule, SuggestionSelection, UnitSearchType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ProjectService } from '@hcworkspace/ecui/shared/projects/data-access';
 import { ProjectServiceStub } from 'libs/ecui/shared/projects/feature/src/lib/shared-projects-feature.module.spec';
@@ -25,6 +25,9 @@ import { ProjectServiceStub } from 'libs/ecui/shared/projects/feature/src/lib/sh
 describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
+  const unitFt = UnitWithCode.createBasic('ft', 'Feet', 'Length', '');
+  const unitSqft = UnitWithCode.createBasic('sqft', 'Square Feet', 'Area', '');
+  const unitCuft = UnitWithCode.createBasic('cuft', 'Cubic Feet', 'Volume', '');
 
   beforeEach(
     async() => {
@@ -60,12 +63,16 @@ describe('CreateEstimateComponent', () => {
         loadAll() {},
         clearCreatedEstimate() {},
         createEstimate() {},
-      };
+      };      
       const activatedRouteStub = <any>{
         get params() {
           return of({ projectId: undefined });
         },
       };
+      const snackBarServiceStub = <any>{
+        show() {},
+        clearEntry() {},
+      };      
 
       await TestBed.configureTestingModule({
         imports: [
@@ -84,10 +91,11 @@ describe('CreateEstimateComponent', () => {
         ],
         declarations: [CreateEstimateComponent],
         providers: [
-            { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
           { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
           { provide: UnitRepository, useFactory: () => unitRepositoryStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+          { provide: SnackbarService, useFactory: () => snackBarServiceStub },
           ProjectServiceStub.provide(),
           provideZoneChangeDetection()
         ],
@@ -106,67 +114,35 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should have required UI items', () => {
-    expect(component.okDisabled).toBeFalsy();
+    expect(component.okDisabled).toBeTruthy();
     expect(component.unitLogic.value).toBe('sqft');
+    component.unitLogic.errorCode = '';
+
+    component.name.setValueDirect('estimate 1');
+
+    expect(component.okDisabled).toBeFalsy();
   });
 
-  // numeric validation is built into TextInput
-  // it('should parse project size properly', () => {
-  //   ['1000', '1,234.56', ''].forEach(val => {
-  //     component.sizeLogic.setValueDirect(val);
-  //     component.validateProjectSizeKey();
-  //     expect(component.sizeLogic.errorCode).toBeFalsy();
-  //   });
-
-  //   component.sizeLogic.setValueDirect('1a');
-  //   component.validateProjectSizeKey();
-  //   expect(component.sizeLogic.errorCode).toBeTruthy();
-
-  //   component.consts.projectSize.maxLength = 18;
-  //   component.sizeLogic.setValueDirect('565646465465467546457476');
-  //   component.validateProjectSizeKey();
-  //   expect(component.sizeLogic.errorCode).toBe('fieldMustBeFewerChars');
-  // });
-
   it('should validate name field with validateNameBlur()', () => {
-    component.estimates = [];
     component.name.value = '';
     component.name.validateBlur();
     expect(component.name.errorCode).toBeTruthy();
     fixture.detectChanges();
 
-    component.estimates = [
-      {
-        id: '1',
-        name: 'Estimate 1',
-        estimatorName: 'Joe Estimator',
-        modifiedDate: new Date(2019, 7, 21),
-        isDeleted: false,
-      } as MEPEstimateDto,
-    ];
-    component.name.value = 'Estimate 1';
-    component.name.validateBlur();
-    expect(component.name.errorCode).toBeTruthy();
-
-    component.estimates = [
-      {
-        id: '1',
-        name: 'Estimate 1',
-        estimatorName: 'Joe Estimator',
-        modifiedDate: new Date(2019, 7, 21),
-        isDeleted: false,
-      } as MEPEstimateDto,
-    ];
     component.name.value = 'test estimate';
     component.sizeLogic.value = 'test estimate size';
     component.name.validateBlur();
     expect(component.name.errorCode).toBeFalsy();
     fixture.detectChanges();
 
-    component.estimates = [];
     component.name.value = 'test';
     component.name.validateBlur();
     expect(component.name.errorCode).toBeFalsy();
+
+    component.name.value = 'test\twithtab';
+    component.name.validateBlur();
+    expect(component.name.errorCode).toBeTruthy();
+
     fixture.detectChanges();
   });
 
@@ -194,6 +170,14 @@ describe('CreateEstimateComponent', () => {
   it('should handle unit', () => {
     component.unitLogic.value = null;
     component.onUnitEntered();
+    expect(component.unitLogic.hasError).toBeFalsy();
+
+    component.unitLogic.value = 'sqft';
+    component.unitsAreLoaded = false;
+    component.onUnitEntered();
+    expect(component.unitLogic.hasError).toBeFalsy();
+
+    component.unitsAreLoaded = true;
 
     const selected = new SuggestionSelection();
     const v = new UnitDto();
@@ -201,50 +185,66 @@ describe('CreateEstimateComponent', () => {
     selected.suggestion = new UnitSearchType(v, v.code);
     component.onUnitSelected(selected);
 
-    fixture.detectChanges();
     expect(component.unitLogic.value).toBe('sqft');
 
     component.unitLogic.value = 'sqftt';
     component.onUnitEntered();
-    fixture.detectChanges();
     expect(component.unitLogic.hasError).toBeTruthy();
   });
 
-  it('ngOninit', () => {
-    spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([<any>{ unit: 'sqft' }]) as any);
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    component.untitled = 'Estimate';
+  describe('ngOninit', () => {
+    it('ngOninit', () => {
+      spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+  
+      component.ngOnInit();
+      expect(component.name.value).toBe('');
 
-    const allEstimate = spyOnProperty(estimatesFacade, 'allEstimates$');
-    allEstimate.and.returnValue(of([]) as any);
-    component.ngOnInit();
-    expect(component.estimates.length).toBe(0);
-    expect(component.name.value).toBe('Estimate 1');
-    expect(document.activeElement.id).toBe('estimate-name');
+      const loadError = new EstimateError('load', 'error');
+      const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(loadErrorSpy).toHaveBeenCalled();
 
-    allEstimate.and.returnValue(of([{ name: 'Estimate 1' } as MEPEstimateDto]) as any);
-    component.ngOnInit();
-    expect(component.estimates.length).toBe(1);
-    expect(component.name.value).toBe('Estimate 2');
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const estimate = new MEPEstimateDto();
+      estimate.id = '3';
+      const createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(
+        of(estimate.id) as any
+      );
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(createdEstimateSpy).toHaveBeenCalled();
+      expect(component.creating).toBeFalsy();
+      expect(routerSpy).toHaveBeenCalled();
+    });
+  });
 
-    const loadError = new EstimateError('load', 'error');
-    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(loadErrorSpy).toHaveBeenCalled();
+  describe('ngAfterViewChecked', () => {
+    it('ngAfterViewChecked', fakeAsync(() => {    
+      component.ngOnInit();      
+      component.ngAfterViewChecked();
+      tick();
+      expect(document.activeElement.id).toBe('estimate-name');
+    }));
+  });
 
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const estimate = new MEPEstimateDto();
-    estimate.id = '3';
-    const createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(
-      of(estimate.id) as any
-    );
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(createdEstimateSpy).toHaveBeenCalled();
-    expect(component.creating).toBeFalsy();
-    expect(routerSpy).toHaveBeenCalled();
+  describe('unitsLoadSuccess', () => {
+    it('unitsLoadSuccess', () => {
+      spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
+      
+      component.unitLogic.errorCode = '';
+      component.unitLogic.setInitialValue('dd');
+      component.ngOnInit();      
+      expect(component.unitLogic.errorCode).toBeTruthy();
+
+      component.unitLogic.errorCode = '';
+      component.unitLogic.setInitialValue('sqft');
+      component.ngOnInit();      
+      expect(component.unitLogic.errorCode).toBeFalsy();
+
+    });
   });
 
   it('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => {
@@ -273,20 +273,40 @@ describe('CreateEstimateComponent', () => {
     expect(errorSpy).toHaveBeenCalled();
   });
 
-  it('should create estimate with onOk()', () => {
-    const estimateFacade = TestBed.inject(EstimatesFacade);
-    const createDto = new CreateMEPEstimateDto('userName', 'name');
-    createDto.initPayload(1000, 'sqft');
-    const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto as any);
-    component.onOk();
-    expect(spy).toHaveBeenCalled();
+  describe('onOk', () => {  
+    it('should not create estimate with onOk() ', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      const createDto = new CreateMEPEstimateDto('userName', 'name');
+      createDto.initPayload(1000, 'sqft');
+      const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto as any);
+      component.onOk();
+      expect(spy).toHaveBeenCalledTimes(0);
+
+      spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
+      component.name.setValueDirect('estimate name');
+
+      component.unitLogic.setValueDirect('');
+      component.ngOnInit();
+      component.onOk();
+      expect(spy).toHaveBeenCalledTimes(0);
+
+      component.unitLogic.setValueDirect('sqft');
+      component.ngOnInit();
+      component.onOk();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should showSnackbar', () => {
+      const snack = TestBed.inject(SnackbarService);  
+      const spy = spyOn(snack, 'show');
+      component.unitsAreLoaded = false; 
+      component.unitLogic.dirty = true;
+      component.onOk();
+      expect(spy).toHaveBeenCalled();
+    });
+
   });
 
-  it('else part for estimate duplicate name on blur', () => {
-    component.estimates = undefined;
-    const result = component.name.validateBlur();
-    expect(result).toBe(true);
-  });
 
   it('should display project size and unit', () => {
     spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
@@ -302,6 +322,15 @@ describe('CreateEstimateComponent', () => {
     expect(psSpy).toHaveBeenCalled();
     expect(component.sizeLogic.value).toBe('10000');
     expect(component.unitLogic.value).toBe('m2');
+
+    // if the user entered their own unit, then don't use the one loaded by the project
+    component.unitLogic.dirty = true;
+    component.unitLogic.value = 'cuft';
+    psSpy.and.returnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
+    component.ngOnInit();
+    expect(psSpy).toHaveBeenCalled();
+    expect(component.sizeLogic.value).toBe('10000');
+    expect(component.unitLogic.value).toBe('cuft');
   });
 
   afterAll(() => {

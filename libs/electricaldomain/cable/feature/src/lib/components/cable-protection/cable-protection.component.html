@@ -1,17 +1,25 @@
-<div *uiconfig="'cable.navigation.protection'" class="common-nav-content-area" style="width:100%">
-    <div class="common-item-content-area">
-        <div class="common-content-area" *ngIf="deviceCombinationEntity$ | async as deviceCombinationEntity">
-            <div *ngIf="showPdc(deviceCombinationEntity)">
-                <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity
-                    [isInputEnabledValue]="isInputEnabledSignal()"
-                    (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
-                </mep-electricaldomain-protection>
-            </div>
-            <ng-container *ngIf="showCableNotConnectedUpstreamWarning()">
-                <ng-container *transloco="let t">
-                    <label class="protection-warning-text">{{t('cable.cableProtection.isNotConnectedUpstream')}}</label>
-                </ng-container>
-            </ng-container>
-        </div>
-    </div>
+<div *uiconfig="'cable.navigation.protection'" class="common-nav-content-area" style="width: 100%">
+  <div class="common-item-content-area">
+    @if (deviceCombinationEntity$ | async; as deviceCombinationEntity) {
+      <div class="common-content-area">
+        @if (showPdc(deviceCombinationEntity)) {
+          <div>
+            <mep-electricaldomain-protection
+              [deviceCombinationEntity]="deviceCombinationEntity"
+              [isInputEnabledValue]="isInputEnabledSignal()"
+              (addDevice)="onAddDevice($event)"
+              (removeDevice)="onRemoveDevice($event)"
+              (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)"
+            >
+            </mep-electricaldomain-protection>
+          </div>
+        }
+        @if (showCableNotConnectedUpstreamWarning()) {
+          <ng-container *transloco="let t">
+            <label class="protection-warning-text">{{ t('cable.cableProtection.isNotConnectedUpstream') }}</label>
+          </ng-container>
+        }
+      </div>
+    }
+  </div>
 </div>

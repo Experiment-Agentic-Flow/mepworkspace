@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .mobile-btn-outlined {
-  background-color: $col-white;
+  background-color: $col_neutral_white;
   height: 40px;
   width: 119px;
   padding: 0 !important;
@@ -22,12 +22,13 @@
     display: flex;
     align-items: center;
 
-    .item-counter, .item-counter-input {
+    .item-counter,
+    .item-counter-input {
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
       letter-spacing: 0.021px;
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
 
       &-uom {
         margin-left: 3px;
@@ -47,7 +48,7 @@
 }
 
 .invalid-counter {
-  border: 2px solid #DA212C !important;
+  border: 2px solid #da212c !important;
 }
 
 .prevent-select {
@@ -59,7 +60,6 @@
 :host ::ng-deep .dx-button .dx-button-content {
   justify-content: space-between !important;
 }
-
 
 :host ::ng-deep .dx-state-active {
   background-color: transparent !important;

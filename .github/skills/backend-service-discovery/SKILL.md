@@ -1,6 +1,6 @@
 ---
 name: backend-service-discovery
-description: Automatically discovers backend services from tokens.ts files, fetches real Swagger/OpenAPI specifications, and extracts API endpoints, schemas, and authentication for accurate PRD documentation. Use when documenting backend API dependencies, analyzing data model changes, or planning service integrations.
+description: Automatically discovers backend services from tokens.ts files, fetches real Swagger/OpenAPI specifications, and extracts API endpoints, schemas, and authentication for accurate Specs documentation. Use when documenting backend API dependencies, analyzing data model changes, or planning service integrations.
 ---
 
 # Backend Service Discovery
@@ -37,7 +37,7 @@ When working with components that require backend services:
 - ✅ **ALWAYS** extract exact schemas, not approximations
 - ✅ **If Swagger fetch fails**: Document as a blocker and request manual API documentation rather than guessing
 
-**Every API detail must come from the actual service specification.** Assumptions lead to incorrect PRDs and failed implementations.
+**Every API detail must come from the actual service specification.** Assumptions lead to incorrect Specs and failed implementations.
 
 ## When to Use This Skill
 
@@ -185,7 +185,7 @@ curl -H "Authorization: Bearer {token}" \
 
 - ❌ **DO NOT** fabricate a fake Swagger spec
 - ❌ **DO NOT** assume endpoint structure from frontend code
-- ❌ **DO NOT** continue with PRD generation without real data
+- ❌ **DO NOT** continue with Specs generation without real data
 - ✅ **Document the failure** and mark as blocker requiring manual API documentation
 
 ### Step 6: Extract Key Information
@@ -333,9 +333,9 @@ interface {ModelName} {
 1. **Document the blocker**: State which service, attempted URLs, error messages
 2. **Mark for manual review**: Flag in Technical Context as "Backend API Documentation Required"
 3. **Do NOT proceed**: Do not template fake endpoints or schemas
-4. **Escalate**: Request actual API documentation from backend team before continuing PRD
+4. **Escalate**: Request actual API documentation from backend team before continuing Specs
 
-**Remember**: One wrong assumption about an API contract can invalidate the entire PRD.
+**Remember**: One wrong assumption about an API contract can invalidate the entire Specs.
 
 ## Token Factory Pattern (HCUI Pattern)
 

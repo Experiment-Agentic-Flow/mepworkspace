@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, QueryList, ViewContainerRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -26,9 +26,7 @@ describe('MepGridContextMenuComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MepGridContextMenuComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepGridContextMenuComponent<MepGridContextMenuBaseAction>);
@@ -287,119 +285,73 @@ describe('MepGridContextMenuComponent', () => {
 
       expect(stopPropagationSpy).toHaveBeenCalled();
     });
-  });
 
-  describe('Submenu State', () => {
-    let mockParentElement: HTMLElement;
-    let mockSubmenuElement: HTMLElement;
+    it('should log warning and skip custom component when Container not found at index', () => {
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
 
-    beforeEach(() => {
-      mockParentElement = document.createElement('li');
-      mockParentElement.classList.add('has-submenu');
-      const mockAnchor = document.createElement('a');
-      mockAnchor.id = 'menu1';
-      mockParentElement.appendChild(mockAnchor);
+      const menuOptions: MepGridContextMenu<MepGridContextMenuBaseAction>[] = [
+        {
+          id: 'parent1',
+          text: 'Parent Menu 1',
+          action: 'edit',
+          items: [
+            {
+              id: 'child1',
+              text: 'Child 1',
+              action: 'edit',
+              items: [],
+              customComponent: TestCustomComponent,
+              customComponentInputs: { testValue: 'Value 1' },
+            },
+          ],
+        },
+        {
+          id: 'parent2',
+          text: 'Parent Menu 2',
+          action: 'delete',
+          items: [
+            {
+              id: 'child2',
+              text: 'Child 2',
+              action: 'delete',
+              items: [],
+              customComponent: TestCustomComponent,
+              customComponentInputs: { testValue: 'Value 2' },
+            },
+          ],
+        },
+      ];
 
-      mockSubmenuElement = document.createElement('ul');
-      mockSubmenuElement.classList.add('submenu');
-      mockParentElement.appendChild(mockSubmenuElement);
+      component.menuOptions = menuOptions;
 
-      const container = document.createElement('div');
-      container.classList.add('context-menu-container');
-      container.appendChild(mockParentElement);
-      document.body.appendChild(container);
-    });
+      // Mock customComponentContainers to simulate missing ViewContainerRef at index 1
+      const mockContainers = new QueryList<ViewContainerRef>();
+      const mockViewContainerRef = {
+        insert: jest.fn(),
+      } as unknown as ViewContainerRef;
 
-    afterEach(() => {
-      document.body.innerHTML = '';
-    });
+      // Set up QueryList to only return a container at index 0, not at index 1
+      Object.defineProperty(mockContainers, 'length', { get: () => 1 });
+      mockContainers['_results'] = [mockViewContainerRef];
+      mockContainers.get = (index: number) => {
+        return index === 0 ? mockViewContainerRef : undefined;
+      };
 
-    it('should return true when submenu is open', () => {
-      const mockEvent = new MouseEvent('mouseenter');
-      Object.defineProperty(mockEvent, 'currentTarget', {
-        writable: false,
-        value: mockParentElement.querySelector('a'),
-      });
+      component['customComponentContainers'] = mockContainers;
 
-      jest.spyOn(mockParentElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 150,
-        left: 100,
-        right: 200,
-        width: 100,
-        height: 50,
-        x: 100,
-        y: 100,
-        toJSON: () => ({}),
-      });
-      jest.spyOn(mockSubmenuElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 250,
-        left: 200,
-        right: 400,
-        width: 200,
-        height: 150,
-        x: 200,
-        y: 100,
-        toJSON: () => ({}),
-      });
+      // Trigger component loading
+      component.ngAfterViewInit();
 
-      component.onParentMenuHover(mockEvent);
+      // Verify warning was logged for missing container at index 1
+      expect(consoleWarnSpy).toHaveBeenCalledWith('ViewContainerRef not found at index 1');
 
-      expect(component.isSubmenuOpen('menu1')).toBe(true);
-    });
+      // Verify only first component was loaded
+      expect(mockViewContainerRef.insert).toHaveBeenCalledTimes(1);
 
-    it('should return false when submenu is closed', () => {
-      // Create another parent with different ID that won't be hovered
-      const otherParent = document.createElement('li');
-      otherParent.classList.add('has-submenu');
-      const otherAnchor = document.createElement('a');
-      otherAnchor.id = 'menu2';
-      otherParent.appendChild(otherAnchor);
-      const otherSubmenu = document.createElement('ul');
-      otherSubmenu.classList.add('submenu');
-      otherParent.appendChild(otherSubmenu);
-      mockParentElement.closest('.context-menu-container')?.appendChild(otherParent);
+      // Verify componentRefs only has one entry
+      expect(component['componentRefs'].length).toBe(1);
 
-      // Hover over menu1
-      const mockEvent = new MouseEvent('mouseenter');
-      Object.defineProperty(mockEvent, 'currentTarget', {
-        writable: false,
-        value: mockParentElement.querySelector('a'),
-      });
-
-      jest.spyOn(mockParentElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 150,
-        left: 100,
-        right: 200,
-        width: 100,
-        height: 50,
-        x: 100,
-        y: 100,
-        toJSON: () => ({}),
-      });
-      jest.spyOn(mockSubmenuElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 250,
-        left: 200,
-        right: 400,
-        width: 200,
-        height: 150,
-        x: 200,
-        y: 100,
-        toJSON: () => ({}),
-      });
-
-      component.onParentMenuHover(mockEvent);
-
-      // menu2 should not be open
-      expect(component.isSubmenuOpen('menu2')).toBe(false);
-    });
-
-    it('should return false when no submenu is open', () => {
-      // Don't trigger any hover event
-      expect(component.isSubmenuOpen('menu1')).toBe(false);
+      consoleWarnSpy.mockRestore();
     });
   });
 
@@ -499,7 +451,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Verify submenu-open class is added and submenu is tracked as open
       expect(mockParentElement.classList.contains('submenu-open')).toBe(true);
-      expect(component.isSubmenuOpen('test-menu')).toBe(true);
     });
 
     it('should handle hover when parent or submenu elements are not found', () => {
@@ -538,7 +489,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Parent should not have submenu-open class since submenu was not found
       expect(parentWithoutSubmenu.classList.contains('submenu-open')).toBe(false);
-      expect(component.isSubmenuOpen('no-submenu-menu')).toBe(false);
 
       document.body.innerHTML = '';
     });
@@ -567,7 +517,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Parent should not have submenu-open class since container was not found
       expect(parentWithoutContainer.classList.contains('submenu-open')).toBe(false);
-      expect(component.isSubmenuOpen('orphan-menu')).toBe(false);
 
       document.body.innerHTML = '';
     });
@@ -623,10 +572,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Parent should have submenu-open class but no specific submenu id is tracked
       expect(parentWithNoId.classList.contains('submenu-open')).toBe(true);
-      // Since anchor has no id, openSubmenuId should be null
-      // Testing with any id should return false
-      expect(component.isSubmenuOpen('any-id')).toBe(false);
-      expect(component.isSubmenuOpen('')).toBe(false);
 
       document.body.innerHTML = '';
     });

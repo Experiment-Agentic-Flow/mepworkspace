@@ -40,7 +40,9 @@ describe('MepChatBotEffects', () => {
 
       const emits = [];
       const cmsAuthService = TestBed.inject(CmsAuthService);
-      const initializeSessionSpy = jest.spyOn(cmsAuthService, 'initializeSession').mockReturnValue(of(mockSessionResponse));
+      const initializeSessionSpy = jest
+        .spyOn(cmsAuthService, 'initializeSession')
+        .mockReturnValue(of(mockSessionResponse));
 
       const effect = TestBed.inject(MepChatBotEffects);
       effect.initializeSession$.subscribe((result) => {
@@ -108,7 +110,6 @@ describe('MepChatBotEffects', () => {
       const cmsAuthService = TestBed.inject(CmsAuthService);
       const refreshSessionSpy = jest.spyOn(cmsAuthService, 'refreshSession').mockReturnValue(of(undefined));
 
-
       const effect = TestBed.inject(MepChatBotEffects);
       effect.refreshSession$.subscribe((result) => {
         emits.push(result);
@@ -136,11 +137,11 @@ describe('MepChatBotEffects', () => {
   });
 
   describe('refreshSessionTimer$', () => {
-    it('should dispatch RefreshSession after the expiresIn timeout', fakeAsync(() => {
+    it('should dispatch RefreshSession after the expiresIn timeout when action is InitializeSessionSuccess', fakeAsync(() => {
       const sessionResponse = {
         token: 'abc123',
         expiresIn: 35,
-        conversationId: 'conv123'
+        conversationId: 'conv123',
       } as SessionResponse;
 
       const effect = TestBed.inject(MepChatBotEffects);
@@ -148,12 +149,32 @@ describe('MepChatBotEffects', () => {
       actions$ = of(action);
 
       const emittedActions: any[] = [];
-      effect.refreshSessionTimer$.subscribe(a => emittedActions.push(a));
+      effect.refreshSessionTimer$.subscribe((a) => emittedActions.push(a));
 
       tick(5000);
 
       expect(emittedActions.length).toBe(1);
       expect(emittedActions[0]).toEqual(new MepChatBotActions.RefreshSession('abc123'));
+    }));
+
+    it('should dispatch RefreshSession after the expiresIn timeout when action is RefreshSessionSuccess', fakeAsync(() => {
+      const sessionResponse = {
+        token: 'def456',
+        expiresIn: 35,
+        conversationId: 'conv456',
+      } as SessionResponse;
+
+      const effect = TestBed.inject(MepChatBotEffects);
+      const action = new MepChatBotActions.RefreshSessionSuccess(sessionResponse);
+      actions$ = of(action);
+
+      const emittedActions: any[] = [];
+      effect.refreshSessionTimer$.subscribe((a) => emittedActions.push(a));
+
+      tick(5000);
+
+      expect(emittedActions.length).toBe(1);
+      expect(emittedActions[0]).toEqual(new MepChatBotActions.RefreshSession('def456'));
     }));
   });
 });

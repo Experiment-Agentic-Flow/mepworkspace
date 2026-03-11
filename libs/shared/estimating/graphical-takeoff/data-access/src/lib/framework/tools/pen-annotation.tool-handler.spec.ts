@@ -13,7 +13,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -34,7 +34,6 @@ describe('PenToolHandler', () => {
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
-    annotationObjectStyler.convertHexToRGBA = jest.fn().mockImplementation((hex, opacity) => `rgba(${hex},${opacity})`);
 
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
@@ -245,17 +244,19 @@ describe('PenToolHandler', () => {
       });
 
       it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ lineColor: 'abc' } as Style));
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ lineColor: '#abc123' } as Style));
 
         tool.onMouseMove();
 
         expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
-          `rgba(abc,${StyleConstants.STYLE_OPTIONS.penOpacity})`
+          `rgba(171, 193, 35, ${StyleConstants.STYLE_OPTIONS.penOpacity})`
         );
       });
 
       it('should set the width as style.strokeWidth on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ strokeWidth: 15 } as Style));
+        jest
+          .spyOn(annotationStylesApi, 'activeStyle')
+          .mockImplementation(signal({ strokeWidth: 15, lineColor: '#FF5733' } as Style));
 
         tool.onMouseMove();
 

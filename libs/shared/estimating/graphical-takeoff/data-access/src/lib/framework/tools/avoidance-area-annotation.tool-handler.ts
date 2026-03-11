@@ -3,7 +3,7 @@ import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { fabric } from 'fabric';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';

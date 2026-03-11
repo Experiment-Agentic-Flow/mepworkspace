@@ -8,6 +8,7 @@
     "reorderItemsDisabled": "Ordre est désactivé",
     "reorderItemsDisabledEmptyGrid": "Il n'y a pas d'articles à commander",
     "reorderItemsDisabledAddingRow": "Ajouter d'abord l'élément en cours",
+    "reorderItemsDisabledLessThan2Rows": "Il y a moins de 2 rangs à commander",
     "selectedItemsCount": "ligne(s) sélectionnée(s)",
     "totalItemsCount": "lignes",
     "clearSelection": "Désélectionner",
@@ -31,5 +32,12 @@
     "lessThanOrEqual": "Inférieur ou égal à",
     "greaterThanOrEqual": "Supérieur ou égal à",
     "between": "Entre"
+  },
+  "contextMenu": {
+    "sortAscending": "Trier par ordre croissant",
+    "sortDescending": "Trier par ordre décroissant",
+    "clearSorting": "Effacer le tri",
+    "fitContent": "Ajuster le contenu",
+    "fitContentAllColumns": "Ajuster le contenu (toutes les colonnes)"
   }
 }

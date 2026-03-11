@@ -85,11 +85,11 @@
 }
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button {
   background-color: colors.$col_red;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
 }
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button {
   background-color: colors.$col_blue;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
 
   &:hover {
     background-color: colors.$col_blue_light;

@@ -14,6 +14,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createExtensionMethods,
+  createSelectionOptions,
   rowSelectorColumn,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
@@ -68,6 +69,8 @@ import { cloneDeep } from 'lodash';
 import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
@@ -139,10 +142,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
     private modelsApi: ModelsApi,
+    private annotationsApi: AnnotationsApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffGridsCoordinatorService: QuantityTakeoffGridsCoordinatorService,
-    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService
+    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.setUpEscapeKeyHandler();
 
@@ -168,12 +173,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
  Calling this method from elsewhere could lead to unintended behavior or system instability.
  Ensure that all initialization logic on isTakeoffManagerLoaded subscription is contained within this method. */
   initializeOnTakeoffManagerLoaded() {
-    this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
-      .pipe(
-        filter((loaded) => loaded),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
+    this.quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(({ parentId }) => {
+        // Handle detail row (element grid) load completion.
+        // When expanding a master row, onCellPrepared shows a loader because the detail row
+        // (element grid) loading takes time. Once the detail row data is successfully loaded,
+        // parentId will be present, and we remove the loader here.
+        if (parentId) {
+          if (this.loaderEnabled) {
+            this.endCustomLoading();
+          }
+          return;
+        }
+        
         // When columns are added/removed/reordered through the Manage Properties feature,
         // this flag is set to true, and we need to apply those changes before continuing
         if (this.areManagePropertyChangesPending) {
@@ -181,11 +194,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
           });
-          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         } else if (this.loaderEnabled) {
           this.endCustomLoading();
         } else {
-          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
         }
@@ -527,18 +538,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const store = dataSource.store();
 
     try {
-      this.beginCustomLoading();
       store.remove(takeoffItemId);
     } catch (error) {
       console.log('Failed to Delete Item', error);
       this.quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted();
-      this.endCustomLoading();
     }
   }
 
   handleDeleteSuccess() {
     this.toastService.success(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'));
-    this.endCustomLoading();
     this.resetGridRowSelectionData();
   }
 
@@ -687,6 +695,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // Deletion succeeded
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+            this.annotationsApi.reloadAnnotationGroups();
             this.handleDeleteSuccess();
             this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
           });
@@ -695,7 +704,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
           this.endCustomLoading();
         }
-        
+
         this.quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted();
       });
 
@@ -834,8 +843,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe((response) => {
         if (response.isSuccess) {
+          this.annotationsApi.reloadAnnotationGroups();
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+
+            // Force grid state re-application to trigger onSelectionChanged
+            this.refreshGridSelectionState();
+
             this.toastService.success(
               this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntrySuccessMessage')
             );
@@ -847,6 +861,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
 
         this.endCustomLoading();
+      });
+
+    this.quantityTakeoffManagerFacade.updateTakeoffEntryResponse$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((response) => response !== undefined && response.isSuccess)
+      )
+      .subscribe(() => {
+        this.takeoffItems.reload().then(() => {
+          // Force grid state re-application to trigger onSelectionChanged
+          this.refreshGridSelectionState();
+        });
       });
   }
 
@@ -994,6 +1020,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private setUpGridOptions() {
+    const isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect')();
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.masterDetail = {
       enabled: true,
@@ -1015,6 +1042,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
+    this.gridOptions.editing.newRowHasExclusivity = false;
+    if (isMultiselectEnabled) {
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        selectAllMode: 'page',
+        allowSelectAll: true,
+        showCheckBoxesMode: 'onClick',
+      });
+    }
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.stateStoring.customLoad = () => this.mepGridViewsApiService.loadSelectedViewGridConfig();
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
@@ -1516,6 +1552,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private hasValidGridInstance(): boolean {
     return !!this.mepGrid?.dxGrid?.instance;
+  }
+
+  /**
+   * Forces DevExtreme to re-evaluate selection state by re-applying grid state.
+   * This triggers onSelectionChanged event even when the same row remains selected,
+   * ensuring selectedRow data is refreshed after add/update operations.
+   */
+  private refreshGridSelectionState(): void {
+    if (!this.selectedRow || !this.mepGrid?.dxGrid?.instance) {
+      return;
+    }
+
+    const gridInstance = this.mepGrid.dxGrid.instance;
+
+    requestAnimationFrame(() => {
+      // Re-apply current grid state to force re-render and selection re-evaluation
+      // This mimics what happens during column configuration changes
+      gridInstance.state(this.currentGridStateInfo);
+    });
   }
 
   /**

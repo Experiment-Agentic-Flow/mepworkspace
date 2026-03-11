@@ -1,12 +1,37 @@
 <div class="manage-property-row-container" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-  <p *ngIf="!isActiveList" class="filter-results-header">{{ t('filterResultsHeader') }}</p>
+  @if (!isActiveList) {
+    <p class="filter-results-header">{{ t('filterResultsHeader') }}</p>
+  }
 
   <div class="manage-property-row-list">
     <div class="filter-dropdowns">
-      <mep-multi-select-dropdown #modelDropdown *ngIf="!isActiveList" [dataSource]="modelList" [filterCategory]="FilterCategoryType.Models"
-        (opened)="handleDropdownOpen(modelDropdown)" (filterSelectionApplied)="handleSelectionApplied($event)"></mep-multi-select-dropdown>
-      <mep-multi-select-dropdown #propertySetDropdown *ngIf="!isActiveList" [dataSource]="propertySetsList" [filterCategory]="FilterCategoryType.PropertySets"
-        (opened)="handleDropdownOpen(propertySetDropdown)" (filterSelectionApplied)="handleSelectionApplied($event)"></mep-multi-select-dropdown>
+      @if (!isActiveList) {
+        <mep-multi-select-dropdown
+          #modelDropdown
+          [dataSource]="modelList"
+          [filterCategory]="FilterCategoryType.Models"
+          (opened)="handleDropdownOpen(modelDropdown)"
+          (filterSelectionApplied)="handleSelectionApplied($event)"
+        ></mep-multi-select-dropdown>
+      }
+      @if (!isActiveList) {
+        <mep-multi-select-dropdown
+          #propertySetDropdown
+          [dataSource]="propertySetsList"
+          [filterCategory]="FilterCategoryType.PropertySets"
+          (opened)="handleDropdownOpen(propertySetDropdown)"
+          (filterSelectionApplied)="handleSelectionApplied($event)"
+        ></mep-multi-select-dropdown>
+      }
+      @if (!isActiveList) {
+        <mep-multi-select-dropdown
+          #propertyTypeDropdown
+          [dataSource]="propertyTypesList"
+          [filterCategory]="FilterCategoryType.PropertyTypes"
+          (opened)="handleDropdownOpen(propertyTypeDropdown)"
+          (filterSelectionApplied)="handleSelectionApplied($event)"
+        ></mep-multi-select-dropdown>
+      }
     </div>
     <dx-list
       [ngClass]="{ allowItemReordering: allowItemReordering }"
@@ -18,59 +43,65 @@
       [noDataText]="!isActiveList ? t('noItemsToDisplay') : ''"
     >
       <dxo-search-editor-options [placeholder]="t('searchPlaceholder')"></dxo-search-editor-options>
-      <dxo-item-dragging
-        *ngIf="allowItemReordering"
-        group="draggablePropertyColumns"
-        [data]="dataSource"
-        [allowReordering]="true"
-        [onDragStart]="captureItemForDrag"
-        [onAdd]="insertItemAtPosition"
-        [onRemove]="removeItemFromSource"
-        [onReorder]="handleColumnReordering"
-      ></dxo-item-dragging>
+      @if (allowItemReordering) {
+        <dxo-item-dragging
+          group="draggablePropertyColumns"
+          [data]="dataSource"
+          [allowReordering]="true"
+          [onDragStart]="captureItemForDrag"
+          [onAdd]="insertItemAtPosition"
+          [onRemove]="removeItemFromSource"
+          [onReorder]="handleColumnReordering"
+        ></dxo-item-dragging>
+      }
       <div *dxTemplate="let item of 'item'" class="manage-property-template">
-        <div class="col-1 btn img-button" (click)="emitItemStateChange(item.id)" *ngIf="!isActiveList">
-          <i class="modus-icons add-circle">add_circle</i>
-        </div>
+        @if (!isActiveList) {
+          <div class="col-1 btn img-button" (click)="emitItemStateChange(item.id)">
+            <i class="modus-icons add-circle">add_circle</i>
+          </div>
+        }
         <div class="item-wrapper">
           <label class="col-7 label-style">
             <span [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
               {{ item.name }}
             </span>
-            <span
-              *ngIf="item.setName"
-              class="setNameStyle"
-              [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }"
-            >
-              {{ item.setName }}
-            </span>
-            <span *ngIf="item.modelName" class="modelNameStyle">
-              {{ item.modelName }}
-            </span>
+            @if (item.setName) {
+              <span class="setNameStyle" [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
+                {{ item.setName }}
+              </span>
+            }
+            @if (item.modelName) {
+              <span class="modelNameStyle">
+                {{ item.modelName }}
+              </span>
+            }
           </label>
 
           <div class="col-3">
-            <div class="checkbox-container" [class.always-visible]="item.isHidden" *ngIf="showHideColumnCheckbox">
-              <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-                <input
-                  type="checkbox"
-                  id="hideColumn-{{ item.id }}"
-                  [checked]="item.isHidden"
-                  (click)="toggleColumnVisibility(item)"
-                />
-                <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
+            @if (showHideColumnCheckbox) {
+              <div class="checkbox-container" [class.always-visible]="item.isHidden">
+                <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
+                  <input
+                    type="checkbox"
+                    id="hideColumn-{{ item.id }}"
+                    [checked]="item.isHidden"
+                    (click)="toggleColumnVisibility(item)"
+                  />
+                  <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
+                </div>
               </div>
+            }
+          </div>
+          @if (quantityTypes.includes(item.type)) {
+            <div class="summation" #tooltipTarget>
+              <img src="assets/images/summation.svg" />
+              <dx-tooltip [target]="tooltipTarget" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+                {{ t('summationTooltip') }}
+              </dx-tooltip>
             </div>
-          </div>
-          <div *ngIf="quantityTypes.includes(item.type)" class="summation" #tooltipTarget>
-            <img src="assets/images/summation.svg" />
-            <dx-tooltip [target]="tooltipTarget" showEvent="mouseenter" hideEvent="mouseleave" position="top">
-              {{ t('summationTooltip') }}
-            </dx-tooltip>
-          </div>
+          }
         </div>
       </div>
     </dx-list>
-    
   </div>
 </div>

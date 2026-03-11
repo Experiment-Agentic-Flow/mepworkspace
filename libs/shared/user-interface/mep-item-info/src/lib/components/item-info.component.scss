@@ -18,7 +18,7 @@
       font-size: 18px;
       font-weight: 600;
       font-family: 'Open Sans', sans-serif;
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
     }
 
     .close-icon {
@@ -47,12 +47,12 @@
 
       .label {
         font-size: 10px;
-        color: $col_gray_8;
+        color: $col_neutral_gray_8;
       }
 
       .value {
         font-size: 14px;
-        color: $col_trimble_gray;
+        color: $col_trimble_brand_neutral_gray;
         max-width: 100%;
       }
     }
