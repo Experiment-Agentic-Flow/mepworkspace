@@ -31,7 +31,6 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
     super();
     this.contentViewTypeService.viewType$.pipe(take(1)).subscribe((viewType) => {
       this.contentViewType = viewType;
-      console.log('Content view type loaded:', viewType);
     });
   }
   
