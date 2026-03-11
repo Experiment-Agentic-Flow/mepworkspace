@@ -92,7 +92,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
-  totalItemsCount = signal(0);
+  totalItemsCount: Signal<number>;
   selectedItemsCount = signal(0);
   filtersCount = signal(0);
   itemCount: Signal<number>;
@@ -120,6 +120,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
     this.itemCount = toSignal(this.itemCount$);
+    this.totalItemsCount = computed(() => this.itemCount() ?? 0);
   }
 
   private composeEventHandlers() {
@@ -394,9 +395,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
-      this.totalItemsCount.set(event.component.getTotalSummaryValue('count'));
-    }
     if (this.gridOptions.showFiltersCount) {
       this.updateFiltersCount();
     }
@@ -765,7 +763,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private initializeItemCount(dataSource) {
     if (dataSource instanceof DataSource) {
       dataSource.on('changed', () => {
-        this.itemCount$.next(this.dxGrid.instance.totalCount());
+        this.itemCount$.next(dataSource.items().length);
       });
     }
     if (dataSource instanceof Array) {
@@ -773,11 +771,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     if (dataSource instanceof CustomStore) {
       dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
-        this.itemCount$.next(e.totalCount);
+        this.itemCount$.next(e?.totalCount);
       });
     }
   }
-
+  
   onGroupingChanged() {
     this.onGroupingSelectionsChanged();
     this.applyColumnGroupings();
