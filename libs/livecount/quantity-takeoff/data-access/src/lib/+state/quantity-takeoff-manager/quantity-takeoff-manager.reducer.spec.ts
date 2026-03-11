@@ -143,7 +143,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
       };
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.set3DObjectsToHighlight({ value })
+        quantityTakeoffManagerAction.setObjects3DIdentifiers({ value })
       );
 
       expect(result.objects3DToBeHighlighted).toEqual(value);
@@ -152,7 +152,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
 
   describe('clear3DObjectsToHighlight', () => {
     it('should clear 3D objects to highlight', () => {
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clear3DObjectsToHighlight());
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearObjects3DIdentifiers());
 
       expect(result.objects3DToBeHighlighted).toBeUndefined();
     });

@@ -5,26 +5,25 @@ import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export interface QuantityTakeoffManagerState {
-  selectedRowTakeoffItem: QuantityTakeoffItem;
   currentGridState: any;
   isGridEdited: boolean;
-  objects3DToBeHighlighted: Objects3DIdentifier;
+  objects3DIdentifiers: Array<Objects3DIdentifier>;
   propertyCellDataToReset: PropertyResetRequest;
   isPropertyChangesetRemoved: boolean;
   isTakeoffItemDeleted: boolean;
   isDrawingSelected: boolean;
   show3DView: boolean;
   connectModelsDataProcessed: boolean;
-  isElementResetting: boolean; 
+  isElementResetting: boolean;
   fieldsToProject?: (keyof ConnectFileItem)[];
   isQuantityTakeoffLoading: boolean;
+  selectedRows: Array<QuantityTakeoffItem>;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
-  selectedRowTakeoffItem: undefined,
   currentGridState: undefined,
   isGridEdited: false,
-  objects3DToBeHighlighted: undefined,
+  objects3DIdentifiers: [],
   propertyCellDataToReset: undefined,
   isPropertyChangesetRemoved: undefined,
   isTakeoffItemDeleted: undefined,
@@ -34,26 +33,15 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isElementResetting: false,
   fieldsToProject: undefined,
   isQuantityTakeoffLoading: false,
+  selectedRows: [],
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
   initialTakeoffManagerState,
-  on(quantityTakeoffManagerAction.rowSelected, (state, action) => ({
-    ...state,
-    selectedRowTakeoffItem: action.value,
-  })),
-  on(quantityTakeoffManagerAction.clearRowSelection, (state) => ({
-    ...state,
-    selectedRowTakeoffItem: undefined,
-  })),
-  on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
-    ...state,
-    objects3DToBeHighlighted: undefined,
-  })),
   on(quantityTakeoffManagerAction.deleteTakeoffEntry, (state) => ({
-      ...state,
-      isQuantityTakeoffLoading: true,
-    })),
+    ...state,
+    isQuantityTakeoffLoading: true,
+  })),
   on(quantityTakeoffManagerAction.takeoffEntryDeleteSuccess, (state) => ({
     ...state,
     isTakeoffItemDeleted: true,
@@ -76,16 +64,16 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     isGridEdited: action.edited,
   })),
-  on(quantityTakeoffManagerAction.set3DObjectsToHighlight, (state, action) => ({
+  on(quantityTakeoffManagerAction.setObjects3DIdentifiers, (state, action) => ({
     ...state,
-    objects3DToBeHighlighted: action.value,
+    objects3DIdentifiers: action.identifiers,
   })),
-  on(quantityTakeoffManagerAction.clear3DObjectsToHighlight, (state) => ({
+  on(quantityTakeoffManagerAction.clearObjects3DIdentifiers, (state) => ({
     ...state,
-    objects3DToBeHighlighted: undefined,
+    objects3DIdentifiers: [],
   })),
   on(quantityTakeoffManagerAction.resetProperty, (state, action) => {
-    const isElementResetting= !!action.propertyResetRequest.takeoffData.parentId;
+    const isElementResetting = !!action.propertyResetRequest.takeoffData.parentId;
     return {
       ...state,
       propertyCellDataToReset: action.propertyResetRequest,
@@ -145,5 +133,25 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.elementResetCompleted, (state) => ({
     ...state,
     isElementResetting: false,
+  })),
+  on(quantityTakeoffManagerAction.rowsSelected, (state, action) => {
+    let selectedRows = [];
+
+    if (action.multiselectEnabled) {
+      selectedRows = state.selectedRows.filter((row) => row.parentId !== action.parentId);
+      selectedRows.push(...action.items);
+    } else {
+      selectedRows = action.items;
+    }
+
+    return {
+      ...state,
+      selectedRows,
+    };
+  }),
+  on(quantityTakeoffManagerAction.clearRowsSelection, (state) => ({
+    ...state,
+    selectedRows: [],
+    objects3DIdentifiers: []
   }))
 );

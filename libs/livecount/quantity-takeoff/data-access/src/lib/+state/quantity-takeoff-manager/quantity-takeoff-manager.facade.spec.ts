@@ -189,7 +189,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.set3DObjectsToHighlight(value);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setObjects3DIdentifiers({ value }));
     });
   });
 
@@ -201,7 +201,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.clear3DObjectsToHighlight();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearObjects3DIdentifiers());
     });
   });
 

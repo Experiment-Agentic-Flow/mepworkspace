@@ -49,7 +49,6 @@ export class TakeoffItemDataSourceConfig {
   private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
   private cellDataToRestore: PropertyResetRequest = null;
-  private selectedRowItem: ConnectFileItem | null = null;
 
   constructor(
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
@@ -98,15 +97,6 @@ export class TakeoffItemDataSourceConfig {
           return;
         }
       });
-
-    this.quantityTakeoffManagerFacade.selectedRowItem$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((item) => !!item)
-      )
-      .subscribe((item) => {
-        this.selectedRowItem = item;
-      });
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -139,6 +129,10 @@ export class TakeoffItemDataSourceConfig {
   private createDataSourceConfiguration(parentId?: string): DataSource {
     return new DataSource({
       onChanged: () => {
+        if (parentId) {
+          console.log(`DataSource for parentId ${parentId} changed, refreshing element data...`);
+        }
+
         this.quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess(parentId); // Refresh data on any change
       },
       store: new CustomStore({
@@ -412,7 +406,8 @@ export class TakeoffItemDataSourceConfig {
   private async handleGridDelete(key: string): Promise<void> {
     try {
       // Check if the key matches the selected row item ID
-      const isSelectedItem = this.selectedRowItem?.id === key;
+      const selectedRowItem = this.quantityTakeoffManagerFacade.selectedRows()[0];
+      const isSelectedItem = selectedRowItem.id === key;
 
       // If isSelectedItem is false, the component passed a parent ID (only remaining element case)
       if (!isSelectedItem) {
@@ -427,8 +422,7 @@ export class TakeoffItemDataSourceConfig {
         return;
       }
 
-      // Normal deletion flow: key matches selected row item
-      const parentId = this.selectedRowItem?.parentId;
+      const parentId = selectedRowItem?.parentId;
       let updatedParent: ConnectFileItem | undefined;
 
       // For element deletions (both manual and 3D), compute updated parent BEFORE deletion
@@ -437,7 +431,7 @@ export class TakeoffItemDataSourceConfig {
       }
 
       // Dispatch deletion to API - effect will handle OPFS cleanup on success
-      this.quantityTakeoffManagerFacade.deleteTakeoffEntry(this.selectedRowItem, updatedParent);
+      this.quantityTakeoffManagerFacade.deleteTakeoffEntry(selectedRowItem, updatedParent);
     } catch (error) {
       throw new Error('Failed to delete takeoff entry');
     }

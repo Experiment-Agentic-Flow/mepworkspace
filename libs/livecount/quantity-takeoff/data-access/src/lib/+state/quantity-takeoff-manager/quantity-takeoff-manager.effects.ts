@@ -14,7 +14,7 @@ import {
   switchMap,
   take,
 } from 'rxjs/operators';
-import { firstValueFrom, Observable, of, timer, merge } from 'rxjs';
+import { firstValueFrom, Observable, of, timer, merge, forkJoin } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -28,9 +28,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  TakeoffAnnotationGroup,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
@@ -88,68 +86,67 @@ export class QuantityTakeoffManagerEffects {
     private readonly annotationsApi: AnnotationsApi
   ) {}
 
-  // clear highlights when the selected row is missing or has Manual origin
-  clear3DHighlightsOnManualOrDeselecting$ = createEffect(() =>
+  highlightElements$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.rowSelected),
-      filter((action) => {
-        const row = action.value;
-        return !row || row.origin === OriginType.manual;
-      }),
-      map(() => QuantityTakeoffManagerAction.clear3DObjectsToHighlight())
-    )
-  );
+      ofType(QuantityTakeoffManagerAction.rowsSelected),
+      switchMap(async (_) => {
+        const takeoffItemsOrElements = this.quantityTakeoffManagerFacade.selectedRows();
 
-  // parent rows with Model3D or Varies origin -> load child indices and dispatch highlight action
-  highlightParentElements$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.rowSelected),
-      filter((action) => {
-        const row = action.value;
-        return (
-          !!row && row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)
-        );
-      }),
-      switchMap((action) => {
-        const row: QuantityTakeoffItem = action.value;
-        return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
-          map((modelIndices) => {
-            // If service returned nothing, clear highlights
-            if (!modelIndices || modelIndices.length === 0) {
-              return QuantityTakeoffManagerAction.clear3DObjectsToHighlight();
-            }
-            const referenceId = row.referenceId;
-            return QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-              value: { referenceId, modelIndices },
+        if (!takeoffItemsOrElements || takeoffItemsOrElements.length === 0) {
+          return QuantityTakeoffManagerAction.clearObjects3DIdentifiers();
+        }
+
+        const takeoffItems =
+          takeoffItemsOrElements.filter((item) => item.parentId === null && item.origin !== OriginType.manual) || [];
+        const takeoffElements =
+          takeoffItemsOrElements.filter((item) => item.parentId !== null && item.origin !== OriginType.manual) || [];
+        const modelIndicesMap: Record<string, Array<number>> = {};
+
+        if (takeoffItems.length > 0) {
+            const getModel3DIndices$ = takeoffItems.map((item) =>
+              this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(item.id)
+            );
+
+            const results = await firstValueFrom(forkJoin(getModel3DIndices$));
+            results.forEach((modelIndices, index) => {
+              const referenceId = takeoffItems[index].referenceId;
+              this.mapModelIndices(referenceId, modelIndices, modelIndicesMap);
             });
-          }),
-          catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
-        );
+        }
+
+        if (takeoffElements.length > 0) {
+          takeoffElements.forEach((element) => {
+            const referenceId = element.referenceId;
+            const modelIndex = element.model3DItemIdIndex.idx;
+
+            this.mapModelIndices(referenceId, [modelIndex], modelIndicesMap);
+          });
+        }
+
+        const identifiers = Object.entries(modelIndicesMap).map(([referenceId, modelIndices]) => ({
+          referenceId,
+          modelIndices,
+        }));
+        
+        if (identifiers.length === 0) {
+          return QuantityTakeoffManagerAction.clearObjects3DIdentifiers();
+        }
+
+        return QuantityTakeoffManagerAction.setObjects3DIdentifiers({ identifiers });
       })
     )
   );
 
-  // child elements -> highlight the single model index
-  highlightChildElement$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.rowSelected),
-      filter((action) => {
-        const row = action.value;
-        // ensure it's a child row and not manual origin
-        return !!row && row.parentId !== null && row.origin !== OriginType.manual;
-      }),
-      switchMap((action) => {
-        const row: QuantityTakeoffItem = action.value;
-        const modelIndices = [row.model3DItemIdIndex?.idx];
-        const referenceId = row.referenceId;
-        return of(
-          QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-            value: { referenceId, modelIndices },
-          })
-        );
-      })
-    )
-  );
+  private mapModelIndices(
+    referenceId: string,
+    modelIndices: Array<number>,
+    modelIndicesMap: Record<string, Array<number>>
+  ) {
+    if (!modelIndicesMap[referenceId]) {
+      modelIndicesMap[referenceId] = [];
+    }
+    modelIndicesMap[referenceId] = [...new Set([...modelIndicesMap[referenceId], ...modelIndices])];
+  }
 
   removePropertyChangeset$ = createEffect(() =>
     this.actions$.pipe(
@@ -991,4 +988,3 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 }
-
