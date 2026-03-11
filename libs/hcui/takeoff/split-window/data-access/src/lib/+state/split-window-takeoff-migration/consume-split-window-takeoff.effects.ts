@@ -4,7 +4,7 @@ import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/a
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap } from 'rxjs/operators';
-import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../split-window-drawing-broadcast.actions';
 
 @Injectable()
 export class ConsumeSplitWindowTakeoffEffects {

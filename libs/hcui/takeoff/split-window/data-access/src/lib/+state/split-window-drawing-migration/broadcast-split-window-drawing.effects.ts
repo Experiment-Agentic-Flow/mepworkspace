@@ -3,8 +3,8 @@ import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrato
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, tap, withLatestFrom } from 'rxjs/operators';
-import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
-import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
+import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 
 @Injectable()
 export class BroadcastSplitWindowDrawingEffects {
