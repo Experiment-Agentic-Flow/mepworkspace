@@ -222,7 +222,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     this.wbsLoadSave.wbsItemCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
-        if (error.id == this.wbsRow.wbs.id) {        
+        if (error.wbsItem.id == this.wbsRow.wbs.id) {        
           this.showSnackbar(this.translation.translate('wbs.itemsContainer.createFailed'));
           this.wbsLoadSave.clearCreateWbsItemFailed();
         }
