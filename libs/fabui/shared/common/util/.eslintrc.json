@@ -30,8 +30,7 @@
               {
                 "sourceTag": "scope:fabui-shared-common",
                 "onlyDependOnLibsWithTags": [
-                  "scope:fabui-shared-common",
-                  "scope:shared"
+                  "scope:fabui-shared-common"
                 ]
               }
             ]
