@@ -10,9 +10,9 @@
 
 .page-container {
   background-color: var(--fab-color-surface-page);
-  padding: 0; // Remove default padding - moved to child containers
-  height: 100%; // Fill parent height instead of min-height: 100vh
-  overflow: hidden; // Prevent page scroll - table scrolls internally
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
   position: relative;
   transition:
     margin-left var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
@@ -23,9 +23,16 @@
   }
 
   &.panel-closing {
-    transition-timing-function:
-      var(--fab-motion-ease-exit, ease-in),
-      var(--fab-motion-ease-exit, ease-in);
+    transition-timing-function: var(--fab-motion-ease-exit, ease-in), var(--fab-motion-ease-exit, ease-in);
+  }
+
+  &.embedded {
+    background-color: transparent;
+    margin-right: 0 !important;
+    transition: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 }
 
@@ -33,10 +40,16 @@
 .fixed-header-container {
   position: sticky;
   top: 0;
-  z-index: var(--fab-z-fixed-header); // Above toolbar panel so header stays on top when scrolling
+  z-index: var(--fab-z-fixed-header);
   background-color: var(--fab-color-surface-page);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
+
+  .embedded & {
+    position: relative;
+    padding: 0 0 0.75rem 0;
+    background-color: transparent;
+  }
 }
 
 // Scrollable Content Area
@@ -44,6 +57,13 @@
   padding: 0 2rem 3rem 2rem;
   position: relative;
   z-index: 1;
+
+  .embedded & {
+    padding: 0;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .page-header {
@@ -74,8 +94,17 @@
       display: flex;
       gap: 0.5rem;
       flex-shrink: 0;
+      position: relative;
     }
   }
+}
+
+// Embedded actions row (shown when WP is embedded in another page, e.g. project details)
+.embedded-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 0.75rem;
+  position: relative;
 }
 
 // Responsive adjustments

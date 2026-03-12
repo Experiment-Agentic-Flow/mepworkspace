@@ -23,13 +23,13 @@ export class ThemeService implements OnDestroy {
     // Check localStorage for saved preference
     const savedPreference = localStorage.getItem(this.STORAGE_KEY) as ThemePreference | null;
     const preference = savedPreference || 'auto';
-    
+
     // Set up media query listener for auto mode
     this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    
+
     // Apply the preference
     this.applyThemePreference(preference);
-    
+
     // Listen for system preference changes (only matters in auto mode)
     this.mediaQueryListener = (e: MediaQueryListEvent) => {
       if (this.currentPreference$.value === 'auto') {
@@ -37,7 +37,7 @@ export class ThemeService implements OnDestroy {
         this.applyTheme(newTheme);
       }
     };
-    
+
     // Modern browsers
     if (this.mediaQuery.addEventListener) {
       this.mediaQuery.addEventListener('change', this.mediaQueryListener);
@@ -45,12 +45,8 @@ export class ThemeService implements OnDestroy {
       // Fallback for older browsers
       this.mediaQuery.addListener(this.mediaQueryListener);
     }
-    
-    this.initialized = true;
-  }
 
-  private isValidTheme(theme: string): theme is Theme {
-    return ['modus-modern-light', 'modus-modern-dark', 'modus-classic-light', 'modus-classic-dark'].includes(theme);
+    this.initialized = true;
   }
 
   private applyTheme(theme: Theme): void {
@@ -58,14 +54,14 @@ export class ThemeService implements OnDestroy {
     document.documentElement.setAttribute('data-theme', theme);
     // Also set on body for compatibility
     document.body.setAttribute('data-theme', theme);
-    
+
     // Update observable
     this.currentTheme$.next(theme);
   }
 
   private applyThemePreference(preference: ThemePreference): void {
     this.currentPreference$.next(preference);
-    
+
     let theme: Theme;
     if (preference === 'auto') {
       // Use system preference
@@ -76,7 +72,7 @@ export class ThemeService implements OnDestroy {
     } else {
       theme = 'modus-modern-light';
     }
-    
+
     this.applyTheme(theme);
   }
 
@@ -141,4 +137,3 @@ export class ThemeService implements OnDestroy {
     }
   }
 }
-

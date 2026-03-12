@@ -2,16 +2,11 @@
   <!-- Header -->
   <div class="batch-header">
     <div class="header-left">
-      <modus-wc-checkbox
-        [value]="batchModeEnabled()"
-        (checkboxClick)="toggleBatchMode()">
-      </modus-wc-checkbox>
+      <modus-wc-checkbox [value]="batchModeEnabled()" (checkboxClick)="toggleBatchMode()"> </modus-wc-checkbox>
       <span class="header-title">Batch Mode</span>
     </div>
     @if (batchModeEnabled()) {
-      <modus-wc-badge color="primary" size="sm">
-        {{ groups().length }} groups
-      </modus-wc-badge>
+      <modus-wc-badge color="primary" size="sm"> {{ groups().length }} groups </modus-wc-badge>
     }
   </div>
 
@@ -25,21 +20,24 @@
             variant="outlined"
             [color]="splitBy() === 'run' ? 'primary' : 'tertiary'"
             size="sm"
-            (buttonClick)="onSplitByChange('run')">
+            (buttonClick)="onSplitByChange('run')"
+          >
             Run
           </modus-wc-button>
           <modus-wc-button
             variant="outlined"
             [color]="splitBy() === 'system' ? 'primary' : 'tertiary'"
             size="sm"
-            (buttonClick)="onSplitByChange('system')">
+            (buttonClick)="onSplitByChange('system')"
+          >
             System
           </modus-wc-button>
           <modus-wc-button
             variant="outlined"
             [color]="splitBy() === 'selection' ? 'primary' : 'tertiary'"
             size="sm"
-            (buttonClick)="onSplitByChange('selection')">
+            (buttonClick)="onSplitByChange('selection')"
+          >
             Selection
           </modus-wc-button>
         </div>
@@ -49,16 +47,14 @@
       <div class="batch-groups">
         @for (group of groups(); track group.id; let i = $index) {
           <div class="batch-group" [class.invalid]="!group.isValid">
-            <div
-              class="group-color"
-              [style.background-color]="group.color">
-            </div>
+            <div class="group-color" [style.background-color]="group.color"></div>
             <div class="group-content">
               <modus-wc-text-input
                 [value]="group.name"
                 placeholder="Assembly name"
                 size="md"
-                (inputChange)="onGroupNameChange(i, $event)">
+                (inputChange)="onGroupNameChange(i, $event)"
+              >
               </modus-wc-text-input>
               <div class="group-meta">
                 <span class="element-count">{{ group.elementIds.length }} elements</span>
@@ -71,7 +67,8 @@
               size="sm"
               shape="square"
               title="Remove group"
-              (buttonClick)="removeGroup(i)">
+              (buttonClick)="removeGroup(i)"
+            >
               <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
           </div>
@@ -80,11 +77,7 @@
 
       <!-- Actions -->
       <div class="batch-actions">
-        <modus-wc-button
-          variant="outlined"
-          color="secondary"
-          size="sm"
-          (buttonClick)="cancelBatch()">
+        <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="cancelBatch()">
           Cancel
         </modus-wc-button>
         <modus-wc-button
@@ -92,7 +85,8 @@
           color="primary"
           size="sm"
           [disabled]="!canCreateAll()"
-          (buttonClick)="createAllAssemblies()">
+          (buttonClick)="createAllAssemblies()"
+        >
           <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
           Create All ({{ validGroupCount() }})
         </modus-wc-button>
