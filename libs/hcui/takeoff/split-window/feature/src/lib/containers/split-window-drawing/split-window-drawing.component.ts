@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, effect, HostListener, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { AfterViewInit, Component, effect, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
