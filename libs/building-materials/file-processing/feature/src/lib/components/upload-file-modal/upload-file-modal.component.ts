@@ -46,7 +46,7 @@ export class UploadFileModalComponent implements OnInit {
   private readonly toastMessages = {
     invalidFormat: 'Invalid file format. Please upload xlsx file format.',
     fileTooLarge: 'File size exceeds the 100MB limit. Please upload a smaller file.',
-    saveSuccess: 'File metadata saved successfully.',
+    saveSuccess: ' was uploaded.',
   } as const;
   readonly toastDismissDelay = 5000;
 
@@ -61,8 +61,8 @@ export class UploadFileModalComponent implements OnInit {
   ngOnInit(): void {
     this.fileProcessingFacade.getManufacturers();
 
-    this.fileProcessingFacade.saveFileMetadataSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.showSuccessMessage(this.toastMessages.saveSuccess);
+    this.fileProcessingFacade.saveFileMetadataSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
+      this.showSuccessMessage(`${res.metadata.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
       this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
       this.closeModal();
     });
