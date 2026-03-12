@@ -1,18 +1,39 @@
 <div class="tab-content">
-  @if (showForm()) {
-    <!-- Create / Edit header -->
+  @if (showAssemblyForm()) {
+    <!-- Inline assembly creation/edit within WP focus -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">
-        {{ editingWorkPackage() ? 'Edit Work Package' : 'Create Work Package' }}
+        {{ editingAssemblyInWp() ? 'Editing Assembly' : 'Creating Assembly' }}
       </span>
-      <modus-wc-button
-        variant="outlined"
-        color="primary"
-        size="sm"
-        (buttonClick)="onCancelForm()">
-        {{ editingWorkPackage() ? 'Done' : 'Cancel' }}
-      </modus-wc-button>
     </div>
+
+    <fabui-assembly-form
+      [selectedCount]="selectedElementIds().length"
+      [selectedElementIds]="selectedElementIds()"
+      [loosePartToWpMap]="loosePartToWpMap()"
+      [workPackages]="workPackages()"
+      [allAssemblies]="allAssemblies()"
+      [nextColor]="nextAssemblyColor()"
+      [loading]="loading()"
+      [editingAssembly]="editingAssemblyInWp()"
+      (formSubmitted)="onAssemblyFormSubmitted($event)"
+      (cancelRequested)="onCancelAssemblyForm()"
+    >
+    </fabui-assembly-form>
+  } @else if (showForm()) {
+    <!-- Create / Edit WP header -->
+    <div class="creation-mode-header">
+      <span class="creation-mode-title">
+        {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
+      </span>
+    </div>
+
+    @if (showSuccessToast() && lastCreatedName()) {
+      <div class="inline-success">
+        <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
 
     <fabui-work-package-form
       [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
@@ -23,22 +44,29 @@
       [allWorkPackages]="workPackages()"
       [selectedElementIds]="selectedElementIds()"
       [loosePartToWpMap]="loosePartToWpMap()"
+      [workshops]="availableWorkshops()"
       (formCreated)="onFormCreated($event)"
       (detailsSubmitted)="onDetailsSubmitted($event)"
       (assembliesSubmitted)="onAssembliesSubmitted($event)"
       (looseElementsSubmitted)="onLooseElementsSubmitted($event)"
       (cancelRequested)="onCancelForm()"
       (clearSelectionRequested)="onClearSelection()"
-      (removeElementRequested)="onRemoveElement($event)">
+      (removeElementRequested)="onRemoveElement($event)"
+      (selectionSyncRequested)="onSelectionSync($event)"
+    >
     </fabui-work-package-form>
   } @else {
-    <!-- Create button (visible when form is not active) -->
+    <!-- Create button -->
     <div class="create-button-section">
       <modus-wc-button
-        variant="filled" color="primary" size="md" [fullWidth]="true"
-        (buttonClick)="onShowCreateForm()">
+        variant="filled"
+        color="primary"
+        size="md"
+        [fullWidth]="true"
+        (buttonClick)="onShowCreateForm()"
+      >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-        Create New Work Package
+        Work Package
       </modus-wc-button>
     </div>
   }
@@ -59,9 +87,16 @@
     [workPackages]="workPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
-    [disabled]="showForm()"
+    [highlightedWpId]="lastCreatedWpId()"
+    [disabled]="showForm() || showAssemblyForm()"
     (workPackageClicked)="onWorkPackageClick($event)"
+    (openInFocusRequested)="openInFocusRequested.emit($event)"
     (editRequested)="onEditWorkPackage($event)"
-    (deleteRequested)="onDeleteWorkPackage($event)">
+    (deleteRequested)="onDeleteWorkPackage($event)"
+    (assemblySelected)="onAssemblySelectedInWp($event)"
+    (assemblyEditRequested)="onAssemblyEditInWp($event)"
+    (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
+    (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)"
+  >
   </fabui-work-package-list>
 </div>
