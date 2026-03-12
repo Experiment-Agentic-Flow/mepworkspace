@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, input, ViewChild, TemplateRef, computed } from '@angular/core';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule } from '@jsverse/transloco';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
@@ -29,6 +29,7 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly exportService = inject(BidBreakdownExportService);
+  private readonly router = inject(Router);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
@@ -56,5 +57,9 @@ export class BidBreakdownGridComponent implements OnInit {
       bidBreakdownName: this.bidBreakdownName(),
       currencySymbol: this.gridOptions.currencySymbol,
     });
+  }
+
+  onGenerateReportClick(): void {
+    this.router.navigate(['/report']);
   }
 }

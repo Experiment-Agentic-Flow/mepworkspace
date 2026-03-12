@@ -68,6 +68,7 @@ export class BidBreakdownGridConfig {
         dataProductId: 'downloadBidBreakdownButton',
         htmlTemplateRef: downloadBidBreakdownTemplate,
         tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
+        tooltipTargetSelector: '#downloadBidBreakdownButton',
         disabled: false,
       },
       {
