@@ -7,6 +7,8 @@ import { NavigationEffects } from './+state/navigation.effects';
 import { NavigationFacade } from './+state/navigation.facade';
 import { NavigationConfig } from './config/navigation-config';
 import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-profile/data-access';
+import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
+import { NavigationApiService } from './api-services/navigation-api.service';
 
 @NgModule({
   imports: [
@@ -15,7 +17,7 @@ import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-prof
     SharedUserProfileDataAccessModule,
     EffectsModule.forFeature([NavigationEffects]),
   ],
-  providers: [NavigationFacade],
+  providers: [NavigationFacade, { provide: NavigationApi, useExisting: NavigationApiService }],
 })
 export class SharedApplicationNavigationDataAccessModule {
   static forRoot(config: NavigationConfig): ModuleWithProviders<SharedApplicationNavigationDataAccessModule> {

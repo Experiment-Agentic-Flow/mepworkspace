@@ -8,7 +8,8 @@
         size="md"
         include-search
         include-clear
-        (inputChange)="onSearchChange($event)">
+        (inputChange)="onSearchChange($event)"
+      >
       </modus-wc-text-input>
     </div>
   }
@@ -34,11 +35,17 @@
         <fabui-work-package-list-item
           [workPackage]="wp"
           [isActive]="activeWorkPackageId() === wp.id"
-          [isFocused]="focusedIndex() === i"
+          [isHighlighted]="highlightedWpId() === wp.id"
           [assemblyCount]="getAssemblyCount(wp.id)"
+          [disabled]="disabled()"
           (itemClicked)="workPackageClicked.emit($event)"
+          (openInFocusRequested)="openInFocusRequested.emit($event)"
           (editRequested)="editRequested.emit($event)"
-          (deleteRequested)="deleteRequested.emit($event)">
+          (deleteRequested)="deleteRequested.emit($event)"
+          (assemblySelected)="assemblySelected.emit($event)"
+          (assemblyEditRequested)="assemblyEditRequested.emit($event)"
+          (assemblyDeleteRequested)="assemblyDeleteRequested.emit($event)"
+        >
         </fabui-work-package-list-item>
       }
     }

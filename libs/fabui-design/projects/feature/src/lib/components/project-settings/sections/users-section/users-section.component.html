@@ -5,7 +5,8 @@
       {{ usersCount() }} users total
       @if (conflictCount() > 0) {
         <span class="conflict-warning">
-          • <modus-wc-icon name="warning" decorative size="sm"></modus-wc-icon> {{ conflictCount() }} with permission conflicts
+          • <modus-wc-icon name="warning" decorative size="sm"></modus-wc-icon> {{ conflictCount() }} with permission
+          conflicts
         </span>
       }
     </p>
@@ -28,7 +29,8 @@
         variant="outlined"
         color="danger"
         size="sm"
-        (buttonClick)="resolveAllConflicts.emit('use-corsa')">
+        (buttonClick)="resolveAllConflicts.emit('use-corsa')"
+      >
         <modus-wc-icon name="warning" decorative size="sm" class="button-icon"></modus-wc-icon>
         Resolve All Conflicts ({{ conflictCount() }})
       </modus-wc-button>
@@ -40,7 +42,11 @@
       <div class="sync-system-card" [class.has-conflicts]="syncStatus.conflictCount > 0">
         <div class="sync-system-header">
           <div class="sync-system-icon">
-            <modus-wc-icon [name]="syncStatus.system === 'trimble_connect' ? 'cloud' : 'folder_project'" decorative size="sm"></modus-wc-icon>
+            <modus-wc-icon
+              [name]="syncStatus.system === 'trimble_connect' ? 'cloud' : 'folder_project'"
+              decorative
+              size="sm"
+            ></modus-wc-icon>
           </div>
           <div class="sync-system-info">
             <h4 class="sync-system-name">{{ getSystemDisplayName(syncStatus.system) }}</h4>
@@ -82,7 +88,8 @@
               variant="outlined"
               color="secondary"
               size="sm"
-              (buttonClick)="syncNow.emit(syncStatus.system)">
+              (buttonClick)="syncNow.emit(syncStatus.system)"
+            >
               <modus-wc-icon name="refresh" decorative size="sm" class="button-icon"></modus-wc-icon>
               Sync Now
             </modus-wc-button>
@@ -103,14 +110,16 @@
           [variant]="userFilterMode() === 'all' ? 'fill' : 'outlined'"
           color="tertiary"
           size="md"
-          (buttonClick)="onFilterModeChange('all')">
+          (buttonClick)="onFilterModeChange('all')"
+        >
           All
         </modus-wc-button>
         <modus-wc-button
           [variant]="userFilterMode() === 'conflicts' ? 'fill' : 'outlined'"
           [color]="userFilterMode() === 'conflicts' ? 'danger' : 'tertiary'"
           size="md"
-          (buttonClick)="onFilterModeChange('conflicts')">
+          (buttonClick)="onFilterModeChange('conflicts')"
+        >
           <modus-wc-icon name="warning" decorative size="sm"></modus-wc-icon>
           Conflicts
         </modus-wc-button>
@@ -118,14 +127,16 @@
           [variant]="userFilterMode() === 'synced' ? 'fill' : 'outlined'"
           [color]="userFilterMode() === 'synced' ? 'success' : 'tertiary'"
           size="md"
-          (buttonClick)="onFilterModeChange('synced')">
+          (buttonClick)="onFilterModeChange('synced')"
+        >
           Synced
         </modus-wc-button>
         <modus-wc-button
           [variant]="userFilterMode() === 'corsa-only' ? 'fill' : 'outlined'"
           color="tertiary"
           size="md"
-          (buttonClick)="onFilterModeChange('corsa-only')">
+          (buttonClick)="onFilterModeChange('corsa-only')"
+        >
           Corsa Only
         </modus-wc-button>
       </div>
@@ -137,7 +148,8 @@
         placeholder="Search users..."
         [includeSearch]="true"
         [includeClear]="!!userSearchQuery()"
-        size="md">
+        size="md"
+      >
       </modus-wc-text-input>
 
       <!-- User Count -->
@@ -179,7 +191,12 @@
                   </span>
                   <span class="role-value">{{ extRole.role }}</span>
                   @if (extRole.isEquivalent) {
-                    <modus-wc-icon name="check_circle" decorative size="sm" class="role-status-icon success"></modus-wc-icon>
+                    <modus-wc-icon
+                      name="check_circle"
+                      decorative
+                      size="sm"
+                      class="role-status-icon success"
+                    ></modus-wc-icon>
                   } @else {
                     <modus-wc-icon name="warning" decorative size="sm" class="role-status-icon warning"></modus-wc-icon>
                     <span class="expected-role">(expected: {{ extRole.expectedRole }})</span>
@@ -206,28 +223,16 @@
         </div>
         <div class="user-actions">
           @if (user.conflictStatus === 'conflict') {
-            <modus-wc-button
-              variant="fill"
-              color="danger"
-              size="sm"
-              (buttonClick)="openConflictResolution.emit(user)">
+            <modus-wc-button variant="fill" color="danger" size="sm" (buttonClick)="openConflictResolution.emit(user)">
               <modus-wc-icon name="warning" decorative size="sm" class="button-icon"></modus-wc-icon>
               Resolve
             </modus-wc-button>
           }
-          <modus-wc-button
-            variant="outlined"
-            color="secondary"
-            size="sm"
-            (buttonClick)="editUser.emit(user)">
+          <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="editUser.emit(user)">
             Edit
           </modus-wc-button>
           @if (user.status === 'active') {
-            <modus-wc-button
-              variant="outlined"
-              color="danger"
-              size="sm"
-              (buttonClick)="deactivateUser.emit(user)">
+            <modus-wc-button variant="outlined" color="danger" size="sm" (buttonClick)="deactivateUser.emit(user)">
               Remove
             </modus-wc-button>
           }
@@ -257,7 +262,8 @@
           shape="circle"
           custom-class="modal-close"
           (buttonClick)="closeConflictModal.emit()"
-          aria-label="Close modal">
+          aria-label="Close modal"
+        >
           <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
@@ -332,7 +338,15 @@
 
           @for (extRole of selectedUserForResolution()?.externalRoles; track extRole.system) {
             @if (!extRole.isEquivalent) {
-              <div class="resolution-option" (click)="onResolveConflict(selectedUserForResolution()!, extRole.system === 'trimble_connect' ? 'use-connect' : 'use-projectsight')">
+              <div
+                class="resolution-option"
+                (click)="
+                  onResolveConflict(
+                    selectedUserForResolution()!,
+                    extRole.system === 'trimble_connect' ? 'use-connect' : 'use-projectsight'
+                  )
+                "
+              >
                 <div class="option-radio">
                   <modus-wc-icon name="radio_button_unchecked" decorative size="sm"></modus-wc-icon>
                 </div>
@@ -344,7 +358,10 @@
             }
           }
 
-          <div class="resolution-option acknowledge" (click)="onResolveConflict(selectedUserForResolution()!, 'acknowledge')">
+          <div
+            class="resolution-option acknowledge"
+            (click)="onResolveConflict(selectedUserForResolution()!, 'acknowledge')"
+          >
             <div class="option-radio">
               <modus-wc-icon name="radio_button_unchecked" decorative size="sm"></modus-wc-icon>
             </div>

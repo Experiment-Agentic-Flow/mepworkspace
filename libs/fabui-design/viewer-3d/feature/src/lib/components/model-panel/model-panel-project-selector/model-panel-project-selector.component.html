@@ -5,7 +5,8 @@
     size="md"
     [options]="projectOptions()"
     [value]="selectedProjectId()"
-    (inputChange)="onProjectChange($event)">
+    (inputChange)="onProjectChange($event)"
+  >
   </modus-wc-select>
 
   @if (loadingProjects()) {

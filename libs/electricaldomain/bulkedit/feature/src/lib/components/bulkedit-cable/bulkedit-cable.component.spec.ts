@@ -4,7 +4,7 @@ import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { signal } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ActivatedRoute } from '@angular/router';
-import { getTranslocoTestingModule } from 'libs/electricaldomain/common/data-access/src/lib/i18n/transloco-testing.module';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('BulkEditCableComponent', () => {
   let component: BulkEditCableComponent;
@@ -28,7 +28,10 @@ describe('BulkEditCableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BulkEditCableComponent, getTranslocoTestingModule()],
+      imports: [
+        BulkEditCableComponent,
+        TranslocoTestingModule.forRoot({ langs: {}, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
+      ],
       providers: [
         { provide: CableFacade, useValue: cableFacadeStub },
         { provide: ActivatedRoute, useValue: activatedRouteStub },

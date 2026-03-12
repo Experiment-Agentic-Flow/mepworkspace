@@ -21,6 +21,7 @@ toolbar.appendChild(assemblyButton); // or insertBefore
 ## Root Cause
 
 The Connect toolbar's overflow system likely:
+
 1. Only tracks buttons it creates internally
 2. Doesn't include custom buttons added via DOM manipulation in overflow calculations
 3. Doesn't add custom buttons to the overflow menu when they're hidden
@@ -30,6 +31,7 @@ The Connect toolbar's overflow system likely:
 ### Location to Modify
 
 Find the Connect toolbar component in the viewer monorepo. Look for:
+
 - Toolbar overflow/responsive logic
 - Overflow menu creation code
 - Button visibility calculations
@@ -49,8 +51,8 @@ const toolbarButtons = this.internalButtons;
 // Use:
 const toolbarButtons = this.toolbarElement.querySelectorAll('button, .connect-icon');
 // or
-const toolbarButtons = Array.from(this.toolbarElement.children).filter(el => 
-  el.tagName === 'BUTTON' || el.classList.contains('connect-icon')
+const toolbarButtons = Array.from(this.toolbarElement.children).filter(
+  (el) => el.tagName === 'BUTTON' || el.classList.contains('connect-icon')
 );
 ```
 
@@ -63,7 +65,7 @@ const toolbarButtons = Array.from(this.toolbarElement.children).filter(el =>
 ```typescript
 // When building overflow menu:
 const hiddenButtons = this.getHiddenButtons(); // Should include custom buttons
-hiddenButtons.forEach(button => {
+hiddenButtons.forEach((button) => {
   if (button.hasAttribute('data-icon')) {
     // Create menu item for this button
     const menuItem = this.createOverflowMenuItem(button);
@@ -81,20 +83,20 @@ hiddenButtons.forEach(button => {
 function createOverflowMenuItem(button: HTMLElement): HTMLElement {
   const menuItem = document.createElement('button');
   menuItem.setAttribute('role', 'menuitem');
-  
+
   // Copy button attributes
   if (button.hasAttribute('data-icon')) {
     menuItem.setAttribute('data-icon', button.getAttribute('data-icon')!);
   }
   menuItem.title = button.title || button.getAttribute('aria-label') || '';
-  
+
   // Copy icon/content
   const icon = button.querySelector('i');
   if (icon) {
     const newIcon = icon.cloneNode(true) as HTMLElement;
     menuItem.appendChild(newIcon);
   }
-  
+
   // Preserve click handler
   menuItem.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -102,7 +104,7 @@ function createOverflowMenuItem(button: HTMLElement): HTMLElement {
     button.click();
     // Or call the handler directly if stored
   });
-  
+
   return menuItem;
 }
 ```
@@ -129,7 +131,7 @@ const observer = new MutationObserver((mutations) => {
 
 observer.observe(this.toolbarElement, {
   childList: true,
-  subtree: true
+  subtree: true,
 });
 ```
 
@@ -154,6 +156,7 @@ observer.observe(this.toolbarElement, {
 ### Files to Look For
 
 In the viewer monorepo, search for:
+
 - `connect-toolbar` component/class
 - Overflow/responsive toolbar logic
 - Menu creation code
@@ -168,13 +171,13 @@ The fix should be in code that looks something like:
 class ConnectToolbar {
   private toolbarElement: HTMLElement;
   private internalButtons: Button[];
-  
+
   // This method needs to be updated:
   private calculateOverflow(): void {
     // OLD: Only considers internalButtons
     // NEW: Consider ALL buttons in toolbarElement
   }
-  
+
   // This method needs to be updated:
   private createOverflowMenu(): void {
     // OLD: Only adds internalButtons to menu
@@ -194,4 +197,3 @@ class ConnectToolbar {
 
 - `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts` - Where custom buttons are added
 - `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss` - Toolbar styling
-

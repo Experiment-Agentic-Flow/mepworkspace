@@ -14,9 +14,20 @@
           position="bottom"
           showEvent="dxhoverstart"
           hideEvent="dxhoverend"
+          width="auto"
+          height="auto"
+          [wrapperAttr]="{
+            class: 'summary-alternate-tooltip',
+          }"
+          (onShowing)="onAlternateIconHover(cell.data.replacedId)"
         >
           <div *dxTemplate="let data of 'content'">
-            {{ 'summaryFeature.grid.alternateItemTooltip' | transloco }}
+            <mep-alternate-dialog
+              id="alternateDialog"
+              [title]="'summaryFeature.grid.originalItem.title' | transloco"
+              [itemDetails]="alternateItemDetailsForTooltip"
+            >
+            </mep-alternate-dialog>
           </div>
         </dx-tooltip>
       </div>
