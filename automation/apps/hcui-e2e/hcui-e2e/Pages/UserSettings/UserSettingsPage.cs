@@ -18,7 +18,7 @@ namespace hcui_e2e.Pages.UserSettings
     private By _bySignOutPromptCancelButton => By.Id("modalCancel");
     private By _bySignOutPromptSignoutButton => By.Id("modalSubmit");
     private By _byUserSettings => By.Id("userSettings");
-    private By _byUpdateMCAAToken => By.Id("mcaaTokenButton");
+    private By _byUpdateMCAAToken => By.Id("setMcaToken");
     private By _byAuthenticationCode => By.CssSelector("#mcaaAuthenticationFormItem #authenticationCodeTextBox .dx-texteditor-input");
     private By _byCancelMCAAToken => By.Id("buttonCancelMcaaAuthentication");
     private By _bySaveMCAAToken => By.Id("buttonSaveMcaaAuthentication");
