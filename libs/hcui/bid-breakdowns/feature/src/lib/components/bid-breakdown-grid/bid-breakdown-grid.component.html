@@ -1,6 +1,6 @@
-<mep-grid id="bidBreakdownViewGrid" [gridOptions]="gridOptions">
+<mep-grid id="bidBreakdownGrid" [gridOptions]="gridOptions">
   <ng-template #noDataMessageTemplate>
-    <div *transloco="let t; read: 'bidBreakdownFeature.bidBreakdownViewGrid'">
+    <div *transloco="let t; read: 'bidBreakdownFeature.bidBreakdownGrid'">
       <div class="infographic-message">
         {{ t('noDataMessagePart1') }}
         <a class="infographic-link" [routerLink]="['/estimate-takeoff']">{{ t('links.takeoff') }}</a>

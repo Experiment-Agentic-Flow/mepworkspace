@@ -3,7 +3,7 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
-export class BidBreakdownViewGridColumnDefinition {
+export class BidBreakdownGridColumnDefinition {
   private readonly translocoService = inject(TranslocoService);
 
   getColumns(): MEPColumnOptions[] {
@@ -45,7 +45,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getDescriptionColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'description',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.description'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.description'),
       dataType: 'string',
       allowSorting: true,
       sortOrder: 'asc',
@@ -56,7 +56,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getTotalColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'total',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.total'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.total'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -68,7 +68,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getTotalPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'totalPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.totalQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -80,7 +80,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getQuantityColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'quantity',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.quantity'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.quantity'),
       dataType: 'number',
       allowSorting: true,
       alignment: 'right',
@@ -91,7 +91,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getTotalMaterialAndLaborColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'totalMaterialAndLabor',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.totalMaterialLabor'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLabor'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -103,7 +103,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getMaterialColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'material',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.material'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.material'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -115,7 +115,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getTotalLaborHrsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'totalLaborHrs',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.totalLaborHrs'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborHrs'),
       dataType: 'number',
       allowSorting: true,
       alignment: 'right',
@@ -126,7 +126,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getTotalLaborColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'totalLabor',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.totalLabor'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalLabor'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -138,7 +138,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getLaborColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'labor',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.labor'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.labor'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -150,7 +150,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getLaborHrsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'laborHrs',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.laborHrs'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.laborHrs'),
       dataType: 'number',
       allowSorting: true,
       alignment: 'right',
@@ -161,7 +161,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getLaborFactColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'laborFact',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.laborFact'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.laborFact'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -173,7 +173,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getLaborFactHrsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'laborFactHrs',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.laborFactHrs'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.laborFactHrs'),
       dataType: 'number',
       allowSorting: true,
       alignment: 'right',
@@ -184,7 +184,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getIndLaborColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'indLabor',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.indLabor'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.indLabor'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -196,7 +196,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getIndLaborHrsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'indLaborHrs',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.indLaborHrs'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.indLaborHrs'),
       dataType: 'number',
       allowSorting: true,
       alignment: 'right',
@@ -207,7 +207,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getEquipmentColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'equipment',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.equipment'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.equipment'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -219,7 +219,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getGenExpColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'genExp',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.genExp'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.genExp'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -231,7 +231,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getSubcontractorsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'subcontractors',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.subContractors'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.subContractors'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -243,7 +243,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getQuotesColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'quotes',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.quotes'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.quotes'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -255,7 +255,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getAdjustmentsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'adjustments',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.adjustments'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.adjustments'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -267,7 +267,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getOverheadColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'overhead',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.overhead'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.overhead'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -279,7 +279,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getMarkupColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'markup',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.markup'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.markup'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -291,7 +291,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getMaterialPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'materialPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.materialQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.materialQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -303,7 +303,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getTotalLaborPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'totalLaborPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.totalLaborQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -316,7 +316,7 @@ export class BidBreakdownViewGridColumnDefinition {
     return createColumnOptions({
       dataField: 'totalMaterialAndLaborPerQty',
       caption: this.translocoService.translate(
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.totalMaterialLaborQty'
+        'bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLaborQty'
       ),
       dataType: 'number',
       allowSorting: true,
@@ -329,7 +329,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getEquipmentPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'equipmentPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.equipmentQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.equipmentQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -341,7 +341,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getGenExpPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'genExpPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.genExpQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.genExpQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -353,7 +353,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getSubcontractorsPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'subcontractorsPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.subContractorsQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.subContractorsQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -365,7 +365,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getQuotesPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'quotesPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.quotesQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.quotesQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -377,7 +377,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getOverheadPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'overheadPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.overheadQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.overheadQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -389,7 +389,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getMarkupPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'markupPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.markupQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.markupQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -401,7 +401,7 @@ export class BidBreakdownViewGridColumnDefinition {
   private getAdjustmentsPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'adjustmentsPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.columns.adjustmentsQty'),
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.adjustmentsQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
