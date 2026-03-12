@@ -31,9 +31,6 @@ export interface DrawingsConfig {
   showSpinnerDuringScaleChange?: boolean;
 }
 
-/**
- * Injection token for DrawingsConfig.
- */
 const DRAWINGS_CONFIG = new InjectionToken<DrawingsConfig>('DRAWINGS_CONFIG');
 
 /**
@@ -50,9 +47,6 @@ export function provideDrawingsConfig(configFactory: () => DrawingsConfig) {
   };
 }
 
-/**
- * Service for accessing Drawings configuration.
- */
 @Injectable({
   providedIn: 'root',
 })
