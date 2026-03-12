@@ -629,6 +629,46 @@ describe('CostAllocationGridComponent', () => {
       expect(() => (component as any).applyNavigationFilter()).not.toThrow();
       expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
     });
+
+    it('should NOT clear history.state when the navigation filter is applied programmatically', (done) => {
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+      const mockNavigation = {
+        extras: { state: { filterByCostCategory: 'Quotes' } },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { filterByCostCategory: 'Quotes', someOtherKey: 'preserved' },
+      });
+
+      (component as any).applyNavigationFilter();
+
+      // history.state must remain intact so a page refresh re-applies the filter
+      setTimeout(() => {
+        expect(replaceStateSpy).not.toHaveBeenCalled();
+        replaceStateSpy.mockRestore();
+        done();
+      }, 10);
+    });
+
+    it('should not call history.replaceState when filterByCostCategory is absent', (done) => {
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+      mockRouter.currentNavigation.set(null);
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: {},
+      });
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(replaceStateSpy).not.toHaveBeenCalled();
+        replaceStateSpy.mockRestore();
+        done();
+      }, 10);
+    });
   });
 
   describe('ngAfterViewInit', () => {
@@ -825,7 +865,7 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
     });
   });
-  
+
   describe('mapToCostAllocationSources', () => {
     let mockEstimatesApi: MockHcuiEstimatesApi;
 
@@ -1110,6 +1150,73 @@ describe('CostAllocationGridComponent', () => {
       } as any);
 
       expect(mockClearSelection).not.toHaveBeenCalled();
+    });
+
+    it('should clear history.state navigation keys when user manually changes a filter', () => {
+      component.ngOnInit();
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { filterByCostCategory: 'Quotes', selectedCostItemIds: ['id-1'], someOtherKey: 'keepMe' },
+      });
+
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(replaceStateSpy).toHaveBeenCalledWith(
+        expect.not.objectContaining({ filterByCostCategory: expect.anything() }),
+        ''
+      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ someOtherKey: 'keepMe' }),
+        ''
+      );
+
+      replaceStateSpy.mockRestore();
+    });
+
+    it('should NOT clear history.state when filter is changed programmatically during navigation', () => {
+      component.ngOnInit();
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { filterByCostCategory: 'Quotes' },
+      });
+
+      // Simulate programmatic application flag being set
+      (component as any).isApplyingNavigationFilter = true;
+
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(replaceStateSpy).not.toHaveBeenCalled();
+
+      replaceStateSpy.mockRestore();
+    });
+
+    it('should not call history.replaceState when filterByCostCategory is not in history.state', () => {
+      component.ngOnInit();
+      const replaceStateSpy = jest.spyOn(history, 'replaceState');
+
+      Object.defineProperty(history, 'state', {
+        configurable: true,
+        value: { someOtherKey: 'value' },
+      });
+
+      component.gridOptions.onOptionChanged?.({
+        fullName: 'columns[0].filterValue',
+        component: mockComponent,
+      } as any);
+
+      expect(replaceStateSpy).not.toHaveBeenCalled();
+
+      replaceStateSpy.mockRestore();
     });
   });
 });
