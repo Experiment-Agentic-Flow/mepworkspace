@@ -1,0 +1,284 @@
+.content-section {
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    > modus-wc-button {
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+      margin: 0 0 0.5rem 0;
+    }
+
+    .section-description {
+      font-size: 0.875rem;
+      color: var(--fab-color-text-secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+  }
+}
+
+.settings-icon-left-sm {
+  margin-left: 0.5rem;
+}
+
+.templates-panel {
+  .templates-filters-row {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+
+    .search-box {
+      flex: 1 1 auto;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+
+      modus-wc-text-input {
+        width: 100%;
+        max-width: none;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+
+        ::ng-deep {
+          label.modus-wc-text-input,
+          label.modus-wc-input,
+          label.modus-wc-input-bordered {
+            height: 40px !important;
+            min-height: 40px !important;
+            max-height: 40px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+          }
+
+          input {
+            height: 40px !important;
+            min-height: 40px !important;
+            max-height: 40px !important;
+            line-height: 40px !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+          }
+        }
+      }
+    }
+
+    .filter-dropdowns {
+      display: flex;
+      gap: 0.75rem;
+      flex: 0 0 auto;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+    }
+  }
+}
+
+.custom-dropdown {
+  position: relative;
+  display: inline-block;
+
+  .dropdown-menu {
+    display: block !important;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 200px;
+    max-width: 300px;
+    background: var(--fab-color-surface-primary);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md);
+    box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+    z-index: var(--fab-z-overlay);
+    padding: 0.25rem 0;
+    max-height: 300px;
+    overflow-y: auto;
+    color: var(--fab-color-text-primary);
+
+    .dropdown-item {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--fab-color-text-primary);
+
+      &:hover {
+        background-color: var(--fab-color-surface-secondary);
+      }
+
+      &.active {
+        background-color: var(--modus-wc-color-primary-pale);
+        color: var(--modus-wc-color-primary);
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.results-info {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary);
+}
+
+.category-section {
+  margin-bottom: 2rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--fab-color-border-default);
+
+    h3 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+    }
+  }
+}
+
+.templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.template-card {
+  padding: 1.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  transition: all 0.2s;
+  color: var(--fab-color-text-primary);
+
+  &:hover {
+    box-shadow: var(--fab-shadow-md, 0 4px 6px rgba(0, 0, 0, 0.1));
+    border-color: var(--fab-color-border-default);
+  }
+
+  .template-header {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .template-icon-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--modus-wc-color-blue-pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    modus-wc-icon {
+      color: var(--modus-wc-color-primary);
+    }
+  }
+
+  .template-info {
+    flex: 1;
+    min-width: 0;
+
+    h4 {
+      margin: 0 0 0.375rem;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .template-description {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+    color: var(--fab-color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .template-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--fab-color-surface-secondary);
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.8125rem;
+      color: var(--fab-color-text-secondary);
+    }
+  }
+
+  .template-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+  }
+
+  p {
+    margin: 0 0 1.5rem;
+    color: var(--fab-color-text-secondary);
+    max-width: 400px;
+  }
+}

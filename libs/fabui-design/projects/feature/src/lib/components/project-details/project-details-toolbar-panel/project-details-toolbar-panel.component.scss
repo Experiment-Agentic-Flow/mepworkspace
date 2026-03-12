@@ -7,7 +7,7 @@
   pointer-events: none;
   overflow: visible;
   width: fit-content;
-  
+
   /* CSS variables for child components to read */
   --sidebar-padding-top: 0;
   --sidebar-border-left: none;
@@ -21,20 +21,30 @@
   }
 }
 
-:host(.position-left) { left: 0; right: auto; }
-:host(.position-right) { right: 0; left: auto; }
+:host(.position-left) {
+  left: 0;
+  right: auto;
+}
+:host(.position-right) {
+  right: 0;
+  left: auto;
+}
 
-.fixed-toolbar-layout {
+:host .fixed-toolbar-layout {
   display: flex;
   height: 100%;
   pointer-events: none;
   position: relative;
   z-index: 1001;
 }
-.fixed-toolbar-layout.position-right { flex-direction: row-reverse; }
-.fixed-toolbar-layout.position-left { flex-direction: row; }
+:host .fixed-toolbar-layout.position-right {
+  flex-direction: row-reverse;
+}
+:host .fixed-toolbar-layout.position-left {
+  flex-direction: row;
+}
 
-.toolbar-wrapper {
+:host .toolbar-wrapper {
   position: relative;
   height: 100%;
   flex-shrink: 0;
@@ -43,11 +53,17 @@
   display: flex;
   align-items: stretch;
 }
-.position-right .toolbar-wrapper { box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08); }
-.position-left .toolbar-wrapper { box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08); }
-.panel-open .toolbar-wrapper { box-shadow: none; }
+:host .position-right .toolbar-wrapper {
+  box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08);
+}
+:host .position-left .toolbar-wrapper {
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08);
+}
+:host .panel-open .toolbar-wrapper {
+  box-shadow: none;
+}
 
-.panel-slider {
+:host .panel-slider {
   height: 100%;
   flex-shrink: 0;
   overflow: hidden;
@@ -56,13 +72,23 @@
   pointer-events: auto;
   display: flex;
 }
-.position-right .panel-slider { justify-content: flex-end; }
-.position-left .panel-slider { justify-content: flex-start; }
-.panel-slider.animations-enabled { transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out); }
-.panel-slider.closing { transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in); }
-.panel-slider.fully-open { overflow: visible; }
+:host .position-right .panel-slider {
+  justify-content: flex-end;
+}
+:host .position-left .panel-slider {
+  justify-content: flex-start;
+}
+:host .panel-slider.animations-enabled {
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+}
+:host .panel-slider.closing {
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
+}
+:host .panel-slider.fully-open {
+  overflow: visible;
+}
 
-.panel-area {
+:host .panel-area {
   height: 100%;
   flex-shrink: 0;
   position: relative;
@@ -71,48 +97,65 @@
   min-width: inherit;
 }
 
-.panel-slider modus-wc-side-panel { position: relative !important; height: 100%; }
+:host .panel-slider fabui-side-panel {
+  position: relative !important;
+  height: 100%;
+}
 
-/* Web component shadow DOM styling - ::ng-deep required
- * Target: .modus-side-panel (internal class in modus-wc-side-panel)
- * Reason: Shadow DOM boundary prevents normal CSS cascade
- * Alternative: None until Modus exposes CSS variables for these properties
- */
-.panel-slider ::ng-deep .modus-side-panel {
+/* Child component styling — ::ng-deep required to pierce into fabui-side-panel internals */
+:host ::ng-deep .panel-slider .fabui-side-panel {
   position: relative !important;
   animation: none !important;
   z-index: 1001 !important;
   height: 100% !important;
 }
 
-/* Mobile sheet mode styling - ::ng-deep required
- * Target: .modus-side-panel.mode-sheet (web component internal class)
- * Reason: Shadow DOM boundary prevents styling dynamic classes
- * Alternative: None - these are internal Shadow DOM classes
- */
-:host ::ng-deep .modus-side-panel.mode-sheet {
+/* Mobile sheet mode styling — ::ng-deep required to pierce into fabui-side-panel internals */
+:host ::ng-deep .fabui-side-panel.mode-sheet {
   position: fixed !important;
   animation: slideInSheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) both !important;
-  &.closing { animation: slideOutSheet 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards !important; }
-  &.sheet-dragging { animation: none !important; }
+  &.closing {
+    animation: slideOutSheet 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+  }
+  &.sheet-dragging {
+    animation: none !important;
+  }
 }
 
-/* Mobile FAB toolbar styling - ::ng-deep required
- * Target: .mobile-fab-toolbar descendant selectors
- * Reason: Toolbar renders at different DOM level (not direct child)
- * TODO: Consider moving these styles to floating-toolbar.component.scss
- */
-:host ::ng-deep .mobile-fab-toolbar .floating-toolbar { pointer-events: auto !important; }
-:host ::ng-deep .mobile-fab-toolbar .toolbar-item { pointer-events: auto !important; cursor: pointer; }
-:host ::ng-deep modus-wc-side-panel.mode-sheet { z-index: 1050; }
+/* Mobile FAB toolbar styling — ::ng-deep required to pierce into fabui-floating-toolbar internals */
+:host ::ng-deep .mobile-fab-toolbar .floating-toolbar {
+  pointer-events: auto !important;
+}
+:host ::ng-deep .mobile-fab-toolbar .toolbar-item {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+:host fabui-side-panel.mode-sheet {
+  z-index: 1050;
+}
 
-.mobile-fab-toolbar { z-index: 1040; pointer-events: auto !important; }
+:host .mobile-fab-toolbar {
+  z-index: 1040;
+  pointer-events: auto !important;
+}
 
 @keyframes slideInSheet {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 @keyframes slideOutSheet {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(100%); opacity: 0; }
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
 }
