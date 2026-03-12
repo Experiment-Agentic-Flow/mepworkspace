@@ -8,6 +8,12 @@
     "version": "Version",
     "addNewVersionTooltip": "Ajouter une nouvelle version",
     "status": "Statut",
+    "selectNewVersion": {
+      "title": "Sélectionner une nouvelle version",
+      "description": "Sélectionner une nouvelle version pour le modèle {{modelName}}.",
+      "cancel": "Annuler",
+      "addNewVersion": "Ajouter une nouvelle version"
+    },
     "dateFormat": "jj/mm/aaaa",
     "uploaded": "Téléchargé",
     "modelStatus": {
