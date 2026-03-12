@@ -50,4 +50,18 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(() => component.expandAll()).not.toThrow();
     });
   });
+
+  describe('openStep()', () => {
+    it('should navigate to /file-processing/:fileId/mapping with the given fileId', () => {
+      component.openStep('abc-123');
+
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'abc-123', 'mapping']);
+    });
+
+    it('should default to fileId "1" when no argument is provided', () => {
+      component.openStep();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', '1', 'mapping']);
+    });
+  });
 });

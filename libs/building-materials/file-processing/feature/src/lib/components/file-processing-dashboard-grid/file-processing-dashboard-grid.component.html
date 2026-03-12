@@ -7,7 +7,7 @@
     id="product-grid-container"
     noDataText="No results found"
     [columnAutoWidth]="true"
-    [height]="'calc(100vh - 250px)'"
+    [height]="'calc(100vh - 160px)'"
     [showBorders]="false"
     [columnMinWidth]="120"
     [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
@@ -131,7 +131,7 @@
       cellTemplate="actionsTemplate"
     />
     <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center">
-      <modus-wc-button size="sm" color="tertiary" custom-class="open-btn">
+      <modus-wc-button size="sm" color="tertiary" custom-class="open-btn" (click)="openStep()">
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >
     </div>

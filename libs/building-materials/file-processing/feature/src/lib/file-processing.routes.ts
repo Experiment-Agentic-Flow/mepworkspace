@@ -28,22 +28,15 @@ export const fileProcessingRoutes: Route[] = [
       {
         path: ':fileId',
         component: FileProcessingHeaderComponent,
-        providers: [
-          FileProcessingFacade,
-          importProvidersFrom(
-            StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
-            EffectsModule.forFeature([FileProcessingEffects])
-          ),
-        ],
         children: [
-          {
-            path: 'mapping',
-            component: MappingStepComponent,
-          },
           {
             path: '',
             redirectTo: 'mapping',
             pathMatch: 'full',
+          },
+          {
+            path: 'mapping',
+            component: MappingStepComponent,
           },
         ],
       },
