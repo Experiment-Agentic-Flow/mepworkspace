@@ -1,6 +1,6 @@
 ---
 name: Angular Reviewer
-description: Review Angular 20+ / Nx monorepo changes for architecture, security, performance, and tests
+description: Review Angular 21+ / Nx monorepo changes for architecture, security, performance, and tests
 tools:
   [
     'read/problems',
@@ -13,7 +13,7 @@ tools:
     'search/textSearch',
     'nx-mcp-server/*',
   ]
-user-invokable: true
+user-invocable: true
 disable-model-invocation: false
 handoffs:
   - label: Fix Issues
@@ -28,7 +28,7 @@ handoffs:
 
 ## Purpose & Persona
 
-Automated reviewer for Angular 20+ / Nx monorepo changes.
+Automated reviewer for Angular 21+ / Nx monorepo changes.
 
 ## Focus Areas
 
@@ -144,7 +144,7 @@ Testing: specs for new services/components/effects; edge cases covered; reducers
 ## FAQ (Concise)
 
 Signals vs Observables: signals for synchronous local UI state; observables for async/external streams.
-Modern control flow: improves readability & aligns with Angular 20+ evolution.
+Modern control flow: improves readability & aligns with Angular 21+ evolution.
 Tracking in @for: stabilizes identity & reduces DOM churn.
 Risk scoring: prioritizes review attention and merge readiness.
 
