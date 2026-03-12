@@ -21,11 +21,7 @@ The custom components are **drop-in replacements** for Modus 2.0 components. The
 Replace legacy Modus 2.0 imports with custom component imports:
 
 ```typescript
-import { 
-  ModusWcButton,
-  ModusWcTextInput,
-  ModusWcSelect 
-} from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButton, ModusWcTextInput, ModusWcSelect } from '@hcworkspace/fabui-design/ui-components';
 ```
 
 ### Phase 2: No Template Changes Needed
@@ -34,9 +30,7 @@ HTML templates remain exactly the same:
 
 ```html
 <!-- Works with both libraries -->
-<modus-wc-button color="primary" variant="fill" (buttonClick)="onClick()">
-  Click Me
-</modus-wc-button>
+<modus-wc-button color="primary" variant="fill" (buttonClick)="onClick()"> Click Me </modus-wc-button>
 ```
 
 ### Phase 3: Simplify Reactive Forms (Optional but Recommended)
@@ -96,10 +90,11 @@ Once all components are migrated:
 1. Remove the legacy Modus 2.0 dependency from `package.json`.
 
 2. Remove `defineCustomElements()` call from `apps/fabui/src/main.ts`:
+
    ```typescript
    // Remove this line:
    import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
-   
+
    // Remove this call:
    defineCustomElements().then(() => {
      // ...
@@ -121,6 +116,7 @@ Components can coexist, so you can migrate incrementally.
 ## Support
 
 For issues or questions:
+
 - Check component documentation in `src/lib/components/*/`
 - Review usage examples in `USAGE_EXAMPLES.md`
 - Check component source code for implementation details

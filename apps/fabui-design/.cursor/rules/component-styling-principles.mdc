@@ -464,6 +464,71 @@ mode = computed(() => this.isMobileViewport() ? 'sheet' : 'docked');
 
 ---
 
+## Modus Design System Token Reference
+
+### Color Variables
+
+**Primary & Semantic:**
+```scss
+var(--modus-wc-color-primary, #0063a3)          // Trimble blue
+var(--modus-wc-color-secondary, #6a6e79)        // Secondary gray
+```
+
+**Base UI (Theme-aware — auto-switch light/dark):**
+```scss
+var(--modus-wc-color-base-page, #fff)           // Page background
+var(--modus-wc-color-base-100, #f1f1f6)         // Card/panel backgrounds
+var(--modus-wc-color-base-200, #e0e1e9)         // Borders, dividers
+var(--modus-wc-color-base-300, #cbcdd6)         // Disabled states
+var(--modus-wc-color-base-content, #171c1e)     // Primary text
+var(--modus-wc-color-base-content-secondary)    // Secondary text
+```
+
+**Grayscale:** `--modus-wc-color-gray-0` through `--modus-wc-color-gray-10`, plus `--modus-wc-color-trimble-gray` (#252a2e).
+
+**Status:** `--modus-wc-color-success` (#1e8a44), `--modus-wc-color-warning` (#fbad26), `--modus-wc-color-error` (#da212c), `--modus-wc-color-info` (#019aeb).
+
+**Blues:** `--modus-wc-color-blue-pale`, `--modus-wc-color-highlight-blue`, `--modus-wc-color-blue-light`, `--modus-wc-color-trimble-blue`, `--modus-wc-color-blue-dark`.
+
+**RGBA exception:** Only acceptable when opacity is required (e.g., `box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)`).
+
+### Spacing — Always Use Rem
+
+```
+rem = pixels ÷ 16
+```
+
+| Pixels | Rem | Usage |
+|--------|-----|-------|
+| 4px | 0.25rem | Tiny spacing, small borders |
+| 8px | 0.5rem | Standard small spacing |
+| 12px | 0.75rem | Medium-small |
+| 16px | 1rem | Base unit |
+| 24px | 1.5rem | Large spacing, large icons |
+| 32px | 2rem | Extra large |
+| 40px | 2.5rem | Button/input height |
+
+**Exception:** 1px borders are acceptable for hairline borders.
+
+### Border Radius
+
+```scss
+0.25rem  // 4px  — small elements (badges, chips)
+0.375rem // 6px  — buttons, inputs
+0.5rem   // 8px  — cards, modals
+0.875rem // 14px — pill shapes
+50%      // circular elements
+```
+
+### Icon Usage
+
+Always use Modus Material Icons — never inline SVGs:
+```html
+<i class="modus-icons">check_circle</i>
+```
+
+Size icons with rem-based font-size (`1rem` = 16px, `1.25rem` = 20px, `1.5rem` = 24px). Colors should inherit from parent or use Modus variables.
+
 ## Checklist Before Writing CSS
 
 - [ ] Did I check if a `color` attribute exists for this component?
@@ -472,5 +537,13 @@ mode = computed(() => this.isMobileViewport() ? 'sheet' : 'docked');
 - [ ] Did I check the Modus documentation for other attributes?
 - [ ] Is my CSS using theme variables (not hard-coded colors)?
 - [ ] Am I only adjusting layout/spacing (not component internals)?
+- [ ] All dimensions use rem (except 1px borders and percentages)?
+- [ ] All icons use `<i class="modus-icons">` (no inline SVGs)?
 - [ ] **For panels/overlays:** Does it overlay on mobile (not push content)?
 - [ ] **For responsive code:** Am I using `MOBILE_BREAKPOINT` constant?
+
+## Related Rules
+
+- **FAB CSS Conventions** (global variables, `@use` syntax, z-index layers, mixins) → `@css-conventions`
+- **Dark Mode Requirements** (theme-aware variables, shadow variables, testing) → `@dark-mode-requirements`
+- **No ::ng-deep** (decision tree for styling child components) → `@no-ng-deep`

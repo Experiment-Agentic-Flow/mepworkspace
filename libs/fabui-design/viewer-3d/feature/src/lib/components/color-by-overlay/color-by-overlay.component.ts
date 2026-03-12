@@ -1,8 +1,4 @@
-import {
-  Component,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ColorByMode } from '../model-panel/appearance-tab/appearance.models';
@@ -34,6 +30,7 @@ const COLOR_BY_SELECT_OPTIONS = [
   },
   templateUrl: './color-by-overlay.component.html',
   styleUrl: './color-by-overlay.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorByOverlayComponent {
   colorByMode = input<ColorByMode>('default');

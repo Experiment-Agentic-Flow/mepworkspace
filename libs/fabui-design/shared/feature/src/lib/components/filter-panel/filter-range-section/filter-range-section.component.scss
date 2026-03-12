@@ -62,7 +62,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  
+
   /* TODO(modus-upstream): Need a hide-buttons or button-visibility attribute on modus-wc-number-input */
   ::ng-deep modus-wc-number-input {
     .modus-number-input-button,
@@ -70,7 +70,7 @@
     .modus-number-input-button--decrement {
       display: none !important;
     }
-    
+
     // Adjust input container to use full width without buttons
     .modus-number-input-container {
       input {
@@ -99,7 +99,7 @@
   align-items: flex-end;
   gap: 0.25rem;
   flex: 1;
-  
+
   modus-wc-number-input {
     flex: 1;
     min-width: 0;
@@ -123,7 +123,7 @@
   padding: 0.25rem 0 0 0;
   margin-bottom: 0;
   font-size: 0.75rem;
-  
+
   modus-wc-button {
     min-width: auto;
   }

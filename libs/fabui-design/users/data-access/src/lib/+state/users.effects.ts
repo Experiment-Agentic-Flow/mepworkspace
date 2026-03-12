@@ -6,7 +6,6 @@ import { UsersService } from '../services/users.services';
 
 @Injectable()
 export class UsersEffects {
-
   getUsers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UsersActions.getUsers),

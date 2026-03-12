@@ -1,0 +1,13 @@
+<div class="metrics-grid">
+  @for (card of metricCards; track card.key) {
+    <button class="metric-card" [class]="card.colorClass + '-card'" (click)="onCardClick(card)">
+      <div class="metric-icon" [class]="card.colorClass">
+        <modus-wc-icon [name]="card.icon" decorative size="md"></modus-wc-icon>
+      </div>
+      <div class="metric-content">
+        <div class="metric-value">{{ metrics()[card.key] }}</div>
+        <div class="metric-label">{{ card.label }}</div>
+      </div>
+    </button>
+  }
+</div>
