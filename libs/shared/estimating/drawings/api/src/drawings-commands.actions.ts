@@ -19,7 +19,8 @@ export const scaleChangeInProgress = createAction(
 export const DrawingCommands = {
   revertScaleChange,
   selectDrawing,
-  syncScaleChange
+  syncScaleChange,
+  scaleChangeInProgress,
 };
 
 const allDrawingsCommands = union(DrawingCommands);
