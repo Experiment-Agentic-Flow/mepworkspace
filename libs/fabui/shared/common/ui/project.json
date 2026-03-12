@@ -15,7 +15,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/shared/common/ui/jest.config.ts"
+        "jestConfig": "libs/fabui/shared/common/ui/jest.config.ts",
+        "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-shared-common-ui"]
     }
