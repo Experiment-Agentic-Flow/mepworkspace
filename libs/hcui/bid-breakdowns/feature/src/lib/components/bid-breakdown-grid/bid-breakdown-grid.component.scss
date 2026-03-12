@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-#bidBreakdownViewGrid {
+#bidBreakdownGrid {
   width: 100%;
   overflow: auto;
   height: 100%;
@@ -16,7 +16,7 @@
     align-items: center;
   }
 
-  #bidBreakdownViewGrid #noDataInfographic {
+  #bidBreakdownGrid #noDataInfographic {
     left: 40%;
     top: 45%;
 
