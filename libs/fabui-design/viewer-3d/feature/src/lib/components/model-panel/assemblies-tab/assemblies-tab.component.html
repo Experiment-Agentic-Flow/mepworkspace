@@ -4,44 +4,50 @@
     <!-- Creation/Edit mode header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">{{ editingAssembly() ? 'Editing Assembly' : 'Creating Assemblies' }}</span>
-      <modus-wc-button
-        variant="outlined"
-        color="primary"
-        size="sm"
-        (buttonClick)="onCancelCreate()">
-        Done
-      </modus-wc-button>
     </div>
+
+    @if (showSuccessToast() && lastCreatedName()) {
+      <div class="inline-success">
+        <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
+
+    <!-- Assembly Form (always visible in creation mode, button disabled until selection) -->
+    <fabui-assembly-form
+      [selectedCount]="selectedElementIds().length"
+      [selectedElementIds]="selectedElementIds()"
+      [loosePartToWpMap]="loosePartToWpMap"
+      [workPackages]="allWorkPackages()"
+      [allAssemblies]="allAssemblies()"
+      [nextColor]="nextAssemblyColor()"
+      [loading]="assemblyLoading()"
+      [suggestedName]="currentPreview()?.suggestedName || ''"
+      [preview]="currentPreview()"
+      [editingAssembly]="editingAssembly()"
+      (formSubmitted)="onFormSubmitted($event)"
+      (cancelRequested)="onCancelCreate()"
+    >
+    </fabui-assembly-form>
 
     <!-- Validation error alert -->
     @if (creationError()) {
       <div class="inline-alert">
-        <modus-wc-alert
-          variant="error"
-          [alertTitle]="creationError()!"
-          icon="warning">
-        </modus-wc-alert>
+        <modus-wc-alert variant="error" [alertTitle]="creationError()!" icon="warning"> </modus-wc-alert>
       </div>
     }
 
     <!-- WP conflict warning -->
     @if (wpConflictWarning()) {
       <div class="inline-alert">
-        <modus-wc-alert
-          variant="warning"
-          [alertTitle]="wpConflictWarning()!"
-          icon="warning">
-        </modus-wc-alert>
+        <modus-wc-alert variant="warning" [alertTitle]="wpConflictWarning()!" icon="warning"> </modus-wc-alert>
       </div>
     }
 
     <!-- Inline instruction alert -->
     @if (selectedElementIds().length === 0 && !creationError() && !wpConflictWarning()) {
       <div class="inline-alert">
-        <modus-wc-alert
-          variant="info"
-          alert-title="Select parts in the 3D viewer to create an assembly"
-          icon="cursor">
+        <modus-wc-alert variant="info" alert-title="Select parts in the 3D viewer to create an assembly" icon="cursor">
         </modus-wc-alert>
       </div>
     }
@@ -55,34 +61,21 @@
       (selectAllRequested)="onSelectAll()"
       (deselectAllRequested)="onDeselectAll()"
       (elementToggled)="onElementToggled($event)"
-      (addMoreToggled)="onAddMoreToggled($event)">
+      (addMoreToggled)="onAddMoreToggled($event)"
+    >
     </fabui-selection-section>
-
-    <!-- Assembly Form (always visible in creation mode, button disabled until selection) -->
-    <fabui-assembly-form
-      [selectedCount]="selectedElementIds().length"
-      [selectedElementIds]="selectedElementIds()"
-      [loosePartToWpMap]="loosePartToWpMap"
-      [workPackages]="allWorkPackages()"
-      [allAssemblies]="allAssemblies()"
-      [nextColor]="nextAssemblyColor()"
-      [loading]="assemblyLoading()"
-      [suggestedName]="currentPreview()?.suggestedName || ''"
-      [editingAssembly]="editingAssembly()"
-      (formSubmitted)="onFormSubmitted($event)"
-      (cancelRequested)="onCancelCreate()">
-    </fabui-assembly-form>
   } @else {
-    <!-- Default state: "Create New Assembly" button always visible -->
+    <!-- Default state: "Create New Assembly" button -->
     <div class="create-button-section">
       <modus-wc-button
         variant="filled"
         color="primary"
         size="md"
         [fullWidth]="true"
-        (buttonClick)="onShowCreateForm()">
+        (buttonClick)="onShowCreateForm()"
+      >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-        Create New Assembly
+        Assembly
       </modus-wc-button>
     </div>
   }
@@ -91,11 +84,14 @@
   <fabui-assembly-list
     [assemblies]="allAssemblies()"
     [activeAssemblyId]="activeAssembly()?.id || null"
+    [highlightedAssemblyId]="lastCreatedAssemblyId()"
     [disabled]="showCreateForm()"
     (assemblyClicked)="onAssemblyClick($event)"
     (editRequested)="onAssemblyEdit($event)"
     (deleteRequested)="onAssemblyDelete($event)"
+    (openInFocusRequested)="openInFocusRequested.emit($event)"
     (showAllRequested)="onShowAllAssemblies()"
-    (colorizeAllRequested)="onColorizeAllAssemblies()">
+    (colorizeAllRequested)="onColorizeAllAssemblies()"
+  >
   </fabui-assembly-list>
 </div>

@@ -6,6 +6,7 @@
 **User Stories:** 9
 
 **Note:** These are general user stories for the reusable Filter Panel component. For context-specific implementations, see:
+
 - `PROJECTS_FILTER_PANEL_USER_STORIES.md` - How Filter Panel is used in Projects context
 - `VIEWER_3D_FILTER_PANEL_USER_STORIES.md` - How Filter Panel is used in 3D Viewer context
 
@@ -72,24 +73,28 @@ AND if emptyStateHint is configured, hint text is displayed below the message
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Panel structure and visibility determined by FilterPanelConfig input
 - Optional features (search, quick filters, active filters bar) only appear when configured
 - Empty state only displays when all sections have empty options arrays
 - Component must be responsive and accessible (WCAG 2.1 AA compliance)
 
 **Dependencies:**
+
 - FilterPanelComponent from `@hcworkspace/fabui-design/shared/feature` must be available
 - FilterPanelConfig interface must be defined and imported
 - Modus Web Components for UI elements (side panel, checkboxes, inputs) must be available
 - Angular framework (currently Angular-based implementation)
 
 **Definition of Ready:**
+
 - FilterPanelConfig interface is finalized
 - Design specifications for panel layout and sections are approved
 - Empty state messaging requirements are defined
 - Accessibility requirements are documented
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Panel displays correctly in all configured states (with/without optional features)
 - Empty state message displays correctly when no data is available
@@ -98,6 +103,7 @@ AND if emptyStateHint is configured, hint text is displayed below the message
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Filter logic implementation (handled by parent components)
 - Data fetching for filter options (handled by parent components)
 - Custom styling beyond component configuration options
@@ -153,21 +159,25 @@ AND the section search field is empty
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Main search only available when showMainSearch is true
 - Section search auto-appears when section has >8 options or showSearch is explicitly true
 - Search is case-insensitive
 - Real-time updates must be performant (debouncing may be required)
 
 **Dependencies:**
+
 - Search input components from Modus Web Components
 - FilterPanelConfig with showMainSearch and showSearch options
 
 **Definition of Ready:**
+
 - Search behavior requirements are defined
 - Performance requirements for real-time search are specified
 - Design for search input placement is approved
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Main search filters sections correctly
 - Section search filters options correctly
@@ -176,6 +186,7 @@ AND the section search field is empty
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Advanced search features (fuzzy matching, regex)
 - Search history or suggestions
 - Search result highlighting
@@ -241,22 +252,26 @@ AND no filterChanged event is emitted
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Multiple selections allowed per section
 - Events must emit immediately for reactive UI updates
 - Disabled options cannot be selected
 - Count values are optional and provided by parent component
 
 **Dependencies:**
+
 - Checkbox components from Modus Web Components
 - FilterPanelConfig with checkbox section configuration
 - Event emission system for filterChanged events
 
 **Definition of Ready:**
+
 - Checkbox section configuration format is finalized
 - Event interface for filterChanged is defined
 - Count value calculation logic is specified (if applicable)
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Checkbox selection/deselection works correctly
 - Events emit correctly with proper data
@@ -265,6 +280,7 @@ AND no filterChanged event is emitted
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Cascading filter logic (handled by parent components)
 - Count calculation (provided by parent components)
 - Custom checkbox styling beyond configuration
@@ -325,24 +341,28 @@ AND the range inputs respect the configured boundaries
 **Estimated Effort:** 8 Story Points
 
 **Constraints:**
+
 - Range values must respect configured boundaries (rangeMin, rangeMax)
 - Two modes supported: 'simple' and 'feet-inches'
 - Events must emit immediately for reactive UI updates
 - Range formatting must match the selected mode
 
 **Dependencies:**
+
 - Range input components from Modus Web Components or custom implementation
 - FilterPanelConfig with range section configuration
 - Event emission system for rangeChanged events
 - Feet-inches conversion logic (if using feet-inches mode)
 
 **Definition of Ready:**
+
 - Range section configuration format is finalized
 - Event interface for rangeChanged is defined
 - Range formatting requirements are specified
 - Feet-inches conversion rules are documented (if applicable)
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Range inputs work correctly in both modes
 - Boundary constraints are enforced
@@ -352,6 +372,7 @@ AND the range inputs respect the configured boundaries
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Custom range input components (uses Modus or standard HTML inputs)
 - Range validation beyond boundary constraints
 - Range presets or common ranges
@@ -412,21 +433,25 @@ THEN the "Select All" button is enabled
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - "Select All" only affects visible options (respects section search)
 - Button state must reflect current selection state
 - Events must emit immediately for reactive UI updates
 
 **Dependencies:**
+
 - FilterPanelConfig with checkbox section configuration
 - Event emission system for selectAllChanged events
 - Section search functionality (for visible options logic)
 
 **Definition of Ready:**
+
 - Select All/Deselect All behavior requirements are defined
 - Event interface for selectAllChanged is defined
 - Button state logic is specified
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Select All works correctly (all visible options)
 - Deselect All works correctly
@@ -436,6 +461,7 @@ THEN the "Select All" button is enabled
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Select All across multiple sections
 - Custom button labels
 - Keyboard shortcuts for select all/deselect all
@@ -477,21 +503,25 @@ AND the footer buttons disappear
 **Estimated Effort:** 2 Story Points
 
 **Constraints:**
+
 - Must work in both live mode and batch mode
 - Must be safe to call even when no filters are active
 - Must clear all filter types (checkbox, range)
 
 **Dependencies:**
+
 - Active Filters Bar component
 - Event emission system for clearAll events
 - Batch mode functionality (if batch mode is enabled)
 
 **Definition of Ready:**
+
 - Clear All behavior requirements are defined
 - Event interface for clearAll is defined
 - Batch mode interaction is specified
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Clear All works correctly in live mode
 - Clear All works correctly in batch mode
@@ -500,6 +530,7 @@ AND the footer buttons disappear
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Selective clearing (clear by section)
 - Undo functionality after clear
 - Confirmation dialog before clearing
@@ -567,24 +598,28 @@ AND the formatting is applied using the configured formatter function
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Active Filters Bar only visible when showActiveFiltersBar is true and filters are active
 - Chip colors must use valid Modus color themes
 - Label formatters must return strings
 - Chip removal must work in both live and batch modes
 
 **Dependencies:**
+
 - Chip components from Modus Web Components
 - FilterPanelConfig with chipColors and labelFormatters options
 - Event emission system for chipRemoved, filterChanged, rangeChanged events
 - Active filter chip computation logic
 
 **Definition of Ready:**
+
 - Active Filters Bar design is approved
 - Chip color theme options are defined
 - Label formatter interface is specified
 - Event interfaces are defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Active Filters Bar displays correctly
 - Chips display with correct colors and labels
@@ -594,6 +629,7 @@ AND the formatting is applied using the configured formatter function
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Chip drag-and-drop reordering
 - Chip grouping or categorization
 - Chip tooltips or additional metadata
@@ -666,6 +702,7 @@ AND the preset no longer appears in the presets list
 **Estimated Effort:** 8 Story Points
 
 **Constraints:**
+
 - Quick Filters only appear when showQuickFilters is true and quickFilters are configured
 - Filter Presets only appear when showFilterPresets is true
 - Presets stored in localStorage (browser storage)
@@ -673,6 +710,7 @@ AND the preset no longer appears in the presets list
 - Quick filter logic handled by parent component
 
 **Dependencies:**
+
 - Button components from Modus Web Components
 - Icon components from Modus Icons
 - localStorage API (for preset storage)
@@ -680,12 +718,14 @@ AND the preset no longer appears in the presets list
 - Event emission system for quickFilterClicked, presetSaved, presetLoaded, presetDeleted events
 
 **Definition of Ready:**
+
 - Quick filter configuration format is finalized
 - Preset storage format is defined
 - Event interfaces are defined
 - Preset naming rules are specified
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Quick Filters display and work correctly
 - Presets can be saved, loaded, and deleted
@@ -694,6 +734,7 @@ AND the preset no longer appears in the presets list
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Preset sharing between users
 - Preset import/export functionality
 - Preset categories or folders
@@ -778,24 +819,28 @@ THEN the Filter Summary header is not displayed
 **Estimated Effort:** 8 Story Points
 
 **Constraints:**
+
 - Batch mode only active when batchMode is true in configuration
 - Footer buttons only visible when there are pending changes
 - FilterChanged events still emit in batch mode (for cascading filters)
 - Filter Summary only visible when showFilterSummary is true and filters are active
 
 **Dependencies:**
+
 - FilterPanelConfig with batchMode and showFilterSummary options
 - Event emission system for filtersApplied, filtersCancelled events
 - Footer component for Apply/Cancel buttons
 - Pending changes tracking logic
 
 **Definition of Ready:**
+
 - Batch mode behavior requirements are defined
 - Event interfaces for batch mode are defined
 - Filter Summary display format is specified
 - Pending changes tracking logic is designed
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Batch mode collects changes correctly
 - Apply and Cancel work correctly
@@ -805,6 +850,7 @@ THEN the Filter Summary header is not displayed
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Partial apply (apply some pending changes)
 - Change history or undo/redo
 - Batch mode validation
@@ -814,18 +860,18 @@ THEN the Filter Summary header is not displayed
 
 ## Summary
 
-| # | User Story | Persona | Priority | Scenarios |
-|---|------------|---------|----------|-----------|
-| US-1 | View Filter Panel | User | High | 1.1, 1.2, 1.3 |
-| US-2 | Search Filters | User | Medium | 2.1, 2.2, 2.3 |
-| US-3 | Filter by Checkbox Options | User | High | 3.1, 3.2, 3.3, 3.4, 3.5 |
-| US-4 | Filter by Range Values | User | Medium | 4.1, 4.2, 4.3, 4.4 |
-| US-5 | Select All / Deselect All in Section | User | Medium | 5.1, 5.2, 5.3, 5.4 |
-| US-6 | Clear All Filters | User | Medium | 10.1, 10.2 |
-| US-7 | Manage Active Filters | User | High | 6.1, 6.2, 6.4, 6.5, 6.6 |
-| US-8 | Use Quick Filters and Presets | User | Low | 7.1, 7.2, 8.1, 8.2, 8.3, 8.4 |
-| US-9 | Use Batch Mode and View Filter Summary | User | Low | 9.1, 9.2, 9.3, 9.4, 9.5, 11.1, 11.2 |
-| **Total** | **9 stories** | | | **40 scenarios** |
+| #         | User Story                             | Persona | Priority | Scenarios                           |
+| --------- | -------------------------------------- | ------- | -------- | ----------------------------------- |
+| US-1      | View Filter Panel                      | User    | High     | 1.1, 1.2, 1.3                       |
+| US-2      | Search Filters                         | User    | Medium   | 2.1, 2.2, 2.3                       |
+| US-3      | Filter by Checkbox Options             | User    | High     | 3.1, 3.2, 3.3, 3.4, 3.5             |
+| US-4      | Filter by Range Values                 | User    | Medium   | 4.1, 4.2, 4.3, 4.4                  |
+| US-5      | Select All / Deselect All in Section   | User    | Medium   | 5.1, 5.2, 5.3, 5.4                  |
+| US-6      | Clear All Filters                      | User    | Medium   | 10.1, 10.2                          |
+| US-7      | Manage Active Filters                  | User    | High     | 6.1, 6.2, 6.4, 6.5, 6.6             |
+| US-8      | Use Quick Filters and Presets          | User    | Low      | 7.1, 7.2, 8.1, 8.2, 8.3, 8.4        |
+| US-9      | Use Batch Mode and View Filter Summary | User    | Low      | 9.1, 9.2, 9.3, 9.4, 9.5, 11.1, 11.2 |
+| **Total** | **9 stories**                          |         |          | **40 scenarios**                    |
 
 ---
 
@@ -836,6 +882,7 @@ THEN the Filter Summary header is not displayed
 **Description:** Any user of the application who needs to filter data. Could be a Project Manager, VDC Designer, Shop Floor Worker, or Field Installer depending on the context where the Filter Panel is used.
 
 **Typical Goals:**
+
 - Filter data by various criteria to find specific items
 - Quickly understand what filters are active
 - Remove individual filters or clear all filters
@@ -849,6 +896,7 @@ THEN the Filter Summary header is not displayed
 **Description:** Developer or designer configuring the Filter Panel component for a specific use case.
 
 **Typical Goals:**
+
 - Customize the appearance and behavior of the Filter Panel
 - Configure filter sections and options
 - Set up chip colors and label formatters
@@ -891,6 +939,7 @@ All acceptance criteria are derived directly from the GIVEN/WHEN/THEN clauses in
 ### Component Reusability
 
 The Filter Panel component is designed to be reusable across different contexts:
+
 - **Projects Page**: Filtering projects by status, priority, type, team members
 - **3D Viewer Filters Tab**: Filtering model elements by discipline, category, status, work package
 - **BOM Panel**: Filtering bill of materials items

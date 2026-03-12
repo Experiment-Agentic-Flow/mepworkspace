@@ -5,7 +5,8 @@
       [value]="selectedPresetId()"
       placeholder="Load preset..."
       size="sm"
-      (inputChange)="onPresetSelected($event.detail?.value ?? $event.detail ?? $event.target?.value ?? '')">
+      (inputChange)="onPresetSelected($event.detail?.value ?? $event.detail ?? $event.target?.value ?? '')"
+    >
     </modus-wc-select>
 
     <modus-wc-button
@@ -13,7 +14,8 @@
       color="primary"
       size="sm"
       [disabled]="!canSave()"
-      (buttonClick)="onSavePreset()">
+      (buttonClick)="onSavePreset()"
+    >
       <modus-wc-icon name="save" decorative size="sm"></modus-wc-icon>
       Save
     </modus-wc-button>
@@ -23,7 +25,8 @@
       color="secondary"
       size="sm"
       [disabled]="!selectedPresetId()"
-      (buttonClick)="onDeletePreset()">
+      (buttonClick)="onDeletePreset()"
+    >
       <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
     </modus-wc-button>
   </div>

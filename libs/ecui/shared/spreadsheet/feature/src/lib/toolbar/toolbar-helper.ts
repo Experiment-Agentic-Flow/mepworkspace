@@ -10,12 +10,25 @@ export class ToolbarItem {
   disabled: boolean = false;
   checked: boolean = false;
   toolTip: string = "";
+  isSeparator: boolean = false;
+  pressedIcon: string;
   constructor(
     public id: string, 
     public icon: string, 
     public cmdName: string, 
     public isSvgIcon = false,
     public isCheckable = false) {
+  }
+
+  static createSeparator(id: string): ToolbarItem {
+    const toolbarItem = new ToolbarItem(id, '', '');
+    toolbarItem.isSeparator = true;
+    return toolbarItem;
+  }
+
+  withPressedIcon(pressedIcon: string): ToolbarItem {
+    this.pressedIcon = pressedIcon;
+    return this;
   }
 }
 
