@@ -554,20 +554,20 @@ THEN the other window automatically updates to reflect the changes
 
 ## Summary
 
-| # | Workflow | Scenarios |
-|---|----------|-----------|
-| 1 | View BOM Data | 8 |
-| 2 | Search BOM Items | 2 |
-| 3 | Group BOM Items | 4 |
-| 4 | Sort BOM Items | 3 |
-| 5 | Select BOM Items | 7 |
-| 6 | Column Configuration | 6 |
-| 7 | 3D Viewer Synchronization | 4 |
-| 8 | Panel Operations | 6 |
-| 9 | Export BOM Data | 1 |
-| 10 | Toolbar Accordion | 2 |
-| 11 | State Persistence | 2 |
-| **Total** | | **45 scenarios** |
+| #         | Workflow                  | Scenarios        |
+| --------- | ------------------------- | ---------------- |
+| 1         | View BOM Data             | 8                |
+| 2         | Search BOM Items          | 2                |
+| 3         | Group BOM Items           | 4                |
+| 4         | Sort BOM Items            | 3                |
+| 5         | Select BOM Items          | 7                |
+| 6         | Column Configuration      | 6                |
+| 7         | 3D Viewer Synchronization | 4                |
+| 8         | Panel Operations          | 6                |
+| 9         | Export BOM Data           | 1                |
+| 10        | Toolbar Accordion         | 2                |
+| 11        | State Persistence         | 2                |
+| **Total** |                           | **45 scenarios** |
 
 ---
 
@@ -575,38 +575,38 @@ THEN the other window automatically updates to reflect the changes
 
 ### BOMItem Fields
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | string | Unique identifier |
-| `globalId` | string | Unique across all models |
-| `partNumber` | string | Part number |
-| `name` | string | Part name |
-| `description` | string | Part description |
-| `category` | BOMCategory | Pipe, Fitting, Valve, etc. |
-| `familyName` | string | Family/category name |
-| `quantity` | number | Number of pieces |
-| `length` | number | Length in project units |
-| `size` | string | Display size (e.g., "6\"") |
-| `diameter` | number | Pipe/fitting diameter |
-| `angle` | number | Fitting angle in degrees |
-| `weight` | number | Unit weight in lb |
-| `totalWeight` | number | Calculated: weight × quantity |
-| `status` | BOMItemStatus | pending, validated, approved, etc. |
-| `workPackageId` | string | Associated work package |
-| `workPackageName` | string | Work package display name |
-| `spoolId` | string | Associated assembly/spool |
-| `spoolName` | string | Assembly display name |
-| `assemblyName` | string | Sub-assembly name |
-| `revitElementIds` | string[] | 3D viewer element mapping |
-| `materialSpecification` | string | Detailed material specification |
-| `upcCode` | string | UPC code for procurement |
-| `alpriserCode` | string | Alpriser procurement code |
-| `tapDimensioning` | number | Tap distance in inches |
-| `phase` | string | Project phase |
-| `area` | string | Building area |
-| `floor` | string | Floor level |
-| `zone` | string | Zone designation |
-| `suite` | string | Suite/room |
+| Field                   | Type          | Description                        |
+| ----------------------- | ------------- | ---------------------------------- |
+| `id`                    | string        | Unique identifier                  |
+| `globalId`              | string        | Unique across all models           |
+| `partNumber`            | string        | Part number                        |
+| `name`                  | string        | Part name                          |
+| `description`           | string        | Part description                   |
+| `category`              | BOMCategory   | Pipe, Fitting, Valve, etc.         |
+| `familyName`            | string        | Family/category name               |
+| `quantity`              | number        | Number of pieces                   |
+| `length`                | number        | Length in project units            |
+| `size`                  | string        | Display size (e.g., "6\"")         |
+| `diameter`              | number        | Pipe/fitting diameter              |
+| `angle`                 | number        | Fitting angle in degrees           |
+| `weight`                | number        | Unit weight in lb                  |
+| `totalWeight`           | number        | Calculated: weight × quantity      |
+| `status`                | BOMItemStatus | pending, validated, approved, etc. |
+| `workPackageId`         | string        | Associated work package            |
+| `workPackageName`       | string        | Work package display name          |
+| `spoolId`               | string        | Associated assembly/spool          |
+| `spoolName`             | string        | Assembly display name              |
+| `assemblyName`          | string        | Sub-assembly name                  |
+| `revitElementIds`       | string[]      | 3D viewer element mapping          |
+| `materialSpecification` | string        | Detailed material specification    |
+| `upcCode`               | string        | UPC code for procurement           |
+| `alpriserCode`          | string        | Alpriser procurement code          |
+| `tapDimensioning`       | number        | Tap distance in inches             |
+| `phase`                 | string        | Project phase                      |
+| `area`                  | string        | Building area                      |
+| `floor`                 | string        | Floor level                        |
+| `zone`                  | string        | Zone designation                   |
+| `suite`                 | string        | Suite/room                         |
 
 ### BOMCategory Values
 

@@ -58,10 +58,7 @@ export class CostLibraryItemService extends CrudService {
   getItemsByIds(itemIds: string[]): Observable<ItemDto[]> {
     return this.client.post<ItemDto[]>(this.getApiUri('ItemsByIds'), itemIds);
   }
-  updateItemsByIds(updates: { [itemId: string]: JsonPatch }): Observable<Item[]> {
-    return this.client.patch<Item[]>(this.getApiUri('BatchUpdate'), updates);
-  }
-
+  
   /**
    * Performs batch updates for cost library items using JSON Patch format,
    * processing a limited number of batches concurrently.

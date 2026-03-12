@@ -11,6 +11,11 @@
 }
 
 :host ::ng-deep {
+  #downloadBidBreakdown {
+    display: flex;
+    align-items: center;
+  }
+
   #bidBreakdownViewGrid #noDataInfographic {
     left: 40%;
     top: 45%;
