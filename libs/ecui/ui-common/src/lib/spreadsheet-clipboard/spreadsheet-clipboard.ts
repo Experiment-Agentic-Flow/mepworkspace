@@ -187,7 +187,7 @@ export class SpreadsheetClipboard {
     return !(this.containsRowData || this.containsCellData || this.containsColumnData || this.containsRawText);
   }
 
-  static createRowDataEntry(rowIndex: number, dataItem: object, textValue: string): SpreadsheetClipboardRow {
+  static createRowDataEntry(rowIndex: number, dataItem: {id : string }, textValue: string): SpreadsheetClipboardRow {
     const entry = new SpreadsheetClipboardRow();
 
     entry.entity = dataItem;
