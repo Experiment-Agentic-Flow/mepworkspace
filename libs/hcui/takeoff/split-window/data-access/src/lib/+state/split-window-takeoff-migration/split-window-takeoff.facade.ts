@@ -14,5 +14,7 @@ export class SplitWindowTakeoffFacade {
     SplitWindowTakeoffSelectors.selectScaleChangeInProgress
   );
 
-  public readonly isScaleChangeInProgress: Signal<boolean> = toSignal(this.isScaleChangeInProgress$);
+  public readonly isScaleChangeInProgress: Signal<boolean> = toSignal(this.isScaleChangeInProgress$, {
+    initialValue: false,
+  });
 }
