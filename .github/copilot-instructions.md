@@ -8,11 +8,11 @@ applyTo: '**'
 
 ## Tech Stack
 
-Angular 20+ · Nx 21.2.1 · RxJS 7.8+ · TypeScript (see `workspace-context.instructions.md` for versions)
+Angular 21+ (21.1.6) · Nx 22.3.3 · RxJS 7.8+ · TypeScript (see `workspace-context.instructions.md` for versions)
 
 ## Core Patterns
 
-**Angular 20+**: Standalone components, signals for local state, NgRx for global state. See `.github/skills/angular-patterns/` for detailed guidance.
+**Angular 21+**: Standalone components, signals for local state, NgRx for global state. See `.github/skills/angular-patterns/` for detailed guidance.
 
 **Nx Architecture**: Feature/UI/data-access layering, domain-driven design. See `.github/skills/nx-patterns/` for library structure & dependency rules.
 

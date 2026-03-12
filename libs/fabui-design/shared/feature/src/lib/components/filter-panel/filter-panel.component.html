@@ -1,26 +1,32 @@
 <div class="filter-panel">
   <!-- Quick Filters -->
-  @if (currentConfig().showQuickFilters !== false && currentConfig().quickFilters && currentConfig().quickFilters.length > 0) {
+  @if (
+    currentConfig().showQuickFilters !== false &&
+    currentConfig().quickFilters &&
+    currentConfig().quickFilters.length > 0
+  ) {
     <fabui-quick-filters
       [filters]="currentConfig().quickFilters!"
-      (quickFilterClicked)="quickFilterClicked.emit($event)">
+      (quickFilterClicked)="quickFilterClicked.emit($event)"
+    >
     </fabui-quick-filters>
   }
-  
+
   <!-- Filter Summary Header -->
   @if (currentConfig().showFilterSummary !== false && hasActiveFilters()) {
     <fabui-filter-summary [activeChips]="activeChips()"></fabui-filter-summary>
   }
-  
+
   <!-- Active Filters Bar -->
   @if (currentConfig().showActiveFiltersBar !== false) {
     <fabui-active-filters-bar
       [activeChips]="activeChips()"
       (chipRemoved)="onChipRemoved($event)"
-      (clearAll)="onClearAllFilters()">
+      (clearAll)="onClearAllFilters()"
+    >
     </fabui-active-filters-bar>
   }
-  
+
   <!-- Main Search -->
   @if (currentConfig().showMainSearch !== false) {
     <div class="main-search">
@@ -30,11 +36,12 @@
         (inputChange)="onMainSearchChange($any($event).target?.value ?? '')"
         [includeSearch]="true"
         [includeClear]="true"
-        size="md">
+        size="md"
+      >
       </modus-wc-text-input>
     </div>
   }
-  
+
   <!-- Filter Sections -->
   <div class="filter-sections">
     @if (!hasData()) {
@@ -60,7 +67,8 @@
             [mode]="section.rangeMode ?? 'simple'"
             (rangeChanged)="onSectionRangeChange(section.id, $event.minValue, $event.maxValue)"
             (clearRange)="onSectionClearRange(section.id)"
-            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)">
+            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)"
+          >
           </fabui-filter-range-section>
         } @else if (section.sectionType === 'date') {
           <!-- Date Section -->
@@ -74,7 +82,8 @@
             [expanded]="section.expanded ?? false"
             (dateChanged)="onSectionDateChange(section.id, $event.dateFrom, $event.dateTo)"
             (clearDate)="onSectionClearDate(section.id)"
-            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)">
+            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)"
+          >
           </fabui-filter-date-section>
         } @else if (section.sectionType === 'chips') {
           <!-- Chips Section -->
@@ -82,13 +91,14 @@
             [title]="section.title"
             [options]="section.options"
             [selectedValues]="section.selectedValues"
-            [showSearch]="section.showSearch ?? (section.options.length > 8)"
+            [showSearch]="section.showSearch ?? section.options.length > 8"
             [expanded]="section.expanded ?? true"
             [mode]="section.chipsMode ?? 'multi'"
             [allowDeselect]="section.chipsAllowDeselect ?? true"
             (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
             (selectAll)="onSectionSelectAll(section.id, true)"
-            (deselectAll)="onSectionSelectAll(section.id, false)">
+            (deselectAll)="onSectionSelectAll(section.id, false)"
+          >
           </fabui-filter-chips-section>
         } @else if (section.options.length > 0) {
           <!-- Checkbox Section (default) -->
@@ -96,29 +106,25 @@
             [title]="section.title"
             [options]="section.options"
             [selectedValues]="section.selectedValues"
-            [showSearch]="section.showSearch ?? (section.options.length > 8)"
+            [showSearch]="section.showSearch ?? section.options.length > 8"
             [expanded]="section.expanded ?? false"
             (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
             (selectAll)="onSectionSelectAll(section.id, true)"
-            (deselectAll)="onSectionSelectAll(section.id, false)">
+            (deselectAll)="onSectionSelectAll(section.id, false)"
+          >
           </fabui-filter-section>
         }
       }
     }
   </div>
-  
+
   <!-- Batch Mode Footer -->
   @if (isBatchMode() && hasPendingChanges()) {
     <div class="filter-panel-footer">
-      <modus-wc-button 
-        variant="outlined" 
-        (buttonClick)="onCancelChanges()">
+      <modus-wc-button variant="outlined" (buttonClick)="onCancelChanges()">
         {{ currentConfig().cancelButtonLabel || 'Cancel' }}
       </modus-wc-button>
-      <modus-wc-button 
-        color="primary" 
-        [disabled]="hasValidationErrors()"
-        (buttonClick)="onApplyFilters()">
+      <modus-wc-button color="primary" [disabled]="hasValidationErrors()" (buttonClick)="onApplyFilters()">
         {{ currentConfig().applyButtonLabel || 'Apply Filters' }}
       </modus-wc-button>
     </div>

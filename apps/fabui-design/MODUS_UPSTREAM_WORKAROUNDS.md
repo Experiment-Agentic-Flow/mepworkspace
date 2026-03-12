@@ -39,6 +39,7 @@ This document tracks all `TODO(modus-upstream)` workarounds in the codebase. The
 ## 4. `modus-wc-tabs` — equal-width tabs
 
 **Files:**
+
 - `libs/fabui-design/viewer-3d/.../model-panel-content.component.scss` (line ~258)
 - `libs/fabui-design/viewer-3d/.../model-panel.component.scss` (line ~328)
 
@@ -51,6 +52,7 @@ This document tracks all `TODO(modus-upstream)` workarounds in the codebase. The
 ## 5. `modus-wc-select` — container width control
 
 **Files:**
+
 - `libs/fabui-design/viewer-3d/.../bom-grid.component.scss` (line ~114)
 - `libs/fabui-design/settings/.../settings.component.scss` (line ~116)
 
@@ -102,15 +104,15 @@ This document tracks all `TODO(modus-upstream)` workarounds in the codebase. The
 
 ## Summary
 
-| Workaround # | Component | What's needed | Count |
-|---|---|---|---|
-| 1 | `modus-wc-badge` | `::part(content)` | 1 |
-| 2 | `modus-wc-select` | dropdown z-index variable | 1 |
-| 3 | `modus-wc-side-panel` | inline layout mode | 1 |
-| 4 | `modus-wc-tabs` | equal-width-tabs attribute | 2 |
-| 5 | `modus-wc-select` | container width control | 2 |
-| 6 | `modus-wc-text-input` | input height CSS property | 1 |
-| 7 | `modus-wc-modal` | size CSS custom properties | 1 |
-| 8 | `modus-wc-date` | input width control | 1 |
-| 9 | `modus-wc-number-input` | hide-buttons attribute | 1 |
-| **Total** | | | **11** |
+| Workaround # | Component               | What's needed              | Count  |
+| ------------ | ----------------------- | -------------------------- | ------ |
+| 1            | `modus-wc-badge`        | `::part(content)`          | 1      |
+| 2            | `modus-wc-select`       | dropdown z-index variable  | 1      |
+| 3            | `modus-wc-side-panel`   | inline layout mode         | 1      |
+| 4            | `modus-wc-tabs`         | equal-width-tabs attribute | 2      |
+| 5            | `modus-wc-select`       | container width control    | 2      |
+| 6            | `modus-wc-text-input`   | input height CSS property  | 1      |
+| 7            | `modus-wc-modal`        | size CSS custom properties | 1      |
+| 8            | `modus-wc-date`         | input width control        | 1      |
+| 9            | `modus-wc-number-input` | hide-buttons attribute     | 1      |
+| **Total**    |                         |                            | **11** |
