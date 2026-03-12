@@ -1,0 +1,8 @@
+{
+  "name": "shared-application-navigation-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/application/navigation/api/src",
+  "prefix": "mep",
+  "tags": ["domain:shared", "type:api", "scope:lib"],
+  "projectType": "library"
+}

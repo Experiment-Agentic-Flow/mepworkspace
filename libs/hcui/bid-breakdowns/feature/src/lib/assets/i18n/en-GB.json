@@ -1,13 +1,19 @@
 {
   "bidBreakdowns": "Bid Breakdowns",
-  "bidBreakdownsGrid": {
+  "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Name",
       "unallocatedCost": "Unallocated Cost",
       "groupedBy": "Grouped By",
       "roundTotal": "Round Total",
       "autoAllocationMethod": "Auto Allocation Method"
-    }
+    },
+    "noRounding": "No rounding",
+    "MaterialAndLabor": "Material and labour",
+    "Material": "Material",
+    "Labor": "Labour",
+    "WorkBreakdown2": "System",
+    "UnitPrice": "Unit Price"
   },
   "bidBreakdownViewGrid": {
     "noDataTitle": "No Bid Breakdown Data",
@@ -58,5 +64,9 @@
       "markupQty": "Markup / Qty",
       "adjustmentsQty": "Adjustments / Qty"
     }
+  },
+  "export": {
+    "downloadTooltip": "Download bid breakdown",
+    "failed": "Failed to download the bid breakdown"
   }
 }

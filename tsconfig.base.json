@@ -192,6 +192,9 @@
       "@hcworkspace/fabui-design/projects/data-access": ["libs/fabui-design/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/projects/feature": ["libs/fabui-design/projects/feature/src/index.ts"],
       "@hcworkspace/fabui-design/projects/models": ["libs/fabui-design/projects/model/src/index.ts"],
+      "@hcworkspace/fabui-design/home/feature": ["libs/fabui-design/home/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/home/data-access": ["libs/fabui-design/home/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/focus/feature": ["libs/fabui-design/focus/feature/src/index.ts"],
       "@hcworkspace/fabui-design/settings/feature": ["libs/fabui-design/settings/feature/src/index.ts"],
       "@hcworkspace/fabui-design/shared/data-access": ["libs/fabui-design/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/shared/feature": ["libs/fabui-design/shared/feature/src/index.ts"],
@@ -387,6 +390,7 @@
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/application/navigation/api": ["libs/shared/application/navigation/api/src/index.ts"],
       "@hcworkspace/shared/application/navigation/data-access": [
         "libs/shared/application/navigation/data-access/src/index.ts"
       ],

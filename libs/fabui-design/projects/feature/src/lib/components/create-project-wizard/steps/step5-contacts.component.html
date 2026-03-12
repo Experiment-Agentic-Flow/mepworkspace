@@ -2,7 +2,7 @@
   <div class="form-section">
     <h3 class="section-title">Key Contacts</h3>
     <p class="section-description">Add key team members for this project (optional)</p>
-    
+
     <div class="contacts-grid">
       <!-- Project Manager -->
       <div class="form-field">
@@ -13,9 +13,10 @@
             [value]="projectManager()"
             (valueChange)="onContactInput('pm', $event)"
             (blur)="onContactBlur('pm')"
-            (focus)="onContactFocus('pm')">
+            (focus)="onContactFocus('pm')"
+          >
           </modus-wc-text-input>
-          
+
           @if (showPMDropdown() && filteredPMContacts().length > 0) {
             <div class="contact-dropdown">
               @for (contact of filteredPMContacts(); track contact.name) {
@@ -43,9 +44,10 @@
             [value]="shopForeman()"
             (valueChange)="onContactInput('foreman', $event)"
             (blur)="onContactBlur('foreman')"
-            (focus)="onContactFocus('foreman')">
+            (focus)="onContactFocus('foreman')"
+          >
           </modus-wc-text-input>
-          
+
           @if (showForemanDropdown() && filteredForemanContacts().length > 0) {
             <div class="contact-dropdown">
               @for (contact of filteredForemanContacts(); track contact.name) {
@@ -54,7 +56,9 @@
                   <div class="contact-info">
                     <span class="contact-name">{{ contact.name }}</span>
                     @if (contact.roles.includes('foreman')) {
-                      <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as Foreman</modus-wc-badge>
+                      <modus-wc-badge variant="text" color="secondary" size="sm"
+                        >Previously used as Foreman</modus-wc-badge
+                      >
                     }
                   </div>
                 </div>
@@ -73,9 +77,10 @@
             [value]="siteSuperintendent()"
             (valueChange)="onContactInput('superintendent', $event)"
             (blur)="onContactBlur('superintendent')"
-            (focus)="onContactFocus('superintendent')">
+            (focus)="onContactFocus('superintendent')"
+          >
           </modus-wc-text-input>
-          
+
           @if (showSuperintendentDropdown() && filteredSuperintendentContacts().length > 0) {
             <div class="contact-dropdown">
               @for (contact of filteredSuperintendentContacts(); track contact.name) {
@@ -84,7 +89,9 @@
                   <div class="contact-info">
                     <span class="contact-name">{{ contact.name }}</span>
                     @if (contact.roles.includes('superintendent')) {
-                      <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as Superintendent</modus-wc-badge>
+                      <modus-wc-badge variant="text" color="secondary" size="sm"
+                        >Previously used as Superintendent</modus-wc-badge
+                      >
                     }
                   </div>
                 </div>

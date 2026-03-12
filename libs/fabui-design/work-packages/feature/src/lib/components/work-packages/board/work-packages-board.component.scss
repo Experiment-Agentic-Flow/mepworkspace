@@ -73,16 +73,16 @@
   border-radius: var(--fab-radius-sm);
   cursor: pointer;
   transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
-  
+
   .modus-icons {
     font-size: var(--modus-wc-font-size-sm);
   }
-  
+
   &:hover {
     background-color: var(--modus-wc-color-primary);
     color: var(--modus-wc-color-white);
   }
-  
+
   &:active {
     transform: scale(0.98);
   }
@@ -147,11 +147,13 @@
 }
 
 .cdk-drag-animating {
-  transition: transform var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+  transition: transform var(--fab-motion-duration-slow, 300ms)
+    var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .cdk-drop-list-dragging fabui-work-package-card:not(.cdk-drag-placeholder) {
-  transition: transform var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+  transition: transform var(--fab-motion-duration-slow, 300ms)
+    var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
 }
 
 // Dark mode handled automatically via --fab-* global variables

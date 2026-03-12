@@ -4,9 +4,9 @@
 
 ### 🎯 Start Here (Priority Order)
 
-1. **[Corsa PRD](./rules/corsa-prd.mdc)** - Product requirements (READ FIRST!)
+1. **[Corsa Unified PRD](./rules/corsa-unified-prd.mdc)** - Product requirements (READ FIRST!)
 2. **[FAB UI Architecture](./rules/fabui-architecture.mdc)** ⭐ - Code organization (CRITICAL)
-3. **[FAB UI Modern Patterns](./rules/fabui-modern-patterns.mdc)** ⭐ - Real-world examples (REQUIRED)
+3. **[Angular Patterns](./rules/angular-patterns.mdc)** ⭐ - Modern patterns and real examples (REQUIRED)
 4. **[NgRx State Management](./rules/ngrx-state-management.mdc)** ⭐ - Facade pattern (REQUIRED)
 
 ---
@@ -14,17 +14,19 @@
 ### 🏗️ Architecture & Patterns
 
 - **[FAB UI Architecture](./rules/fabui-architecture.mdc)** (15KB, 493 lines)
+
   - Apps vs libs structure
   - Two-component pattern
   - Data access layer
   - Import patterns
   - Routing patterns
 
-- **[FAB UI Modern Patterns](./rules/fabui-modern-patterns.mdc)** (15KB, 624 lines)
+- **[Angular Patterns](./rules/angular-patterns.mdc)** (includes Modern Patterns content)
+
   - NgRx Facade usage
   - Signal-based reactivity
   - takeUntilDestroyed()
-  - Before/after examples
+  - Modern control flow
 
 - **[NgRx State Management](./rules/ngrx-state-management.mdc)** (12KB, 514 lines)
   - Facade pattern (NEVER inject Store)
@@ -37,7 +39,8 @@
 ### 🎨 UI Components
 
 - **[Modus 2.0 Components](./rules/modus-2.0-components.mdc)** (16KB, 804 lines)
-  - ModusWc* components (FAB UI only)
+
+  - ModusWc\* components (FAB UI only)
   - Button, Badge, Card, Form inputs
   - Event handling
   - Component reference table
@@ -52,18 +55,21 @@
 ### 💻 Development Standards
 
 - **[Angular Patterns](./rules/angular-patterns.mdc)** (7.1KB, 363 lines)
+
   - Standalone components
   - Modern control flow (@if, @for)
   - Signals
   - Component architecture
 
 - **[TypeScript Standards](./rules/typescript-standards.mdc)** (12KB, 575 lines)
+
   - Strict mode (required)
   - No `any` types
   - Type guards
   - Utility types
 
 - **[Code Quality](./rules/code-quality.mdc)** (15KB, 722 lines)
+
   - SOLID principles
   - Clean code practices
   - Naming conventions
@@ -79,11 +85,13 @@
 ### 📖 Implementation Guides
 
 - **[Implementation Guides](./rules/implementation-guides.mdc)** (17KB, 649 lines)
+
   - Feature development workflows
   - Code quality for AI-generated code
   - Localization requirements
 
 - **[Planner Implementation Guide](./rules/planner-implementation-guide.mdc)** (22KB, 796 lines)
+
   - Gantt chart implementation
   - Timeline management
   - Drag-and-drop
@@ -95,11 +103,6 @@
 ---
 
 ### 📋 Product Requirements
-
-- **[Corsa PRD](./rules/corsa-prd.mdc)** (32KB, 1131 lines)
-  - Product overview
-  - System architecture
-  - User personas
 
 - **[Corsa Unified PRD](./rules/corsa-unified-prd.mdc)** (74KB, 2327 lines)
   - Detailed specifications
@@ -120,21 +123,25 @@
 ## 🚀 Quick Access Commands
 
 ### Read Main README
+
 ```bash
 cat .cursor/rules/README.md
 ```
 
 ### View Quick Reference
+
 ```bash
 cat .cursorrules
 ```
 
 ### List All Rules
+
 ```bash
 ls -lh .cursor/rules/*.mdc
 ```
 
 ### Search Rules
+
 ```bash
 grep -r "NgRx" .cursor/rules/
 grep -r "ModusWc" .cursor/rules/
@@ -144,30 +151,29 @@ grep -r "ModusWc" .cursor/rules/
 
 ## 📊 File Sizes
 
-| File | Size | Lines | Category |
-|------|------|-------|----------|
-| corsa-unified-prd.mdc | 74KB | 2,327 | Product |
-| corsa-prd.mdc | 32KB | 1,131 | Product |
-| planner-implementation-guide.mdc | 22KB | 796 | Implementation |
-| enhanced-split-modal-implementation.mdc | 22KB | 703 | Implementation |
-| modus-icons.mdc | 19KB | 422 | UI |
-| implementation-guides.mdc | 17KB | 649 | Implementation |
-| modus-2.0-components.mdc | 16KB | 804 | UI |
-| fabui-modern-patterns.mdc | 15KB | 624 | Architecture |
-| fabui-architecture.mdc | 15KB | 493 | Architecture |
-| testing-standards.mdc | 15KB | 665 | Standards |
-| code-quality.mdc | 15KB | 722 | Standards |
-| ngrx-state-management.mdc | 12KB | 514 | Architecture |
-| typescript-standards.mdc | 12KB | 575 | Standards |
-| angular-patterns.mdc | 7.1KB | 363 | Standards |
-| chrome-devtools-testing.mdc | 7.2KB | 209 | Testing |
-| **TOTAL** | **~320KB** | **~11,000 lines** | - |
+| File                                    | Size       | Lines             | Category       |
+| --------------------------------------- | ---------- | ----------------- | -------------- |
+| corsa-unified-prd.mdc                   | 74KB       | 2,327             | Product        |
+| planner-implementation-guide.mdc        | 22KB       | 796               | Implementation |
+| enhanced-split-modal-implementation.mdc | 22KB       | 703               | Implementation |
+| modus-icons.mdc                         | 19KB       | 422               | UI             |
+| implementation-guides.mdc               | 17KB       | 649               | Implementation |
+| modus-2.0-components.mdc                | 16KB       | 804               | UI             |
+| fabui-architecture.mdc                  | 15KB       | 493               | Architecture   |
+| testing-standards.mdc                   | 15KB       | 665               | Standards      |
+| code-quality.mdc                        | 15KB       | 722               | Standards      |
+| ngrx-state-management.mdc               | 12KB       | 514               | Architecture   |
+| typescript-standards.mdc                | 12KB       | 575               | Standards      |
+| angular-patterns.mdc                    | 7.1KB      | 363               | Standards      |
+| chrome-devtools-testing.mdc             | 7.2KB      | 209               | Testing        |
+| **TOTAL**                               | **~320KB** | **~11,000 lines** | -              |
 
 ---
 
 ## 💡 Usage Tips
 
 ### In Cursor IDE
+
 ```
 @rules                              # Reference all rules
 @.cursor/rules/fabui-architecture   # Specific rule
@@ -175,6 +181,7 @@ grep -r "ModusWc" .cursor/rules/
 ```
 
 ### Quick Lookups
+
 ```bash
 # Find Modus component info
 grep -A 5 "ModusWcButton" .cursor/rules/modus-2.0-components.mdc
@@ -191,17 +198,20 @@ grep -E "^\s+[a-z_]+" .cursor/rules/modus-icons.mdc
 ## 🎯 Most Important Rules
 
 ### For New Features
+
 1. FAB UI Architecture - Where code goes
 2. NgRx State Management - How state works
 3. Modus 2.0 Components - UI library
 
 ### For Code Review
+
 1. Code Quality - SOLID principles
 2. TypeScript Standards - Type safety
 3. Testing Standards - Test coverage
 
 ### For Debugging
-1. FAB UI Modern Patterns - Real examples
+
+1. Angular Patterns - Real examples
 2. Chrome DevTools Testing - Browser testing
 3. Implementation Guides - Common issues
 
@@ -210,4 +220,3 @@ grep -E "^\s+[a-z_]+" .cursor/rules/modus-icons.mdc
 **Last Updated:** November 11, 2025  
 **Total Rules:** 15 files (~320KB, ~11,000 lines)  
 **Location:** `apps/fabui-design/.cursor/rules/`
-

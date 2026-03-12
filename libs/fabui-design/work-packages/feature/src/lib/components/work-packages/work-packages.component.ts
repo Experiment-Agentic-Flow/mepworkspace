@@ -1,32 +1,40 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   OnInit,
   OnDestroy,
   signal,
   computed,
   inject,
+  input,
   DestroyRef,
+  ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   WorkPackagesService,
   WorkPackageFilter,
   PaginationOptions,
+  CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import {
-  WorkPackage,
-  WorkPackageStatus,
-  Material,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { MOBILE_BREAKPOINT, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';
 import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
 import { ReleaseToShopModalComponent } from './modals/release-to-shop-modal.component';
 import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages-toolbar-panel.component';
+import {
+  WorkPackageCreateDropdownComponent,
+  CreateWorkPackageFormData,
+  CreatedFor3DEvent,
+} from './create-dropdown/work-package-create-dropdown.component';
 
 export type ViewMode = 'table' | 'board';
 
@@ -43,16 +51,34 @@ const TOOLBAR_WIDTH = 48;
     WorkPackagesBoardComponent,
     ReleaseToShopModalComponent,
     WorkPackagesToolbarPanelComponent,
+    WorkPackageCreateDropdownComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
   ],
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
+  @ViewChild(WorkPackagesModusTableComponent) private wpTable?: WorkPackagesModusTableComponent;
+
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
+  private router = inject(Router);
+  private wpCreationContext = inject(WpCreationContextService);
+
+  /** When set, filters work packages to this project only */
+  readonly projectId = input<string | undefined>();
+
+  /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
+  readonly trimbleConnectProjectId = input<string | undefined>();
+
+  /** When true, hides the page header and toolbar panel for embedding in another page */
+  readonly embedded = input<boolean>(false);
+
+  /** Initial filter to apply on load (e.g. from dashboard metric card navigation) */
+  readonly initialFilter = input<WorkPackageFilter | undefined>();
 
   // Toolbar panel state
   toolbarPanelOpen = signal(false);
@@ -96,6 +122,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   selectedCount = computed(() => this.selectedIds().size);
   hasSelection = computed(() => this.selectedIds().size > 0);
 
+  // Create dropdown state
+  showCreateDropdown = signal(false);
+
   // Bulk action modals
   showReleaseModal = signal(false);
   releaseModalPackages = signal<WorkPackage[]>([]);
@@ -137,6 +166,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initMobileDetection();
+    const initial = this.initialFilter();
+    if (initial) {
+      this.filter.set(initial);
+    }
     this.loadInitialData();
   }
 
@@ -187,6 +220,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.loadWorkPackages();
   }
 
+  private buildFilter(): WorkPackageFilter {
+    const base = this.filter();
+    const pid = this.projectId();
+    return pid ? { ...base, projectId: pid } : base;
+  }
+
   private loadWorkPackages(): void {
     this.isLoading.set(true);
 
@@ -196,7 +235,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     };
 
     this.workPackagesService
-      .getWorkPackagesPaginated(this.filter(), pagination)
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
         this.workPackages.set(response.items);
@@ -207,7 +246,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   // Computed: Work packages filtered for board/Prioritize view (only released to shop)
   boardWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.isReleasedToShop);
+    return this.workPackages().filter((wp) => wp.isReleasedToShop);
   });
 
   // ============================================
@@ -291,29 +330,28 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   onLoadMore(): void {
     if (this.isLoading() || this.isLoadingMore()) return;
-    
+
     // Check if there are more items to load
     if (this.workPackages().length >= this.totalCount()) return;
-    
+
     // Load next page and append to existing data
-    this.currentPage.update(p => p + 1);
+    this.currentPage.update((p) => p + 1);
     this.loadMoreWorkPackages();
   }
 
   private loadMoreWorkPackages(): void {
     this.isLoadingMore.set(true);
-    
+
     const pagination = {
       page: this.currentPage(),
       pageSize: this.pageSize(),
     };
 
     this.workPackagesService
-      .getWorkPackagesPaginated(this.filter(), pagination)
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
-        // Append new items to existing
-        this.workPackages.update(existing => [...existing, ...response.items]);
+        this.workPackages.update((existing) => [...existing, ...response.items]);
         this.totalCount.set(response.totalCount);
         this.isLoadingMore.set(false);
       });
@@ -363,11 +401,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.loadWorkPackages();
 
         if (result.successCount > 0) {
-          this.toastService.success(`Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`);
+          this.toastService.success(
+            `Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`
+          );
         } else if (result.skippedCount > 0) {
           this.toastService.warning(`No packages released. ${result.skippedCount} package(s) skipped.`);
         }
-        console.log(`Released ${result.successCount} packages, skipped ${result.skippedCount}`);
       });
   }
 
@@ -388,7 +427,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Put ${result.successCount} package(s) on hold`);
         }
-        console.log(`Put ${result.successCount} packages on hold`);
       });
   }
 
@@ -405,7 +443,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Unreleased ${result.successCount} package(s) from shop`);
         }
-        console.log(`Unreleased ${result.successCount} packages from shop`);
       });
   }
 
@@ -440,6 +477,15 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
+  onWorkAreaChange(event: { id: string; workAreaSlug: string }): void {
+    this.workPackagesService
+      .assignToWorkArea(event.id, [event.workAreaSlug])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+      });
+  }
+
   onAutoAssign(id: string): void {
     this.workPackagesService
       .autoAssign(id)
@@ -459,7 +505,85 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (result.successCount > 0) {
           this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
         }
-        console.log(`Auto-assigned ${result.successCount} packages`);
+      });
+  }
+
+  onCreateWorkPackage(): void {
+    this.showCreateDropdown.update((v) => !v);
+  }
+
+  onCreateDropdownCancelled(): void {
+    this.showCreateDropdown.set(false);
+  }
+
+  onWorkPackageCreated(formData: CreateWorkPackageFormData): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: formData.projectId,
+      name: formData.name,
+      status: formData.status,
+      dueDate: formData.dueDate,
+      startDate: formData.startDate || undefined,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
+      description: formData.description || undefined,
+      tags: formData.tags.length > 0 ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+        this.toastService.success(`Work package "${created.name}" created`);
+
+        // Prepend the new WP so it's immediately visible at the top of the table
+        this.workPackages.update((existing) => [created, ...existing]);
+        this.totalCount.update((n) => n + 1);
+
+        // Wait for Angular change detection + DOM render, then scroll to the new row
+        requestAnimationFrame(() => {
+          setTimeout(() => this.wpTable?.scrollToWorkPackage(created.id));
+        });
+      });
+  }
+
+  onWorkPackageCreatedFor3D(event: CreatedFor3DEvent): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: event.formData.projectId,
+      name: event.formData.name,
+      status: event.formData.status,
+      dueDate: event.formData.dueDate,
+      startDate: event.formData.startDate || undefined,
+      vdcDueDate: event.formData.vdcDueDate || undefined,
+      fabricationStartDate: event.formData.fabricationStartDate || undefined,
+      description: event.formData.description || undefined,
+      tags: event.formData.tags.length > 0 ? event.formData.tags : undefined,
+      workshopSlug: event.formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+
+        this.wpCreationContext.setContext({
+          wpId: created.id,
+          wpName: created.name,
+          trimbleConnectProjectId: event.trimbleConnectProjectId,
+          modelId: event.modelId,
+          modelName: event.modelName,
+          dueDate: event.formData.dueDate,
+          startDate: event.formData.startDate,
+          description: event.formData.description,
+          status: event.formData.status,
+          tags: event.formData.tags,
+        });
+
+        this.router.navigate(['/viewer-3d'], {
+          queryParams: { wpContext: 'true' },
+        });
       });
   }
 
@@ -473,7 +597,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         if (splitWPs.length > 0) {
           this.toastService.success(`Split work package into ${splitWPs.length} portion(s)`);
         }
-        console.log(`Split work package into ${splitWPs.length} portions`);
       });
   }
 
@@ -486,7 +609,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
         if (mergedWP) {
           this.toastService.success(`Merged ${wpIds.length} work package(s) successfully`);
-          console.log(`Merged ${wpIds.length} work packages into ${mergedWP.id}`);
         }
       });
   }

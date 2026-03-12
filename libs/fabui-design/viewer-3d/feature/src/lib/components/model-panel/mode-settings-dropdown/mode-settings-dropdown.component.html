@@ -1,0 +1,52 @@
+@if (isOpen()) {
+  <div class="mode-settings-dropdown" (click)="$event.stopPropagation()">
+    <div class="dropdown-header">
+      <modus-wc-icon name="settings" size="xs"></modus-wc-icon>
+      <span class="dropdown-title">Mode Settings</span>
+    </div>
+
+    <div class="dropdown-body">
+      <!-- Colorize toggle -->
+      <div class="toggle-row">
+        <modus-wc-input-label label-text="Colorize" size="md"></modus-wc-input-label>
+        <modus-wc-switch size="sm" [value]="currentOverride().colorize" (inputChange)="onColorizeToggle()">
+        </modus-wc-switch>
+      </div>
+
+      <!-- Tags toggle -->
+      <div class="toggle-row">
+        <modus-wc-input-label label-text="Tags" size="md"></modus-wc-input-label>
+        <modus-wc-switch size="sm" [value]="currentOverride().showTags" (inputChange)="onTagsToggle()">
+        </modus-wc-switch>
+      </div>
+
+      <!-- Selection mode -->
+      <div class="select-section">
+        <modus-wc-input-label label-text="Select by" size="md"></modus-wc-input-label>
+        <modus-wc-button-group selection-type="single" variant="outlined" color="primary">
+          <modus-wc-button
+            size="sm"
+            [pressed]="currentOverride().selectionMode === 'assembly'"
+            (buttonClick)="onSelectionModeChange('assembly')"
+          >
+            Assemblies
+          </modus-wc-button>
+          <modus-wc-button
+            size="sm"
+            [pressed]="currentOverride().selectionMode === 'workPackage'"
+            (buttonClick)="onSelectionModeChange('workPackage')"
+          >
+            WPs
+          </modus-wc-button>
+          <modus-wc-button
+            size="sm"
+            [pressed]="currentOverride().selectionMode === 'part'"
+            (buttonClick)="onSelectionModeChange('part')"
+          >
+            Parts
+          </modus-wc-button>
+        </modus-wc-button-group>
+      </div>
+    </div>
+  </div>
+}

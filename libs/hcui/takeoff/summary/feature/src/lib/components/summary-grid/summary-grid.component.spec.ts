@@ -124,6 +124,7 @@ describe('SummaryGridComponent', () => {
 
     const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
       getDataSourceConfiguration: () => <any>{},
+      getSummaryDataSource: () => <any>{},
     });
 
     const routerStub = MockService(Router);
@@ -309,6 +310,26 @@ describe('SummaryGridComponent', () => {
         .spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
         .mockImplementation(() => <any>{ dataSource: ['item 1', 'item 2'], store: {} })
         .mockReturnValue(<any>{ dataSource: ['item 1', 'item 2'], store: {} });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
+    });
+
+    it('should use selectedEstimateId to create the summary data source', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
+      });
+
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
+
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      jest.spyOn(estimateLineItemSummaryService, 'getSummaryDataSource').mockReturnValue(<any>['item 1', 'item 2']);
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -586,7 +607,7 @@ describe('SummaryGridComponent', () => {
       const exportPromise = Promise.resolve(true);
       component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
-      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      component.downloadBom();
 
       expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -605,7 +626,7 @@ describe('SummaryGridComponent', () => {
       const exportPromise = Promise.resolve(true);
       component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
-      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      component.downloadBom();
 
       expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
         expect.objectContaining({

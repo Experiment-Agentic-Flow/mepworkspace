@@ -104,11 +104,12 @@ describe('BidBreakdownBreadcrumbResolver', () => {
     };
 
     const mockBidBreakdownDefinition: BidBreakdownDefinition = {
+      id: '1',
+      estimateId: 'est-1',
       name: 'System - Unit',
-      unallocatedCost: 1000,
-      groupedBy: 'System',
+      groupedBy: ['WorkBreakdown2'],
       roundTotal: 5000,
-      autoAllocationMethod: 'Material',
+      autoAllocationMethod: 'Labour',
     };
 
     const expectedSelectedBreadcrumb: BreadcrumbData = {
