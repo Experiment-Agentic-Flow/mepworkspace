@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcTextInputComponent,
+  ModusWcIconComponent,
+  ModusWcChipComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 export interface TagsFormData {
   tags: string[];
@@ -51,28 +56,28 @@ export class Step3TagsComponent implements OnInit {
     if (!input) {
       return [];
     }
-    return this.availableTags().filter(tag =>
-      tag.toLowerCase().includes(input) && !this.projectTags().includes(tag)
-    ).slice(0, 10);
+    return this.availableTags()
+      .filter((tag) => tag.toLowerCase().includes(input) && !this.projectTags().includes(tag))
+      .slice(0, 10);
   });
 
   // Check if tag exists in available tags
   readonly tagExistsInAvailable = computed(() => {
     const query = this.currentTagInput().trim().toLowerCase();
     if (!query) return false;
-    return this.availableTags().some(tag => tag.toLowerCase() === query);
+    return this.availableTags().some((tag) => tag.toLowerCase() === query);
   });
 
   // Check if tag is already added to project
   readonly tagAlreadyAdded = computed(() => {
     const query = this.currentTagInput().trim().toLowerCase();
     if (!query) return false;
-    return this.projectTags().some(tag => tag.toLowerCase() === query);
+    return this.projectTags().some((tag) => tag.toLowerCase() === query);
   });
 
   // Methods
-  onTagInputChange(event: any): void {
-    const value = event?.target?.value ?? '';
+  onTagInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.currentTagInput.set(value);
     this.showTagDropdown.set(value.trim().length > 0);
   }
@@ -106,7 +111,7 @@ export class Step3TagsComponent implements OnInit {
   }
 
   removeTag(tag: string): void {
-    const newTags = this.projectTags().filter(t => t !== tag);
+    const newTags = this.projectTags().filter((t) => t !== tag);
     this.projectTags.set(newTags);
     this.emitValueChange();
   }

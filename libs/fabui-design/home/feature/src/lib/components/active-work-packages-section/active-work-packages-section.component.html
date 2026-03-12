@@ -1,0 +1,38 @@
+<div class="section-card">
+  <div class="section-header">
+    <div class="section-title-group">
+      <h2 class="section-title">Active Work Packages</h2>
+    </div>
+    <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="navigateToWorkPackages()">
+      View All
+    </modus-wc-button>
+  </div>
+
+  <div class="wp-list">
+    @for (wp of workPackages(); track wp.id) {
+      <div class="wp-row">
+        <modus-wc-tooltip [text]="wp.projectName" position="right">
+          <div class="wp-color-bar" [style.background-color]="wp.projectColor ?? '#0063a3'"></div>
+        </modus-wc-tooltip>
+        <div class="wp-id-group">
+          <div class="wp-package-id">{{ wp.packageId }}</div>
+          <div class="wp-name">{{ wp.name }}</div>
+        </div>
+        <div class="wp-project">{{ wp.projectName }}</div>
+        <div class="wp-date" [class.overdue]="isOverdue(wp)">
+          <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+          </modus-wc-icon>
+          {{ wp.needByDate | date: 'MMM d' }}
+        </div>
+        <modus-wc-badge [color]="statusConfig[wp.status].color" size="sm">
+          {{ statusConfig[wp.status].label }}
+        </modus-wc-badge>
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <modus-wc-icon name="assignment" decorative size="lg"></modus-wc-icon>
+        <p>No active work packages</p>
+      </div>
+    }
+  </div>
+</div>

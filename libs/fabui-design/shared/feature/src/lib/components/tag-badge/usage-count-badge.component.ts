@@ -5,7 +5,7 @@ import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 /**
  * Automatic usage count badge component
  * Displays "X uses" with correct styling
- * 
+ *
  * Usage:
  *   <fabui-usage-count-badge [count]="45"></fabui-usage-count-badge>
  */
@@ -15,9 +15,8 @@ import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
   imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './usage-count-badge.component.html',
-  styleUrls: ['./usage-count-badge.component.scss']
+  styleUrls: ['./usage-count-badge.component.scss'],
 })
 export class UsageCountBadgeComponent {
   count = input.required<number>();
 }
-

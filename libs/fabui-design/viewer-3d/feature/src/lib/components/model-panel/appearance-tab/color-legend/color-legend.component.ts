@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ColorLegendItem } from '../appearance.models';
 
@@ -8,6 +8,7 @@ import { ColorLegendItem } from '../appearance.models';
   imports: [CommonModule],
   templateUrl: './color-legend.component.html',
   styleUrl: './color-legend.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorLegendComponent {
   items = input.required<ColorLegendItem[]>();

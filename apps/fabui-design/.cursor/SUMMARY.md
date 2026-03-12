@@ -14,11 +14,9 @@ apps/fabui-design/
 │   ├── rules/                      # ✅ 15 rule files (320KB, ~11,000 lines)
 │   │   ├── README.md               # Comprehensive development guide
 │   │   ├── fabui-architecture.mdc  ⭐ CRITICAL
-│   │   ├── fabui-modern-patterns.mdc ⭐ REQUIRED
 │   │   ├── ngrx-state-management.mdc ⭐ REQUIRED
 │   │   ├── modus-2.0-components.mdc
 │   │   ├── modus-icons.mdc
-│   │   ├── corsa-prd.mdc
 │   │   ├── corsa-unified-prd.mdc
 │   │   ├── angular-patterns.mdc
 │   │   ├── typescript-standards.mdc
@@ -43,6 +41,7 @@ apps/fabui-design/
 ## 📋 Files Created
 
 ### 1. **15 Rule Files** (Copied from workspace root)
+
 - Core FAB UI rules (architecture, patterns, state)
 - UI components (Modus 2.0, icons)
 - Development standards (Angular, TypeScript, testing, quality)
@@ -51,7 +50,9 @@ apps/fabui-design/
 - Testing tools
 
 ### 2. **.cursor/rules/README.md** (14KB)
+
 Comprehensive development guide with:
+
 - ✅ Rule priority order
 - ✅ Quick start checklist (~2 hours to productivity)
 - ✅ Step-by-step feature creation process
@@ -63,7 +64,9 @@ Comprehensive development guide with:
 - ✅ Code examples
 
 ### 3. **.cursorrules** (3.5KB)
+
 Quick reference for Cursor IDE with:
+
 - ✅ Critical FAB UI rules summary
 - ✅ Feature development checklist
 - ✅ Common mistakes table
@@ -73,7 +76,9 @@ Quick reference for Cursor IDE with:
 - ✅ UI component rules
 
 ### 4. **.cursor/INDEX.md** (4KB)
+
 Fast lookup index with:
+
 - ✅ All 15 rule files listed by category
 - ✅ File sizes and line counts
 - ✅ Quick access commands
@@ -81,7 +86,9 @@ Fast lookup index with:
 - ✅ Most important rules by use case
 
 ### 5. **.cursor/MIGRATION.md** (3KB)
+
 Migration documentation with:
+
 - ✅ Before/after structure
 - ✅ What was moved
 - ✅ How to use rules now
@@ -141,17 +148,20 @@ cat .cursor/rules/fabui-architecture.mdc
 ## ✅ Benefits
 
 ### 1. **Isolation**
+
 - ✅ FAB UI rules don't affect other apps (HCUI, ECUI, SXUI, etc.)
 - ✅ Each app can have its own specific guidelines
 - ✅ No confusion about which rules apply where
 
 ### 2. **Clarity**
+
 - ✅ Clear FAB UI-specific documentation
 - ✅ Comprehensive README with examples
 - ✅ Quick reference (.cursorrules)
 - ✅ Fast lookup (INDEX.md)
 
 ### 3. **Developer Experience**
+
 - ✅ ~2 hour onboarding process (see README)
 - ✅ Step-by-step feature creation guide
 - ✅ Real-world code examples
@@ -159,6 +169,7 @@ cat .cursor/rules/fabui-architecture.mdc
 - ✅ Quick access to all guidelines
 
 ### 4. **Maintainability**
+
 - ✅ Rules are versioned with FAB UI code
 - ✅ Changes don't affect other apps
 - ✅ Clear migration documentation
@@ -168,14 +179,14 @@ cat .cursor/rules/fabui-architecture.mdc
 
 ## 📊 Statistics
 
-| Metric | Value |
-|--------|-------|
-| **Total Rule Files** | 15 files |
-| **Total Size** | ~320KB |
-| **Total Lines** | ~11,000 lines |
+| Metric                  | Value                                 |
+| ----------------------- | ------------------------------------- |
+| **Total Rule Files**    | 15 files                              |
+| **Total Size**          | ~320KB                                |
+| **Total Lines**         | ~11,000 lines                         |
 | **Documentation Files** | 4 (README, INDEX, MIGRATION, SUMMARY) |
-| **Quick Reference** | 1 (.cursorrules) |
-| **Total Files Created** | 20 files |
+| **Quick Reference**     | 1 (.cursorrules)                      |
+| **Total Files Created** | 20 files                              |
 
 ---
 
@@ -184,9 +195,9 @@ cat .cursor/rules/fabui-architecture.mdc
 ### For New Developers (2-hour onboarding)
 
 1. **Read** `.cursor/rules/README.md` - Main guide
-2. **Read** `.cursor/rules/corsa-prd.mdc` - Product context (30 min)
+2. **Read** `.cursor/rules/corsa-unified-prd.mdc` - Product context (30 min)
 3. **Read** `.cursor/rules/fabui-architecture.mdc` - Code organization (20 min)
-4. **Read** `.cursor/rules/fabui-modern-patterns.mdc` - Real examples (20 min)
+4. **Read** `.cursor/rules/angular-patterns.mdc` - Modern patterns and real examples (25 min)
 5. **Read** `.cursor/rules/ngrx-state-management.mdc` - State patterns (20 min)
 6. **Read** `.cursor/rules/modus-2.0-components.mdc` - UI library (15 min)
 7. **Skim** remaining standards files (15 min)
@@ -226,7 +237,7 @@ cat .cursor/rules/fabui-architecture.mdc
 1. **[FAB UI Architecture](./rules/fabui-architecture.mdc)** - Code goes in `libs/fabui-design/<domain>/`
 2. **[NgRx State Management](./rules/ngrx-state-management.mdc)** - Always use Facade
 3. **[Modus 2.0 Components](./rules/modus-2.0-components.mdc)** - Use `ModusWc*` components
-4. **[FAB UI Modern Patterns](./rules/fabui-modern-patterns.mdc)** - Real-world examples
+4. **[Angular Patterns](./rules/angular-patterns.mdc)** - Modern patterns and real-world examples
 
 ### 🚫 Never Do
 
@@ -251,4 +262,3 @@ cat .cursor/rules/fabui-architecture.mdc
 **🎉 Migration complete! FAB UI rules are now isolated and ready to use.**
 
 **Start here:** Read `.cursor/rules/README.md` or `.cursorrules` for quick reference.
-
