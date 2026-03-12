@@ -154,14 +154,11 @@ For SXMobile, the DevExtreme license is required for production deployments. Loc
 | PROD | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/sxmobile` | `sxmobile/prod/<year>/<week-number>/<deploy-number>` |
 
 **STG merge flow (recommended)**:
-
-```bash
-git checkout develop
-git pull
-git checkout main/sxmobile
-git pull
-git merge develop
-```
+- Go to [Bitbucket](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
+- Create pull request from **develop** branch to **main/sxmobile** branch
+- Merge pull request after it was approved by 2 colleagues
+- Change branch to [main/sxmobile](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse?at=refs%2Fheads%2Fmain%2Fsxmobile)
+- Find your latest commit and add specific tag
 
 **Production policy:** Before any PROD deployment, discuss with [Kathi Oke](mailto:kathi_oke@trimble.com) to decide whether the deployment should proceed. If the deployment is performed, notify her afterward.
 
