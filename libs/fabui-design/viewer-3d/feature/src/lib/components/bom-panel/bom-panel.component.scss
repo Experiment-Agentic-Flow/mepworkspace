@@ -31,29 +31,29 @@
   flex-shrink: 0;
   gap: 16px;
   min-height: 57px;
-  
+
   .header-left {
     display: flex;
     align-items: center;
     gap: 12px;
     flex: 1;
     min-width: 0;
-    
-      .panel-title {
-        margin: 0;
-        font-size: var(--modus-wc-font-size-md);
+
+    .panel-title {
+      margin: 0;
+      font-size: var(--modus-wc-font-size-md);
       font-weight: 600;
       color: var(--fab-color-text-primary);
       white-space: nowrap;
     }
-    
+
     // Ensure badges are vertically centered and consistent height
     modus-wc-badge {
       display: inline-flex;
       align-items: center;
       flex-shrink: 0;
       vertical-align: middle;
-      
+
       /* TODO(modus-upstream): Requires ::part(content) or custom-class on span for modus-wc-badge layout (inline-flex, icon alignment) */
       ::ng-deep span.modus-badge {
         display: inline-flex;
@@ -61,7 +61,7 @@
         justify-content: center;
         line-height: 1;
         vertical-align: middle;
-        
+
         // Icon inside badge styling
         i.modus-icons,
         .badge-icon {
@@ -74,7 +74,7 @@
         }
       }
     }
-    
+
     .item-count-badge {
       display: inline-flex;
       align-items: center;
@@ -87,19 +87,19 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    
+
     .load-time {
       font-size: var(--modus-wc-font-size-xs);
       color: var(--modus-wc-color-base-content-secondary);
     }
   }
-  
+
   .header-actions {
     display: flex;
     align-items: center;
     gap: 16px;
     flex-shrink: 0;
-    
+
     modus-wc-button.header-btn {
       flex-shrink: 0;
     }
@@ -112,12 +112,12 @@
   min-height: 0;
   overflow: hidden;
   position: relative; // Create stacking context for dropdowns
-  
+
   fabui-bom-grid {
     display: block;
     height: 100%;
   }
-  
+
   // Ensure select dropdowns can escape overflow containers
   modus-wc-select {
     // The select component will automatically switch to fixed positioning
@@ -125,7 +125,7 @@
     /* TODO(modus-upstream): Requires --modus-wc-select-dropdown-z-index or z-index token for fixed-position dropdowns */
     ::ng-deep .modus-select-dropdown {
       // Ensure dropdown has high z-index when using fixed positioning
-      &[style*="position: fixed"] {
+      &[style*='position: fixed'] {
         z-index: var(--fab-z-modal) !important; // Higher than side panel (typically 1000-1001)
       }
     }
@@ -140,11 +140,11 @@
   justify-content: center;
   height: 100%;
   gap: 16px;
-  
+
   modus-wc-progress {
     width: 200px;
   }
-  
+
   p {
     margin: 0;
     font-size: var(--modus-wc-font-size-sm);
@@ -161,12 +161,12 @@
   height: 100%;
   gap: 16px;
   padding: 24px;
-  
+
   .error-icon {
     font-size: 48px;
     color: var(--modus-wc-color-error);
   }
-  
+
   p {
     margin: 0;
     font-size: var(--modus-wc-font-size-sm);
@@ -195,20 +195,20 @@
 @media (max-width: 700px) {
   .bom-panel-header {
     padding: 10px 12px;
-    
+
     .header-left {
       gap: 8px;
-      
+
       .panel-title {
         font-size: var(--modus-wc-font-size-sm);
       }
-      
+
       .item-count-badge {
         font-size: var(--modus-wc-font-size-xs);
         padding: 2px 6px;
       }
     }
-    
+
     .header-actions {
       gap: 16px;
     }

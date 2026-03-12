@@ -68,10 +68,12 @@ npx nx serve fabui
 ## Key Differences from Before
 
 ### ❌ Wrong (what we were doing):
+
 - Running `npm pack` from the **source folder** → created 308KB tarball with only source files
 - Missing the compiled 9.5MB `.cjs` and 11MB `.js` bundled files
 
 ### ✅ Correct:
+
 - Running `npm pack` from the **dist folder** → creates 6.8MB tarball with compiled bundles
 - Includes `index-CIStBSvP.cjs` (9.5MB) and `index-CUeChPB4.js` (11MB) with all dependencies bundled
 
@@ -89,6 +91,7 @@ The npm authentication fix (step 1) was a one-time setup and should work for all
 ## Verification
 
 After completing these steps, the 3D viewer should:
+
 - Display with the correct background color (`#f9fafb`)
 - Show the toolbar correctly
 - Render 3D models without a black screen
@@ -107,17 +110,20 @@ Test at: `http://localhost:4200/sandbox/viewer-3d`
 ## Troubleshooting
 
 ### If the viewer is still black:
+
 1. Check browser console for errors
 2. Verify `@technology/web3d` packages are installed: `npm list @technology/web3d`
 3. Verify the tarball size is ~6.8MB (not 308KB)
 4. Check that `node_modules/@trimble/fab-3d-viewer/index-CIStBSvP.cjs` exists and is ~9.5MB
 
 ### If npm install fails with E404:
+
 - Check that npm token is valid and not expired
 - Verify `~/.npmrc` has correct `_authToken` entries for all registries
 - Try: `npm install --legacy-peer-deps`
 
 ### If build fails:
+
 - Ensure you're in the correct directory: `clients/libs/shared/fab-3d-viewer`
 - Check that `vite.config.ts` has `external: []` (bundles everything)
 - Clear node_modules and reinstall if needed

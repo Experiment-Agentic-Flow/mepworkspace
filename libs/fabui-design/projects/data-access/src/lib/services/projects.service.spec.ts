@@ -1,12 +1,18 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { environment } from 'apps/fabui-design/src/environments/environment';
+import {
+  Project,
+  ProjectAggregateStats,
+  ProjectPriority,
+  ProjectStatus,
+} from '@hcworkspace/fabui-design/projects/models';
+import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsService } from './projects.service';
 
 describe('ProjectsService', () => {
   let service: ProjectsService;
   let httpMock: HttpTestingController;
+  const corsaApiUri = 'https://test-corsa-api.example.com/corsaservice';
 
   const mockProject: Project = {
     id: 'test-id-1',
@@ -31,7 +37,7 @@ describe('ProjectsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ProjectsService],
+      providers: [ProjectsService, { provide: FABUI_DESIGN_CORSA_API_URI, useValue: corsaApiUri }],
     });
     service = TestBed.inject(ProjectsService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -59,7 +65,7 @@ describe('ProjectsService', () => {
         expect(result.stats).toEqual(mockStats);
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project/search`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project/search`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body.pagination).toEqual({
         page: 1,
@@ -83,7 +89,7 @@ describe('ProjectsService', () => {
         expect(result.stats).toEqual(mockStats);
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project/search`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project/search`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body.pagination).toEqual({
         page: 2,
@@ -107,7 +113,7 @@ describe('ProjectsService', () => {
         });
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project/search`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project/search`);
       req.flush(mockResponse);
     });
   });
@@ -131,7 +137,7 @@ describe('ProjectsService', () => {
         expect(result).toEqual(mockProject);
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project`);
       expect(req.request.method).toBe('POST');
 
       // Check that the data was transformed correctly by validateProjectData
@@ -164,7 +170,7 @@ describe('ProjectsService', () => {
 
       service.createProject(projectData).subscribe();
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project`);
       expect(req.request.body.description).toBe('No description');
       expect(req.request.body.status).toBe(ProjectStatus.Planning);
       expect(req.request.body.priority).toBe(ProjectPriority.Medium);
@@ -184,7 +190,7 @@ describe('ProjectsService', () => {
 
       service.createProject(projectData).subscribe();
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project`);
       expect(req.request.body.location).toBe('North Region');
       expect(req.request.body.locationRegion).toBeUndefined();
       req.flush(mockProject);
@@ -199,7 +205,7 @@ describe('ProjectsService', () => {
 
       service.createProject(projectData).subscribe();
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project`);
       // The service logic sets location = locationRegion, so locationRegion takes precedence
       expect(req.request.body.location).toBe('North Region');
       expect(req.request.body.locationRegion).toBeUndefined();
@@ -213,7 +219,7 @@ describe('ProjectsService', () => {
         expect(result).toEqual(mockProject);
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project/${mockProject.id}`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project/${mockProject.id}`);
       expect(req.request.method).toBe('DELETE');
       req.flush(mockProject);
     });
@@ -223,7 +229,7 @@ describe('ProjectsService', () => {
 
       service.deleteProject(projectWithoutId as Project).subscribe();
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project/undefined`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project/undefined`);
       expect(req.request.method).toBe('DELETE');
       req.flush(projectWithoutId);
     });
@@ -238,7 +244,7 @@ describe('ProjectsService', () => {
         },
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project/search`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project/search`);
       req.flush('Server Error', { status: 500, statusText: 'Internal Server Error' });
     });
 
@@ -252,7 +258,7 @@ describe('ProjectsService', () => {
         },
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project`);
       req.flush('Bad Request', { status: 400, statusText: 'Bad Request' });
     });
 
@@ -264,7 +270,7 @@ describe('ProjectsService', () => {
         },
       });
 
-      const req = httpMock.expectOne(`${environment.corsaURI}/project/${mockProject.id}`);
+      const req = httpMock.expectOne(`${corsaApiUri}/project/${mockProject.id}`);
       req.flush('Not Found', { status: 404, statusText: 'Not Found' });
     });
   });

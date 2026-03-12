@@ -1,6 +1,7 @@
 # BOM (Bill of Materials) Feature Implementation Guide
 
 ## Overview
+
 This document provides a complete guide to implementing the Bill of Materials (BOM) feature for the Corsa platform MVP. The BOM feature includes a resizable right-side panel with filtering, search, grouping, and two-way synchronization with the 3D viewer.
 
 ---
@@ -8,6 +9,7 @@ This document provides a complete guide to implementing the Bill of Materials (B
 ## Architecture
 
 ### Library Structure
+
 Following Nx workspace conventions and FAB UI patterns:
 
 ```
@@ -22,6 +24,7 @@ libs/fabui-design/bom/
 ## Step 1: Create Domain Library
 
 ### Generate Library
+
 ```bash
 npx nx g @nx/angular:library fabui-bom-domain \
   --directory=libs/fabui-design/bom/domain \
@@ -32,6 +35,7 @@ npx nx g @nx/angular:library fabui-bom-domain \
 ### Create Enums
 
 **`libs/fabui-design/bom/domain/src/lib/enums/bom-status.enum.ts`**
+
 ```typescript
 export enum BomStatus {
   New = 'new',
@@ -42,6 +46,7 @@ export enum BomStatus {
 ```
 
 **`libs/fabui-design/bom/domain/src/lib/enums/change-type.enum.ts`**
+
 ```typescript
 export enum ChangeType {
   Geometry = 'geometry',
@@ -52,6 +57,7 @@ export enum ChangeType {
 ```
 
 **`libs/fabui-design/bom/domain/src/lib/enums/index.ts`**
+
 ```typescript
 export * from './bom-status.enum';
 export * from './change-type.enum';
@@ -60,6 +66,7 @@ export * from './change-type.enum';
 ### Create Interfaces
 
 **`libs/fabui-design/bom/domain/src/lib/interfaces/bom-item.interface.ts`**
+
 ```typescript
 import { BomStatus } from '../enums/bom-status.enum';
 
@@ -80,6 +87,7 @@ export interface BomItem {
 ```
 
 **`libs/fabui-design/bom/domain/src/lib/interfaces/bom-filter.interface.ts`**
+
 ```typescript
 export interface BomFilter {
   status: {
@@ -96,6 +104,7 @@ export interface BomFilter {
 ```
 
 **`libs/fabui-design/bom/domain/src/lib/interfaces/bom-change.interface.ts`**
+
 ```typescript
 import { ChangeType } from '../enums/change-type.enum';
 
@@ -113,6 +122,7 @@ export interface BomChange {
 ```
 
 **`libs/fabui-design/bom/domain/src/lib/interfaces/index.ts`**
+
 ```typescript
 export * from './bom-item.interface';
 export * from './bom-filter.interface';
@@ -122,6 +132,7 @@ export * from './bom-change.interface';
 ### Update Domain Index
 
 **`libs/fabui-design/bom/domain/src/index.ts`**
+
 ```typescript
 export * from './lib/enums';
 export * from './lib/interfaces';
@@ -132,6 +143,7 @@ export * from './lib/interfaces';
 ## Step 2: Create Data-Access Library
 
 ### Generate Library
+
 ```bash
 npx nx g @nx/angular:library fabui-bom-data-access \
   --directory=libs/fabui-design/bom/data-access \
@@ -142,6 +154,7 @@ npx nx g @nx/angular:library fabui-bom-data-access \
 ### Create NgRx Actions
 
 **`libs/fabui-design/bom/data-access/src/lib/+state/bom.actions.ts`**
+
 ```typescript
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { BomItem, BomFilter, BomChange } from '@fabui/bom/domain';
@@ -178,6 +191,7 @@ export const BomActions = createActionGroup({
 ### Create NgRx Reducer
 
 **`libs/fabui-design/bom/data-access/src/lib/+state/bom.reducer.ts`**
+
 ```typescript
 import { createReducer, on } from '@ngrx/store';
 import { BomItem, BomFilter, BomChange } from '@fabui/bom/domain';
@@ -211,7 +225,7 @@ export const initialState: BomState = {
 
 export const bomReducer = createReducer(
   initialState,
-  
+
   // Load BOM Items
   on(BomActions.loadBomItems, (state) => ({
     ...state,
@@ -291,114 +305,76 @@ export const bomReducer = createReducer(
 ### Create NgRx Selectors
 
 **`libs/fabui-design/bom/data-access/src/lib/+state/bom.selectors.ts`**
+
 ```typescript
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { BOM_FEATURE_KEY, BomState } from './bom.reducer';
 
 export const selectBomState = createFeatureSelector<BomState>(BOM_FEATURE_KEY);
 
-export const selectBomItems = createSelector(
-  selectBomState,
-  (state) => state.items
-);
+export const selectBomItems = createSelector(selectBomState, (state) => state.items);
 
-export const selectFilteredBomItems = createSelector(
-  selectBomState,
-  (state) => state.filteredItems
-);
+export const selectFilteredBomItems = createSelector(selectBomState, (state) => state.filteredItems);
 
-export const selectBomFilters = createSelector(
-  selectBomState,
-  (state) => state.filters
-);
+export const selectBomFilters = createSelector(selectBomState, (state) => state.filters);
 
-export const selectViewerSelection = createSelector(
-  selectBomState,
-  (state) => state.viewerSelection
-);
+export const selectViewerSelection = createSelector(selectBomState, (state) => state.viewerSelection);
 
-export const selectChangeSummary = createSelector(
-  selectBomState,
-  (state) => state.changeSummary
-);
+export const selectChangeSummary = createSelector(selectBomState, (state) => state.changeSummary);
 
-export const selectBomLoading = createSelector(
-  selectBomState,
-  (state) => state.loading
-);
+export const selectBomLoading = createSelector(selectBomState, (state) => state.loading);
 
-export const selectBomError = createSelector(
-  selectBomState,
-  (state) => state.error
-);
+export const selectBomError = createSelector(selectBomState, (state) => state.error);
 
 // Computed selectors
-export const selectBomItemCount = createSelector(
-  selectBomItems,
-  (items) => items.length
+export const selectBomItemCount = createSelector(selectBomItems, (items) => items.length);
+
+export const selectFilteredItemCount = createSelector(selectFilteredBomItems, (items) => items.length);
+
+export const selectActiveFilterCount = createSelector(selectBomFilters, (filters) => {
+  let count = 0;
+  if (filters.systems.length > 0) count++;
+  if (filters.spoolStatus !== 'all') count++;
+  const statusCount = Object.values(filters.status).filter((v) => v).length;
+  if (statusCount < 3) count++;
+  return count;
+});
+
+export const selectItemsBySystem = createSelector(selectFilteredBomItems, (items) => {
+  const grouped = new Map<string, typeof items>();
+  items.forEach((item) => {
+    const system = item.system;
+    if (!grouped.has(system)) {
+      grouped.set(system, []);
+    }
+    grouped.get(system)!.push(item);
+  });
+  return grouped;
+});
+
+export const selectItemsByStatus = createSelector(selectFilteredBomItems, (items) => {
+  const grouped = new Map<string, typeof items>();
+  items.forEach((item) => {
+    const status = item.status;
+    if (!grouped.has(status)) {
+      grouped.set(status, []);
+    }
+    grouped.get(status)!.push(item);
+  });
+  return grouped;
+});
+
+export const selectUnassignedItems = createSelector(selectFilteredBomItems, (items) =>
+  items.filter((item) => !item.spoolId)
 );
 
-export const selectFilteredItemCount = createSelector(
-  selectFilteredBomItems,
-  (items) => items.length
-);
-
-export const selectActiveFilterCount = createSelector(
-  selectBomFilters,
-  (filters) => {
-    let count = 0;
-    if (filters.systems.length > 0) count++;
-    if (filters.spoolStatus !== 'all') count++;
-    const statusCount = Object.values(filters.status).filter(v => v).length;
-    if (statusCount < 3) count++;
-    return count;
-  }
-);
-
-export const selectItemsBySystem = createSelector(
-  selectFilteredBomItems,
-  (items) => {
-    const grouped = new Map<string, typeof items>();
-    items.forEach(item => {
-      const system = item.system;
-      if (!grouped.has(system)) {
-        grouped.set(system, []);
-      }
-      grouped.get(system)!.push(item);
-    });
-    return grouped;
-  }
-);
-
-export const selectItemsByStatus = createSelector(
-  selectFilteredBomItems,
-  (items) => {
-    const grouped = new Map<string, typeof items>();
-    items.forEach(item => {
-      const status = item.status;
-      if (!grouped.has(status)) {
-        grouped.set(status, []);
-      }
-      grouped.get(status)!.push(item);
-    });
-    return grouped;
-  }
-);
-
-export const selectUnassignedItems = createSelector(
-  selectFilteredBomItems,
-  (items) => items.filter(item => !item.spoolId)
-);
-
-export const selectUnassignedItemCount = createSelector(
-  selectUnassignedItems,
-  (items) => items.length
-);
+export const selectUnassignedItemCount = createSelector(selectUnassignedItems, (items) => items.length);
 ```
 
 ### Create NgRx Effects
 
 **`libs/fabui-design/bom/data-access/src/lib/+state/bom.effects.ts`**
+
 ```typescript
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -430,10 +406,7 @@ export class BomEffects {
   applyFilters$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BomActions.applyFilters, BomActions.loadBomItemsSuccess),
-      withLatestFrom(
-        this.store.select(BomSelectors.selectBomItems),
-        this.store.select(BomSelectors.selectBomFilters)
-      ),
+      withLatestFrom(this.store.select(BomSelectors.selectBomItems), this.store.select(BomSelectors.selectBomFilters)),
       map(([action, allItems, filters]) => {
         let filteredItems = [...allItems];
 
@@ -441,43 +414,35 @@ export class BomEffects {
         const activeStatuses = Object.entries(filters.status)
           .filter(([_, enabled]) => enabled)
           .map(([status, _]) => status);
-        
+
         if (activeStatuses.length > 0 && activeStatuses.length < 3) {
-          filteredItems = filteredItems.filter(item => 
-            activeStatuses.includes(item.status)
-          );
+          filteredItems = filteredItems.filter((item) => activeStatuses.includes(item.status));
         }
 
         // Apply system filter
         if (filters.systems.length > 0) {
-          filteredItems = filteredItems.filter(item => 
-            filters.systems.includes(item.system)
-          );
+          filteredItems = filteredItems.filter((item) => filters.systems.includes(item.system));
         }
 
         // Apply spool status filter
         if (filters.spoolStatus === 'spooled') {
-          filteredItems = filteredItems.filter(item => !!item.spoolId);
+          filteredItems = filteredItems.filter((item) => !!item.spoolId);
         } else if (filters.spoolStatus === 'unspooled') {
-          filteredItems = filteredItems.filter(item => !item.spoolId);
+          filteredItems = filteredItems.filter((item) => !item.spoolId);
         }
 
         // Apply size range if provided
         if (filters.sizeMin !== null && filters.sizeMin !== undefined) {
-          filteredItems = filteredItems.filter(item => 
-            parseFloat(item.size) >= filters.sizeMin!
-          );
+          filteredItems = filteredItems.filter((item) => parseFloat(item.size) >= filters.sizeMin!);
         }
         if (filters.sizeMax !== null && filters.sizeMax !== undefined) {
-          filteredItems = filteredItems.filter(item => 
-            parseFloat(item.size) <= filters.sizeMax!
-          );
+          filteredItems = filteredItems.filter((item) => parseFloat(item.size) <= filters.sizeMax!);
         }
 
         // Apply work package filter
         if (filters.workPackages && filters.workPackages.length > 0) {
-          filteredItems = filteredItems.filter(item => 
-            item.workPackageId && filters.workPackages!.includes(item.workPackageId)
+          filteredItems = filteredItems.filter(
+            (item) => item.workPackageId && filters.workPackages!.includes(item.workPackageId)
           );
         }
 
@@ -528,6 +493,7 @@ export class BomEffects {
 ### Create Facade
 
 **`libs/fabui-design/bom/data-access/src/lib/+state/bom.facade.ts`**
+
 ```typescript
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -536,11 +502,11 @@ import { BomActions } from './bom.actions';
 import * as BomSelectors from './bom.selectors';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class BomFacade {
   private store = inject(Store);
-  
+
   // Observables
   bomItems$ = this.store.select(BomSelectors.selectBomItems);
   filteredItems$ = this.store.select(BomSelectors.selectFilteredBomItems);
@@ -549,7 +515,7 @@ export class BomFacade {
   changeSummary$ = this.store.select(BomSelectors.selectChangeSummary);
   loading$ = this.store.select(BomSelectors.selectBomLoading);
   error$ = this.store.select(BomSelectors.selectBomError);
-  
+
   // Computed selectors
   itemCount$ = this.store.select(BomSelectors.selectBomItemCount);
   filteredItemCount$ = this.store.select(BomSelectors.selectFilteredItemCount);
@@ -558,40 +524,40 @@ export class BomFacade {
   itemsByStatus$ = this.store.select(BomSelectors.selectItemsByStatus);
   unassignedItems$ = this.store.select(BomSelectors.selectUnassignedItems);
   unassignedItemCount$ = this.store.select(BomSelectors.selectUnassignedItemCount);
-  
+
   // Actions
   loadBomItems(): void {
     this.store.dispatch(BomActions.loadBomItems());
   }
-  
+
   applyFilters(filters: BomFilter): void {
     this.store.dispatch(BomActions.applyFilters({ filters }));
   }
-  
+
   selectInViewer(elementIds: string[]): void {
     this.store.dispatch(BomActions.selectInViewer({ elementIds }));
   }
-  
+
   updateViewerSelection(elementIds: string[]): void {
     this.store.dispatch(BomActions.updateViewerSelection({ elementIds }));
   }
-  
+
   createWorkPackageFromBomItems(itemIds: string[]): void {
     this.store.dispatch(BomActions.createWorkPackageFromBomItems({ itemIds }));
   }
-  
+
   exportBomItems(itemIds: string[]): void {
     this.store.dispatch(BomActions.exportBomItems({ itemIds }));
   }
-  
+
   importModel(modelFile: File): void {
     this.store.dispatch(BomActions.importModel({ modelFile }));
   }
-  
+
   acceptModelChanges(): void {
     this.store.dispatch(BomActions.acceptModelChanges());
   }
-  
+
   rejectModelChanges(): void {
     this.store.dispatch(BomActions.rejectModelChanges());
   }
@@ -601,6 +567,7 @@ export class BomFacade {
 ### Create Mock Service
 
 **`libs/fabui-design/bom/data-access/src/lib/services/bom.service.ts`**
+
 ```typescript
 import { Injectable } from '@angular/core';
 import { Observable, of, delay } from 'rxjs';
@@ -672,6 +639,7 @@ export class BomService {
 ### Update Data-Access Index
 
 **`libs/fabui-design/bom/data-access/src/index.ts`**
+
 ```typescript
 export * from './lib/+state/bom.actions';
 export * from './lib/+state/bom.reducer';
@@ -686,6 +654,7 @@ export * from './lib/services/bom.service';
 ## Step 3: Create Feature Library
 
 ### Generate Library
+
 ```bash
 npx nx g @nx/angular:library fabui-bom-feature \
   --directory=libs/fabui-design/bom/feature \
@@ -700,6 +669,7 @@ Due to the size of the component, here are the key sections:
 **`libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.ts`**
 
 Key features to implement:
+
 1. Import necessary modules and Modus components
 2. Add `CUSTOM_ELEMENTS_SCHEMA` for web components
 3. Create signals for panel state (open, minimized, width)
@@ -715,33 +685,26 @@ Key features to implement:
 13. Implement actions (create work package, export)
 
 **Component Structure:**
+
 ```typescript
 @Component({
   selector: 'fabui-bom-panel',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcButton,
-    ModusWcBadge,
-    ModusWcTextInput,
-    ModusWcSwitch,
-    ModusWcAlert,
-    ModusWcLoader
-  ],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcTextInput, ModusWcSwitch, ModusWcAlert, ModusWcLoader],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './bom-panel.component.html',
-  styleUrls: ['./bom-panel.component.scss']
+  styleUrls: ['./bom-panel.component.scss'],
 })
 export class BomPanelComponent implements OnInit {
   private bomFacade = inject(BomFacade);
-  
+
   @Output() panelStateChange = new EventEmitter<{ isOpen: boolean; width: number }>();
-  
+
   // Panel state signals
   isPanelOpen = signal(true);
   isMinimized = signal(false);
   panelWidth = signal(500);
-  
+
   // Data signals
   allItems = signal<BomItem[]>([]);
   filteredItems = signal<BomItem[]>([]);
@@ -749,7 +712,7 @@ export class BomPanelComponent implements OnInit {
   selectedItemIds = signal<Set<string>>(new Set());
   loading = signal(false);
   error = signal<string | null>(null);
-  
+
   // UI state signals
   showFilterPanel = signal(false);
   showGroupByMenu = signal(false);
@@ -757,93 +720,95 @@ export class BomPanelComponent implements OnInit {
   autoSelectEnabled = signal(true);
   searchTerm = signal('');
   groupByValue = signal<'none' | 'system' | 'status' | 'spool'>('none');
-  filters = signal<BomFilter>({ /* default filters */ });
-  
+  filters = signal<BomFilter>({
+    /* default filters */
+  });
+
   // Computed values
   totalItemsCount = computed(() => this.allItems().length);
   filteredItemsCount = computed(() => this.filteredItems().length);
-  activeFiltersCount = computed(() => { /* count active filters */ });
-  groupByLabel = computed(() => { /* get label for group by */ });
-  
+  activeFiltersCount = computed(() => {
+    /* count active filters */
+  });
+  groupByLabel = computed(() => {
+    /* get label for group by */
+  });
+
   // Resize state
   private isResizing = false;
   private resizeStartX = 0;
   private resizeStartWidth = 0;
-  
+
   constructor() {
     // Subscribe to facade observables
     // Add effect for panel state changes
   }
-  
+
   ngOnInit(): void {
     // Load data, restore saved width, emit initial state
   }
-  
+
   // Panel controls
-  openPanel(): void { }
-  closePanel(): void { }
-  minimizePanel(): void { }
-  restorePanel(): void { }
-  
+  openPanel(): void {}
+  closePanel(): void {}
+  minimizePanel(): void {}
+  restorePanel(): void {}
+
   // Resize functionality
-  startResize(event: MouseEvent | TouchEvent): void { }
-  
+  startResize(event: MouseEvent | TouchEvent): void {}
+
   @HostListener('document:mousemove', ['$event'])
   @HostListener('document:touchmove', ['$event'])
-  onResize(event: MouseEvent | TouchEvent): void { }
-  
+  onResize(event: MouseEvent | TouchEvent): void {}
+
   @HostListener('document:mouseup')
   @HostListener('document:touchend')
-  stopResize(): void { }
-  
+  stopResize(): void {}
+
   // Table selection
-  toggleItemSelection(item: BomItem, event: Event): void { }
-  toggleSelectAll(event: Event): void { }
-  isItemSelected(item: BomItem): boolean { }
-  private updateSelectedItems(): void { }
-  private syncGridSelectionFromViewer(elementIds: string[]): void { }
-  
+  toggleItemSelection(item: BomItem, event: Event): void {}
+  toggleSelectAll(event: Event): void {}
+  isItemSelected(item: BomItem): boolean {}
+  private updateSelectedItems(): void {}
+  private syncGridSelectionFromViewer(elementIds: string[]): void {}
+
   // Search & filter
-  onSearchChange(value: string): void { }
-  private applySearchFilter(): void { }
-  toggleFilters(): void { }
-  applyFilters(): void { }
-  clearFilters(): void { }
-  
+  onSearchChange(value: string): void {}
+  private applySearchFilter(): void {}
+  toggleFilters(): void {}
+  applyFilters(): void {}
+  clearFilters(): void {}
+
   // Group by
-  toggleGroupByMenu(): void { }
-  setGroupBy(value: 'none' | 'system' | 'status' | 'spool'): void { }
-  
+  toggleGroupByMenu(): void {}
+  setGroupBy(value: 'none' | 'system' | 'status' | 'spool'): void {}
+
   // Auto-select
-  toggleAutoSelect(enabled: boolean): void { }
-  
+  toggleAutoSelect(enabled: boolean): void {}
+
   // Actions
-  createWorkPackage(): void { }
-  exportSelected(): void { }
-  toggleSettingsMenu(): void { }
+  createWorkPackage(): void {}
+  exportSelected(): void {}
+  toggleSettingsMenu(): void {}
 }
 ```
 
 **`libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.html`**
 
 Template structure:
+
 ```html
-<div class="bom-panel-container" 
-     [class.open]="isPanelOpen()"
-     [style.width.px]="panelWidth()">
-  
+<div class="bom-panel-container" [class.open]="isPanelOpen()" [style.width.px]="panelWidth()">
   <!-- Resize Handle -->
-  <div class="resize-handle" 
-       (mousedown)="startResize($event)"
-       (touchstart)="startResize($event)">
+  <div class="resize-handle" (mousedown)="startResize($event)" (touchstart)="startResize($event)">
     <!-- resize indicator -->
   </div>
-  
+
   <!-- Panel Header -->
   <div class="bom-panel-header">
     <!-- title, item count, minimize/close buttons -->
   </div>
-  
+
   <!-- Toolbar -->
   <div class="bom-panel-toolbar">
     <!-- search input -->
@@ -852,108 +817,99 @@ Template structure:
     <!-- Link to 3D toggle -->
     <!-- settings menu -->
   </div>
-  
+
   <!-- Filter Panel (collapsible) -->
   @if (showFilterPanel()) {
-    <div class="bom-filter-panel">
-      <!-- status checkboxes -->
-      <!-- system filter -->
-      <!-- spool status filter -->
-      <!-- apply/clear buttons -->
-    </div>
+  <div class="bom-filter-panel">
+    <!-- status checkboxes -->
+    <!-- system filter -->
+    <!-- spool status filter -->
+    <!-- apply/clear buttons -->
+  </div>
   }
-  
+
   <!-- Data Grid Container -->
   <div class="bom-grid-container">
     @if (loading()) {
-      <!-- loading state -->
+    <!-- loading state -->
     } @else if (error()) {
-      <!-- error state -->
+    <!-- error state -->
     } @else if (filteredItems().length === 0) {
-      <!-- empty state -->
+    <!-- empty state -->
     } @else {
-      <!-- table with items -->
-      <div class="bom-table-container">
-        <table class="bom-table">
-          <thead>
-            <tr>
-              <th class="checkbox-col">
-                <input type="checkbox" (change)="toggleSelectAll($event)">
-              </th>
-              <th>Part</th>
-              <th>Description</th>
-              <th>System</th>
-              <th>Size</th>
-              <th>Length</th>
-              <th>Status</th>
-              <th>Spool</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of filteredItems(); track item.id) {
-              <tr [class.selected]="isItemSelected(item)">
-                <td class="checkbox-col">
-                  <input type="checkbox" 
-                         [checked]="isItemSelected(item)"
-                         (change)="toggleItemSelection(item, $event)">
-                </td>
-                <td class="part-number">{{ item.partNumber }}</td>
-                <td class="description">{{ item.description }}</td>
-                <td>{{ item.system }}</td>
-                <td>{{ item.size }}</td>
-                <td class="numeric">{{ item.length ? item.length + '"' : '-' }}</td>
-                <td>
-                  <modus-wc-badge [color]="getStatusColor(item.status)">
-                    {{ item.status }}
-                  </modus-wc-badge>
-                </td>
-                <td>{{ item.spoolId || 'Unassigned' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+    <!-- table with items -->
+    <div class="bom-table-container">
+      <table class="bom-table">
+        <thead>
+          <tr>
+            <th class="checkbox-col">
+              <input type="checkbox" (change)="toggleSelectAll($event)" />
+            </th>
+            <th>Part</th>
+            <th>Description</th>
+            <th>System</th>
+            <th>Size</th>
+            <th>Length</th>
+            <th>Status</th>
+            <th>Spool</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredItems(); track item.id) {
+          <tr [class.selected]="isItemSelected(item)">
+            <td class="checkbox-col">
+              <input type="checkbox" [checked]="isItemSelected(item)" (change)="toggleItemSelection(item, $event)" />
+            </td>
+            <td class="part-number">{{ item.partNumber }}</td>
+            <td class="description">{{ item.description }}</td>
+            <td>{{ item.system }}</td>
+            <td>{{ item.size }}</td>
+            <td class="numeric">{{ item.length ? item.length + '"' : '-' }}</td>
+            <td>
+              <modus-wc-badge [color]="getStatusColor(item.status)"> {{ item.status }} </modus-wc-badge>
+            </td>
+            <td>{{ item.spoolId || 'Unassigned' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
     }
   </div>
-  
+
   <!-- Panel Footer (shown when items selected) -->
   @if (selectedItems().length > 0) {
-    <div class="bom-panel-footer">
-      <div class="selection-info">
-        {{ selectedItems().length }} item(s) selected
-      </div>
-      <div class="footer-actions">
-        <modus-wc-button (buttonClick)="createWorkPackage()">
-          Create Work Package
-        </modus-wc-button>
-        <modus-wc-button (buttonClick)="exportSelected()">
-          Export
-        </modus-wc-button>
-      </div>
+  <div class="bom-panel-footer">
+    <div class="selection-info">{{ selectedItems().length }} item(s) selected</div>
+    <div class="footer-actions">
+      <modus-wc-button (buttonClick)="createWorkPackage()"> Create Work Package </modus-wc-button>
+      <modus-wc-button (buttonClick)="exportSelected()"> Export </modus-wc-button>
     </div>
+  </div>
   }
 </div>
 
 <!-- Toggle Button (shown when panel closed) -->
 @if (!isPanelOpen() && !isMinimized()) {
-  <button class="bom-toggle-button" (click)="openPanel()">
-    <i class="modus-icons">list_alt</i>
-    <span>BOM</span>
-  </button>
+<button class="bom-toggle-button" (click)="openPanel()">
+  <i class="modus-icons">list_alt</i>
+  <span>BOM</span>
+</button>
 }
 
 <!-- Minimized State Bar -->
 @if (isMinimized()) {
-  <div class="bom-minimized-bar" (click)="restorePanel()">
-    <i class="modus-icons">list_alt</i>
-    <span>Bill of Materials ({{ totalItemsCount() }} items)</span>
-  </div>
+<div class="bom-minimized-bar" (click)="restorePanel()">
+  <i class="modus-icons">list_alt</i>
+  <span>Bill of Materials ({{ totalItemsCount() }} items)</span>
+</div>
 }
 ```
 
 **`libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.scss`**
 
 Key styles to implement:
+
 ```scss
 // Panel container - fixed position, right side
 .bom-panel-container {
@@ -969,11 +925,11 @@ Key styles to implement:
   z-index: 900;
   transition: transform 0.3s ease-in-out;
   transform: translateX(100%);
-  
+
   &.open {
     transform: translateX(0);
   }
-  
+
   min-width: 300px;
   max-width: 900px;
   width: 500px;
@@ -989,7 +945,7 @@ Key styles to implement:
   cursor: col-resize;
   background-color: transparent;
   z-index: 10;
-  
+
   &:hover {
     background-color: var(--modus-wc-color-primary, #0063a3);
   }
@@ -1041,13 +997,13 @@ Key styles to implement:
   width: 100%;
   border-collapse: collapse;
   font-size: 0.813rem;
-  
+
   thead {
     position: sticky;
     top: 0;
     background-color: var(--modus-wc-color-base-page, #f9fafb);
     z-index: 1;
-    
+
     th {
       padding: 0.75rem;
       text-align: left;
@@ -1058,21 +1014,21 @@ Key styles to implement:
       border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     }
   }
-  
+
   tbody {
     tr {
       border-bottom: 1px solid var(--modus-wc-color-base-200, #f1f1f6);
       transition: background-color 0.15s;
-      
+
       &:hover {
         background-color: var(--modus-wc-color-base-page, #f9fafb);
       }
-      
+
       &.selected {
         background-color: var(--modus-wc-color-blue-0, #dbeafe);
       }
     }
-    
+
     td {
       padding: 0.75rem;
       color: var(--modus-wc-color-base-content, #252a2e);
@@ -1140,6 +1096,7 @@ Key styles to implement:
 ### Update Feature Index
 
 **`libs/fabui-design/bom/feature/src/index.ts`**
+
 ```typescript
 export * from './lib/components/bom-panel/bom-panel.component';
 ```
@@ -1151,23 +1108,21 @@ export * from './lib/components/bom-panel/bom-panel.component';
 **`apps/fabui-design/src/app/app.module.ts`**
 
 Add imports:
+
 ```typescript
-import {
-  BOM_FEATURE_KEY,
-  bomReducer,
-  initialState as initialBomState,
-  BomEffects
-} from '@fabui/bom/data-access';
+import { BOM_FEATURE_KEY, bomReducer, initialState as initialBomState, BomEffects } from '@fabui/bom/data-access';
 ```
 
 Add to `@NgModule` imports:
+
 ```typescript
-StoreModule.forFeature(BOM_FEATURE_KEY, bomReducer, { 
-  initialState: initialBomState 
+StoreModule.forFeature(BOM_FEATURE_KEY, bomReducer, {
+  initialState: initialBomState
 }),
 ```
 
 Add to `EffectsModule.forRoot`:
+
 ```typescript
 EffectsModule.forRoot([
   MepAuthenticateEffects,
@@ -1187,11 +1142,13 @@ EffectsModule.forRoot([
 **`libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`**
 
 Add imports:
+
 ```typescript
 import { BomPanelComponent } from '@fabui/bom/feature';
 ```
 
 Add to component class:
+
 ```typescript
 // Track BOM panel width for viewer resizing
 bomPanelWidth = signal<number>(0);
@@ -1210,6 +1167,7 @@ onBomPanelStateChange(state: { isOpen: boolean; width: number }): void {
 ```
 
 Add to imports array:
+
 ```typescript
 imports: [CommonModule, ModelPanelComponent, BomPanelComponent],
 ```
@@ -1219,45 +1177,48 @@ imports: [CommonModule, ModelPanelComponent, BomPanelComponent],
 **`libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.html`**
 
 Wrap the viewer in a layout wrapper and add width binding:
+
 ```html
 @if (show3DViewer()) {
-  <div class="viewer-layout-wrapper">
-    <div class="viewer-page-container" 
-         [style.width]="'calc(100% - ' + bomPanelWidth() + 'px)'">
-      <!-- 3D Viewer -->
-      <tc-fab-viewer-3d
-        #viewer
-        web3d-path="/assets/web3d"
-        background-color="#f9fafb"
-        [attr.project-unit]="currentProjectUnit()"
-        show-toolbar="true"
-        use-connect-toolbar="true"
-        toolbar-preset="full"
-        toolbar-position="floating"
-        fit-to-view="true">
-      </tc-fab-viewer-3d>
+<div class="viewer-layout-wrapper">
+  <div class="viewer-page-container" [style.width]="'calc(100% - ' + bomPanelWidth() + 'px)'">
+    <!-- 3D Viewer -->
+    <tc-fab-viewer-3d
+      #viewer
+      web3d-path="/assets/web3d"
+      background-color="#f9fafb"
+      [attr.project-unit]="currentProjectUnit()"
+      show-toolbar="true"
+      use-connect-toolbar="true"
+      toolbar-preset="full"
+      toolbar-position="floating"
+      fit-to-view="true"
+    >
+    </tc-fab-viewer-3d>
 
-      <!-- Project Data Button -->
-      <div class="custom-toolbar-layers">
-        <button class="custom-tool-button" 
-                [class.active]="modelPanel?.isOpen() ?? false"
-                title="Project Data"
-                (click)="onLayersButtonClick()">
-          <i class="modus-icons">master_data</i>
-        </button>
-      </div>
-
-      <!-- Floating Model Panel -->
-      <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
+    <!-- Project Data Button -->
+    <div class="custom-toolbar-layers">
+      <button
+        class="custom-tool-button"
+        [class.active]="modelPanel?.isOpen() ?? false"
+        title="Project Data"
+        (click)="onLayersButtonClick()"
+      >
+        <i class="modus-icons">master_data</i>
+      </button>
     </div>
-    
-    <!-- BOM Panel -->
-    <fabui-bom-panel (panelStateChange)="onBomPanelStateChange($event)" />
+
+    <!-- Floating Model Panel -->
+    <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
   </div>
+
+  <!-- BOM Panel -->
+  <fabui-bom-panel (panelStateChange)="onBomPanelStateChange($event)" />
+</div>
 } @else {
-  <div class="feature-disabled-message">
-    <p>3D Viewer is currently disabled.</p>
-  </div>
+<div class="feature-disabled-message">
+  <p>3D Viewer is currently disabled.</p>
+</div>
 }
 ```
 
@@ -1266,6 +1227,7 @@ Wrap the viewer in a layout wrapper and add width binding:
 **`libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss`**
 
 Add wrapper styles and update container:
+
 ```scss
 // Wrapper for viewer and BOM panel
 .viewer-layout-wrapper {
@@ -1293,12 +1255,15 @@ Add wrapper styles and update container:
 ## Step 6: Build and Test
 
 ### Build the Application
+
 ```bash
 npx nx build fabui --skip-nx-cache
 ```
 
 ### Expected Console Output (Debug)
+
 When the page loads and the BOM panel is open, you should see:
+
 ```
 🔄 BOM Panel: emitting state change { isOpen: true, width: 500 }
 🔄 BOM Panel: emitting initial state { isOpen: true, width: 500 }
@@ -1308,6 +1273,7 @@ When the page loads and the BOM panel is open, you should see:
 ```
 
 ### Start Development Server
+
 ```bash
 npx nx serve fabui
 ```
@@ -1317,6 +1283,7 @@ npx nx serve fabui
 ## Key Features Implemented
 
 ### BOM Panel Features
+
 ✅ Resizable right-side panel (300px - 900px)
 ✅ Drag-to-resize with visual indicator
 ✅ Search functionality
@@ -1333,6 +1300,7 @@ npx nx serve fabui
 ✅ Status badges with semantic colors
 
 ### State Management
+
 ✅ NgRx store with actions, reducer, selectors, effects
 ✅ Facade pattern for clean API
 ✅ Proper error handling
@@ -1340,6 +1308,7 @@ npx nx serve fabui
 ✅ Computed selectors for derived data
 
 ### Integration
+
 ✅ 3D viewer resizes when panel opens/closes
 ✅ Panel appears below header (z-index: 900)
 ✅ Smooth transitions and animations
@@ -1364,11 +1333,13 @@ npx nx serve fabui
 ## Future Enhancements
 
 ### Testing
+
 - Unit tests for facade, reducer, selectors
 - Component tests for BOM panel
 - E2E tests for user workflows
 
 ### Features
+
 - Backend API integration
 - Pagination for large datasets (10,000+ items)
 - Advanced grouping and sorting
@@ -1380,6 +1351,7 @@ npx nx serve fabui
 - Saved filter presets
 
 ### Performance
+
 - Virtual scrolling for large lists
 - Lazy loading of data
 - Memoization of computed values
@@ -1390,23 +1362,27 @@ npx nx serve fabui
 ## Troubleshooting
 
 ### Panel Not Resizing Viewer
+
 - Check console for event emission logs
 - Verify `(panelStateChange)` binding in viewer HTML
 - Ensure `bomPanelWidth` signal is updating
 - Check that `.viewer-layout-wrapper` exists in DOM
 
 ### Panel Behind Header
+
 - Verify `z-index: 900` in panel SCSS
 - Check `top: var(--header-height, 60px)` is set
 - Ensure header z-index is 1000
 
 ### Build Errors
+
 - Verify all imports use correct paths (`@fabui/bom/*`)
 - Check that `BOM_FEATURE_KEY` is exported from reducer
 - Ensure `initialState` is renamed to `initialBomState` in app.module
 - Verify `CUSTOM_ELEMENTS_SCHEMA` is added to component
 
 ### State Not Updating
+
 - Check that `BomEffects` is registered in app.module
 - Verify facade methods are dispatching actions
 - Use Redux DevTools to inspect state changes
@@ -1437,6 +1413,7 @@ Closes: #[TICKET-NUMBER]
 ---
 
 ## Estimated Implementation Time
+
 - Domain library: 30 minutes
 - Data-access library: 2 hours
 - Feature component: 4 hours
@@ -1447,6 +1424,7 @@ Closes: #[TICKET-NUMBER]
 ---
 
 ## Dependencies
+
 - `@ngrx/store` - State management
 - `@ngrx/effects` - Side effects
 - `@trimble-oss/moduswebcomponents-angular` - UI components
@@ -1457,10 +1435,10 @@ Closes: #[TICKET-NUMBER]
 ---
 
 ## Notes
+
 - The panel starts open by default (`isPanelOpen = true`)
 - Panel width is saved to localStorage and restored on load
 - The resize handle has a minimum width of 300px and maximum of 900px
 - The viewer uses CSS `calc()` for dynamic width calculation
 - Console logs are included for debugging; remove in production
 - The mock service generates deterministic data for consistent testing
-

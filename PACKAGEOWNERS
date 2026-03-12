@@ -172,8 +172,11 @@
     "npq":                                             @@CoreDependenciesGroup,
     "nx":                                              @@CoreDependenciesGroup,
     "popper.js":                                       @@CoreDependenciesGroup,
+    "postcss-scss":                                    @@Corsa,
     "prettier":                                        @@CoreDependenciesGroup,
     "puppeteer":                                       @@CoreDependenciesGroup,
+    "stylelint":                                       @@Corsa,
+    "stylelint-scss":                                  @@Corsa,
     "ts-jest":                                         @@CoreDependenciesGroup,
     "ts-node":                                         @@CoreDependenciesGroup,
     "typescript":                                      @@CoreDependenciesGroup
