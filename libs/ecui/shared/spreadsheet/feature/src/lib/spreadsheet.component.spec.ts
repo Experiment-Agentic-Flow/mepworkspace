@@ -706,7 +706,7 @@ describe(SpreadsheetComponent.name, () => {
     gridOptions.rowHeight = RowHeight.thin;     
     component.setGridOptions(gridOptions);
 
-    expect(component.getGridOptions().rowHeight).toBe(RowHeight.thin);
+    expect(component.gridOptions.rowHeight).toBe(RowHeight.thin);
   });
   
   it('unhideColumnLeft', () => {
@@ -1006,23 +1006,7 @@ describe(SpreadsheetComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should get userAppData Settings', ()=> {
-    const userDataModelValue = {} as UserDataModelValue;
-    let gridOptions = new GridOptions();
-    gridOptions.rowHeight = RowHeight.medium;    
-
-    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const serviceSpyOn = jest.spyOn(service, 'getSettings');  
-    userDataModelValue.gridSettings = { gridOptions };
-    serviceSpyOn.mockReturnValue(of(userDataModelValue));
-
-    component.ngOnInit();
-    component.ngAfterViewInit();
-    expect(serviceSpyOn).toHaveBeenCalled();
-  }); 
-
   it('should getSelectedSingleCellIndexes', ()=> {
-    const userDataModelValue = {} as UserDataModelValue;
     let gridOptions = new GridOptions();
     gridOptions.rowHeight = RowHeight.medium;    
     const selection = new ViewSelection(1, 3);

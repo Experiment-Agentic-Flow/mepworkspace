@@ -8,6 +8,7 @@ import {
   CommandExecuter,
   CommandState,
   ViewInfoKeys,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
@@ -53,6 +54,7 @@ import { EnvironmentInjector, inject } from '@angular/core';
 import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { Observable } from 'rxjs';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -67,7 +69,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private _itemService: CostLibraryItemService;
     private _costTypeService: CosttypeService;
     private _costLibraryFacade: CostLibrariesFacade;
-    private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
 
     constructor(
@@ -81,7 +82,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       itemService: CostLibraryItemService,
       costTypeService: CosttypeService,
       costLibraryFacade: CostLibrariesFacade,
-      private stateService: StateService
+      public userAppSettingManager: UserAppSettingManager      
     ) {
       super(
         'estimateItem',
@@ -91,19 +92,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       this._itemService = itemService;
       this._costTypeService = costTypeService;
       this._costLibraryFacade = costLibraryFacade;
-
-
-      this.stateService.userSettings$.subscribe(userAppDataDto => {
-        this.userAppData.loadFromDto(userAppDataDto);
-        this.userAppDataLoaded(this.userAppData);
-      });      
-    }
-
-    userAppDataLoaded(userAppData: UserAppDataViewModel) {
-      let  appDataValue = userAppData.value as UserDataModelValue;
-      if (!appDataValue) {
-          userAppData.value = { };
-      }
     }
 
     public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
@@ -259,7 +247,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
-      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceEstimateItemsFromCLItems, selectedFields: [] };
 
       if (this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
@@ -273,9 +260,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
         modalAdapter.confirmClicked = (event: { repriceDetails: RepriceDetails }) => {
           try {
-            data.selectedFields = event.repriceDetails.fieldNames;
             event.repriceDetails.estimateItems = estimateItemsForRepricing;
-            this.setUserAppData(event.repriceDetails.fieldNames);
+            this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
             const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
             repriceEstimateItem.applyRepicing(event.repriceDetails).subscribe((result) => {
@@ -321,8 +307,15 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-        modalAdapter.init(this.getUserAppData(data));
-        modalAdapter.show();
+        this.loadUserSettingsRepriceFields().subscribe((fields) => {
+          let data: { repriceMode: RepriceMode, selectedFields: string[] } = { 
+            repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, 
+            selectedFields: fields 
+          };
+          modalAdapter.init(data);
+          modalAdapter.show();
+        });
+
         return true;
       }
       return false;
@@ -365,7 +358,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       //const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
-      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: [] };
 
       if (this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
@@ -378,9 +370,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         }
 
         modalAdapter.confirmClicked = (event: { repriceDetails: RepriceDetails }) => {
-          data.selectedFields = event.repriceDetails.fieldNames;
           event.repriceDetails.estimateItems = estimateItemsForRepricing;
-          this.setUserAppData(event.repriceDetails.fieldNames);
+          this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
           const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
           
@@ -403,8 +394,15 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-        modalAdapter.init(this.getUserAppData(data));
-        modalAdapter.show();
+        this.loadUserSettingsRepriceFields().subscribe((fields) => {
+          let data: { repriceMode: RepriceMode, selectedFields: string[] } = { 
+            repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems,
+            selectedFields: fields 
+          };
+          modalAdapter.init(data);
+          modalAdapter.show();
+        });
+
         return true;
       }
       return false;
@@ -588,31 +586,17 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       }
     }
 
-    setUserAppData(fieldNames: string[]) {
-      if (!this.userAppData.value) {
-        this.userAppData.value = {};
-      }
-
-      const appDataValue = this.userAppData.value as UserDataModelValue;
-      
-      if (!appDataValue.reprice) {
-          appDataValue.reprice = {} as UserAppSettingsReprice;
-      }
-      
-      appDataValue.reprice.selectedEstimateItemFieldNames = fieldNames ?? [];
-      this.stateService.saveUserSettings(this.userAppData);
+    saveUserSettingsRepriceFields(fieldNames: string[]) {
+      this.userAppSettingManager.setSettingByKeys(
+        fieldNames ?? [],
+        FieldPath.nameof<UserDataModelValue>("reprice"),
+        FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"));
     }
 
-    getUserAppData(data: { repriceMode: RepriceMode, selectedFields: string[] }) {
-      this.stateService.userSettings$.subscribe((userAppDataDto) => {
-        if (userAppDataDto) {
-          this.userAppData.loadFromDto(userAppDataDto);
-          let appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;
-          data.selectedFields = appDataValue.reprice?.selectedEstimateItemFieldNames ?? [];
-        }
-      });
-
-      return data;
+    loadUserSettingsRepriceFields() : Observable<string[]>  {
+      return this.userAppSettingManager.getSettingByKeys(
+        FieldPath.nameof<UserDataModelValue>("reprice"),
+        FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"));
     }
 
 

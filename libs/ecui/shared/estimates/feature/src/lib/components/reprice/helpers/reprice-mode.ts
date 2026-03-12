@@ -1,6 +1,6 @@
 export enum RepriceMode {
-  RepiceEstimateItemsFromCLItems = 'RepiceEstimateItemsFromCLItems',
-  RepiceCLItemsFromEstimateItems = 'RepiceCLItemsFromEstimateItems',
+  RepriceEstimateItemsFromCLItems = 'RepriceEstimateItemsFromCLItems',
+  RepriceCLItemsFromEstimateItems = 'RepriceCLItemsFromEstimateItems',
   //CityCostIndex
   //External File
 }

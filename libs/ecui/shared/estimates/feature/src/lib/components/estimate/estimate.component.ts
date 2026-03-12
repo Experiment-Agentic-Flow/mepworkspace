@@ -37,7 +37,7 @@ import { FindCommandExecuter, ModifyCellsComponent, SpreadsheetComponent } from 
 import {
   GridOptionsPopupComponent, ContextMenu
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
+import { GridOptions, UserAppSettingsGridSettings } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { EstimateItemCombineLikeItemsLoader } from './services/estimateitem-combine-like-items-loader';
 import { TranslocoService } from '@jsverse/transloco';
@@ -421,21 +421,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
   readonly toolbarHelper: ToolbarHelper;
 
-  private _gridOptions: GridOptions;
-  get gridOptions() {
-    if (!this._gridOptions) {
-      const value = this.userAppData.value;
-      if (value?.gridSettings?.gridOptions) {
-        this._gridOptions = value.gridSettings.gridOptions;
-      } else {
-        this._gridOptions = new GridOptions();
-      }
-    }
-    return this._gridOptions;
-  }
-  set gridOptions(options: GridOptions) {
-    this._gridOptions = options;
-  }
+  gridOptions = new GridOptions();
 
   @HostListener("window:focus", ["$event"])
   onFocus(event: FocusEvent): void {
@@ -528,6 +514,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     });
     
+    this.userAppSettingManager.getSettingByKeys(
+        FieldPath.nameof<UserDataModelValue>("gridSettings"),
+        FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions")
+    ).subscribe((gridOptions) => {
+      this.gridOptions = gridOptions;
+    });
+
     this.estimateCommands = new EstimateCommands(
         this.viewState,
         this.clipboard,
@@ -690,7 +683,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.itemService,
       this.costTypeService,
       this.costLibraryFacade,
-      this.stateService
+      this.userAppSettingManager
     );
 
     this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
@@ -2669,6 +2662,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.gridOptions = this.gridOptionsPopup.gridOptions;
         this.spreadsheet.setGridOptions(this.gridOptions);
         this.gridOptionsModal.hide();
+        // save to settings
+        this.userAppSettingManager.setSettingByKeys(this.gridOptions, 
+          FieldPath.nameof<UserDataModelValue>("gridSettings"),
+          FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));
         break;
       case KeyboardEventKey.Escape:
         this.gridOptionsModal.hide();
