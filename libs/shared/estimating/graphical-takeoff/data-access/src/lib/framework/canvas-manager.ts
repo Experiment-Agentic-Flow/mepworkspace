@@ -1,4 +1,5 @@
-import { Injectable, effect } from '@angular/core';
+import { Injectable, computed, effect, inject } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
@@ -24,6 +25,7 @@ import {
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasToolSource,
   DrawingViewport,
@@ -45,10 +47,12 @@ import { fabric } from 'fabric';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
+import { ColorUtilities } from '../utils/color-utilities';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
+import { StyleConstants } from './config/style-constants';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSaveProcessor } from './core/annotation-save-processor';
 import Calculate from './core/calculate';
@@ -68,6 +72,8 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
+import { TouchEventsHandler } from './events/touch-events.handler';
+import { TouchPanZoomEventsHandler } from './events/touch-pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
@@ -79,6 +85,38 @@ export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
   providedIn: 'root',
 })
 export class CanvasManager {
+  private readonly annotationObjectInfo = inject(AnnotationObjectInfo);
+  private readonly annotationObjectLoader = inject(AnnotationObjectLoader);
+  private readonly annotationsApi = inject(AnnotationsApi);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly calculate = inject(Calculate);
+  private readonly canvasBackgroundManager = inject(CanvasBackgroundManager);
+  private readonly canvasToolHandlersProvider = inject(CanvasToolHandlersProvider);
+  private readonly canvasToolsHandler = inject(CanvasToolsHandler);
+  private readonly connection = inject(Connection);
+  private readonly cursorEventsHandler = inject(CursorEventsHandler);
+  private readonly decoration = inject(Decoration);
+  private readonly dialogService = inject(MepDialogService);
+  private readonly drawingCompareProcessor = inject(DrawingCompareProcessor);
+  private readonly drawingsApi = inject(DrawingsApi);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly keyboardEventsHandler = inject(KeyboardEventsHandler);
+  private readonly logger = inject(Logger);
+  private readonly objectEventsHandler = inject(ObjectEventsHandler);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly panZoomEventsHandler = inject(PanZoomEventsHandler);
+  private readonly patternUtils = inject(PatternUtils);
+  private readonly requestUtils = inject(RequestUtils);
+  private readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
+  private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
+  private readonly sharedUserCompanySettingsApi = inject(SharedUserCompanySettingsApi);
+  private readonly touchEventsHandler = inject(TouchEventsHandler);
+  private readonly touchPanZoomEventsHandler = inject(TouchPanZoomEventsHandler);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
+
   private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
 
   private readonly backgroundFilterFunc$ = this.activeOverlayColorSubject$.pipe(
@@ -102,40 +140,11 @@ export class CanvasManager {
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
 
-  constructor(
-    fabricExtensionsService: FabricExtensionsService,
-    private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationObjectLoader: AnnotationObjectLoader,
-    private annotationsApi: AnnotationsApi,
-    private calculate: Calculate,
-    private canvasBackgroundManager: CanvasBackgroundManager,
-    private canvasToolHandlersProvider: CanvasToolHandlersProvider,
-    private canvasToolsHandler: CanvasToolsHandler,
-    private connection: Connection,
-    private cursorEventsHandler: CursorEventsHandler,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private decoration: Decoration,
-    private dialogService: MepDialogService,
-    private drawingCompareProcessor: DrawingCompareProcessor,
-    private drawingsApi: DrawingsApi,
-    private fabricAnnotationConverter: FabricAnnotationConverter,
-    private keyboardEventsHandler: KeyboardEventsHandler,
-    private logger: Logger,
-    private objectEventsHandler: ObjectEventsHandler,
-    private objectFactory: ObjectFactory,
-    private panZoomEventsHandler: PanZoomEventsHandler,
-    private patternUtils: PatternUtils,
-    private requestUtils: RequestUtils,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
-    private translocoService: TranslocoService,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    fabricExtensionsService.initialize();
+  constructor() {
+    inject(FabricExtensionsService).initialize();
 
     effect(() => {
-      const tool = sharedGraphicalTakeoffFacade.canvasTool();
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       const secondarySearchArea =
         tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch
           ? tool.secondarySearchArea
@@ -146,14 +155,14 @@ export class CanvasManager {
     });
 
     effect(() => {
-      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+      const toolActive = Boolean(this.sharedGraphicalTakeoffFacade.canvasTool());
       if (toolActive) {
         this.clearSelection();
       }
     });
 
     effect(() => {
-      sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
+      this.sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
 
       this.setAllObjectsSelectionBehavior();
     });
@@ -163,12 +172,40 @@ export class CanvasManager {
     });
 
     effect(() => {
-      Config.showPointText = sharedGraphicalTakeoffFacade.pointText();
+      Config.showPointText = this.sharedGraphicalTakeoffFacade.pointText();
 
       const objects = ActiveCanvas.canvas?.getObjects();
       if (objects?.length > 0) {
         this.bindObjectDecorations();
         ActiveCanvas.canvas.requestRenderAll();
+      }
+    });
+
+    const toolIsFreehandHighlighter = computed(
+      () => this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.freehandHighlighter
+    );
+    const toolIsPen = computed(() => this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.pen);
+
+    effect(() => {
+      if (this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
+        ActiveCanvas.foregroundCanvas.isDrawingMode =
+          this.sharedGraphicalTakeoffFacade.canvasMode() !== MODES.pan && (toolIsPen() || toolIsFreehandHighlighter());
+      }
+    });
+
+    effect(() => {
+      if (this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
+        const style = this.annotationStylesApi.activeStyle();
+
+        ActiveCanvas.foregroundCanvas.freeDrawingBrush.color = ColorUtilities.convertHexToRGBA(
+          toolIsFreehandHighlighter() ? style.highlighterColor : style.lineColor,
+          toolIsFreehandHighlighter()
+            ? StyleConstants.STYLE_OPTIONS.highlighterOpacity
+            : StyleConstants.STYLE_OPTIONS.penOpacity
+        );
+        ActiveCanvas.foregroundCanvas.freeDrawingBrush.width = toolIsFreehandHighlighter()
+          ? style.highlighterWidth
+          : style.strokeWidth;
       }
     });
   }
@@ -268,7 +305,12 @@ export class CanvasManager {
     this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindDocumentEvents();
     this.cursorEventsHandler.bindCursorEvents();
-    this.panZoomEventsHandler.bindPanZoomEvents();
+    if (this.sharedGraphicalTakeoffFeatures.touch()) {
+      this.touchEventsHandler.bindTouchLongPressContextMenu();
+      this.touchPanZoomEventsHandler.bindTouchPanZoomEvents();
+    } else {
+      this.panZoomEventsHandler.bindPanZoomEvents();
+    }
 
     this.bindTools();
 
