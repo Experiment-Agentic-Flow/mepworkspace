@@ -16,7 +16,7 @@
   box-shadow: var(--fab-shadow-card);
   padding: 0.75rem;
   transition: box-shadow 0.2s ease;
-  
+
   &:hover {
     box-shadow: var(--fab-shadow-card-hover);
   }
@@ -61,7 +61,7 @@
   align-items: center;
   gap: 0.25rem;
   flex-wrap: wrap;
-  
+
   .stat-separator {
     color: var(--fab-color-text-disabled);
   }

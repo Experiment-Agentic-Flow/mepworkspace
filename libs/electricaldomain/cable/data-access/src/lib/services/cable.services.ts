@@ -116,6 +116,142 @@ getBulkCables(projectId: string): Observable<CableEntity[]> {
           cableLength: {},
         } as CableOptions,
       },
+            {
+        currentState: {
+          id: 'cable-003',
+          name: 'Dummy cable 3',
+          description: 'Im a simple dummy cable',
+          cableType: { id: 1 },
+          installationMethod: { id: 1 },
+          connectionType: 1,
+          size: { id: 1, isAuto: true },
+          cableThermalSettings: { temperature: 1000 },
+          cableLength: { length: 0.1 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
+      {
+        currentState: {
+          id: 'cable-004',
+          name: 'Dummy cable 4',
+          description: 'Im the better dummy cable',
+          cableType: { id: 2 },
+          installationMethod: { id: 2 },
+          connectionType: 1,
+          size: { id: 2, isAuto: false },
+          cableThermalSettings: { temperature: 500 },
+          cableLength: { length: 25 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
+            {
+        currentState: {
+          id: 'cable-005',
+          name: 'Dummy cable 5',
+          description: 'Im a simple dummy cable',
+          cableType: { id: 1 },
+          installationMethod: { id: 1 },
+          connectionType: 1,
+          size: { id: 1, isAuto: true },
+          cableThermalSettings: { temperature: 1000 },
+          cableLength: { length: 0.1 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
+      {
+        currentState: {
+          id: 'cable-006',
+          name: 'Dummy cable 6',
+          description: 'Im the better dummy cable',
+          cableType: { id: 2 },
+          installationMethod: { id: 2 },
+          connectionType: 1,
+          size: { id: 2, isAuto: false },
+          cableThermalSettings: { temperature: 500 },
+          cableLength: { length: 25 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
+            {
+        currentState: {
+          id: 'cable-007',
+          name: 'Dummy cable 7',
+          description: 'Im a simple dummy cable',
+          cableType: { id: 1 },
+          installationMethod: { id: 1 },
+          connectionType: 1,
+          size: { id: 1, isAuto: true },
+          cableThermalSettings: { temperature: 1000 },
+          cableLength: { length: 0.1 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
+      {
+        currentState: {
+          id: 'cable-008',
+          name: 'Dummy cable 8',
+          description: 'Im the better dummy cable',
+          cableType: { id: 2 },
+          installationMethod: { id: 2 },
+          connectionType: 1,
+          size: { id: 2, isAuto: false },
+          cableThermalSettings: { temperature: 500 },
+          cableLength: { length: 25 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
+            {
+        currentState: {
+          id: 'cable-009',
+          name: 'Dummy cable 9',
+          description: 'Im a simple dummy cable',
+          cableType: { id: 1 },
+          installationMethod: { id: 1 },
+          connectionType: 1,
+          size: { id: 1, isAuto: true },
+          cableThermalSettings: { temperature: 1000 },
+          cableLength: { length: 0.1 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
+      {
+        currentState: {
+          id: 'cable-010',
+          name: 'Dummy cable 10',
+          description: 'Im the better dummy cable',
+          cableType: { id: 2 },
+          installationMethod: { id: 2 },
+          connectionType: 1,
+          size: { id: 2, isAuto: false },
+          cableThermalSettings: { temperature: 500 },
+          cableLength: { length: 25 },
+        } as ViewCable,
+        options: {
+          cableType: { id: { availableOptions: [] } },
+          cableLength: {},
+        } as CableOptions,
+      },
     ];
     return of(dummyCables);
 }

@@ -35,7 +35,7 @@ This directory contains:
 │   ├── review-branch-changes.prompt.md               # Branch-level review workflow
 │   └── snippet-ts.prompt.md                          # Angular/TypeScript templates
 ├── skills/                                           # Domain-specific knowledge modules
-│   ├── angular-patterns/                             # Angular 20+ patterns & RxJS best practices
+│   ├── angular-patterns/                             # Angular 21+ patterns & RxJS best practices
 │   ├── backend-service-discovery/                    # Auto-discover backend APIs
 │   ├── google-docs-extraction/                       # Extract content from Google Docs
 │   ├── nx-patterns/                                  # Nx monorepo architecture & layering rules
@@ -145,7 +145,7 @@ Returns structured review with:
 
 ## Workspace Standards
 
-### Angular 20+ Patterns
+### Angular 21+ Patterns
 
 - ✅ Standalone components
 - ✅ Modern control flow (`@if`, `@for`, `@switch`, `@defer`)
@@ -215,8 +215,8 @@ npx nx lint <project>            # Validate code quality
 
 | Component | Version |
 | ---------- | --------- |
-| **Angular** | ^20.0.0 |
-| **Nx** | 21.2.1 |
+| **Angular** | 21.1.6 |
+| **Nx** | 22.3.3 |
 | **RxJS** | 7.8+ |
 | **TypeScript** | Latest stable |
 | **Node.js** | Per `.nvmrc` |

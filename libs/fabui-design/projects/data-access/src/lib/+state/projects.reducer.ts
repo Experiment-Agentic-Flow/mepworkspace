@@ -10,7 +10,7 @@ export interface ProjectsState {
   totalActiveProjects: number;
   totalAvgCompletion: number;
   loading: boolean;
-  error: any;
+  error: unknown | null;
 }
 
 export const initialState: ProjectsState = {
