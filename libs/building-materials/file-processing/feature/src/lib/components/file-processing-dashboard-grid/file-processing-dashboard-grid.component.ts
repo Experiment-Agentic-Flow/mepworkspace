@@ -42,4 +42,8 @@ export class FileProcessingDashboardGridComponent {
   expandAll(): void {
     this.dataGrid()?.instance.expandAll(0);
   }
+
+  openStep(fileId: string = '1'): void {
+    this.router.navigate(['/file-processing', fileId, 'mapping']);
+  }
 }
