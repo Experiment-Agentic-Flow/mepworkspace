@@ -190,7 +190,7 @@ Tag format explanation:
 
 - Bamboo Build Plan: [Workspace Trigger](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-3649) | [WorkspaceSupplierXchangeMobile](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM)
 - Spinnaker Pipeline: [SXMobile](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions/01JVCHETKCXDY674C9WC191MJM?pipeline=sxmobile&stage=21&step=0&details=manualJudgment)
-- Mend Security Scan: [View](<ADD_MEND_LINK>)
+- Mend Security Scan: [View](https://saas.whitesourcesoftware.com/app/orgs/Trimble%2C%20Inc./applications/summary?project=edfaa96b-6c82-44f4-a1ab-19a3744de5a3)
 - SonarQube Scan: [Libs](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Alibs%2Fsxmobile) | [Apps](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Aapps%2Fsxmobile)
 
 ### Design
