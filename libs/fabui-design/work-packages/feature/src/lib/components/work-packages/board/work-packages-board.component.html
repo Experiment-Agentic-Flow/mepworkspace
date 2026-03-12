@@ -7,10 +7,11 @@
           <h3>Unassigned</h3>
           <span class="package-count">{{ unassignedPackages().length }}</span>
         </div>
-        <button 
+        <button
           class="auto-assign-btn"
           (click)="onAutoAssignAll()"
-          title="Auto-assign all unassigned packages based on their workshop tags">
+          title="Auto-assign all unassigned packages based on their work area"
+        >
           <modus-wc-icon name="auto_fix" decorative size="sm" class="notranslate"></modus-wc-icon>
           Auto-Assign
         </button>
@@ -45,18 +46,18 @@
     </div>
   }
 
-  <!-- Workshop Columns -->
+  <!-- Work Area Columns -->
   @for (column of columns(); track trackByWorkshop($index, column)) {
     <div class="board-column">
       <div class="column-header">
-        <h3>{{ column.workshop.name }}</h3>
+        <h3>{{ column.workArea.name }}</h3>
         <span class="package-count">{{ column.workPackages.length }}</span>
       </div>
       <div
         class="column-content"
         cdkDropList
         [cdkDropListData]="column.workPackages"
-        (cdkDropListDropped)="onDrop($event, column.workshop.slug)"
+        (cdkDropListDropped)="onDrop($event, column.workArea.slug)"
       >
         @for (wp of column.workPackages; track trackByPackage($index, wp)) {
           <fabui-work-package-card
@@ -66,7 +67,7 @@
             [project]="getProject(wp.projectId)"
             [isSelected]="isSelected(wp.id)"
             [showCheckbox]="false"
-            [instanceIndex]="getInstanceIndex(wp, column.workshop.slug)"
+            [instanceIndex]="getInstanceIndex(wp, column.workArea.slug)"
             [totalInstances]="getTotalInstances(wp.id)"
             [isSiblingHighlighted]="isSiblingHighlighted(wp.id)"
             (cardClick)="onCardClick(wp, $event)"
@@ -78,7 +79,7 @@
         @if (column.workPackages.length === 0) {
           <div class="empty-column">
             <p>No work packages</p>
-            <span>Drag packages here to assign to {{ column.workshop.name }}</span>
+            <span>Drag packages here to assign to {{ column.workArea.name }}</span>
           </div>
         }
       </div>

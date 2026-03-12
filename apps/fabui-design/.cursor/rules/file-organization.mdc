@@ -18,7 +18,7 @@
 2. ✅ `apps/fabui-design/docs/` - FAB UI documentation (if needed)
 
 **Examples:**
-- ✅ `apps/fabui-design/.cursor/rules/modus-styling-guidelines.mdc`
+- ✅ `apps/fabui-design/.cursor/rules/component-styling-principles.mdc`
 - ✅ `apps/fabui-design/.cursor/rules/fabui-architecture.mdc`
 - ✅ `apps/fabui-design/.cursor/rules/angular-patterns.mdc`
 
@@ -41,8 +41,8 @@
 
 **Mistake 2: Creating rules at workspace root**
 ```
-❌ WRONG: .cursor/rules/modus-styling-guidelines.mdc
-✅ CORRECT: apps/fabui-design/.cursor/rules/modus-styling-guidelines.mdc
+❌ WRONG: .cursor/rules/component-styling-principles.mdc
+✅ CORRECT: apps/fabui-design/.cursor/rules/component-styling-principles.mdc
 ```
 
 **Mistake 3: Creating docs at workspace root**
@@ -60,7 +60,7 @@ mepworkspace/
 │   │   ├── .cursor/
 │   │   │   └── rules/              ← ✅ FAB UI rules HERE
 │   │   │       ├── fabui-architecture.mdc
-│   │   │       ├── modus-styling-guidelines.mdc
+│   │   │       ├── component-styling-principles.mdc
 │   │   │       └── ... (all other FAB UI rules)
 │   │   └── docs/                   ← ✅ FAB UI docs HERE (optional)
 │   ├── hcui/
@@ -97,7 +97,7 @@ Need to create a file?
 ### 📝 Examples of Correct Placement
 
 **Styling Guidelines:**
-- ✅ `apps/fabui-design/.cursor/rules/modus-styling-guidelines.mdc`
+- ✅ `apps/fabui-design/.cursor/rules/component-styling-principles.mdc`
 
 **Architecture Guide:**
 - ✅ `apps/fabui-design/.cursor/rules/fabui-architecture.mdc`

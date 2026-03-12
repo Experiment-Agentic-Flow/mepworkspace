@@ -14,4 +14,3 @@
 
 export * from './base-math';
 export * from './xyz';
-

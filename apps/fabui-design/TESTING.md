@@ -41,12 +41,14 @@ The project is configured with the following test coverage thresholds:
 ### Unit Tests
 
 - **Components**: Each component should have a corresponding `.spec.ts` file that tests:
+
   - Component creation
   - Key functionality and methods
   - DOM interactions where appropriate
   - Input/Output behavior
 
 - **Services**: Each service should have a corresponding `.spec.ts` file that tests:
+
   - Service creation
   - Public methods and properties
   - Observable streams

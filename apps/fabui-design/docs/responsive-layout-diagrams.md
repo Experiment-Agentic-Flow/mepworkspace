@@ -36,6 +36,7 @@
 ```
 
 **Key Features:**
+
 - ✅ Side nav: **250px**, fully expanded
 - ✅ Icons + text labels visible
 - ✅ Profile: Full name displayed
@@ -74,6 +75,7 @@
 ```
 
 **Key Features:**
+
 - ✅ Side nav: **60px**, icon-only (collapsed by default)
 - ✅ Icons only, no text labels
 - ✅ Profile: Name visible
@@ -111,6 +113,7 @@
 ```
 
 **Key Features:**
+
 - ✅ Side nav: **250px**, fully expanded
 - ✅ Icons + text labels visible
 - ✅ User clicked hamburger to expand
@@ -151,6 +154,7 @@
 ```
 
 **Key Features:**
+
 - ✅ Side nav: **Hidden** (off-screen)
 - ✅ Content: Full width
 - ✅ Profile: Name hidden, avatar only
@@ -187,6 +191,7 @@
 ```
 
 **Key Features:**
+
 - ✅ Side nav: **Slide-in** from left (250px)
 - ✅ Position: Absolute overlay
 - ✅ Backdrop: Dark overlay (rgba(0,0,0,0.5))
@@ -335,26 +340,31 @@ Mobile (1-column form):
 ### Side Navigation Transitions
 
 **Desktop/Tablet Toggle:**
+
 ```css
-transition: width 0.3s ease, min-width 0.3s ease;
+transition:
+  width 0.3s ease,
+  min-width 0.3s ease;
 
 /* Smooth width change from 60px ↔ 250px */
 ```
 
 **Mobile Slide-In:**
+
 ```css
 transition: transform 0.3s ease;
-transform: translateX(-100%);  /* Hidden */
-transform: translateX(0);       /* Visible */
+transform: translateX(-100%); /* Hidden */
+transform: translateX(0); /* Visible */
 
 /* Smooth slide animation */
 ```
 
 **Backdrop Fade:**
+
 ```css
 transition: opacity 0.3s ease;
-opacity: 0;          /* Hidden */
-opacity: 1;          /* Visible */
+opacity: 0; /* Hidden */
+opacity: 1; /* Visible */
 
 /* Smooth fade in/out */
 ```
@@ -378,6 +388,7 @@ Minimum Touch Target: 40×40px
 ## Responsive Spacing
 
 ### Desktop (>1200px)
+
 ```
 Page Container:
 ├── Padding: 2rem (32px)
@@ -386,6 +397,7 @@ Page Container:
 ```
 
 ### Tablet (769-1200px)
+
 ```
 Page Container:
 ├── Padding: 1.5rem (24px)
@@ -394,6 +406,7 @@ Page Container:
 ```
 
 ### Mobile (≤768px)
+
 ```
 Page Container:
 ├── Padding: 1rem (16px)
@@ -516,4 +529,3 @@ Documentation:
 **Last Updated:** November 13, 2025  
 **Status:** ✅ Production Ready  
 **Purpose:** Visual reference for responsive behavior
-
