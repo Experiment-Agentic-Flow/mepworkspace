@@ -1,12 +1,28 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { environment } from 'apps/fabui-design/src/environments/environment';
+import { Inject, Injectable } from '@angular/core';
+import {
+  Project,
+  ProjectAggregateStats,
+  ProjectPriority,
+  ProjectStatus,
+} from '@hcworkspace/fabui-design/projects/models';
+import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
 import { map, Observable } from 'rxjs';
+
+interface ProjectsSearchResponseDto {
+  projects: Project[];
+  pagination: {
+    totalCount: number;
+  };
+  stats?: ProjectAggregateStats;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
-  constructor(private httpClient: HttpClient) {}
+  constructor(
+    @Inject(FABUI_DESIGN_CORSA_API_URI) private corsaApiUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getProjects(
     page: number = 1,
@@ -27,11 +43,11 @@ export class ProjectsService {
         sortOrder: 'asc',
       },
     };
-    return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+    return this.httpClient.post<ProjectsSearchResponseDto>(`${this.corsaApiUri}/project/search`, searchParams).pipe(
       map((result) => {
         const pagination = result.pagination;
         return {
-          projects: result.projects as Project[],
+          projects: result.projects,
           totalCount: pagination.totalCount,
           stats: result.stats || {
             totalActiveProjects: 0,
@@ -44,11 +60,11 @@ export class ProjectsService {
 
   createProject(projectData: Partial<Project>): Observable<Project> {
     const validProject = this.validateProjectData({ ...projectData });
-    return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+    return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
   }
 
   deleteProject(project: Project): Observable<Project> {
-    return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+    return this.httpClient.delete<Project>(`${this.corsaApiUri}/project/${project.id}`);
   }
 
   private validateProjectData(projectData: Partial<Project>): Partial<Project> {
