@@ -178,7 +178,7 @@ Tag format explanation:
 - Spinnaker Pipeline: 
     - [vendorweb3d](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d)
     - [vendorweb3d-qa](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d-qa)
-- Mend Security Scan: [View](<ADD_LINK>)
+- Mend Security Scan: [View](https://saas.whitesourcesoftware.com/app/orgs/Trimble%2C%20Inc./applications/summary?project=edfaa96b-6c82-44f4-a1ab-19a3744de5a3)
 - SonarQube Scan: [Libs](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Alibs%2Fvendorweb3d) | [Apps](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Aapps%2Fvendorweb3d)
 
 ### Design
