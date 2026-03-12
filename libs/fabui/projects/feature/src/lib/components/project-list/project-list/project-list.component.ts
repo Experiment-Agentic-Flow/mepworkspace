@@ -414,21 +414,6 @@ export class ProjectListComponent {
     }
   }
 
-  getPriorityIcon(priority: string): string {
-    switch (priority.toLowerCase()) {
-      case 'low':
-        return 'chevron_double_down';
-      case 'medium':
-        return 'item_equals';
-      case 'high':
-        return 'chevron_double_up';
-      case 'critical':
-        return 'chevron_double_up';
-      default:
-        return '';
-    }
-  }
-
   getPriorityColor(priority: string): string {
     switch (priority.toLowerCase()) {
       case 'low':
