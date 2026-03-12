@@ -7,7 +7,8 @@
           label="Address Line 1"
           placeholder="Street address"
           [value]="form.get('addressLine1')?.value || ''"
-          (valueChange)="onAddressLine1Change($event)">
+          (valueChange)="onAddressLine1Change($event)"
+        >
         </modus-wc-text-input>
       </div>
 
@@ -17,7 +18,8 @@
           label="Address Line 2"
           placeholder="Apartment, suite, unit, building, floor, etc."
           [value]="form.get('addressLine2')?.value || ''"
-          (valueChange)="onAddressLine2Change($event)">
+          (valueChange)="onAddressLine2Change($event)"
+        >
         </modus-wc-text-input>
       </div>
 
@@ -28,7 +30,8 @@
             label="City"
             placeholder="City"
             [value]="form.get('city')?.value || ''"
-            (valueChange)="onCityChange($event)">
+            (valueChange)="onCityChange($event)"
+          >
           </modus-wc-text-input>
         </div>
         <div class="form-field">
@@ -36,7 +39,8 @@
             label="State / Province"
             placeholder="State or Province"
             [value]="form.get('state')?.value || ''"
-            (valueChange)="onStateChange($event)">
+            (valueChange)="onStateChange($event)"
+          >
           </modus-wc-text-input>
         </div>
       </div>
@@ -47,7 +51,8 @@
           label="Postal Code"
           placeholder="ZIP or postal code"
           [value]="form.get('postalCode')?.value || ''"
-          (valueChange)="onPostalCodeChange($event)">
+          (valueChange)="onPostalCodeChange($event)"
+        >
         </modus-wc-text-input>
       </div>
     </form>

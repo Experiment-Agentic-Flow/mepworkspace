@@ -1,13 +1,36 @@
-import { Component, computed, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcTextInputComponent,
+  ModusWcChipComponent,
+  ModusWcIconComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-tags-section',
   standalone: true,
-  imports: [CommonModule, ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent],
+  imports: [
+    CommonModule,
+    ModusWcTextInputComponent,
+    ModusWcChipComponent,
+    ModusWcIconComponent,
+    ModusWcInputLabelComponent,
+  ],
   templateUrl: './tags-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TagsSectionComponent {
   private elementRef = inject(ElementRef);
@@ -42,10 +65,7 @@ export class TagsSectionComponent {
     if (!query) return [];
     const available = this.availableTags();
     const currentTags = this.projectTags();
-    return available.filter(
-      (tag) =>
-        tag.toLowerCase().includes(query) && !currentTags.includes(tag)
-    ).slice(0, 10);
+    return available.filter((tag) => tag.toLowerCase().includes(query) && !currentTags.includes(tag)).slice(0, 10);
   });
 
   readonly tagExistsInAvailable = computed(() => {
@@ -72,8 +92,8 @@ export class TagsSectionComponent {
   }
 
   // Event handlers - Updated for Modus 2.0
-  onTagInputChange(event: any): void {
-    const value = event?.target?.value ?? '';
+  onTagInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.tagInputChange.emit(value);
     this.showDropdown.set(value.trim().length > 0);
   }

@@ -9,7 +9,8 @@ const baseModuleNameMapper = pathsToModuleNameMapper(tsConfigBase.compilerOption
 export default jestConfigBuilder('fabui-design/viewer-3d/feature', {
   moduleNameMapper: {
     ...baseModuleNameMapper,
-    '^apps/fabui-design/src/environments/environment$': '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
+    '^apps/fabui-design/src/environments/environment$':
+      '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
   coverageThreshold: {

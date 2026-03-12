@@ -22,6 +22,7 @@
 ### Data Model
 
 `IFabItem` with `fabItemType: 'wp'` is the core work package type. Key fields:
+
 - `startDate` (new) — fabrication start date
 - `deliveryDate` — end / need-by date
 - `workPackageColor` — display color for 3D viewer colorization
@@ -30,6 +31,7 @@
 - `fabDataWorkPackage` — WP-specific metadata (status)
 
 New request/result interfaces:
+
 - `WorkPackageCreateRequest` — name, startDate, endDate, color, description
 - `WorkPackageUpdateRequest` — workPackageId + optional field updates
 
@@ -74,6 +76,7 @@ work-packages-tab/
 ## Files Modified
 
 ### State Management
+
 - `libs/fabui-design/shared/data-access/src/lib/models/assembly.model.ts` — Added `startDate`, `WorkPackageCreateRequest`, `WorkPackageUpdateRequest`
 - `libs/fabui-design/shared/data-access/src/lib/+state/assembly/assembly.actions.ts` — Added WP CRUD + loose part actions
 - `libs/fabui-design/shared/data-access/src/lib/+state/assembly/assembly.reducer.ts` — Fixed WP data loading, added all handlers
@@ -83,6 +86,7 @@ work-packages-tab/
 - `libs/fabui-design/shared/data-access/src/lib/services/assembly/viewer-integration.service.ts` — Added `selectAndZoomToElements()`
 
 ### UI Components (new)
+
 - `work-packages-tab/work-packages-tab.component.ts` (rewrite)
 - `work-packages-tab/work-packages-tab.component.scss` (new)
 - `work-packages-tab/components/work-package-form/` (new)
@@ -91,6 +95,7 @@ work-packages-tab/
 - `work-packages-tab/components/work-package-detail/` (new)
 
 ### Wiring
+
 - `model-panel-content/model-panel-content.component.ts` — Added WP facade subscriptions
 - `model-panel-content/model-panel-content.component.html` — Passes `allAssemblies` and `selectedElementIds` to WP tab
 
