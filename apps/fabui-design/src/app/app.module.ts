@@ -53,7 +53,7 @@ import {
   ASSEMBLY_FEATURE_KEY,
   assemblyReducer,
   initialAssemblyState,
-  AssemblyEffects
+  AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
 
 // Minimal loader for shared libraries that require Transloco

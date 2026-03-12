@@ -55,7 +55,7 @@ export class CompiledFormulaResult {
     itemPropertiesUpdated: { [key: string]: (boolean | number | string | Date | object); }; // may need subproperties;
   
     constructor() {
-        this.id = "";
+        this.id = null;
         this.isProcedure = false;
         this.errors = [];
         this.itemPropertiesReferenced = [];

@@ -19,6 +19,7 @@
 9. [Troubleshooting](#troubleshooting)
 
 **Related Guides:**
+
 - [Gherkin Syntax Guide](./GHERKIN_SYNTAX_GUIDE.md) - Quick reference for Gherkin syntax and best practices
 
 ---
@@ -52,7 +53,7 @@ flowchart TD
         B --> C[Map UI Elements]
         C --> D[Understand State Flow]
     end
-    
+
     subgraph extract [Extraction Phase]
         D --> E[Group into Workflow Categories]
         E --> E1[Clean Up Code to Match UI]
@@ -61,14 +62,14 @@ flowchart TD
         F --> G[Document Data Models]
         G --> H[Create Summary Table]
     end
-    
+
     subgraph review [Review Phase]
         H --> I[Quality Checklist Review]
         I --> J{Meets Standards?}
         J -->|No| F
         J -->|Yes| K[Save to workflow-extractions folder]
     end
-    
+
     subgraph stories [User Story Generation]
         K --> L[Group Related Scenarios]
         L --> M[Define Personas]
@@ -76,7 +77,7 @@ flowchart TD
         N --> O[Add Acceptance Criteria]
         O --> P[Save User Stories Doc]
     end
-    
+
     subgraph handoff [Handoff Phase]
         P --> Q[Deliver to Gemini Gem]
         Q --> R[PRD Generation]
@@ -90,23 +91,27 @@ flowchart TD
 Before starting the extraction, ensure you have:
 
 - [ ] **Running application (MANDATORY)**
+
   - Dev server running (`nx serve fabui-design`)
   - Feature accessible in browser
   - You have visually verified each UI element exists
   - **Do NOT rely solely on code - always verify in running app**
 
 - [ ] **Access to the codebase**
+
   - Component files (`.component.ts`, `.component.html`)
   - Service files
   - Model/interface definitions
   - README or existing documentation
 
 - [ ] **Understanding of the feature**
+
   - What problem does it solve?
   - Who are the primary users?
   - What are the main user goals?
 
 - [ ] **Working implementation**
+
   - Feature is functional and tested
   - UI is stable (no major changes pending)
   - Edge cases are handled
@@ -125,11 +130,13 @@ Before starting the extraction, ensure you have:
 **Start with the main component:**
 
 1. **Read the component TypeScript file**
+
    - Look for `@Input()` and `@Output()` decorators
    - Identify event handlers (`onClick`, `onChange`, etc.)
    - Note state management (signals, observables)
 
 2. **Read the component template**
+
    - Map UI elements to TypeScript methods
    - Identify user interaction points
    - Note conditional rendering (`@if`, `*ngIf`)
@@ -154,6 +161,7 @@ onFilterChange(filter: string) { ... }
 ```
 
 **Workflows identified:**
+
 - Select item (click button)
 - Filter items (type in input)
 
@@ -162,12 +170,15 @@ onFilterChange(filter: string) { ... }
 **Think like a user:**
 
 1. **Entry point:** How does the user access this feature?
+
    - Button click? Navigation? Page load?
 
 2. **Primary actions:** What can the user do?
+
    - View data? Filter? Select? Export? Create?
 
 3. **Secondary actions:** Supporting interactions?
+
    - Resize panels? Configure columns? Toggle settings?
 
 4. **Exit points:** How does the user finish?
@@ -185,6 +196,7 @@ onFilterChange(filter: string) { ... }
 ```
 
 **Workflows identified:**
+
 - Open panel
 - Search items
 - Select items
@@ -196,16 +208,19 @@ onFilterChange(filter: string) { ... }
 **Catalog all interactive elements:**
 
 1. **Buttons**
+
    - What does each button do?
    - When is it enabled/disabled?
    - What happens after click?
 
 2. **Inputs**
+
    - Text inputs, dropdowns, checkboxes
    - What triggers changes?
    - How does UI respond?
 
 3. **Data displays**
+
    - Tables, grids, lists
    - What interactions are possible?
    - Sorting? Filtering? Selection?
@@ -273,12 +288,14 @@ AND [additional outcomes]
 **Purpose:** Set up the context and preconditions
 
 **Guidelines:**
+
 - Describe the current state of the system
 - Include necessary preconditions (data loaded, feature enabled, etc.)
 - Be specific about what's visible/available
 - Use multiple GIVEN clauses for complex preconditions
 
 **Good Examples:**
+
 ```gherkin
 GIVEN the BOM panel is open with items loaded
 GIVEN I have selected 5 BOM items via checkboxes
@@ -287,6 +304,7 @@ AND the "Pipe" group is expanded showing 10 items
 ```
 
 **Bad Examples:**
+
 ```gherkin
 GIVEN the system is ready  # Too vague
 GIVEN I'm on the page  # Not specific enough
@@ -297,12 +315,14 @@ GIVEN I'm on the page  # Not specific enough
 **Purpose:** Describe the specific user action
 
 **Guidelines:**
+
 - Be granular: specific UI element + specific action
 - Use actual button labels, field names, dropdown options
 - Include multiple WHEN clauses for multi-step actions
 - Describe the exact interaction (click, type, select, drag)
 
 **Good Examples:**
+
 ```gherkin
 WHEN I click the "BOM" button in the toolbar
 WHEN I type "HSS" into the search input field
@@ -311,6 +331,7 @@ WHEN I drag the "Category" column header to the left of the "Part Number" column
 ```
 
 **Bad Examples:**
+
 ```gherkin
 WHEN I use the feature  # Too vague
 WHEN I interact with the UI  # Not specific
@@ -322,12 +343,14 @@ WHEN the system filters  # This is an outcome, not an action
 **Purpose:** Describe the observable outcome
 
 **Guidelines:**
+
 - Focus on what the user SEES or EXPERIENCES
 - Be specific about visual changes, data updates, state changes
 - Use multiple THEN/AND clauses for multiple outcomes
 - Describe immediate, observable results
 
 **Good Examples:**
+
 ```gherkin
 THEN the grid filters to show only items with category "Pipe"
 AND the summary statistics update to reflect the filtered results
@@ -336,6 +359,7 @@ AND the panel displays a data grid with BOM items
 ```
 
 **Bad Examples:**
+
 ```gherkin
 THEN it works  # Not observable
 THEN the system processes the request  # Too technical
@@ -347,6 +371,7 @@ THEN the user is happy  # Not measurable
 **Each scenario = ONE user action**
 
 **Correct (Granular):**
+
 ```gherkin
 # Scenario 3.1: Filter by Category
 GIVEN the BOM panel is open with items loaded
@@ -360,6 +385,7 @@ THEN the grid filters to show only items with category "Pipe"
 ```
 
 **Incorrect (Too High-Level):**
+
 ```gherkin
 # Single scenario trying to cover multiple steps
 GIVEN the BOM panel is open
@@ -376,6 +402,7 @@ THEN the grid shows filtered results
 - **Title** = Brief description of the action
 
 **Examples:**
+
 - `3.1 Filter by Category`
 - `6.4 Select All Items`
 - `7.2 Hide a Column`
@@ -406,6 +433,7 @@ The extraction document MUST include these sections:
 #### 3. Workflow Categories
 
 Each category:
+
 - Numbered heading: `## X. CATEGORY NAME`
 - Multiple scenarios: `### X.Y Scenario Title`
 - Gherkin code blocks for each scenario
@@ -413,11 +441,11 @@ Each category:
 #### 4. Summary Table
 
 ```markdown
-| # | Workflow | Scenarios |
-|---|----------|-----------|
-| 1 | Category Name | N |
-| ... | ... | ... |
-| **Total** | | **X scenarios** |
+| #         | Workflow      | Scenarios       |
+| --------- | ------------- | --------------- |
+| 1         | Category Name | N               |
+| ...       | ...           | ...             |
+| **Total** |               | **X scenarios** |
 ```
 
 #### 5. Data Model Reference
@@ -450,12 +478,13 @@ apps/[app-name]/docs/
 
 ### File Naming
 
-| Document Type | Format | Example |
-|--------------|--------|---------|
+| Document Type       | Format                             | Example                      |
+| ------------------- | ---------------------------------- | ---------------------------- |
 | Workflow Extraction | `[FEATURE]_WORKFLOW_EXTRACTION.md` | `BOM_WORKFLOW_EXTRACTION.md` |
-| User Stories | `[FEATURE]_USER_STORIES.md` | `BOM_USER_STORIES.md` |
+| User Stories        | `[FEATURE]_USER_STORIES.md`        | `BOM_USER_STORIES.md`        |
 
 **Examples:**
+
 - `workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`
 - `workflow-extractions/BOM_USER_STORIES.md`
 - `workflow-extractions/ASSEMBLY_CREATION_WORKFLOW_EXTRACTION.md`
@@ -505,6 +534,7 @@ THEN the corresponding elements are NOT highlighted in the 3D Viewer
 ### Template Reference
 
 Use the template file for consistent structure:
+
 - `docs/templates/WORKFLOW_EXTRACTION_TEMPLATE.md`
 
 ---
@@ -516,11 +546,13 @@ Use the template file for consistent structure:
 ### Step 5a: Run the Application (MANDATORY)
 
 1. **Start the dev server**
+
    ```bash
    nx serve fabui-design
    ```
 
 2. **Navigate to the feature being documented**
+
    - Open the feature in the browser
    - Visually confirm each UI element you plan to document actually appears
 
@@ -532,6 +564,7 @@ Use the template file for consistent structure:
 ### Step 5b: Check Code Quality
 
 1. **Look for placeholder implementations**
+
    - Check for `// TODO:` comments in event handlers
    - Check for `alert()` calls that are the only implementation
    - Verify handlers don't just log to console (`console.log()` only)
@@ -561,6 +594,7 @@ Use the template file for consistent structure:
 ### Examples
 
 **Exclude (code exists but not visible in UI):**
+
 ```html
 <!-- This may be in the template but hidden by CSS or conditional rendering -->
 <div class="summary-bar">
@@ -569,6 +603,7 @@ Use the template file for consistent structure:
 ```
 
 **Exclude (placeholder implementation):**
+
 ```typescript
 onCreateAssemblyRequested(items: BOMItem[]): void {
   console.log('Create assembly from items:', items);
@@ -578,6 +613,7 @@ onCreateAssemblyRequested(items: BOMItem[]): void {
 ```
 
 **Include (visible and functional):**
+
 ```typescript
 exportToCSV(): void {
   const csv = this.generateCSV(this.filteredItems());
@@ -637,23 +673,25 @@ After completing and reviewing the workflow extraction, generate user stories.
 ### Step 1: Group Related Scenarios
 
 Combine 1-7 related scenarios into a single user story:
+
 - Scenarios that support the same user goal
 - Scenarios that are sequential steps in a workflow
 - Scenarios that cover variations of the same action
 
 **Example:**
+
 - Scenarios 6.1-6.7 (Select BOM Items) → US-12: Select BOM Items
 
 ### Step 2: Define Personas
 
 Identify who performs each set of actions:
 
-| Persona | Description | Typical Goals |
-|---------|-------------|---------------|
-| Project Manager | Oversees project planning | Review data, organize materials, export reports |
-| VDC Designer | Works with 3D models | Verify BOM against models, spatial verification |
-| Shop Floor Worker | Executes fabrication tasks | Track progress, view pick lists |
-| Field Installer | Installs at job site | View installation data, report issues |
+| Persona           | Description                | Typical Goals                                   |
+| ----------------- | -------------------------- | ----------------------------------------------- |
+| Project Manager   | Oversees project planning  | Review data, organize materials, export reports |
+| VDC Designer      | Works with 3D models       | Verify BOM against models, spatial verification |
+| Shop Floor Worker | Executes fabrication tasks | Track progress, view pick lists                 |
+| Field Installer   | Installs at job site       | View installation data, report issues           |
 
 ### Step 3: Write User Stories
 
@@ -667,6 +705,7 @@ Use this format:
 **So that** [Benefit/Outcome]
 
 **Acceptance Criteria:**
+
 - [ ] [Criterion from GIVEN/WHEN/THEN]
 - [ ] [Another criterion]
 
@@ -678,6 +717,7 @@ Use this format:
 Convert Gherkin scenarios to acceptance criteria:
 
 **From Scenario:**
+
 ```gherkin
 GIVEN the BOM panel is open with items loaded
 WHEN I click the "Export" button
@@ -686,6 +726,7 @@ AND the filename includes a date stamp
 ```
 
 **To Acceptance Criteria:**
+
 - [ ] When I click the "Export" button, a CSV file is downloaded
 - [ ] The filename includes a date stamp (e.g., "bom-export-2026-01-19.csv")
 
@@ -713,10 +754,11 @@ Group user stories by functional area:
 ### Step 7: Create Summary Table
 
 ```markdown
-| # | User Story | Persona | Priority | Scenarios |
-|---|------------|---------|----------|-----------|
-| US-1 | View BOM Panel | Project Manager | High | 1 |
-| US-2 | Search Items | Project Manager | High | 2 |
+| #    | User Story     | Persona         | Priority | Scenarios |
+| ---- | -------------- | --------------- | -------- | --------- |
+| US-1 | View BOM Panel | Project Manager | High     | 1         |
+| US-2 | Search Items   | Project Manager | High     | 2         |
+
 ...
 | **Total** | | | | **47** |
 ```
@@ -734,6 +776,7 @@ Group user stories by functional area:
 ---
 
 ## Table of Contents
+
 [Categories with links]
 
 ---
@@ -741,16 +784,19 @@ Group user stories by functional area:
 ## [Category 1]
 
 ### US-1: [Title]
+
 [Story content]
 
 ---
 
 ## Summary
+
 [Summary table]
 
 ---
 
 ## Personas
+
 [Persona definitions]
 ```
 
@@ -769,6 +815,7 @@ See: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
 ### Problem: "I can't identify all the workflows"
 
 **Solution:**
+
 - Use browser DevTools to inspect UI elements
 - Read component templates to see all interactive elements
 - Check component TypeScript for all event handlers
@@ -777,6 +824,7 @@ See: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
 ### Problem: "Scenarios are too high-level"
 
 **Solution:**
+
 - Break down multi-step actions into separate scenarios
 - Focus on ONE user action per scenario
 - Add more GIVEN clauses to set up context
@@ -785,6 +833,7 @@ See: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
 ### Problem: "I don't know what to put in THEN clauses"
 
 **Solution:**
+
 - Think about what the user SEES change
 - Consider visual feedback (highlighting, updates, animations)
 - Note data changes (filtered results, updated counts)
@@ -793,6 +842,7 @@ See: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
 ### Problem: "Data models are unclear"
 
 **Solution:**
+
 - Read interface/type definitions in the codebase
 - Check model files (`.models.ts`, `.interface.ts`)
 - Review service methods to see what data structures are used
@@ -801,6 +851,7 @@ See: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
 ### Problem: "I'm missing edge cases"
 
 **Solution:**
+
 - Test the feature manually and note all interactions
 - Check for conditional rendering (`@if`, `*ngIf`)
 - Look for error states, empty states, loading states
@@ -831,6 +882,7 @@ Prototype → Implementation → Workflow Extraction → Gemini Gem → User Sto
 ### With Development
 
 Workflow extractions can also inform:
+
 - Test case creation
 - User documentation
 - Training materials

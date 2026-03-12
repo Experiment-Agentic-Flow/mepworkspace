@@ -95,7 +95,7 @@ This skill consolidates all sections for Specs generation. Use these sections as
 
 #### 4.2 Component Architecture
 
-> **Reference**: Follow Angular 20+ patterns from `.github/copilot-instructions.md` and code templates in `.github/prompts/snippet-ts.prompt.md`
+> **Reference**: Follow Angular 21+ patterns from `.github/copilot-instructions.md` and code templates in `.github/prompts/snippet-ts.prompt.md`
 
 **Smart Components** (feature libs):
 
@@ -748,7 +748,7 @@ it('should select {property}', () => {
 
 **Technical**:
 
-- [ ] All new code follows Angular 20+ patterns
+- [ ] All new code follows Angular 21+ patterns
 - [ ] Nx dependency graph has no violations
 - [ ] All tests pass (unit, integration)
 - [ ] Code coverage >80% for new code

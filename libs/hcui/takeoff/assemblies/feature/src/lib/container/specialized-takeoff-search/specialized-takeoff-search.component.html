@@ -5,4 +5,7 @@
     [providerConfigs]="searchProviderConfigs()"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
+  @if (isTakeoffPanelVisible) {
+    <mep-specialized-takeoff-panel [(visible)]="isTakeoffPanelVisible"></mep-specialized-takeoff-panel>
+  }
 </div>

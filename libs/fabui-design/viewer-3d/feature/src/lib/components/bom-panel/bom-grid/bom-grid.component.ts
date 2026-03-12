@@ -1,11 +1,105 @@
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, OnDestroy, ViewChild, effect } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  effect,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcChipComponent, ModusWcTooltipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
-import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool, MaterialTotalBySize } from '../bom.models';
+import {
+  ModusWcButtonComponent,
+  ModusWcCheckboxComponent,
+  ModusWcBadgeComponent,
+  ModusWcTextInputComponent,
+  ModusWcSwitchComponent,
+  ModusWcChipComponent,
+  ModusWcTooltipComponent,
+  ModusWcIconComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import {
+  BOMItem,
+  BOMCategory,
+  BOMItemStatus,
+  BOMSummary,
+  BOMFilterState,
+  WorkPackage,
+  Spool,
+  MaterialTotalBySize,
+} from '../bom.models';
 import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
 import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
-import { STORAGE_KEYS, UI_TIMING } from '@hcworkspace/fabui-design/shared/util';
+import {
+  STORAGE_KEYS,
+  UI_TIMING,
+  extractModusValue,
+  extractModusNumberValue,
+} from '@hcworkspace/fabui-design/shared/util';
+
+interface GridColumnLike {
+  groupIndex?: number;
+  selector?: ((item: BOMItem) => unknown) | string;
+  dataField?: string;
+  type?: string;
+}
+
+interface GridVisibleRow {
+  key: unknown;
+  rowType: string;
+  groupIndex?: number;
+  data?: BOMItem;
+  isExpanded?: boolean;
+}
+
+interface GridOptionChangedEvent {
+  name?: string;
+  value?: GridSortDescriptor[] | null;
+}
+
+interface GridSortDescriptor {
+  selector?: string;
+  desc?: boolean;
+}
+
+interface GridRowClickEvent {
+  event?: Event;
+  column?: GridColumnLike;
+  rowType?: string;
+  isExpanded?: boolean;
+  key?: unknown;
+  groupIndex?: number;
+  data?: BOMItem;
+}
+
+interface GridSelectionChangedEvent {
+  selectedRowKeys?: unknown[];
+  selectedRowsData?: BOMItem[];
+}
+
+interface GroupRowCheckboxEvent {
+  row: GridVisibleRow;
+  event?: Event;
+}
+
+interface RowPreparedEvent {
+  rowType?: string;
+  rowElement: HTMLElement;
+  key: unknown;
+  groupIndex?: number;
+}
+
+interface SummaryOptions {
+  name?: string;
+  summaryProcess?: string;
+  totalValue?: number;
+  value?: BOMItem;
+}
 
 @Component({
   selector: 'fabui-bom-grid',
@@ -25,68 +119,41 @@ import { STORAGE_KEYS, UI_TIMING } from '@hcworkspace/fabui-design/shared/util';
   ],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;
-  
+
   // Inputs
-  @Input() set items(value: BOMItem[]) {
-    this._items.set(value);
-  }
-  @Input() workPackages: WorkPackage[] = [];
-  @Input() spools: Spool[] = [];
-  @Input() externalFilterState?: ModelFilterState; // Filter state from filter panel
-  @Input() loading = false;
-  @Input() autoSelectEnabled = true;
-  @Input() itemCount = 1000; // Current data load size
-  
+  items = input<BOMItem[]>([]);
+  workPackages = input<WorkPackage[]>([]);
+  spools = input<Spool[]>([]);
+  externalFilterState = input<ModelFilterState | undefined>(undefined);
+  loading = input(false);
+  autoSelectEnabled = input(true);
+  itemCount = input(1000);
+
   // External selection input (from parent component - for viewer selection sync)
-  private _externalSelectedItems: BOMItem[] = [];
-  @Input() set externalSelectedItems(value: BOMItem[]) {
-    if (JSON.stringify(value.map(i => i.id).sort()) !== JSON.stringify(this._externalSelectedItems.map(i => i.id).sort())) {
-      this._externalSelectedItems = value;
-      this.applyExternalSelection(value);
-    }
-  }
-  get externalSelectedItems(): BOMItem[] {
-    return this._externalSelectedItems;
-  }
-  
+  externalSelectedItems = input<BOMItem[]>([]);
+
   // Outputs
-  @Output() itemSelected = new EventEmitter<BOMItem>();
-  @Output() itemsSelected = new EventEmitter<BOMItem[]>();
-  @Output() autoSelectToggled = new EventEmitter<boolean>();
-  @Output() exportRequested = new EventEmitter<'csv' | 'excel'>();
-  
+  itemSelected = output<BOMItem>();
+  itemsSelected = output<BOMItem[]>();
+  autoSelectToggled = output<boolean>();
+  exportRequested = output<'csv' | 'excel'>();
+
   // Tooltip state for "Link to 3D" toggle
   linkTo3DTooltipVisible = signal(false);
   private linkTo3DTooltipTimeout: ReturnType<typeof setTimeout> | null = null;
-  @Output() createAssemblyRequested = new EventEmitter<BOMItem[]>();
-  @Output() createWorkPackageRequested = new EventEmitter<BOMItem[]>();
-  @Output() dataLoadCountChanged = new EventEmitter<number>();
-  @Output() gridStateChanged = new EventEmitter<BOMGridFilterState>();
-  
+  createAssemblyRequested = output<BOMItem[]>();
+  createWorkPackageRequested = output<BOMItem[]>();
+  dataLoadCountChanged = output<number>();
+  gridStateChanged = output<BOMGridFilterState>();
+
   // Input for external grid state (from BomStateService)
-  private _gridState: BOMGridFilterState | null = null;
-  private _lastAppliedStateString: string = '';
-  
-  @Input() set gridState(value: BOMGridFilterState | null) {
-    if (!value) return;
-    
-    // Always apply if it's different from what we last applied
-    // Use a more reliable comparison that includes all fields
-    const valueString = JSON.stringify(value);
-    if (valueString !== this._lastAppliedStateString) {
-      this._gridState = value;
-      this._lastAppliedStateString = valueString;
-      this.applyGridState(value);
-    }
-  }
-  
-  get gridState(): BOMGridFilterState | null {
-    return this._gridState;
-  }
-  
+  gridState = input<BOMGridFilterState | null>(null);
+  private _lastAppliedStateString = '';
+
   // State
   private _items = signal<BOMItem[]>([]);
   selectedItems = signal<BOMItem[]>([]);
@@ -97,30 +164,40 @@ export class BomGridComponent implements OnInit, OnDestroy {
   filterSpool = signal<string>('all');
   filterStatus = signal<BOMItemStatus | 'all'>('all');
   toolbarCollapsed = signal<boolean>(false);
-  
+
   // DevExtreme sort state
   private sortColumn = signal<string | null>(null);
   private sortDirection = signal<'asc' | 'desc'>('asc');
-  
+
   // Selection state for reactivity
   selectionUpdateTrigger = signal<number>(0);
-  
+
   // Track if we're applying external state (to avoid circular updates)
   private isApplyingExternalState = false;
-  
+
   // Track if we're applying external selection (to avoid emitting back to parent)
   private isApplyingExternalSelection = false;
-  
+
   // Grid configuration
   pageSize = 50;
   allowedPageSizes = [25, 50, 100, 250, 500];
-  
+
   // Column visibility
-  visibleColumns = signal<Set<string>>(new Set([
-    'partNumber', 'name', 'category', 'quantity', 'size', 
-    'length', 'weight', 'totalWeight', 'workPackageName', 'status'
-  ]));
-  
+  visibleColumns = signal<Set<string>>(
+    new Set([
+      'partNumber',
+      'name',
+      'category',
+      'quantity',
+      'size',
+      'length',
+      'weight',
+      'totalWeight',
+      'workPackageName',
+      'status',
+    ])
+  );
+
   // Load size options
   loadSizeOptions = [
     { value: '100', label: 'Loading: 100 items' },
@@ -130,39 +207,39 @@ export class BomGridComponent implements OnInit, OnDestroy {
     { value: '5000', label: 'Loading: 5,000 items' },
     { value: '10000', label: 'Loading: 10,000 items' },
   ];
-  
+
   // Computed: Filtered items
   filteredItems = computed(() => {
     let result = this._items();
-    
+
     // Apply external filter state from filter panel (takes precedence)
-    const externalFilter = this.externalFilterState;
+    const externalFilter = this.externalFilterState();
     if (externalFilter) {
       // Discipline filter (coupled with category)
       if (externalFilter.disciplines.length > 0) {
         const allowedCategories: BOMCategory[] = [];
-        externalFilter.disciplines.forEach(d => {
+        externalFilter.disciplines.forEach((d) => {
           const cats = DISCIPLINE_CATEGORIES[d];
           if (cats) {
             allowedCategories.push(...cats);
           }
         });
-        result = result.filter(item => allowedCategories.includes(item.category));
+        result = result.filter((item) => allowedCategories.includes(item.category));
       }
-      
+
       // Category filter
       if (externalFilter.categories.length > 0) {
-        result = result.filter(item => externalFilter.categories.includes(item.category));
+        result = result.filter((item) => externalFilter.categories.includes(item.category));
       }
-      
+
       // Status filter
       if (externalFilter.statuses.length > 0) {
-        result = result.filter(item => externalFilter.statuses.includes(item.status));
+        result = result.filter((item) => externalFilter.statuses.includes(item.status));
       }
-      
+
       // Work Package filter
       if (externalFilter.workPackages.length > 0 || externalFilter.includeUnassignedWorkPackage) {
-        result = result.filter(item => {
+        result = result.filter((item) => {
           const isUnassigned = !item.workPackageId;
           if (isUnassigned) {
             return externalFilter.includeUnassignedWorkPackage;
@@ -170,10 +247,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
           return externalFilter.workPackages.includes(item.workPackageId || '');
         });
       }
-      
+
       // Assembly filter (spool)
       if (externalFilter.assemblies.length > 0 || externalFilter.includeUnassignedAssembly) {
-        result = result.filter(item => {
+        result = result.filter((item) => {
           const isUnassigned = !item.spoolId;
           if (isUnassigned) {
             return externalFilter.includeUnassignedAssembly;
@@ -181,104 +258,105 @@ export class BomGridComponent implements OnInit, OnDestroy {
           return externalFilter.assemblies.includes(item.spoolId || '');
         });
       }
-      
+
       // Location filters
       if (externalFilter.floors.length > 0) {
-        result = result.filter(item => item.floor && externalFilter.floors.includes(item.floor));
+        result = result.filter((item) => item.floor && externalFilter.floors.includes(item.floor));
       }
-      
+
       if (externalFilter.areas.length > 0) {
-        result = result.filter(item => item.area && externalFilter.areas.includes(item.area));
+        result = result.filter((item) => item.area && externalFilter.areas.includes(item.area));
       }
-      
+
       if (externalFilter.zones.length > 0) {
-        result = result.filter(item => item.zone && externalFilter.zones.includes(item.zone));
+        result = result.filter((item) => item.zone && externalFilter.zones.includes(item.zone));
       }
     }
-    
+
     // Internal BOM grid filters (applied after external filters)
     // Search filter
     const search = this.searchTerm().toLowerCase();
     if (search) {
-      result = result.filter(item =>
-        item.partNumber.toLowerCase().includes(search) ||
-        item.name.toLowerCase().includes(search) ||
-        item.familyName.toLowerCase().includes(search) ||
-        (item.workPackageName?.toLowerCase().includes(search)) ||
-        (item.spoolName?.toLowerCase().includes(search)) ||
-        (item.properties['material']?.toString().toLowerCase().includes(search))
+      result = result.filter(
+        (item) =>
+          item.partNumber.toLowerCase().includes(search) ||
+          item.name.toLowerCase().includes(search) ||
+          item.familyName.toLowerCase().includes(search) ||
+          item.workPackageName?.toLowerCase().includes(search) ||
+          item.spoolName?.toLowerCase().includes(search) ||
+          item.properties['material']?.toString().toLowerCase().includes(search)
       );
     }
-    
+
     // Category filter (only if not already filtered by external filter)
     if (!externalFilter?.categories.length) {
       const category = this.filterCategory();
       if (category !== 'all') {
-        result = result.filter(item => item.category === category);
+        result = result.filter((item) => item.category === category);
       }
     }
-    
+
     // Work Package filter (only if not already filtered by external filter)
     if (!externalFilter?.workPackages.length && !externalFilter?.includeUnassignedWorkPackage) {
       const wp = this.filterWorkPackage();
       if (wp !== 'all') {
-        result = result.filter(item => item.workPackageId === wp);
+        result = result.filter((item) => item.workPackageId === wp);
       }
     }
-    
+
     // Spool filter (only if not already filtered by external filter)
     if (!externalFilter?.assemblies.length && !externalFilter?.includeUnassignedAssembly) {
       const spool = this.filterSpool();
       if (spool !== 'all') {
-        result = result.filter(item => item.spoolId === spool);
+        result = result.filter((item) => item.spoolId === spool);
       }
     }
-    
+
     // Status filter (only if not already filtered by external filter)
     if (!externalFilter?.statuses.length) {
       const status = this.filterStatus();
       if (status !== 'all') {
-        result = result.filter(item => item.status === status);
+        result = result.filter((item) => item.status === status);
       }
     }
-    
+
     return result;
   });
-  
+
   // Computed: Summary statistics
   summary = computed<BOMSummary>(() => {
     const items = this.filteredItems();
     const categoryCounts = {} as Record<BOMCategory, number>;
     const statusCounts = {} as Record<BOMItemStatus, number>;
     const workPackageCounts = {} as Record<string, number>;
-    
+
     let totalQuantity = 0;
     let totalWeight = 0;
     let totalCost = 0;
-    
+
     // Calculate material totals grouped by size, category, and material spec
     const materialGroups = new Map<string, MaterialTotalBySize>();
-    
-    items.forEach(item => {
+
+    items.forEach((item) => {
       totalQuantity += item.quantity;
       totalWeight += item.totalWeight || 0;
       totalCost += item.totalCost || 0;
-      
+
       categoryCounts[item.category] = (categoryCounts[item.category] || 0) + 1;
       statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
       if (item.workPackageName) {
         workPackageCounts[item.workPackageName] = (workPackageCounts[item.workPackageName] || 0) + 1;
       }
-      
+
       // Group by size, category, and material spec for procurement reporting
       if (item.size && item.length && ['Pipe', 'Ductwork'].includes(item.category)) {
-        const materialSpec = item.materialSpecification || item.properties['material'] as string || 'Unknown';
+        const materialSpec = item.materialSpecification || (item.properties['material'] as string) || 'Unknown';
         const groupKey = `${item.size}|${item.category}|${materialSpec}`;
-        
+
         if (!materialGroups.has(groupKey)) {
           // Determine standard length based on material/size (typical pipe lengths: 20' or 21')
           const standardLength = this.getStandardLength(item.category, item.size, materialSpec);
-          
+
           materialGroups.set(groupKey, {
             size: item.size,
             category: item.category,
@@ -290,20 +368,20 @@ export class BomGridComponent implements OnInit, OnDestroy {
             standardLength,
           });
         }
-        
+
         const group = materialGroups.get(groupKey)!;
         const itemLength = item.length * item.quantity;
         group.totalLength += itemLength;
         group.totalQuantity += item.quantity;
         group.totalWeight += item.totalWeight || 0;
-        
+
         // Calculate full-length pieces needed
         if (group.standardLength) {
           group.fullLengths = Math.ceil(group.totalLength / group.standardLength);
         }
       }
     });
-    
+
     return {
       totalItems: items.length,
       totalQuantity,
@@ -315,7 +393,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       materialTotalsBySize: Array.from(materialGroups.values()),
     };
   });
-  
+
   /**
    * Get standard length for pipe/duct based on category and material
    * Standard pipe lengths: 20' or 21' depending on material type
@@ -338,41 +416,68 @@ export class BomGridComponent implements OnInit, OnDestroy {
       // Default to 20' for unknown materials
       return 20;
     }
-    
+
     if (category === 'Ductwork') {
       // Ductwork typically comes in 20' or 10' sections
       return 20;
     }
-    
+
     return 20; // Default
   }
-  
+
   // Work package options (computed from input)
   workPackageOptions = computed(() => [
     { value: 'all', label: 'All Work Packages' },
-    ...this.workPackages.map(wp => ({ value: wp.id, label: wp.name }))
+    ...this.workPackages().map((wp) => ({ value: wp.id, label: wp.name })),
   ]);
-  
+
   // Assembly options (computed from input - internally still called spools for data compatibility)
   spoolOptions = computed(() => [
     { value: 'all', label: 'All Assemblies' },
-    ...this.spools.map(sp => ({ value: sp.id, label: sp.name }))
+    ...this.spools().map((sp) => ({ value: sp.id, label: sp.name })),
   ]);
-  
+
   // Check if any filters are active
   hasActiveFilters = computed(() => {
-    return this.searchTerm() !== '' ||
-           this.filterCategory() !== 'all' ||
-           this.filterWorkPackage() !== 'all' ||
-           this.filterSpool() !== 'all' ||
-           this.filterStatus() !== 'all';
+    return (
+      this.searchTerm() !== '' ||
+      this.filterCategory() !== 'all' ||
+      this.filterWorkPackage() !== 'all' ||
+      this.filterSpool() !== 'all' ||
+      this.filterStatus() !== 'all'
+    );
   });
-  
+
   constructor() {
-    // Emit grid state changes whenever filters/sort change
-    // Note: effect() must be called in constructor (injection context)
+    // Sync items input to internal _items signal
     effect(() => {
-      // Access all state signals to trigger effect
+      this._items.set(this.items());
+    });
+
+    // Sync external selection input - apply when changed (with comparison to avoid loops)
+    let prevExternalIds: string[] = [];
+    effect(() => {
+      const value = this.externalSelectedItems();
+      const newIds = [...value.map((i) => i.id)].sort();
+      if (JSON.stringify(newIds) !== JSON.stringify(prevExternalIds)) {
+        prevExternalIds = newIds;
+        this.applyExternalSelection(value);
+      }
+    });
+
+    // Sync grid state input - apply when changed (with comparison to avoid loops)
+    effect(() => {
+      const value = this.gridState();
+      if (!value) return;
+      const valueString = JSON.stringify(value);
+      if (valueString !== this._lastAppliedStateString) {
+        this._lastAppliedStateString = valueString;
+        this.applyGridState(value);
+      }
+    });
+
+    // Emit grid state changes whenever filters/sort change
+    effect(() => {
       this.searchTerm();
       this.groupBy();
       this.filterCategory();
@@ -381,14 +486,13 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.filterStatus();
       this.sortColumn();
       this.sortDirection();
-      
-      // Only emit if not applying external state (avoid circular updates)
+
       if (!this.isApplyingExternalState) {
         this.emitGridState();
       }
     });
   }
-  
+
   ngOnInit(): void {
     // Load toolbar collapsed state from localStorage
     const saved = localStorage.getItem(STORAGE_KEYS.bomToolbarCollapsed);
@@ -396,7 +500,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.toolbarCollapsed.set(saved === 'true');
     }
   }
-  
+
   /**
    * Apply external selection (from viewer or parent component)
    * Programmatically selects rows in DevExtreme grid
@@ -407,44 +511,44 @@ export class BomGridComponent implements OnInit, OnDestroy {
       setTimeout(() => this.applyExternalSelection(items), UI_TIMING.short);
       return;
     }
-    
+
     const grid = this.dataGrid.instance;
-    
+
     // Get current selection to avoid unnecessary updates
     const currentSelectedKeys = grid.getSelectedRowKeys();
-    const newSelectedKeys = items.map(item => item.id);
-    
+    const newSelectedKeys = items.map((item) => item.id);
+
     // Check if selection actually changed
     const currentKeysSet = new Set(currentSelectedKeys);
     const newKeysSet = new Set(newSelectedKeys);
-    const keysEqual = currentKeysSet.size === newKeysSet.size && 
-                      [...currentKeysSet].every(key => newKeysSet.has(key));
-    
+    const keysEqual =
+      currentKeysSet.size === newKeysSet.size && [...currentKeysSet].every((key) => newKeysSet.has(key));
+
     if (keysEqual) {
       return;
     }
-    
+
     // Set guard to prevent emitting selection events back to parent
     this.isApplyingExternalSelection = true;
-    
+
     // Clear current selection
     grid.clearSelection();
-    
+
     // Select new rows
     if (newSelectedKeys.length > 0) {
       grid.selectRows(newSelectedKeys, false); // false = replace selection
     }
-    
+
     // Update local selectedItems signal to match
     this.selectedItems.set(items);
-    this.selectionUpdateTrigger.update(v => v + 1);
-    
+    this.selectionUpdateTrigger.update((v) => v + 1);
+
     // Reset guard after DevExtreme events settle
     setTimeout(() => {
       this.isApplyingExternalSelection = false;
     }, UI_TIMING.tiny);
   }
-  
+
   /**
    * Emit current grid state to parent
    */
@@ -457,36 +561,36 @@ export class BomGridComponent implements OnInit, OnDestroy {
       filterSpool: this.filterSpool(),
       filterStatus: this.filterStatus(),
       sortColumn: this.sortColumn(),
-      sortDirection: this.sortDirection()
+      sortDirection: this.sortDirection(),
     };
     this.gridStateChanged.emit(state);
   }
-  
+
   /**
    * Apply grid state from external source (BomStateService)
    */
   private applyGridState(state: BOMGridFilterState): void {
     this.isApplyingExternalState = true;
-    
+
     try {
       if (state.searchTerm !== undefined) this.searchTerm.set(state.searchTerm);
-      
+
       // Always apply groupBy, even if it's 'none' - this ensures grouping is cleared
       if (state.groupBy !== undefined) {
         this.groupBy.set(state.groupBy);
-        
+
         // Always call applyGrouping to ensure visual state matches signal state
         // applyGrouping() handles 'none' by clearing grouping
         this.applyGrouping();
       }
-      
+
       if (state.filterCategory !== undefined) this.filterCategory.set(state.filterCategory);
       if (state.filterWorkPackage !== undefined) this.filterWorkPackage.set(state.filterWorkPackage);
       if (state.filterSpool !== undefined) this.filterSpool.set(state.filterSpool);
       if (state.filterStatus !== undefined) this.filterStatus.set(state.filterStatus);
       if (state.sortColumn !== undefined) this.sortColumn.set(state.sortColumn);
       if (state.sortDirection !== undefined) this.sortDirection.set(state.sortDirection);
-      
+
       // Apply DevExtreme sort if available
       if (this.dataGrid?.instance && state.sortColumn) {
         this.dataGrid.instance.columnOption(state.sortColumn, 'sortOrder', state.sortDirection);
@@ -498,62 +602,56 @@ export class BomGridComponent implements OnInit, OnDestroy {
       }, UI_TIMING.immediate);
     }
   }
-  
+
   // Toggle toolbar collapsed state
   toggleToolbarCollapse(): void {
     const newState = !this.toolbarCollapsed();
     this.toolbarCollapsed.set(newState);
     localStorage.setItem(STORAGE_KEYS.bomToolbarCollapsed, newState.toString());
   }
-  
+
   // Event handlers
-  onSearchChange(event: any): void {
-    // Handle both direct string value and event object
-    let value: string;
-    if (typeof event === 'string') {
-      value = event;
-    } else {
-      value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail?.value ?? event?.detail ?? '';
-    }
+  onSearchChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.searchTerm.set(value);
     // State change will be emitted via effect in ngOnInit
   }
-  
-  onCategoryFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
+
+  onCategoryFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event) || 'all';
     this.filterCategory.set(value as BOMCategory | 'all');
     // State change will be emitted via effect in ngOnInit
   }
-  
-  onWorkPackageFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
+
+  onWorkPackageFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event) || 'all';
     this.filterWorkPackage.set(value);
     // State change will be emitted via effect in ngOnInit
   }
-  
-  onSpoolFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
+
+  onSpoolFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event) || 'all';
     this.filterSpool.set(value);
     // State change will be emitted via effect in ngOnInit
   }
-  
-  onStatusFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
+
+  onStatusFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event) || 'all';
     this.filterStatus.set(value as BOMItemStatus | 'all');
     // State change will be emitted via effect in ngOnInit
   }
-  
-  onGroupByChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'none';
+
+  onGroupByChange(event: CustomEvent<string> | Event): void {
+    const value = (extractModusValue(event) || 'none') as 'none' | 'category' | 'workPackage' | 'spool' | 'assembly';
     this.groupBy.set(value);
     this.applyGrouping();
     // State change will be emitted via effect in ngOnInit
   }
-  
+
   /**
    * Handle DevExtreme grid option changes (sorting, etc.)
    */
-  onGridOptionChanged(e: any): void {
+  onGridOptionChanged(e: GridOptionChangedEvent): void {
     if (e.name === 'sorting') {
       const sortInfo = e.value;
       if (Array.isArray(sortInfo) && sortInfo.length > 0) {
@@ -568,26 +666,33 @@ export class BomGridComponent implements OnInit, OnDestroy {
       // State change will be emitted via effect in ngOnInit
     }
   }
-  
-  onAutoSelectToggle(event?: any): void {
-    const checked = event?.detail?.checked ?? event?.target?.checked ?? !this.autoSelectEnabled;
-    this.autoSelectEnabled = checked; // Update local state
+
+  onAutoSelectToggle(event?: CustomEvent<boolean | { checked?: boolean }> | Event): void {
+    const detailChecked =
+      event instanceof CustomEvent
+        ? typeof event.detail === 'boolean'
+          ? event.detail
+          : event.detail?.checked
+        : undefined;
+    const targetChecked =
+      event && !(event instanceof CustomEvent) ? (event.target as HTMLInputElement | null)?.checked : undefined;
+    const checked = detailChecked ?? targetChecked ?? !this.autoSelectEnabled();
     this.autoSelectToggled.emit(checked);
   }
-  
+
   // Hover explanation handlers for "Link to 3D" toggle
   onLinkTo3DMouseEnter(): void {
     // Clear any existing timeout
     if (this.linkTo3DTooltipTimeout) {
       clearTimeout(this.linkTo3DTooltipTimeout);
     }
-    
+
     // Show hover explanation after 2 seconds (2000ms) - similar to toolbar
     this.linkTo3DTooltipTimeout = setTimeout(() => {
       this.linkTo3DTooltipVisible.set(true);
     }, 2000);
   }
-  
+
   onLinkTo3DMouseLeave(): void {
     // Clear timeout and hide hover explanation
     if (this.linkTo3DTooltipTimeout) {
@@ -596,51 +701,52 @@ export class BomGridComponent implements OnInit, OnDestroy {
     }
     this.linkTo3DTooltipVisible.set(false);
   }
-  
+
   ngOnDestroy(): void {
     // Clean up hover explanation timeout on destroy
     if (this.linkTo3DTooltipTimeout) {
       clearTimeout(this.linkTo3DTooltipTimeout);
     }
   }
-  
-  onDataLoadCountChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value;
-    this.dataLoadCountChanged.emit(+value);
+
+  onDataLoadCountChange(event: CustomEvent<number | string> | Event): void {
+    const value = extractModusNumberValue(event);
+    this.dataLoadCountChanged.emit(value);
   }
-  
+
   // Grid events
-  onRowClick(e: any): void {
+  onRowClick(e: GridRowClickEvent): void {
     const eventTarget = e.event?.target as HTMLElement;
-    
+
     // Check if click is on checkbox (selection column)
     const isCheckboxClick = e.column && (e.column.dataField === '_selection' || e.column.type === 'selection');
-    
+
     // Check if click is on expand/collapse column by checking the event target
-    const isExpandClick = eventTarget?.closest('.dx-command-expand') !== null || 
-                          eventTarget?.closest('.dx-datagrid-group-opened') !== null ||
-                          eventTarget?.closest('.dx-datagrid-group-closed') !== null;
-    
+    const isExpandClick =
+      eventTarget?.closest('.dx-command-expand') !== null ||
+      eventTarget?.closest('.dx-datagrid-group-opened') !== null ||
+      eventTarget?.closest('.dx-datagrid-group-closed') !== null;
+
     // Check if click is directly on checkbox element
-    const isDirectCheckboxClick = eventTarget?.closest('.dx-select-checkbox') !== null ||
-                                  eventTarget?.closest('.dx-checkbox') !== null;
-    
+    const isDirectCheckboxClick =
+      eventTarget?.closest('.dx-select-checkbox') !== null || eventTarget?.closest('.dx-checkbox') !== null;
+
     // Handle group row checkbox clicks
     if (e.rowType === 'group' && (isCheckboxClick || isDirectCheckboxClick)) {
-      this.onGroupRowCheckboxClick({ row: e, event: e.event });
+      this.onGroupRowCheckboxClick({ row: e as GridVisibleRow, event: e.event });
       return;
     }
-    
+
     // Let DevExtreme handle expand/collapse clicks naturally - don't interfere
     if (e.rowType === 'group' && isExpandClick) {
       return; // Let DevExtreme's built-in expand/collapse handle it
     }
-    
+
     // Ignore clicks on selection column for data rows
     if (isCheckboxClick || isDirectCheckboxClick) {
       return;
     }
-    
+
     // Handle group row clicks on other cells - toggle expand/collapse (only if not clicking checkbox or expand column)
     if (e.rowType === 'group') {
       if (e.isExpanded) {
@@ -650,33 +756,33 @@ export class BomGridComponent implements OnInit, OnDestroy {
       }
       return; // Don't emit itemSelected for group rows
     }
-    
+
     // Handle data row clicks - emit selected item
     if (e.data) {
       this.itemSelected.emit(e.data);
     }
   }
-  
-  onSelectionChanged(e: any): void {
+
+  onSelectionChanged(e: GridSelectionChangedEvent): void {
     if (!this.dataGrid?.instance) return;
-    
+
     // Skip if this was triggered by external selection (prevent loop)
     if (this.isApplyingExternalSelection) {
       return;
     }
-    
+
     const grid = this.dataGrid.instance;
     const selectedRowKeys = e.selectedRowKeys || [];
     const selectedRowsData = e.selectedRowsData || [];
-    
+
     // Check if any group rows are selected - if so, convert to child selection
-    const visibleRows = grid.getVisibleRows();
-    const groupRowsSelected: any[] = [];
+    const visibleRows = grid.getVisibleRows() as GridVisibleRow[];
+    const groupRowsSelected: GridVisibleRow[] = [];
     const dataRowsSelected: BOMItem[] = [];
-    
+
     // Separate group rows from data rows
-    selectedRowKeys.forEach((key: any) => {
-      const row = visibleRows.find(r => r.key === key);
+    selectedRowKeys.forEach((key) => {
+      const row = visibleRows.find((r) => r.key === key);
       if (row && row.rowType === 'group') {
         groupRowsSelected.push(row);
       } else {
@@ -686,18 +792,18 @@ export class BomGridComponent implements OnInit, OnDestroy {
         }
       }
     });
-    
+
     // If group rows are selected, select their children instead
     if (groupRowsSelected.length > 0) {
-      const allChildKeys: any[] = [];
-      
-      groupRowsSelected.forEach(groupRow => {
+      const allChildKeys: unknown[] = [];
+
+      groupRowsSelected.forEach((groupRow) => {
         const childKeys = this.getGroupChildrenKeys(groupRow.key, groupRow.groupIndex ?? 0);
         allChildKeys.push(...childKeys);
       });
-      
+
       // Deselect group rows and select their children
-      grid.deselectRows(groupRowsSelected.map(r => r.key));
+      grid.deselectRows(groupRowsSelected.map((r) => r.key));
       if (allChildKeys.length > 0) {
         grid.selectRows(allChildKeys, true); // preserve existing selections
       }
@@ -708,7 +814,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
     } else {
       // Normal selection - just data rows
       this.selectedItems.set(dataRowsSelected);
-      this.selectionUpdateTrigger.update(v => v + 1);
+      this.selectionUpdateTrigger.update((v) => v + 1);
       this.itemsSelected.emit(dataRowsSelected);
     }
 
@@ -720,15 +826,15 @@ export class BomGridComponent implements OnInit, OnDestroy {
     if (!this.dataGrid?.instance) return;
 
     const grid = this.dataGrid.instance;
-    const visibleRows = grid.getVisibleRows();
-    const groupRows = visibleRows.filter((row: any) => row.rowType === 'group');
+    const visibleRows = grid.getVisibleRows() as GridVisibleRow[];
+    const groupRows = visibleRows.filter((row) => row.rowType === 'group');
 
-    groupRows.forEach((groupRow: any) => {
+    groupRows.forEach((groupRow) => {
       // Get row element using the visibleRows array index (not groupRow.rowIndex)
       const visibleRowIndex = visibleRows.indexOf(groupRow);
       const rowElement = grid.getRowElement(visibleRowIndex);
       const element = Array.isArray(rowElement) ? rowElement[0] : rowElement;
-      
+
       if (!element) return;
 
       const checkbox = element.querySelector('.dx-select-checkbox') as HTMLElement | null;
@@ -737,39 +843,39 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.updateGroupCheckboxState(checkbox, groupRow.key, groupRow.groupIndex ?? 0);
     });
   }
-  
+
   // Check if a specific row is selected (reactive)
-  isRowSelected(key: any): boolean {
+  isRowSelected(key: unknown): boolean {
     // Access trigger to make this reactive
     this.selectionUpdateTrigger();
     if (!this.dataGrid?.instance) return false;
     return this.dataGrid.instance.isRowSelected(key);
   }
-  
+
   // Handle checkbox click for individual row
-  onSelectionCheckboxClick(cell: any, event: CustomEvent): void {
+  onSelectionCheckboxClick(cell: { key: unknown }, event: CustomEvent<boolean | { checked?: boolean }>): void {
     if (!this.dataGrid?.instance) return;
-    
+
     // Prevent row click event
     event.stopPropagation();
-    
-    const isChecked = event.detail?.checked ?? false;
+
+    const isChecked = typeof event.detail === 'boolean' ? event.detail : Boolean(event.detail?.checked);
     const rowKey = cell.key;
-    
+
     // Use DevExtreme's selection API
     if (isChecked) {
       this.dataGrid.instance.selectRows([rowKey], false);
     } else {
       this.dataGrid.instance.deselectRows([rowKey]);
     }
-    
+
     // Update selection state immediately
     const selectedRows = this.dataGrid.instance.getSelectedRowsData() as BOMItem[];
     this.selectedItems.set(selectedRows);
-    this.selectionUpdateTrigger.update(v => v + 1); // Trigger reactivity
+    this.selectionUpdateTrigger.update((v) => v + 1); // Trigger reactivity
     this.itemsSelected.emit(selectedRows);
   }
-  
+
   // Check if all rows are selected (reactive)
   isAllSelected(): boolean {
     // Access trigger to make this reactive
@@ -777,101 +883,99 @@ export class BomGridComponent implements OnInit, OnDestroy {
     if (!this.dataGrid?.instance) return false;
     const visibleRows = this.dataGrid.instance.getVisibleRows();
     if (visibleRows.length === 0) return false;
-    
-    const visibleDataRows = visibleRows.filter(row => row.rowType === 'data');
+
+    const visibleDataRows = visibleRows.filter((row) => row.rowType === 'data');
     if (visibleDataRows.length === 0) return false;
-    
+
     // Check if all visible data rows are selected
-    return visibleDataRows.every(row => this.dataGrid.instance.isRowSelected(row.key));
+    return visibleDataRows.every((row) => this.dataGrid.instance.isRowSelected(row.key));
   }
-  
+
   // Check if selection is indeterminate (some but not all selected) (reactive)
   isIndeterminate(): boolean {
     // Access trigger to make this reactive
     this.selectionUpdateTrigger();
     if (!this.dataGrid?.instance) return false;
     const visibleRows = this.dataGrid.instance.getVisibleRows();
-    const visibleDataRows = visibleRows.filter(row => row.rowType === 'data');
-    
+    const visibleDataRows = visibleRows.filter((row) => row.rowType === 'data');
+
     if (visibleDataRows.length === 0) return false;
-    
-    const selectedCount = visibleDataRows.filter(row => 
-      this.dataGrid.instance.isRowSelected(row.key)
-    ).length;
-    
+
+    const selectedCount = visibleDataRows.filter((row) => this.dataGrid.instance.isRowSelected(row.key)).length;
+
     return selectedCount > 0 && selectedCount < visibleDataRows.length;
   }
-  
+
   // Handle select all checkbox click
   onSelectAllClick(event: CustomEvent): void {
     if (!this.dataGrid?.instance) return;
-    
+
     // Prevent default behavior
     event.stopPropagation();
-    
+
     const isChecked = event.detail?.checked ?? false;
     const visibleRows = this.dataGrid.instance.getVisibleRows();
-    const visibleDataRows = visibleRows.filter(row => row.rowType === 'data');
-    const rowKeys = visibleDataRows.map(row => row.key);
-    
+    const visibleDataRows = visibleRows.filter((row) => row.rowType === 'data');
+    const rowKeys = visibleDataRows.map((row) => row.key);
+
     if (isChecked) {
       // Select all visible rows
       this.dataGrid.instance.selectRows(rowKeys, false);
-        } else {
+    } else {
       // Deselect all visible rows
       this.dataGrid.instance.deselectRows(rowKeys);
     }
-    
+
     // Update selection state immediately
     const selectedRows = this.dataGrid.instance.getSelectedRowsData() as BOMItem[];
     this.selectedItems.set(selectedRows);
-    this.selectionUpdateTrigger.update(v => v + 1); // Trigger reactivity
+    this.selectionUpdateTrigger.update((v) => v + 1); // Trigger reactivity
     this.itemsSelected.emit(selectedRows);
   }
-  
-  onRowPrepared(e: any): void {
+
+  onRowPrepared(e: RowPreparedEvent): void {
     if (e.rowType === 'group') {
       // DevExtreme handles expand/collapse functionality automatically
       // We just need to ensure the icons are styled correctly (done in CSS)
-      
+
       // Ensure checkbox exists in group row selection column
       const selectCell = e.rowElement.querySelector('td.dx-command-select');
       if (selectCell && this.dataGrid?.instance) {
         // Check if checkbox already exists
         let checkbox = selectCell.querySelector('.dx-select-checkbox');
-        
+
         // If no checkbox exists, create one manually
         if (!checkbox) {
           // Create the checkbox structure that DevExtreme uses
           checkbox = document.createElement('div');
           checkbox.className = 'dx-select-checkbox dx-checkbox';
-          
+
           const checkboxIcon = document.createElement('span');
           checkboxIcon.className = 'dx-checkbox-icon';
           checkbox.appendChild(checkboxIcon);
-          
+
           selectCell.appendChild(checkbox);
-          
+
           // Attach click handler
           checkbox.addEventListener('click', (event) => {
             event.stopPropagation(); // Prevent row click
-            this.onGroupRowCheckboxClick({ 
-              row: { 
-                rowType: 'group', 
-                key: e.key, 
-                groupIndex: e.groupIndex ?? 0 
-              }, 
-              event: event 
+            this.onGroupRowCheckboxClick({
+              row: {
+                rowType: 'group',
+                key: e.key,
+                groupIndex: e.groupIndex ?? 0,
+              },
+              event: event,
             });
           });
         }
-        
+
         // Update checkbox state
-        this.updateGroupCheckboxState(checkbox, e.key, e.groupIndex ?? 0);
+        this.updateGroupCheckboxState(checkbox as HTMLElement, e.key, e.groupIndex ?? 0);
       }
     }
   }
-  
+
   // Actions
   exportToCSV(): void {
     this.exportRequested.emit('csv');
@@ -880,21 +984,21 @@ export class BomGridComponent implements OnInit, OnDestroy {
   exportToExcel(): void {
     this.exportRequested.emit('excel');
   }
-  
+
   createAssembly(): void {
     const selected = this.selectedItems();
     if (selected.length > 0) {
       this.createAssemblyRequested.emit(selected);
     }
   }
-  
+
   createWorkPackage(): void {
     const selected = this.selectedItems();
     if (selected.length > 0) {
       this.createWorkPackageRequested.emit(selected);
     }
   }
-  
+
   clearFilters(): void {
     this.searchTerm.set('');
     this.filterCategory.set('all');
@@ -902,46 +1006,47 @@ export class BomGridComponent implements OnInit, OnDestroy {
     this.filterSpool.set('all');
     this.filterStatus.set('all');
     this.groupBy.set('none');
-    
+
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.clearFilter();
       this.dataGrid.instance.clearGrouping();
     }
   }
-  
+
   // Toggle column chooser
   toggleColumnChooser(): void {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.showColumnChooser();
-      
+
       // Add close button after a small delay to ensure DOM is ready
       setTimeout(() => this.addCloseButtonToColumnChooser(), UI_TIMING.medium);
     }
   }
-  
+
   // Hide column chooser
   hideColumnChooser(): void {
     if (this.dataGrid?.instance) {
       this.dataGrid.instance.hideColumnChooser();
     }
   }
-  
+
   // Add close button to column chooser
   // Replace DevExtreme close icon with Modus icon
   private addCloseButtonToColumnChooser(): void {
     // Try multiple times with different selectors
     const tryReplaceIcon = (attempt: number = 0) => {
       if (attempt > 5) return; // Max 5 attempts
-      
+
       // Find the column chooser popup
-      const popup = document.querySelector('.dx-popup-wrapper.dx-datagrid-column-chooser-mode-drag') ||
-                    document.querySelector('.dx-overlay-wrapper.dx-popup-wrapper');
-      
+      const popup =
+        document.querySelector('.dx-popup-wrapper.dx-datagrid-column-chooser-mode-drag') ||
+        document.querySelector('.dx-overlay-wrapper.dx-popup-wrapper');
+
       if (!popup) {
         setTimeout(() => tryReplaceIcon(attempt + 1), UI_TIMING.tiny);
         return;
       }
-      
+
       // Try multiple selectors for the close icon
       let closeIcon = popup.querySelector('.dx-icon-close') as HTMLElement;
       if (!closeIcon) {
@@ -953,12 +1058,12 @@ export class BomGridComponent implements OnInit, OnDestroy {
       if (!closeIcon) {
         closeIcon = popup.querySelector('.dx-button-content .dx-icon') as HTMLElement;
       }
-      
+
       if (!closeIcon) {
         setTimeout(() => tryReplaceIcon(attempt + 1), UI_TIMING.tiny);
         return;
       }
-      
+
       // Replace with Modus icon
       closeIcon.className = 'modus-icons';
       closeIcon.textContent = 'close';
@@ -967,57 +1072,57 @@ export class BomGridComponent implements OnInit, OnDestroy {
       closeIcon.style.display = 'inline-block';
       closeIcon.style.lineHeight = '1';
     };
-    
+
     tryReplaceIcon();
   }
-  
+
   // Add close button to column chooser when it's initialized
-  onColumnChooserInitialized(e: any): void {
+  onColumnChooserInitialized(_e: unknown): void {
     // Wait a bit for DOM to be ready, then replace the icon
     setTimeout(() => {
       this.addCloseButtonToColumnChooser();
     }, UI_TIMING.short);
   }
-  
+
   // Grouping
   private applyGrouping(): void {
     if (!this.dataGrid?.instance) return;
-    
+
     const grid = this.dataGrid.instance;
     grid.clearGrouping();
-    
+
     const groupByField = this.groupBy();
     if (groupByField === 'none') return;
-    
+
     const fieldMapping: Record<string, string> = {
-      'category': 'category',
-      'workPackage': 'workPackageName',
-      'spool': 'spoolName',
-      'assembly': 'assemblyName',
+      category: 'category',
+      workPackage: 'workPackageName',
+      spool: 'spoolName',
+      assembly: 'assemblyName',
     };
-    
+
     const dataField = fieldMapping[groupByField];
-    
+
     if (dataField) {
       grid.columnOption(dataField, 'groupIndex', 0);
     }
-    
+
     // Add close buttons to group panel items after a small delay
     setTimeout(() => this.addCloseButtonsToGroupPanelItems(), UI_TIMING.short);
   }
-  
+
   /**
    * Add close buttons to group panel items to allow removing from grouping
    */
   private addCloseButtonsToGroupPanelItems(): void {
     const groupPanelItems = document.querySelectorAll('.dx-group-panel-item');
-    
+
     groupPanelItems.forEach((item: Element) => {
       // Check if close button already exists
       if (item.querySelector('.group-panel-close-btn')) {
         return;
       }
-      
+
       // Create close button
       const closeBtn = document.createElement('span');
       closeBtn.className = 'group-panel-close-btn modus-icons';
@@ -1031,7 +1136,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
         transition: opacity 0.15s;
         vertical-align: middle;
       `;
-      
+
       // Hover effect
       closeBtn.addEventListener('mouseenter', () => {
         closeBtn.style.opacity = '1';
@@ -1039,65 +1144,66 @@ export class BomGridComponent implements OnInit, OnDestroy {
       closeBtn.addEventListener('mouseleave', () => {
         closeBtn.style.opacity = '0.7';
       });
-      
+
       // Click handler to remove grouping
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
-        
+
         // Get the column name from the group panel item
         const columnName = item.textContent?.replace('close', '').trim();
-        
+
         // Clear grouping
         if (this.dataGrid?.instance) {
           this.dataGrid.instance.clearGrouping();
           this.groupBy.set('none');
-          
+
           // Emit state change
           this.emitGridState();
         }
       });
-      
+
       item.appendChild(closeBtn);
     });
   }
-  
+
   /**
    * Called when grid content is ready - add close buttons to group panel items
    */
-  onContentReady(e: any): void {
+  onContentReady(_e: unknown): void {
     // Add close buttons to any existing group panel items
     setTimeout(() => this.addCloseButtonsToGroupPanelItems(), UI_TIMING.tiny);
   }
-  
+
   // Get all child row keys for a group
-  getGroupChildrenKeys(groupKey: any, groupIndex: number): any[] {
+  getGroupChildrenKeys(groupKey: unknown, groupIndex: number): unknown[] {
     if (!this.dataGrid?.instance) return [];
-    
+
     const grid = this.dataGrid.instance;
-    
+
     // ALWAYS use dataSource approach to get ALL children, regardless of expand/collapse state or scroll position.
     // getVisibleRows() only returns rows in the viewport, so it misses scrolled-out children.
-    const columns = grid.getVisibleColumns();
-    const groupedColumns = columns.filter((col: any) => col.groupIndex >= 0)
-      .sort((col1: any, col2: any) => col1.groupIndex - col2.groupIndex);
-    
+    const columns = grid.getVisibleColumns() as GridColumnLike[];
+    const groupedColumns = columns
+      .filter((col) => (col.groupIndex ?? -1) >= 0)
+      .sort((col1, col2) => (col1.groupIndex ?? -1) - (col2.groupIndex ?? -1));
+
     if (groupedColumns.length <= groupIndex) {
       return [];
     }
-    
-    const groupColumn = groupedColumns[groupIndex] as any;
+
+    const groupColumn = groupedColumns[groupIndex];
     const groupField = groupColumn?.selector || groupColumn?.dataField;
-    
+
     if (!groupField) {
       return [];
     }
-    
+
     // IMPORTANT: `grid.getDataSource().items()` can return grouped nodes when grouping is enabled.
     // Our grid input `[dataSource]="filteredItems()"` is already the flat, filtered list, so use it
     // to reliably find ALL children regardless of scroll position or expand/collapse state.
-    const allItems: any[] = this.filteredItems?.() ?? [];
-    
+    const allItems: BOMItem[] = this.filteredItems?.() ?? [];
+
     // Filter items that match the group key.
     //
     // DevExtreme group keys can be arrays representing the full group path,
@@ -1105,53 +1211,58 @@ export class BomGridComponent implements OnInit, OnDestroy {
     // We need to match the item against the group path up to `groupIndex`.
     const groupKeyPath = Array.isArray(groupKey) ? groupKey : [groupKey];
 
-    const matchingItems = allItems.filter((item: any) => {
+    const matchingItems = allItems.filter((item) => {
       for (let level = 0; level <= groupIndex; level++) {
         const expectedValue = groupKeyPath[level];
-        const levelColumn = groupedColumns[level] as any;
+        const levelColumn = groupedColumns[level];
         const levelField = levelColumn?.selector || levelColumn?.dataField;
 
         if (!levelField) return false;
 
-        const itemValue = typeof levelField === 'function' ? levelField(item) : item[levelField];
+        const itemValue =
+          typeof levelField === 'function'
+            ? levelField(item)
+            : typeof levelField === 'string'
+              ? (item as unknown as Record<string, unknown>)[levelField]
+              : undefined;
         if (JSON.stringify(itemValue) !== JSON.stringify(expectedValue)) return false;
       }
 
       return true;
     });
-    
-    const keys = matchingItems.map((item: any) => grid.keyOf(item));
-    
+
+    const keys = matchingItems.map((item) => grid.keyOf(item));
+
     return keys;
   }
-  
+
   // Handle group row checkbox click - select/deselect all children
-  onGroupRowCheckboxClick(e: any): void {
+  onGroupRowCheckboxClick(e: GroupRowCheckboxEvent): void {
     if (!this.dataGrid?.instance) return;
-    
+
     // Prevent row click event
     if (e.event) {
       e.event.stopPropagation();
       e.event.preventDefault();
     }
-    
+
     const grid = this.dataGrid.instance;
     const row = e.row;
-    
+
     // Only handle group rows
     if (row.rowType !== 'group') return;
-    
+
     const groupKey = row.key;
     const groupIndex = row.groupIndex ?? 0;
-    
+
     // Get all child keys for this group
     const childKeys = this.getGroupChildrenKeys(groupKey, groupIndex);
-    
+
     if (childKeys.length === 0) return;
-    
+
     // Check if group is currently selected (all children selected)
     const isCurrentlySelected = this.isGroupFullySelected(groupKey, groupIndex);
-    
+
     if (isCurrentlySelected) {
       // Deselect all children
       grid.deselectRows(childKeys);
@@ -1159,18 +1270,18 @@ export class BomGridComponent implements OnInit, OnDestroy {
       // Select all children - use preserve=true to add to existing selection instead of replacing
       grid.selectRows(childKeys, true); // preserve=true: add to existing selection
     }
-    
+
     // Don't update state here - let onSelectionChanged handle it.
     // DevExtreme will emit onSelectionChanged after selectRows/deselectRows,
     // and that handler will update selectedItems and call updateAllGroupSelectionCheckboxes.
     // This avoids race conditions where getSelectedRowsData() is called before DevExtreme updates its state.
   }
-  
+
   // Helper method to update group checkbox state
-  private updateGroupCheckboxState(checkbox: HTMLElement, groupKey: any, groupIndex: number): void {
+  private updateGroupCheckboxState(checkbox: HTMLElement, groupKey: unknown, groupIndex: number): void {
     const isFullySelected = this.isGroupFullySelected(groupKey, groupIndex);
     const isPartiallySelected = this.isGroupPartiallySelected(groupKey, groupIndex);
-    
+
     // Update checkbox classes to reflect state
     if (isFullySelected) {
       checkbox.classList.add('dx-checkbox-checked');
@@ -1182,44 +1293,44 @@ export class BomGridComponent implements OnInit, OnDestroy {
       checkbox.classList.remove('dx-checkbox-checked');
       checkbox.classList.remove('dx-checkbox-indeterminate');
     }
-    
+
     // Force a reflow to ensure CSS is applied
     void checkbox.offsetHeight;
   }
-  
+
   // Check if all children in a group are selected
-  isGroupFullySelected(groupKey: any, groupIndex: number): boolean {
+  isGroupFullySelected(groupKey: unknown, groupIndex: number): boolean {
     if (!this.dataGrid?.instance) return false;
-    
+
     const childKeys = this.getGroupChildrenKeys(groupKey, groupIndex);
     if (childKeys.length === 0) return false;
-    
+
     const grid = this.dataGrid.instance;
-    return childKeys.every(key => grid.isRowSelected(key));
+    return childKeys.every((key) => grid.isRowSelected(key));
   }
-  
+
   // Check if some (but not all) children in a group are selected
-  isGroupPartiallySelected(groupKey: any, groupIndex: number): boolean {
+  isGroupPartiallySelected(groupKey: unknown, groupIndex: number): boolean {
     if (!this.dataGrid?.instance) return false;
-    
+
     const childKeys = this.getGroupChildrenKeys(groupKey, groupIndex);
     if (childKeys.length === 0) return false;
-    
+
     const grid = this.dataGrid.instance;
-    const selectedCount = childKeys.filter(key => grid.isRowSelected(key)).length;
-    
+    const selectedCount = childKeys.filter((key) => grid.isRowSelected(key)).length;
+
     return selectedCount > 0 && selectedCount < childKeys.length;
   }
-  
+
   // Status badge color (legacy - keeping for reference)
   getStatusColor(status: BOMItemStatus): string {
     const colors: Record<BOMItemStatus, string> = {
-      'pending': '#6a6e79',
-      'validated': '#0063a3',
-      'approved': '#1e8e3e',
-      'fabricated': '#e49325',
-      'shipped': '#8e44ad',
-      'installed': '#27ae60',
+      pending: '#6a6e79',
+      validated: '#0063a3',
+      approved: '#1e8e3e',
+      fabricated: '#e49325',
+      shipped: '#8e44ad',
+      installed: '#27ae60',
     };
     return colors[status] || '#6a6e79';
   }
@@ -1227,62 +1338,62 @@ export class BomGridComponent implements OnInit, OnDestroy {
   // Status badge Modus color mapping
   getStatusBadgeColor(status: BOMItemStatus): string {
     const colorMap: Record<BOMItemStatus, string> = {
-      'pending': 'tertiary',
-      'validated': 'primary',
-      'approved': 'success',
-      'fabricated': 'warning',
-      'shipped': 'secondary',
-      'installed': 'success',
+      pending: 'tertiary',
+      validated: 'primary',
+      approved: 'success',
+      fabricated: 'warning',
+      shipped: 'secondary',
+      installed: 'success',
     };
     return colorMap[status] || 'tertiary';
   }
-  
+
   // Category icon
   getCategoryIcon(category: BOMCategory): string {
     const icons: Record<string, string> = {
-      'Pipe': 'horizontal_rule',
-      'Fitting': 'settings',
-      'Valve': 'tune',
-      'Flange': 'radio_button_unchecked',
-      'Support': 'support',
+      Pipe: 'horizontal_rule',
+      Fitting: 'settings',
+      Valve: 'tune',
+      Flange: 'radio_button_unchecked',
+      Support: 'support',
       'Structural Column': 'view_column',
       'Structural Framing': 'crop_square',
       'Structural Connection': 'link',
-      'Plate': 'crop_landscape',
-      'Fastener': 'push_pin',
+      Plate: 'crop_landscape',
+      Fastener: 'push_pin',
     };
     return icons[category] || 'category';
   }
-  
+
   // Format helpers
   formatWeight(value: number | undefined): string {
     if (value === undefined || value === null) return '-';
     return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb`;
   }
-  
+
   formatCurrency(value: number | undefined): string {
     if (value === undefined || value === null) return '-';
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
   }
-  
+
   // Group totals formatting
-  formatGroupQuantity(e: any): string {
+  formatGroupQuantity(e: { value?: number }): string {
     const value = e.value ?? 0;
     return value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
   }
-  
-  formatGroupWeight(e: any): string {
+
+  formatGroupWeight(e: { value?: number }): string {
     const value = e.value ?? 0;
     return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb`;
   }
-  
-  formatGroupCount(e: any): string {
+
+  formatGroupCount(e: { value?: number }): string {
     const value = e.value ?? 0;
     return `(${value.toLocaleString('en-US')})`;
   }
-  
+
   // Custom summary calculation
-  calculateSummary(options: any): void {
+  calculateSummary(options: SummaryOptions): void {
     if (options.name === 'totalWeight') {
       if (options.summaryProcess === 'start') {
         options.totalValue = 0;
@@ -1298,22 +1409,21 @@ export class BomGridComponent implements OnInit, OnDestroy {
       }
     }
   }
-  
+
   // Get material from properties
   getMaterial(rowData: BOMItem): string {
     return (rowData.properties?.['material'] as string) || '-';
   }
-  
+
   // Helper: Get work package name by ID
   getWorkPackageName(id: string): string {
-    const wp = this.workPackages.find(w => w.id === id);
+    const wp = this.workPackages().find((w) => w.id === id);
     return wp?.name || id;
   }
-  
+
   // Helper: Get spool/assembly name by ID
   getSpoolName(id: string): string {
-    const spool = this.spools.find(s => s.id === id);
+    const spool = this.spools().find((s) => s.id === id);
     return spool?.name || id;
   }
 }
-

@@ -5,4 +5,3 @@ export const projectsConfig: ProjectsConfig = {
   connectURI: environment.connectURI,
   connectLicensesURI: environment.connectLicensesURI,
 };
-

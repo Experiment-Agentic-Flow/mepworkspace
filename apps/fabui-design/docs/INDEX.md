@@ -89,22 +89,26 @@ This directory contains technical documentation, troubleshooting guides, and imp
 ## 🔍 Quick Links by Topic
 
 ### 3D Viewer
+
 - [3D Viewer Black Screen Fix](./3D-VIEWER-BLACK-SCREEN-FIX.md)
 - [3D Viewer Service Refactor](./3d-viewer-service-refactor-summary.md)
 - [Viewer Toolbar Overflow Fix](./VIEWER_TOOLBAR_OVERFLOW_FIX.md)
 - [IFC Model Loading Investigation](./ifc-model-loading-investigation.md)
 
 ### BOM Feature
+
 - [BOM Implementation Guide](./BOM_FEATURE_IMPLEMENTATION_GUIDE.md)
 - [BOM Implementation Checklist](./BOM_IMPLEMENTATION_CHECKLIST.md)
 
 ### Responsive Design
+
 - [Responsive Design Guide](./responsive-design-guide.md)
 - [Responsive Layout Diagrams](./responsive-layout-diagrams.md)
 - [Responsive Quick Reference](./responsive-quick-reference.md)
 - [Mobile Page Headers](./mobile-responsive-page-headers.md)
 
 ### Testing
+
 - [Angular 18 Testing Guide](./angular18-testing-guide.md)
 - [Unit Testing Guide](./unit-testing-guide.md)
 - [Unit Testing Integration Notes](./unit-testing-integration-notes.md)
