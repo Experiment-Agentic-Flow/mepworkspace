@@ -54,7 +54,7 @@ import { EnvironmentInjector, inject } from '@angular/core';
 import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { Observable } from 'rxjs';
+import { Observable, take } from 'rxjs';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -307,7 +307,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-        this.loadUserSettingsRepriceFields().subscribe((fields) => {
+        this.loadUserSettingsRepriceFields().pipe(take(1)).subscribe((fields) => {
           let data: { repriceMode: RepriceMode, selectedFields: string[] } = { 
             repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, 
             selectedFields: fields 
@@ -394,7 +394,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-        this.loadUserSettingsRepriceFields().subscribe((fields) => {
+        this.loadUserSettingsRepriceFields().pipe(take(1)).subscribe((fields) => {
           let data: { repriceMode: RepriceMode, selectedFields: string[] } = { 
             repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems,
             selectedFields: fields 
