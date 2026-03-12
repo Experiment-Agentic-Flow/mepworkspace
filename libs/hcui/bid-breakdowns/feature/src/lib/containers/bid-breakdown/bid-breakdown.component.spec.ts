@@ -1,12 +1,12 @@
 import { provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BidBreakdownViewComponent } from './bid-breakdown-view.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';;
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { MockService } from 'ng-mocks';
+import { BidBreakdownComponent } from './bid-breakdown.component';
 
-describe('BidBreakdownViewComponent', () => {
-  let component: BidBreakdownViewComponent;
-  let fixture: ComponentFixture<BidBreakdownViewComponent>;
+describe('BidBreakdownComponent', () => {
+  let component: BidBreakdownComponent;
+  let fixture: ComponentFixture<BidBreakdownComponent>;
   let bidBreakdownFacade: BidBreakdownFacade;
 
   beforeEach(async () => {
@@ -15,11 +15,11 @@ describe('BidBreakdownViewComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [BidBreakdownViewComponent],
+      imports: [BidBreakdownComponent],
       providers: [provideZoneChangeDetection(), { provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(BidBreakdownViewComponent);
+    fixture = TestBed.createComponent(BidBreakdownComponent);
     component = fixture.componentInstance;
   });
 

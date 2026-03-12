@@ -7,12 +7,12 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { BidBreakdownViewGridColumnDefinition } from './bid-breakdown-view-grid-column-definition';
-import { BidBreakdownViewGridConfig } from './bid-breakdown-view-grid-config';
+import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
+import { BidBreakdownGridConfig } from './bid-breakdown-grid-config';
 
-describe('BidBreakdownViewGridConfig', () => {
-  let service: BidBreakdownViewGridConfig;
-  let mockColumnDefinition: BidBreakdownViewGridColumnDefinition;
+describe('BidBreakdownGridConfig', () => {
+  let service: BidBreakdownGridConfig;
+  let mockColumnDefinition: BidBreakdownGridColumnDefinition;
   let mockRegionService: RegionService;
   let mockApplicationSettingsApi: ApplicationSettingsApi;
   let mockTranslocoService: TranslocoService;
@@ -53,7 +53,7 @@ describe('BidBreakdownViewGridConfig', () => {
   ];
 
   beforeEach(() => {
-    mockColumnDefinition = MockService(BidBreakdownViewGridColumnDefinition, {
+    mockColumnDefinition = MockService(BidBreakdownGridColumnDefinition, {
       getColumns: jest.fn(() => mockColumns),
     });
     spyOnAllFunctions(mockColumnDefinition);
@@ -85,8 +85,8 @@ describe('BidBreakdownViewGridConfig', () => {
         }),
       ],
       providers: [
-        BidBreakdownViewGridConfig,
-        { provide: BidBreakdownViewGridColumnDefinition, useValue: mockColumnDefinition },
+        BidBreakdownGridConfig,
+        { provide: BidBreakdownGridColumnDefinition, useValue: mockColumnDefinition },
         { provide: RegionService, useValue: mockRegionService },
         { provide: ApplicationSettingsApi, useValue: mockApplicationSettingsApi },
         { provide: TranslocoService, useValue: mockTranslocoService },
@@ -94,7 +94,7 @@ describe('BidBreakdownViewGridConfig', () => {
       ],
     });
 
-    service = TestBed.inject(BidBreakdownViewGridConfig);
+    service = TestBed.inject(BidBreakdownGridConfig);
   });
 
   it('should be created', () => {
@@ -201,7 +201,7 @@ describe('BidBreakdownViewGridConfig', () => {
       expect(gridOptions.noDataInfoGraphic.imageSrc).toBe('');
       expect(gridOptions.noDataInfoGraphic.message).toBe(''); // Message managed by component template
       expect(gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
-      expect(transaltionSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.noDataTitle');
+      expect(transaltionSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownGrid.noDataTitle');
     });
 
     [
@@ -257,10 +257,10 @@ describe('BidBreakdownViewGridConfig', () => {
       expect(allocateCostButton?.templateCssClass).toBe('theme-button-primary-outline');
 
       expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownViewGrid.allocateCost'
+        'bidBreakdownFeature.bidBreakdownGrid.allocateCost'
       );
       expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownViewGrid.allocateCostTooltip'
+        'bidBreakdownFeature.bidBreakdownGrid.allocateCostTooltip'
       );
 
       const navigateSpy = jest.spyOn(mockRouter, 'navigate');

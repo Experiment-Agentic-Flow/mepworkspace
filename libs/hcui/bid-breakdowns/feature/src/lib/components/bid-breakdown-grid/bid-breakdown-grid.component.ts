@@ -5,28 +5,28 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { RouterLink } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule } from '@jsverse/transloco';
-import { BidBreakdownViewGridColumnDefinition } from './configuration/bid-breakdown-view-grid-column-definition';
-import { BidBreakdownViewGridConfig } from './configuration/bid-breakdown-view-grid-config';
+import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
+import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
-  selector: 'mep-bid-breakdown-view-grid',
-  templateUrl: './bid-breakdown-view-grid.component.html',
-  styleUrls: ['./bid-breakdown-view-grid.component.scss'],
+  selector: 'mep-bid-breakdown-grid',
+  templateUrl: './bid-breakdown-grid.component.html',
+  styleUrls: ['./bid-breakdown-grid.component.scss'],
   standalone: true,
   imports: [CommonModule, RouterLink, TranslocoModule, SharedUserInterfaceMepGridModule],
-  providers: [BidBreakdownViewGridConfig, BidBreakdownViewGridColumnDefinition],
+  providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
-export class BidBreakdownViewGridComponent implements OnInit {
+export class BidBreakdownGridComponent implements OnInit {
   data = input<BidBreakdownView[]>([]);
-  
+
   @ViewChild(MEPGridComponent) mepGrid!: MEPGridComponent;
   @ViewChild('noDataMessageTemplate', { static: true }) noDataMessageTemplate?: TemplateRef<any>;
   @ViewChild('downloadBidBreakdownTemplate', { static: true }) downloadBidBreakdownTemplate: TemplateRef<void>;
 
-  private readonly gridConfig = inject(BidBreakdownViewGridConfig);
+  private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly exportService = inject(BidBreakdownExportService);
   private readonly estimatesApi = inject(EstimatesApi);
@@ -41,7 +41,7 @@ export class BidBreakdownViewGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.gridOptions = this.gridConfig.getGridOptions(this.noDataMessageTemplate, this.downloadBidBreakdownTemplate);
-    this.gridOptions.stateStoring.storageKey = `bid-breakdown-view-grid-user-state-${this.authenticateApi.userId()}`;
+    this.gridOptions.stateStoring.storageKey = `bid-breakdown-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.dataSource = this.data();
   }
 
