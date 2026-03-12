@@ -87,18 +87,15 @@
     </div>
 
     <div *dxTemplate="let cellData of 'statusCell'">
-      <modus-wc-badge custom-class="" [variant]="'outlined'" [size]="'md'" [color]="getStatusColor(cellData.value)">{{
-        cellData.value
-      }}</modus-wc-badge>
+      <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
+        <span class="pn-txt-ellipsis">{{ ('projects.status.' + cellData.value) | transloco}}</span>
+      </modus-wc-badge>
     </div>
 
     <div *dxTemplate="let cellData of 'priorityCell'">
-      <modus-wc-icon
-        [name]="getPriorityIcon(cellData.value)"
-        [size]="'md'"
-        custom-class="getPriorityColor(cellData.value)"
-      >
-      </modus-wc-icon>
+      <modus-wc-badge size="sm" color="{{ getPriorityColor(cellData.value) }}" variant="text">
+        <span class="pn-txt-ellipsis">{{ ('projects.priority.' + cellData.value) | transloco}}</span>
+      </modus-wc-badge>
     </div>
 
     <div *dxTemplate="let cellData of 'editCell'">
@@ -211,10 +208,10 @@
         <div class="project-list__list-actions">
           <div class="project-list__list-actions--top">
             <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-              <span class="pn-txt-ellipsis">{{ item.status }}</span>
+              <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
             </modus-wc-badge>
             <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-              <span class="pn-txt-ellipsis">{{ item.priority }}</span>
+              <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
             </modus-wc-badge>
           </div>
           <div class="project-list__list-actions--bottom"></div>
@@ -322,10 +319,10 @@
             </div>
             <div class="project-list__card-actions">
               <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-                <span class="pn-txt-ellipsis">{{ item.status }}</span>
+                <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
               </modus-wc-badge>
               <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-                <span class="pn-txt-ellipsis">{{ item.priority }}</span>
+                <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
               </modus-wc-badge>
             </div>
           </div>

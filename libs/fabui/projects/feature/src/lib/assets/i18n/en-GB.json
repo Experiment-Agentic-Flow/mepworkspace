@@ -82,17 +82,19 @@
   "status": {
     "all": "All Status",
     "unknown": "Unknown",
-    "ACTIVE": "Active",
-    "COMPLETED": "Completed",
-    "ON_HOLD": "On Hold",
-    "PLANNING": "Planning"
+    "active": "Active",
+    "completed": "Completed",
+    "on-hold": "On Hold",
+    "planning": "Planning",
+    "pending": "Pending",
+    "in-progress": "In Progress"
   },
   "priority": {
     "all": "All Priority",
-    "CRITICAL": "Critical",
-    "HIGH": "High",
-    "MEDIUM": "Medium",
-    "LOW": "Low"
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
   },
   "common": {
     "unassigned": "Unassigned",
