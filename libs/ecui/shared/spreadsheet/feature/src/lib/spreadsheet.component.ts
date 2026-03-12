@@ -519,7 +519,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     this.userAppSettingManager.getSettingByKeys(
         FieldPath.nameof<UserDataModelValue>("application"),
         FieldPath.nameof<UserAppSettingsApplication>("dontAskClipboardFireFox")
-    ).subscribe((dontAskClipboardFireFox) => {
+    ).pipe(take(1)).subscribe((dontAskClipboardFireFox) => {
       if (!dontAskClipboardFireFox)
         this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
     });

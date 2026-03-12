@@ -32,7 +32,7 @@ import {
   EstimateInfoSectionJobEstimate,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { distinctUntilChanged, filter, takeUntil, debounceTime } from 'rxjs/operators';
-import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
+import { Subject, forkJoin, Subscription, Observable, of, take } from 'rxjs';
 import { FindCommandExecuter, ModifyCellsComponent, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   GridOptionsPopupComponent, ContextMenu
@@ -517,7 +517,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.userAppSettingManager.getSettingByKeys(
         FieldPath.nameof<UserDataModelValue>("gridSettings"),
         FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions")
-    ).subscribe((gridOptions) => {
+    ).pipe(take(1)).subscribe((gridOptions) => {
       this.gridOptions = gridOptions;
     });
 
