@@ -4,14 +4,14 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { BidBreakdownViewGridColumnDefinition } from './bid-breakdown-view-grid-column-definition';
+import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
 import { TranslocoService } from '@jsverse/transloco';
 import { defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { featureScopeName } from '../../../transloco.scope';
 
 @Injectable()
-export class BidBreakdownViewGridConfig {
-  private readonly columnDefinitions = inject(BidBreakdownViewGridColumnDefinition);
+export class BidBreakdownGridConfig {
+  private readonly columnDefinitions = inject(BidBreakdownGridColumnDefinition);
   private readonly regionService = inject(RegionService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly translocoService = inject(TranslocoService);
@@ -42,7 +42,7 @@ export class BidBreakdownViewGridConfig {
       currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
       noDataInfoGraphic: {
         imageSrc: '',
-        title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.noDataTitle'),
+        title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noDataTitle'),
         message: '',
         messageTemplate: messageTemplate,
         showOnlyOnInitialLoad: false,
@@ -74,8 +74,8 @@ export class BidBreakdownViewGridConfig {
         ...defaultCustomButtonToolbarItem,
         visible: true,
         id: 'allocateCost',
-        text: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.allocateCost'),
-        tooltipText: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.allocateCostTooltip'),
+        text: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.allocateCost'),
+        tooltipText: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.allocateCostTooltip'),
         templateCssClass: 'theme-button-primary-outline',
         itemClicked: () => {
           this.router.navigate(['/estimate-closeout/cost-allocation']);

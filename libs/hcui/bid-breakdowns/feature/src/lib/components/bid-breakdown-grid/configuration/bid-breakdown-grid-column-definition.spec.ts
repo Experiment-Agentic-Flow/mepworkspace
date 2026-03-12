@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { BidBreakdownViewGridColumnDefinition } from './bid-breakdown-view-grid-column-definition';
+import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
 
-describe('BidBreakdownViewGridColumnDefinition', () => {
-  let service: BidBreakdownViewGridColumnDefinition;
+describe('BidBreakdownGridColumnDefinition', () => {
+  let service: BidBreakdownGridColumnDefinition;
   let mockTranslocoService: TranslocoService;
 
   beforeEach(() => {
@@ -22,10 +22,10 @@ describe('BidBreakdownViewGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [BidBreakdownViewGridColumnDefinition, { provide: TranslocoService, useValue: mockTranslocoService }],
+      providers: [BidBreakdownGridColumnDefinition, { provide: TranslocoService, useValue: mockTranslocoService }],
     });
 
-    service = TestBed.inject(BidBreakdownViewGridColumnDefinition);
+    service = TestBed.inject(BidBreakdownGridColumnDefinition);
   });
 
   it('should be created', () => {
@@ -42,37 +42,37 @@ describe('BidBreakdownViewGridColumnDefinition', () => {
       service.getColumns();
 
       const expectedKeys = [
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.description',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.total',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.totalQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.quantity',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.totalMaterialLabor',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.material',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.totalLaborHrs',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.totalLabor',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.labor',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.laborHrs',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.laborFact',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.laborFactHrs',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.indLabor',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.indLaborHrs',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.equipment',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.genExp',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.subContractors',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.quotes',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.adjustments',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.overhead',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.markup',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.materialQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.totalLaborQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.totalMaterialLaborQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.equipmentQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.genExpQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.subContractorsQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.quotesQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.overheadQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.markupQty',
-        'bidBreakdownFeature.bidBreakdownViewGrid.columns.adjustmentsQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.description',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.total',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.totalQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.quantity',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLabor',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.material',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborHrs',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.totalLabor',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.labor',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.laborHrs',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.laborFact',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.laborFactHrs',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.indLabor',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.indLaborHrs',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.equipment',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.genExp',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.subContractors',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.quotes',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.adjustments',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.overhead',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.markup',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.materialQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLaborQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.equipmentQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.genExpQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.subContractorsQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.quotesQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.overheadQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.markupQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.adjustmentsQty',
       ];
 
       expectedKeys.forEach((key) => {

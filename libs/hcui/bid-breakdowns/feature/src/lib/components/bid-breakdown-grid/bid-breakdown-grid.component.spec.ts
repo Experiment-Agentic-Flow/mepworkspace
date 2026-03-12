@@ -8,17 +8,17 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { DxDataGridComponent } from 'devextreme-angular';
 import dxDataGrid from 'devextreme/ui/data_grid';
-import { BidBreakdownViewGridComponent } from './bid-breakdown-view-grid.component';
-import { BidBreakdownViewGridConfig } from './configuration/bid-breakdown-view-grid-config';
+import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
+import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 // Unmock the component for this test file
-jest.unmock('./bid-breakdown-view-grid.component');
+jest.unmock('./bid-breakdown-grid.component');
 
-class MockBidBreakdownViewGridConfig {
+class MockBidBreakdownGridConfig {
   getGridOptions = jest.fn(
     (messageTemplate?: TemplateRef<any>) =>
       ({
@@ -44,10 +44,10 @@ class MockBidBreakdownViewGridConfig {
   );
 }
 
-describe('BidBreakdownViewGridComponent', () => {
-  let component: BidBreakdownViewGridComponent;
-  let fixture: ComponentFixture<BidBreakdownViewGridComponent>;
-  let mockGridConfig: MockBidBreakdownViewGridConfig;
+describe('BidBreakdownGridComponent', () => {
+  let component: BidBreakdownGridComponent;
+  let fixture: ComponentFixture<BidBreakdownGridComponent>;
+  let mockGridConfig: MockBidBreakdownGridConfig;
   let mockAuthenticateApi: AuthenticateApi;
   let mockExportService: BidBreakdownExportService;
   let mockEstimatesApi: EstimatesApi;
@@ -144,7 +144,7 @@ describe('BidBreakdownViewGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        BidBreakdownViewGridComponent,
+        BidBreakdownGridComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -161,18 +161,18 @@ describe('BidBreakdownViewGridComponent', () => {
         { provide: TranslocoService, useValue: mockTranslocoService },
       ],
     })
-      .overrideComponent(BidBreakdownViewGridComponent, {
+      .overrideComponent(BidBreakdownGridComponent, {
         set: {
-          providers: [{ provide: BidBreakdownViewGridConfig, useClass: MockBidBreakdownViewGridConfig }],
+          providers: [{ provide: BidBreakdownGridConfig, useClass: MockBidBreakdownGridConfig }],
         },
       })
       .compileComponents();
 
-    fixture = TestBed.createComponent(BidBreakdownViewGridComponent);
+    fixture = TestBed.createComponent(BidBreakdownGridComponent);
     component = fixture.componentInstance;
     mockGridConfig = fixture.debugElement.injector.get(
-      BidBreakdownViewGridConfig
-    ) as unknown as MockBidBreakdownViewGridConfig;
+      BidBreakdownGridConfig
+    ) as unknown as MockBidBreakdownGridConfig;
   });
 
   afterEach(() => {
@@ -197,7 +197,7 @@ describe('BidBreakdownViewGridComponent', () => {
         component.downloadBidBreakdownTemplate
       );
       expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-view-grid-user-state-test-user-123');
+      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
     });
 
     it('should pass download template to grid config', () => {
@@ -322,7 +322,7 @@ describe('BidBreakdownViewGridComponent', () => {
         fixture.componentRef.setInput('data', mockBidBreakdownViewData);
         component.ngOnInit();
 
-        expect(component.gridOptions.stateStoring.storageKey).toBe(`bid-breakdown-view-grid-user-state-${userId}`);
+        expect(component.gridOptions.stateStoring.storageKey).toBe(`bid-breakdown-grid-user-state-${userId}`);
       });
     });
 
@@ -331,7 +331,7 @@ describe('BidBreakdownViewGridComponent', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownViewData);
       component.ngOnInit();
 
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-view-grid-user-state-user@example.com');
+      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-user@example.com');
     });
 
     it('should handle empty userId gracefully', () => {
@@ -339,7 +339,7 @@ describe('BidBreakdownViewGridComponent', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownViewData);
       component.ngOnInit();
 
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-view-grid-user-state-');
+      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
     });
   });
 

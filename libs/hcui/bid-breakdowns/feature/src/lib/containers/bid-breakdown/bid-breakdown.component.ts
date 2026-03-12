@@ -3,16 +3,16 @@ import { Component, inject } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { BidBreakdownViewGridComponent } from '../../components/bid-breakdown-view-grid/bid-breakdown-view-grid.component';
+import { BidBreakdownGridComponent } from '../../components/bid-breakdown-grid/bid-breakdown-grid.component';
 
 @Component({
-  selector: 'hcui-bid-breakdown-view',
-  templateUrl: './bid-breakdown-view.component.html',
-  styleUrls: ['./bid-breakdown-view.component.scss'],
+  selector: 'hcui-bid-breakdown',
+  templateUrl: './bid-breakdown.component.html',
+  styleUrls: ['./bid-breakdown.component.scss'],
   standalone: true,
-  imports: [CommonModule, BidBreakdownViewGridComponent],
+  imports: [CommonModule, BidBreakdownGridComponent],
 })
-export class BidBreakdownViewComponent implements CanComponentDeactivate {
+export class BidBreakdownComponent implements CanComponentDeactivate {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
   gridData: BidBreakdownView[] = [];
