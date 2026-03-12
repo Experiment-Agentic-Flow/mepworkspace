@@ -2,7 +2,7 @@
 name: Tech Researcher
 description: Research the codebase and produce Technical Context for Story/Epic/Spike tickets (polymorphic)
 tools: ['read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent']
-user-invokable: false
+user-invocable: false
 disable-model-invocation: false
 handoffs:
   - label: Generate Spec
