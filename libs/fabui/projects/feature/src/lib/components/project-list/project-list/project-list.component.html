@@ -15,7 +15,7 @@
     [showBorders]="true"
     [rowAlternationEnabled]="true"
     [hoverStateEnabled]="true"
-    [columnAutoWidth]="false"
+    [columnAutoWidth]="true"
     [remoteOperations]="remoteOperations"
     [errorRowEnabled]="false"
     [wordWrapEnabled]="false"
@@ -34,56 +34,66 @@
     <dxo-scrolling mode="infinite" rowRenderingMode="virtual" [preloadEnabled]="true"></dxo-scrolling>
 
     <dxi-column
-      dataField="status"
-      [allowSorting]="false"
+      dataField="color"
       [alignment]="'center'"
-      [title]="'projects.list.columns.status' | transloco"
-      cellTemplate="statusCell"
-    ></dxi-column>
-    <dxi-column
-      dataField="priority"
       [allowSorting]="false"
-      [alignment]="'center'"
-      [title]="'projects.list.columns.priority' | transloco"
-      cellTemplate="priorityCell"
+      [allowFiltering]="false"
+      [caption]="''"
+      cellTemplate="colorCell"
     ></dxi-column>
     <dxi-column
       dataField="number"
       [allowSorting]="false"
-      [title]="'projects.list.columns.number' | transloco"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.number' | transloco"
       cellTemplate="numberCell"
     ></dxi-column>
-    <dxi-column dataField="name" [allowSorting]="false" [title]="'projects.list.columns.name' | transloco" cellTemplate="nameCell"></dxi-column>
-    <dxi-column dataField="projectType" [allowSorting]="false" [title]="'projects.list.columns.projectType' | transloco"></dxi-column>
-    <dxi-column dataField="materialType" [allowSorting]="false" [title]="'projects.list.columns.materialType' | transloco"></dxi-column>
     <dxi-column
-      dataField="startDate"
+      dataField="name"
       [allowSorting]="false"
-      dataType="date"
-      [title]="'projects.list.columns.startDate' | transloco"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.name' | transloco"
+      cellTemplate="nameCell"
+    ></dxi-column>
+    <dxi-column
+      dataField="projectType"
+      [allowSorting]="false"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.projectType' | transloco"
+    ></dxi-column>
+    <dxi-column
+      dataField="status"
+      [allowSorting]="false"
+      [allowFiltering]="false"
+      [alignment]="'center'"
+      [caption]="'projects.viewTable.columns.status' | transloco"
+      cellTemplate="statusCell"
     ></dxi-column>
     <dxi-column
       dataField="estimatedCompletion"
       [allowSorting]="false"
+      [allowFiltering]="false"
       dataType="date"
-      [title]="'projects.list.columns.estimatedCompletion' | transloco"
+      [caption]="'projects.viewTable.columns.estimatedCompletion' | transloco"
     ></dxi-column>
     <dxi-column
-      [alignment]="'center'"
+      dataField="tags"
       [allowSorting]="false"
       [allowFiltering]="false"
-      [title]="'projects.list.columns.edit' | transloco"
-      cellTemplate="editCell"
+      [caption]="'projects.viewTable.columns.tags' | transloco"
+      cellTemplate="tagsCell"
     ></dxi-column>
 
-    <div *dxTemplate="let cellData of 'nameCell'">
-      <b
-        ><a [routerLink]="['./', cellData.data.id]">{{ cellData.value }}</a></b
-      >
+    <div *dxTemplate="let cellData of 'colorCell'">
+      <div [style.backgroundColor]="cellData.value" class="color-cell"></div>
     </div>
 
     <div *dxTemplate="let cellData of 'numberCell'">
       <b>{{ cellData.value }}</b>
+    </div>
+
+    <div *dxTemplate="let cellData of 'nameCell'">
+      <b><a [routerLink]="['./', cellData.data.id]">{{ cellData.value }}</a></b>
     </div>
 
     <div *dxTemplate="let cellData of 'statusCell'">
@@ -92,15 +102,22 @@
       </modus-wc-badge>
     </div>
 
-    <div *dxTemplate="let cellData of 'priorityCell'">
-      <modus-wc-badge size="sm" color="{{ getPriorityColor(cellData.value) }}" variant="text">
-        <span class="pn-txt-ellipsis">{{ ('projects.priority.' + cellData.value) | transloco}}</span>
-      </modus-wc-badge>
+    <div *dxTemplate="let cellData of 'tagsCell'">
+      <div class="project-list__table-tags">
+        @for (tag of cellData.value; track tag) {
+          <modus-wc-chip
+            size="xs"
+            show-remove="false"
+            shape="rectangle"
+            active="true"
+            label="{{ tag }}"
+            variant="filled"
+            (click)="setSearchTags(tag)"
+          ></modus-wc-chip>
+        }
+      </div>
     </div>
 
-    <div *dxTemplate="let cellData of 'editCell'">
-      <a [routerLink]="['./', cellData.data.id, 'editor']" [queryParams]="{ tab: 'basics' }">Edit</a>
-    </div>
   </dx-data-grid>
 }
 

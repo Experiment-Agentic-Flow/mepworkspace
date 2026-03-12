@@ -96,6 +96,17 @@
     "medium": "Medium",
     "low": "Low"
   },
+  "viewTable": {
+    "columns": {
+      "color": "Color",
+      "number": "Number",
+      "name": "Name",
+      "projectType": "Type",
+      "status": "Status",
+      "estimatedCompletion": "End Date",
+      "tags": "Tags"
+    }
+  },
   "common": {
     "unassigned": "Unassigned",
     "notAvailable": "Not available",
