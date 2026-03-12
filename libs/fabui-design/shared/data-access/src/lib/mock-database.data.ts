@@ -16,6 +16,7 @@ import { Project, ProjectStatus, ProjectPriority } from './models/project.model'
 import { WorkPackage } from './models/work-package.model';
 import { Task } from './models/task.model';
 import { MockDatabase } from './models/mock-database.model';
+import { PROJECT_COLOR_PALETTE } from '@hcworkspace/fabui-design/shared/util';
 
 // ==================== WORKERS ====================
 
@@ -137,7 +138,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'John Smith',
     generalContractor: 'BuildTech Construction Inc.',
     projectPhoto: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80',
-    color: '#0e416c',
+    color: PROJECT_COLOR_PALETTE[0],
     trimbleConnectProjectId: 'TC-2024-001',
     trimbleConnectProjectName: 'Downtown Office Complex',
     trimbleConnectMode: 'link' as const,
@@ -176,7 +177,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Michael Chen',
     generalContractor: 'Industrial Builders LLC',
     projectPhoto: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80',
-    color: '#1565c0',
+    color: PROJECT_COLOR_PALETTE[1],
     tags: ['Industrial', 'Plumbing', 'Electrical', 'Steel Frame'],
     buildingType: 'industrial',
     projectType: 'HVAC', // Warehouse with specialized cooling - HVAC focused
@@ -212,7 +213,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Robert Taylor',
     generalContractor: 'MedBuild Construction Group',
     projectPhoto: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80',
-    color: '#6b46c1',
+    color: PROJECT_COLOR_PALETTE[2],
     tags: ['Healthcare', 'Critical', 'Emergency Power', 'Medical Gas'],
     buildingType: 'infrastructure',
     projectType: 'Fire Protection',
@@ -247,7 +248,7 @@ export const MOCK_PROJECTS: Project[] = [
     projectManager: 'David Wilson',
     foreman: 'Sarah Johnson',
     generalContractor: 'Retail Development Co.',
-    color: '#f57c00',
+    color: PROJECT_COLOR_PALETTE[3],
     tags: ['Retail', 'Renovation', 'On Hold', 'HVAC Upgrade'],
     buildingType: 'commercial',
     projectType: 'HVAC', // Shopping center HVAC upgrade - another HVAC project
@@ -283,7 +284,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Christopher Lee',
     generalContractor: 'Residential Builders Corp.',
     projectPhoto: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
-    color: '#7b1fa2',
+    color: PROJECT_COLOR_PALETTE[4],
     tags: ['Residential', 'High-Rise', 'Plumbing', 'Pool Systems'],
     buildingType: 'residential',
     projectType: 'Plumbing', // Apartment complex with extensive plumbing
@@ -320,7 +321,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Emily Davis',
     generalContractor: 'University Construction Services',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
-    color: '#0891b2',
+    color: PROJECT_COLOR_PALETTE[5],
     trimbleConnectProjectId: 'TC-2023-006',
     trimbleConnectProjectName: 'University Science Building',
     trimbleConnectMode: 'link' as const,
@@ -362,7 +363,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'John Smith',
     generalContractor: 'Healthcare Builders Inc.',
     projectPhoto: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80',
-    color: '#0063a3',
+    color: PROJECT_COLOR_PALETTE[6],
     trimbleConnectProjectId: 'TC-2024-004',
     trimbleConnectProjectName: 'Central Hospital Wing B',
     trimbleConnectMode: 'link' as const,
@@ -401,7 +402,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Michael Chen',
     generalContractor: 'TechBuild Solutions LLC',
     projectPhoto: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80',
-    color: '#7c3aed',
+    color: PROJECT_COLOR_PALETTE[7],
     trimbleConnectProjectId: 'TC-2024-008',
     trimbleConnectProjectName: 'Tech Center North',
     trimbleConnectMode: 'link' as const,
@@ -440,7 +441,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Robert Taylor',
     generalContractor: 'Metro Transit Construction',
     projectPhoto: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80',
-    color: '#059669',
+    color: PROJECT_COLOR_PALETTE[8],
     trimbleConnectProjectId: 'TC-2024-003',
     trimbleConnectProjectName: 'Metro Transit Hub Expansion',
     trimbleConnectMode: 'link' as const,
@@ -479,7 +480,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Sarah Johnson',
     generalContractor: 'Highrise Residential Corp.',
     projectPhoto: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
-    color: '#ea580c',
+    color: PROJECT_COLOR_PALETTE[9],
     trimbleConnectProjectId: 'TC-2024-002',
     trimbleConnectProjectName: 'Harbor View Residential Tower',
     trimbleConnectMode: 'link' as const,
@@ -518,7 +519,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Christopher Lee',
     generalContractor: 'Urban Development Partners',
     projectPhoto: 'https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800&q=80',
-    color: '#dc2626',
+    color: PROJECT_COLOR_PALETTE[10],
     trimbleConnectProjectId: 'TC-2024-011',
     trimbleConnectProjectName: 'Downtown Plaza',
     trimbleConnectMode: 'link' as const,
@@ -557,7 +558,7 @@ export const MOCK_PROJECTS: Project[] = [
     foreman: 'Emily Davis',
     generalContractor: 'Academic Builders Association',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
-    color: '#0891b2',
+    color: PROJECT_COLOR_PALETTE[11],
     trimbleConnectProjectId: 'TC-2024-007',
     trimbleConnectProjectName: 'University Science Building',
     trimbleConnectMode: 'link' as const,
@@ -640,9 +641,7 @@ const generateTestProjects = (): Project[] => {
       foreman: i % 3 === 0 ? 'John Smith' : 'Michael Chen',
       generalContractor: `Test Contractor ${i % 5}`,
       projectPhoto: projectPhotos[photoIndex],
-      color: `#${Math.floor(Math.random() * 16777215)
-        .toString(16)
-        .padStart(6, '0')}`,
+      color: PROJECT_COLOR_PALETTE[i % PROJECT_COLOR_PALETTE.length],
       tags: [`Project-${i}`, projectTypes[typeIndex], materialTypes[materialIndex]],
       buildingType: i % 3 === 0 ? 'commercial' : i % 3 === 1 ? 'industrial' : 'residential',
       projectType: projectTypes[typeIndex],

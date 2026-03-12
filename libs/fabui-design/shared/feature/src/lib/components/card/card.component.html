@@ -175,7 +175,7 @@
             }
             <!-- Card Number Badge -->
             @if (card.number) {
-              <span class="card-number-badge" [style.background-color]="card.color">
+              <span class="card-number-badge" [style.background-color]="card.color" [style.color]="getTextColor(card.color)">
                 {{ card.number }}
               </span>
             }
