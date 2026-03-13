@@ -1,0 +1,32 @@
+{
+  "name": "admin-assist-portal-distributor-integrations-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/admin-assist-portal/distributor-integrations/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:admin-assist-portal", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/admin-assist-portal/distributor-integrations/feature/**/*.ts",
+          "libs/admin-assist-portal/distributor-integrations/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/admin-assist-portal/distributor-integrations/feature/jest.config.ts",
+        "tsConfig": "libs/admin-assist-portal/distributor-integrations/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-distributor-integrations-feature"]
+    }
+  }
+}
