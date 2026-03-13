@@ -1,5 +1,4 @@
 import { Component } from "@angular/core";
-import { StatusEnum } from "../../enums/status.enum";
 
 @Component({
   selector: 'mep-status-cell-template',
