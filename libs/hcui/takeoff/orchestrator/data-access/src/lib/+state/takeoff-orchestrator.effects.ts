@@ -581,6 +581,9 @@ export class TakeoffOrchestratorEffects {
             this.takeoffOrchestratorApi.transactionIdSignal()
           )
           .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
             catchError((error) => {
               return of(
                 TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
