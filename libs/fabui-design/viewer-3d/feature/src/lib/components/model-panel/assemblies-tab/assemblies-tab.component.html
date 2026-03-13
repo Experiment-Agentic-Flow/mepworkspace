@@ -73,18 +73,20 @@
     </div>
   }
 
-  <!-- Assembly List (always visible) -->
-  <fabui-assembly-list
-    [assemblies]="allAssemblies()"
-    [activeAssemblyId]="activeAssembly()?.id || null"
-    [highlightedAssemblyId]="lastCreatedAssemblyId()"
-    [disabled]="showCreateForm()"
-    (assemblyClicked)="onAssemblyClick($event)"
-    (editRequested)="onAssemblyEdit($event)"
-    (deleteRequested)="onAssemblyDelete($event)"
-    (openInFocusRequested)="openInFocusRequested.emit($event)"
-    (showAllRequested)="onShowAllAssemblies()"
-    (colorizeAllRequested)="onColorizeAllAssemblies()"
-  >
-  </fabui-assembly-list>
+  <!-- Assembly List (hidden during creation mode) -->
+  @if (!showCreateForm()) {
+    <fabui-assembly-list
+      [assemblies]="allAssemblies()"
+      [activeAssemblyId]="activeAssembly()?.id || null"
+      [highlightedAssemblyId]="lastCreatedAssemblyId()"
+      [disabled]="false"
+      (assemblyClicked)="onAssemblyClick($event)"
+      (editRequested)="onAssemblyEdit($event)"
+      (deleteRequested)="onAssemblyDelete($event)"
+      (openInFocusRequested)="openInFocusRequested.emit($event)"
+      (showAllRequested)="onShowAllAssemblies()"
+      (colorizeAllRequested)="onColorizeAllAssemblies()"
+    >
+    </fabui-assembly-list>
+  }
 </div>
