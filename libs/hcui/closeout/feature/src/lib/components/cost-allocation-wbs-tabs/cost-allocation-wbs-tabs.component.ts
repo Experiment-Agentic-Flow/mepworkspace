@@ -91,13 +91,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
-      if (this.mepGrid?.dxGrid?.instance) {
-        const instance = this.mepGrid.dxGrid.instance;
-        if (typeof instance.columnOption === 'function') {
-          instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
-        }
-      }
+      this.selectedCostAllocations(); // track signal
+      this.applyColumnVisibility();
     });
 
     effect(() => {
@@ -122,7 +117,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     this.initializeTabs();
     this.gridOptions = this.gridConfig.getGridOptions(
-      [], 
+      [],
       () => this.onCreateNewTagClick(),
       () => this.onClearClick(),
       (event) => this.onSelectionChanged(event),
@@ -136,7 +131,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    */
   private onRowUpdating(e: any): void {
     const selectedAllocations = this.selectedCostAllocations();
-    
+
     if (selectedAllocations.length === 0) {
       return;
     }
@@ -157,6 +152,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.refreshGrid(this.wbsCostItems());
+    this.applyColumnVisibility();
   }
 
   onTabClick(tabId: string): void {
@@ -179,9 +175,9 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     if (selectedAllocations.length === 1) {
       // Use the store's costAllocations to get the latest data after updates
-      const costAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) 
+      const costAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id)
         ?? selectedAllocations[0];
-      
+
       const wbsAllocation = costAllocation.wbsCostAllocations?.find(
         (wbs) => wbs.tagId === node.id
       );
@@ -246,6 +242,14 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   /**
    * Refresh the grid with new data source
    */
+  private applyColumnVisibility(): void {
+    const instance = this.mepGrid?.dxGrid?.instance;
+    if (!instance || typeof instance.columnOption !== 'function') return;
+    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
+    instance.columnOption('allocatedPercentage', 'visible', true);
+    instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
+  }
+
   private refreshGrid(items: WbsCostAllocation[]): void {
     if (this.mepGrid?.dxGrid?.instance) {
       const instance = this.mepGrid.dxGrid.instance;
@@ -253,7 +257,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       instance.refresh();
     } else {
       this.gridOptions = this.gridConfig.getGridOptions(
-        items, 
+        items,
         () => this.onCreateNewTagClick(),
         () => this.onClearClick(),
         (event) => this.onSelectionChanged(event),
