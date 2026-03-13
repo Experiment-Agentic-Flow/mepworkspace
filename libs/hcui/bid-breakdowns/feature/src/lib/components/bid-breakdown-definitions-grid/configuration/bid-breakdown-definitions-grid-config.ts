@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { TranslocoService } from '@jsverse/transloco';
 import { BidBreakdownDefinitionsGridColumnDefinition } from './bid-breakdown-definitions-grid-column-definition';
 
 @Injectable()
@@ -9,6 +10,7 @@ export class BidBreakdownDefinitionsGridConfig {
   private readonly columnDefinitions = inject(BidBreakdownDefinitionsGridColumnDefinition);
   private readonly regionService = inject(RegionService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly translocoService = inject(TranslocoService);
 
   getGridOptions(): MEPGridOptions {
     const options = createGridOptions({
@@ -30,6 +32,12 @@ export class BidBreakdownDefinitionsGridConfig {
         type: 'localStorage',
       },
       currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.title'),
+        message: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.body'),
+        showOnlyOnInitialLoad: false,
+      },
     });
 
     return options;

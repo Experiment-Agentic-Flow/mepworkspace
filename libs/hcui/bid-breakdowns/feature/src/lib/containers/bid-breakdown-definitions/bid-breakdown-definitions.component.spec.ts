@@ -75,4 +75,48 @@ describe('BidBreakdownDefinitionsComponent', () => {
       expect(data).toEqual(mockBidBreakdownData);
     });
   });
+
+  describe('grid rendering', () => {
+    it('should render grid when loaded and there are no bid breakdown definitions', () => {
+      (bidBreakdownFacade as any).bidBreakdownDefinitions = signal([]);
+      (bidBreakdownFacade as any).bidBreakdownDefinitionsLoaded = signal(true);
+
+      fixture = TestBed.createComponent(BidBreakdownDefinitionsComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGrid');
+
+      expect(grid).toBeTruthy();
+    });
+
+    it('should render grid when loaded and bid breakdown definitions exist', () => {
+      (bidBreakdownFacade as any).bidBreakdownDefinitions = signal(mockBidBreakdownData);
+      (bidBreakdownFacade as any).bidBreakdownDefinitionsLoaded = signal(true);
+
+      fixture = TestBed.createComponent(BidBreakdownDefinitionsComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGrid');
+
+      expect(grid).toBeTruthy();
+    });
+
+    it('should hide grid before definitions are loaded', () => {
+      (bidBreakdownFacade as any).bidBreakdownDefinitions = signal([]);
+      (bidBreakdownFacade as any).bidBreakdownDefinitionsLoaded = signal(false);
+
+      fixture = TestBed.createComponent(BidBreakdownDefinitionsComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGrid');
+
+      expect(grid).toBeFalsy();
+    });
+  });
 });
