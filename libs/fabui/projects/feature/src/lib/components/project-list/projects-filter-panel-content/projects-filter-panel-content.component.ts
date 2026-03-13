@@ -122,9 +122,10 @@ export class ProjectsFilterPanelContentComponent {
   filterConfig = computed<FilterPanelConfig>(() => {
     const filterState = this.currentFilterState();
     const definitions = this.buildDefinitions(filterState);
+    const filteredProjects = this.applyDueDateFilter(this.projects(), this.dueDateFrom(), this.dueDateTo());
 
     const sections = buildCascadingCheckboxSections(
-      this.projects(),
+      filteredProjects,
       this.filterState(),
       this.filterAccessors,
       definitions
@@ -399,6 +400,45 @@ export class ProjectsFilterPanelContentComponent {
     }
 
     return undefined;
+  }
+
+  private applyDueDateFilter(
+    projects: ProjectFilterData[],
+    dateFrom: string | null,
+    dateTo: string | null
+  ): ProjectFilterData[] {
+    const fromValue = dateFrom?.trim() ?? '';
+    const toValue = dateTo?.trim() ?? '';
+
+    if (!fromValue && !toValue) {
+      return projects;
+    }
+
+    const fromTime = fromValue ? Date.parse(fromValue) : null;
+    const toTime = toValue ? Date.parse(toValue) : null;
+    const hasValidFrom = typeof fromTime === 'number' && !Number.isNaN(fromTime);
+    const hasValidTo = typeof toTime === 'number' && !Number.isNaN(toTime);
+
+    return projects.filter((project) => {
+      if (!project.estimatedCompletion) {
+        return false;
+      }
+
+      const dueTime = Date.parse(project.estimatedCompletion);
+      if (Number.isNaN(dueTime)) {
+        return false;
+      }
+
+      if (hasValidFrom && dueTime < (fromTime as number)) {
+        return false;
+      }
+
+      if (hasValidTo && dueTime > (toTime as number)) {
+        return false;
+      }
+
+      return true;
+    });
   }
 
   private getSectionMode(sectionId: string): 'single' | 'multi' {

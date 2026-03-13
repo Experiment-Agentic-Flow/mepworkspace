@@ -24,7 +24,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       projectType: 'commercial',
       assignedShop: 'Shop A',
       company: 'Company A',
-      dueDate: '2026-03-15',
+      estimatedCompletion: '2026-03-15',
     } as unknown as Project,
     {
       id: '2',
@@ -35,7 +35,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       projectType: 'residential',
       assignedShop: 'Shop B',
       company: 'Company B',
-      dueDate: '2026-04-20',
+      estimatedCompletion: '2026-04-20',
     } as unknown as Project,
     {
       id: '3',
@@ -46,7 +46,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       projectType: 'industrial',
       assignedShop: 'Shop A',
       company: 'Company A',
-      dueDate: '2026-02-10',
+      estimatedCompletion: '2026-02-10',
     } as unknown as Project,
   ];
 
@@ -220,6 +220,25 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       const highOption = prioritySection?.options.find((opt) => opt.value === ProjectPriority.High);
       expect(highOption?.count).toBe(1);
+    });
+
+    it('should cascade due date range to other section counts', () => {
+      component.onDueDateChanged({
+        dateFrom: '2026-03-01',
+        dateTo: '2026-03-31',
+      });
+      fixture.detectChanges();
+
+      const config = component.filterConfig();
+      const statusSection = config.sections.find((s) => s.id === 'status');
+
+      const activeOption = statusSection?.options.find((opt) => opt.value === ProjectStatus.Active);
+      const planningOption = statusSection?.options.find((opt) => opt.value === ProjectStatus.Planning);
+      const completedOption = statusSection?.options.find((opt) => opt.value === ProjectStatus.Completed);
+
+      expect(activeOption?.count).toBe(1);
+      expect(planningOption?.count).toBe(0);
+      expect(completedOption?.count).toBe(0);
     });
 
     it('should only show options with matching projects', () => {
