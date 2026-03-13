@@ -1881,7 +1881,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const serviceSpy = jest
 
         .spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange')
-        .mockReturnValue(EMPTY as any);
+        .mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
