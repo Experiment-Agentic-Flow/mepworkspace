@@ -46,7 +46,7 @@
   }
 }
 
-:host ::ng-deep {
+::ng-deep {
   .cancel-upload-file {
     cursor: pointer;
   }
