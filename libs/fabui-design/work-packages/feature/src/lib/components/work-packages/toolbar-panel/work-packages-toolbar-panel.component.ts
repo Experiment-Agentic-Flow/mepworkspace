@@ -156,13 +156,7 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   ]);
 
   headerActions = computed<SidePanelHeaderAction[]>(() => {
-    return [
-      {
-        icon: 'close',
-        title: 'Close panel',
-        action: () => this.close(),
-      },
-    ];
+    return [];
   });
 
   toggle(): void {

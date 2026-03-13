@@ -79,7 +79,6 @@ export interface CreateWorkPackagePayload {
   name: string;
   status: WorkPackageStatus;
   dueDate?: string;
-  startDate?: string;
   vdcDueDate?: string;
   fabricationStartDate?: string;
   description?: string;

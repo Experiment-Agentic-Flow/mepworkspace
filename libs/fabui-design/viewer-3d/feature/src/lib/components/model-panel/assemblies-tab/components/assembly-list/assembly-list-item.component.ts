@@ -7,6 +7,7 @@ import {
   ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/data-access';
+import { MATERIAL_COLORS } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
   selector: 'fabui-assembly-list-item',
@@ -55,11 +56,11 @@ export class AssemblyListItemComponent {
 
   getStatusBadgeColor(): string {
     const status = this.assembly().fabDataAssembly?.assemblyStatus;
-    if (!status) return 'tertiary';
+    if (!status) return 'high-contrast';
 
     switch (status) {
       case AssemblyStatusType.None:
-        return 'tertiary';
+        return 'high-contrast';
       case AssemblyStatusType.ReadyForFabrication:
         return 'warning';
       case AssemblyStatusType.InFabrication:
@@ -71,12 +72,16 @@ export class AssemblyListItemComponent {
       case AssemblyStatusType.Mixed:
         return 'secondary';
       default:
-        return 'tertiary';
+        return 'high-contrast';
     }
   }
 
   getStatusLabel(): string {
     return this.assembly().fabDataAssembly?.assemblyStatus || 'None';
+  }
+
+  getMaterialColor(material: string): string {
+    return (MATERIAL_COLORS as Record<string, string>)[material] || '#6a6e79';
   }
 
   onOpenInFocus(event: Event): void {

@@ -163,6 +163,7 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
+  materials?: string[];
 
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization

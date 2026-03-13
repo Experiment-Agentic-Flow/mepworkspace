@@ -400,7 +400,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       name: ctx.wpName,
       workPackageColor: ctx.color || getNextWorkPackageColor([]),
       description: ctx.description || '',
-      startDate: ctx.startDate ? new Date(ctx.startDate) : new Date(),
+      startDate: new Date(),
       deliveryDate: ctx.dueDate ? new Date(ctx.dueDate) : new Date(),
       fabDataWorkPackage: { status: ctx.status || 'Draft' },
       children: [],

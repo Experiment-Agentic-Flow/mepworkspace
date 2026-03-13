@@ -8,7 +8,6 @@ export interface WpCreationContext {
   modelName: string;
   /** Carry form data so the viewer can inject the WP into its assembly store */
   dueDate?: string;
-  startDate?: string;
   description?: string;
   color?: string;
   status?: string;

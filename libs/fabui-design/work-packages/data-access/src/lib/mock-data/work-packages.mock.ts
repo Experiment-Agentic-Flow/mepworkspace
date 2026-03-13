@@ -240,10 +240,18 @@ function generateWorkPackage(index: number): WorkPackage {
   const workshopTags = [primaryConfig.tag];
   if (secondaryConfig) workshopTags.push(secondaryConfig.tag);
 
-  // Derive work area slugs from workshop configs (de-duplicated)
-  const workAreaSlugsSet = new Set<string>([primaryConfig.workAreaSlug]);
-  if (secondaryConfig) workAreaSlugsSet.add(secondaryConfig.workAreaSlug);
-  const workAreaSlugs = Array.from(workAreaSlugsSet);
+  // Derive work area slugs from workshop configs (de-duplicated).
+  // ~25% of packages start without work area assignments to simulate
+  // freshly released packages awaiting triage in the Prioritize view.
+  const skipWorkAreaAssignment = Math.random() < 0.25;
+  let workAreaSlugs: string[];
+  if (skipWorkAreaAssignment) {
+    workAreaSlugs = [];
+  } else {
+    const workAreaSlugsSet = new Set<string>([primaryConfig.workAreaSlug]);
+    if (secondaryConfig) workAreaSlugsSet.add(secondaryConfig.workAreaSlug);
+    workAreaSlugs = Array.from(workAreaSlugsSet);
+  }
 
   // Add 1-3 general categorization tags
   const generalTags = randomSubset(GENERAL_TAGS, 1, 3);

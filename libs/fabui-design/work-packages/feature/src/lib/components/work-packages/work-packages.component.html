@@ -150,10 +150,9 @@
 </div>
 
 <!-- Release to Shop Modal -->
-@if (showReleaseModal()) {
-  <fabui-release-to-shop-modal
-    [workPackages]="releaseModalPackages()"
-    (confirm)="onConfirmRelease($event)"
-    (cancel)="onCancelRelease()"
-  />
-}
+<fabui-release-to-shop-modal
+  [visible]="showReleaseModal()"
+  [workPackages]="releaseModalPackages()"
+  (confirm)="onConfirmRelease($event)"
+  (cancel)="onCancelRelease()"
+/>
