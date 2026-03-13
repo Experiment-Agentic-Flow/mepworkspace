@@ -57,25 +57,29 @@ mep-grid {
   .allocation-status-chip {
     display: inline-block;
     padding: 0 $spacing-02;
-    border-radius: 2px;
+    border-radius: 4px;
+    border: 1px solid transparent;
     font-size: $font-size-12;
     font-weight: $font-weight-bold;
     white-space: nowrap;
-    line-height: 20px;
+    line-height: 24px;
 
     &.status-allocated {
-      background-color: $col_green_dark;
-      color: $col_neutral_white;
+      background-color: $col_green_pale;
+      color: $col_trimble_brand_neutral_gray;
+      border-color: $col_green_dark;
     }
 
     &.status-partly-allocated {
-      background-color: $col_trimble_brand_yellow;
+      background-color: $col_yellow_pale;
       color: $col_trimble_brand_neutral_gray;
+      border-color: $col_trimble_brand_yellow;
     }
 
     &.status-not-allocated {
       background-color: $col_neutral_gray_1;
       color: $col_trimble_brand_neutral_gray;
+      border-color: $col_neutral_gray_10;
     }
   }
 
