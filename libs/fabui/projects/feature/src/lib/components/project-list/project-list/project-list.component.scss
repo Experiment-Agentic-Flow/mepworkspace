@@ -468,3 +468,41 @@
 
 
 //--- TABLE MODE specific styles ---
+.PROJECTS__PROJECT-LIST--TABLE {
+  & .color-cell {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--fab-color-interactive-primary); /* default color */
+    box-shadow: var(--fab-shadow-card);
+    color: var(--fab-color-text-primary);
+    font-weight: bold;
+  }
+
+  & .project-list__table-tags {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+
+    /*--- replaced with modus chip ---
+    & .tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0rem;
+
+      & .tag-item-txt {
+        max-width: 9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    */
+  }
+
+}

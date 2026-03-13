@@ -1,0 +1,23 @@
+{
+  "name": "fabui-shared-common-util",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/fabui/shared/common/util/src",
+  "prefix": "fabui",
+  "tags": ["domain:fabui", "type:util", "scope:fabui-shared-common"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/shared/common/util/**/*.ts", "libs/fabui/shared/common/util/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/shared/common/util/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-shared-common-util"]
+    }
+  }
+}
