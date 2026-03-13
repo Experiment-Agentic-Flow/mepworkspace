@@ -28,6 +28,7 @@ export class ElementSuggestionOverlayComponent {
   readonly pathSelectionMode = input<boolean>(false);
   readonly isMobileViewport = input<boolean>(false);
   readonly shiftHeld = input<boolean>(false);
+  readonly showShortcuts = input<boolean>(true);
 
   readonly growForward = output<void>();
   readonly growBackward = output<void>();

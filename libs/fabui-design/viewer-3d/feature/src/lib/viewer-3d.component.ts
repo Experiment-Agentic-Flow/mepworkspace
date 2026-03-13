@@ -205,7 +205,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Whether the overlay should use compact/mobile positioning
   isOverlayCompact = computed(() => {
     if (this.isMobileViewport()) return true;
-    return this.viewerAreaWidth() < 750;
+    return this.viewerAreaWidth() < 500;
   });
 
   readonly currentTheme = this.viewerTheme.currentTheme;
@@ -511,6 +511,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId;
       if (buttonId === 'assembly') {
         this.onAssembliesButtonClick();
+      } else if (buttonId === 'properties') {
+        this.onPropertiesButtonClick();
       }
     });
 
@@ -997,8 +999,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onAssembliesButtonClick(): void {
-    // Open model panel and switch to assemblies tab
     this.modelPanel?.openAssembliesTab();
+  }
+
+  onPropertiesButtonClick(): void {
+    // The fab-3d-viewer handles showing the floating properties panel internally.
+    // No additional action needed on the Angular side for now.
   }
 
   /**

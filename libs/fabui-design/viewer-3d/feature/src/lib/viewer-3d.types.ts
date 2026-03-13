@@ -33,6 +33,7 @@ export interface ViewerInstanceLike {
 export interface TcFabViewerElement extends HTMLElement {
   state?: string;
   showToolbar?: boolean;
+  showContextualToolbar?: boolean;
   formattingSettings?: Record<string, unknown>;
   modelData?: ArrayBuffer;
   modelId?: string;
