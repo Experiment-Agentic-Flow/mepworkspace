@@ -71,6 +71,16 @@
     top: 0;
     z-index: 1000;
   }
+
+  .modus-wc-chip-label {
+    font-size: var(--fab-font-size-sm);
+    line-height: 1rem;
+    max-width: 9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
 }
 
 /*--- PROJECTS__PROJECT-LIST--LIST ---*/

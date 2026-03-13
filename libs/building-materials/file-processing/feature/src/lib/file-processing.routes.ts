@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { FileProcessingComponent } from './containers/file-processing.component';
+import { FileProcessingDashboardComponent } from './containers/file-processing-dashboard/file-processing-dashboard.component';
 import { FileProcessingHeaderComponent } from './components/file-processing-header/file-processing-header.component';
 import { MappingStepComponent } from './components/mapping-step/mapping-step.component';
 import { StoreModule } from '@ngrx/store';
@@ -15,18 +15,6 @@ import { importProvidersFrom } from '@angular/core';
 export const fileProcessingRoutes: Route[] = [
   {
     path: '',
-    component: FileProcessingComponent,
-    providers: [
-      FileProcessingFacade,
-      importProvidersFrom(
-        StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
-        EffectsModule.forFeature([FileProcessingEffects])
-      ),
-    ],
-  },
-  {
-    path: ':fileId',
-    component: FileProcessingHeaderComponent,
     providers: [
       FileProcessingFacade,
       importProvidersFrom(
@@ -35,14 +23,22 @@ export const fileProcessingRoutes: Route[] = [
       ),
     ],
     children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: FileProcessingDashboardComponent },
       {
-        path: 'mapping',
-        component: MappingStepComponent,
-      },
-      {
-        path: '',
-        redirectTo: 'mapping',
-        pathMatch: 'full',
+        path: ':fileId',
+        component: FileProcessingHeaderComponent,
+        children: [
+          {
+            path: '',
+            redirectTo: 'mapping',
+            pathMatch: 'full',
+          },
+          {
+            path: 'mapping',
+            component: MappingStepComponent,
+          },
+        ],
       },
     ],
   },
