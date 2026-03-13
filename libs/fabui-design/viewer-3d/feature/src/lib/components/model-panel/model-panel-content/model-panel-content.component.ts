@@ -173,6 +173,12 @@ export class ModelPanelContentComponent {
     });
   });
 
+  /** True when at least one model is loaded and visible in the viewer */
+  hasVisibleModels = computed(() => {
+    const visibility = this.modelVisibility();
+    return Array.from(visibility.values()).some((v) => v === true);
+  });
+
   // Output events
   closeRequested = output<void>();
   modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();

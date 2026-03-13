@@ -27,6 +27,9 @@ export function extractModusValue(event: CustomEvent<string> | Event): string {
       if (target?.value != null) {
         return String(target.value);
       }
+      if (detail instanceof Event) {
+        return '';
+      }
     }
     return detail != null ? String(detail) : '';
   }

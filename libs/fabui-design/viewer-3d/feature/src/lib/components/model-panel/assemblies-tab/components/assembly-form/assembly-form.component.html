@@ -37,6 +37,12 @@
         </modus-wc-chip>
       </div>
     }
+    @if (nameValidationError(); as error) {
+      <div class="validation-error">
+        <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
   </div>
 
   <!-- Work Package (Optional) -->
@@ -53,15 +59,6 @@
       </modus-wc-select>
     </div>
   }
-
-  <!-- Color Preview -->
-  <div class="form-group color-preview-group">
-    <modus-wc-input-label label-text="Assembly Color" size="md"></modus-wc-input-label>
-    <div class="color-preview">
-      <div class="color-swatch" [style.background-color]="effectiveColor()"></div>
-      <span class="color-label">{{ isEditMode() ? 'Current color' : 'Auto-assigned' }}</span>
-    </div>
-  </div>
 
   <!-- Action Buttons -->
   <div class="form-actions">

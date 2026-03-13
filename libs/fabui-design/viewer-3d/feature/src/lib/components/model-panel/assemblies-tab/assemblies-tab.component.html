@@ -20,7 +20,6 @@
       [loosePartToWpMap]="loosePartToWpMap"
       [workPackages]="allWorkPackages()"
       [allAssemblies]="allAssemblies()"
-      [nextColor]="nextAssemblyColor()"
       [loading]="assemblyLoading()"
       [suggestedName]="currentPreview()?.suggestedName || ''"
       [preview]="currentPreview()"
@@ -44,24 +43,14 @@
       </div>
     }
 
-    <!-- Inline instruction alert -->
-    @if (selectedElementIds().length === 0 && !creationError() && !wpConflictWarning()) {
-      <div class="inline-alert">
-        <modus-wc-alert variant="info" alert-title="Select parts in the 3D viewer to create an assembly" icon="cursor">
-        </modus-wc-alert>
-      </div>
-    }
-
     <!-- Selection details (always visible in creation mode) -->
     <fabui-selection-section
       [selectedElementIds]="selectedElementIds()"
       [preview]="currentPreview()"
       (highlightRequested)="onHighlightSelection()"
       (clearRequested)="onClearSelection()"
-      (selectAllRequested)="onSelectAll()"
-      (deselectAllRequested)="onDeselectAll()"
-      (elementToggled)="onElementToggled($event)"
-      (addMoreToggled)="onAddMoreToggled($event)"
+      (elementRemoved)="onElementRemoved($event)"
+      (clearAllRequested)="onClearSelection()"
     >
     </fabui-selection-section>
   } @else {
@@ -72,11 +61,15 @@
         color="primary"
         size="md"
         [fullWidth]="true"
+        [disabled]="!hasLoadedModels()"
         (buttonClick)="onShowCreateForm()"
       >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
         Assembly
       </modus-wc-button>
+      @if (!hasLoadedModels()) {
+        <span class="no-model-hint">Load a model to start creating assemblies</span>
+      }
     </div>
   }
 
