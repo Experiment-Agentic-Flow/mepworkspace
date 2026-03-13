@@ -7,7 +7,7 @@
 }
 
 .columnIcon {
-    padding: 8px 4px;
+    padding: 2px 4px;
     font-size: 24px;
     border-left: 4px solid #00000000;
     margin-right: 5px;
@@ -22,7 +22,7 @@
 .panel-toolbar-divider {
   height: 1px;
   background-color: #E2E2E7;
-  margin: 0 auto;
+  margin: 8px auto;
   width: 24px;
 }
 
