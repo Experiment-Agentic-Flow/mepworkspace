@@ -12,7 +12,7 @@ import { StateService } from '../application-services/state.service';
 import { TypeEnum } from '../enums/type.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 import { StatusEnum } from '../enums/status.enum';
-import { BranchSearchGridComponent } from '../components/branch-search-grid.component';
+import { BranchSearchGridComponent } from '../components/branch-search-grid/branch-search-grid.component';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
 

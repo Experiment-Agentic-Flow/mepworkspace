@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BranchSearchGridComponent } from './branch-search-grid.component';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../application-services/state.service';
 import { BranchSearchGridConfig } from './configuration/branch-search-grid-config';
-import { BranchSearchTranslocoLoadService } from '../services/branch-search-transloco-load.service';
+import { BranchSearchTranslocoLoadService } from '../../services/branch-search-transloco-load.service';
 import { BehaviorSubject, of } from 'rxjs';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
-import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
+import { SortByPropertyEnum } from '../../enums/sort-by-property.enum';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { BranchSearchGridColumnDefinition } from './configuration/branch-search-grid-column-definition';
 
