@@ -183,7 +183,7 @@ export class Formula {
     isDeleted: boolean;
     
     constructor() {
-        this.id = "";
+        this.id = null;
         this.name = "";
         this.variables = [];
         this.unit = "";

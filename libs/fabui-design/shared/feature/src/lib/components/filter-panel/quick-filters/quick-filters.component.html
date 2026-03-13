@@ -6,7 +6,8 @@
         color="tertiary"
         size="sm"
         [ariaLabel]="filter.label"
-        (buttonClick)="onQuickFilterClick(filter.id)">
+        (buttonClick)="onQuickFilterClick(filter.id)"
+      >
         @if (filter.icon) {
           <modus-wc-icon [name]="filter.icon" decorative size="sm"></modus-wc-icon>
         }

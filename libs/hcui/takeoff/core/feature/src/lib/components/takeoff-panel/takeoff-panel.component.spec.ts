@@ -13,6 +13,7 @@ import {
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -20,16 +21,19 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
+import { featureScopeName } from '../../transloco.scope';
 
 describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<void>();
   const cancelTakeoffSubject = new Subject<any>();
   const activeTakeoffSubject = new Subject<any>();
   const takeoffErrorSubject = new Subject<any>();
+  const takeoffFinishedSubject = new Subject<void>();
+  const isTakeoffPanelOpenSubject = new BehaviorSubject<boolean>(true);
 
   beforeEach(async () => {
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
-      isTakeoffPanelOpen$: of(true),
+      isTakeoffPanelOpen$: isTakeoffPanelOpenSubject.asObservable(),
       commitTakeoff$: commitTakeoffSubject.asObservable(),
       cancelTakeoff$: cancelTakeoffSubject.asObservable(),
       activeTakeoff$: activeTakeoffSubject.asObservable(),
@@ -37,13 +41,32 @@ describe('TakeoffPanelComponent', () => {
 
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       takeoffError$: takeoffErrorSubject.asObservable(),
+      takeoffFinished$: takeoffFinishedSubject.asObservable(),
       graphicalTakeoff: signal(true),
+    });
+
+    const afterClosedSubject = new Subject<boolean>();
+    const mepDialogService = MockService(MepDialogService, {
+      customDialog: jest.fn().mockReturnValue({ afterClosed$: afterClosedSubject.asObservable() }),
     });
 
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: {
+            en: {
+              [featureScopeName]: {
+                takeoffPanel: {
+                  cancelConfirmation: {
+                    title: 'Leave?',
+                    message: 'Your work will not be saved',
+                    leave: 'Leave',
+                    stay: 'Stay',
+                  },
+                }
+              },
+            },
+          },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
@@ -63,6 +86,7 @@ describe('TakeoffPanelComponent', () => {
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: MepDialogService, useFactory: () => mepDialogService },
         provideZoneChangeDetection()
       ],
     })
@@ -79,7 +103,9 @@ describe('TakeoffPanelComponent', () => {
       .compileComponents();
   });
 
-  beforeEach(() => {});
+  beforeEach(() => {
+    isTakeoffPanelOpenSubject.next(true);
+  });
 
   const createSpyControl = () => {
     const control = new FormControl('');
@@ -150,6 +176,7 @@ describe('TakeoffPanelComponent', () => {
       fixture.detectChanges();
 
       cancelTakeoffSubject.next({});
+      isTakeoffPanelOpenSubject.next(false);
 
       expect(component.isOpen).toEqual(false);
     });
@@ -172,6 +199,21 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
+  describe('Close Button', () => {
+    it('should pass showCloseBtn configuration to the slider panel', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.showCloseBtn = false;
+      fixture.detectChanges();
+
+      const sharedPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+
+      expect(sharedPanel.showCloseBtn).toBe(false);
+    });
+  });
+
   describe('onPanelCloseClicked', () => {
     it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
@@ -188,6 +230,7 @@ describe('TakeoffPanelComponent', () => {
       sharedPanel.close.emit();
 
       component.onPanelCloseClicked();
+      isTakeoffPanelOpenSubject.next(false);
 
       expect(component.isOpen).toEqual(false);
       expect(takeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
@@ -206,9 +249,88 @@ describe('TakeoffPanelComponent', () => {
 
       const cancelButton = fixture.debugElement.query(By.css('#cancelButton')).nativeElement as HTMLButtonElement;
       cancelButton.click();
+      isTakeoffPanelOpenSubject.next(false);
 
       expect(component.isOpen).toEqual(false);
       expect(takeoffPanelFacade.takeoffPanelCancelled).toHaveBeenCalled();
+    });
+
+    describe('Confirm cancellation', () => {
+      it('should show cancel confirmation dialog with translated text', () => {
+        const mepDialogService = TestBed.inject(MepDialogService);
+
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        component.confirmCancelEnabled = true;
+        fixture.detectChanges();
+
+        component.onCancelButtonClicked();
+
+        expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: 'Leave?',
+            message: 'Your work will not be saved',
+            primaryButtonText: 'Leave',
+            secondaryButtonText: 'Stay',
+          })
+        );
+      });
+
+      it('should cancel the panel when user confirms', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        jest.spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
+
+        const mepDialogService = TestBed.inject(MepDialogService);
+        const afterClosedSubject = new Subject<boolean>();
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+          afterClosed$: afterClosedSubject.asObservable(),
+        } as any);
+
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        component.confirmCancelEnabled = true;
+        fixture.detectChanges();
+
+        component.onCancelButtonClicked();
+        afterClosedSubject.next(true);
+
+        expect(takeoffPanelFacade.takeoffPanelCancelled).toHaveBeenCalled();
+      });
+
+      it('should not cancel the panel when user declines', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        jest.spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
+
+        const mepDialogService = TestBed.inject(MepDialogService);
+        const afterClosedSubject = new Subject<boolean>();
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+          afterClosed$: afterClosedSubject.asObservable(),
+        } as any);
+
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        component.confirmCancelEnabled = true;
+        fixture.detectChanges();
+
+        component.onCancelButtonClicked();
+        afterClosedSubject.next(false);
+
+        expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not show the confirmation dialog when confirmCancelEnabled is false', () => {
+      const mepDialogService = TestBed.inject(MepDialogService);
+      jest.spyOn(mepDialogService, 'customDialog');
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.confirmCancelEnabled = false;
+      fixture.detectChanges();
+
+      component.onCancelButtonClicked();
+
+      expect(mepDialogService.customDialog).not.toHaveBeenCalled();
     });
   });
 
@@ -410,6 +532,21 @@ describe('TakeoffPanelComponent', () => {
         expect(control.markAsDirty).toHaveBeenCalled();
         expect(control.updateValueAndValidity).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('Takeoff Finished', () => {
+    it('should close the panel and hide it when takeoff finishes', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      component.visible.set(true);
+      fixture.detectChanges();
+
+      takeoffFinishedSubject.next();
+
+      expect(component.isOpen).toBe(false);
+      expect(component.visible()).toBe(false);
     });
   });
 });

@@ -47,7 +47,7 @@ describe('ModusWcDateFormatPipe', () => {
     });
 
     it('returns empty string for unsupported formats', () => {
-      expect(pipe.isoToPicker(isoValue, 'abc-def-ghij' as any)).toBe('');
+      expect(pipe.isoToPicker(isoValue, 'abc-def-ghij')).toBe('');
     });
   });
 
@@ -88,7 +88,7 @@ describe('ModusWcDateFormatPipe', () => {
     });
 
     it('returns empty string for unsupported formats', () => {
-      expect(pipe.pickerToIso('03-15-2024', 'abc-def-ghij' as any)).toBe('');
+      expect(pipe.pickerToIso('03-15-2024', 'abc-def-ghij')).toBe('');
     });
   });
 
@@ -119,7 +119,7 @@ describe('ModusWcDateFormatPipe', () => {
     });
 
     it('returns empty string for unsupported option', () => {
-      expect(pipe.transform('15-03-2024', 'dd-mm-yyyy', 'invalid' as any)).toBe('');
+      expect(pipe.transform('15-03-2024', 'dd-mm-yyyy', 'invalid')).toBe('');
     });
   });
 });

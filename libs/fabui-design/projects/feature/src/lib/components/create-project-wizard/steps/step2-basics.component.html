@@ -1,7 +1,7 @@
 <div class="wizard-step-content">
   <h3 class="section-title">Project Basics</h3>
   <p class="section-description">Fill in the essential information about your project</p>
-  
+
   <div class="form-columns-new">
     <!-- Left Column: Photo & Color -->
     <div class="visual-column">
@@ -12,8 +12,15 @@
             <img [src]="projectPhoto()" alt="Project photo" class="photo-preview-large" />
           } @else {
             <div class="dropzone-content">
-              <svg class="upload-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" fill="currentColor"/>
+              <svg
+                class="upload-icon"
+                width="48"
+                height="48"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" fill="currentColor" />
               </svg>
               <p class="dropzone-text">Drop image here</p>
               <p class="dropzone-subtext">or click to upload</p>
@@ -24,7 +31,8 @@
             type="file"
             accept="image/*"
             class="visually-hidden-input"
-            (change)="onPhotoSelected($event)" />
+            (change)="onPhotoSelected($event)"
+          />
         </div>
       </div>
 
@@ -39,7 +47,8 @@
               [style.background-color]="color"
               [attr.aria-label]="getColorName(color)"
               [title]="getColorName(color)"
-              (click)="selectColor(color)">
+              (click)="selectColor(color)"
+            >
               @if (projectColor() === color) {
                 <modus-wc-icon name="check" decorative size="sm" class="check-icon-circle"></modus-wc-icon>
               }
@@ -59,7 +68,8 @@
           [value]="form.get('name')?.value || ''"
           [required]="true"
           [feedback]="validationErrors()['name'] ? { level: 'error', message: validationErrors()['name'] } : null"
-          (inputChange)="onNameChange($event)">
+          (inputChange)="onNameChange($event)"
+        >
         </modus-wc-text-input>
       </div>
 
@@ -71,7 +81,8 @@
               label="Prefix"
               placeholder="Prefix"
               [value]="form.get('prefix')?.value || ''"
-              (inputChange)="onPrefixChange($event)">
+              (inputChange)="onPrefixChange($event)"
+            >
             </modus-wc-text-input>
           </div>
           <div class="form-field">
@@ -80,8 +91,11 @@
               placeholder="Sequence"
               [value]="form.get('sequence')?.value || ''"
               [required]="true"
-              [feedback]="validationErrors()['sequence'] ? { level: 'error', message: validationErrors()['sequence'] } : null"
-              (inputChange)="onSequenceChange($event)">
+              [feedback]="
+                validationErrors()['sequence'] ? { level: 'error', message: validationErrors()['sequence'] } : null
+              "
+              (inputChange)="onSequenceChange($event)"
+            >
             </modus-wc-text-input>
           </div>
           <div class="form-field">
@@ -89,7 +103,8 @@
               label="Suffix"
               placeholder="Suffix"
               [value]="form.get('suffix')?.value || ''"
-              (inputChange)="onSuffixChange($event)">
+              (inputChange)="onSuffixChange($event)"
+            >
             </modus-wc-text-input>
           </div>
         </div>
@@ -103,7 +118,8 @@
           placeholder="Preview: DOC-2024-A"
           [value]="projectNumber()"
           [readOnly]="true"
-          helper-text="Auto-generated from prefix-sequence-suffix">
+          helper-text="Auto-generated from prefix-sequence-suffix"
+        >
         </modus-wc-text-input>
       </div>
 
@@ -112,11 +128,14 @@
         <modus-wc-date
           label="Start Date"
           [format]="datePickerFormat()"
-          [value]="form.get('startDate')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
-          [max]="form.get('estimatedCompletion')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
+          [value]="form.get('startDate')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
+          [max]="form.get('estimatedCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
           [required]="true"
-          [feedback]="validationErrors()['startDate'] ? { level: 'error', message: validationErrors()['startDate'] } : null"
-          (inputChange)="onStartDateChange($event)">
+          [feedback]="
+            validationErrors()['startDate'] ? { level: 'error', message: validationErrors()['startDate'] } : null
+          "
+          (inputChange)="onStartDateChange($event)"
+        >
         </modus-wc-date>
       </div>
 
@@ -125,11 +144,16 @@
         <modus-wc-date
           label="End Date"
           [format]="datePickerFormat()"
-          [value]="form.get('estimatedCompletion')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
-          [min]="form.get('startDate')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
+          [value]="form.get('estimatedCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
+          [min]="form.get('startDate')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
           [required]="true"
-          [feedback]="validationErrors()['estimatedCompletion'] ? { level: 'error', message: validationErrors()['estimatedCompletion'] } : null"
-          (inputChange)="onEndDateChange($event)">
+          [feedback]="
+            validationErrors()['estimatedCompletion']
+              ? { level: 'error', message: validationErrors()['estimatedCompletion'] }
+              : null
+          "
+          (inputChange)="onEndDateChange($event)"
+        >
         </modus-wc-date>
       </div>
 
@@ -142,8 +166,11 @@
           [options]="projectTypeOptions()"
           [value]="form.get('projectType')?.value || ''"
           [required]="true"
-          [feedback]="validationErrors()['projectType'] ? { level: 'error', message: validationErrors()['projectType'] } : null"
-          (inputChange)="onProjectTypeChange($event)">
+          [feedback]="
+            validationErrors()['projectType'] ? { level: 'error', message: validationErrors()['projectType'] } : null
+          "
+          (inputChange)="onProjectTypeChange($event)"
+        >
         </modus-wc-select>
       </div>
 
@@ -156,9 +183,10 @@
             [value]="generalContractor()"
             (inputChange)="onGeneralContractorInput($event)"
             (blur)="onGeneralContractorBlur()"
-            (focus)="onGeneralContractorFocus()">
+            (focus)="onGeneralContractorFocus()"
+          >
           </modus-wc-text-input>
-          
+
           @if (showGCDropdown() && filteredContacts().length > 0) {
             <div class="contact-dropdown">
               @for (contact of filteredContacts(); track contact.name) {
@@ -184,7 +212,8 @@
           placeholder="Enter project description"
           [value]="form.get('description')?.value || ''"
           [rows]="3"
-          (inputChange)="onDescriptionChange($event)">
+          (inputChange)="onDescriptionChange($event)"
+        >
         </modus-wc-textarea>
       </div>
     </div>

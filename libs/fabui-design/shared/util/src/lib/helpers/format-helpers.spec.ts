@@ -1,5 +1,12 @@
 import { Project } from '@hcworkspace/fabui-design/projects/models';
-import { formatDateShortMonth, getProjectAddress } from './format-helpers';
+import {
+  formatDate,
+  formatDateCompact,
+  formatDateShortMonth,
+  generateInitials,
+  getProjectAddress,
+  isPastDue,
+} from './format-helpers';
 
 describe('getProjectAddress', () => {
   it('should return formatted address when all shipping fields are provided', () => {
@@ -45,7 +52,6 @@ describe('getProjectAddress', () => {
 
     expect(result).toBe('789 Pine Rd');
   });
-
 
   it('should return "No location specified" when no shipping fields or location are provided', () => {
     const project: Partial<Project> = {};
@@ -166,5 +172,93 @@ describe('formatDateShortMonth', () => {
     const result = formatDateShortMonth(date);
 
     expect(result).toMatch(/^Jul [34], 2024$/);
+  });
+});
+
+describe('formatDate', () => {
+  it('should return empty string for null', () => {
+    expect(formatDate(null)).toBe('');
+  });
+
+  it('should return empty string for undefined', () => {
+    expect(formatDate(undefined)).toBe('');
+  });
+
+  it('should format a Date object', () => {
+    const result = formatDate(new Date('2026-03-06'));
+    expect(typeof result).toBe('string');
+    expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should format a date string', () => {
+    const result = formatDate('2026-03-06');
+    expect(typeof result).toBe('string');
+    expect(result.length).toBeGreaterThan(0);
+  });
+});
+
+describe('formatDateCompact', () => {
+  it('should return empty string for null', () => {
+    expect(formatDateCompact(null)).toBe('');
+  });
+
+  it('should return empty string for undefined', () => {
+    expect(formatDateCompact(undefined)).toBe('');
+  });
+
+  it('should format a Date object without year', () => {
+    const result = formatDateCompact(new Date('2026-03-06'));
+    expect(typeof result).toBe('string');
+    expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should format a date string without year', () => {
+    const result = formatDateCompact('2026-03-06');
+    expect(typeof result).toBe('string');
+    expect(result.length).toBeGreaterThan(0);
+  });
+});
+
+describe('isPastDue', () => {
+  it('should return false for null', () => {
+    expect(isPastDue(null)).toBe(false);
+  });
+
+  it('should return false for undefined', () => {
+    expect(isPastDue(undefined)).toBe(false);
+  });
+
+  it('should return true for a past date string', () => {
+    expect(isPastDue('2000-01-01')).toBe(true);
+  });
+
+  it('should return false for a future date string', () => {
+    expect(isPastDue('2099-01-01')).toBe(false);
+  });
+
+  it('should return true for a past Date object', () => {
+    expect(isPastDue(new Date('2000-01-01'))).toBe(true);
+  });
+
+  it('should return false for a future Date object', () => {
+    expect(isPastDue(new Date('2099-01-01'))).toBe(false);
+  });
+});
+
+describe('generateInitials', () => {
+  it('should return two-letter initials for a two-word name', () => {
+    expect(generateInitials('John Doe')).toBe('JD');
+  });
+
+  it('should use first and last word for multi-word names', () => {
+    expect(generateInitials('John Michael Doe')).toBe('JD');
+  });
+
+  it('should return first two characters for a single word', () => {
+    expect(generateInitials('Alice')).toBe('AL');
+  });
+
+  it('should uppercase the result', () => {
+    expect(generateInitials('john doe')).toBe('JD');
   });
 });
