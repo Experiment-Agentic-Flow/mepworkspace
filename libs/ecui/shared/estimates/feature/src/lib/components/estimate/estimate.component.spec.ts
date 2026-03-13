@@ -2016,6 +2016,35 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
+  it('createPanelToolbarItems should return expected panel toolbar items', () => {
+    const items = component.createPanelToolbarItems();
+
+    expect(items.length).toBe(8);
+    expect(items[0].name).toBe('main-separator');
+    expect(items[0].isSeparator).toBeTrue();
+
+    const actionableItems = items.slice(1);
+    expect(actionableItems.map((item) => item.name)).toEqual([
+      PtbItemNames.estimateInfo,
+      PtbItemNames.estimateWbs,
+      PtbItemNames.groupSort,
+      PtbItemNames.filter,
+      PtbItemNames.takeoffCalculator,
+      PtbItemNames.changeHistory,
+      PtbItemNames.alternate,
+    ]);
+    expect(actionableItems.map((item) => item.caption)).toEqual([
+      'Estimate Info',
+      'Estimate WBS',
+      'Group / Sort',
+      'Filter',
+      'Takeoff Calculator',
+      'History of Changes',
+      'Alternate',
+    ]);
+    expect(actionableItems.every((item) => item.isSvgIcon)).toBeTrue();
+  });
+
   it('toolbarItems should contain expected items and separators', () => {
     const items = component.toolbarItems;
     const separators = items.filter(i => i.isSeparator);

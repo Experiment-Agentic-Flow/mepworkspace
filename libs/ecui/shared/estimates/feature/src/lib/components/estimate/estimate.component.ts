@@ -1688,6 +1688,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   createPanelToolbarItems(): PanelToolbarItem[] {
+    const separator = new PanelToolbarItem();
+    separator.name = "main-separator";
+    separator.isSeparator = true;
+
     const estimateInfo = new PanelToolbarItem();
     estimateInfo.name = PtbItemNames.estimateInfo;
     estimateInfo.caption = "Estimate Info";
@@ -1731,7 +1735,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     alternate.icon = "alternate.svg";
     alternate.isSvgIcon = true;
 
-    return [estimateInfo, estimateWbs, groupSort, filter, takeoffCalculator, changeHistory, alternate];
+    return [separator, estimateInfo, estimateWbs, groupSort, filter, takeoffCalculator, changeHistory, alternate];
   }
 
   get panelToolbarItemGroupSort(): PanelToolbarItem {

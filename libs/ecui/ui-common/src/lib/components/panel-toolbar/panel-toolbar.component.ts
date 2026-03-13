@@ -11,6 +11,7 @@ export class PanelToolbarItem {
     panelTitle: string;
     icon: string;
     isSvgIcon: boolean = false;
+    isSeparator = false;
     disabled = false;
     selected = false;
     visible = true;
@@ -40,7 +41,7 @@ export class PanelToolbarComponent {
             this.expanded = !this.expanded;
         } else {
             const item = this.items.mustFind(it => it.name === name);
-            if (item.disabled) return;
+            if (item.disabled || item.isSeparator) return;
 
             const selected = this.items.find(it => it.selected);
             if (selected) selected.selected = false;

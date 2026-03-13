@@ -82,6 +82,18 @@ describe(PanelToolbarComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should ignore separator items', () => {
+    const separator = new PanelToolbarItem();
+    separator.name = 'separator';
+    separator.isSeparator = true;
+    component.items = [separator];
+
+    const spy = jest.spyOn(component.itemClicked, 'emit');
+    component.toolbarClick(separator.name);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
   function setupItems() {
     let item = new PanelToolbarItem();
     item.name = 'estimateInfo';

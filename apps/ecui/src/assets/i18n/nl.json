@@ -1239,32 +1239,31 @@
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "expand": "nl - Expand Toolbar",
-        "collapse": "nl - Collapse Toolbar",
+        "expand": "nl - Expand toolbar",
+        "collapse": "nl - Collapse toolbar",
         "estimateInfo": {
-          "itemCaption": "nl - Estimate Info",
-          "panelTitle": "nl - Estimate Info"
+          "itemCaption": "nl - Estimate info",
+          "panelTitle": "nl - Estimate info"
         },
-
         "estimateWbs": {
-          "itemCaption": "nl - Estimate-Level WBS",
-          "panelTitle": "nl - Estimate-Level WBS"
+          "itemCaption": "nl - Define WBS",
+          "panelTitle": "nl - Define WBS"
         },
         "groupSort": {
-          "itemCaption": "nl - Sort/Group",
-          "panelTitle": "nl - Manage View Sorting/Grouping"
+          "itemCaption": "nl - Manage view sorting",
+          "panelTitle": "nl - Manage view sorting"
         },
         "filter": {
-          "itemCaption": "nl - Filter",
-          "panelTitle": "nl - Manage View Filters"
+          "itemCaption": "nl - Manage view filtering",
+          "panelTitle": "nl - Manage view filtering"
         },
         "takeoffCalculator": {
-          "itemCaption": "nl - Takeoff Calculator",
-          "panelTitle": "nl - Takeoff Calculator"
+          "itemCaption": "nl - Takeoff calculator",
+          "panelTitle": "nl - Takeoff calculator"
         },
         "changeHistory": {
-          "itemCaption": "nl - History of Changes",
-          "panelTitle": "nl - History of Changes"
+          "itemCaption": "nl - Change history",
+          "panelTitle": "nl - Change history"
         },
         "alternate": {
           "itemCaption": "nl - Alternate",

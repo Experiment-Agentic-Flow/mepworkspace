@@ -1246,31 +1246,31 @@
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "expand": "Expand Toolbar",
-        "collapse": "Collapse Toolbar",
+        "expand": "Expand toolbar",
+        "collapse": "Collapse toolbar",
         "estimateInfo": {
-          "itemCaption": "Estimate Info",
-          "panelTitle": "Estimate Info"
+          "itemCaption": "Estimate info",
+          "panelTitle": "Estimate info"
         },
         "estimateWbs": {
-          "itemCaption": "Estimate-Level WBS",
-          "panelTitle": "Estimate-Level WBS"
+          "itemCaption": "Define WBS",
+          "panelTitle": "Define WBS"
         },
         "groupSort": {
-          "itemCaption": "Sort/Group",
-          "panelTitle": "Manage View Sorting"
+          "itemCaption": "Manage view sorting",
+          "panelTitle": "Manage view sorting"
         },
         "filter": {
-          "itemCaption": "Filter",
-          "panelTitle": "Manage View Filtering"
+          "itemCaption": "Manage view filtering",
+          "panelTitle": "Manage view filtering"
         },
         "takeoffCalculator": {
-          "itemCaption": "Takeoff Calculator",
-          "panelTitle": "Takeoff Calculator"
+          "itemCaption": "Takeoff calculator",
+          "panelTitle": "Takeoff calculator"
         },
         "changeHistory": {
-          "itemCaption": "History of Changes",
-          "panelTitle": "History of Changes"
+          "itemCaption": "Change history",
+          "panelTitle": "Change history"
         },
         "alternate": {
           "itemCaption": "Alternate",
