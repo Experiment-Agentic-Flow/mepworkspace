@@ -48,6 +48,7 @@
                 [attr.project-unit]="currentProjectUnit()"
                 [attr.theme]="currentTheme()"
                 show-toolbar="true"
+                show-contextual-toolbar="false"
                 use-connect-toolbar="true"
                 toolbar-preset="full"
                 toolbar-position="floating"
@@ -83,7 +84,7 @@
               </div>
             }
 
-            @if (!embedded() && viewerStateMachine.isCreationMode()) {
+            @if (!embedded() && hasLoadedModel()) {
               <fabui-element-suggestion-overlay
                 [selectedCount]="selectedElements().length"
                 [chainLength]="selectedElements().length"
@@ -93,6 +94,7 @@
                 [pathSelectionMode]="pathSelectionMode()"
                 [isMobileViewport]="isMobileViewport()"
                 [shiftHeld]="shiftHeld()"
+                [showShortcuts]="viewerStateMachine.isCreationMode()"
                 (growForward)="growSelection('forward')"
                 (growBackward)="growSelection('backward')"
                 (pathToggle)="togglePathSelectionMode()"

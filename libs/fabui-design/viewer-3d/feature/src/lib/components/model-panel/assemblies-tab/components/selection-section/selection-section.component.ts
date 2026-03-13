@@ -47,7 +47,6 @@ export class SelectionSectionComponent {
   readonly isExpanded = signal(true);
 
   // Computed
-  readonly modifierKey = computed(() => navigator.platform?.toUpperCase().includes('MAC') ? '\u2318' : 'Ctrl');
   readonly selectedCount = computed(() => this.selectedElementIds().length);
 
   readonly elements = computed<SelectedElement[]>(() => {
