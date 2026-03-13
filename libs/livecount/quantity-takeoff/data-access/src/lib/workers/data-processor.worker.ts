@@ -230,7 +230,7 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
 
   modelsList.forEach((model) => {
     modelProcessingConfigMap[model.id] = {
-      connectFileId: model.connectFileId,
+      connectFileId: model.activeVersion.connectFileId,
       groupingDefinition: model.groupingDefinition || [],
       selectedItemTypes: model.selectedItemTypes || [],
     };

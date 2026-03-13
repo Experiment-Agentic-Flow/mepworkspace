@@ -576,7 +576,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable indicating download success
    */
   private downloadSingleModel(model: Model3D): Observable<boolean> {
-    const { connectFileId, fileDownloadUrl } = model;
+    const { connectFileId, fileDownloadUrl } = model.activeVersion;
 
     // Validate model metadata
     if (!connectFileId || !fileDownloadUrl) {
@@ -638,7 +638,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   processConnectFilesData(jobModelsList: Model3D[]): Observable<boolean> {
     const hasModels = jobModelsList?.length > 0;
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
-    const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
+    const connectFileIds = hasModels ? jobModelsList.map((model) => model.activeVersion.connectFileId) : [];
 
     return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
       switchMap((existingMetadata) =>
@@ -775,8 +775,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const modelConfigMap: Record<string, unknown> = {};
     for (const model of jobModelsList) {
       // Include model configuration that affects processing
-      modelConfigMap[model.connectFileId] = {
-        connectFileId: model.connectFileId,
+      modelConfigMap[model.activeVersion.connectFileId] = {
+        connectFileId: model.activeVersion.connectFileId,
         groupingDefinition: model.groupingDefinition,
         selectedItemTypes: model.selectedItemTypes,
         // Add other model properties that affect processing

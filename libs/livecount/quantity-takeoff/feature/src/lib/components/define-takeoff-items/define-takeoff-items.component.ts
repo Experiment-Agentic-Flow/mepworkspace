@@ -29,7 +29,7 @@ export class DefineTakeoffItemsComponent {
 
         this.modelPropertyStructureMap.set(model.id, {
           id: model.id,
-          name: model.name,
+          name: model.activeVersion.name,
           groupingPropertyIds: [...groupingDefinition],
           activeProperties: activeProperties.map((prop) => ({
             ...prop,
