@@ -424,6 +424,19 @@ npx nx g @nx/angular:library --help
 npx nx g @nx/angular:component --help
 ```
 
+## Package Management (MANDATORY)
+
+**After ANY change to `package.json`** (adding, removing, or updating packages), you MUST run:
+
+```bash
+npm i --legacy-peer-deps
+```
+
+This keeps `package-lock.json` in sync. Failing to do this will cause PR failures and merge issues.
+
+- Never commit `package.json` changes without also committing the updated `package-lock.json`
+- Always use `--legacy-peer-deps` flag (required by this monorepo)
+
 ## Common Issues
 
 ### Module Not Found
