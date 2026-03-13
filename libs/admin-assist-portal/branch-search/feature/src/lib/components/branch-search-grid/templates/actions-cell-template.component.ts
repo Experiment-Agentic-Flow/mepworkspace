@@ -2,6 +2,8 @@ import { Component } from "@angular/core";
 import { Router } from "@angular/router";
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
+import { CompanySummary } from "@hcworkspace/admin-assist-portal/app";
+import { StateService } from "../../../application-services/state.service";
 
 @Component({
   selector: 'mep-actions-cell-template',
@@ -19,6 +21,7 @@ import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/set
         <div slot="menu">
           <modus-wc-menu-item id='viewBranchConfig' label="View Branch Configuration" (click)="navigateToBranchConfig(cell.data)"></modus-wc-menu-item>
           <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(cell.data, true)"></modus-wc-menu-item>
+          <modus-wc-menu-item id='startNewIntegration' label="Start Distributor Integration" (click)="startNewIntegration(cell.data)"></modus-wc-menu-item>
         </div>
       </modus-wc-dropdown-menu>
     </div>
@@ -27,9 +30,9 @@ import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/set
   standalone: false
 })
 export class ActionsCellTemplateComponent {
-  constructor(private router: Router) {}
+  constructor(private router: Router, private stateService: StateService) {}
 
-  navigateToBranchConfig(data: any, isDeveloper: boolean = false) {
+  navigateToBranchConfig(data: CompanySummary, isDeveloper: boolean = false) {
     let companyBaseDetail = { 
       companyId: data.companyId, 
       companyName: data.companyName, 
@@ -44,5 +47,9 @@ export class ActionsCellTemplateComponent {
     } else {
       this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId]);
     }
+  }
+
+  startNewIntegration(data: CompanySummary) {
+    this.stateService.openCreateIntegrationModal(data);
   }
 }
