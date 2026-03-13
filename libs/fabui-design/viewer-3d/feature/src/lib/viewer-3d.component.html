@@ -83,7 +83,7 @@
               </div>
             }
 
-            @if (!embedded()) {
+            @if (!embedded() && viewerStateMachine.isCreationMode()) {
               <fabui-element-suggestion-overlay
                 [selectedCount]="selectedElements().length"
                 [chainLength]="selectedElements().length"
@@ -99,32 +99,38 @@
                 (cancelPath)="cancelPathSelectionMode()"
               >
               </fabui-element-suggestion-overlay>
+            }
 
-              @if (!hasLoadedModel() && !isModelLoading()) {
-                <div class="viewer-empty-state">
-                  <div class="empty-state-content">
-                    <div class="empty-state-icon">
-                      <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
-                    </div>
-                    <h3 class="empty-state-title">No Model Loaded</h3>
-                    <p class="empty-state-description">
-                      Select a project, then click the eye icon next to a model to load it.
-                    </p>
-                    <modus-wc-button
-                      type="button"
-                      variant="outlined"
-                      color="primary"
-                      size="sm"
-                      custom-class="panel-reference-button"
-                      (buttonClick)="openProjectDataPanel()"
-                      aria-label="Open Project Data panel"
-                    >
-                      <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
-                      Open Project Data
-                    </modus-wc-button>
+            @if (!embedded() && hasLoadedModel()) {
+              <fabui-viewer-shortcuts-overlay
+                [isCompact]="isOverlayCompact()"
+              />
+            }
+
+            @if (!embedded() && !hasLoadedModel() && !isModelLoading()) {
+              <div class="viewer-empty-state">
+                <div class="empty-state-content">
+                  <div class="empty-state-icon">
+                    <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
                   </div>
+                  <h3 class="empty-state-title">No Model Loaded</h3>
+                  <p class="empty-state-description">
+                    Select a project, then click the eye icon next to a model to load it.
+                  </p>
+                  <modus-wc-button
+                    type="button"
+                    variant="outlined"
+                    color="primary"
+                    size="sm"
+                    custom-class="panel-reference-button"
+                    (buttonClick)="openProjectDataPanel()"
+                    aria-label="Open Project Data panel"
+                  >
+                    <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
+                    Open Project Data
+                  </modus-wc-button>
                 </div>
-              }
+              </div>
             }
           </div>
         </div>

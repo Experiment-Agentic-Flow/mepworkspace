@@ -22,8 +22,16 @@
   }
 
   &.active {
+    background: rgba(0, 99, 163, 0.06);
+    border-color: var(--modus-primary, #0063a3);
+    box-shadow: 0 0 0 1px rgba(0, 99, 163, 0.12);
+
     .wp-name {
       color: var(--modus-primary, #0063a3);
+    }
+
+    .wp-actions {
+      opacity: 1;
     }
   }
 

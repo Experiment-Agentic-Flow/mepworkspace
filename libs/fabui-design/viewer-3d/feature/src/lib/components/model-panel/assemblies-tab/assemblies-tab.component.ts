@@ -68,6 +68,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly assemblyLoading = input<boolean>(false);
   readonly allWorkPackages = input<IFabItem[]>([]);
   readonly colorByMode = input<string>('default');
+  readonly hasLoadedModels = input<boolean>(false);
 
   // UI state inputs (for persistence across panel close/reopen)
   readonly showCreateFormInput = input<boolean>(false);
@@ -88,7 +89,6 @@ export class AssembliesTabComponent implements OnInit {
 
   // Local state
   readonly showCreateForm = signal(false);
-  readonly isAddingMore = signal(false);
   readonly batchModeEnabled = signal(false);
   /** Tracks the assembly being edited (null = create mode) */
   readonly editingAssembly = signal<IFabItem | null>(null);
@@ -228,25 +228,8 @@ export class AssembliesTabComponent implements OnInit {
     // Stay in creation mode — user can re-select different parts
   }
 
-  onSelectAll(): void {
-    // This would need viewer integration to select all elements
-    // For now, just highlight current selection
-    this.onHighlightSelection();
-  }
-
-  onDeselectAll(): void {
-    this.assemblyFacade.clearSelectedElements();
-  }
-
-  onElementToggled(event: { id: string; checked: boolean }): void {
-    if (!event.checked) {
-      this.assemblyFacade.removeFromSelection([event.id]);
-    }
-  }
-
-  onAddMoreToggled(isAdding: boolean): void {
-    this.isAddingMore.set(isAdding);
-    // The viewer will continue to send selection events which the parent handles
+  onElementRemoved(elementId: string): void {
+    this.assemblyFacade.removeFromSelection([elementId]);
   }
 
   // ============================================

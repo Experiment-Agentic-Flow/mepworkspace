@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, input, output, signal, computed } f
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
-  ModusWcCheckboxComponent,
   ModusWcBadgeComponent,
   ModusWcCollapseComponent,
   ModusWcIconComponent,
@@ -17,7 +16,6 @@ export interface SelectedElement {
   externalId: string;
   type?: string;
   name?: string;
-  checked: boolean;
 }
 
 @Component({
@@ -27,7 +25,6 @@ export interface SelectedElement {
     CommonModule,
     ModusWcButtonComponent,
     ModusWcBadgeComponent,
-    ModusWcCheckboxComponent,
     ModusWcCollapseComponent,
     ModusWcIconComponent,
   ],
@@ -43,26 +40,20 @@ export class SelectionSectionComponent {
   // Outputs
   readonly highlightRequested = output<void>();
   readonly clearRequested = output<void>();
-  readonly selectAllRequested = output<void>();
-  readonly deselectAllRequested = output<void>();
-  readonly elementToggled = output<{ id: string; checked: boolean }>();
-  readonly addMoreToggled = output<boolean>();
+  readonly elementRemoved = output<string>();
+  readonly clearAllRequested = output<void>();
 
   // Local state
-  readonly isExpanded = signal(false);
-  readonly isAddingMore = signal(false);
-  private elementCheckState = signal<Map<string, boolean>>(new Map());
+  readonly isExpanded = signal(true);
 
   // Computed
+  readonly modifierKey = computed(() => navigator.platform?.toUpperCase().includes('MAC') ? '\u2318' : 'Ctrl');
   readonly selectedCount = computed(() => this.selectedElementIds().length);
 
   readonly elements = computed<SelectedElement[]>(() => {
-    const ids = this.selectedElementIds();
-    const checkState = this.elementCheckState();
-    return ids.map((id) => ({
+    return this.selectedElementIds().map((id) => ({
       id,
       externalId: id,
-      checked: checkState.get(id) ?? true,
     }));
   });
 
@@ -94,21 +85,12 @@ export class SelectionSectionComponent {
     this.isExpanded.set(event.detail.expanded);
   }
 
-  onElementToggle(element: SelectedElement): void {
-    const newState = new Map(this.elementCheckState());
-    newState.set(element.id, !element.checked);
-    this.elementCheckState.set(newState);
-    this.elementToggled.emit({ id: element.id, checked: !element.checked });
+  onRemoveElement(element: SelectedElement): void {
+    this.elementRemoved.emit(element.id);
   }
 
-  onAddMoreClick(): void {
-    this.isAddingMore.set(true);
-    this.addMoreToggled.emit(true);
-  }
-
-  cancelAddMore(): void {
-    this.isAddingMore.set(false);
-    this.addMoreToggled.emit(false);
+  onClearAll(): void {
+    this.clearAllRequested.emit();
   }
 
   formatWeight(weight: number | undefined): string {
