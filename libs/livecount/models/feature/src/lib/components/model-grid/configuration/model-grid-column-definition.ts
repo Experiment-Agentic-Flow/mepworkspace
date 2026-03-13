@@ -31,7 +31,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get thumbnailPath(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'thumbnailPath',
+      dataField: 'activeVersion.thumbnailPath',
       cssClass: 'read-only-cell',
       width: '13%',
       customCellTemplate: {
@@ -44,7 +44,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'name',
+      dataField: 'activeVersion.name',
       caption: this.translocoService.translate('modelsFeature.newModelList.name'),
       cssClass: 'read-only-cell',
       sortOrder: 'asc',
@@ -64,12 +64,12 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get version(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'version',
+      dataField: 'activeVersion.versionText',
       caption: this.translocoService.translate('modelsFeature.newModelList.version'),
       cssClass: 'read-only-cell',
       width: '12%',
       allowSorting: true,
-      allowEditing: false,
+      allowEditing: true,
     });
   }
 
@@ -88,7 +88,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
 
   get uploaded(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'createdDate',
+      dataField: 'activeVersion.uploadedAt',
       dataType: 'date',
       format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),

@@ -13,6 +13,7 @@ export type ConnectFileOrFolderItem = {
   isAdded: boolean;
   icon: string;
   expanded: boolean;
+  versionId?: string;
   selectionDisabled$?: Observable<FileOrFolderSelectionDisabledInfo>
 };
 

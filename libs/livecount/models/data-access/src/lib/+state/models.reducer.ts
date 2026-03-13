@@ -71,8 +71,8 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
-    model3DTakeoffItemsAdded: action.model.isModelConverted === true ? true : undefined,
-    modelConversionInProgress: action.model.isModelConverted ? 100 : state.modelConversionInProgress,
+    model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
+    modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
@@ -105,9 +105,23 @@ export const partialModelsReducer = createReducer<ModelsState>(
 
     // Process each update request in the array
     action.update3DModelsRequest.forEach((updateRequest) => {
-      updatedModelsList = updatedModelsList.map((model) =>
-        model.id === updateRequest.id ? { ...model, [updateRequest.fieldName]: updateRequest.updatedValue } : model
-      );
+      updatedModelsList = updatedModelsList.map((model) => {
+        if (model.id !== updateRequest.id) return model;
+
+        // Handle nested field paths (e.g. 'activeVersion.name')
+        const parts = updateRequest.fieldName.split('.');
+        if (parts.length === 2 && parts[0] === 'activeVersion') {
+          return {
+            ...model,
+            activeVersion: {
+              ...model.activeVersion,
+              [parts[1]]: updateRequest.updatedValue,
+            },
+          };
+        }
+
+        return { ...model, [updateRequest.fieldName]: updateRequest.updatedValue };
+      });
     });
 
     return {
@@ -139,7 +153,16 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.updateJobModelFileDownloadUrl, (state, action) => ({
     ...state,
     modelsList: state.modelsList.map((model) =>
-      model.id === action.jobModelId ? { ...model, fileDownloadUrl: action.downloadUrl } : model
+      model.id === action.jobModelId
+        ? {
+            ...model,
+            activeVersion: {
+              ...model.activeVersion,
+              fileDownloadUrl: action.downloadUrl,
+              isModelConverted: true,
+            },
+          }
+        : model
     ),
     model3DTakeoffItemsAdded: true,
     isModelsOperationInProgress: false,

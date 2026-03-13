@@ -62,7 +62,7 @@ export class ConnectViewerComponent implements OnInit {
 
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
         const selectedModelIndex = allModels.findIndex(
-          (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
+          (model) => model.estimateId === selectedEstimateId && model.activeVersion.connectFileId === modelConnectFileId
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
         if (!this.wsApi) {

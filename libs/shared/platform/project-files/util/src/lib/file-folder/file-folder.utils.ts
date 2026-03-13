@@ -16,6 +16,7 @@ export function mapToConnectFileOrFolderItems(
       icon: './assets/shared/images/folder-closed.svg',
       expanded: false,
       isAdded: addedConnectFileIds.includes(fileOrFolder.id),
+      versionId: fileOrFolder.vid,
     };
   });
 }

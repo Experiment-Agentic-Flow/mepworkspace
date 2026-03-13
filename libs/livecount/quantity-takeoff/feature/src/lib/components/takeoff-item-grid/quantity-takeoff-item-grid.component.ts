@@ -814,7 +814,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           }
         }),
         switchMap((models) => {
-          const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
+          const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.activeVersion.connectFileId)))];
           return this.quantityTakeoffService
             .getPsetDefinitions(uniqueConnectFileIds)
             .pipe(map((response) => ({ models, response })));
@@ -980,7 +980,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (!psetDefinitionsResponse?.length || !model) {
       return [];
     }
-    const connectFileId = String(model.connectFileId);
+    const connectFileId = String(model.activeVersion.connectFileId);
     const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
 
     if (!psetDefinitionsForModel?.pSetDefinitions?.length) {
@@ -999,7 +999,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       name: definition.propertyName,
       setName: definition.pSetName,
       type: definition.propertyType,
-      modelName: model?.name ?? undefined,
+      modelName: model?.activeVersion?.name ?? undefined,
       modelId: model?.id ?? undefined,
       activatedDate: definition.activatedDate,
     };

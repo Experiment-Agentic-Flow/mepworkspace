@@ -28,6 +28,7 @@ export class AddModelsComponent implements OnDestroy {
       blob: Blob;
       fileName: string;
       connectFileId: string;
+      versionId: string;
     }>[];
     selectedEstimateId: string;
     selectedProjectId: string;
@@ -65,6 +66,7 @@ export class AddModelsComponent implements OnDestroy {
       blob: Blob;
       fileName: string;
       connectFileId: string;
+      versionId: string;
     }>[];
     selectedEstimateId: string;
     selectedProjectId: string;
@@ -137,12 +139,12 @@ export class AddModelsComponent implements OnDestroy {
               const model: AddModelDetails = {
                 id: Guid.create().toString(),
                 connectFileId: file.connectFileId,
+                versionId: file.versionId,
                 name: file.fileName,
                 thumbnailPath: base64data,
                 status: '0',
                 createdDate: new Date().toUTCString(),
                 estimateId: this.selectedModelDetails.selectedEstimateId,
-                projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
                 selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)), // Use component's selected item types
