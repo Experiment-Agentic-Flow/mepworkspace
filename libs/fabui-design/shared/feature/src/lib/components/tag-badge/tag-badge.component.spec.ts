@@ -10,14 +10,12 @@ describe('TagBadgeComponent', () => {
   beforeEach(async () => {
     const tagStandardsServiceMock = {
       getTagTypeFromCategory: jest.fn(),
-      getModusColorFromHex: jest.fn()
+      getModusColorFromHex: jest.fn(),
     } as jest.Mocked<TagStandardsService>;
 
     await TestBed.configureTestingModule({
       imports: [TagBadgeComponent],
-      providers: [
-        { provide: TagStandardsService, useValue: tagStandardsServiceMock }
-      ]
+      providers: [{ provide: TagStandardsService, useValue: tagStandardsServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TagBadgeComponent);
@@ -35,7 +33,12 @@ describe('TagBadgeComponent', () => {
       fixture.componentRef.setInput('category', TagCategory.Status);
       fixture.componentRef.setInput('color', '#0E62FE');
       tagStandardsService.getTagTypeFromCategory.mockReturnValue(TagType.Status);
-      tagStandardsService.getModusColorFromHex.mockReturnValue({ modusProp: 'primary', value: '#0E62FE', label: 'Primary', token: '--modus-wc-color-primary' });
+      tagStandardsService.getModusColorFromHex.mockReturnValue({
+        modusProp: 'primary',
+        value: '#0E62FE',
+        label: 'Primary',
+        token: '--modus-wc-color-primary',
+      });
       fixture.detectChanges();
     });
 
@@ -57,7 +60,12 @@ describe('TagBadgeComponent', () => {
       fixture.componentRef.setInput('category', TagCategory.Priority);
       fixture.componentRef.setInput('color', '#DA1E28');
       tagStandardsService.getTagTypeFromCategory.mockReturnValue(TagType.Priority);
-      tagStandardsService.getModusColorFromHex.mockReturnValue({ modusProp: 'danger', value: '#DA1E28', label: 'Danger / Urgent', token: '--modus-wc-color-danger' });
+      tagStandardsService.getModusColorFromHex.mockReturnValue({
+        modusProp: 'danger',
+        value: '#DA1E28',
+        label: 'Danger / Urgent',
+        token: '--modus-wc-color-danger',
+      });
       fixture.detectChanges();
     });
 
@@ -129,7 +137,12 @@ describe('TagBadgeComponent', () => {
       fixture.componentRef.setInput('category', TagCategory.Quality);
       fixture.componentRef.setInput('color', '#28A745');
       tagStandardsService.getTagTypeFromCategory.mockReturnValue(TagType.Count);
-      tagStandardsService.getModusColorFromHex.mockReturnValue({ modusProp: 'success', value: '#28A745', label: 'Success', token: '--modus-wc-color-success' });
+      tagStandardsService.getModusColorFromHex.mockReturnValue({
+        modusProp: 'success',
+        value: '#28A745',
+        label: 'Success',
+        token: '--modus-wc-color-success',
+      });
       fixture.detectChanges();
     });
 
@@ -163,8 +176,6 @@ describe('TagBadgeComponent', () => {
       expect(component.color()).toBe('#6a6e79');
     });
   });
-
-
 
   describe('Default/Unknown tag type', () => {
     beforeEach(() => {
@@ -200,7 +211,12 @@ describe('TagBadgeComponent', () => {
       fixture.componentRef.setInput('category', TagCategory.Status);
       fixture.componentRef.setInput('color', '#FF0000');
       tagStandardsService.getTagTypeFromCategory.mockReturnValue(TagType.Status);
-      tagStandardsService.getModusColorFromHex.mockReturnValue({ modusProp: 'danger', value: '#FF0000', label: 'Danger', token: '--modus-wc-color-danger' });
+      tagStandardsService.getModusColorFromHex.mockReturnValue({
+        modusProp: 'danger',
+        value: '#FF0000',
+        label: 'Danger',
+        token: '--modus-wc-color-danger',
+      });
       fixture.detectChanges();
 
       expect(tagStandardsService.getModusColorFromHex).toHaveBeenCalledWith('#FF0000');

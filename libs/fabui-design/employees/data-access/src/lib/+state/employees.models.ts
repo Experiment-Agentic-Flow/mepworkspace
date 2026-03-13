@@ -3,18 +3,15 @@
 
 export interface Employee {
   id: string;
-  
-  
+
   //--- one option - full object reference
   //User: User | null; // Reference to User model
 
   //--- another option - just the foreign key
   userId: string | null; // Foreign key reference to User
-  
-  
+
   name: string;
   shoeSize: string;
-  
-  //... add fields as necessary
 
+  //... add fields as necessary
 }

@@ -48,16 +48,16 @@
     opacity: 0.7;
     border-left: 3px solid var(--modus-wc-color-success);
     background-color: var(--modus-wc-color-success-pale, #e0eccf);
-    
+
     // Adjust project accent to not conflict with completed border
     .project-accent {
       display: none;
     }
-    
+
     .card-content {
       padding-left: calc(0.75rem + 1px); // Compensate for hidden accent
     }
-    
+
     &:hover {
       opacity: 0.85;
     }
@@ -123,13 +123,13 @@
   transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   line-height: 1;
   z-index: 1;
-  
+
   &:hover {
     background-color: var(--modus-wc-color-warning);
     color: var(--modus-wc-color-white);
     transform: scale(1.05);
   }
-  
+
   &:active {
     transform: scale(0.95);
   }
@@ -290,13 +290,27 @@
     white-space: nowrap;
 
     // Material-specific colors
-    &[data-material="carbon"] { background-color: var(--fab-wp-chip-material-carbon); }
-    &[data-material="stainless"] { background-color: var(--fab-wp-chip-material-stainless); }
-    &[data-material="copper"] { background-color: var(--fab-wp-chip-material-copper); }
-    &[data-material="pvc"] { background-color: var(--fab-wp-chip-material-pvc); }
-    &[data-material="aluminum"] { background-color: var(--fab-wp-chip-material-aluminum); }
-    &[data-material="alloy"] { background-color: var(--fab-wp-chip-material-alloy); }
-    &[data-material="malleable"] { background-color: var(--fab-wp-chip-material-malleable); }
+    &[data-material='carbon'] {
+      background-color: var(--fab-wp-chip-material-carbon);
+    }
+    &[data-material='stainless'] {
+      background-color: var(--fab-wp-chip-material-stainless);
+    }
+    &[data-material='copper'] {
+      background-color: var(--fab-wp-chip-material-copper);
+    }
+    &[data-material='pvc'] {
+      background-color: var(--fab-wp-chip-material-pvc);
+    }
+    &[data-material='aluminum'] {
+      background-color: var(--fab-wp-chip-material-aluminum);
+    }
+    &[data-material='alloy'] {
+      background-color: var(--fab-wp-chip-material-alloy);
+    }
+    &[data-material='malleable'] {
+      background-color: var(--fab-wp-chip-material-malleable);
+    }
   }
 
   .general-tag {
@@ -369,25 +383,25 @@
   color: var(--fab-color-text-secondary);
   cursor: pointer;
   transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
-  
+
   .modus-icons {
     font-size: var(--modus-wc-font-size-md);
   }
-  
+
   &:hover {
     background-color: var(--fab-color-surface-secondary);
   }
-  
+
   &.split-btn:hover {
     background-color: var(--modus-wc-color-primary-light);
     color: var(--modus-wc-color-primary);
   }
-  
+
   &.merge-btn:hover {
     background-color: var(--modus-wc-color-success-light);
     color: var(--modus-wc-color-success);
   }
-  
+
   &:active {
     transform: scale(0.9);
   }
@@ -408,7 +422,7 @@
   font-size: var(--modus-wc-font-size-xs);
   font-weight: 600;
   line-height: 1;
-  
+
   .modus-icons {
     font-size: var(--modus-wc-font-size-xs);
   }
