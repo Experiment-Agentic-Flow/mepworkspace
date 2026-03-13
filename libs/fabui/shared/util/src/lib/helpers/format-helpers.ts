@@ -1,12 +1,23 @@
-import { Project } from '@hcworkspace/fabui/projects/models';
+import { Project } from '@hcworkspace/fabui/projects/model';
 
 export function getProjectAddress(project: Project, translateFn?: (key: string) => string): string {
-  // Build address from shipping fields (excluding zip code and country)
+  // Build address from jobsite address (excluding zip code and country)
   const parts: string[] = [];
 
-  if (project.shippingStreetAddress) parts.push(project.shippingStreetAddress);
-  if (project.shippingCity) parts.push(project.shippingCity);
-  if (project.shippingProvinceState) parts.push(project.shippingProvinceState);
+  const jobsiteAddress = project.jobsiteAddress;
+  if (jobsiteAddress) {
+    const street = [
+      jobsiteAddress.addressLine1,
+      jobsiteAddress.addressLine2,
+      jobsiteAddress.addressLine3,
+    ]
+      .filter((value): value is string => Boolean(value && value.trim()))
+      .join(' ');
+
+    if (street) parts.push(street);
+    if (jobsiteAddress.city) parts.push(jobsiteAddress.city);
+    if (jobsiteAddress.stateProvince) parts.push(jobsiteAddress.stateProvince);
+  }
 
   // If we have address fields, return formatted address
   if (parts.length > 0) {

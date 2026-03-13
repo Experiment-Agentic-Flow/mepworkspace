@@ -3,8 +3,6 @@
     [config]="filterConfig()"
     [activeChips]="allActiveChips()"
     [searchTerm]="mainSearchTerm()"
-    [dateSection]="dueDateSection()"
-    [dateSectionAfterSectionId]="'priority'"
     (searchTermChange)="mainSearchTerm.set($event)"
     (filterChanged)="onFilterChange($event)"
     (selectAllChanged)="onSelectAll($event)"

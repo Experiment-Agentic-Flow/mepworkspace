@@ -1,0 +1,137 @@
+<!-- Mobile: Floating FAB toolbar (separate from panel) -->
+@if (isMobileViewport()) {
+  <modus-wc-floating-toolbar
+    class="mobile-fab-toolbar"
+    [items]="toolbarItems()"
+    [fabMode]="true"
+    [fabPosition]="'bottom-right'"
+    [fabOffset]="16"
+    [variant]="'blue'"
+    (itemClick)="onToolbarItemClick($event)"
+  >
+  </modus-wc-floating-toolbar>
+
+  <!-- Mobile: Side Panel (will auto-switch to sheet mode) -->
+  @if (shouldShowPanel()) {
+    <modus-wc-side-panel
+      [mode]="mode()"
+      [position]="position()"
+      [isOpen]="isOpen"
+      [title]="panelTitle()"
+      [headerActions]="headerActions()"
+      [resizable]="false"
+      [draggable]="false"
+      [collapsible]="false"
+      [enableMobileSheet]="true"
+      [sheetMaxHeightPercent]="0.85"
+      [showSheetBackdrop]="false"
+      [panelId]="'projects-toolbar-panel-mobile'"
+      (panelClose)="onPanelClosed()"
+      (resizeChanged)="onResizeChanged($event)"
+    >
+      @if (activeView() === 'filters') {
+        @if (loading() && projects().length === 0) {
+          <div class="projects-toolbar-panel__loading">Loading filters...</div>
+        } @else if (errorMessage() && projects().length === 0) {
+          <div class="projects-toolbar-panel__error">
+            <p>{{ errorMessage() }}</p>
+            <button class="projects-toolbar-panel__retry" type="button" (click)="retryRequested.emit()">
+              Retry
+            </button>
+          </div>
+        } @else {
+          <fabui-projects-filter-panel-content
+            [projects]="projects()"
+            [currentFilterState]="currentFilterState()"
+            (filterChange)="filterChange.emit($event)"
+            (closeRequested)="onCloseRequested()"
+          />
+        }
+        <!-- } @else if (activeView() === 'settings') {
+        <div class="coming-soon-content">
+          <div class="coming-soon-icon">
+            <modus-wc-icon name="tune" decorative size="lg"></modus-wc-icon>
+          </div>
+          <h3>Coming Soon</h3>
+          <p>Project settings and configuration options will be available in a future update.</p>
+        </div> -->
+      }
+    </modus-wc-side-panel>
+  }
+} @else {
+  <!-- Desktop: Fixed toolbar + sliding panel -->
+  <div class="fixed-toolbar-layout" [class]="'position-' + position()" [class.panel-open]="shouldShowPanel()">
+    <div class="toolbar-wrapper">
+      <modus-wc-static-toolbar
+        [items]="toolbarItems()"
+        [dockPosition]="toolbarDockPosition()"
+        [compact]="true"
+        [spacious]="true"
+        [showLabels]="false"
+        [variant]="'blue'"
+        (itemClick)="onToolbarItemClick($event)"
+      >
+      </modus-wc-static-toolbar>
+    </div>
+
+    <div
+      class="panel-slider"
+      [class.animations-enabled]="animationsEnabled() || isClosing()"
+      [class.closing]="isClosing()"
+      [class.fully-open]="panelFullyOpen()"
+      [ngStyle]="panelSliderStyle()"
+    >
+      <div class="panel-area" [style.width.px]="panelWidth()">
+        @if (shouldShowPanel()) {
+          <modus-wc-side-panel
+            [mode]="mode()"
+            [position]="position()"
+            [isOpen]="isOpen"
+            [title]="panelTitle()"
+            [headerActions]="headerActions()"
+            [resizable]="true"
+            [draggable]="mode() === 'floating'"
+            [collapsible]="false"
+            [minWidth]="280"
+            [maxWidth]="600"
+            [defaultWidth]="340"
+            [floatingOffsetX]="0"
+            [floatingOffsetY]="0"
+            [enableMobileSheet]="false"
+            [panelId]="'projects-toolbar-panel'"
+            (panelClose)="onPanelClosed()"
+            (resizeChanged)="onResizeChanged($event)"
+          >
+            @if (activeView() === 'filters') {
+              @if (loading() && projects().length === 0) {
+                <div class="projects-toolbar-panel__loading">Loading filters...</div>
+              } @else if (errorMessage() && projects().length === 0) {
+                <div class="projects-toolbar-panel__error">
+                  <p>{{ errorMessage() }}</p>
+                  <button class="projects-toolbar-panel__retry" type="button" (click)="retryRequested.emit()">
+                    Retry
+                  </button>
+                </div>
+              } @else {
+                <fabui-projects-filter-panel-content
+                  [projects]="projects()"
+                  [currentFilterState]="currentFilterState()"
+                  (filterChange)="filterChange.emit($event)"
+                  (closeRequested)="onCloseRequested()"
+                />
+              }
+              <!-- } @else if (activeView() === 'settings') {
+              <div class="coming-soon-content">
+                <div class="coming-soon-icon">
+                  <modus-wc-icon name="tune" decorative size="lg"></modus-wc-icon>
+                </div>
+                <h3>Coming Soon</h3>
+                <p>Project settings and configuration options will be available in a future update.</p>
+              </div> -->
+            }
+          </modus-wc-side-panel>
+        }
+      </div>
+    </div>
+  </div>
+}

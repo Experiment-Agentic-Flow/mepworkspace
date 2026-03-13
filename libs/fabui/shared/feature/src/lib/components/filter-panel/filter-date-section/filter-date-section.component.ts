@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import {
   ModusWcButtonComponent,
   ModusWcCollapseComponent,
@@ -26,7 +25,6 @@ import { featureScopeFactory } from '../../../transloco.scope';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     TranslocoModule,
     ModusWcDateComponent,
     ModusWcButtonComponent,
@@ -45,6 +43,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
 
   templateUrl: './filter-date-section.component.html',
   styleUrls: ['./filter-date-section.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterDateSectionComponent {
   private readonly translocoService = inject(TranslocoService);
@@ -53,6 +52,7 @@ export class FilterDateSectionComponent {
   readonly title = input<string>('Date');
   readonly dateFrom = input<string | null>(null);
   readonly dateTo = input<string | null>(null);
+  readonly dateFormat = input<string | null>(null);
   readonly dateFromLabel = input<string>('');
   readonly dateToLabel = input<string>('');
   readonly expanded = input<boolean>(false);
@@ -68,9 +68,6 @@ export class FilterDateSectionComponent {
 
   // Internal expanded state - allows us to explicitly control expanded state
   readonly isExpanded = signal<boolean | null>(null);
-
-  // Track if we've cleared (to show empty instead of input values)
-  readonly hasCleared = signal<boolean>(false);
 
   // Track previous input values to detect parent changes
   private prevDateFrom: string | null = null;
@@ -92,7 +89,6 @@ export class FilterDateSectionComponent {
         // Reset internal pending values to match parent
         this.pendingDateFrom.set(undefined);
         this.pendingDateTo.set(undefined);
-        this.hasCleared.set(false);
       }
     });
 
@@ -111,6 +107,8 @@ export class FilterDateSectionComponent {
     return isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy';
   });
 
+  readonly effectiveDateFormat = computed(() => this.dateFormat() || this.detectedDateFormat());
+
   // Computed: Current "from" date value (use pending if user has typed, else input)
   readonly currentDateFrom = computed(() => {
     if (this.hasCleared()) return null;
@@ -124,6 +122,11 @@ export class FilterDateSectionComponent {
     const pending = this.pendingDateTo();
     return pending !== undefined ? pending : this.dateTo();
   });
+
+  // Computed: has cleared state (both pending values explicitly cleared)
+  readonly hasCleared = computed(() =>
+    this.pendingDateFrom() === null && this.pendingDateTo() === null
+  );
 
   // Computed: has active filter (for visual indicator)
   readonly hasActiveFilter = computed(() => {
@@ -179,49 +182,28 @@ export class FilterDateSectionComponent {
     return this.currentDateFrom() ?? undefined;
   });
 
-  // Computed: Display hint showing current date range
-  readonly dateHint = computed(() => {
-    const from = this.currentDateFrom();
-    const to = this.currentDateTo();
-
-    if (!from && !to) {
-      return this.translocoService.translate('sharedComponents.uiWarnings.noFilterApplied');
-    }
-
-    const formatDate = (dateStr: string | null): string => {
-      if (!dateStr) return '—';
-      try {
-        const date = new Date(dateStr);
-        return date.toLocaleDateString();
-      } catch {
-        return dateStr;
-      }
-    };
-
-    return `${formatDate(from)} - ${formatDate(to)}`;
-  });
-
   // Event handlers
   onDateFromChange(event: any): void {
     const value = this.extractDateValue(event);
-    const dateISO = this.modusWcDateFormatPipe.transform(value, this.detectedDateFormat(), 'iso8601');
+    const dateISO = this.modusWcDateFormatPipe.transform(value, this.effectiveDateFormat(), 'iso8601');
     this.pendingDateFrom.set(dateISO);
-    this.hasCleared.set(false);
     this.emitDateChange();
   }
 
   onDateToChange(event: any): void {
     const value = this.extractDateValue(event);
-    const dateISO = this.modusWcDateFormatPipe.transform(value, this.detectedDateFormat(), 'iso8601');
+    const dateISO = this.modusWcDateFormatPipe.transform(value, this.effectiveDateFormat(), 'iso8601');
     this.pendingDateTo.set(dateISO);
-    this.hasCleared.set(false);
     this.emitDateChange();
   }
 
   /**
    * Extract date value from modus-wc-date event
    */
-  private extractDateValue(event: any): string | null {
+  private extractDateValue(event: {
+    target?: { value?: string | null } | null;
+    detail?: { target?: { value?: string | null } | null; value?: string | null } | null;
+  }): string | null {
     // modus-wc-date inputChange event: value is on the target input element
     const value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail?.value ?? null;
     if (!value || value === '') {
@@ -241,8 +223,6 @@ export class FilterDateSectionComponent {
     // Clear internal state
     this.pendingDateFrom.set(null);
     this.pendingDateTo.set(null);
-    // Mark as cleared so computed values show empty
-    this.hasCleared.set(true);
     // Keep section expanded - just clear the values, don't collapse
     this.clearDate.emit();
   }
