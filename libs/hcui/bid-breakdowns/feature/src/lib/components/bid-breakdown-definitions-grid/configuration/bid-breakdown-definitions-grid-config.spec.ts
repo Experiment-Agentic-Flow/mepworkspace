@@ -5,6 +5,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
@@ -17,6 +18,7 @@ describe('BidBreakdownDefinitionsGridConfig', () => {
   let mockColumnDefinition: BidBreakdownDefinitionsGridColumnDefinition;
   let mockRegionService: RegionService;
   let mockApplicationSettingsApi: ApplicationSettingsApi;
+  let mockTranslocoService: TranslocoService;
 
   beforeEach(() => {
     mockColumnDefinition = MockService(BidBreakdownDefinitionsGridColumnDefinition, {
@@ -40,12 +42,18 @@ describe('BidBreakdownDefinitionsGridConfig', () => {
     });
     spyOnAllFunctions(mockApplicationSettingsApi);
 
+    mockTranslocoService = MockService(TranslocoService, {
+      translate: jest.fn((key: string) => key),
+    });
+    spyOnAllFunctions(mockTranslocoService);
+
     TestBed.configureTestingModule({
       providers: [
         BidBreakdownDefinitionsGridConfig,
         { provide: BidBreakdownDefinitionsGridColumnDefinition, useValue: mockColumnDefinition },
         { provide: RegionService, useValue: mockRegionService },
         { provide: ApplicationSettingsApi, useValue: mockApplicationSettingsApi },
+        { provide: TranslocoService, useValue: mockTranslocoService },
       ],
     });
 
@@ -121,6 +129,22 @@ describe('BidBreakdownDefinitionsGridConfig', () => {
 
       expect(options.columns).toBeDefined();
       expect(options.columns.length).toBe(5);
+    });
+
+    it('should configure noDataInfoGraphic with translated empty-state title and body', () => {
+      const options = service.getGridOptions();
+
+      expect(options.noDataInfoGraphic).toBeDefined();
+      expect(options.noDataInfoGraphic.imageSrc).toBe('');
+      expect(options.noDataInfoGraphic.title).toBe('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.title');
+      expect(options.noDataInfoGraphic.message).toBe('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.body');
+      expect(options.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.title'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.body'
+      );
     });
   });
 });

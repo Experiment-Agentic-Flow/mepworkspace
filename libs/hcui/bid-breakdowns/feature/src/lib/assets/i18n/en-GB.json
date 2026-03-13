@@ -15,6 +15,10 @@
     "WorkBreakdown2": "System",
     "UnitPrice": "Unit Price"
   },
+  "bidBreakdownDefinitionsEmptyState": {
+    "title": "No Bid Breakdowns",
+    "body": "Bid breakdowns are currently not supported within this estimate."
+  },
   "bidBreakdownGrid": {
     "noDataTitle": "No Bid Breakdown Data",
     "noDataMessagePart1": "To populate this view, add",

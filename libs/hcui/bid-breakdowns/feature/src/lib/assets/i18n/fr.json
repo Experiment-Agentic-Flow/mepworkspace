@@ -15,6 +15,10 @@
     "WorkBreakdown2": "Système",
     "UnitPrice": "Prix unitaire"
   },
+  "bidBreakdownDefinitionsEmptyState": {
+    "title": "Pas de répartitions des offres",
+    "body": "Actuellement, les répartitions des offres ne sont pas prises en charge dans cette offre."
+  },
   "bidBreakdownGrid": {
     "noDataTitle": "Pas de données sur la répartition des offres",
     "noDataMessagePart1": "Pour remplir cette vue, ajoutez des",
