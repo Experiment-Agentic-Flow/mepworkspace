@@ -345,6 +345,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
+        feature_touch: featureFlagsApi.getFlagStatus('TruEst_LC_TouchScreenSupport'),
         feature_ai_takeoff_receptacles: (() => {
           const ff = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles');
           return computed(() => forceEnableAiFeatures() || ff());
@@ -372,7 +373,6 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         canSignOut: authenticateApi.hasIdToken,
         useNewUserProfilePanel: authenticateApi.hasIdToken,
         networkUrl: signal('https://networkcommunity.trimble.com/livecount-608'),
-        
       };
     }),
     provideSchedulesListDeletionHandler(),
