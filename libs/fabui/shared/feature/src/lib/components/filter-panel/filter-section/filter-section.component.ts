@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import {
   ModusWcButtonComponent,
   ModusWcCheckboxComponent,
@@ -19,7 +18,6 @@ import { FilterOption } from '../filter-panel.models';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     TranslocoModule,
     ModusWcCheckboxComponent,
     ModusWcTextInputComponent,
@@ -28,6 +26,7 @@ import { FilterOption } from '../filter-panel.models';
   ],
   templateUrl: './filter-section.component.html',
   styleUrls: ['./filter-section.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterSectionComponent {
   // Inputs
@@ -44,16 +43,6 @@ export class FilterSectionComponent {
 
   // Internal state
   searchTerm = signal<string>('');
-
-  // Computed collapse options
-  readonly collapseOptions = computed(() => {
-    const title = this.title();
-    const hasActive = this.hasActiveFilter();
-    return {
-      title: hasActive ? `${title} ●` : title,
-      size: 'sm' as const,
-    };
-  });
 
   // Computed filtered options based on search
   readonly filteredOptions = computed(() => {
@@ -105,9 +94,6 @@ export class FilterSectionComponent {
     this.selectionChanged.emit({ value, selected: !isSelected });
   }
 
-  onOptionChange(value: string, selected: boolean): void {
-    this.selectionChanged.emit({ value, selected });
-  }
 
   onSelectAll(): void {
     this.selectAll.emit();

@@ -248,7 +248,7 @@ describe('FilterChipsSectionComponent', () => {
 
     it('should get search term via getter', () => {
       component.onSearchChange('test search');
-      expect(component.searchTerm).toBe('test search');
+      expect(component.searchTerm()).toBe('test search');
     });
   });
 

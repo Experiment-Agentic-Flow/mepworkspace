@@ -1,12 +1,14 @@
-import { Project } from '@hcworkspace/fabui/projects/models';
+import { Project } from '@hcworkspace/fabui/projects/model';
 import { formatDateShortMonth, getProjectAddress } from './format-helpers';
 
 describe('getProjectAddress', () => {
-  it('should return formatted address when all shipping fields are provided', () => {
+  it('should return formatted address when all jobsite address fields are provided', () => {
     const project: Partial<Project> = {
-      shippingStreetAddress: '123 Main St',
-      shippingCity: 'New York',
-      shippingProvinceState: 'NY',
+      jobsiteAddress: {
+        addressLine1: '123 Main St',
+        city: 'New York',
+        stateProvince: 'NY',
+      },
     };
 
     const result = getProjectAddress(project as Project);
@@ -16,8 +18,10 @@ describe('getProjectAddress', () => {
 
   it('should return formatted address when only street address and city are provided', () => {
     const project: Partial<Project> = {
-      shippingStreetAddress: '456 Oak Ave',
-      shippingCity: 'Los Angeles',
+      jobsiteAddress: {
+        addressLine1: '456 Oak Ave',
+        city: 'Los Angeles',
+      },
     };
 
     const result = getProjectAddress(project as Project);
@@ -27,8 +31,10 @@ describe('getProjectAddress', () => {
 
   it('should return formatted address when only city and state are provided', () => {
     const project: Partial<Project> = {
-      shippingCity: 'Chicago',
-      shippingProvinceState: 'IL',
+      jobsiteAddress: {
+        city: 'Chicago',
+        stateProvince: 'IL',
+      },
     };
 
     const result = getProjectAddress(project as Project);
@@ -38,7 +44,9 @@ describe('getProjectAddress', () => {
 
   it('should return formatted address when only street address is provided', () => {
     const project: Partial<Project> = {
-      shippingStreetAddress: '789 Pine Rd',
+      jobsiteAddress: {
+        addressLine1: '789 Pine Rd',
+      },
     };
 
     const result = getProjectAddress(project as Project);
@@ -47,7 +55,7 @@ describe('getProjectAddress', () => {
   });
 
 
-  it('should return "No location specified" when no shipping fields or location are provided', () => {
+  it('should return "No location specified" when no jobsite address is provided', () => {
     const project: Partial<Project> = {};
 
     const result = getProjectAddress(project as Project);
@@ -65,17 +73,19 @@ describe('getProjectAddress', () => {
     expect(result).toBe('Translated: No location');
   });
 
-  it('should prioritize shipping fields over location when both are provided', () => {
+  it('should format address lines when multiple address lines are provided', () => {
     const project: Partial<Project> = {
-      shippingStreetAddress: '321 Elm St',
-      shippingCity: 'Boston',
-      shippingProvinceState: 'MA',
-      location: 'europe',
+      jobsiteAddress: {
+        addressLine1: '321 Elm St',
+        addressLine2: 'Suite 400',
+        city: 'Boston',
+        stateProvince: 'MA',
+      },
     };
 
     const result = getProjectAddress(project as Project);
 
-    expect(result).toBe('321 Elm St, Boston, MA');
+    expect(result).toBe('321 Elm St Suite 400, Boston, MA');
   });
 });
 

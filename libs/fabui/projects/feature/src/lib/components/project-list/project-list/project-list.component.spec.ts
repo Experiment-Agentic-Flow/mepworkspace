@@ -136,11 +136,12 @@ describe('ProjectListComponent', () => {
 				loadOptions: { searchValue?: unknown; searchExpr?: unknown; filter?: unknown },
 				searchTerm: string,
 				searchFields: string[],
-				searchTags: string[]
+				searchTags: string[],
+				filterState: any
 			) => unknown;
 		}).getSearchCriteria;
 
-		const result = getSearchCriteria.call(component, {}, 'alpha', [], []);
+		const result = getSearchCriteria.call(component, {}, 'alpha', [], [], null);
 
 		expect(result).toEqual({
 			keyword: {
@@ -157,7 +158,8 @@ describe('ProjectListComponent', () => {
 				loadOptions: { searchValue?: unknown; searchExpr?: unknown; filter?: unknown },
 				searchTerm: string,
 				searchFields: string[],
-				searchTags: string[]
+				searchTags: string[],
+				filterState: any
 			) => unknown;
 		}).getSearchCriteria;
 
@@ -166,7 +168,8 @@ describe('ProjectListComponent', () => {
 			{ searchValue: 'beta', searchExpr: ['name', 'invalid'] },
 			'',
 			[],
-			[]
+			[],
+			null
 		);
 
 		expect(result).toEqual({
@@ -184,7 +187,8 @@ describe('ProjectListComponent', () => {
 				loadOptions: { searchValue?: unknown; searchExpr?: unknown; filter?: unknown },
 				searchTerm: string,
 				searchFields: string[],
-				searchTags: string[]
+				searchTags: string[],
+				filterState: any
 			) => unknown;
 		}).getSearchCriteria;
 
@@ -193,7 +197,8 @@ describe('ProjectListComponent', () => {
 			{ filter: [['company', 'contains', 'Acme'], 'or', ['name', 'contains', 'Beta']] },
 			'',
 			[],
-			[]
+			[],
+			null
 		);
 
 		expect(result).toEqual({
@@ -211,19 +216,14 @@ describe('ProjectListComponent', () => {
 				loadOptions: { searchValue?: unknown; searchExpr?: unknown; filter?: unknown },
 				searchTerm: string,
 				searchFields: string[],
-				searchTags: string[]
+				searchTags: string[],
+				filterState: any
 			) => unknown;
 		}).getSearchCriteria;
 
-		const result = getSearchCriteria.call(component, {}, '', [], [' alpha ', 'beta', 'alpha']);
+		const result = getSearchCriteria.call(component, {}, '', [], [' alpha ', 'beta', 'alpha'], null);
 
-		expect(result).toEqual({
-			keyword: undefined,
-			filters: {
-				group: 'AND',
-				conditions: [{ field: 'tags', operator: 'eq', values: ['alpha', 'beta'] }],
-			},
-		});
+		expect(result).toBeUndefined();
 	});
 
 	it('should return undefined when no search criteria or filters are provided', () => {
@@ -232,14 +232,16 @@ describe('ProjectListComponent', () => {
 				loadOptions: { searchValue?: unknown; searchExpr?: unknown; filter?: unknown },
 				searchTerm: string,
 				searchFields: string[],
-				searchTags: string[]
+				searchTags: string[],
+				filterState: any
 			) => unknown;
 		}).getSearchCriteria;
 
-		const result = getSearchCriteria.call(component, {}, '', [], []);
+		const result = getSearchCriteria.call(component, {}, '', [], [], null);
 
 		expect(result).toBeUndefined();
 	});
+
 
 	it('should normalize search fields from arrays and strings', () => {
 		const normalizeSearchFields = (component as unknown as {

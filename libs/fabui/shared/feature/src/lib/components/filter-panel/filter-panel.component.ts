@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { ModusWcTextInputComponent } from '@hcworkspace/fabui/shared/ui-components';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
+import { FilterChipsSectionComponent } from './filter-chips-section/filter-chips-section.component';
 import { FilterDateSectionComponent } from './filter-date-section/filter-date-section.component';
 import {
   ActiveFilterChip,
@@ -11,16 +12,10 @@ import {
   FilterPanelConfig,
   FilterSectionConfig,
   FilterSelectAllEvent,
+  RangeFilterChangeEvent,
 } from './filter-panel.models';
+import { FilterRangeSectionComponent } from './filter-range-section/filter-range-section.component';
 import { FilterSectionComponent } from './filter-section/filter-section.component';
-
-export interface FilterPanelDateSection {
-  id: string;
-  title: string;
-  dateFrom: string | null;
-  dateTo: string | null;
-  expanded?: boolean;
-}
 
 @Component({
   selector: 'fabui-filter-panel',
@@ -31,21 +26,23 @@ export interface FilterPanelDateSection {
     ModusWcTextInputComponent,
     ActiveFiltersBarComponent,
     FilterSectionComponent,
+    FilterRangeSectionComponent,
     FilterDateSectionComponent,
+    FilterChipsSectionComponent,
   ],
   templateUrl: './filter-panel.component.html',
   styleUrl: './filter-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterPanelComponent {
   readonly config = input.required<FilterPanelConfig>();
   readonly activeChips = input<ActiveFilterChip[]>([]);
   readonly searchTerm = input<string>('');
-  readonly dateSection = input<FilterPanelDateSection | null>(null);
-  readonly dateSectionAfterSectionId = input<string | null>(null); // Use this to determine where to insert the date section, if not provided it will be shown at the end
 
   readonly searchTermChange = output<string>();
   readonly filterChanged = output<FilterChangeEvent>();
   readonly selectAllChanged = output<FilterSelectAllEvent>();
+  readonly rangeChanged = output<RangeFilterChangeEvent>();
   readonly dateChanged = output<DateFilterChangeEvent>();
   readonly chipRemoved = output<ActiveFilterChip>();
   readonly clearAll = output<void>();
@@ -72,62 +69,19 @@ export class FilterPanelComponent {
       }
 
       const titleMatch = section.title.toLowerCase().includes(search);
-      const optionMatch = section.options.some(
-        (option) => option.label.toLowerCase().includes(search) || option.value.toLowerCase().includes(search)
-      );
+      const isOptionSection =
+        !section.sectionType || section.sectionType === 'checkbox' || section.sectionType === 'chips';
+      const optionMatch = isOptionSection
+        ? section.options.some(
+            (option) => option.label.toLowerCase().includes(search) || option.value.toLowerCase().includes(search)
+          )
+        : false;
 
       return titleMatch || optionMatch;
     });
   });
 
-  readonly dateInsertIndex = computed<number>(() => {
-    const afterSectionId = this.dateSectionAfterSectionId();
-    if (!afterSectionId) {
-      return -1;
-    }
-
-    return this.visibleSections().findIndex((section) => section.id === afterSectionId);
-  });
-
-  readonly sectionsBeforeDate = computed<FilterSectionConfig[]>(() => {
-    const sections = this.visibleSections();
-    const dateInsertIndex = this.dateInsertIndex();
-
-    if (dateInsertIndex < 0) {
-      return sections;
-    }
-
-    return sections.slice(0, dateInsertIndex + 1);
-  });
-
-  readonly sectionsAfterDate = computed<FilterSectionConfig[]>(() => {
-    const sections = this.visibleSections();
-    const dateInsertIndex = this.dateInsertIndex();
-
-    if (dateInsertIndex < 0) {
-      return [];
-    }
-
-    return sections.slice(dateInsertIndex + 1);
-  });
-
-  readonly showDateBetweenSections = computed(() => this.showDateSection() && this.dateInsertIndex() >= 0);
-
-  readonly showDateAtEnd = computed(() => this.showDateSection() && this.dateInsertIndex() < 0);
-
-  readonly showDateSection = computed(() => {
-    const section = this.dateSection();
-    if (!section) {
-      return false;
-    }
-
-    const search = this.localSearchTerm().toLowerCase().trim();
-    if (!search || this.config().showMainSearch === false) {
-      return true;
-    }
-
-    return section.title.toLowerCase().includes(search) || 'date'.includes(search);
-  });
+  readonly renderedSections = computed<FilterSectionConfig[]>(() => this.visibleSections());
 
   onSearchTermChanged(value: string): void {
     this.localSearchTerm.set(value);
@@ -149,29 +103,36 @@ export class FilterPanelComponent {
     });
   }
 
-  onDateChanged(event: { dateFrom: string | null; dateTo: string | null }): void {
-    const section = this.dateSection();
-    if (!section) {
-      return;
-    }
+  onRangeChanged(sectionId: string, event: { minValue: number | null; maxValue: number | null }): void {
+    this.rangeChanged.emit({
+      sectionId,
+      minValue: event.minValue,
+      maxValue: event.maxValue,
+    });
+  }
 
+  onRangeCleared(sectionId: string): void {
+    this.rangeChanged.emit({
+      sectionId,
+      minValue: null,
+      maxValue: null,
+    });
+  }
+
+  onDateChanged(sectionId: string, event: { dateFrom: string | null; dateTo: string | null }): void {
     this.dateChanged.emit({
-      sectionId: section.id,
+      sectionId,
       dateFrom: event.dateFrom,
       dateTo: event.dateTo,
     });
   }
 
-  onDateCleared(): void {
-    const section = this.dateSection();
-    if (!section) {
-      return;
-    }
-
+  onDateCleared(sectionId: string): void {
     this.dateChanged.emit({
-      sectionId: section.id,
+      sectionId,
       dateFrom: null,
       dateTo: null,
     });
   }
+
 }

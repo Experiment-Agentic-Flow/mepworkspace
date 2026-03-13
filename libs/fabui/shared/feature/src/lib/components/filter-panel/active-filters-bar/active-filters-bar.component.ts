@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import {
   ModusWcButtonComponent,
   ModusWcChipComponent,
@@ -18,6 +18,7 @@ import { ActiveFilterChip } from '../filter-panel.models';
   imports: [CommonModule, TranslocoModule, ModusWcChipComponent, ModusWcButtonComponent, ModusWcIconComponent],
   templateUrl: './active-filters-bar.component.html',
   styleUrls: ['./active-filters-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActiveFiltersBarComponent {
   // Inputs

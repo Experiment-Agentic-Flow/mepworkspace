@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import {
   ModusWcButtonComponent,
   ModusWcChipComponent,
@@ -41,6 +41,7 @@ import { FilterOption } from '../filter-panel.models';
   ],
   templateUrl: './filter-chips-section.component.html',
   styleUrls: ['./filter-chips-section.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterChipsSectionComponent {
   private readonly translocoService = inject(TranslocoService);
@@ -62,7 +63,7 @@ export class FilterChipsSectionComponent {
   readonly deselectAll = output<void>();
 
   // Internal state
-  private searchTermValue = '';
+  private readonly searchTermValue = signal<string>('');
 
   // Computed: has active filter
   readonly hasActiveFilter = computed(() => {
@@ -72,7 +73,7 @@ export class FilterChipsSectionComponent {
   // Computed: filtered options based on search
   readonly filteredOptions = computed(() => {
     const opts = this.options();
-    const search = this.searchTermValue.toLowerCase().trim();
+    const search = this.searchTermValue().toLowerCase().trim();
 
     if (!search) {
       return opts;
@@ -191,7 +192,7 @@ export class FilterChipsSectionComponent {
    * Handle search input change
    */
   onSearchChange(value: string): void {
-    this.searchTermValue = value;
+    this.searchTermValue.set(value);
   }
 
   /**
@@ -204,7 +205,5 @@ export class FilterChipsSectionComponent {
   /**
    * Get search term for template
    */
-  get searchTerm(): string {
-    return this.searchTermValue;
-  }
+  readonly searchTerm = computed(() => this.searchTermValue());
 }

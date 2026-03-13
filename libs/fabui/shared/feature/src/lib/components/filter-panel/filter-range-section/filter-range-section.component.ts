@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ModusWcButtonComponent,
@@ -38,6 +38,7 @@ import { RangeInputMode } from '../filter-panel.models';
   ],
   templateUrl: './filter-range-section.component.html',
   styleUrls: ['./filter-range-section.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterRangeSectionComponent {
   private readonly translocoService = inject(TranslocoService);

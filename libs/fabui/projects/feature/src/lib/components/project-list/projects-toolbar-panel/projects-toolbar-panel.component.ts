@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, computed, inject, input, OnDestroy, output, signal } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, inject, input, OnDestroy, output, signal } from '@angular/core';
 import {
   FloatingToolbarItem,
   MOBILE_BREAKPOINT,
@@ -12,10 +12,10 @@ import {
   StaticToolbarDockPosition,
 } from '@hcworkspace/fabui/shared/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { Project } from 'libs/fabui/projects/model/src/lib/models/project.model';
+import { Project } from '@hcworkspace/fabui/projects/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
+import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel-content/projects-filter-panel-content.component';
 
@@ -144,6 +144,8 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
 
   // Data inputs
   projects = input<Project[]>([]);
+  loading = input<boolean>(false);
+  errorMessage = input<string | null>(null);
   currentFilterState = input<ProjectsFilterState>();
   activeFilterCount = input<number>(0);
 
@@ -178,6 +180,23 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
   closed = output<void>();
   filterChange = output<ProjectsFilterState>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
+  retryRequested = output<void>();
+
+  constructor() {
+    effect(() => {
+      if (!this.isOpen()) {
+        return;
+      }
+
+      if (this.loading() || this.errorMessage()) {
+        return;
+      }
+
+      if (this.projects().length === 0) {
+        this.retryRequested.emit();
+      }
+    });
+  }
 
   // Panel title based on active view
   panelTitle = computed(() => {

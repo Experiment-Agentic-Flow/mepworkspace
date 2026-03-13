@@ -22,41 +22,37 @@
         {{ t('clear') }}
       </modus-wc-button>
     </div>
-    
+
     <!-- Date Inputs -->
     <div class="date-inputs">
       <!-- From Date -->
       <div class="date-field">
         <modus-wc-input-label [labelText]="dateFromLabel() || t('from')" size="md"></modus-wc-input-label>
         <modus-wc-date
-          [value]="(currentDateFrom() || '')|modusWcDateFormat:detectedDateFormat():'datepicker'"
-          [format]="detectedDateFormat()"
+          [value]="(currentDateFrom() || '')|modusWcDateFormat:effectiveDateFormat():'datepicker'"
+          [format]="effectiveDateFormat()"
           (inputChange)="onDateFromChange($event)">
         </modus-wc-date>
       </div>
-      
+
       <!-- To Date -->
       <div class="date-field">
         <modus-wc-input-label [labelText]="dateToLabel() || t('to')" size="md"></modus-wc-input-label>
         <modus-wc-date
-          [value]="(currentDateTo() || '')|modusWcDateFormat:detectedDateFormat():'datepicker'"
-          [format]="detectedDateFormat()"
+          [value]="(currentDateTo() || '')|modusWcDateFormat:effectiveDateFormat():'datepicker'"
+          [format]="effectiveDateFormat()"
           [min]="minDateTo()"
           (inputChange)="onDateToChange($event)">
         </modus-wc-date>
       </div>
     </div>
-    
+
     <!-- Validation Error -->
     @if (isInvalid()) {
       <div class="validation-error">
         {{ validationError() }}
       </div>
     }
-    
-    <!-- Date Hint Badge -->
-    <!-- <div class="date-hint">
-      <modus-wc-badge variant="text" color="secondary" size="sm">{{ dateHint() }}</modus-wc-badge>
-    </div> -->
+
   </div>
 </modus-wc-collapse>

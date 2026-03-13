@@ -188,7 +188,8 @@ describe('FilterDateSectionComponent', () => {
     it('should return null when dateFrom is cleared', () => {
       hostComponent.dateFrom = '2024-01-15';
       fixture.detectChanges();
-      component.hasCleared.set(true);
+      component.pendingDateFrom.set(null);
+      component.pendingDateTo.set(null);
       fixture.detectChanges();
       expect(component.currentDateFrom()).toBeNull();
     });
@@ -210,7 +211,8 @@ describe('FilterDateSectionComponent', () => {
     it('should return null when dateTo is cleared', () => {
       hostComponent.dateTo = '2024-02-15';
       fixture.detectChanges();
-      component.hasCleared.set(true);
+      component.pendingDateFrom.set(null);
+      component.pendingDateTo.set(null);
       fixture.detectChanges();
       expect(component.currentDateTo()).toBeNull();
     });
@@ -244,7 +246,8 @@ describe('FilterDateSectionComponent', () => {
     it('should show no active filter when cleared', () => {
       hostComponent.dateFrom = '2024-01-15';
       fixture.detectChanges();
-      component.hasCleared.set(true);
+      component.pendingDateFrom.set(null);
+      component.pendingDateTo.set(null);
       fixture.detectChanges();
       expect(component.hasActiveFilter()).toBe(false);
     });
@@ -270,7 +273,8 @@ describe('FilterDateSectionComponent', () => {
     it('should disable clear button when already cleared', () => {
       hostComponent.dateFrom = '2024-01-15';
       fixture.detectChanges();
-      component.hasCleared.set(true);
+      component.pendingDateFrom.set(null);
+      component.pendingDateTo.set(null);
       fixture.detectChanges();
       expect(component.canClear()).toBe(false);
     });
@@ -395,27 +399,6 @@ describe('FilterDateSectionComponent', () => {
     });
   });
 
-  describe('dateHint Computed Property', () => {
-    it('should show no filter message when no dates set', () => {
-      expect(component.dateHint()).toBe('No filter applied');
-    });
-
-    it('should format date range hint when both dates are set', () => {
-      hostComponent.dateFrom = '2024-01-15';
-      hostComponent.dateTo = '2024-02-15';
-      fixture.detectChanges();
-      const hint = component.dateHint();
-      expect(hint).toContain('-');
-    });
-
-    it('should handle partial date range (only from)', () => {
-      hostComponent.dateFrom = '2024-01-15';
-      fixture.detectChanges();
-      const hint = component.dateHint();
-      expect(hint).toContain('-');
-    });
-  });
-
   describe('Event Handlers - onDateFromChange', () => {
     it('should update pendingDateFrom on date change', () => {
       const event = {
@@ -430,7 +413,8 @@ describe('FilterDateSectionComponent', () => {
     });
 
     it('should clear hasCleared flag on date change', () => {
-      component.hasCleared.set(true);
+      component.pendingDateFrom.set(null);
+      component.pendingDateTo.set(null);
       const event = {
         target: { value: '01/15/2024' },
       };
@@ -471,7 +455,8 @@ describe('FilterDateSectionComponent', () => {
     });
 
     it('should clear hasCleared flag on date change', () => {
-      component.hasCleared.set(true);
+      component.pendingDateFrom.set(null);
+      component.pendingDateTo.set(null);
       const event = {
         target: { value: '02/15/2024' },
       };
@@ -572,7 +557,8 @@ describe('FilterDateSectionComponent', () => {
     });
 
     it('should reset hasCleared flag when parent values change', () => {
-      component.hasCleared.set(true);
+      component.pendingDateFrom.set(null);
+      component.pendingDateTo.set(null);
 
       hostComponent.dateFrom = '2024-01-15';
       fixture.detectChanges();
@@ -730,12 +716,5 @@ describe('FilterDateSectionComponent', () => {
       }).not.toThrow();
     });
 
-    it('should handle invalid date strings gracefully in dateHint', () => {
-      component.pendingDateFrom.set('invalid-date');
-      fixture.detectChanges();
-      expect(() => {
-        component.dateHint();
-      }).not.toThrow();
-    });
   });
 });

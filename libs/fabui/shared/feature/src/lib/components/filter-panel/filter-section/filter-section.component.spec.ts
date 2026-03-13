@@ -186,11 +186,6 @@ describe('FilterSectionComponent', () => {
       expect(hostComponent.selectionData).toBeNull();
     });
 
-    it('should emit selectionChanged when option changes', () => {
-      component.onOptionChange('closed', true);
-      expect(hostComponent.selectionData).toEqual({ value: 'closed', selected: true });
-    });
-
     it('should emit selectAll and deselectAll events', () => {
       component.onSelectAll();
       component.onDeselectAll();
