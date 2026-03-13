@@ -21,3 +21,20 @@ label, span {
 modus-wc-card .modus-wc-card:not(.modus-wc-card-bordered) {
   background-color: white !important;
 }
+
+.modus-wc-modal-header>span {
+  padding-top: 4px !important;
+}
+
+.modus-wc-modal-content span {
+  padding-top: 0px !important;
+}
+
+.modus-wc-modal-content {
+  padding: 0px !important;
+}
+
+.modus-wc-modal-top-icon-buttons {
+  top: 25px !important;
+  right: 20px !important;
+}
