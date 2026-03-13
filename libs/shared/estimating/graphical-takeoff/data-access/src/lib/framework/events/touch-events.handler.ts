@@ -32,7 +32,7 @@ export class TouchEventsHandler {
     /** Max movement (px) allowed during hold; if finger moves more, context menu is not shown (e.g. panning). */
     const TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX = 10;
 
-    let longPressTimerId: ReturnType<typeof setTimeout> | null = null;
+    let longPressTimerId: number = null;
     let longPressFired = false;
     let touchStartClientX = 0;
     let touchStartClientY = 0;
