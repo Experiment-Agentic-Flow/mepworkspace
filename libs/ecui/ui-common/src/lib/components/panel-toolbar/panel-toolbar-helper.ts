@@ -7,6 +7,11 @@ export class PanelToolbarHelper {
     }
     updateItemTexts(prefix: string, translation: TranslocoService) {
       this.items.forEach(pti => {
+        
+        if (pti.isSeparator) {
+          return;
+        }
+
         let nameKey = pti.translateKey ? pti.translateKey : pti.name;
         let key = prefix + nameKey + '.itemCaption';
         let caption = translation.translate(key);
@@ -43,7 +48,7 @@ export class PanelToolbarHelper {
         if (old && old.name !== name) {
           old.selected = false;
         }
-        const item = this.items.find((x) => x.name === name);
+        const item = this.items.find((x) => x.name === name && !x.isSeparator);
         if (item) {
           item.selected = true;
           return true;
@@ -54,7 +59,7 @@ export class PanelToolbarHelper {
     // look for the first item that is not disabled and "select" it 
     findAndEnableItem(): string {
         for (let i = 0; i < this.items.length; i++) {
-            if (this.items[i] && !this.items[i].disabled) {
+            if (this.items[i] && !this.items[i].disabled && !this.items[i].isSeparator) {
               this.items[i].selected = true;
               return this.items[i].name;
             }

@@ -19,6 +19,13 @@
     border-left: 4px solid #009ad9;
 }
 
+.panel-toolbar-divider {
+  height: 1px;
+  background-color: #E2E2E7;
+  margin: 0 auto;
+  width: 24px;
+}
+
 .panel-toolbar-text, .panel-toolbar-text-disabled {
     font-size: 14px;
     padding-left: 8px;
