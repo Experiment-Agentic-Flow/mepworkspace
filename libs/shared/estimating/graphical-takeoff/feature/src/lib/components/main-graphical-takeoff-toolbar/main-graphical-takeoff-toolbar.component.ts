@@ -84,6 +84,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.legend,
     this.toolbarButtonsConfig.toggleAnnotations,
     this.toolbarButtonsConfig.pointText,
+    this.toolbarButtonsConfig.searchText,
     this.toolbarButtonsConfig.crosshair,
     this.toolbarButtonsConfig.polar,
   ];
