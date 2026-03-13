@@ -20,6 +20,7 @@ import {
   WorkPackageListItemComponent,
   AssemblyFormComponent,
   AssemblyFormData,
+  ModeSettingsDropdownComponent,
 } from '@hcworkspace/fabui-design/viewer-3d/feature';
 import {
   FocusNavigationContextService,
@@ -32,6 +33,8 @@ import {
   AssemblyFacade,
   AssemblyCreateRequest,
   getNextAssemblyColor,
+  ModeSettingsOverride,
+  VIEWER_STATE_CONFIGS,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ModusWcButtonComponent,
@@ -56,6 +59,7 @@ const MOCK_WP_IDS = ['wp-001', 'wp-002', 'wp-003', 'wp-004', 'wp-005', 'wp-006']
     AssemblyListItemComponent,
     WorkPackageListItemComponent,
     AssemblyFormComponent,
+    ModeSettingsDropdownComponent,
     ModusWcButtonComponent,
     ModusWcBadgeComponent,
     ModusWcIconComponent,
@@ -115,6 +119,28 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly wpAssemblyCount = computed(() => this.wpContainedAssemblies().length);
 
+  /** Assembly ID derived from 3D viewer selection (element overlap matching). */
+  readonly viewerSelectedAssemblyId = computed(() => {
+    const elementIds = this.selectedElementIds();
+    if (!elementIds.length) return null;
+
+    const selectedSet = new Set(elementIds);
+    let bestId: string | null = null;
+    let bestOverlap = 0;
+    for (const assembly of this.storeAssemblies()) {
+      if (!assembly.itemIds?.length) continue;
+      let overlap = 0;
+      for (const id of assembly.itemIds) {
+        if (selectedSet.has(id)) overlap++;
+      }
+      if (overlap > bestOverlap) {
+        bestOverlap = overlap;
+        bestId = assembly.id;
+      }
+    }
+    return bestId;
+  });
+
   // --- Drill-down state ---
   readonly drilledAssemblyId = signal<string | null>(null);
 
@@ -135,6 +161,16 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
       .filter((c): c is string => !!c)
   );
   readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
+
+  // --- Mode settings ---
+  readonly showModeSettings = signal(false);
+
+  readonly currentModeOverride = computed<ModeSettingsOverride>(() => {
+    const state = this.viewerStateMachine.currentState();
+    return this.viewerStateMachine.getModeOverride(state);
+  });
+
+  readonly currentStateDefaults = computed(() => VIEWER_STATE_CONFIGS[this.viewerStateMachine.currentState()]);
 
   private savedContext: FocusNavigationContext | null = null;
 
@@ -293,6 +329,25 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
     await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+  }
+
+  // --- Mode settings ---
+
+  toggleModeSettings(): void {
+    this.showModeSettings.update((v) => !v);
+  }
+
+  async onModeSettingsChanged(override: ModeSettingsOverride): Promise<void> {
+    const state = this.viewerStateMachine.currentState();
+    this.viewerStateMachine.setModeOverride(state, override);
+
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+  }
+
+  onModeSettingsClosed(): void {
+    this.showModeSettings.set(false);
   }
 
   // --- Context application ---

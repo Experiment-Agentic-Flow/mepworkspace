@@ -9,6 +9,29 @@ import { FabItemHelper } from '../../models/assembly-helpers.model';
 import { DomainType, IFabItem, AssemblyStatusType } from '../../models/assembly.model';
 import { AssemblyState, ASSEMBLY_FEATURE_KEY } from './assembly.reducer';
 
+const MOCK_MATERIALS = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
+
+function hashCode(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash);
+}
+
+function assignMockMaterials(assembly: IFabItem): IFabItem {
+  if (assembly.materials && assembly.materials.length > 0) return assembly;
+  if (assembly.fabItemType !== 'assembly') return assembly;
+  const h = hashCode(assembly.id);
+  const count = 1 + (h % 2);
+  const start = h % MOCK_MATERIALS.length;
+  const materials: string[] = [];
+  for (let i = 0; i < count; i++) {
+    materials.push(MOCK_MATERIALS[(start + i) % MOCK_MATERIALS.length]);
+  }
+  return { ...assembly, materials };
+}
+
 // ============================================
 // FEATURE SELECTOR
 // ============================================
@@ -75,7 +98,10 @@ export const selectError = createSelector(selectAssemblyState, (state) => state.
 export const selectActiveAssembly = createSelector(
   selectAssemblyMap,
   selectActiveAssemblyId,
-  (assemblyMap, activeId) => (activeId ? assemblyMap[activeId] || null : null)
+  (assemblyMap, activeId) => {
+    const assembly = activeId ? assemblyMap[activeId] || null : null;
+    return assembly ? assignMockMaterials(assembly) : null;
+  }
 );
 
 /**
@@ -105,7 +131,7 @@ export const selectAllAssemblies = createSelector(selectModelItems, selectAssemb
     assemblyById.set(assembly.id, assembly);
   }
 
-  return Array.from(assemblyById.values());
+  return Array.from(assemblyById.values()).map(assignMockMaterials);
 });
 
 /**

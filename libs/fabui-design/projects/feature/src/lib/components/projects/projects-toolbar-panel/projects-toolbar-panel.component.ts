@@ -183,13 +183,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
-    return [
-      {
-        icon: 'close',
-        title: 'Close panel',
-        action: () => this.close(),
-      },
-    ];
+    return [];
   });
 
   /**

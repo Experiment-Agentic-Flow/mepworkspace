@@ -1,27 +1,9 @@
-@use 'trimbleThemes/theme.scss' as *;
-
 :host {
   display: block;
 }
 
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  width: 100%;
-
-  h2 {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
-  }
-}
-
 .modal-content {
-  padding: 1.5rem;
+  padding: 0.5rem 0;
 }
 
 .summary-section {
@@ -108,20 +90,4 @@
   font-size: 0.75rem;
   opacity: 0.8;
   margin-left: 0.25rem;
-}
-
-.modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  width: 100%;
-}
-
-:host ::ng-deep .modus-wc-modal-box.release-to-shop-modal {
-  width: 100%;
-  max-width: 480px;
-  max-height: 80vh;
 }

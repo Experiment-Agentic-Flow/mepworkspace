@@ -86,6 +86,15 @@ export class ViewerIntegrationService {
   // Model IDs whose entities should be excluded from selection events
   private nonSelectableModelIds = new Set<string>();
 
+  /** Cached snapshot of all assemblies for element-to-assembly lookup. */
+  private cachedAssemblies: IFabItem[] = [];
+
+  constructor() {
+    this.assemblyFacade.allAssemblies$.subscribe((assemblies) => {
+      this.cachedAssemblies = assemblies;
+    });
+  }
+
   // ============================================
   // VIEWER SETUP
   // ============================================
@@ -307,6 +316,7 @@ export class ViewerIntegrationService {
 
       // Update facade with selected IDs
       this.assemblyFacade.setSelectedElements(interceptedIds);
+      this.syncActiveAssemblyFromSelection(interceptedIds);
     } catch (error) {}
   }
 
@@ -338,7 +348,37 @@ export class ViewerIntegrationService {
 
       // Update the assembly facade with selected element IDs
       this.assemblyFacade.setSelectedElements(interceptedIds);
+      this.syncActiveAssemblyFromSelection(interceptedIds);
     } catch (error) {}
+  }
+
+  /**
+   * Find the assembly that contains any of the selected element IDs and set it
+   * as the active assembly in the store. Clears active assembly when nothing matches.
+   */
+  private syncActiveAssemblyFromSelection(elementIds: string[]): void {
+    if (elementIds.length === 0) {
+      this.assemblyFacade.setActiveAssembly(null);
+      return;
+    }
+
+    const selectedSet = new Set(elementIds);
+    let bestMatch: IFabItem | null = null;
+    let bestOverlap = 0;
+
+    for (const assembly of this.cachedAssemblies) {
+      if (!assembly.itemIds?.length) continue;
+      let overlap = 0;
+      for (const id of assembly.itemIds) {
+        if (selectedSet.has(id)) overlap++;
+      }
+      if (overlap > bestOverlap) {
+        bestOverlap = overlap;
+        bestMatch = assembly;
+      }
+    }
+
+    this.assemblyFacade.setActiveAssembly(bestMatch?.id ?? null);
   }
 
   /**
@@ -2929,6 +2969,11 @@ export class ViewerIntegrationService {
 
         const createdDate = properties.createdDate || properties.createdAt || properties.dateCreated || undefined;
 
+        const MOCK_MATERIALS = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
+        const matCount = 1 + Math.floor(Math.random() * 2);
+        const shuffled = [...MOCK_MATERIALS].sort(() => Math.random() - 0.5);
+        const materials = shuffled.slice(0, matCount);
+
         const assembly: IFabItem = {
           fabItemType: 'assembly',
           id: `${modelId}::${String(assemblyId)}`,
@@ -2940,6 +2985,7 @@ export class ViewerIntegrationService {
             ready: ready,
             assemblyStatus: status as any,
           },
+          materials,
           workPackageId: workPackageId ? String(workPackageId) : undefined,
           createdBy: createdBy ? String(createdBy) : undefined,
           createdDate: createdDate ? new Date(createdDate) : undefined,

@@ -182,13 +182,7 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
-    return [
-      {
-        icon: 'close',
-        title: 'Close panel',
-        action: () => this.close(),
-      },
-    ];
+    return [];
   });
 
   /**

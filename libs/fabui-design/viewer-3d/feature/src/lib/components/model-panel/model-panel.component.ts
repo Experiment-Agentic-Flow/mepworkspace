@@ -358,11 +358,11 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // "Done" button — exits the current creation mode, keeps the panel open
+    // Creation mode: X to cancel and return to overview
     if (this.viewerStateMachine.isCreationMode()) {
       actions.push({
-        icon: 'check',
-        title: 'Done',
+        icon: 'close',
+        title: 'Cancel',
         action: () => this.exitCurrentMode(),
       });
     }
@@ -391,8 +391,20 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Submit the active creation form (WP or assembly).
+   * Called by the checkmark header action.
+   */
+  submitActiveForm(): void {
+    if (this.activeView() === 'workPackages') {
+      this.contentComponent?.submitWpForm();
+    } else if (this.activeView() === 'assemblies') {
+      this.contentComponent?.submitAssemblyForm();
+    }
+  }
+
+  /**
    * Exit the current creation mode, returning to the parent panel mode.
-   * Keeps the panel open. Called by the "Done" header action.
+   * Keeps the panel open. Called by the cancel (X) header action.
    */
   async exitCurrentMode(): Promise<void> {
     const sm = this.viewerStateMachine;

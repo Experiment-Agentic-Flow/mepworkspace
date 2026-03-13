@@ -41,7 +41,6 @@ export interface CreateWorkPackageFormData {
   name: string;
   status: WorkPackageStatus;
   dueDate?: string;
-  startDate: string;
   vdcDueDate: string;
   fabricationStartDate: string;
   description: string;
@@ -118,7 +117,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   });
 
   // Details
-  readonly startDate = signal('');
   readonly dueDate = signal('');
   readonly status = signal<WorkPackageStatus>('Draft');
   readonly description = signal('');
@@ -307,13 +305,9 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     this.numberSuffix.set(extractModusValue(event));
   }
 
-  onDateInputChange(event: CustomEvent<string> | Event, which: 'start' | 'due'): void {
+  onDateInputChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
-    if (which === 'start') {
-      this.startDate.set(value);
-    } else {
-      this.dueDate.set(value);
-    }
+    this.dueDate.set(value);
   }
 
   onStatusChange(event: CustomEvent<string> | Event): void {
@@ -455,7 +449,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
       name: this.name().trim(),
       status: this.status(),
       dueDate: this.dueDate() || undefined,
-      startDate: this.startDate(),
       vdcDueDate: this.vdcDueDate(),
       fabricationStartDate: this.fabricationStartDate(),
       description: this.description().trim(),

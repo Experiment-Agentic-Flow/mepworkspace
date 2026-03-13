@@ -1,78 +1,75 @@
-# @trimble/fab-3d-viewer Tarball Update Process
+---
+description: Process for rebuilding the @trimble/fab-3d-viewer .tgz package from the other monorepo
+alwaysApply: false
+---
 
-## When to Use
-When the user asks to:
-- Update/install/replace the 3D viewer tarball
-- Rebuild or refresh the fab-3d-viewer package
-- Install a new tarball from trimble-web-apps
+# Rebuilding the @trimble/fab-3d-viewer Tarball
 
-## Tarball Locations
-- **Source**: `/Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-0.0.1.tgz`
-- **Destination**: `apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz`
+When making changes to the `tc-fab-viewer-3d` web component in the other monorepo and updating the `.tgz` in fabui-design, follow this exact process.
 
-## Update Script (PREFERRED METHOD)
-Run the automated script - it handles everything including restarting the server:
+## Source Repo
+
+- Path: `/Users/pborgst/3Dviewer/trimble-web-apps/clients`
+- Project: `apps/fab-3d-viewer`
+
+## CRITICAL: Always use the publish script
+
+**Never** run `npx nx build` + `npm pack` manually. The build alone does NOT include the `web3d/` runtime directory (TrimbimWorker.js, web3d engine, plugins, images). Without these files, **model loading will break**.
+
 ```bash
-./scripts/update-fab-3d-viewer.sh
+cd /Users/pborgst/3Dviewer/trimble-web-apps/clients/apps/fab-3d-viewer
+bash scripts/publish.sh
 ```
 
-### Script Options
-- `--no-serve` - Update tarball but don't start the server
-- `--force` - Force update even if tarball hash matches
+The script:
+1. Verifies critical config (Three.js dedupe, create3DViewer import)
+2. Auto-bumps the patch version
+3. Builds with `npx nx build trimble-fab-3d-viewer`
+4. **Copies `static/web3d/` into dist** (the step manual builds miss)
+5. Runs `npm pack` to create the `.tgz`
 
-### What the Script Does
-1. Compares source and destination tarball hashes
-2. Copies the new tarball
-3. Generates and updates integrity hash in package-lock.json
-4. Extracts tarball to node_modules/@trimble/fab-3d-viewer
-5. Clears all caches (.angular, .nx/cache, dist)
-6. Kills any running server on port 4200
-7. Starts `npx nx serve fabui-design`
-8. Waits for server to be ready
+Output: `dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-X.X.X.tgz`
 
-## Manual Steps (if script fails)
-1. **Copy tarball**:
-   ```bash
-   cp /Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-0.0.1.tgz apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz
-   ```
+## Copy to fabui-design
 
-2. **Generate integrity hash**:
-   ```bash
-   shasum -a 512 apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz | awk '{print $1}' | xxd -r -p | base64
-   ```
-
-3. **Update package-lock.json** with the new integrity hash (search for `@trimble/fab-3d-viewer`)
-
-4. **Extract to node_modules**:
-   ```bash
-   rm -rf node_modules/@trimble/fab-3d-viewer
-   mkdir -p node_modules/@trimble/fab-3d-viewer
-   tar -xzf apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz -C node_modules/@trimble/fab-3d-viewer --strip-components=1
-   ```
-
-5. **Clear cache and restart**:
-   ```bash
-   rm -rf .angular
-   npx nx serve fabui-design
-   ```
-
-## Verification
-After updating, verify by checking:
-- Tarball timestamps match: `ls -la` on both source and destination
-- Checksums match: `shasum` on both files
-- Server starts without errors
-- 3D viewer loads models correctly
-
-## Related Assets
-The 3D viewer requires web3d assets at `/assets/web3d/`. Key files:
-- `TrimbimWorker.js` - Required for TRB model loading
-- `web3dTrimbimWorker.js` - Copy at `/assets/` for path compatibility
-- `images/snap_*.png` - Snap cursor images
-
-## CSS Variables for Toolbar Theming
-The viewer toolbar uses these CSS variables (set in `viewer-3d.component.scss`):
-```scss
---fab-button-active-background: var(--modus-wc-color-blue-0, #e8f4fc);  // Light blue for active state
---fab-button-active-text-color: var(--modus-wc-color-primary, #0063a3);  // Blue icon color
---fab-button-hover-background: var(--modus-wc-color-base-200, #f1f1f6);   // Hover state
+```bash
+cp /Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-*.tgz \
+   /Users/pborgst/mepworkspace2/mepworkspace/apps/fabui/src/packages/trimble-fab-3d-viewer.tgz
 ```
+
+## Install with cache clear
+
+`npm ci` uses lockfile integrity hashes and may install a cached old version. Always force-install:
+
+```bash
+cd /Users/pborgst/mepworkspace2/mepworkspace
+npm cache clean --force
+rm -rf node_modules/@trimble/fab-3d-viewer
+npm install @trimble/fab-3d-viewer@file:apps/fabui/src/packages/trimble-fab-3d-viewer.tgz --legacy-peer-deps
+```
+
+## Verify the install
+
+```bash
+# Check version matches what publish.sh produced
+grep '"version"' node_modules/@trimble/fab-3d-viewer/package.json
+
+# Check web3d assets are present (required for model loading)
+ls node_modules/@trimble/fab-3d-viewer/web3d/
+```
+
+Expected: `web3d/` contains `web3d`, `web3d-plugin-markup`, `web3d-plugin-trimbim`.
+
+## Restart dev server
+
+The dev server must be restarted after updating the package -- hot reload won't pick up node_modules changes.
+
+## Why web3d/ matters
+
+The Angular app's `project.json` copies runtime assets from the package:
+```json
+{ "glob": "**/*", "input": "node_modules/@trimble/fab-3d-viewer/web3d", "output": "/assets/web3d" }
+{ "glob": "TrimbimWorker.js", "input": "node_modules/@trimble/fab-3d-viewer/web3d/web3d-plugin-trimbim/dist/workers", "output": "/assets/web3d" }
+```
+
+Without these, the 3D viewer has no engine to load `.trb` models.
