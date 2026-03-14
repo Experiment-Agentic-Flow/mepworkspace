@@ -16,14 +16,17 @@ A component or feature path in `libs/fabui-design/<domain>/feature/src/lib/compo
 
 Follow the full 8-step process in `@workflow-extraction`:
 
-1. **Identify components:** Read `.component.ts`, `.component.html`, related services and models
-2. **Analyze interactions:** Map inputs, outputs, click handlers, form events, state changes
-3. **Group into categories:** View, Search, Filter, Select, Export, Create, etc.
-4. **Clean up code:** Verify UI matches code — remove dead code before documenting
-5. **Verify in running app:** Only document features visible and functional in the browser (`nx serve fabui-design`)
-6. **Write Gherkin scenarios:** One action per scenario, GIVEN/WHEN/THEN format, numbered X.Y
-7. **Document data models:** Extract interfaces, enums, field types
-8. **Generate summary table:** Category counts and totals
+1. **Check for component metadata:** Look for a `.meta.ts` file alongside the component. If found, use `states` and `analytics` to ensure scenario coverage across all documented states.
+2. **Identify components:** Read `.component.ts`, `.component.html`, related services and models
+3. **Analyze interactions:** Map inputs, outputs, click handlers, form events, state changes
+4. **Group into categories:** View, Search, Filter, Select, Export, Create, etc.
+5. **Clean up code:** Verify UI matches code — remove dead code before documenting
+6. **Verify in running app:** Only document features visible and functional in the browser (`nx serve fabui-design`)
+7. **Write Gherkin scenarios:** One action per scenario, GIVEN/WHEN/THEN format, numbered X.Y. Use approved domain terms from `@domain-glossary`.
+7b. **Generate flow diagrams:** Mermaid flowchart per category + cross-category summary diagram
+8. **Document data models:** Extract interfaces, enums, field types
+8b. **Generate scenario coverage metrics:** Evaluate 11 standard state categories (happy path, loading, empty, error, validation, permissions, offline, mobile, dark mode, accessibility, edge cases)
+9. **Generate summary table:** Category counts and totals
 
 ## Output
 

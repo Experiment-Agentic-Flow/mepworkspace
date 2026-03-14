@@ -1,0 +1,201 @@
+---
+description: "Page-level design patterns for fabui-design. Use when designing new features, planning UI layouts, or scaffolding pages."
+globs: ""
+alwaysApply: false
+---
+
+# Page-Level Design Patterns
+
+Proven page compositions from the fabui-design codebase. Select the pattern that best matches your feature's intent before scaffolding components.
+
+---
+
+### Pattern: List-Detail
+
+**Use when:** Displaying a collection of domain entities with a detail view
+
+**Layout regions:**
+- Toolbar (static or floating, switches to FAB on mobile)
+- Filter bar (chip filters + search)
+- Data grid (`dx-data-grid` with state storing)
+- Detail panel (`modus-wc-side-panel`, docked on desktop, sheet on mobile)
+
+**Key components:**
+- `modus-wc-static-toolbar` or `modus-wc-floating-toolbar`
+- Filter panel component (domain-specific)
+- `dx-data-grid` with column chooser and state persistence
+- `modus-wc-side-panel` (mode: docked / floating / sheet)
+
+**Interactions:**
+- Select row → opens detail panel
+- Filter → updates grid data source
+- Toolbar button → toggles panel or triggers action
+- Chip filter → quick filter shortcut, removable
+
+**Responsive:** Desktop: push layout | Mobile: overlay + FAB
+
+**Reference implementations:**
+- `projects.component` in `libs/fabui-design/projects/feature/`
+- `work-packages.component` in `libs/fabui-design/work-packages/feature/`
+
+---
+
+### Pattern: Dashboard
+
+**Use when:** Showing an overview with metrics, summaries, and quick-access sections
+
+**Layout regions:**
+- Metrics row (summary cards at top)
+- Content sections (collapsible, each with its own data source)
+- Action shortcuts (quick-create buttons, navigation links)
+
+**Key components:**
+- `modus-wc-card` for metric tiles
+- Section components (active projects, active work packages, issues)
+- `modus-wc-button` for primary actions
+- Charts or progress indicators as needed
+
+**Interactions:**
+- Click metric card → navigates to filtered view
+- Click section item → navigates to detail
+- Quick action buttons → open create dialogs or navigate
+
+**Responsive:** Desktop: multi-column grid | Mobile: stacked single-column
+
+**Reference implementations:**
+- `home-dashboard.component` in `libs/fabui-design/home/feature/`
+- `project-dashboard.component` in `libs/fabui-design/projects/feature/`
+
+---
+
+### Pattern: Viewer-with-Panels
+
+**Use when:** A central canvas (3D viewer, map, diagram) with dockable tool panels
+
+**Layout regions:**
+- Central canvas (full viewport, behind panels)
+- Docked toolbar (bottom or top, always visible)
+- Slide-in panels (left/right, resizable)
+- Overlay controls (breadcrumb, shortcuts, color-by)
+
+**Key components:**
+- Viewer component (`fab-viewer-iframe` wrapping `@trimble/fab-3d-viewer`)
+- `modus-wc-side-panel` for BOM, model, assembly panels
+- `modus-wc-floating-toolbar` for viewer actions
+- Resizable panel wrapper for flexible widths
+
+**Interactions:**
+- Toolbar button → slide panel in/out
+- Click model element → highlights in panel grid, loads detail
+- Panel grid row click → highlights element in 3D
+- Resize drag → adjusts panel width
+- Color-by selection → recolors 3D elements
+
+**Responsive:** Desktop: side-by-side panels | Mobile: full-screen panel overlay
+
+**Reference implementations:**
+- `fab-viewer-iframe.component` in `libs/fabui-design/viewer-3d/feature/`
+- `bom-panel.component`, `model-panel.component`, `assembly-panel.component`
+
+---
+
+### Pattern: Settings-Form
+
+**Use when:** A page for viewing and editing configuration settings organized by category
+
+**Layout regions:**
+- Header (title + save/cancel actions)
+- Section groups (collapsible or tabbed)
+- Form fields within each section
+- Action bar (sticky save/discard)
+
+**Key components:**
+- `modus-wc-text-input`, `modus-wc-select`, `modus-wc-switch` for form fields
+- `modus-wc-accordion` or tab components for sections
+- `modus-wc-button` for save/cancel
+- Validation messages per field
+
+**Interactions:**
+- Edit field → marks form dirty, enables save
+- Save → validates all fields, persists changes
+- Discard → confirms and resets form
+- Section expand/collapse → shows/hides field groups
+
+**Responsive:** Desktop: two-column form | Mobile: single-column stacked
+
+**Reference implementations:**
+- `project-settings.component` in `libs/fabui-design/projects/feature/`
+- Settings feature in `libs/fabui-design/settings/feature/`
+
+---
+
+### Pattern: Wizard
+
+**Use when:** A multi-step guided process for creating or configuring a complex entity
+
+**Layout regions:**
+- Progress indicator (step labels + completion state)
+- Step content area (one step visible at a time)
+- Navigation bar (back, next, finish buttons)
+- Validation summary per step
+
+**Key components:**
+- Step indicator component (numbered steps with labels)
+- Step content components (one per step)
+- `modus-wc-button` for navigation (Back, Next, Create)
+- Form components within each step
+- Summary/review step at the end
+
+**Interactions:**
+- Next → validates current step, advances to next
+- Back → returns to previous step (preserves input)
+- Step indicator click → jump to completed steps only
+- Finish → creates entity, shows success, navigates away
+
+**Responsive:** Desktop: centered card with stepper | Mobile: full-width, stepper becomes compact
+
+**Reference implementations:**
+- `create-project-wizard.component` in `libs/fabui-design/projects/feature/`
+
+---
+
+### Pattern: Board
+
+**Use when:** Displaying entities organized by status as kanban-style columns with drag-and-drop
+
+**Layout regions:**
+- Board header (view toggle, filters, actions)
+- Columns (one per status, vertically scrollable)
+- Cards (draggable entities within columns)
+- Column headers (status label + count)
+
+**Key components:**
+- Board container with horizontal scroll
+- Column components per status
+- Card components (`work-package-card.component`)
+- Drag-and-drop directives (Angular CDK or custom)
+- `modus-wc-floating-toolbar` for board-level actions
+
+**Interactions:**
+- Drag card → move between status columns (updates entity status)
+- Click card → opens detail panel or navigates to detail
+- Filter → hides/shows cards matching criteria
+- Toggle view → switches between board and table views
+
+**Responsive:** Desktop: horizontal columns | Mobile: collapsible columns or swipe navigation
+
+**Reference implementations:**
+- `work-packages-board.component` in `libs/fabui-design/work-packages/feature/`
+
+---
+
+## How to Use These Patterns
+
+1. **Select a pattern** that matches your feature's primary intent
+2. **Copy the layout regions** as your starting component structure
+3. **Use the key components** as your component selection baseline
+4. **Follow the interaction model** to define your event handlers and state flow
+5. **Check reference implementations** for concrete code examples
+6. **Adapt responsive behavior** based on your feature's mobile requirements
+
+When a feature combines patterns (e.g., a list-detail inside a viewer-with-panels), compose them by nesting the secondary pattern inside a layout region of the primary pattern.

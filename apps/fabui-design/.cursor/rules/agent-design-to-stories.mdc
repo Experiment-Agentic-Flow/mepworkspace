@@ -15,9 +15,10 @@ Analyze existing fabui-design code to generate structured user stories.
 
 ## Process
 
-1. **If given a path:** Read `.component.ts`, `.component.html`, services, models, and NgRx state to understand the feature
-2. **If given a workflow extraction:** Use it as primary input
-3. Identify personas (Project Manager, VDC Designer, Shop Floor Worker, Field Installer, QA Inspector)
+1. **Check for component metadata:** Look for a `.meta.ts` file alongside the component. If found, use `personas` and `intent` to structure stories, and `states` to ensure acceptance criteria coverage.
+2. **If given a path:** Read `.component.ts`, `.component.html`, services, models, and NgRx state to understand the feature
+3. **If given a workflow extraction:** Use it as primary input
+3. Identify personas using approved names from `@domain-glossary` (Project Manager, Material Manager, Workshop Superintendent, VDC Coordinator, Site Superintendent, Shop Worker, Quality Control Inspector). Do not invent ad-hoc persona names.
 4. Group related interactions into user stories (1-7 scenarios per story)
 5. Generate `[FEATURE]_USER_STORIES.md` in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`
 

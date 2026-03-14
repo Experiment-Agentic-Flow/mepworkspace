@@ -101,4 +101,7 @@ angular.json
 .angular
 .cursor/rules/nx-rules.mdc
 
+# temp preview files
+color-palette-preview.html
+
 

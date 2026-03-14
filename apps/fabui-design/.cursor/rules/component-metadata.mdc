@@ -1,0 +1,53 @@
+---
+description: "Component metadata convention. Use when creating new feature components, reviewing components, or generating user stories from code."
+globs: ["**/*.meta.ts", "**/feature/**/components/**"]
+alwaysApply: false
+---
+
+# Component Metadata Convention
+
+Feature components in fabui-design can have a sibling `.meta.ts` file that provides structured context for AI agents.
+
+## File Location
+
+Place the metadata file alongside the component it describes:
+
+```
+libs/fabui-design/<domain>/feature/src/lib/components/<component>/
+  <component>.component.ts
+  <component>.component.html
+  <component>.component.scss
+  <component>.component.meta.ts   <-- metadata
+```
+
+## Interface
+
+```typescript
+import { ComponentMeta } from '@hcworkspace/fabui-design/shared/util';
+
+export const meta: ComponentMeta = {
+  name: 'Human-readable component name',
+  domain: 'projects | viewer-3d | work-packages | home | settings',
+  pattern: 'list-detail | dashboard | viewer-with-panels | settings-form | wizard | board',
+  intent: 'What this component enables the user to do',
+  personas: ['Project Manager', 'VDC Coordinator'],
+  states: ['loading', 'empty', 'populated', 'error', 'filtered'],
+  primaryAction: 'Main CTA label',
+  misuse: ['When NOT to use this component'],
+  accessibility: ['Keyboard navigation notes', 'Screen reader requirements'],
+  analytics: ['event_name_viewed', 'event_name_action'],
+  relatedScenarios: ['FEATURE_WORKFLOW_EXTRACTION.md']
+};
+```
+
+## When to Create Metadata
+
+- **Do add** `.meta.ts` for feature components with meaningful intent, states, and user interactions
+- **Don't add** for page wrappers (just render a child), table cell renderers, wizard step children, or shared infrastructure already documented in `@modus-components`
+
+## How Agents Use Metadata
+
+- **`/review` (design review):** Uses `states` to know which states to test, `accessibility` for a11y checks
+- **`/story` (user stories):** Uses `personas` and `intent` to structure stories
+- **`/workflow` (extraction):** Uses `states` and `analytics` to ensure scenario coverage
+- **`/design` (new features):** References `pattern` and `relatedScenarios` for context

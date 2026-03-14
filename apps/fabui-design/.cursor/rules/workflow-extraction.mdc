@@ -157,6 +157,8 @@ THEN [expected outcome]
 AND [additional outcomes]
 ```
 
+**Terminology:** Use approved domain terms from `@domain-glossary`. Do not use synonyms (e.g., "Work Package" not "task" or "batch"). Use glossary persona names exactly.
+
 **Granularity Requirements:**
 
 - **Each scenario = ONE user action**
@@ -175,7 +177,19 @@ AND [additional outcomes]
 - Wrap each scenario in a gherkin code block:
   ` ```gherkin ... ``` `
 
-### Step 6: Document Data Models
+### Step 6b: Generate Flow Diagrams
+
+For each workflow category, generate a Mermaid flowchart:
+- States (GIVEN clauses) become nodes
+- Actions (WHEN clauses) become edge labels
+- Outcomes (THEN clauses) become updated/terminal nodes
+- Use `flowchart LR` for linear flows, `flowchart TD` for branching flows
+- Node IDs: camelCase, no spaces (e.g., `bomPanelOpen`)
+- Wrap labels with special characters in quotes
+
+After all categories, generate a cross-category summary diagram showing how categories connect (use `flowchart TD` with subgraphs for each category).
+
+### Step 7: Document Data Models
 
 1. **Extract relevant interfaces/types**
    - Identify data models used in the feature
@@ -189,6 +203,25 @@ AND [additional outcomes]
 3. **Document enum values**
    - List all possible values
    - Explain what each value means in context
+
+### Step 7b: Generate Scenario Coverage Metrics
+
+Evaluate each standard state category against your documented scenarios:
+
+**Standard categories (11):**
+1. Happy path -- core CRUD and primary user flows
+2. Loading states -- skeleton, spinner, progress indicators
+3. Empty states -- no data, first-time use
+4. Error states -- API failure, network timeout, validation errors
+5. Validation -- form validation, input constraints
+6. Permissions/auth -- role-based access, unauthorized states
+7. Offline/degraded -- network interruption, slow connection
+8. Mobile behavior -- responsive layout, sheet vs overlay, FAB
+9. Dark mode -- mark N/A (handled by design system) unless feature-specific
+10. Accessibility -- keyboard navigation, screen reader, focus management
+11. Edge cases -- large datasets, concurrent operations, boundary values
+
+Score: count categories marked Yes or Partial.
 
 ### Step 8: Generate Summary
 
@@ -645,10 +678,13 @@ The full workflow extraction process:
 2. **Analyze Component Interactions** - Inputs, outputs, events
 3. **Map UI Interactions to Workflows** - Group by category
 4. **Clean Up Code to Match Current UI** - Remove dead code, verify UI matches code
-5. **Write Gherkin Scenarios** - GIVEN/WHEN/THEN format
-6. **Document Data Models** - Interfaces, enums, types
-7. **Generate Summary** - Workflow/scenario counts
-8. **Generate User Stories** - Convert scenarios to stories with personas and acceptance criteria
+5. **Verify Implementation Completeness** - Only document visible, functional features
+6. **Write Gherkin Scenarios** - GIVEN/WHEN/THEN format, use `@domain-glossary` terms
+6b. **Generate Flow Diagrams** - Mermaid flowcharts per category + cross-category summary
+7. **Document Data Models** - Interfaces, enums, types
+7b. **Generate Scenario Coverage Metrics** - Evaluate 11 standard state categories
+8. **Generate Summary** - Workflow/scenario counts
+9. **Generate User Stories** - Convert scenarios to stories with personas and acceptance criteria
 
 ---
 
