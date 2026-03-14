@@ -201,7 +201,7 @@ export class EstimateItem extends EstimateItemBase {
   wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
   costItemsByCode: { [costTypeCode: string]: CostItem };
 
-  get isLinkedToCanvas(): boolean {
+  get isLinkedTo2DTO(): boolean {
     return Object.values(this.passesByNumber).some((pass) => {
       return pass.values.some((pv) => {
         return !!pv.annotationId;
