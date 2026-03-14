@@ -626,7 +626,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         obj.isChoosableColumn = true;
         obj.canOpenChooser = !(item instanceof EstimateItemParentFooter);
         obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
-      } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) || EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))) {
+      } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) || EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("nameFromCode"))) {
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
 
@@ -655,7 +655,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
           const columnInfo = rowAndCol.columnInfo;
           const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
-          const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
+          const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("nameFromCode"));
 
           if ( ! (isCostCodeField || isCostCodeByNameField)) {
             if (this.isChoosable && this.isChoosable(estimateItem, columnInfo.fieldName).canOpenChooser) {
@@ -739,7 +739,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
           const columnInfo = rowAndCol.columnInfo;
           const cifn = estimateItem.getCostItemAndFieldName(columnInfo.fieldName);        
-          if (cifn && (cifn.fieldName === FieldPath.nameof<CostItem>("code") || cifn.fieldName === FieldPath.nameof<CostItem>("labEqCrewName"))) {
+          if (cifn && (cifn.fieldName === FieldPath.nameof<CostItem>("code") || cifn.fieldName === FieldPath.nameof<CostItem>("nameFromCode"))) {
             canOpen = cifn.costItem?.costType?.costCategory === CostCategory.Labor;
           }
         }
@@ -790,9 +790,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                 costItem.code = "";
               }
 
-              costItem.labEqDatabaseId = result.databaseId;
-              costItem.labEqRateTableName = result.rateTableName;
-              costItem.labEqRateTableColumnName = result.rateTableColumnName;
+              costItem.rateTableDatabaseId = result.databaseId;
+              costItem.rateTableName = result.rateTableName;
+              costItem.rateTableColumnName = result.rateTableColumnName;
 
               // create history and save changes
               const calculateTotalsPage = this.processChangedEstimateItem(
@@ -815,7 +815,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             modalAdapter.hide();
           };
 
-          modalAdapter.init(costItem ?? { code: "", labEqDatabaseId: "", labEqRateTableName: "", labEqRateTableColumnName: ""});
+          modalAdapter.init(costItem ?? { code: "", rateTableDatabaseId: "", rateTableName: "", rateTableColumnName: ""});
           modalAdapter.show();
 
           return true;

@@ -489,7 +489,7 @@ describe('EstimateItemCommandExecuter', () => {
     let row = new ViewRow();
     let estimateItem = new EstimateItem(estimate, '2');
     let costItem = estimateItem.createCostItem(costType);
-    let columnInfoChooseable = new ViewColumnInfo(EstimateItem.composeCostItemFieldName(costType, "labEqCrewName"), "test Code", DataType.String);
+    let columnInfoChooseable = new ViewColumnInfo(EstimateItem.composeCostItemFieldName(costType, "nameFromCode"), "test Code", DataType.String);
     let columnInfo = new ViewColumnInfo("description", "test Code", DataType.String);
 
     estimate.estimateItems.add(estimateItem);

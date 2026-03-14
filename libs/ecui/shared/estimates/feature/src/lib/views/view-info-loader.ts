@@ -150,6 +150,11 @@ export class ViewInfoLoader {
 
         // Reset clones so that callers can pick up PVs
         this.clones = [...list];
+
+        this.clones.forEach((vi) => {
+            vi.viewRecTypeId = vi.viewRecTypeId.toLowerCase();
+        });
+
         return this.clones;
     }
 

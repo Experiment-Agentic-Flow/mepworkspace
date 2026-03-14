@@ -3224,7 +3224,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         obj.isReadOnly = !item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
       } else if (
         EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) ||
-        EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))
+        EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("nameFromCode"))
       ) {
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
@@ -3691,7 +3691,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
       const isCostCodeByNameField = EstimateItem.isCostItemFieldName(
         columnInfo.fieldName,
-        FieldPath.nameof<CostItem>("labEqCrewName")
+        FieldPath.nameof<CostItem>("nameFromCode")
       );
 
       if (!(isCostCodeField || isCostCodeByNameField)) {
