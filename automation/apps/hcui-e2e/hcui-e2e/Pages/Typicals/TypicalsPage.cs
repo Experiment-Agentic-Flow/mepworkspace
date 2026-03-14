@@ -13,7 +13,7 @@ namespace hcui_e2e.Pages.Typicals
 
     #region By locators
     private By _byTypicalIcon = By.Id("dropDownIconButton");
-    private By _byCreateTypicalButton = By.Id("createTypicalButton");
+    private By _byCreateTypicalButton = By.Id("btnDropDownMenuId");
     private By _byTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");
     private By _byCreateButton = By.Id("btnCreateTypicals");
     public By _byItemDescription = By.CssSelector("#typicalItemsSection [data-test-field='itemDescription']");
@@ -43,7 +43,7 @@ namespace hcui_e2e.Pages.Typicals
     private By _byWbsTagQuantity = By.CssSelector("[data-test-field=\"quantity\"]");
     private By _byWbsGrid = By.Id("typicalWbsGrid");
     public By _byQuantityInputBox = By.CssSelector(".dx-bordered-bottom-view .dx-texteditor-input");
-    public By _byExistingTypicals = By.CssSelector(".dx-list-items .typicalItem");
+    public By _byExistingTypicals = By.CssSelector(".dx-list-items");
     public By _byEditTypicalIcon = By.Id("editAssemblyDesignationOrTypical");
     private By _byItemsGrid = By.Id("typicalItemsGrid");
     private By _byScrollBar = By.CssSelector("#typicalItemsGrid .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");

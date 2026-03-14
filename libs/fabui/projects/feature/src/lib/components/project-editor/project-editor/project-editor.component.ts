@@ -1,0 +1,222 @@
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
+import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-wizard.models';
+import { ProjectEditorBasicsComponent } from '../project-editor-basics/project-editor-basics.component';
+import { ProjectEditorIntegrationsComponent } from '../project-editor-integrations/project-editor-integrations.component';
+import { ProjectEditorMenuComponent, ProjectEditorTab, ProjectEditorTabId } from '../project-editor-menu/project-editor-menu.component';
+import { ProjectEditorSiteAddressComponent } from '../project-editor-site-address/project-editor-site-address.component';
+import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
+
+import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
+
+@Component({
+  selector: 'fabui-project-editor',
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    ProjectEditorMenuComponent,
+    ProjectEditorBasicsComponent,
+    ProjectEditorSiteAddressComponent,
+    ProjectEditorIntegrationsComponent,
+    ProjectEditorTagsComponent,
+    ModusWcButton,
+    ModusWcIcon,
+    //ModusWcAccordion,
+    //ModusWcCollapse,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  templateUrl: './project-editor.component.html',
+  styleUrls: ['./project-editor.component.scss'],
+})
+export class ProjectEditorComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly projectsFacade = inject(ProjectsFacade);
+
+  readonly tabs: ProjectEditorTab[] = [
+    { id: 'basics', labelKey: 'projects.editor.menu.basics' },
+    { id: 'siteAddress', labelKey: 'projects.editor.menu.siteAddress' },
+    { id: 'integrations', labelKey: 'projects.editor.menu.integrations' },
+    { id: 'tags', labelKey: 'projects.editor.menu.tags' },
+  ];
+
+  readonly projectId = signal<string | null>(null);
+  readonly project = signal<Project | null>(null);
+  readonly draft = signal<Partial<ProjectWizardDraft>>({});
+  readonly activeTab = signal<ProjectEditorTabId>('basics');
+  readonly syncingFromUrl = signal(false);
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly error = signal<unknown | null>(null);
+  //--- in edit mode - all forms should be valid by default, update validity of each tab as values are being edited.
+  //--- we can have projects in invalid states (ex: with values that don't exist in picklists anymore)
+  //--- that's ok - wrong values will be rejected by the api and messages will be shown to users.
+  readonly tabValidity = signal<Record<ProjectEditorTabId, boolean>>({
+    basics: true,
+    siteAddress: true,
+    integrations: true,
+    tags: true,
+  });
+
+  readonly canSave = computed(() => {
+    const validity = this.tabValidity();
+    return !!this.projectId() && !this.loading() && !this.saving() && validity.basics && validity.siteAddress && validity.integrations && validity.tags;
+  });
+
+  readonly canDelete = computed(() => {
+    return !!this.projectId() && !this.loading() && !this.saving();
+  });
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = params.get('projectId');
+      if (!id || id === this.projectId()) {
+        return;
+      }
+      this.projectId.set(id);
+      this.projectsFacade.getProjectById(id, 'project-editor');
+    });
+
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.syncingFromUrl.set(true);
+      const tab = params.get('tab');
+      this.activeTab.set(this.isTabId(tab) ? tab : 'basics');
+      queueMicrotask(() => this.syncingFromUrl.set(false));
+    });
+
+    effect(() => {
+      if (this.syncingFromUrl()) {
+        return;
+      }
+
+      const queryParams: Params = {
+        tab: this.activeTab() !== 'basics' ? this.activeTab() : null,
+      };
+
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams,
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
+
+    this.projectsFacade.selectedProjectLoading$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((loading) => this.loading.set(loading));
+
+    this.projectsFacade.loading$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((saving) => this.saving.set(saving));
+
+    this.projectsFacade.error$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((error) => this.error.set(error ?? null));
+
+    this.projectsFacade.selectedProject$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((project) => {
+        const currentId = this.projectId();
+        if (!project || !currentId || project.id !== currentId) {
+          return;
+        }
+        this.project.set(project);
+        this.draft.set({ ...project });
+      });
+
+    this.projectsFacade.updateProjectSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((action) => {
+        const updated = action?.project;
+        if (!updated || updated.id !== this.projectId()) {
+          return;
+        }
+        this.project.set(updated);
+        this.draft.set({ ...updated });
+      });
+  }
+
+  onTabChange(tabId: ProjectEditorTabId): void {
+    this.activeTab.set(tabId);
+  }
+
+  onDraftChange(partial: Partial<ProjectWizardDraft>): void {
+    if (!partial) {
+      return;
+    }
+    this.draft.update((current) => ({ ...current, ...partial }));
+  }
+
+  onValidityChange(tabId: ProjectEditorTabId, isValid: boolean): void {
+    this.tabValidity.update((current) => ({ ...current, [tabId]: isValid }));
+  }
+
+  saveProject(): void {
+    const id = this.projectId();
+    if (!id || !this.canSave()) {
+      return;
+    }
+    const request = this.buildUpdateRequest(this.project(), this.draft());
+    this.projectsFacade.updateProject(id, request, 'projects.project-update');
+  }
+
+  deleteProject(): void {
+    const id = this.projectId();
+    if (!id) {
+      return;
+    }
+    const request = this.buildUpdateRequest(this.project(), this.draft());
+    this.projectsFacade.deleteProject(id, 'projects.project-delete');
+  }
+
+  private buildUpdateRequest(base: Project | null, draft: Partial<ProjectWizardDraft>): UpdateProjectRequest {
+    const pick = (value: string | null | undefined, fallback: string | null | undefined): string =>
+      (value ?? fallback ?? '').toString();
+
+    return {
+      description: pick(draft.description ?? null, base?.description ?? null),
+      materialType: pick(draft.materialType ?? null, base?.materialType ?? null),
+      name: pick(draft.name ?? null, base?.name ?? null),
+      priority: pick(draft.priority ?? null, base?.priority ?? null),
+      startDate: pick(draft.startDate ?? null, base?.startDate ?? null),
+      status: pick(draft.status ?? null, base?.status ?? null),
+      assignedShop: draft.assignedShop ?? base?.assignedShop ?? null,
+      color: draft.color ?? base?.color ?? null,
+      company: draft.company ?? base?.company ?? null,
+      jobsiteAddress: draft.jobsiteAddress ?? base?.jobsiteAddress,
+      notes: draft.notes ?? base?.notes ?? null,
+      number: draft.number ?? base?.number ?? null,
+      prefix: draft.prefix ?? base?.prefix ?? null,
+      primaryMaterial: draft.primaryMaterial ?? base?.primaryMaterial ?? null,
+      projectPhoto: draft.projectPhoto ?? base?.projectPhoto ?? null,
+      projectType: draft.projectType ?? base?.projectType ?? null,
+      sequence: draft.sequence ?? base?.sequence ?? null,
+      estimatedCompletion: draft.estimatedCompletion ?? base?.estimatedCompletion ?? null,
+      actualCompletion: draft.actualCompletion ?? base?.actualCompletion ?? null,
+      suffix: draft.suffix ?? base?.suffix ?? null,
+      tags: draft.tags ?? base?.tags ?? null,
+      trimbleConnect: draft.trimbleConnect ?? base?.trimbleConnect,
+      projectManagement: draft.projectManagement ?? base?.projectManagement,
+    };
+  }
+
+  private isTabId(value: string | null): value is ProjectEditorTabId {
+    return value === 'basics' || value === 'siteAddress' || value === 'integrations' || value === 'tags';
+  }
+
+}

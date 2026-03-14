@@ -1,0 +1,18 @@
+import { IEnvironment } from './ienvironment';
+
+export const environment: IEnvironment = {
+  production: false,
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
+  redirectUrl: 'https://stg-fabui-design.mepdevelopment.net/login',
+  clientIdQ: '&client_id=',
+  consumerKey: '4182810f-c7ba-454e-ac27-2af308d17d77',
+  productId: '56f09a2a-e26a-4024-85cd-900d6760e99f',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  type: 'stg',
+  region: 'NA',
+  featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  corsaURI: 'https://stg-corsaapi.mepdevelopment.net/corsaservice',
+};

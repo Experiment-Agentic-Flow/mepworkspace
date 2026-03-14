@@ -14,12 +14,13 @@ import { StateService } from '../../application-services/state.service';
 })
 export class AnnotationFlyoutComponent implements OnDestroy {
   currentRunAnnotationGroup: AnnotationGroup;
-  countedCount: number = 0;
-  totalCount: number = 0;
-  countedSegments: number = 0;
-  totalSegments: number = 0;
-  countedLength: number = 0;
-  annotationLengthUom: string;
+  countedCount: number;
+  totalCount: number;
+  countedSegments: number;
+  totalSegments: number;
+  countedLength: number;
+  totalArea: number;
+  uom: string;
   showFlyout$: Observable<boolean>;
   canDisplayFlyoutForCurrentRunGroupType = false;
 
@@ -44,11 +45,12 @@ export class AnnotationFlyoutComponent implements OnDestroy {
         this.countedSegments = quantities.countedSegments;
         this.totalSegments = quantities.totalSegments;
         this.countedLength = quantities.countedLength;
+        this.totalArea = quantities.totalArea;
       }
     });
 
     this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeDrawing) => {
-      this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
+      this.uom = activeDrawing?.scale?.drawingUoM?.abbreviation;
     });
   }
 
@@ -60,6 +62,7 @@ export class AnnotationFlyoutComponent implements OnDestroy {
     this.canDisplayFlyoutForCurrentRunGroupType = Boolean(
       this.currentRunAnnotationGroup?.annotations?.length > 0 &&
         [
+          AnnotationGroupType.areaTakeoff,
           AnnotationGroupType.lengthTakeoff,
           AnnotationGroupType.manualCountTakeoff,
           AnnotationGroupType.autoCountTakeoff,

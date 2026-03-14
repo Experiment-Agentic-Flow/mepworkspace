@@ -14,7 +14,6 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
   providedIn: 'root',
 })
 export class EstimateTakeoffFacade {
-  isLineItemsQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated);
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);

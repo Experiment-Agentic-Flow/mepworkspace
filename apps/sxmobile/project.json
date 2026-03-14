@@ -135,7 +135,7 @@
             }
           ],
           "index": {
-            "input": "apps/sxmobile/src/index/peod-eu/index.prod-eu.html",
+            "input": "apps/sxmobile/src/index/prod-eu/index.prod-eu.html",
             "output": "index.html"
           },
           "optimization": true,
@@ -206,7 +206,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/sxmobile/jest.config.ts",
-        "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxmobile/src/assets"]
+        "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxmobile/src/assets"],
+        "tsConfig": "apps/sxmobile/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile"]
     },

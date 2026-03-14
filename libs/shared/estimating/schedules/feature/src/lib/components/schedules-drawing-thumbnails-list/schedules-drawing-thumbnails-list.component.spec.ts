@@ -401,7 +401,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       }, 20);
     });
 
-    it('should not disable drawings again if already disabled', () => {
+    it('should disable unselected drawings even if already disabled (to support drawing changes)', () => {
       selectedDrawingSignal.set(<any>{ id: '1' });
       
       initComponent();
@@ -411,17 +411,18 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: true } as any,
       ];
 
-      const mockScrollTopSpy = jest.fn();
+      const mockScrollToSpy = jest.fn();
+      const mockScrollTopSpy = jest.fn().mockReturnValue(100);
       component.listComponent = {
         instance: {
           scrollTop: mockScrollTopSpy,
-          scrollTo: jest.fn(),
+          scrollTo: mockScrollToSpy,
         }
       } as any;
 
       component.disableUnselectedDrawings();
 
-      expect(mockScrollTopSpy).not.toHaveBeenCalled();
+      expect(component.drawingsDisabled).toBe(true);
       expect(component.drawings[0].disabled).toBe(false);
       expect(component.drawings[1].disabled).toBe(true);
     });

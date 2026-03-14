@@ -101,7 +101,9 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     [Then(@"the estimator should see the starting points connected to the end point with correct quantities")]
     public void ThenTheEstimatorShouldSeeTheStartingPointsConnectedToTheEndPointWithCorrectQuantities()
     {
-      PointCoords[] selectCoords = { new(85, 145) };
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deselectCoords = { new(350, 350) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       Assert.Equal("0 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("4 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());

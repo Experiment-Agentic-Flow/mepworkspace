@@ -8,12 +8,12 @@ import {
 	ReactiveFormsModule,
 	Validators,
 } from '@angular/forms';
-import { Project } from '@hcworkspace/fabui/projects/models';
+import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
 import { ModusWcRadio, ModusWcCheckbox, ModusWcTextInput, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
-type ProjectSightMode = 'create' | 'link';
+type ProjectSightMode = 'none' | 'create' | 'link';
 type TrimbleConnectMode = 'create' | 'link';
 type IntegrationLinkCandidate = {
 	id: string;
@@ -50,19 +50,14 @@ type IntegrationsFormGroup = FormGroup<{
   ]
 })
 export class ProjectWizardIntegrationsComponent {
-	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
+	readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
-	readonly valueChange = output<Partial<Project>>();
+	readonly valueChange = output<Partial<ProjectWizardDraft>>();
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
-	private readonly transloco = inject(TranslocoService);
-
-	readonly projectSightModes: ReadonlyArray<ProjectSightMode> = ['create', 'link'];
+	readonly projectSightModes: ReadonlyArray<ProjectSightMode> = ['none', 'create', 'link'];
 	readonly trimbleConnectModes: ReadonlyArray<TrimbleConnectMode> = ['create', 'link'];
-	readonly autoSyncAccessLabel = this.transloco.translate('projects.wizard.steps.integrations.autoSyncAccessLabel');
-	readonly projectSightPortfolioLabel = this.transloco.translate('projects.wizard.steps.integrations.projectSightPortfolioLabel');
-	readonly projectSightPortfolioPlaceholder = this.transloco.translate('projects.wizard.steps.integrations.projectSightPortfolioPlaceholder');
 	readonly trimbleConnectLinkCandidates: ReadonlyArray<IntegrationLinkCandidate> = [
 		{ id: 'tc-workspace-100', displayName: 'Main Fabrication Workspace' },
 		{ id: 'tc-workspace-208', displayName: 'Prefabrication West Workspace' },
@@ -71,24 +66,9 @@ export class ProjectWizardIntegrationsComponent {
 		{ id: 'ps-project-500', displayName: 'ProjectSight Retrofit Downtown' },
 		{ id: 'ps-project-812', displayName: 'ProjectSight Hospital Expansion' },
 	];
-	readonly linkSelectPlaceholder = { label: this.transloco.translate('projects.wizard.steps.integrations.selectAnOption'), value: '' } as const;
-	readonly trimbleConnectSelectOptions = [
-		this.linkSelectPlaceholder,
-		...this.trimbleConnectLinkCandidates.map(({ id, displayName }) => ({
-			label: displayName,
-			value: id,
-		})),
-	];
-	readonly projectSightSelectOptions = [
-		this.linkSelectPlaceholder,
-		...this.projectSightLinkCandidates.map(({ id, displayName }) => ({
-			label: displayName,
-			value: id,
-		})),
-	];
 
 	readonly form: IntegrationsFormGroup = this.formBuilder.group({
-		projectSightMode: this.formBuilder.control<ProjectSightMode>('create', {
+		projectSightMode: this.formBuilder.control<ProjectSightMode>('none', {
 			nonNullable: true,
 			validators: [Validators.required],
 		}),
@@ -114,7 +94,7 @@ export class ProjectWizardIntegrationsComponent {
 			const draft = this.project();
 			this.form.patchValue(
 				{
-					projectSightMode: draft.projectSightMode ?? 'create',
+					projectSightMode: draft.projectSightMode ?? 'none',
 					projectSightPortfolio: draft.projectSightPortfolio ?? null,
 					trimbleConnectMode: draft.trimbleConnectMode ?? 'create',
 					autoSyncAccess: draft.autoSyncAccess ?? false,
@@ -128,14 +108,6 @@ export class ProjectWizardIntegrationsComponent {
 			this.form.updateValueAndValidity({ emitEvent: false });
 			this.validityChange.emit(this.form.valid);
 		});
-	}
-
-	integrationModeLabel(mode: ProjectSightMode): string {
-		return mode === 'create' ? this.transloco.translate('projects.wizard.steps.integrations.createNewProject') : this.transloco.translate('projects.wizard.steps.integrations.linkExistingProject');
-	}
-
-	connectModeLabel(mode: TrimbleConnectMode): string {
-		return mode === 'create' ? this.transloco.translate('projects.wizard.steps.integrations.createNewWorkspace') : this.transloco.translate('projects.wizard.steps.integrations.linkExistingWorkspace');
 	}
 
 	onTrimbleConnectModeChange(mode: TrimbleConnectMode, event: CustomEvent<InputEvent>): void {
@@ -196,6 +168,13 @@ export class ProjectWizardIntegrationsComponent {
 		this.form.controls.projectSightLinkedProjectId.markAsTouched();
 	}
 
+	buildSelectOptions(placeholderLabel: string, candidates: ReadonlyArray<IntegrationLinkCandidate>) {
+		return [
+			{ label: placeholderLabel, value: '' },
+			...candidates.map(({ id, displayName }) => ({ label: displayName, value: id })),
+		];
+	}
+
 	private isUnchecked(event: CustomEvent<InputEvent>): boolean {
 		const inputEvent = event.detail;
 		if (inputEvent?.target instanceof HTMLInputElement) {
@@ -228,20 +207,28 @@ export class ProjectWizardIntegrationsComponent {
 	private syncProjectSightLinkingState(mode: ProjectSightMode, emitEvent = true): void {
 		const linkedProjectControl = this.form.controls.projectSightLinkedProjectId;
 		const portfolioControl = this.form.controls.projectSightPortfolio;
-		if (mode === 'link') {
-			linkedProjectControl.setValidators([Validators.required]);
-			portfolioControl.reset(null, { emitEvent });
-			portfolioControl.setValidators(null);
-		} else {
-			linkedProjectControl.reset(null, { emitEvent });
-			linkedProjectControl.setValidators(null);
-			portfolioControl.setValidators([Validators.required]);
+		switch (mode) {
+			case 'link':
+				linkedProjectControl.setValidators([Validators.required]);
+				portfolioControl.reset(null, { emitEvent });
+				portfolioControl.setValidators(null);
+				break;
+			case 'create':
+				linkedProjectControl.reset(null, { emitEvent });
+				linkedProjectControl.setValidators(null);
+				portfolioControl.setValidators([Validators.required]);
+				break;
+			default:
+				linkedProjectControl.reset(null, { emitEvent });
+				linkedProjectControl.setValidators(null);
+				portfolioControl.reset(null, { emitEvent });
+				portfolioControl.setValidators(null);
 		}
 		linkedProjectControl.updateValueAndValidity({ emitEvent });
 		portfolioControl.updateValueAndValidity({ emitEvent });
 	}
 
-	private mapFormValueToProject(value: IntegrationsFormGroup['value']): Partial<Project> {
+	private mapFormValueToProject(value: IntegrationsFormGroup['value']): Partial<ProjectWizardDraft> {
 		return {
 			projectSightMode: value.projectSightMode ?? 'create',
 			projectSightPortfolio: value.projectSightPortfolio ?? undefined,

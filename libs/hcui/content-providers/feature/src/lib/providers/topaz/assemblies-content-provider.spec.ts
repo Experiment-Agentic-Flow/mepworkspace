@@ -37,7 +37,7 @@ describe('AssembliesContentProvider', () => {
         AssembliesContentProvider,
         { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
-        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService }, 
+        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
       ],
     });
   });
@@ -474,6 +474,45 @@ describe('AssembliesContentProvider', () => {
     });
   });
 
+  describe('UPC and TSI mapping', () => {
+    it('should map upc and tsi from components to itemProps when present', (done) => {
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const assemblyDetails: LengthCountAssemblyDetail = {
+        assemblyType: AssemblyType.Count,
+        assemblyId: '12345',
+        name: 'Test Assembly',
+        components: [
+          <any>{
+            productName: 'Component with UPC and TSI',
+            componentId: '100',
+            calculationType: 'count',
+            frequency: 1,
+            upc: '123456789012',
+            tsi: 'TSI-12345',
+          },
+        ],
+      };
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('12345').and.returnValue(of(assemblyDetails));
+
+      subject.getContentDetails('12345').subscribe((assemblyDetail) => {
+        expect(assemblyDetail.children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              itemId: '100',
+              itemDescription: 'Component with UPC and TSI',
+              itemProps: jasmine.objectContaining({
+                upc: '123456789012',
+                tsi: 'TSI-12345',
+              }),
+            }),
+          ])
+        );
+        done();
+      });
+    });
+  });
+
   describe('getAssemblySeededDetails', () => {
     [
       {
@@ -530,7 +569,9 @@ describe('AssembliesContentProvider', () => {
           ],
         };
 
-        spyOn(searchService, 'getAssemblySeededDetails').withArgs('42336').and.returnValue(of(lenghtCountAssemblyDetails));
+        spyOn(searchService, 'getAssemblySeededDetails')
+          .withArgs('42336')
+          .and.returnValue(of(lenghtCountAssemblyDetails));
 
         subject.getAssemblySeededDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail).toEqual(

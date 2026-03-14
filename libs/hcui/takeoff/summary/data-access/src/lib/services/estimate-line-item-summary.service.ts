@@ -5,8 +5,7 @@ import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-
+import { map, take, tap } from 'rxjs/operators';
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
@@ -16,6 +15,7 @@ import { SummaryRequestOptions } from '../models/summary-request-options';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +27,8 @@ export class EstimateLineItemSummaryService {
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
     private store: Store<SummaryPartialState>,
-    private mepToastService: MepToastService
+    private mepToastService: MepToastService,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
@@ -79,6 +80,51 @@ export class EstimateLineItemSummaryService {
       filter: ['estimateId', '=', requestOptions.estimateId],
     });
     return { store: customStore, dataSource };
+  }
+
+  getSummaryDataSource(estimateId: string) {
+    if (!estimateId)
+      throw new Error('Invalid options provided: estimate id was not provided!');
+
+    let errorHandler: (error) => void;
+    const options: Options = {
+      key: 'id',
+      onBeforeSend: async (method: any, options: any) => {
+        options.cache = true;
+
+        if (method === 'update' && options.data?.values) {
+          options.data.estimateId = estimateId;
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'netPrice':
+            case 'labor':
+            case 'discountMultiplier':
+            case 'supplier':
+              this.updateRequestWithComponentIdentifiers(dataSource, options);
+              break;
+          }
+        }
+
+        errorHandler = (error) => this.onErrorHandler(error);
+        return options.headers = { Authorization: `Bearer ${this.authenticateApi.accessToken()}` };
+      },
+      loadUrl: `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/summary`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      errorHandler: (error) => errorHandler(error),
+    };
+
+    const store = createStore(options);
+
+    var dataSource = new DataSource({
+      store: store,
+      onChanged: () => this.store.dispatch(new SummaryGridLoadSuccess()),
+      reshapeOnPush: true,
+    });
+
+    return dataSource;
   }
 
   private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {

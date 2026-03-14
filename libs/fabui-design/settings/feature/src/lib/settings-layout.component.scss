@@ -1,0 +1,62 @@
+// Settings Layout Component
+// Using Modus 2.0 components for navigation
+
+.settings-layout {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+
+// Side Navigation using Modus components
+.settings-nav {
+  flex-shrink: 0;
+  width: 260px;
+
+  @media (max-width: 1200px) {
+    width: 220px;
+  }
+
+  @media (max-width: 1024px) {
+    width: 200px;
+  }
+
+  // Wrapper with border, padding and rounded corners
+  .settings-menu-wrapper {
+    background: var(--fab-color-surface-primary);
+    border: 1px solid var(--fab-color-surface-secondary);
+    border-radius: var(--fab-radius-lg);
+    padding: 1rem;
+    overflow: hidden;
+  }
+
+  // Child menu items - indented
+  .child-menu-item {
+    padding-left: 1rem;
+  }
+}
+
+// Main Content Area
+.settings-main {
+  flex: 1;
+  min-width: 0;
+  overflow: visible; // Allow dropdowns to overflow
+}
+
+// Dark mode handled automatically via --fab-* global variables
+
+// Mobile Responsive
+@media (max-width: 768px) {
+  .settings-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .settings-nav {
+    width: 100%;
+
+    .settings-menu {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+  }
+}

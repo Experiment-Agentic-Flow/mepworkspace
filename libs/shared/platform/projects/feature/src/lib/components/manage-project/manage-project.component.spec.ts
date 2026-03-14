@@ -1,4 +1,4 @@
-import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -9,8 +9,8 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import {
   AddressRequest,
   AddressResponse,
+  Project,
   ProjectModel,
-  ProjectResponse,
   ProjectStatus,
   ProjectUserRole,
   SaveProjectConfig,
@@ -47,7 +47,7 @@ describe('ManageProjectComponent', () => {
       connectLicenseId$: of('LIC_123456'),
       projectStatus$: of(undefined),
       selectedProjectUsers$: of([]),
-      selectedProject$: of({ id: 'test' } as ProjectResponse),
+      selectedProject$: of({ id: 'test' } as Project),
       isCreatedAddressSuccess$: EMPTY,
       isCreatedAddressFailure$: EMPTY,
       isCreateProjectSuccess$: EMPTY,
@@ -109,7 +109,7 @@ describe('ManageProjectComponent', () => {
         { provide: ManageProjectService, useValue: manageProjectService },
         { provide: StateService, useValue: stateService },
         { provide: ToastService, useValue: toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -140,7 +140,7 @@ describe('ManageProjectComponent', () => {
         startDate: 'testStartDate',
         endDate: 'testEndDate',
         currentUserRole: 'TEST_ADMIN',
-      } as ProjectResponse;
+      } as Project;
       projectsFacade.selectedProject$ = of(project);
 
       createComponent(() => {
@@ -168,7 +168,7 @@ describe('ManageProjectComponent', () => {
         startDate: 'testStartDate',
         endDate: 'testEndDate',
         currentUserRole: 'TEST_ADMIN',
-      } as ProjectResponse;
+      } as Project;
       projectsFacade.selectedProject$ = of(project);
 
       createComponent(() => {
@@ -263,7 +263,7 @@ describe('ManageProjectComponent', () => {
       describe('if isNewProject is false', () => {
         it('should load user data for project and set edit values', () => {
           const projectsFacadeSpy = jest.spyOn(projectsFacade, 'loadUsersForProject');
-          projectsFacade.selectedProject$ = of({ id: 'test' } as ProjectResponse);
+          projectsFacade.selectedProject$ = of({ id: 'test' } as Project);
 
           createComponent(() => {
             jest.spyOn(component, 'setEditValues');
@@ -276,7 +276,7 @@ describe('ManageProjectComponent', () => {
 
         it('should load the address information when the isProjectAddressVisible flag is true', () => {
           const projectsFacadeSpy = jest.spyOn(projectsFacade, 'loadUsersForProject');
-          projectsFacade.selectedProject$ = of({ id: 'test' } as ProjectResponse);
+          projectsFacade.selectedProject$ = of({ id: 'test' } as Project);
           const address = {
             address: {
               address1: 'address',

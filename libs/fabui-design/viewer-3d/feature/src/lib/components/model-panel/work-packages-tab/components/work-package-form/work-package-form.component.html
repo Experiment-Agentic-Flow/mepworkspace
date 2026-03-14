@@ -1,0 +1,356 @@
+<div class="wp-form">
+  <!-- ============================================ -->
+  <!-- DETAILS SECTION (name, dates, color, desc)   -->
+  <!-- ============================================ -->
+  <modus-wc-collapse collapse-id="wp-details" [bordered]="true" [expanded]="detailsSectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="document" decorative size="sm" class="section-header-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Details" size="md"></modus-wc-input-label>
+    </div>
+    <div slot="content">
+      <div class="details-content">
+        <div class="form-field">
+          <div class="name-row">
+            <div class="prefix-field">
+              <modus-wc-input-label label-text="Prefix *" size="md"></modus-wc-input-label>
+              <modus-wc-autocomplete
+                [value]="prefix()"
+                placeholder="e.g. WP"
+                size="md"
+                debounce-ms="0"
+                [items]="prefixAutocompleteItems()"
+                (inputChange)="onPrefixInputChange($event)"
+                (itemSelect)="onPrefixItemSelect($event)"
+              >
+              </modus-wc-autocomplete>
+            </div>
+
+            <div class="number-field">
+              <modus-wc-input-label label-text="Number *" size="md"></modus-wc-input-label>
+              <modus-wc-text-input
+                [value]="numberSuffix()"
+                placeholder="001"
+                size="md"
+                (inputChange)="onNumberChange($event)"
+              >
+              </modus-wc-text-input>
+            </div>
+          </div>
+          @if (prefix() && numberSuffix()) {
+            <div class="name-preview">
+              <modus-wc-chip [label]="name()" variant="outlined" size="sm">
+                <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
+              </modus-wc-chip>
+            </div>
+          }
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <modus-wc-text-input
+              label="Start Date"
+              type="date"
+              [value]="startDate()"
+              size="md"
+              (inputChange)="onDateInputChange($event, 'start')"
+            >
+            </modus-wc-text-input>
+          </div>
+          <div class="form-field">
+            <modus-wc-text-input
+              label="Due Date"
+              type="date"
+              [value]="endDate()"
+              size="md"
+              (inputChange)="onDateInputChange($event, 'end')"
+            >
+            </modus-wc-text-input>
+          </div>
+        </div>
+        <div class="form-field">
+          <modus-wc-select
+            label="Status"
+            [options]="statusOptions"
+            [value]="status()"
+            size="md"
+            (inputChange)="onStatusChange($event)"
+          >
+          </modus-wc-select>
+        </div>
+        <div class="form-field">
+          <modus-wc-select
+            label="Workshop"
+            [options]="workshopOptions()"
+            [value]="workshopSlug()"
+            size="md"
+            (inputChange)="onWorkshopChange($event)"
+          >
+          </modus-wc-select>
+        </div>
+        <div class="form-field">
+          <modus-wc-textarea
+            label="Description (optional)"
+            [value]="description()"
+            placeholder="Describe this work package..."
+            [rows]="3"
+            (valueChange)="onDescriptionChange($event)"
+          >
+          </modus-wc-textarea>
+        </div>
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- ============================================ -->
+  <!-- SELECTION HINT (create mode only)            -->
+  <!-- ============================================ -->
+  @if (isCreateMode()) {
+    <div class="inline-alert">
+      <modus-wc-alert
+        variant="info"
+        alert-title="Select parts in the 3D viewer to add to this work package. Parts belonging to an assembly will auto-select it."
+        icon="cursor"
+      >
+      </modus-wc-alert>
+    </div>
+  }
+
+  <!-- ============================================ -->
+  <!-- ASSEMBLIES SECTION                           -->
+  <!-- ============================================ -->
+  <modus-wc-collapse collapse-id="wp-assemblies" [bordered]="true" [expanded]="assemblySectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="bolt" decorative size="sm" class="section-header-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Assemblies" size="md"></modus-wc-input-label>
+      @if (selectedAssemblyCount() > 0) {
+        <modus-wc-badge color="primary" size="sm">{{ selectedAssemblyCount() }}</modus-wc-badge>
+      }
+    </div>
+    <div slot="content">
+      <div class="checklist-content">
+        @if (allAssemblies().length > 5) {
+          <div class="checklist-search">
+            <modus-wc-text-input
+              [value]="assemblySearch()"
+              placeholder="Search assemblies..."
+              size="md"
+              include-search
+              include-clear
+              (inputChange)="onAssemblySearchChange($event)"
+            >
+            </modus-wc-text-input>
+          </div>
+        }
+        @if (filteredAssemblies().length === 0) {
+          <div class="checklist-empty">
+            <modus-wc-icon name="bolt" decorative size="sm"></modus-wc-icon>
+            <span>No assemblies available</span>
+          </div>
+        } @else {
+          <div class="checklist-items">
+            @for (item of filteredAssemblies(); track item.assembly.id) {
+              <div class="checklist-row" (click)="onAssemblyToggle(item.assembly)">
+                <modus-wc-checkbox [value]="item.checked"></modus-wc-checkbox>
+                <div class="item-color" [style.background-color]="item.assembly.assemblyColor || '#6a6e79'"></div>
+                <div class="item-info">
+                  <span class="item-name">{{ item.assembly.name }}</span>
+                  <span class="item-meta">{{ item.assembly.itemIds?.length || 0 }} parts</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- ============================================ -->
+  <!-- LOOSE ELEMENTS SECTION                       -->
+  <!-- ============================================ -->
+  <modus-wc-collapse collapse-id="wp-loose-elements" [bordered]="true" [expanded]="looseSectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="hand" decorative size="sm" class="selection-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Loose Elements" size="md"></modus-wc-input-label>
+      @if (looseElementCount() > 0) {
+        <modus-wc-badge color="primary" size="sm">{{ looseElementCount() }}</modus-wc-badge>
+      }
+    </div>
+    <div slot="content">
+      <div class="selection-content">
+        @if (looseElementCount() === 0) {
+          <div class="empty-selection">
+            <modus-wc-icon name="cursor" decorative size="lg"></modus-wc-icon>
+            <p>No loose elements selected</p>
+            <span class="hint">Click unspooled elements in the 3D viewer to add them.</span>
+          </div>
+        } @else {
+          <div class="element-list">
+            <div class="list-header">
+              <span class="list-title">Selected Elements</span>
+              <modus-wc-button variant="borderless" color="secondary" size="xs" (buttonClick)="onClearLooseSelection()"
+                >Clear All</modus-wc-button
+              >
+            </div>
+            <div class="element-items">
+              @for (elementId of selectedElementIds(); track elementId) {
+                <div class="element-item">
+                  <div class="element-info">
+                    <span class="element-id">{{ elementId }}</span>
+                  </div>
+                  <modus-wc-button
+                    variant="borderless"
+                    color="secondary"
+                    size="xs"
+                    (buttonClick)="onRemoveLooseElement(elementId)"
+                  >
+                    <modus-wc-icon name="close" decorative size="xs"></modus-wc-icon>
+                  </modus-wc-button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- ============================================ -->
+  <!-- DATES SECTION                               -->
+  <!-- ============================================ -->
+  <modus-wc-collapse collapse-id="wp-dates" [bordered]="true" [expanded]="datesSectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="calendar" decorative size="sm" class="section-header-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Dates" size="md"></modus-wc-input-label>
+    </div>
+    <div slot="content">
+      <div class="details-content">
+        <div class="form-field">
+          <modus-wc-text-input
+            label="VDC Due Date"
+            type="date"
+            [value]="vdcDueDate()"
+            size="md"
+            (inputChange)="onVdcDueDateChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Fabrication Start Date"
+            type="date"
+            [value]="fabricationStartDate()"
+            size="md"
+            (inputChange)="onFabricationStartDateChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- ============================================ -->
+  <!-- TAGS SECTION                                 -->
+  <!-- ============================================ -->
+  <modus-wc-collapse collapse-id="wp-tags" [bordered]="true" [expanded]="tagsSectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="tag" decorative size="sm" class="section-header-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Tags" size="md"></modus-wc-input-label>
+      @if (tags().length > 0) {
+        <modus-wc-badge color="primary" size="sm">{{ tags().length }}</modus-wc-badge>
+      }
+    </div>
+    <div slot="content">
+      <div class="tags-content">
+        <div class="tag-input-wrapper">
+          <modus-wc-text-input
+            label="Add Tag"
+            placeholder="Type a tag and press Enter"
+            [value]="tagInput()"
+            include-search
+            size="md"
+            (inputChange)="onTagInputChange($event)"
+            (inputFocus)="onTagInputFocus()"
+            (keydown.enter)="onTagInputEnter($event)"
+            (blur)="onTagInputBlur()"
+          >
+          </modus-wc-text-input>
+
+          @if (showTagDropdown() && tagInput().trim()) {
+            <div class="tag-suggestions-dropdown">
+              @if (filteredTagSuggestions().length > 0) {
+                <div class="suggestions-section">
+                  <div class="section-label">Available Tags</div>
+                  @for (tag of filteredTagSuggestions(); track tag) {
+                    <div class="suggestion-item" (click)="selectTagSuggestion(tag)">
+                      <modus-wc-icon name="tag" decorative size="sm"></modus-wc-icon>
+                      <span>{{ tag }}</span>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (!tagExistsInAvailable() && !tagAlreadyAdded()) {
+                <div class="suggestions-section create-section">
+                  <div class="suggestion-item create-new" (click)="addTag()">
+                    <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+                    <span
+                      >Create "<strong>{{ tagInput().trim() }}</strong
+                      >"</span
+                    >
+                  </div>
+                </div>
+              }
+
+              @if (tagAlreadyAdded()) {
+                <div class="no-suggestions">
+                  <span>Tag already added</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="tags-display">
+          @if (tags().length > 0) {
+            @for (tag of tags(); track tag) {
+              <modus-wc-chip [label]="tag" [showRemove]="true" size="sm" (chipRemove)="removeTag(tag)"> </modus-wc-chip>
+            }
+          } @else {
+            <p class="tags-empty-state">
+              <modus-wc-icon name="tag" decorative size="sm"></modus-wc-icon>
+              No tags added yet
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- Bottom actions -->
+  <div class="form-actions">
+    @if (isCreateMode()) {
+      <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onCancel()"
+        >Cancel</modus-wc-button
+      >
+      <modus-wc-button
+        variant="filled"
+        color="primary"
+        size="md"
+        [disabled]="!isCreateValid()"
+        (buttonClick)="onCreate()"
+      >
+        <modus-wc-icon name="add" decorative size="md"></modus-wc-icon>
+        Create & Continue
+      </modus-wc-button>
+    } @else {
+      <modus-wc-button
+        variant="filled"
+        color="primary"
+        size="md"
+        [disabled]="!isCreateValid()"
+        (buttonClick)="onSaveAll()"
+        >Save</modus-wc-button
+      >
+      <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onCancel()">Done</modus-wc-button>
+    }
+  </div>
+</div>

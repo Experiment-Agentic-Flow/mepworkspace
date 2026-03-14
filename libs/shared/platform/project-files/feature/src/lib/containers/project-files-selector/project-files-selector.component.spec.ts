@@ -352,5 +352,27 @@ describe('ProjectFilesSelectorComponent', () => {
         done();
       });
     });
+
+    it('should not emit filesOrFolders$ when the change is not for filesOrFolders', (done) => {
+      createComponent();
+
+      // Set initial value
+      const initialFiles = <any>[
+        { id: 'File_1_Id', name: 'File_1', parentId: 'Folder_1_Id', type: FILE_TYPE },
+      ];
+      component.filesOrFolders$.next(initialFiles);
+
+      // Call ngOnChanges with a different property
+      component.ngOnChanges({
+        someOtherProperty: <any>{
+          currentValue: 'some value',
+        },
+      });
+
+      component.filesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
+        expect(filesOrFolders).toEqual(initialFiles);
+        done();
+      });
+    });
   });
 });

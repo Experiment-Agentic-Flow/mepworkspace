@@ -16,12 +16,53 @@
         "polyfills": ["zone.js"],
         "tsConfig": "apps/fabui/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "assets": ["apps/fabui/src/assets"],
-        "styles": [
-          "node_modules/devextreme/dist/css/dx.common.css",
-          "node_modules/devextreme/dist/css/dx.light.css",
-          "apps/fabui/src/styles.scss"
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/fabui/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "apps/fabui/src/assets",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/devextreme/dist/css/",
+            "output": "assets/styles/"
+          },
+          {
+            "glob": "**/*",
+            "input": "apps/fabui/public/assets/web3d",
+            "output": "/assets/web3d"
+          },
+          {
+            "glob": "**/*",
+            "input": "apps/fabui/public/assets/web3d/web3d/images",
+            "output": "/assets/web3d/images"
+          },
+          {
+            "glob": "TrimbimWorker.js",
+            "input": "apps/fabui/public/assets/web3d/web3d-plugin-trimbim/dist/workers",
+            "output": "/assets/web3d"
+          },
+          {
+            "glob": "web3dTrimbimWorker.js",
+            "input": "apps/fabui/public/assets",
+            "output": "/assets"
+          },
+          {
+            "glob": "*.entry*.js",
+            "input": "node_modules/@trimble/fab-3d-viewer",
+            "output": "/assets/fab-3d-viewer"
+          },
+          {
+            "glob": "*.entry*.cjs",
+            "input": "node_modules/@trimble/fab-3d-viewer",
+            "output": "/assets/fab-3d-viewer"
+          }
         ],
+        "styles": ["apps/fabui/src/styles.scss"],
         "scripts": [],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui/src/styles"]
@@ -35,9 +76,7 @@
               "with": "apps/fabui/src/environments/environment.prod.ts"
             }
           ],
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.prod.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.prod.js"],
           "optimization": true,
           "outputHashing": "all"
         },
@@ -48,9 +87,7 @@
               "with": "apps/fabui/src/environments/environment.stg.ts"
             }
           ],
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.stg.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.stg.js"],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
@@ -62,20 +99,15 @@
               "with": "apps/fabui/src/environments/environment.dev.ts"
             }
           ],
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.dev.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.dev.js"],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
         },
         "local": {
-          "scripts": [
-            "apps/fabui/src/assets/scripts/new-relic.dev.js"
-          ],
+          "scripts": ["apps/fabui/src/assets/scripts/new-relic.dev.js"],
           "optimization": false,
           "sourceMap": true
-
         }
       },
       "defaultConfiguration": ""

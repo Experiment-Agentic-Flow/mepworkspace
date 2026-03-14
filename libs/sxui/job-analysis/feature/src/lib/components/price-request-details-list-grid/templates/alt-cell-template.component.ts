@@ -5,20 +5,21 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
   selector: 'mep-alt-cell-template',
   template: `
     <div *dxTemplate="let cell of 'altTemplate'">
-      <dx-button
-        id="expandChildAlternate"
-        [icon]="getIconName(cell.row.key)"
-        (click)="toggleMasterRow(cell.row.key)"
-        class="expand-collapse-btn"
-        *ngIf="cell.data.alt"
-      >
-      </dx-button>
+      @if (cell.data.alt) {
+        <dx-button
+          id="expandChildAlternate"
+          [icon]="getIconName(cell.row.key)"
+          (click)="toggleMasterRow(cell.row.key)"
+          class="expand-collapse-btn"
+        >
+        </dx-button>
+      }
       <span class="label" id="altCount">
         {{ cell.data.alt }}
       </span>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class AltCellTemplateComponent {
   @Input() dataGrid: DxTreeListComponent;
@@ -26,7 +27,9 @@ export class AltCellTemplateComponent {
   constructor() {}
 
   toggleMasterRow(rowKey: number) {
-    return this.dataGrid.instance.isRowExpanded(rowKey) ? this.dataGrid.instance.collapseRow(rowKey) : this.dataGrid.instance.expandRow(rowKey);
+    return this.dataGrid.instance.isRowExpanded(rowKey)
+      ? this.dataGrid.instance.collapseRow(rowKey)
+      : this.dataGrid.instance.expandRow(rowKey);
   }
 
   getIconName(rowKey: number) {

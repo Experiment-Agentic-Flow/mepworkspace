@@ -11,7 +11,6 @@ import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Storage } from './+state/app.reducer';
-import { DataAccessFacade, fabQuery } from '@hcworkspace/fabui/shared/data-access';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -24,7 +23,6 @@ describe('AppComponent', () => {
   let mockRenderer: any;
   let mockActionsSubject: any;
   let mockTranslocoService: any;
-  let mockDataAccessFacade: any;
 
   beforeEach(async () => {
     // Mock services
@@ -66,9 +64,6 @@ describe('AppComponent', () => {
       })
     };
 
-    mockDataAccessFacade = {
-      apiErrors: jest.fn(() => null),
-    };
 
     mockTranslocoService = { 
       selectTranslate: () => of('translated'),
@@ -87,28 +82,7 @@ describe('AppComponent', () => {
       providers: [
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
-        provideMockStore({
-          selectors: [
-            { selector: fabQuery.getLocationRegionPicklist, value: [] },
-            { selector: fabQuery.getProjectTypePicklist, value: [] },
-            { selector: fabQuery.getProjectSortPicklist, value: [] },
-            { selector: fabQuery.getBuildingTypePicklist, value: [] },
-            { selector: fabQuery.getMaterialOptionPicklist, value: [] },
-            { selector: fabQuery.getMaterialTypePicklist, value: [] },
-            { selector: fabQuery.getCountryPicklist, value: [] },
-            { selector: fabQuery.getContractTypePicklist, value: [] },
-            { selector: fabQuery.getSampleStrings, value: [] },
-            { selector: fabQuery.getProjects, value: [] },
-            { selector: fabQuery.getTotalProjectCount, value: 0 },
-            { selector: fabQuery.getTotalActiveProjects, value: 0 },
-            { selector: fabQuery.getTotalAvgCompletion, value: 0 },
-            { selector: fabQuery.getUsers, value: [] },
-            { selector: fabQuery.getTasks, value: [] },
-            { selector: fabQuery.getLoading, value: false },
-            { selector: fabQuery.getError, value: null },
-          ],
-        }),
-        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        provideMockStore(),
         { provide: TranslocoService, useValue: mockTranslocoService },
         { provide: Renderer2, useValue: mockRenderer },
         { provide: MepToastService, useValue: mockToastService },

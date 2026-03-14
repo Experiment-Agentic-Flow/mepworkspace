@@ -21,17 +21,17 @@ export class InfoModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.openModalEvent.subscribe(() => {
-      document.querySelector<HTMLDialogElement>('#info-modal')?.showModal();
+      document.querySelector<HTMLDialogElement>('#infoModal')?.showModal();
     });
   }
 
   primaryBtnClick() {
     this.submitEvent.emit();
-    document.querySelector<HTMLDialogElement>('#info-modal')?.close();
+    document.querySelector<HTMLDialogElement>('#infoModal')?.close();
   }
 
   secondaryBtnClick() {
     this.cancelEvent.emit();
-    document.querySelector<HTMLDialogElement>('#info-modal')?.close();
+    document.querySelector<HTMLDialogElement>('#infoModal')?.close();
   }
 }

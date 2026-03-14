@@ -6,7 +6,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent, SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -56,7 +56,7 @@ describe('ChangeAssociatedProjectComponent', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -80,8 +80,8 @@ describe('ChangeAssociatedProjectComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should set the selected project with the chosen project', () => {
-      projectsFacade.selectedProject$ = of({ id: 'initial-project-id' } as ProjectResponse);
-      const chosenProject = { id: 'chosen-project-id' } as ProjectResponse;
+      projectsFacade.selectedProject$ = of({ id: 'initial-project-id' } as Project);
+      const chosenProject = { id: 'chosen-project-id' } as Project;
 
       createComponent().onSelectionChanged(chosenProject);
 
@@ -139,7 +139,7 @@ describe('ChangeAssociatedProjectComponent', () => {
 
   describe('onSave()', () => {
     it('should edit the selected estimate with the selected project id', () => {
-      projectsFacade.selectedProject$ = of({ id: 'selected-project-id' } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({ id: 'selected-project-id' } as Project);
       estimatesFacade.selectedEstimate$ = of({
         id: 'selected-estimate-id',
         projectId: 'estimate-project-id',

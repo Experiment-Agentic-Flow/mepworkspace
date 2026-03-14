@@ -4,7 +4,6 @@
 }
 
 .section-title {
-  font-family: "Open Sans", sans-serif;
   font-weight: 700;
   font-size: 14px;
   color: #252A2E;
@@ -54,6 +53,21 @@
               0 3px 14px 2px rgba(0, 0, 0, 0.12);
 }
 
+::ng-deep .cdk-drag-preview modus-wc-checkbox input:not([value="on"]) {
+  display: none !important;
+}
+
+::ng-deep .cdk-drag-preview modus-wc-checkbox .modus-wc-input-label {
+  margin-left: 6px;
+  padding: 0;
+  color: #171C1E;
+  font-family: "Open Sans", sans-serif;
+  font-weight: 400 !important;
+  font-size: 14px !important;
+  line-height: 24px !important;
+  margin-bottom: 0px;
+}
+
 .cdk-drag-placeholder {
   opacity: 0;
 }
@@ -79,6 +93,7 @@ label {
     font-family: "Open Sans", sans-serif;
     font-weight: 400 !important;
     font-size: 14px !important;
+    line-height: 24px !important;
     margin-bottom: 0px;
   }
 
@@ -127,8 +142,9 @@ label {
   }
 
   #closePanel {
-    padding: 8px;
-    font-size: 20px;
+    font-size: 30px;
+    color: black;
+    margin-right: 15px;
   }
 
   .panel-footer {

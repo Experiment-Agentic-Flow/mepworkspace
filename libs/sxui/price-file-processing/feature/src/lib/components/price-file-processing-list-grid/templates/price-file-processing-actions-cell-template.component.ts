@@ -11,22 +11,24 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
       [attr.data-test-field]="cell.column.dataField"
     >
       <div class="icon-wrapper" *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid'">
-        <a
-          *ngIf="cell.data.totalErrors > 0"
-          id="notification{{ cell.rowIndex }}"
-          [attr.data-test-field]="'priceFileNotificationIcon'"
-          class="notification-icon"
-          (click)="onNotificationClick(cell.rowIndex, true)"
-          ><img src="/assets/images/notification-warning.svg"
-        /></a>
-        <a
-          id="warning{{ cell.rowIndex }}"
-          [attr.data-test-field]="'priceFileWarningIcon'"
-          class="warning-icon"
-          *ngIf="cell.value"
-          (click)="onNotificationClick(cell.rowIndex, false)"
-          ><img src="/assets/images/warning.svg"
-        /></a>
+        @if (cell.data.totalErrors > 0) {
+          <a
+            id="notification{{ cell.rowIndex }}"
+            [attr.data-test-field]="'priceFileNotificationIcon'"
+            class="notification-icon"
+            (click)="onNotificationClick(cell.rowIndex, true)"
+            ><img src="/assets/images/notification-warning.svg"
+          /></a>
+        }
+        @if (cell.value) {
+          <a
+            id="warning{{ cell.rowIndex }}"
+            [attr.data-test-field]="'priceFileWarningIcon'"
+            class="warning-icon"
+            (click)="onNotificationClick(cell.rowIndex, false)"
+            ><img src="/assets/images/warning.svg"
+          /></a>
+        }
         <dx-popover
           [wrapperAttr]="{ class: 'notification-wrapper' }"
           target="{{ popoverTarget }}"
@@ -52,7 +54,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
       </div>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class PriceFileProcessingActionsCellTemplateComponent {
   popoverVisible: boolean = false;
@@ -61,7 +63,10 @@ export class PriceFileProcessingActionsCellTemplateComponent {
   notificationContentText: string;
   translationBaseSelector: string = `priceFileProcessing.priceFileProcessingListGrid`;
 
-  constructor(private translocoService: TranslocoService, private toastService: MepToastService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+  ) {}
 
   ngOnInit() {}
 

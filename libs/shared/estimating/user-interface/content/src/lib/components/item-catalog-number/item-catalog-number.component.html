@@ -1,23 +1,23 @@
-<div
-  id="itemCatalogNumber"
-  *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemCatalogNumber'"
->
+<div id="itemCatalogNumber" *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemCatalogNumber'">
   <label class="theme-input-label" data-test-label="itemCatalogNumber">{{ t('catalogNumber') }}</label>
-   <!-- Readonly Text -->
-  <div class="theme-info-text" data-test-info-text="itemCatalogNumber" *ngIf="!isEditable">{{ catalogNumber || '--' }}</div>
+  <!-- Readonly Text -->
+  @if (!isEditable) {
+    <div class="theme-info-text" data-test-info-text="itemCatalogNumber">{{ catalogNumber || '--' }}</div>
+  }
 
   <!-- EditableInput -->
-  <div *ngIf="isEditable">
-    <input
-      class="theme-input"
-      data-test-input="itemCatalogNumber"
-      id="itemCatalogNumberInput"
-      maxlength="100"
-      [placeholder]="t('placeholder')"
-      [value]="catalogNumber"
-      (focus)="onCatalogNumberFocused()"
-      (input)="onCatalogNumberChange($event.target.value)"
-    />
-  </div>
-
+  @if (isEditable) {
+    <div>
+      <input
+        class="theme-input"
+        data-test-input="itemCatalogNumber"
+        id="itemCatalogNumberInput"
+        maxlength="100"
+        [placeholder]="t('placeholder')"
+        [value]="catalogNumber"
+        (focus)="onCatalogNumberFocused()"
+        (input)="onCatalogNumberChange($event.target.value)"
+      />
+    </div>
+  }
 </div>

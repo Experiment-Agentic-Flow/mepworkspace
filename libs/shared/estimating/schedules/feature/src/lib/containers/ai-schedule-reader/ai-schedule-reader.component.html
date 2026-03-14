@@ -33,32 +33,28 @@
             <mep-schedules-drawing-thumbnails-list
               (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
             ></mep-schedules-drawing-thumbnails-list>
-            <mep-canvas-lasso-toolbar
-              *ngIf="!showPreviewPanel()"
-              id="canvasLassoToolbar"
-              class="preview-panel-closed"
-            ></mep-canvas-lasso-toolbar>
+            @if (!showPreviewPanel()) {
+              <mep-canvas-lasso-toolbar id="canvasLassoToolbar" class="preview-panel-closed"></mep-canvas-lasso-toolbar>
+            }
           </div>
           <mep-canvas-layout
             [leftPanelTitle]="showPreviewPanel() ? t('listPreview') : ''"
             (leftPanelClose)="onCloseSchedulesPanel()"
             class="canvas-layout"
           >
-            
-            <mep-ai-schedules-preview-panel
-              class="canvas-layout-left-panel"
-              *ngIf="showPreviewPanel()"
-              leftCanvasPanel
-              [aiSchedules]="aiSchedules"
-              [showScheduleCategories]="showScheduleCategories"
-            ></mep-ai-schedules-preview-panel>
-            
-            <mep-canvas-lasso-toolbar
-              *ngIf="showPreviewPanel()"
-              id="canvasLassoToolbar"
-              class="preview-panel-open"
-            ></mep-canvas-lasso-toolbar>
-            
+            @if (showPreviewPanel()) {
+              <mep-ai-schedules-preview-panel
+                class="canvas-layout-left-panel"
+                leftCanvasPanel
+                [aiSchedules]="aiSchedules"
+                [showScheduleCategories]="showScheduleCategories"
+              ></mep-ai-schedules-preview-panel>
+            }
+
+            @if (showPreviewPanel()) {
+              <mep-canvas-lasso-toolbar id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
+            }
+
             <mep-selection-rectangle-buttons-manager
               [selectedDrawing]="selectedDrawing()"
               (onSubmit)="onSelectionRectangleSubmit($event)"
@@ -68,15 +64,12 @@
               [aiSchedules]="aiSchedules"
             ></mep-selection-rectangle-buttons-manager>
 
-            <mep-canvas
-              *ngIf="selectedDrawing()"
-              id="canvas"
-              [activeDrawing]="selectedDrawing()"
-              [userSettings]="defaultUserSettings"
-            >
-            </mep-canvas>
+            @if (selectedDrawing()) {
+              <mep-canvas id="canvas" [activeDrawing]="selectedDrawing()" [userSettings]="defaultUserSettings">
+              </mep-canvas>
+            }
             <div class="selected-drawing-view">
-              <ng-container *ngIf="!selectedDrawing()">
+              @if (!selectedDrawing()) {
                 <div id="noDrawingSelectedContainer">
                   <div id="noDrawingSelectedCard">
                     <div id="noDrawingSelectedMessage">
@@ -87,7 +80,7 @@
                     </div>
                   </div>
                 </div>
-              </ng-container>
+              }
             </div>
           </mep-canvas-layout>
         </div>

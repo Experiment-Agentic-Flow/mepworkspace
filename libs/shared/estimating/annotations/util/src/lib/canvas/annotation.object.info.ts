@@ -3,6 +3,7 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationGroupWith,
   AnnotationType,
   CountTakeoffAnnotation,
   PENDING_MULTI_DRAWING_LINK_ID,
@@ -108,8 +109,8 @@ export class AnnotationObjectInfo {
     }
   }
 
-  isMultiPageRun(group: AnnotationGroup) {
-    return group?.multiPageId ? true : false;
+  isMultiPageRun(group: AnnotationGroup): group is AnnotationGroupWith<'multiPageId'> {
+    return Boolean(group && 'multiPageId' in group && group.multiPageId);
   }
 
   private getCountableAnnotationsByGroupTypes(annotations: Annotation[]) {
@@ -201,7 +202,7 @@ export class AnnotationObjectInfo {
     return !annotation.isIsometric && isLine;
   }
 
-  supportSplit(obj, group: any[], subGroup: any[]) {
+  supportSplit(obj: any, group: any[], subGroup: any[]) {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }

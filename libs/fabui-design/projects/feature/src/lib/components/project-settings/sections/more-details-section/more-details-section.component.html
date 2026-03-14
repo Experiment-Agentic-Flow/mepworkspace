@@ -1,0 +1,277 @@
+<form [formGroup]="form">
+  <!-- Project Identification -->
+  <div class="settings-section">
+    <div class="section-content">
+      <h3 class="subsection-title">Project Identification</h3>
+
+      <div class="form-field">
+        <modus-wc-textarea
+          label="Description"
+          placeholder="Enter project description"
+          [value]="form.get('description')?.value || ''"
+          rows="3"
+          (valueChange)="onDescriptionChange($event)"
+        >
+        </modus-wc-textarea>
+      </div>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-select
+            label="Status"
+            placeholder="Select status"
+            [options]="statusOptions()"
+            [value]="form.get('status')?.value || ''"
+            (valueChange)="onStatusChange($event)"
+          >
+          </modus-wc-select>
+        </div>
+        <div class="form-field">
+          <modus-wc-select
+            label="Priority"
+            placeholder="Select priority"
+            [options]="priorityOptions()"
+            [value]="form.get('priority')?.value || ''"
+            (valueChange)="onPriorityChange($event)"
+          >
+          </modus-wc-select>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <modus-wc-select
+          label="Building Type"
+          placeholder="Select type"
+          [options]="buildingTypeOptions()"
+          [value]="form.get('buildingType')?.value || ''"
+          (valueChange)="onBuildingTypeChange($event)"
+        >
+        </modus-wc-select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Materials & Budget -->
+  <div class="settings-section">
+    <div class="section-content">
+      <h3 class="subsection-title">Materials & Budget</h3>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-select
+            label="Primary Material"
+            placeholder="Select material"
+            [options]="primaryMaterialOptions()"
+            [value]="form.get('primaryMaterial')?.value || ''"
+            (valueChange)="onPrimaryMaterialChange($event)"
+          >
+          </modus-wc-select>
+        </div>
+        <div class="form-field">
+          <modus-wc-select
+            label="Material Type"
+            placeholder="Please select"
+            [options]="materialTypeOptions()"
+            [value]="form.get('materialType')?.value || ''"
+            (valueChange)="onMaterialTypeChange($event)"
+          >
+          </modus-wc-select>
+        </div>
+      </div>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-number-input
+            label="Budget"
+            placeholder="Enter budget amount"
+            [value]="form.get('budget')?.value?.toString() || ''"
+            (valueChange)="onBudgetChange($event)"
+          >
+          </modus-wc-number-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-number-input
+            label="Team Size"
+            placeholder="Team members"
+            [value]="form.get('teamSize')?.value?.toString() || ''"
+            (valueChange)="onTeamSizeChange($event)"
+          >
+          </modus-wc-number-input>
+        </div>
+      </div>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-date
+            label="Estimated Completion"
+            [format]="datePickerFormat()"
+            [value]="form.get('estimatedCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
+            [max]="form.get('actualCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
+            (inputChange)="onEstimatedCompletionChange($event)"
+          >
+          </modus-wc-date>
+        </div>
+        <div class="form-field">
+          <modus-wc-date
+            label="Actual Completion"
+            [format]="datePickerFormat()"
+            [value]="form.get('actualCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
+            [min]="form.get('estimatedCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
+            (inputChange)="onActualCompletionChange($event)"
+          >
+          </modus-wc-date>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Information -->
+  <div class="settings-section">
+    <div class="section-content">
+      <h3 class="subsection-title">Customer Information</h3>
+
+      <div class="form-field">
+        <modus-wc-text-input
+          label="Contact Person"
+          placeholder="Customer contact name"
+          [value]="form.get('customerContactPerson')?.value || ''"
+          (valueChange)="onCustomerContactPersonChange($event)"
+        >
+        </modus-wc-text-input>
+      </div>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Email"
+            type="email"
+            placeholder="customer@example.com"
+            [value]="form.get('customerEmail')?.value || ''"
+            (valueChange)="onCustomerEmailChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Phone"
+            type="tel"
+            placeholder="(555) 555-5555"
+            [value]="form.get('customerPhone')?.value || ''"
+            (valueChange)="onCustomerPhoneChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipping Details -->
+  <div class="settings-section">
+    <div class="section-content">
+      <h3 class="subsection-title">Shipping Details</h3>
+
+      <div class="form-field">
+        <modus-wc-text-input
+          label="Street Address"
+          placeholder="123 Main St"
+          [value]="form.get('shippingStreetAddress')?.value || ''"
+          (valueChange)="onShippingStreetAddressChange($event)"
+        >
+        </modus-wc-text-input>
+      </div>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-text-input
+            label="City"
+            placeholder="City"
+            [value]="form.get('shippingCity')?.value || ''"
+            (valueChange)="onShippingCityChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Province/State"
+            placeholder="Province/State"
+            [value]="form.get('shippingProvinceState')?.value || ''"
+            (valueChange)="onShippingProvinceStateChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+      </div>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Postal Code"
+            placeholder="12345"
+            [value]="form.get('shippingPostalCode')?.value || ''"
+            (valueChange)="onShippingPostalCodeChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-select
+            label="Country"
+            [options]="countryOptions()"
+            [value]="form.get('shippingCountry')?.value || 'Canada'"
+            (valueChange)="onShippingCountryChange($event)"
+          >
+          </modus-wc-select>
+        </div>
+      </div>
+
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Contact Person"
+            placeholder="Contact name"
+            [value]="form.get('shippingContactPerson')?.value || ''"
+            (valueChange)="onShippingContactPersonChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Contact Phone"
+            type="tel"
+            placeholder="(555) 555-5555"
+            [value]="form.get('shippingContactPhone')?.value || ''"
+            (valueChange)="onShippingContactPhoneChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <modus-wc-textarea
+          label="Special Instructions"
+          placeholder="Enter special shipping instructions"
+          rows="3"
+          [value]="form.get('shippingSpecialInstructions')?.value || ''"
+          (valueChange)="onShippingSpecialInstructionsChange($event)"
+        >
+        </modus-wc-textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional Notes -->
+  <div class="settings-section">
+    <div class="section-content">
+      <h3 class="subsection-title">Additional Notes</h3>
+
+      <div class="form-field">
+        <modus-wc-textarea
+          label="Notes"
+          placeholder="Enter any additional notes"
+          rows="5"
+          [value]="form.get('notes')?.value || ''"
+          (valueChange)="onNotesChange($event)"
+        >
+        </modus-wc-textarea>
+      </div>
+    </div>
+  </div>
+</form>

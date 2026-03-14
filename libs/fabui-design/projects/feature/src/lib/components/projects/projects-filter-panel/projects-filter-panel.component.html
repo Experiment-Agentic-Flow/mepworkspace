@@ -1,0 +1,26 @@
+<fabui-side-panel
+  [mode]="'docked'"
+  [position]="'left'"
+  [isOpen]="isOpen()"
+  [title]="'Filters'"
+  [headerActions]="headerActions()"
+  [resizable]="true"
+  [draggable]="false"
+  [collapsible]="false"
+  [minWidth]="280"
+  [maxWidth]="600"
+  [defaultWidth]="320"
+  [floatingOffsetX]="0"
+  [floatingOffsetY]="0"
+  [panelId]="'projects-filter-panel'"
+  (panelClose)="onPanelClosed()"
+  (resizeChanged)="onResizeChanged($event)"
+>
+  <fabui-projects-filter-panel-content
+    #content
+    [projects]="projects()"
+    [currentFilterState]="currentFilterState()"
+    (filterChange)="filterChange.emit($event)"
+    (closeRequested)="onCloseRequested()"
+  />
+</fabui-side-panel>

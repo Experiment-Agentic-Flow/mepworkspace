@@ -1,16 +1,17 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationGroupWith,
   AnnotationType,
-  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   ManualCountTakeoffAnnotation,
-  NoteAnnotation,
-  PolygonWorkspaceAnnotation,
-  RectangularWorkspaceAnnotation,
+  NoteAnnotationGroup,
+  PolygonWorkspaceAnnotationGroup,
+  RectangularWorkspaceAnnotationGroup,
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceAnnotation,
   WorkspaceDetailScale,
@@ -28,6 +29,7 @@ import {
   SharedGraphicalTakeoffApi,
   SharedGraphicalTakeoffFeatures,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DxTooltipTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -89,8 +91,8 @@ describe('AnnotationDetailsComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       setShowAddEndpointPopup: jest.fn().mockName('setShowAddEndpointPopup').mockImplementation(),
-      highlightMeasurementOnHover: jest.fn().mockName('highlightMeasurementOnHover').mockImplementation(),
-      clearMeasurementHighlight: jest.fn().mockName('clearMeasurementHighlight').mockImplementation(),
+      highlightAnnotationGroupOnHover: jest.fn().mockName('highlightAnnotationGroupOnHover').mockImplementation(),
+      clearAnnotationGroupHighlight: jest.fn().mockName('clearAnnotationGroupHighlight').mockImplementation(),
       selectAnnotationsByMeasurementIdsOnDrawing: jest
         .fn()
         .mockName('selectAnnotationsByMeasurementIdsOnDrawing')
@@ -122,7 +124,7 @@ describe('AnnotationDetailsComponent', () => {
         FormsModule,
         ReactiveFormsModule,
       ],
-      declarations: [AnnotationDetailsComponent, MockComponent(SvgIconComponent)],
+      declarations: [AnnotationDetailsComponent, MockComponent(SvgIconComponent), DxTooltipTestDoubleComponent],
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
@@ -134,7 +136,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: PathwayIntersectionHelper, useValue: pathwayIntersectionHelper },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -576,7 +578,6 @@ describe('AnnotationDetailsComponent', () => {
     it('should set text when selected annotation group is note', () => {
       const group = {
         id: 'test-group-id',
-        customDescription: 'old description',
         annotations: [
           {
             id: 'test-annotation-id',
@@ -584,7 +585,7 @@ describe('AnnotationDetailsComponent', () => {
             groupType: AnnotationGroupType.note,
           },
         ],
-      } as AnnotationGroup<NoteAnnotation>;
+      } as NoteAnnotationGroup;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
 
@@ -598,7 +599,6 @@ describe('AnnotationDetailsComponent', () => {
     it('should update the value from note after 1000ms if user types an input', fakeAsync(() => {
       const group = {
         id: 'test-group-id',
-        customDescription: 'old description',
         annotations: [
           {
             id: 'test-annotation-id',
@@ -607,7 +607,7 @@ describe('AnnotationDetailsComponent', () => {
             groupType: AnnotationGroupType.note,
           },
         ],
-      } as AnnotationGroup<NoteAnnotation>;
+      } as NoteAnnotationGroup;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
 
@@ -631,7 +631,11 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('onChangeCustomDescriptionText', () => {
     it('should update the value from description section after 1000ms if user types an input', fakeAsync(() => {
-      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      const group = {
+        id: 'test-group-id',
+        customDescription: 'old description',
+        annotations: [],
+      } as AnnotationGroupWith<'customDescription'>;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent().onChangeCustomDescriptionText('new description');
@@ -651,7 +655,11 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('onChangeSourceNameText', () => {
     it('should update sourceName of selected annotation group', fakeAsync(() => {
-      const group = { id: 'test-group-id', sourceName: 'old source', annotations: [] } as AnnotationGroup;
+      const group = {
+        id: 'test-group-id',
+        sourceName: 'old source',
+        annotations: [],
+      } as AnnotationGroupWith<'sourceName'>;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent().onChangeSourceNameText('new source');
@@ -688,14 +696,13 @@ describe('AnnotationDetailsComponent', () => {
     it('should update rectangular workspace label without whitespace', () => {
       const group = {
         id: 'test-group-id',
-        sourceName: 'old source',
         annotations: [
           {
             label: 'old label',
             groupType: AnnotationGroupType.rectangularWorkspace,
           },
         ],
-      } as AnnotationGroup<RectangularWorkspaceAnnotation>;
+      } as RectangularWorkspaceAnnotationGroup;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent();
@@ -717,14 +724,13 @@ describe('AnnotationDetailsComponent', () => {
     it('should update polygon workspace label without whitespace', () => {
       const group = {
         id: 'test-group-id',
-        sourceName: 'old source',
         annotations: [
           {
             label: 'old label',
             groupType: AnnotationGroupType.polygonWorkspace,
           },
         ],
-      } as AnnotationGroup<PolygonWorkspaceAnnotation>;
+      } as PolygonWorkspaceAnnotationGroup;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent();
@@ -772,7 +778,7 @@ describe('AnnotationDetailsComponent', () => {
       const group = {
         id: 'test-group-id',
         annotations: [{ id: 'test-annotation-id' }],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
 
@@ -800,7 +806,7 @@ describe('AnnotationDetailsComponent', () => {
       const group = {
         id: 'test-group-id',
         annotations: [{ id: 'test-annotation-id' }],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
 
@@ -877,7 +883,7 @@ describe('AnnotationDetailsComponent', () => {
         );
         jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-        expect(createComponent().canShowAnnotationBadge()).toBeTruthy();
+        expect(createComponent().isTakeoff()).toBeTruthy();
       });
     });
 
@@ -892,7 +898,7 @@ describe('AnnotationDetailsComponent', () => {
         );
         jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-        expect(createComponent().canShowAnnotationBadge()).toBeFalsy();
+        expect(createComponent().isTakeoff()).toBeFalsy();
       });
     });
   });
@@ -957,7 +963,7 @@ describe('AnnotationDetailsComponent', () => {
       createComponent();
 
       component.itemDescription$.subscribe((itemDescription) => {
-        expect(itemDescription).toBeUndefined();
+        expect(itemDescription).toBe('');
         done();
       });
     });
@@ -1198,7 +1204,11 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('onChangeRequiredCustomDescriptionText()', () => {
     it('should update customDescription of selected pathway annotation group', () => {
-      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      const group = {
+        id: 'test-group-id',
+        customDescription: 'old description',
+        annotations: [],
+      } as AnnotationGroupWith<'customDescription'>;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
 
@@ -1218,7 +1228,11 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     it('should not update customDescription of selected pathway annotation group if the form is invalid', () => {
-      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      const group = {
+        id: 'test-group-id',
+        customDescription: 'old description',
+        annotations: [],
+      } as AnnotationGroupWith<'customDescription'>;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
 
@@ -1233,7 +1247,11 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     it('should not update customDescription of selected pathway annotation group if the description is the same', () => {
-      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      const group = {
+        id: 'test-group-id',
+        customDescription: 'old description',
+        annotations: [],
+      } as AnnotationGroupWith<'customDescription'>;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
 
@@ -1248,7 +1266,11 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     it('should trim the new custom description', () => {
-      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      const group = {
+        id: 'test-group-id',
+        customDescription: 'old description',
+        annotations: [],
+      } as AnnotationGroupWith<'customDescription'>;
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-group-id']));
 
@@ -1430,51 +1452,51 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   describe('onMeasurementHover', () => {
-    it('should call sharedGraphicalTakeoffApi.highlightMeasurementOnHover', () => {
+    it('should call sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover', () => {
       createComponent();
 
       const measurementId = 'measurement-123';
-      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightAnnotationGroupOnHover');
 
       component.onMeasurementHover(measurementId);
 
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledWith(measurementId);
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenCalledWith(measurementId);
     });
 
     it('should call API method when called multiple times', () => {
       createComponent();
 
-      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightAnnotationGroupOnHover');
 
       component.onMeasurementHover('measurement-1');
       component.onMeasurementHover('measurement-2');
 
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledTimes(2);
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(1, 'measurement-1');
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(2, 'measurement-2');
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenNthCalledWith(1, 'measurement-1');
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenNthCalledWith(2, 'measurement-2');
     });
   });
 
   describe('onMeasurementLeave', () => {
-    it('should call sharedGraphicalTakeoffApi.clearMeasurementHighlight', () => {
+    it('should call sharedGraphicalTakeoffApi.clearAnnotationGroupHighlight', () => {
       createComponent();
 
-      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearAnnotationGroupHighlight');
 
       component.onMeasurementLeave();
 
-      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledWith();
+      expect(sharedGraphicalTakeoffApi.clearAnnotationGroupHighlight).toHaveBeenCalledWith();
     });
 
     it('should handle multiple leave calls', () => {
       createComponent();
 
-      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearAnnotationGroupHighlight');
 
       component.onMeasurementLeave();
       component.onMeasurementLeave();
 
-      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffApi.clearAnnotationGroupHighlight).toHaveBeenCalledTimes(2);
     });
   });
 

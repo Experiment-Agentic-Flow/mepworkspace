@@ -100,7 +100,7 @@ describe('ResultFilterFactory', () => {
     const getCategoriesWithError = () =>
       subject.getFilterCategories('unconfigured' as TopazComponentProvider).subscribe();
 
-    expect(getCategoriesWithError).toThrowError();
+    expect(getCategoriesWithError).toThrow();
   });
 
   [

@@ -72,13 +72,9 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       PointCoords[] xyPointCoords = { new(925, 410) };
 
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal("47 of 47", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
@@ -89,7 +85,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       RectangleCoords secondarySearchxyCoords = new(785, 300, 1050, 505);
 
       _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
-      _waitHelper.PowerNap("large");
       _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 6);
       _spinner.WaitForAiDetectionSpinnerToBeInvisible();
       _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "30/30", 1);
@@ -100,7 +95,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     {
       PointCoords[] xyPointCoords = { new(579, 576), new(1164, 576), new(1311, 576) };
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _waitHelper.PowerNap("large");
       Assert.Equal("44 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
       _automatedTakeoffHelper.AddMissingSymbolsHelper(xyPointCoords);
       Assert.Equal("47 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
@@ -111,7 +105,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     {
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();

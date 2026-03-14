@@ -1,0 +1,32 @@
+{
+  "name": "fabui-design-ui-components",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/ui-components/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["domain:fabui-design", "type:ui", "scope:lib"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui-design/ui-components/**/*.ts", "libs/fabui-design/ui-components/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui-design/ui-components/jest.config.ts",
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/fabui-design/src/styles", "trimbleThemes"]
+        },
+        "tsConfig": "libs/fabui-design/ui-components/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-design-ui-components"]
+    }
+  }
+}

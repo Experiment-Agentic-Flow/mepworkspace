@@ -4,10 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { AptrinsicService } from '../../../../../../shared/platform/gainsight/util/src';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
@@ -18,13 +18,13 @@ import {
   ProtectivedeviceState, protectivedeviceReducer
 } from './protectivedevice.reducer';
 
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
 interface TestSchema {
   protectivedevice: ProtectivedeviceState;
 }
-
-jest.mock('../../../../../../shared/platform/gainsight/util/src', () => ({
-    AptrinsicService: jest.fn().mockImplementation(() => ({}))
-}));
 
 describe('ProtectivedeviceFacade', () => {
   let facade: ProtectivedeviceFacade;
@@ -36,6 +36,7 @@ describe('ProtectivedeviceFacade', () => {
   const projectId = 'projectId';
   const ownerId = 'ownerId';
   const locationId = 'locationId';
+  const testComponent = 'testComponent';
   aptrinsicService = {
       aptrinsicTrack: jest.fn(),
   } as unknown as jest.Mocked<AptrinsicService>;
@@ -94,13 +95,31 @@ describe('ProtectivedeviceFacade', () => {
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
-    it('should applyCombinationChanges', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+    describe.each([
+      {
+        desc: 'should applyCombinationChanges when triggeredFrom is not provided',
+        triggeredFrom: undefined,
+        expectedPayload: { projectId, ownerId, locationId }
+      },
+      {
+        desc: 'should applyCombinationChanges when triggeredFrom is provided',
+        triggeredFrom: testComponent,
+        expectedPayload: { projectId, ownerId, locationId, triggeredFrom: testComponent }
+      }
+    ])('$desc', ({ triggeredFrom, expectedPayload }) => {
+      it('$desc', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.applyCombinationChanges(projectId, ownerId, locationId);
+        if (triggeredFrom !== undefined) {
+          facade.applyCombinationChanges(projectId, ownerId, locationId, triggeredFrom);
+        } else {
+          facade.applyCombinationChanges(projectId, ownerId, locationId);
+        }
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.applyCombinationChanges(
-        { projectId, ownerId, locationId }));
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          ProtectivedeviceActions.applyCombinationChanges(expectedPayload)
+        );
+      });
     });
 
     it('should changeDevice', () => {

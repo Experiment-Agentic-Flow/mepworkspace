@@ -6,6 +6,8 @@ import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions, designAllowancePercentageNumberOptions, designAllowanceMeterNumberOptions } from '../../../test-setup';
+import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableLengthUi', () => {
   let component: CableLengthUi;
@@ -63,14 +65,26 @@ describe('CableLengthUi', () => {
     updateOverrideDesignAllowance: jest.fn(),
     updateShouldOverrideDesignAllowance: jest.fn(),
     updateOverrideDesignAllowanceType: jest.fn(),
+    overriddenDesignAllowanceSignal: signal<number | undefined>(undefined),
+    projectIdSignal: signal<string | undefined>('test-project-id'),
+    cableIdSignal: signal<string | undefined>('test-cable-id'),
+
   }
+  let aptrinsicService : jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
+  
+    aptrinsicService = {
+        aptrinsicTrack: jest.fn()
+    } as unknown as jest.Mocked<AptrinsicService>;
+
     await TestBed.configureTestingModule({
       imports: [CableLengthUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{provide: CableFacade, useValue: cableFacade},
+      providers: [
+        {provide: CableFacade, useValue: cableFacade},
+        {provide: AptrinsicService, useValue: aptrinsicService},
         provideZoneChangeDetection()
       ]
     }).compileComponents();
@@ -111,7 +125,7 @@ describe('CableLengthUi', () => {
   describe('onOverrideDesignAllowanceEditComplete (Meters)', () => {
     it.each`
       desc                                                                                         | cableLength                                                                                                                        | shouldUpdate
-      ${'should update when overrideDesignAllowance is valid and not null'}                       | ${{ overrideDesignAllowance: 9999, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${true}
+      ${'should update when overrideDesignAllowance is valid and not null'}                        | ${{ overrideDesignAllowance: 9999, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${true}
       ${'should not update when overrideDesignAllowance is null'}                                  | ${{ overrideDesignAllowance: null, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${false}
       ${'should not update when overrideDesignAllowance is invalid (negative)'}                    | ${{ overrideDesignAllowance: -100, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${false}
       ${'should not update when overrideDesignAllowance exceeds maxValue'}                         | ${{ overrideDesignAllowance: 1000000000, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }} | ${false}
@@ -154,6 +168,44 @@ describe('CableLengthUi', () => {
     });
   });
 
+  describe('onOverrideDesignAllowanceEditComplete (Gainsight event)', () => {
+    
+    const cableLength = {
+        overrideDesignAllowance: 20,
+        overrideDesignAllowanceType: AllowanceType.Meters,
+        shouldOverrideDesignAllowance: true,
+      } as CableLength;
+
+    it('should send event when previousDesignAllowance is defined and changed', () => {
+      
+      component.previousDesignAllowanceSignal = signal<number | undefined>(10);
+      component.onOverrideDesignAllowanceEditComplete(cableLength, designAllowanceMeterNumberOptions);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_COMPONENT_CHANGE_CABLE,
+        { ComponentId: 'test-cable-id', PreviousValue: 10, CurrentValue: 20 }
+      );
+      expect(component.previousDesignAllowanceSignal()).toBe(20);
+    });
+
+    it('should not send event when previousDesignAllowance is undefined', () => {
+      component.previousDesignAllowanceSignal = signal<number | undefined>(undefined);
+
+      component.onOverrideDesignAllowanceEditComplete(cableLength, designAllowanceMeterNumberOptions);
+
+      expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(component.previousDesignAllowanceSignal()).toBe(undefined);
+    });
+    
+    it('should not send event when previousDesignAllowance equals current', () => {
+      component.previousDesignAllowanceSignal = signal<number | undefined>(20);
+      component.onOverrideDesignAllowanceEditComplete(cableLength, designAllowanceMeterNumberOptions);
+
+      expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(component.previousDesignAllowanceSignal()).toBe(20);
+    });
+  });
+
   describe('updateShouldOverrideDesignAllowance (parameterized)', () => {
     it.each`
       desc                                                                                          | overrideVal | cableLength                                                             | shouldClearValidation
@@ -183,6 +235,8 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is always called
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', IsDesignAllowanceManual: overrideVal });
+      
     });
   });
 
@@ -204,6 +258,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is called to recalculate based on new type
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', AllowanceType: AllowanceType[allowanceType] });
     });
   });
 });

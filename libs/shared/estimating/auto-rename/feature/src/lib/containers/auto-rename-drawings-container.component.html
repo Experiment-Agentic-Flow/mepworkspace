@@ -6,28 +6,30 @@
   id="autoRenameSelectDrawingsDialogContainer"
   *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'"
 >
-  <dx-popup
-    #autoRenameSelectDrawingsDialog
-    [height]="'auto'"
-    [width]="'800px'"
-    [showTitle]="true"
-    title="{{ d('title') }}"
-    [dragEnabled]="false"
-    [shading]="true"
-    [hideOnOutsideClick]="false"
-    [showCloseButton]="false"
-    *ngIf="isDrawingsSelectionPopupOpen$ | async"
-    [visible]="true"
-    [wrapperAttr]="{ class: 'graphical-takeoff-dialog auto-rename-dialog' }"
-  >
-    <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
-  </dx-popup>
+  @if (isDrawingsSelectionPopupOpen$ | async) {
+    <dx-popup
+      #autoRenameSelectDrawingsDialog
+      [height]="'auto'"
+      [width]="'800px'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="false"
+      [visible]="true"
+      [wrapperAttr]="{ class: 'graphical-takeoff-dialog auto-rename-dialog' }"
+    >
+      <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
+    </dx-popup>
+  }
 </div>
 
 <mep-drawings-rename-review-popup></mep-drawings-rename-review-popup>
 
-<mep-snackbar
-  *ngIf="!!(snapshotSelectionSnackbarConfig$ | async)"
-  (snackbarCancel)="onSnapshotSelectionSnackbarCancelClicked()"
-  [config]="snapshotSelectionSnackbarConfig$ | async"
-></mep-snackbar>
+@if (!!(snapshotSelectionSnackbarConfig$ | async)) {
+  <mep-snackbar
+    (snackbarCancel)="onSnapshotSelectionSnackbarCancelClicked()"
+    [config]="snapshotSelectionSnackbarConfig$ | async"
+  ></mep-snackbar>
+}

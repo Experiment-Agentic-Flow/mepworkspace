@@ -142,6 +142,16 @@ describe('TakeoffToolbarComponent', () => {
         expect(designationTakeoff).toBeDefined();
       });
 
+      it('should show specialized if showSpecializedTakeoff is true', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.showSpecializedTakeoff = true;
+        fixture.detectChanges();
+
+        const specializedTakeoff = fixture.debugElement.query(By.css('#specializedTakeoff')).nativeElement;
+
+        expect(specializedTakeoff).toBeDefined();
+      });
+
       it('should show next button if showNextButton is true', () => {
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         fixture.componentInstance.showNextButton = true;
@@ -255,6 +265,17 @@ describe('TakeoffToolbarComponent', () => {
       expect(activeToolbarItems.length).toEqual(1);
       expect((activeToolbarItems[0].nativeElement as HTMLElement).id).toEqual('estimateTakeoffCustomItem');
     });
+
+    it('should set specialized as active toolbar item', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showSpecializedTakeoff = true;
+      fixture.componentInstance.activeToolbarItem = ToolbarOptions.Specialized;
+      fixture.detectChanges();
+
+      const activeToolbarItems = fixture.debugElement.queryAll(By.css('.active'));
+      expect(activeToolbarItems.length).toEqual(1);
+      expect((activeToolbarItems[0].nativeElement as HTMLElement).id).toEqual('specializedTakeoff');
+    });
   });
 
   describe('DisableToolbarItem', () => {
@@ -287,6 +308,17 @@ describe('TakeoffToolbarComponent', () => {
       const favoritesTakeoff = fixture.debugElement.query(By.css('#favoritesTakeoff'))
         .nativeElement as HTMLAnchorElement;
       expect(favoritesTakeoff.classList).toContain('disabled');
+    });
+
+    it('should disable specialized toolbar item if isAddTakeoffDisabled is true', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showSpecializedTakeoff = true;
+      fixture.componentInstance.isAddTakeoffDisabled = true;
+      fixture.detectChanges();
+
+      const specializedTakeoff = fixture.debugElement.query(By.css('#specializedTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+      expect(specializedTakeoff.classList).toContain('disabled');
     });
 
     it('should disable custom item toolbar item if isAddTakeoffDisabled is true', () => {
@@ -376,6 +408,19 @@ describe('TakeoffToolbarComponent', () => {
       favoritesTakeoff.click();
 
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Favorites);
+    });
+
+    it('should emit specializedTakeoffClicked when specialized tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showSpecializedTakeoff = true;
+      fixture.detectChanges();
+      jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+
+      const specializedTakeoff = fixture.debugElement.query(By.css('#specializedTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+      specializedTakeoff.click();
+
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Specialized);
     });
 
     it('should emit addCustomItemClicked when custom item tab clicked', () => {

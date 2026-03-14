@@ -8,6 +8,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -117,9 +118,11 @@ export class SupplyComponent {
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });
+      this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
   }
 
   private readonly gainsightHelperService = inject(GainsightHelperService);
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
 
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;

@@ -12,6 +12,5 @@ export enum AutocountAICategory {
   MotorsAndControls = 'MotorsAndControls',
   MotorizedAndHVACEquipment = 'MotorizedAndHVACEquipment',
   PowerDistributionEquipment = 'PowerDistributionEquipment',
-  UnsupportedClasses = 'UnsupportedClasses',
   OldAutomatedSearch = 'OldAutomatedSearch',
 }

@@ -12,18 +12,6 @@ const getMaterialTypePicklist = createSelector(getDataAccessState, (state) => st
 const getCountryPicklist = createSelector(getDataAccessState, (state) => state.countryPicklist);
 const getContractTypePicklist = createSelector(getDataAccessState, (state) => state.contractTypePicklist);
 
-// *** IMPORTANT ***
-// The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
-const getSampleStrings = createSelector(getDataAccessState, (state) => state.sampleStrings);
-const getProjects = createSelector(getDataAccessState, (state) => state.projects);
-const getTotalProjectCount = createSelector(getDataAccessState, (state) => state.totalProjectCount);
-const getTotalActiveProjects = createSelector(getDataAccessState, (state) => state.totalActiveProjects);
-const getTotalAvgCompletion = createSelector(getDataAccessState, (state) => state.totalAvgCompletion);
-const getUsers = createSelector(getDataAccessState, (state) => state.users);
-const getTasks = createSelector(getDataAccessState, (state) => state.tasks);
-const getLoading = createSelector(getDataAccessState, (state) => state.loading);
-const getError = createSelector(getDataAccessState, (state) => state.error);
-
 export const fabQuery = {
   getLocationRegionPicklist,
   getProjectTypePicklist,
@@ -33,16 +21,4 @@ export const fabQuery = {
   getMaterialTypePicklist,
   getCountryPicklist,
   getContractTypePicklist,
-
-  // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
-  getSampleStrings,
-  getProjects,
-  getTotalProjectCount,
-  getTotalActiveProjects,
-  getTotalAvgCompletion,
-  getUsers,
-  getTasks,
-  getLoading,
-  getError,
 };

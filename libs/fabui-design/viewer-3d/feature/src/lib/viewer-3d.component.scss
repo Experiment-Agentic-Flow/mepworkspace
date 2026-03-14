@@ -1,0 +1,548 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.viewer-page-container {
+  background-color: var(--fab-color-surface-page);
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row; // Default: Side-by-side layout
+  position: relative;
+  overflow: clip; // Use clip instead of hidden - allows positioned children to overflow
+
+  &.embedded {
+    overflow: hidden;
+  }
+}
+
+// Row container for Model Panel and Viewer (wraps them when BOM is at bottom)
+.viewer-row-container {
+  flex: 1; // Takes remaining space (when BOM is at bottom, this excludes BOM height)
+  display: flex;
+  flex-direction: row; // Model Panel and Viewer side-by-side
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.viewer-main-area {
+  flex: 1; // Takes remaining space
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: visible; // Allow gizmo to be visible
+  min-width: 400px; // Minimum viewer width
+  min-height: 300px; // Minimum viewer height
+
+  .embedded & {
+    min-width: 0;
+    min-height: 0;
+  }
+  // No transition by default - prevents animation on page load
+
+  &.animations-enabled {
+    // Enable transitions only after initial render
+    transition: margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+  }
+
+  &.panel-closing {
+    transition-timing-function: var(--fab-motion-ease-exit, ease-in);
+  }
+
+  // Hover preview mode cursor style
+  &.hover-preview-mode {
+    cursor: crosshair;
+  }
+}
+
+// Focus frame: wraps viewer canvas + overlays.
+// In focus/creation modes a colored border appears around the viewer and
+// the breadcrumb bar sits structurally above the 3D canvas.
+.focus-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+
+  &.focus-active {
+    border-color: #019aeb;
+  }
+
+  &.creation-active {
+    border-color: var(--modus-wc-color-warning, #e49325);
+  }
+}
+
+.focus-frame-canvas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+// Click-to-preview mode indicator
+.hover-preview-indicator {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--fab-z-navbar);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
+  border: 2px solid var(--modus-wc-color-warning);
+  color: var(--fab-color-text-primary);
+  font-size: var(--modus-wc-font-size-sm);
+  font-weight: 500;
+  box-shadow: var(--fab-shadow-lg);
+  pointer-events: none;
+
+  i.modus-icons {
+    font-size: var(--modus-wc-font-size-lg);
+    color: var(--modus-wc-color-warning);
+  }
+
+  .hint {
+    font-size: var(--modus-wc-font-size-xs);
+    font-weight: 400;
+    color: var(--modus-wc-color-gray-6);
+    margin-left: 4px;
+  }
+
+  &.has-preview {
+    border-color: var(--modus-wc-color-success);
+
+    i.modus-icons {
+      color: var(--modus-wc-color-success);
+    }
+  }
+}
+
+// Override SidePanel to use flexbox layout instead of absolute positioning
+// This makes the panel push the viewer instead of overlaying it
+.viewer-page-container {
+  fabui-side-panel {
+    // Make the component host element a flex item
+    display: contents; // Make host element transparent to flexbox - children participate directly
+
+    /* TODO(modus-upstream): Requires layout-mode="inline" or position="relative" option for fabui-side-panel to participate in flex flow */
+    ::ng-deep .fabui-side-panel {
+      position: relative !important; // Override absolute positioning
+      top: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      display: flex !important; // Ensure it's a flex container
+      flex-direction: column !important;
+      flex-shrink: 0; // Don't shrink, maintain its width/height
+
+      &.mode-docked {
+        &.position-right {
+          position: relative !important; // Part of flex flow, pushes viewer
+          height: 100%;
+        }
+
+        &.position-left {
+          position: relative !important; // Part of flex flow, pushes viewer
+          height: 100%;
+        }
+
+        &.position-bottom {
+          position: relative !important; // Part of flex flow, pushes viewer
+          width: 100% !important;
+        }
+
+        &.position-top {
+          position: relative !important; // Part of flex flow, pushes viewer
+          width: 100% !important;
+        }
+      }
+    }
+  }
+}
+
+// Model Panel specific overrides (inside viewer-row-container)
+// The model panel is now absolutely positioned and doesn't participate in flex layout
+.viewer-row-container {
+  position: relative; // Needed for absolute positioning of model panel
+
+  // Allow model panel to overflow (for sliding animation)
+  fabui-model-panel {
+    overflow: visible;
+  }
+}
+
+tc-fab-viewer-3d,
+fabui-fab-viewer-iframe {
+  flex: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden; // IMPORTANT: Must be hidden for proper canvas coordinate calculation
+  position: relative;
+
+  // =============================================================================
+  // NOTE: fab-3d-viewer now handles its own theming via the theme attribute.
+  // CSS variable overrides removed to let the component manage dark mode.
+  // =============================================================================
+}
+
+/* Targets fab-3d-viewer loading overlay - required for theme inheritance */
+::ng-deep .fab-viewer-3d-loading {
+  background-color: var(--fab-viewer-background, #f9fafb) !important;
+  color: var(--fab-panel-text-color, #252a2e) !important;
+
+  > div {
+    color: inherit !important;
+  }
+}
+
+// Custom Toolbar - Top Left (multiple buttons)
+.custom-toolbar-left {
+  position: absolute;
+  top: calc(1rem - 6px); // 6px higher to align with main toolbar
+  left: 1rem;
+  z-index: var(--fab-z-navbar);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  padding: 0.25rem;
+  border-radius: var(--fab-radius-md);
+  box-shadow: var(--fab-shadow-md);
+}
+
+// Legacy class for backwards compatibility
+.custom-toolbar-layers {
+  position: absolute;
+  top: calc(1rem - 6px);
+  left: 1rem;
+  z-index: var(--fab-z-navbar);
+  display: flex;
+  gap: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  padding: 0.25rem;
+  border-radius: var(--fab-radius-sm);
+  box-shadow: var(--fab-shadow-card);
+}
+
+.custom-tool-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--fab-radius-sm);
+  background-color: var(--fab-color-surface-secondary);
+  color: var(--fab-color-text-primary);
+  cursor: pointer;
+  transition: background-color var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+
+  &:hover {
+    background-color: var(--fab-color-border-default);
+  }
+
+  // Pressed state (mousedown) - slightly darker than hover
+  &:active:not(.active) {
+    background-color: var(--fab-color-border-default);
+  }
+
+  // Selected/active state - Modus 2.0 primary-light pattern
+  &.active {
+    background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+    color: var(--modus-wc-color-primary, #0063a3);
+
+    &:hover {
+      background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+    }
+  }
+
+  // Icon styling - using Connect icon font
+  i {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+}
+
+// Feature disabled message
+.feature-disabled-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: var(--fab-color-surface-page);
+
+  p {
+    font-size: 1.125rem;
+    color: var(--fab-color-text-secondary);
+    text-align: center;
+  }
+}
+
+// Empty state overlay for 3D viewer when no model is loaded
+.viewer-empty-state {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--fab-color-surface-page);
+  z-index: 50; // Above canvas but below toolbar and panels
+}
+
+.empty-state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 400px;
+  padding: 2rem;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--fab-color-surface-secondary);
+
+  i.modus-icons {
+    font-size: 40px;
+    color: var(--fab-color-text-tertiary);
+  }
+}
+
+.empty-state-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+}
+
+.empty-state-description {
+  margin: 0 0 1rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--fab-color-text-secondary);
+}
+
+.embedded-empty-state {
+  .empty-state-content {
+    padding: 1.5rem;
+  }
+
+  .empty-state-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .empty-state-title {
+    font-size: 0.9375rem;
+    margin: 0 0 0.375rem 0;
+  }
+
+  .empty-state-description {
+    font-size: 0.8125rem;
+    margin: 0;
+  }
+}
+
+.panel-reference-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--fab-radius-sm);
+  border: 1px solid var(--fab-color-border-default);
+  background-color: var(--fab-color-surface-primary);
+  color: var(--modus-wc-color-primary, #0063a3);
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    border-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    box-shadow var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
+
+  &:hover {
+    background-color: var(--fab-color-surface-secondary);
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: var(--fab-shadow-focus-ring);
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+
+  &:active {
+    background-color: var(--fab-color-border-default);
+  }
+
+  i.modus-icons {
+    font-size: 18px;
+    color: var(--modus-wc-color-primary, #0063a3);
+  }
+}
+
+// ============================================
+// Loading State Styles
+// ============================================
+
+.viewer-loading-state {
+  background-color: var(--fab-color-surface-page);
+}
+
+.loading-spinner-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1.5rem;
+}
+
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--fab-color-border-default);
+  border-top-color: var(--modus-wc-color-primary, #0063a3);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-model-name {
+  font-weight: 500;
+  color: var(--fab-color-text-primary);
+  word-break: break-word;
+  max-width: 300px;
+}
+
+.download-progress-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+  margin: 1rem 0 0.5rem 0;
+}
+
+.download-progress-bar {
+  flex: 1;
+  height: 8px;
+  background-color: var(--fab-color-border-default);
+  border-radius: var(--fab-radius-sm);
+  overflow: hidden;
+}
+
+.download-progress-fill {
+  height: 100%;
+  background-color: var(--modus-wc-color-primary, #0063a3);
+  border-radius: var(--fab-radius-sm);
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+}
+
+.download-progress-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-primary, #0063a3);
+  min-width: 45px;
+  text-align: right;
+}
+
+.loading-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--fab-color-text-tertiary);
+}
+
+// ============================================
+// Compact Loading Toast (shown when a model is already visible)
+// ============================================
+
+.viewer-loading-toast {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
+  box-shadow: var(--fab-shadow-lg);
+  border: 1px solid var(--fab-color-border-default);
+  max-width: 420px;
+  pointer-events: none; // Don't block interaction with the viewer
+
+  .loading-spinner--small {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border-width: 3px;
+  }
+
+  .loading-toast-text {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--fab-color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+
+  .loading-toast-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 120px;
+
+    .download-progress-bar {
+      height: 6px;
+    }
+
+    .download-progress-text {
+      font-size: 0.75rem;
+      min-width: 36px;
+    }
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables

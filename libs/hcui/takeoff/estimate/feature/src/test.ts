@@ -1,7 +1,5 @@
 import { Component } from '@angular/core';
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
-
-setupZoneTestEnv();
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
 // Mock Typicals components used as direct class references in production code
 @Component({
@@ -18,7 +16,7 @@ class MockTypicalContextMenuComponent {}
 })
 class MockTypicalDropdownComponent {}
 
-jest.mock('@hcworkspace/hcui/typicals/feature', () => {
+jest.mock('@hcworkspace/hcui/takeoff/typicals/feature', () => {
   return {
     TypicalContextMenuComponent: MockTypicalContextMenuComponent,
     TypicalDropdownComponent: MockTypicalDropdownComponent,

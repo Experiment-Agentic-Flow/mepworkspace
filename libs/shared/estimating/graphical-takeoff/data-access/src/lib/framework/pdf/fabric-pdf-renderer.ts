@@ -10,7 +10,10 @@ export class FabricPdfRenderer {
   private readonly MAX_ZOOM_DIMENSION = { height: 10800, width: 15266 };
   private _renderTask: RenderTask;
 
-  constructor(private pdfLoader: PdfLoader, private pdfRenderer: PdfRenderer) {}
+  constructor(
+    private pdfLoader: PdfLoader,
+    private pdfRenderer: PdfRenderer
+  ) {}
 
   async renderPdfV2(
     pdfFilePath: string,
@@ -43,11 +46,8 @@ export class FabricPdfRenderer {
       canvas.width = viewport.width;
       canvas.height = viewport.height;
 
-      const canvasContext = canvas.getContext('2d');
-      canvasContext.imageSmoothingEnabled = true;
-
       const renderContext = {
-        canvasContext,
+        canvas,
         viewport,
       };
       this._renderTask = page.render(renderContext);

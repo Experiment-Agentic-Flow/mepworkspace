@@ -1,126 +1,156 @@
-<div
-    *ngIf="{settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCs$ | async } as inGroudProperties">
-    <div
-        *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && (inGroudProperties.opts.soilThermalResistivity.available || inGroudProperties.opts.showSoilResistivityDropDown)">
-        <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container cable-soil-sub-container">
-                <div class="modus-text-input correction-factor-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()"
-                    *ngIf="!inGroudProperties.opts.showSoilResistivityDropDown"
-                    style="width: 240px; padding: 0px;">
-                    <div class="label-container">
-                        <label class="correction-factor-label-text" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}}</label>
-                    </div>
-                    <div class="details-section-dropdown-header-container">
-                        <label class="details-section-dropdown-header-label-text">{{t('cable.details.soilThermalResMeasure')}}</label>
-                    </div>
-                    <div class="input-container medium"
-                        [ngClass]="{
+@if ({settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCs$ | async };
+as inGroudProperties) {
+<div>
+  @if (inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined &&
+  (inGroudProperties.opts.soilThermalResistivity.available || inGroudProperties.opts.showSoilResistivityDropDown)) {
+  <div>
+    <div class="correction-factor-container" *transloco="let t">
+      <div class="correction-factor-sub-container cable-soil-sub-container">
+        @if (!inGroudProperties.opts.showSoilResistivityDropDown) {
+        <div
+          class="modus-text-input correction-factor-label-inputtext-container"
+          [class.disabled]="!isInputEnabledSignal()"
+          style="width: 240px; padding: 0px"
+        >
+          <div class="label-container">
+            <label class="correction-factor-label-text" style="white-space: pre-wrap"
+              >{{t('cable.details.soilThermalRes')}}</label
+            >
+          </div>
+          <div class="details-section-dropdown-header-container">
+            <label class="details-section-dropdown-header-label-text"
+              >{{t('cable.details.soilThermalResMeasure')}}</label
+            >
+          </div>
+          <div
+            class="input-container medium"
+            [ngClass]="{
                             'error' : !checkIfSoilThermalResistivityValid(
                                 soilThermalResistivityModel.value,
                                 inGroudProperties.opts.soilThermalResistivity
                             )
-                        }">
-
-                        <input id="soilThermalResistivity" 
-                            name="{{soilThermalResistivityInputName}}" 
-                            type="number" 
-                            maxlength="10"
-                            #soilThermalResistivityModel="ngModel"
-                            [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
-                            (input)="onSoilThermalResistivityEditing(
+                        }"
+          >
+            <input
+              id="soilThermalResistivity"
+              name="{{soilThermalResistivityInputName}}"
+              type="number"
+              maxlength="10"
+              #soilThermalResistivityModel="ngModel"
+              [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
+              (input)="onSoilThermalResistivityEditing(
                                 soilThermalResistivityModel, 
                                 inGroudProperties.opts.soilThermalResistivity
                             )"
-                            (change)="onSoilThermalResistivityEditComplete(
+              (change)="onSoilThermalResistivityEditComplete(
                                 soilThermalResistivityModel.value, 
                                 inGroudProperties.opts.soilThermalResistivity
                             )"
-                            />
-                    </div>
-                    <label
-                        *ngIf="!checkIfSoilThermalResistivityValid(
-                            soilThermalResistivityModel.value, 
-                            inGroudProperties.opts.soilThermalResistivity
-                        )"
-                        class="sub-text error" style="line-height: normal">{{t('cable.details.errors.soilThermalRes',
-                        {min: inGroudProperties.opts.soilThermalResistivity.minValue | number,
-                        max:inGroudProperties.opts.soilThermalResistivity.maxValue | number})}}</label>
-                </div>
+            />
+          </div>
+          @if (!checkIfSoilThermalResistivityValid( soilThermalResistivityModel.value,
+          inGroudProperties.opts.soilThermalResistivity )) {
+          <label class="sub-text error" style="line-height: normal"
+            >{{t('cable.details.errors.soilThermalRes', {min: inGroudProperties.opts.soilThermalResistivity.minValue |
+            number, max:inGroudProperties.opts.soilThermalResistivity.maxValue | number})}}</label
+          >
+          }
+        </div>
+        }
 
-                <!---->
-                <div class="dropdown-container" style="width: 240px;"
-                    *ngIf="inGroudProperties.opts.showSoilResistivityDropDown">
-                    <label class="correction-factor-label-text" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}} </label>
-                    <div class="details-section-dropdown-header-container">
-                        <label class="details-section-dropdown-header-label-text">{{t('cable.details.soilThermalResMeasure')}}</label>
-                    </div>
-                    <div class="dropdown-input-container" style="width: 224px; height: 16px;"  [class.disabled]="!isInputEnabledSignal()">
-                        <mat-select id="strdropdown" class="dropdown-input-text dropdown-icon-16"
-                            [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
-                            [disabled]="!isInputEnabledSignal()"
-                            (selectionChange)="onUpdateStr($event)">
-                            <mat-option class="dropdown-input-text dropdown-option-notick"
-                                *ngFor="let item of inGroudProperties.opts.soilThermalResistivitySelOptions.availableOptions"
-                                [value]="item.value">
-                                {{item.value | number}}
-                            </mat-option>
-                        </mat-select>
-                    </div>
-                </div>
-                <!---->
-                <div class="modus-text-input correction-factor-label-inputtext-container override-container content-section">
-                    <div class="label-container">
-                        <label class="label-text-normal" style="width: 184px;">Cs</label>
-                        <div class="correction-factor-override-button-container">
-                            <mep-electricaldomain-override-button
-                                [shouldOverride]="inGroudProperties.settings.shouldOverrideCs"
-                                [isInputEnabledValue]="isInputEnabledSignal()"
-                                (updateOverride)="onUpdateShouldOverrideCs($event)">
-                            </mep-electricaldomain-override-button>
-                        </div>
-                    </div>
-                    <div class="modus-text-input"
-                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCs === false || !isInputEnabledSignal()}"
-                        style="width: 240px; padding: 0px;">
-
-                        @if (inGroudProperties.settings.shouldOverrideCs) {
-                            <div class="input-container medium correction-factor-input-text"
-                                [ngClass]="{
+        <!---->
+        @if (inGroudProperties.opts.showSoilResistivityDropDown) {
+        <div class="dropdown-container" style="width: 240px">
+          <label class="correction-factor-label-text" style="white-space: pre-wrap"
+            >{{t('cable.details.soilThermalRes')}}
+          </label>
+          <div class="details-section-dropdown-header-container">
+            <label class="details-section-dropdown-header-label-text"
+              >{{t('cable.details.soilThermalResMeasure')}}</label
+            >
+          </div>
+          <div
+            class="dropdown-input-container"
+            style="width: 224px; height: 16px"
+            [class.disabled]="!isInputEnabledSignal()"
+          >
+            <mat-select
+              id="strdropdown"
+              class="dropdown-input-text dropdown-icon-16"
+              [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
+              [disabled]="!isInputEnabledSignal()"
+              (selectionChange)="onUpdateStr($event)"
+            >
+              @for (item of inGroudProperties.opts.soilThermalResistivitySelOptions.availableOptions; track item) {
+              <mat-option class="dropdown-input-text dropdown-option-notick" [value]="item.value">
+                {{item.value | number}}
+              </mat-option>
+              }
+            </mat-select>
+          </div>
+        </div>
+        }
+        <!---->
+        <div class="modus-text-input correction-factor-label-inputtext-container override-container content-section">
+          <div class="label-container">
+            <label class="label-text-normal" style="width: 184px">Cs</label>
+            <div class="correction-factor-override-button-container">
+              <mep-electricaldomain-override-button
+                [shouldOverride]="inGroudProperties.settings.shouldOverrideCs"
+                [isInputEnabledValue]="isInputEnabledSignal()"
+                (updateOverride)="onUpdateShouldOverrideCs($event)"
+              >
+              </mep-electricaldomain-override-button>
+            </div>
+          </div>
+          <div
+            class="modus-text-input"
+            [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCs === false || !isInputEnabledSignal()}"
+            style="width: 240px; padding: 0px"
+          >
+            @if (inGroudProperties.settings.shouldOverrideCs) {
+            <div
+              class="input-container medium correction-factor-input-text"
+              [ngClass]="{
                                     'error' : !checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)
-                                }">
-                                <input id="cs" 
-                                    name="{{csInputName}}" 
-                                    type="number" 
-                                    maxlength="10" 
-                                    #csModel="ngModel"
-                                    [(ngModel)]="overrideCs" 
-                                    (input)="onOverrideCsEditing(
+                                }"
+            >
+              <input
+                id="cs"
+                name="{{csInputName}}"
+                type="number"
+                maxlength="10"
+                #csModel="ngModel"
+                [(ngModel)]="overrideCs"
+                (input)="onOverrideCsEditing(
                                         csModel, 
                                         inGroudProperties.opts.overrideCs, 
                                         inGroudProperties.settings.shouldOverrideCs
-                                    )" 
-                                    (change)="onOverrideCsEditComplete(
+                                    )"
+                (change)="onOverrideCsEditComplete(
                                         csModel.value, 
                                         inGroudProperties.opts.overrideCs,
                                         inGroudProperties.settings.shouldOverrideCs
                                     )"
-                                    />
-                            </div>
-                            <label
-                                *ngIf="!checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)"
-                                class="sub-text error" style="line-height: normal">
-                                {{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cs', min: inGroudProperties.opts.overrideCs.minValue | number,
-                                max: inGroudProperties.opts.overrideCs.maxValue | number})}}</label>
-                        }
-                        @else {
-                            <div class="input-container medium">
-                                <input id="cs" name="cs" type="number" disabled [value]="inGroudProperties.calcValue" />
-                            </div>
-                        }
-                    </div>
-                </div>
-
+              />
             </div>
+            @if (!checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs,
+            inGroudProperties.settings.shouldOverrideCs)) {
+            <label class="sub-text error" style="line-height: normal">
+              {{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cs', min:
+              inGroudProperties.opts.overrideCs.minValue | number, max: inGroudProperties.opts.overrideCs.maxValue |
+              number})}}</label
+            >
+            } } @else {
+            <div class="input-container medium">
+              <input id="cs" name="cs" type="number" disabled [value]="inGroudProperties.calcValue" />
+            </div>
+            }
+          </div>
         </div>
+      </div>
     </div>
+  </div>
+  }
 </div>
+}

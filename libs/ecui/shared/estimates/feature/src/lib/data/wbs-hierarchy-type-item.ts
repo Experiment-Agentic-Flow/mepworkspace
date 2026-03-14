@@ -658,7 +658,7 @@ export class WbsItem extends WbsItemBase {
   copyToWbsEstimateIntersectDto(dto: WbsEstimateIntersectDto) {
     dto.estimateId = this.estimateId;
     dto.wbsTypeId = this.wbsTypeId;
-    dto.wbsId = this.isUnassignedWbsItem ? "" : this.id; // special case, unassigned wbs items don't exist in services, id is a temp dummy id
+    dto.wbsId = this.isUnassignedWbsItem ? null : this.id; // special case, unassigned wbs items don't exist in services, id is a temp dummy id
     dto.quantity = this.quantity ?? 0;
     dto.unit = this.unit ?? "";
     dto.keyQuantityType = this.keyQuantityType ?? "";

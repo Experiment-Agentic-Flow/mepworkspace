@@ -6,10 +6,14 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
+  AvoidanceAreaAnnotationGroup,
   CountTakeoffAnnotation,
+  CountTakeoffAnnotationGroup,
   DEFAULT_LAYER,
   LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   LengthTakeoffCircleAnnotation,
+  PathwayAnnotationGroup,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
@@ -135,11 +139,6 @@ export class AnnotationsSelectors {
   readonly getPromptDeleteLinkedGroupId = createSelector(
     this.getAnnotationsState,
     (state: AnnotationsState) => state.promptDeleteLinkedGroupId
-  );
-
-  readonly getIsAnnotationGroupsUpdated = createSelector(
-    this.getAnnotationsState,
-    (state: AnnotationsState) => state.isAnnotationGroupsUpdated
   );
 
   readonly getIsAnnotationGroupDeleted = createSelector(
@@ -416,7 +415,8 @@ export class AnnotationsSelectors {
 
       if (filterTakeoffIds.length > 0 && isEstimatingFilteringEnabled) {
         filteredAnnotationGroups = filterableAnnotationGroups.filter((group) => {
-          return !Boolean(group.estimateLineItemId) || filterTakeoffIds.includes(group.estimateLineItemId);
+          const estimateLineItemId = 'estimateLineItemId' in group && group.estimateLineItemId;
+          return !estimateLineItemId || filterTakeoffIds.includes(estimateLineItemId);
         });
       } else {
         filteredAnnotationGroups = this.filterAnnotationGroupsByBaseFilters(filterableAnnotationGroups, baseFilters);
@@ -448,13 +448,16 @@ export class AnnotationsSelectors {
 
       const groupType = group.annotations[0].groupType;
 
-      if (groupType === AnnotationGroupType.pathway && !baseFilters.pathways[group.customDescription]?.checked) {
+      if (
+        groupType === AnnotationGroupType.pathway &&
+        !baseFilters.pathways[(group as PathwayAnnotationGroup).customDescription]?.checked
+      ) {
         return false;
       }
 
       if (
         groupType === AnnotationGroupType.avoidanceArea &&
-        !baseFilters.avoidanceAreas[group.customDescription]?.checked
+        !baseFilters.avoidanceAreas[(group as AvoidanceAreaAnnotationGroup).customDescription]?.checked
       ) {
         return false;
       }
@@ -489,7 +492,7 @@ export class AnnotationsSelectors {
 
   private isCountedAnnotationGroup(
     group: AnnotationGroup
-  ): group is AnnotationGroup<LengthTakeoffAnnotation | CountTakeoffAnnotation> {
+  ): group is LengthTakeoffAnnotationGroup | CountTakeoffAnnotationGroup {
     return (
       group?.annotations[0].groupType === AnnotationGroupType.lengthTakeoff ||
       group?.annotations[0].groupType === AnnotationGroupType.manualCountTakeoff ||
@@ -497,7 +500,7 @@ export class AnnotationsSelectors {
     );
   }
 
-  private isLengthTakeoffGroup(group: AnnotationGroup): group is AnnotationGroup<LengthTakeoffAnnotation> {
+  private isLengthTakeoffGroup(group: AnnotationGroup): group is LengthTakeoffAnnotationGroup {
     const groupType = group?.annotations[0].groupType;
     return groupType === AnnotationGroupType.lengthTakeoff;
   }

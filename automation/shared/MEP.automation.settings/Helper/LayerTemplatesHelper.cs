@@ -30,21 +30,17 @@ namespace MEP.automation.settings.Helper
     public void CreateLayerTemplate(string layerTemplateName, string industry, string templateDescription, string layer1, string layer2, string style1, string style2)
     {
       _layerTemplatesPage.ClickCreateNewLayerTemplateButton();
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysLayerTemplateNameField(layerTemplateName);
       _layerTemplatesPage.ClickIndustryDropdown();
       _layerTemplatesPage.ClickSpecificRecordIndustryDropdown(industry);
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysDescriptionTextField(templateDescription);
       _layerTemplatesPage.ClickAddLayerButton();
       _layerTemplatesPage.SendKeysLayerTextField(layer1, 0);
       _layerTemplatesPage.ClickStyleDropdownIcon(1);
       _layerTemplatesPage.ClickSpecificRecordStyleDropdown(style1);
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysLayerTextField(layer2, 1);
       _layerTemplatesPage.ClickStyleDropdownIcon(2);
       _layerTemplatesPage.ClickSpecificRecordStyleDropdown(style2);
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.ClickAddLayerButton();
       _layerTemplatesPage.SendKeysLayerTextField(layer2, 2);
       _layerTemplatesPage.ClickStyleDropdownIcon(3);
@@ -53,7 +49,6 @@ namespace MEP.automation.settings.Helper
       Assert.Equal("Please enter a unique layer name", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 0));
       _layerTemplatesPage.ClickDeleteLayerButton();
       _layerTemplatesPage.ClickSaveTemplateButton();
-      _waitHelper.PowerNap("large");
     }
 
     public void DeleteAllExistingLayerTemplates()
@@ -65,7 +60,6 @@ namespace MEP.automation.settings.Helper
         _layerTemplatesPage.ClickLayerTemplateListRow(0);
         _layerTemplatesPage.ClickDeleteLayerTemplateButton();
         _layerTemplatesPage.ClickConfirmDeleteLayerTemplateButton();
-        _waitHelper.PowerNap("large");
       }
     }
 
@@ -74,7 +68,7 @@ namespace MEP.automation.settings.Helper
       _layerTemplatesPage.ClickLayerTemplateListRowByName(layerTemplateName);
       _layerTemplatesPage.ClickDeleteLayerTemplateButton();
       _layerTemplatesPage.ClickConfirmDeleteLayerTemplateButton();
-      _waitHelper.PowerNap("large");
+      _layerTemplatesPage.WaitUntilNamedLayerTemplateInvisible(layerTemplateName);
     }
 
     public void DeleteLayerTemplateIfOneExists(string layerTemplateName)
@@ -88,30 +82,23 @@ namespace MEP.automation.settings.Helper
 
       if (customLayerTemplateVisible == false)
       {
-        _waitHelper.PowerNap("medium");
       }
     }
 
     public void EditExistingLayerTemplate(string layerTemplateName, string updatedLayerTemplateName, string industry, string templateDescription)
     {
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.ClickLayerTemplateListRowByName(layerTemplateName);
-      _waitHelper.PowerNap("xlarge");
       _layerTemplatesPage.ClickEditLayerTemplateTemplateButton();
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysLayerTemplateNameField(updatedLayerTemplateName);
       _layerTemplatesPage.ClickIndustryDropdown();
       _layerTemplatesPage.ClickSpecificRecordIndustryDropdown(industry);
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysDescriptionTextField(templateDescription);
       _layerTemplatesPage.ClickSaveTemplateButton();
-      _waitHelper.PowerNap("large");
     }
 
     public void ValidateEnterUniqueTemplateName(string layerTemplateName)
     {
       _layerTemplatesPage.ClickCreateNewLayerTemplateButton();
-      _waitHelper.PowerNap("large");
       _layerTemplatesPage.SendKeysLayerTemplateNameField(layerTemplateName);
       _layerTemplatesPage.ClickSaveTemplateButton();
       Assert.Equal("Please enter a unique template name", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 0));

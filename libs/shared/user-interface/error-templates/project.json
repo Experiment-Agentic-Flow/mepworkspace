@@ -19,7 +19,8 @@
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "main": "libs/shared/user-interface/error-templates/src/test.ts",
-        "jestConfig": "libs/shared/user-interface/error-templates/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/error-templates/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/error-templates/tsconfig.spec.json"
       }
     }
   }

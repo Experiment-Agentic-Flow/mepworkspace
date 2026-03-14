@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import {
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationGroupWith,
   AnnotationPropertiesToUpdate,
   AnnotationType,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -13,7 +14,7 @@ export class AnnotationUpdateHelper {
 
   updateGroup_setProperties(group: AnnotationGroup, props: AnnotationPropertiesToUpdate) {
     if ('customDescription' in props) {
-      group.customDescription = props.customDescription;
+      (group as AnnotationGroupWith<'customDescription'>).customDescription = props.customDescription;
     }
 
     const annotationToUpdateIds = props.selectedAnnotationIds && [...props.selectedAnnotationIds];
@@ -195,7 +196,7 @@ export class AnnotationUpdateHelper {
   }
 
   afterUpdateGroup_updateMultiDrawingLink(group: AnnotationGroup) {
-    if (!group.multiPageId) {
+    if (!('multiPageId' in group && group.multiPageId)) {
       return;
     }
 

@@ -1,0 +1,27 @@
+@if (isStandalone()) {
+  <div class="settings-page-header">
+    <div class="header-content">
+      <div class="header-title-section">
+        <!-- Back Button -->
+        <modus-wc-button
+          class="back-button"
+          variant="borderless"
+          color="tertiary"
+          size="md"
+          shape="square"
+          ariaLabel="Back to Project"
+          title="Back to Project"
+          (buttonClick)="onBackClick()"
+        >
+          <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
+        </modus-wc-button>
+
+        <!-- Title -->
+        <div>
+          <h1>{{ projectName() || 'Project Details' }}</h1>
+          <p class="subtitle">Configure project information and preferences</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}

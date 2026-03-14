@@ -1,0 +1,709 @@
+@use 'page-header' as *;
+
+// Page Container - Standard layout
+.page-container {
+  background-color: var(--fab-color-surface-page);
+  padding: 0;
+  min-height: 100%;
+  position: relative;
+  // Create sticky positioning context for fixed header
+  display: flex;
+  flex-direction: column;
+}
+
+// Fixed Header Container - Contains page header
+.fixed-header-container {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: var(--fab-color-surface-page);
+  padding: 1.5rem 2rem 1rem 2rem;
+  margin: 0;
+  // Use actual measured height (125px) for accurate positioning
+  --header-container-height: 125px;
+}
+
+// Scrollable Content Area
+.scrollable-content {
+  padding: 0 2rem 3rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+// Components Layout
+.components-layout {
+  display: flex;
+  gap: 2rem;
+  width: 100%;
+}
+
+// Side Navigation - Sticky positioning relative to header
+.components-nav {
+  flex-shrink: 0;
+  width: 260px;
+  position: sticky;
+  top: var(--header-container-height, 125px); // Stick below the fixed header container (use actual height)
+  align-self: flex-start;
+  max-height: calc(
+    100vh - var(--fab-navbar-height) - var(--header-container-height, 125px)
+  ); // Viewport height minus navbar minus header container
+  overflow-y: auto;
+  z-index: 4; // Above category headers (z-index: 3) but below fixed header (z-index: 5)
+
+  @media (max-width: 1200px) {
+    width: 220px;
+  }
+
+  @media (max-width: 1024px) {
+    width: 200px;
+  }
+}
+
+// Main Content Area
+.components-main {
+  flex: 1;
+  min-width: 0; // Prevent flex item from overflowing
+}
+
+// Category Section
+.category-section {
+  margin-bottom: 3rem;
+
+  .category-header {
+    position: sticky;
+    top: var(--header-container-height, 125px); // Stick below the fixed header container (use actual height)
+    z-index: 3; // Below sidenav (z-index: 4) and fixed header (z-index: 5) but above content
+    background-color: var(--fab-color-surface-page);
+    margin-bottom: 1.5rem;
+    padding: 1rem 0 0.75rem 0; // Add top padding for spacing
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+      margin: 0;
+    }
+
+    .category-description {
+      font-size: 0.875rem;
+      color: var(--fab-color-text-secondary);
+      margin: 0;
+      font-style: italic;
+    }
+
+    .component-count {
+      margin-left: auto;
+      font-size: 0.875rem;
+      color: var(--fab-color-text-secondary);
+      background-color: var(--fab-color-surface-secondary);
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--fab-radius-sm);
+      font-weight: 500;
+    }
+  }
+}
+
+// Page Header - Standard layout
+.page-header {
+  @include page-header;
+}
+
+.demo-section {
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+    margin: 0 0 1.5rem 0;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--fab-color-text-primary);
+    margin: 0 0 0.75rem 0;
+  }
+}
+
+.demo-group {
+  margin-bottom: 1.5rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .progress-bars-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+// Demo description text styling
+.demo-description {
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary);
+  margin: 0 0 1rem 0;
+  line-height: 1.6;
+
+  code {
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace;
+    font-size: 0.8125rem;
+    background-color: var(--fab-color-surface-secondary);
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--fab-radius-sm);
+    color: var(--modus-wc-color-primary, #0063a3);
+    font-weight: 500;
+  }
+}
+
+// Utility classes for common flex patterns
+.demo-flex-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.demo-flex-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.demo-gap-sm {
+  gap: 0.5rem;
+}
+
+.demo-gap-md {
+  gap: 1rem;
+}
+
+.demo-gap-lg {
+  gap: 1.5rem;
+}
+
+.demo-align-end {
+  align-items: flex-end;
+}
+
+.demo-button-offset-left {
+  margin-left: 0.5rem;
+}
+
+.demo-progress-value {
+  margin-top: 0.5rem;
+}
+
+.demo-center-text {
+  text-align: center;
+}
+
+.demo-loader-label {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  color: var(--modus-wc-color-base-content-secondary);
+}
+
+.demo-stack-md {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.demo-stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.demo-stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.demo-width-400 {
+  width: 100%;
+  max-width: 25rem;
+}
+
+.demo-flex-1 {
+  flex: 1;
+}
+
+.demo-card-skeleton-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 18.75rem;
+  padding: 1rem;
+  border: 1px solid var(--modus-wc-color-base-300);
+  border-radius: var(--fab-radius-lg);
+}
+
+.demo-section-caption {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary);
+}
+
+.demo-controls-row {
+  margin-bottom: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.demo-control-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.demo-control-label {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.demo-frame {
+  position: relative;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: var(--fab-radius-lg);
+  background: var(--modus-wc-color-base-page, #f9fafb);
+  overflow: hidden;
+}
+
+.demo-frame-lg {
+  display: flex;
+  height: 25rem;
+}
+
+.demo-frame-md {
+  height: 18.75rem;
+}
+
+.demo-frame-xl {
+  height: 31.25rem;
+}
+
+.demo-frame-content {
+  flex: 1;
+  padding: 1.5rem;
+  background: var(--modus-wc-color-base-page, #f9fafb);
+}
+
+.demo-no-top-margin {
+  margin-top: 0;
+}
+
+.demo-muted-text {
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.demo-muted-list {
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  line-height: 1.8;
+}
+
+.demo-modal-footer {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.demo-frame-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.demo-overlay-title {
+  font-size: 1.125rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.demo-overlay-subtitle {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.demo-panel-content {
+  padding: 1.5rem;
+}
+
+.demo-margin-top-md {
+  margin-top: 1rem;
+}
+
+.demo-margin-top-lg {
+  margin-top: 2rem;
+}
+
+.demo-tooltip-layout {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 2rem;
+}
+
+.demo-tooltip-variant {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.demo-tooltip-note {
+  margin-top: 1rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  font-size: 0.875rem;
+}
+
+.demo-docked-panel-shell {
+  background: var(--fab-color-surface-primary);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--fab-shadow-panel-docked);
+}
+
+.demo-docked-panel-header {
+  padding: 1rem;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+}
+
+.demo-docked-panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.demo-docked-panel-body {
+  padding: 1rem;
+  flex: 1;
+  overflow: auto;
+}
+
+.demo-docked-panel-copy {
+  margin: 0 0 1rem 0;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.demo-shell-border {
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.demo-shell-card {
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: var(--modus-wc-color-base-100, #fff);
+}
+
+.demo-shell-card-sm {
+  max-width: 18.75rem;
+}
+
+.demo-clickable-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.demo-brand-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.demo-sidenav-layout {
+  display: flex;
+  gap: 1.5rem;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  min-height: 25rem;
+}
+
+.demo-sidenav-nav {
+  flex-shrink: 0;
+  width: 15rem;
+}
+
+.demo-sidenav-content {
+  flex: 1;
+  padding: 1rem;
+  background: var(--modus-wc-color-base-page, #f9fafb);
+  border-radius: 0.375rem;
+}
+
+.demo-content-title {
+  margin-top: 0;
+  color: var(--modus-wc-color-base-content, #171c1e);
+}
+
+.demo-content-stack {
+  margin-top: 1.5rem;
+}
+
+.demo-list-card {
+  padding: 1rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 0.375rem;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+}
+
+.demo-list-card-spaced {
+  margin-bottom: 0.75rem;
+}
+
+.demo-list-title {
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  margin-bottom: 0.25rem;
+}
+
+.demo-list-title-md {
+  margin-bottom: 0.5rem;
+}
+
+.demo-list-subtitle {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.demo-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.demo-stat-card {
+  padding: 1rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 0.375rem;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+}
+
+.demo-stat-label {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin-bottom: 0.5rem;
+}
+
+.demo-stat-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+}
+
+// Code block styling
+.code-block {
+  background: var(--fab-color-surface-secondary);
+  padding: 1rem;
+  border-radius: var(--fab-radius-lg);
+  overflow-x: auto;
+  font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+
+  code {
+    font-family: inherit;
+  }
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.form-status {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background-color: var(--fab-color-surface-page);
+  border-radius: var(--fab-radius-md);
+
+  p {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+    color: var(--fab-color-text-primary);
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables
+
+// Mobile responsive
+@media (max-width: 768px) {
+  .fixed-header-container {
+    padding: 1rem;
+  }
+
+  .scrollable-content {
+    padding: 0 1rem 2rem 1rem;
+  }
+
+  .components-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .components-nav {
+    width: 100%;
+    order: -1; // Move nav to top on mobile
+    position: relative; // Reset sticky on mobile
+    max-height: none;
+  }
+
+  .demo-section {
+    padding: 1rem;
+  }
+
+  .button-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+}
+
+// Filter Panel Demo Styles
+.filter-panel-demo-container {
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
+  height: 600px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  fabui-filter-panel {
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
+}
+
+.filter-state-display {
+  padding: 1rem;
+  background-color: var(--fab-color-surface-page);
+  border-radius: var(--fab-radius-md);
+  border: 1px solid var(--fab-color-border-default);
+
+  p {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--fab-color-text-primary);
+  }
+
+  pre {
+    margin: 0;
+    padding: 0.75rem;
+    background-color: var(--fab-color-surface-primary);
+    border-radius: var(--fab-radius-sm);
+    font-size: 0.75rem;
+    color: var(--fab-color-text-primary);
+    overflow-x: auto;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+}
+
+// Static Toolbar demo container — uses flexbox to
+// lay out the toolbar beside/above/below the content.
+// Class bindings on the container drive the layout because Angular's
+// emulated view encapsulation prevents :has() from reaching into
+// child component DOM.
+.static-toolbar-demo-container {
+  position: relative;
+  display: flex;
+  flex-direction: row; // default for left/right dock
+  height: 340px;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  background: var(--fab-color-surface-page);
+  overflow: hidden;
+
+  // Top/bottom dock → column layout
+  &.dock-horizontal {
+    flex-direction: column;
+  }
+
+  // Right or bottom dock → content appears before toolbar
+  &.dock-end > .static-toolbar-demo-content {
+    order: -1;
+  }
+}
+
+.static-toolbar-demo-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  color: var(--fab-color-text-secondary);
+}
+
+.static-toolbar-demo-label {
+  font-size: 1.125rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.static-toolbar-demo-sublabel {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+// Dark mode handled automatically via --fab-* global variables

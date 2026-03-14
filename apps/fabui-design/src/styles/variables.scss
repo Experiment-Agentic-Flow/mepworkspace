@@ -1,0 +1,5 @@
+// Legacy compatibility shim.
+// Keep this file as a stable import target for older component SCSS that expects
+// `variables.scss`, while forwarding Trimble core Sass tokens.
+@forward 'trimbleThemes/core/theme-variables.scss';
+@forward 'trimbleThemes/core/colors.scss';

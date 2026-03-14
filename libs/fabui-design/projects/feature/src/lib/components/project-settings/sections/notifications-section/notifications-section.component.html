@@ -1,0 +1,161 @@
+<!-- Email Notifications -->
+<div class="settings-section">
+  <div class="section-content">
+    <h3 class="subsection-title">Email Notifications</h3>
+    <p class="subsection-description">Configure which events trigger email notifications</p>
+    <div class="notification-events">
+      @for (event of notificationEvents(); track event.id) {
+        <div class="notification-event-row">
+          <div class="event-info">
+            <div class="event-name">{{ event.name }}</div>
+            <div class="event-description">{{ event.description }}</div>
+          </div>
+          <div class="event-control">
+            <modus-wc-switch [value]="event.emailEnabled" size="sm" (inputChange)="onEmailNotificationToggle(event.id)">
+            </modus-wc-switch>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- In-App Notifications -->
+<div class="settings-section">
+  <div class="section-content">
+    <h3 class="subsection-title">In-App Notifications</h3>
+    <p class="subsection-description">Configure which events show in-app notification alerts</p>
+    <div class="notification-events">
+      @for (event of notificationEvents(); track event.id) {
+        <div class="notification-event-row">
+          <div class="event-info">
+            <div class="event-name">{{ event.name }}</div>
+            <div class="event-description">{{ event.description }}</div>
+          </div>
+          <div class="event-control">
+            <modus-wc-switch [value]="event.inAppEnabled" size="sm" (inputChange)="onInAppNotificationToggle(event.id)">
+            </modus-wc-switch>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Digest Settings -->
+<div class="settings-section">
+  <div class="section-content">
+    <h3 class="subsection-title">Digest Settings</h3>
+    <p class="subsection-description">Configure notification digest delivery preferences</p>
+    <div class="form-field">
+      <modus-wc-input-label label-text="Digest Frequency" size="md"></modus-wc-input-label>
+      <div class="custom-dropdown">
+        <modus-wc-button
+          type="button"
+          variant="outlined"
+          color="secondary"
+          size="sm"
+          custom-class="filter-dropdown-trigger"
+          (buttonClick)="onDigestFrequencyToggle($event)"
+        >
+          {{ digestFrequencyLabel() }}
+          @if (showDigestFrequencyDropdown()) {
+            <modus-wc-icon name="expand_less" decorative size="sm"></modus-wc-icon>
+          } @else {
+            <modus-wc-icon name="expand_more" decorative size="sm"></modus-wc-icon>
+          }
+        </modus-wc-button>
+        @if (showDigestFrequencyDropdown()) {
+          <div class="dropdown-menu">
+            <div
+              class="dropdown-item"
+              [class.selected]="digestSettings().frequency === 'never'"
+              (click)="onDigestFrequencySelect('never')"
+            >
+              Never
+            </div>
+            <div
+              class="dropdown-item"
+              [class.selected]="digestSettings().frequency === 'daily'"
+              (click)="onDigestFrequencySelect('daily')"
+            >
+              Daily
+            </div>
+            <div
+              class="dropdown-item"
+              [class.selected]="digestSettings().frequency === 'weekly'"
+              (click)="onDigestFrequencySelect('weekly')"
+            >
+              Weekly
+            </div>
+            <div
+              class="dropdown-item"
+              [class.selected]="digestSettings().frequency === 'monthly'"
+              (click)="onDigestFrequencySelect('monthly')"
+            >
+              Monthly
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (digestSettings().frequency !== 'never') {
+      <div class="form-field">
+        <modus-wc-text-input
+          type="time"
+          label="Delivery Time"
+          [value]="digestSettings().time || ''"
+          (valueChange)="onDigestTimeChange($event)"
+        >
+        </modus-wc-text-input>
+      </div>
+    }
+
+    @if (digestSettings().frequency === 'weekly') {
+      <div class="form-field">
+        <modus-wc-select
+          label="Day of Week"
+          placeholder="Select day"
+          [options]="[
+            { value: 'monday', label: 'Monday' },
+            { value: 'tuesday', label: 'Tuesday' },
+            { value: 'wednesday', label: 'Wednesday' },
+            { value: 'thursday', label: 'Thursday' },
+            { value: 'friday', label: 'Friday' },
+          ]"
+          [value]="digestSettings().dayOfWeek || ''"
+          (valueChange)="onDigestDayOfWeekChange($event)"
+        >
+        </modus-wc-select>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Per-User Preferences -->
+<div class="settings-section">
+  <div class="section-content">
+    <h3 class="subsection-title">Per-User Preferences</h3>
+    <p class="subsection-description">Allow team members to customize their own notification settings</p>
+    <div class="form-field">
+      <modus-wc-checkbox label="Allow users to override project notification settings" [attr.checked]="'checked'">
+      </modus-wc-checkbox>
+      <p class="field-helper-text">
+        When enabled, team members can customize which notifications they receive, overriding the project defaults.
+      </p>
+    </div>
+
+    <div class="form-field">
+      <modus-wc-checkbox label="Require minimum notification level" [attr.checked]="null"> </modus-wc-checkbox>
+      <p class="field-helper-text">
+        Enforce that all users receive critical notifications regardless of their preferences.
+      </p>
+    </div>
+
+    <div class="form-field">
+      <modus-wc-checkbox label="Allow users to mute all notifications" [attr.checked]="null"> </modus-wc-checkbox>
+      <p class="field-helper-text">Let users completely disable notifications for this project (not recommended).</p>
+    </div>
+  </div>
+</div>

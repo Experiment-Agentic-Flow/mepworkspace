@@ -1,0 +1,206 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.wp-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--fab-color-border-default);
+
+  &:hover {
+    background: var(--fab-color-surface-page);
+    border-color: var(--fab-color-border-default);
+
+    .wp-actions {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    .wp-name {
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+
+  &.focused:not(.active) {
+    border-color: var(--modus-primary, #0063a3);
+    box-shadow: 0 0 0 1px var(--modus-primary, #0063a3);
+  }
+
+  &.focused {
+    align-items: flex-start;
+    border-color: transparent;
+  }
+
+  &.highlighted {
+    animation: highlight-pulse 2s ease-out;
+  }
+
+  &.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+    cursor: default;
+  }
+}
+
+@keyframes highlight-pulse {
+  0% {
+    background: var(--modus-wc-color-success-pale, #e0f2e9);
+    border-color: var(--modus-wc-color-success, #1e8a44);
+    box-shadow: 0 0 0 2px rgba(30, 138, 68, 0.25);
+  }
+  60% {
+    background: var(--modus-wc-color-success-pale, #e0f2e9);
+    border-color: var(--modus-wc-color-success, #1e8a44);
+    box-shadow: 0 0 0 2px rgba(30, 138, 68, 0.15);
+  }
+  100% {
+    background: var(--fab-color-surface-primary);
+    border-color: var(--fab-color-border-default);
+    box-shadow: none;
+  }
+}
+
+.color-indicator {
+  width: 8px;
+  height: 36px;
+  border-radius: var(--fab-radius-sm);
+  flex-shrink: 0;
+}
+
+.wp-info {
+  flex: 1;
+  min-width: 0;
+
+  .wp-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--fab-color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+
+  .wp-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .date-range {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--fab-color-text-secondary);
+    }
+
+    .counts {
+      font-size: 11px;
+      color: var(--fab-color-text-tertiary);
+    }
+  }
+}
+
+.wp-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  // Buttons use size="xs" — no size token overrides needed
+}
+
+// Nested assemblies shown when WP is focused (inside .wp-item)
+.wp-assemblies {
+  flex-basis: 100%;
+  margin-top: 4px;
+  padding: 0;
+
+  fabui-assembly-list-item {
+    display: block;
+    margin-bottom: 4px;
+
+    &:last-of-type {
+      margin-bottom: 0;
+    }
+
+    ::ng-deep .assembly-item {
+      padding: 6px 8px;
+      gap: 8px;
+      font-size: 12px;
+    }
+  }
+}
+
+.wp-assemblies-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fab-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+
+.wp-create-assembly {
+  margin-top: 8px;
+}
+
+// Expanded assemblies section (outside .wp-item, shown when isFocused=true)
+.wp-assemblies-section {
+  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.wp-assemblies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  ::ng-deep .assembly-item {
+    border-radius: var(--fab-radius-md);
+    border: 1px solid var(--fab-color-border-default);
+  }
+}
+
+.wp-assemblies-empty {
+  padding: 12px 0 4px;
+  text-align: center;
+
+  .empty-label {
+    font-size: 12px;
+    color: var(--fab-color-text-tertiary);
+    font-style: italic;
+  }
+}
+
+.wp-assemblies-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+
+// Delete confirmation modal styles
+.delete-warning {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--fab-color-text-secondary);
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+// Dark mode handled automatically via --fab-* global variables

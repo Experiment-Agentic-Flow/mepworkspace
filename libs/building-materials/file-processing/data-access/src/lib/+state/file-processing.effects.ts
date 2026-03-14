@@ -1,0 +1,87 @@
+import { Injectable, inject } from '@angular/core';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { switchMap, catchError, of, map } from 'rxjs';
+import * as FileProcessingActions from './file-processing.actions';
+import { FileUploadService } from '../services/file-upload/file-upload.service';
+import { FileProcessingJobService } from '../services/file-processing-job/file-processing-job.service';
+
+@Injectable()
+export class FileProcessingEffects {
+  private actions$ = inject(Actions);
+  private fileUploadService = inject(FileUploadService);
+  private fileProcessingJobService = inject(FileProcessingJobService);
+
+  uploadFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.uploadFile),
+      switchMap(({ file }) => {
+        return this.fileUploadService.fileUpload(file).pipe(
+          map((response) => FileProcessingActions.uploadFileSuccess({ response })),
+          catchError((error) =>
+            of(FileProcessingActions.uploadFileFailure({ error: error?.message ?? 'Upload failed' }))
+          )
+        );
+      })
+    )
+  );
+
+  deleteFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.deleteFile),
+      switchMap(({ id }) =>
+        this.fileUploadService.fileDelete(id).pipe(
+          map(() => FileProcessingActions.deleteFileSuccess()),
+          catchError((error) =>
+            of(FileProcessingActions.deleteFileFailure({ error: error?.message ?? 'Delete failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  loadManufacturers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.loadManufacturers),
+      switchMap(() =>
+        this.fileUploadService.getManufacturers().pipe(
+          map((manufacturers) => FileProcessingActions.loadManufacturersSuccess({ manufacturers })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.loadManufacturersFailure({
+                error: error?.message ?? 'Failed to load manufacturers',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveFileMetadata$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMetadata),
+      switchMap(({ metadata }) =>
+        this.fileUploadService.saveFileMetadata(metadata).pipe(
+          map((response) => FileProcessingActions.saveFileMetadataSuccess({ response, metadata })),
+          catchError((error) =>
+            of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  getFiles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getFiles),
+      switchMap(() =>
+        this.fileProcessingJobService.getFiles().pipe(
+          map((files) => FileProcessingActions.getFilesSuccess({ files })),
+          catchError((error) =>
+            of(FileProcessingActions.getFilesFailure({ error: error?.message ?? 'Failed to get files' }))
+          )
+        )
+      )
+    )
+  );
+}

@@ -1,9 +1,11 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig" (closePopup)="handlePopupHiding()">
-  <div popup-title>
-    <mep-guest-popup-title (closePopup)="handlePopupHiding()"></mep-guest-popup-title>
-  </div>
+@if (showPopup$ | async) {
+  <mep-base-popup [visible]="showPopup$ | async" [popupConfig]="popupConfig" (closePopup)="handlePopupHiding()">
+    <div popup-title>
+      <mep-guest-popup-title (closePopup)="handlePopupHiding()"></mep-guest-popup-title>
+    </div>
 
-  <div popup-body>
-    <mep-guest-popup-form></mep-guest-popup-form>
-  </div>
-</mep-base-popup>
+    <div popup-body>
+      <mep-guest-popup-form></mep-guest-popup-form>
+    </div>
+  </mep-base-popup>
+}
