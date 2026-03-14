@@ -8,4 +8,5 @@ export * from './lib/constants/feature-flags.constants';
 export * from './lib/constants/layout.constants';
 export * from './lib/constants/project-colors.constants';
 export * from './lib/tokens';
+export * from './lib/models/component-meta.model';
 // ComponentSystemService removed - Modus 2.0 is now the only component system

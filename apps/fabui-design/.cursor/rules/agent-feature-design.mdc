@@ -11,7 +11,8 @@ Create a comprehensive design specification for a new feature in fabui-design.
 ## Process
 
 1. Ask for the feature name and a brief description (accept Figma URL as optional reference via Figma MCP)
-2. Generate a `[FEATURE]_DESIGN_SPEC.md` in `apps/fabui-design/docs/` with these sections:
+2. **Select a page pattern** from `@design-patterns` (list-detail, dashboard, viewer-with-panels, settings-form, wizard, board). Use the pattern's layout regions, key components, and responsive behavior as the starting architecture for the design spec.
+3. Generate a `[FEATURE]_DESIGN_SPEC.md` in `apps/fabui-design/docs/` with these sections:
 
 ### A. Design Specification
 - List every screen/state: default, loading, empty, error, success
