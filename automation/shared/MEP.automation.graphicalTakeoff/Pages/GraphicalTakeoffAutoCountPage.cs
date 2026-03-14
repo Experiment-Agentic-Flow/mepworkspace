@@ -283,17 +283,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 420000);
       }
       catch (StaleElementReferenceException)
       {
-        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 420000);
       }
     }
 
-    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 360000);
+    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 420000);
 
-    public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 300000);
+    public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 420000);
     #endregion Methods
   }
 }

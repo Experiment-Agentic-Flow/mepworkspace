@@ -36,9 +36,9 @@ const routes: Routes = [
     loadChildren: () => import('@hcworkspace/admin-assist-portal/branch-config/feature').then(m => m.AdminAssistPortalBranchConfigFeatureModule) 
   },
   { 
-    path: AdminAssistPortalRoutes.DeveloperBranchConfig, 
+    path: AdminAssistPortalRoutes.DistributorIntegrations, 
     canActivate: [canActivateWithValidAuthentication],
-    loadChildren: () => import('@hcworkspace/admin-assist-portal/developer-branch-config/feature').then(m => m.AdminAssistPortalDeveloperBranchConfigFeatureModule) 
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/distributor-integrations/feature').then(m => m.AdminAssistPortalDistributorIntegrationsFeatureModule) 
   },
   {
     path: 'externalRedirect',

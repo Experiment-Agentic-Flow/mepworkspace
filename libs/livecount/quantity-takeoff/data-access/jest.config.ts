@@ -1,20 +1,14 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = jestConfigBuilder('livecount/quantity-takeoff/data-access', {
   coverageThreshold: {
     global: {
-      statements: 96,
-      branches: 92,
+      statements: 97,
+      branches: 93,
       functions: 96,
-      lines: 96,
+      lines: 97,
     },
   },
 });
-
-config.moduleNameMapper = {
-  ...config.moduleNameMapper,
-  // Mock the *worker.util module
-  '(.+)\\worker.util$': '$1worker.util.mock.ts',
-};
 
 export default config;

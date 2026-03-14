@@ -1,0 +1,96 @@
+.mep-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 93vw;
+}
+
+.display-column {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grid-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.no-data-container {
+  position: absolute;
+  top: 25px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #FFFFFFE5;
+  z-index: 1000;
+}
+
+.toolbar-container {
+  display: flex;
+  align-items: end;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.title {
+  font-weight: 400;
+  color: #171c1e;
+  font-size: 24px;
+  line-height: 36px;
+}
+
+.message-title {
+  font-weight: 400;
+  color: #6A6E79;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.message-subtitle {
+  font-weight: 400;
+  color: #6A6E79;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.toolbar-icon {
+  padding: 4px;
+  border-radius: 4px;
+  color: black;
+
+  &:hover {
+    background-color: #cbcdd6;
+  }
+}
+
+:host ::ng-deep {
+  #mepGrid {
+    max-width: fit-content !important;
+  }
+  
+  modus-wc-dropdown-menu.modus-wc-dropdown-menu:hover {
+    background-color: transparent;
+  }
+
+  .modus-wc-btn-outline.modus-wc-btn-primary {
+    border-radius: 15px;
+  }
+}

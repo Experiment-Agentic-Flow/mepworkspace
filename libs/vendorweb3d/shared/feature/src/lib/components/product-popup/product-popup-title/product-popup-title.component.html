@@ -1,36 +1,43 @@
 <div class="title-container">
   <div class="product-main-info">
     <div class="image-container">
-      <ng-container *ngIf="product?.image; else emptyImage">
-        <ng-container *ngIf="!isProductImageLoaded">
+      @if (product?.image) {
+        @if (!isProductImageLoaded) {
           <mep-skeleton-image-loader width="64px" height="64px"></mep-skeleton-image-loader>
-        </ng-container>
+        }
 
         <ng-container>
-          <img [src]="product.image"
-               mepImageFallback="{{ DEFAULT_IMAGE }}"
-               alt="{{ product?.description }}"
-               [ngClass]="{'hide-image': !isProductImageLoaded}"
-               (load)="isProductImageLoaded = true" />
+          <img
+            [src]="product.image"
+            mepImageFallback="{{ DEFAULT_IMAGE }}"
+            alt="{{ product?.description }}"
+            [ngClass]="{ 'hide-image': !isProductImageLoaded }"
+            (load)="isProductImageLoaded = true"
+          />
         </ng-container>
-      </ng-container>
-
-      <ng-template #emptyImage>
+      } @else {
         <img [src]="DEFAULT_IMAGE" alt="{{ product?.description }}" />
-      </ng-template>
-
+      }
     </div>
     <div class="product-title">
-      <div *ngIf="product?.isFergusonApproved"><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Approved By Ferguson" /></div>
+      @if (product?.isFergusonApproved) {
+        <div><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Approved By Ferguson" /></div>
+      }
       <div class="description" title="{{ product?.description }}">{{ product?.description }}</div>
       <div class="product-info">
         <div class="titles">
           <div>Manufacturer</div>
+          @if (product?.brand) {
+            <div>Brand</div>
+          }
           <div>Product Line</div>
           <div>Material</div>
         </div>
-        <div class="values">
-          <div>{{ product?.manufacturer }}</div>
+          <div class="values">
+          <div>{{ product?.alternateManufacturer || product?.manufacturer }}</div>
+          @if (product?.brand) {
+            <div>{{ product?.brand }}</div>
+          }
           <div>{{ product?.productLine }}</div>
           <div>{{ product?.material }}</div>
         </div>

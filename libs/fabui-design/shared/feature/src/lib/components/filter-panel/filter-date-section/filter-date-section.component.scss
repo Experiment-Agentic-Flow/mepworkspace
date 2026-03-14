@@ -1,0 +1,97 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+// NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
+
+// Filter section header styling - matches filter-section.component.scss
+.filter-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-section-title {
+  font-size: var(--modus-wc-font-size-sm);
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+  line-height: 1.4;
+}
+
+.filter-section-indicator {
+  color: var(--modus-wc-color-success, #1e8a44);
+  font-size: 0.75rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss
+
+.filter-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0 0.5rem 0;
+  background-color: transparent;
+}
+
+// Clear button row
+.clear-button-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0 0;
+  margin-bottom: 0;
+  font-size: 0.75rem;
+
+  modus-wc-button {
+    min-width: auto;
+  }
+}
+
+// Date inputs layout
+.date-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+// .date-label styling now handled by modus-wc-input-label
+
+// NOTE: modus-wc-date width/display are set globally in styles.scss
+
+/* TODO(modus-upstream): Requires ::part(input) or --modus-wc-date-input-width token for .modus-date/.modus-date-input width */
+::ng-deep modus-wc-date {
+  .modus-date,
+  .modus-date-input {
+    width: 100%;
+  }
+}
+
+// Date hint badge
+.date-hint {
+  margin-top: 0.25rem;
+}
+
+// Validation error styling
+.validation-error {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  color: var(--modus-wc-color-error);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss

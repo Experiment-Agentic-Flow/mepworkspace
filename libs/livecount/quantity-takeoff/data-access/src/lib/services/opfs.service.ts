@@ -1,5 +1,5 @@
 /**
- * OPFS
+ * OPFS Service
  * Handles low-level file system operations using the Origin Private File System API
  */
 
@@ -8,6 +8,7 @@ import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ConnectFilePsetDefinition, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,7 @@ export class OPFSService {
   private readonly connectFilesDir = 'connect-files';
   private readonly estimatesDir = 'estimates';
   private readonly elementsDir = 'elements';
+  private readonly METADATA_FILE_NAME = 'metadata.json';
 
   /**
    * Initialize the OPFS file system
@@ -153,6 +155,80 @@ export class OPFSService {
     } catch (err) {
       console.error(`Failed to delete estimate subfolder ${estimateId}:`, err);
       return false;
+    }
+  }
+
+  /**
+   * Clean up estimate directory by removing old processed data (items.json, elements/, metadata.json)
+   * This is called before reprocessing to ensure a fresh start
+   * Preserves any other files that might exist in the estimate directory
+   * 
+   * @param estimateId The ID of the estimate to clean up
+   * @returns Promise<boolean> indicating whether the cleanup was successful
+   */
+  async cleanupEstimateDirectory(estimateId: string): Promise<boolean> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      const estimateSubDirHandle = await this.getEstimateSubdirectory(estimatesDirHandle, estimateId);
+
+      // If directory doesn't exist, nothing to clean
+      if (!estimateSubDirHandle) {
+        return true;
+      }
+
+      // Remove processable files/directories (failures are non-fatal)
+      await this.removeEntryIfExists(estimateSubDirHandle, 'items.json', estimateId);
+      await this.removeEntryIfExists(estimateSubDirHandle, this.METADATA_FILE_NAME , estimateId);
+      await this.removeEntryIfExists(estimateSubDirHandle, this.elementsDir, estimateId, { recursive: true });
+      return true;
+    } catch (err) {
+      console.error(`Failed to clean up estimate directory ${estimateId}:`, err);
+      return false;
+    }
+  }
+
+  /**
+   * Get estimate subdirectory, returning null if not found (instead of throwing)
+   * Helper for cleanup operations where missing directory is acceptable
+   */
+  private async getEstimateSubdirectory(
+    estimatesDirHandle: FileSystemDirectoryHandle,
+    estimateId: string
+  ): Promise<FileSystemDirectoryHandle | null> {
+    try {
+      return await estimatesDirHandle.getDirectoryHandle(estimateId);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        return null; // Directory doesn't exist - acceptable for cleanup
+      }
+      throw err; // Re-throw other errors (permissions, disk failures, etc.)
+    }
+  }
+
+  /**
+   * Remove a file or directory entry if it exists
+   * Non-existent entries are silently ignored (not an error for cleanup operations)
+   *
+   * @param dirHandle The directory containing the entry
+   * @param entryName Name of the file/directory to remove
+   * @param estimateId Estimate ID for logging context
+   * @param options Optional remove options (e.g., recursive for directories)
+   */
+  private async removeEntryIfExists(
+    dirHandle: FileSystemDirectoryHandle,
+    entryName: string,
+    estimateId: string,
+    options?: FileSystemRemoveOptions
+  ): Promise<void> {
+    try {
+      await dirHandle.removeEntry(entryName, options);
+    } catch (err) {
+      // File/directory doesn't exist - acceptable, not an error
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        return;
+      }
+      // Log other errors but don't throw (cleanup should be resilient)
+      console.warn(`Failed to remove ${entryName} for estimate ${estimateId}:`, err);
     }
   }
 
@@ -887,6 +963,57 @@ export class OPFSService {
 
       console.error(`Error deleting elements file for parent ${parentId} in estimate ${estimateId}:`, err);
       return false;
+    }
+  }
+
+  /**
+   * Save processing metadata to track when data was last processed
+   * Stored in: estimates/{estimateId}/metadata.json
+   *
+   * @param estimateId The ID of the estimate
+   * @param metadata Processing metadata containing checksums and timestamps
+   * @returns Promise<boolean> indicating whether the save was successful
+   */
+  async saveProcessingMetadata(estimateId: string, metadata: ProcessingMetadata): Promise<boolean> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
+      const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json', { create: true });
+
+      return this.writeJsonToFile(fileHandle, metadata, `metadata for estimate ${estimateId}`);
+    } catch (err) {
+      console.error(`Failed to save processing metadata for estimate ${estimateId}:`, err);
+      return false;
+    }
+  }
+
+  /**
+   * Load processing metadata to check if reprocessing is needed
+   * Stored in: estimates/{estimateId}/metadata.json
+   *
+   * @param estimateId The ID of the estimate
+   * @returns Promise<ProcessingMetadata | null> The metadata if it exists, null otherwise
+   */
+  async loadProcessingMetadata(estimateId: string): Promise<ProcessingMetadata | null> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+      const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json');
+
+      // Use the common file reading helper to handle compressed/uncompressed data
+      return await this.readJsonFromFile<ProcessingMetadata>(
+        fileHandle,
+        `processing metadata for estimate ${estimateId}`,
+        null
+      );
+    } catch (err) {
+      // Metadata not found is expected for first-time processing
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        console.debug(`No processing metadata found for estimate ${estimateId} - first time processing`);
+      } else {
+        console.warn(`Failed to load processing metadata for estimate ${estimateId}:`, err);
+      }
+      return null;
     }
   }
 }

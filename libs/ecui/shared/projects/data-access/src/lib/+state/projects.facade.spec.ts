@@ -11,13 +11,11 @@ import { ProjectsFacade } from './projects.facade';
 import {
   ClearProject,
   CreateProject,
-  GetFolderItems,
   GetProjectDetails,
   LoadConnectLicenses,
   LoadProjectTypes,
   ProjectsLoaded,
   SelectProject,
-  UpdateItemDescription,
   UpdateProject,
 } from './projects.actions';
 import { ProjectsState, Entity, initialProjectsState, projectsReducer, ECUI_PROJECTS_FEATURE_KEY } from './projects.reducer';
@@ -162,23 +160,6 @@ describe('ProjectsFacade', () => {
 
       facade.projectDetails('1');
       expect(dispatchSpy).toHaveBeenCalledWith(new GetProjectDetails('1'));
-    });
-
-    it('getFolderItems should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-      facade.getFolderItems('1', 'Item1');
-      expect(dispatchSpy).toHaveBeenCalledWith(new GetFolderItems('1', 'Item1'));
-    });
-
-    it('updateItem should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-      const item = new UpdateItemDesc();
-
-      facade.updateItem(item);
-      expect(dispatchSpy).toHaveBeenCalledWith(new UpdateItemDescription(item));
     });
   });
 });

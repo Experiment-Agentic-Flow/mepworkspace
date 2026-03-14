@@ -7,9 +7,9 @@
     [linkRoute]="'/manufacturers'"
   >
     <div class="manufacturers-list">
-      <ng-container *ngFor="let manufacturer of manufacturers">
+      @for (manufacturer of manufacturers; track manufacturer) {
         <mep-manufacturers-item [manufacturer]="manufacturer" [redirectLink]="redirectLink"></mep-manufacturers-item>
-      </ng-container>
+      }
     </div>
   </mep-header-wrapper>
 </div>

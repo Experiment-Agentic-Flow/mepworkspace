@@ -1,0 +1,10 @@
+<div class="materials-cell">
+  @for (material of displayMaterials; track material) {
+    <span class="material-chip" [style.background-color]="getMaterialColor(material)">
+      {{ material }}
+    </span>
+  }
+  @if (overflowCount > 0) {
+    <span class="overflow-chip">+{{ overflowCount }}</span>
+  }
+</div>

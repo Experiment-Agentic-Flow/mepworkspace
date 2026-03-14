@@ -5,5 +5,7 @@
     [gridOptions]="gridOptions"
   ></mep-applied-result-filter>
   <mep-grid id="priceFileProcessingListGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
-  <mep-price-file-upload *ngIf="isPriceFileUploadPopupVisible$ | async"></mep-price-file-upload>
+  @if (isPriceFileUploadPopupVisible$ | async) {
+    <mep-price-file-upload></mep-price-file-upload>
+  }
 </div>

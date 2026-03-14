@@ -1,4 +1,4 @@
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { createReducer, on } from '@ngrx/store';
 import * as Viewer3DActions from './viewer-3d.actions';
 
@@ -25,18 +25,15 @@ export const billOfMaterialsReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(
-    Viewer3DActions.getBillOfMaterialsSuccess,
-    (state, { billOfMaterials }) => ({
-      ...state,
-      billOfMaterials: billOfMaterials,
-      loading: false,
-      error: null,
-    })
-  ),
+  on(Viewer3DActions.getBillOfMaterialsSuccess, (state, { billOfMaterials }) => ({
+    ...state,
+    billOfMaterials: billOfMaterials,
+    loading: false,
+    error: null,
+  })),
   on(Viewer3DActions.getBillOfMaterialsFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
-  })),
+  }))
 );

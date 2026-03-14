@@ -5,6 +5,7 @@ export interface LoggerConfig {
   warn?: (...data: any[]) => void;
   error?: (message: string, err?: Error, extra?: Record<string, string | boolean | number>) => void;
   debug?: (...data: any[]) => void;
+  track?: (eventName: string, properties?: Record<string, any>) => void;
 }
 
 export const LOGGER_CONFIG = new InjectionToken<LoggerConfig>('LOGGER_CONFIG');
@@ -19,4 +20,5 @@ export class Logger implements LoggerConfig {
   warn = this.config?.warn || console.warn;
   error = this.config?.error || console.error;
   debug = this.config?.debug || console.debug;
+  track = this.config?.track || console.log;
 }

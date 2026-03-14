@@ -1,0 +1,46 @@
+.filter-panel-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem;
+  overflow-y: auto;
+  background: var(--panel-background, var(--fab-color-surface-primary));
+}
+
+.filter-sections {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+// filter-section-title styling now handled by modus-wc-input-label
+modus-wc-input-label {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--fab-color-border-default);
+}
+
+.filter-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  modus-wc-checkbox::part(label) {
+    font-size: 0.875rem;
+    color: var(--fab-color-text-primary);
+  }
+}
+
+.filter-actions {
+  padding-top: 1rem;
+  border-top: 1px solid var(--fab-color-border-default);
+  margin-top: auto;
+}
+
+// Dark mode handled automatically via --fab-* global variables

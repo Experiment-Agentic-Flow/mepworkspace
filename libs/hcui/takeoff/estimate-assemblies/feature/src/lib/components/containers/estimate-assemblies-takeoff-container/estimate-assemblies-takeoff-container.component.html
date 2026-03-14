@@ -4,7 +4,7 @@
     (takeoffSelectedEstimateAssembly)="onTakeoffContentSelected($event)"
   ></mep-estimate-assemblies-takeoff-grid>
 
-  <ng-container *ngIf="isTakeoffPanelVisible">
+  @if (isTakeoffPanelVisible) {
     <mep-assembly-takeoff-panel> </mep-assembly-takeoff-panel>
-  </ng-container>
+  }
 </div>

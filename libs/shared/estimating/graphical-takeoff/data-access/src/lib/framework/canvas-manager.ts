@@ -1,20 +1,21 @@
-import { Injectable, effect } from '@angular/core';
+import { Injectable, computed, effect, inject } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
   CalibrationKnownLength,
+  CircleStyle,
   CountTakeoffAnnotation,
   DrawingCompareConfig,
   ImageName,
   LATEST_ANNOTATION_VERSION,
   OrderDirection,
   SCALE_TO_BE_CALIBRATED_ID,
-  UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, getStyleOpacity } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
   MatchExtended,
@@ -24,11 +25,12 @@ import {
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasToolSource,
   DrawingViewport,
   FabricAnnotation,
+  FabricAutoCountTakeoffAnnotation,
   FabricNoteAnnotation,
   FabricReviewCircle,
   MODES,
@@ -37,6 +39,7 @@ import {
   patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
@@ -44,10 +47,12 @@ import { fabric } from 'fabric';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
+import { ColorUtilities } from '../utils/color-utilities';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
+import { StyleConstants } from './config/style-constants';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSaveProcessor } from './core/annotation-save-processor';
 import Calculate from './core/calculate';
@@ -67,11 +72,12 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
+import { TouchEventsHandler } from './events/touch-events.handler';
+import { TouchPanZoomEventsHandler } from './events/touch-pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
-import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
@@ -79,6 +85,38 @@ export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
   providedIn: 'root',
 })
 export class CanvasManager {
+  private readonly annotationObjectInfo = inject(AnnotationObjectInfo);
+  private readonly annotationObjectLoader = inject(AnnotationObjectLoader);
+  private readonly annotationsApi = inject(AnnotationsApi);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly calculate = inject(Calculate);
+  private readonly canvasBackgroundManager = inject(CanvasBackgroundManager);
+  private readonly canvasToolHandlersProvider = inject(CanvasToolHandlersProvider);
+  private readonly canvasToolsHandler = inject(CanvasToolsHandler);
+  private readonly connection = inject(Connection);
+  private readonly cursorEventsHandler = inject(CursorEventsHandler);
+  private readonly decoration = inject(Decoration);
+  private readonly dialogService = inject(MepDialogService);
+  private readonly drawingCompareProcessor = inject(DrawingCompareProcessor);
+  private readonly drawingsApi = inject(DrawingsApi);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly keyboardEventsHandler = inject(KeyboardEventsHandler);
+  private readonly logger = inject(Logger);
+  private readonly objectEventsHandler = inject(ObjectEventsHandler);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly panZoomEventsHandler = inject(PanZoomEventsHandler);
+  private readonly patternUtils = inject(PatternUtils);
+  private readonly requestUtils = inject(RequestUtils);
+  private readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
+  private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
+  private readonly sharedUserCompanySettingsApi = inject(SharedUserCompanySettingsApi);
+  private readonly touchEventsHandler = inject(TouchEventsHandler);
+  private readonly touchPanZoomEventsHandler = inject(TouchPanZoomEventsHandler);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
+
   private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
 
   private readonly backgroundFilterFunc$ = this.activeOverlayColorSubject$.pipe(
@@ -102,41 +140,11 @@ export class CanvasManager {
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
 
-  constructor(
-    fabricExtensionsService: FabricExtensionsService,
-    private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationObjectLoader: AnnotationObjectLoader,
-    private annotationsApi: AnnotationsApi,
-    private calculate: Calculate,
-    private canvasBackgroundManager: CanvasBackgroundManager,
-    private canvasStyleMapper: CanvasStyleMapper,
-    private canvasToolHandlersProvider: CanvasToolHandlersProvider,
-    private canvasToolsHandler: CanvasToolsHandler,
-    private connection: Connection,
-    private cursorEventsHandler: CursorEventsHandler,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private decoration: Decoration,
-    private dialogService: MepDialogService,
-    private drawingCompareProcessor: DrawingCompareProcessor,
-    private drawingsApi: DrawingsApi,
-    private fabricAnnotationConverter: FabricAnnotationConverter,
-    private keyboardEventsHandler: KeyboardEventsHandler,
-    private logger: Logger,
-    private objectEventsHandler: ObjectEventsHandler,
-    private objectFactory: ObjectFactory,
-    private panZoomEventsHandler: PanZoomEventsHandler,
-    private patternUtils: PatternUtils,
-    private requestUtils: RequestUtils,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
-    private translocoService: TranslocoService,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    fabricExtensionsService.initialize();
+  constructor() {
+    inject(FabricExtensionsService).initialize();
 
     effect(() => {
-      const tool = sharedGraphicalTakeoffFacade.canvasTool();
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       const secondarySearchArea =
         tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch
           ? tool.secondarySearchArea
@@ -147,14 +155,14 @@ export class CanvasManager {
     });
 
     effect(() => {
-      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+      const toolActive = Boolean(this.sharedGraphicalTakeoffFacade.canvasTool());
       if (toolActive) {
         this.clearSelection();
       }
     });
 
     effect(() => {
-      sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
+      this.sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
 
       this.setAllObjectsSelectionBehavior();
     });
@@ -164,12 +172,40 @@ export class CanvasManager {
     });
 
     effect(() => {
-      Config.showPointText = sharedGraphicalTakeoffFacade.pointText();
+      Config.showPointText = this.sharedGraphicalTakeoffFacade.pointText();
 
       const objects = ActiveCanvas.canvas?.getObjects();
       if (objects?.length > 0) {
         this.bindObjectDecorations();
         ActiveCanvas.canvas.requestRenderAll();
+      }
+    });
+
+    const toolIsFreehandHighlighter = computed(
+      () => this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.freehandHighlighter
+    );
+    const toolIsPen = computed(() => this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.pen);
+
+    effect(() => {
+      if (this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
+        ActiveCanvas.foregroundCanvas.isDrawingMode =
+          this.sharedGraphicalTakeoffFacade.canvasMode() !== MODES.pan && (toolIsPen() || toolIsFreehandHighlighter());
+      }
+    });
+
+    effect(() => {
+      if (this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
+        const style = this.annotationStylesApi.activeStyle();
+
+        ActiveCanvas.foregroundCanvas.freeDrawingBrush.color = ColorUtilities.convertHexToRGBA(
+          toolIsFreehandHighlighter() ? style.highlighterColor : style.lineColor,
+          toolIsFreehandHighlighter()
+            ? StyleConstants.STYLE_OPTIONS.highlighterOpacity
+            : StyleConstants.STYLE_OPTIONS.penOpacity
+        );
+        ActiveCanvas.foregroundCanvas.freeDrawingBrush.width = toolIsFreehandHighlighter()
+          ? style.highlighterWidth
+          : style.strokeWidth;
       }
     });
   }
@@ -269,7 +305,12 @@ export class CanvasManager {
     this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindDocumentEvents();
     this.cursorEventsHandler.bindCursorEvents();
-    this.panZoomEventsHandler.bindPanZoomEvents();
+    if (this.sharedGraphicalTakeoffFeatures.touch()) {
+      this.touchEventsHandler.bindTouchLongPressContextMenu();
+      this.touchPanZoomEventsHandler.bindTouchPanZoomEvents();
+    } else {
+      this.panZoomEventsHandler.bindPanZoomEvents();
+    }
 
     this.bindTools();
 
@@ -653,36 +694,6 @@ export class CanvasManager {
     return true;
   }
 
-  /**
-   * Converts json annotation objects into fabric objects
-   */
-  enlivenObjects(annotations: UngroupedAnnotation[]) {
-    const enlivenedObjects = [];
-    annotations.forEach((obj) => {
-      try {
-        if (!obj || !obj.type) {
-          throw new Error('The type of the object to be enlivened is falsy.');
-        }
-
-        const klass = fabric.util.getKlass(obj.type, undefined);
-        klass.fromObject(obj, function (enlivened, error) {
-          if (error) {
-            throw error;
-          }
-          if (!enlivened) {
-            throw new Error('Enlivened object is falsy.');
-          }
-
-          enlivenedObjects.push(enlivened);
-        });
-      } catch (err) {
-        this.logger.error('Failed to enliven deserialized annotation object.', err);
-      }
-    });
-
-    return enlivenedObjects;
-  }
-
   private setAllObjectsSpecialStyle() {
     const objects = ActiveCanvas.canvas.getObjects();
 
@@ -704,21 +715,6 @@ export class CanvasManager {
       ...takeoffInProgress,
       isLinkToEstimatingStep: false,
     });
-  }
-
-  //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
-  pauseActiveTool() {
-    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (tool && 'paused' in tool) {
-      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: true }, false);
-    }
-  }
-
-  resumeActiveTool() {
-    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (tool && 'paused' in tool) {
-      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: false }, false);
-    }
   }
 
   private panAndZoomToSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
@@ -749,7 +745,7 @@ export class CanvasManager {
       return;
     }
 
-    let objectsToSave = [];
+    let objectsToSave: FabricAnnotation[] = [];
     let canSave = false;
 
     const objectGroup = Selector.getObjectGroup(properties.groupId);
@@ -829,8 +825,8 @@ export class CanvasManager {
     objects.forEach((obj) => ActiveCanvas.canvas.bringToFront(obj));
   }
 
-  changeAnnotationZOrder(object, direction: OrderDirection) {
-    let changeOrderFuncName;
+  changeAnnotationZOrder(object: FabricAnnotation, direction: OrderDirection) {
+    let changeOrderFuncName: 'bringForward' | 'sendBackwards' | 'bringToFront' | 'sendToBack';
     switch (direction) {
       case 'forward':
         changeOrderFuncName = 'bringForward';
@@ -897,7 +893,6 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
-    this.resumeActiveTool();
   }
 
   undoInRun() {
@@ -976,14 +971,25 @@ export class CanvasManager {
   drawSearchResults(results: ResultsToDraw) {
     const matches = results.matches;
 
-    const options: any = this.canvasStyleMapper.mapToCanvasProperties(results.style);
-    options.searchId = results.searchId;
-    options.groupId = ObjectUtils.generateGuid();
-    options.groupType = 'searchResults';
-    options.ordinal = 0;
-    options.version = LATEST_ANNOTATION_VERSION;
-    options.layerId = results.layerId;
-    options.customDescription = results.annotationDescription;
+    const style = results.style;
+    const options: Partial<FabricAutoCountTakeoffAnnotation> = {
+      baseFill: style.fillColor,
+      baseStroke: style.lineColor,
+      strokeWidth: style.strokeWidth,
+      baseVertexStroke: style.pointColor,
+      styleId: style.id,
+      circleStyle: style.pointStyle as CircleStyle,
+      radius: style.pointSize,
+      pointText: style.pointText,
+      opacity: getStyleOpacity(style),
+      symbolPointId: style.symbolPointId,
+      groupId: ObjectUtils.generateGuid(),
+      groupType: AnnotationGroupType.autoCountTakeoff,
+      ordinal: 0,
+      version: LATEST_ANNOTATION_VERSION,
+      layerId: results.layerId,
+      customDescription: results.annotationDescription,
+    };
 
     if (this.sharedGraphicalTakeoffFacade.takeoffInProgress()) {
       options.takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId;
@@ -1035,7 +1041,7 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = LATEST_ANNOTATION_VERSION;
 
-    const reviewAnnotations = [];
+    const reviewAnnotations: FabricReviewCircle[] = [];
     matches.forEach((match) => {
       if (match.counted) {
         options.selected = false;

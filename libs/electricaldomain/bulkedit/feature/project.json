@@ -1,0 +1,10 @@
+{
+  "name": "electricaldomain-bulkedit-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/bulkedit/feature/src",
+  "prefix": "lib",
+  "tags": ["scope:electricaldomain", "type:feature"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project electricaldomain-bulkedit-feature --web",
+  "targets": {}
+}

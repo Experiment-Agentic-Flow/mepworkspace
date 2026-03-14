@@ -1,24 +1,17 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { LoadDiversityComponent } from '../load-diversity/load-diversity.component';
 import { LoadEarthFaultDisconnectionLimitComponent } from '../load-earth-fault-disconnection-limit/load-earth-fault-disconnection-limit.component';
 import { LoadLoadingComponent } from '../load-loading/load-loading.component';
-import { LoadTypeComponent } from "../load-type/load-type.component";
+import { LoadTypeComponent } from '../load-type/load-type.component';
 
 @Component({
-    selector: 'mep-load-details',
-    templateUrl: './load-details.component.html',
-    styleUrls: ['./load-details.component.scss', '../../../../../../common/styles/common.styles.scss'],
-    imports: [
-        CommonModule,
-        LoadDiversityComponent,
-        LoadEarthFaultDisconnectionLimitComponent,
-        LoadLoadingComponent,
-        LoadTypeComponent,
-    ]
+  selector: 'mep-load-details',
+  templateUrl: './load-details.component.html',
+  styleUrls: ['./load-details.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  imports: [LoadDiversityComponent, LoadEarthFaultDisconnectionLimitComponent, LoadLoadingComponent, LoadTypeComponent],
 })
 export class LoadDetailsComponent implements OnInit {
   constructor() {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 }

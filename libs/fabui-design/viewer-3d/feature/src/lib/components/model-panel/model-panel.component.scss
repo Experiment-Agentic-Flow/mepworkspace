@@ -1,0 +1,194 @@
+:host {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1001;
+  pointer-events: none;
+  overflow: visible;
+  width: fit-content;
+}
+
+/* Position-specific host positioning */
+:host(.position-left) {
+  left: 0;
+  right: auto;
+}
+
+:host(.position-right) {
+  right: 0;
+  left: auto;
+}
+
+/* ── Fixed-toolbar layout ───────────────────────────── */
+:host .fixed-toolbar-layout {
+  display: flex;
+  height: 100%;
+  pointer-events: none;
+  position: relative;
+  z-index: 1001;
+}
+
+/* Right: toolbar at right edge, panel opens leftward
+   DOM: [toolbar][panel-slider] → row-reverse so panel sits left of toolbar */
+:host .fixed-toolbar-layout.position-right {
+  flex-direction: row-reverse;
+}
+
+/* Left: toolbar at left edge, panel opens rightward
+   DOM: [toolbar][panel-slider] → row (natural order) */
+:host .fixed-toolbar-layout.position-left {
+  flex-direction: row;
+}
+
+/* Toolbar wrapper — stays put, never translates */
+:host .toolbar-wrapper {
+  position: relative;
+  height: 100%;
+  flex-shrink: 0;
+  z-index: 1002;
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+}
+
+/* Toolbar shadow when panel is collapsed (matches sidenav) */
+:host .position-right .toolbar-wrapper {
+  box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08);
+}
+:host .position-left .toolbar-wrapper {
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08);
+}
+/* Hide toolbar shadow when panel is open (panel takes over) */
+:host .panel-open .toolbar-wrapper {
+  box-shadow: none;
+}
+
+/* Panel slider — animates width between 0 and panelWidth */
+:host .panel-slider {
+  height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  display: flex;
+}
+
+/* Right-docked: panel content anchored to right edge (toolbar side),
+   reveal expands leftward */
+:host .position-right .panel-slider {
+  justify-content: flex-end;
+}
+
+/* Left-docked: panel content anchored to left edge (toolbar side),
+   reveal expands rightward (default) */
+:host .position-left .panel-slider {
+  justify-content: flex-start;
+}
+
+/* Panel shadow handled by fabui-side-panel component */
+
+:host .panel-slider.animations-enabled {
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+}
+
+:host .panel-slider.closing {
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
+}
+
+/* After open animation completes, allow overflow so resize handle is accessible
+   and disable transitions so resize width changes apply instantly */
+:host .panel-slider.fully-open {
+  overflow: visible;
+  transition: none !important;
+}
+
+:host .panel-area {
+  height: 100%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  min-width: inherit;
+}
+
+/* Desktop panel styles */
+:host .panel-slider fabui-side-panel {
+  position: relative !important;
+  height: 100%;
+}
+
+/* Child component styling — ::ng-deep required to pierce into fabui-side-panel internals */
+:host ::ng-deep .panel-slider .fabui-side-panel {
+  position: relative !important;
+  animation: none !important;
+  z-index: 1001 !important;
+  height: 100% !important;
+}
+
+/* Mobile sheet mode styling — ::ng-deep required to pierce into fabui-side-panel internals */
+:host ::ng-deep .fabui-side-panel.mode-sheet {
+  position: fixed !important;
+  animation: slideInSheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) both !important;
+
+  &.closing {
+    animation: slideOutSheet 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+  }
+
+  &.sheet-dragging {
+    animation: none !important;
+  }
+}
+
+/* Mobile FAB toolbar positioning */
+:host .mobile-fab-toolbar {
+  z-index: 1040;
+  pointer-events: auto !important;
+}
+
+/* Mobile FAB toolbar styling — ::ng-deep required to pierce into fabui-floating-toolbar internals */
+:host ::ng-deep .mobile-fab-toolbar .floating-toolbar {
+  pointer-events: auto !important;
+}
+
+:host ::ng-deep .mobile-fab-toolbar .toolbar-item {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+:host fabui-side-panel.mode-sheet {
+  z-index: 1050;
+}
+
+/* Wrapper for panel content — positions the dropdown overlay */
+:host .panel-content-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+}
+
+/* Sheet animation keyframes */
+@keyframes slideInSheet {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutSheet {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}

@@ -23,7 +23,7 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
       [attr.data-test-field]="cell.column.dataField"
       [title]="getCellTooltip(cell)"
       [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell),
+        'cell-value-manually-changed': isCellManuallyChanged(cell)
       }"
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"
@@ -67,21 +67,30 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
   showCellNotification = (cell: { data?: any; column?: Column }) => {
     if (cell.column.dataField === 'labor') {
       // Skip notifications for designation items in specific fields
-      if (cell.data?.isDesignation && (!this.isDesignationsEditPriceLaborEnabled() || cell.data.assemblyType !== AssemblyType.Count)) return;
+      if (
+        cell.data?.isDesignation &&
+        (!this.isDesignationsEditPriceLaborEnabled() || cell.data.assemblyType !== AssemblyType.Count)
+      )
+        return;
       if (cell.data.laborManuallyChanged) {
-        return this.showLaborCellNotification();
+        return this.createUserModifiedLaborNotification();
       }
-      return this.showMissingValueCellNotification(cell);
+      if (!(cell.data[cell.column.dataField] > 0)) {
+        return this.createMissingValueCellNotification();
+      }
     }
   };
 
-  private showMissingValueCellNotification(cell) {
+  private createMissingValueCellNotification() {
     const notification = amberCellNotificationOption();
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    notification.tooltip = this.translocoService.translateObject(
+      `${featureScopeName}.notifications.missingLaborTooltip`
+    );
+    notification.visible = true;
     return notification;
   }
 
-  private showLaborCellNotification() {
+  private createUserModifiedLaborNotification() {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/user-icon.svg',

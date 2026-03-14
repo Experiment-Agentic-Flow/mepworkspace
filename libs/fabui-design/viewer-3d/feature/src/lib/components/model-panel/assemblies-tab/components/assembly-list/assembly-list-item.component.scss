@@ -1,0 +1,131 @@
+.assembly-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--fab-color-border-default);
+
+  &:hover {
+    background: var(--fab-color-surface-page);
+    border-color: var(--fab-color-border-default);
+
+    .assembly-actions {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    .assembly-name {
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+
+  &.focused {
+    border-color: transparent;
+  }
+
+  &.colorized {
+    .color-indicator {
+      box-shadow:
+        0 0 0 2px var(--fab-color-surface-primary),
+        0 0 0 4px var(--modus-primary, #0063a3);
+    }
+  }
+
+  &.highlighted {
+    animation: highlight-pulse 2s ease-out;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+  }
+}
+
+@keyframes highlight-pulse {
+  0% {
+    background: var(--modus-wc-color-success-pale, #e0f2e9);
+    border-color: var(--modus-wc-color-success, #1e8a44);
+    box-shadow: 0 0 0 2px rgba(30, 138, 68, 0.25);
+  }
+  60% {
+    background: var(--modus-wc-color-success-pale, #e0f2e9);
+    border-color: var(--modus-wc-color-success, #1e8a44);
+    box-shadow: 0 0 0 2px rgba(30, 138, 68, 0.15);
+  }
+  100% {
+    background: var(--fab-color-surface-primary);
+    border-color: var(--fab-color-border-default);
+    box-shadow: none;
+  }
+}
+
+.color-indicator {
+  width: 8px;
+  height: 36px;
+  border-radius: var(--fab-radius-sm);
+  flex-shrink: 0;
+  transition: box-shadow 0.2s ease;
+}
+
+.assembly-info {
+  flex: 1;
+  min-width: 0;
+
+  .assembly-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--fab-color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+
+  .assembly-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .part-count {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--fab-color-text-secondary);
+
+      .modus-icons {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+.assembly-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  // Buttons use size="xs" — no size token overrides needed
+}
+
+// Delete confirmation modal styles
+.delete-warning {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--fab-color-text-secondary);
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+// Dark mode handled automatically via --fab-* global variables

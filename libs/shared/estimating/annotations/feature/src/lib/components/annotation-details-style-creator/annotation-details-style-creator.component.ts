@@ -17,7 +17,7 @@ import { map, take } from 'rxjs/operators';
   selector: 'mep-annotation-details-style-creator',
   templateUrl: './annotation-details-style-creator.component.html',
   styleUrls: ['./annotation-details-style-creator.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationDetailsStyleCreator {
   isStyleCreationModalVisible = false;
@@ -25,7 +25,10 @@ export class AnnotationDetailsStyleCreator {
   newStyleCreatedName = '';
   private defaultStyle: Style;
 
-  constructor(private stylesFacade: StylesFacade, private annotationsFacade: AnnotationsFacade) {}
+  constructor(
+    private stylesFacade: StylesFacade,
+    private annotationsFacade: AnnotationsFacade
+  ) {}
 
   openStyleCreationModal() {
     this.isStyleCreationModalVisible = true;
@@ -159,7 +162,6 @@ export class AnnotationDetailsStyleCreator {
     }
     if ('opacity' in annotation && annotation.opacity) {
       result.transparency = this.convertOpacityToTransparency(annotation.opacity);
-      result.opacity = annotation.opacity;
     }
     if ('baseVertexStroke' in annotation && annotation.baseVertexStroke) {
       result.pointColor = annotation.baseVertexStroke;

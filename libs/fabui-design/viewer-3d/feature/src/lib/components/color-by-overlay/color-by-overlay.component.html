@@ -1,0 +1,10 @@
+<div class="color-by-overlay">
+  <modus-wc-select
+    aria-label="Color by"
+    [options]="selectOptions"
+    [value]="colorByMode()"
+    size="md"
+    (inputChange)="onSelectionChange($event)"
+  >
+  </modus-wc-select>
+</div>

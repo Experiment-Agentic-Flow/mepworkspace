@@ -77,17 +77,14 @@ namespace liveCount_e2e.Steps.Settings
       _keyboardShortcutPage.WaitForKeyboardShortcutsTable();
       _keyboardShortcutPage.ClickResetToDefaultsButton();
       _keyboardShortcutPage.ClickSaveButton();
-      _waitHelper.PowerNap("large");
       Assert.Equal(defaultShortCutKeys, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
     }
 
     [Then(@"the estimator sets the shortcut keys to default")]
     public void ThenTheEstimatorSetsTheShortcutKeysToDefault()
     {
-      _waitHelper.PowerNap();
       _keyboardShortcutPage.ClickResetToDefaultsButton();
       _keyboardShortcutPage.ClickSaveButton();
-      _waitHelper.PowerNap("large");
       Assert.Equal(defaultShortCutKeys, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
     }
 
@@ -97,7 +94,6 @@ namespace liveCount_e2e.Steps.Settings
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _keyboardShortcutPage.ClickKeyboardShortcutsLink();
       _keyboardShortcutPage.WaitForKeyboardShortcutsTable();
-      _waitHelper.PowerNap();
       _keyboardShortcutPage.ClickKeyboardShortcutsTextField(0);
       _keyboardShortcutPage.SendKeysKeyboardShortcutsTextField("a", 0);
       Assert.Equal("Shortcut is already assigned", _keyboardShortcutPage.ReturnTextKeyboardShortcutsDuplicateName());
@@ -114,7 +110,6 @@ namespace liveCount_e2e.Steps.Settings
     public void WhenTheEstimatorVerifiesTheCanvasCustomKeyboardShortcutList()
     {
       _headerPage.ClickGoBackLink();
-      _waitHelper.PowerNap("medium");
       _canvasAnnotatonHelper.LaunchCanvasKeyboardShortCutList();
       // Equality assert with HashSet to ignore order
       // source of info : https://xunit.net/docs/hash-sets-vs-linear-containers

@@ -9,11 +9,13 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 
-import { AptrinsicService } from '../../../../../../shared/platform/gainsight/util/src';
-import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { selectRouterStateUrl } from 'libs/electricaldomain/common/data-access/src/lib/+state/common.selectors';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
@@ -21,8 +23,8 @@ import { ProtectivedeviceEffects } from './protectivedevice.effects';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
 
-jest.mock('../../../../../../shared/platform/gainsight/util/src', () => ({
-    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
 }));
 
 describe('ProtectivedeviceEffects', () => {
@@ -38,6 +40,7 @@ describe('ProtectivedeviceEffects', () => {
   let webViewService: WebViewService;
   let subscription: Subscription;
   let aptrinsicService: jest.Mocked<AptrinsicService>;
+  let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
 
   let deviceCombination: DeviceCombination | undefined;
   let deviceCombinationSubject: BehaviorSubject<DeviceCombination | undefined>;
@@ -59,6 +62,10 @@ describe('ProtectivedeviceEffects', () => {
     aptrinsicService = {
         aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
+    uiConfigReaderService = {
+        getClientConfiguration: jest.fn()
+    } as unknown as jest.Mocked<UiConfigReaderService>;
+
     facade = {
       deviceCombination$: deviceCombinationSubject.asObservable(),
     };
@@ -75,6 +82,7 @@ describe('ProtectivedeviceEffects', () => {
         { provide: ProtectivedeviceFacade, useValue: facade },
         { provide: ProtectivedeviceService, useValue: service },
         { provide: AptrinsicService, useValue: aptrinsicService },
+        { provide: UiConfigReaderService, useValue: uiConfigReaderService },
         ProtectivedeviceDataAccessConfig
       ]
     });
@@ -218,11 +226,49 @@ describe('ProtectivedeviceEffects', () => {
       const response = {} as ApplyResponse;
       const outcome = ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response });
       const expected = cold('b', { b: outcome });
+      uiConfigReaderService.getClientConfiguration.mockReturnValue('TestApp');
 
       actions$ = hot('a', { a: action });
       service.applyCombinationChanges = jest.fn(() => cold('a', { a: response }));
 
       expect(effects.applyCombinationChanges$).toBeObservable(expected);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+          EVENT_ED_APPLY_BUTTON_PRESSED,
+          expect.objectContaining({
+            AppName: 'TestApp',
+            ComponentId: ownerId,
+            ComponentType: 'Protective Device',
+          })
+        );
+    });
+
+    it('applyCombinationChanges -> should build aptrinsicParams with TriggeredFrom when provided', () => {
+      deviceCombination = {} as DeviceCombination;
+      deviceCombinationSubject.next(deviceCombination);
+      const action = ProtectivedeviceActions.applyCombinationChanges({
+        projectId,
+        ownerId,
+        locationId,
+        triggeredFrom: 'Custom Trigger',
+      });
+      const response = {} as ApplyResponse;
+      const outcome = ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response });
+      const expected = cold('b', { b: outcome });
+      uiConfigReaderService.getClientConfiguration.mockReturnValue('TestApp');
+
+      actions$ = hot('a', { a: action });
+      service.applyCombinationChanges = jest.fn(() => cold('a', { a: response }));
+
+      expect(effects.applyCombinationChanges$).toBeObservable(expected);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+          EVENT_ED_APPLY_BUTTON_PRESSED,
+          expect.objectContaining({
+            AppName: 'TestApp',
+            ComponentId: ownerId,
+            ComponentType: 'Protective Device',
+            TriggeredFrom: 'Custom Trigger',
+          })
+        );
     });
 
     it('applyCombinationChanges -> should return a failure action on error', () => {

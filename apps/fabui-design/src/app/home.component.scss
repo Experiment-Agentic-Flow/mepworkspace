@@ -1,0 +1,28 @@
+@use 'trimbleThemes/theme.scss' as *;
+@use 'page-header' as *;
+
+.page-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 1.5rem 2rem 3rem 2rem;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.page-header {
+  @include page-header;
+}
+
+.content {
+  p {
+    color: var(--modus-wc-color-base-content, #252a2e);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+    padding-bottom: 3rem;
+  }
+}

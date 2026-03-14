@@ -1,11 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
-import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SidePanelComponent } from './side-panel/side-panel.component';
+import { map, tap } from 'rxjs';
 
 /**
  * Viewer 3D Component
@@ -15,11 +15,7 @@ import { SidePanelComponent } from './side-panel/side-panel.component';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    SidePanelComponent, // Must be standalone: true in its @Component decorator
-  ],
+  imports: [TranslocoModule, SidePanelComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -35,27 +31,21 @@ export class Viewer3DComponent implements OnInit {
   public readonly viewer3DFacade = inject(Viewer3DFacade);
 
   // Signals for component state
-  billOfMaterials = signal<BOMItem[]>([]);
-  loading = signal(false);
-
-  constructor() {
-    // Subscribe to bill of materials data
-    this.viewer3DFacade.billOfMaterials$
-      .pipe(takeUntilDestroyed())
-      .subscribe((billOfMaterials) => {
-        this.billOfMaterials.set(billOfMaterials);
-      });
-
-    // Subscribe to loading state
-    this.viewer3DFacade.loading$
-      .pipe(takeUntilDestroyed())
-      .subscribe((loading: boolean) => {
-        this.loading.set(loading);
-      });
-  }
+  public readonly billOfMaterials = toSignal(this.viewer3DFacade.billOfMaterials$, {
+    initialValue: [] as BOMItem[],
+  });
+  public readonly loading = toSignal(this.viewer3DFacade.loading$, { initialValue: false });
+  public readonly error = toSignal(this.viewer3DFacade.error$.pipe(map((error) => error?.message ?? null)), {
+    initialValue: null,
+  });
 
   ngOnInit(): void {
     // Load bill of materials on init
+    this.viewer3DFacade.getBillOfMaterials();
+  }
+
+  onRetryOrRefresh() {
+    // Load bill of materials on retry/refresh
     this.viewer3DFacade.getBillOfMaterials();
   }
 }

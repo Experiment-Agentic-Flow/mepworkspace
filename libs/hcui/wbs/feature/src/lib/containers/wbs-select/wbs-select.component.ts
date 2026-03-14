@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
@@ -7,10 +6,10 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { FormGroup } from '@angular/forms';
 
 @Component({
-    selector: 'mep-wbs-select',
-    imports: [CommonModule, TranslocoModule, WbsTagSelectComponent],
-    templateUrl: './wbs-select.component.html',
-    styleUrl: './wbs-select.component.scss'
+  selector: 'mep-wbs-select',
+  imports: [TranslocoModule, WbsTagSelectComponent],
+  templateUrl: './wbs-select.component.html',
+  styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);

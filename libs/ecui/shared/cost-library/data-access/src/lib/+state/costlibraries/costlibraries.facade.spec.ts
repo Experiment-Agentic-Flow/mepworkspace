@@ -11,7 +11,6 @@ import { CostLibrariesFacade } from './costlibraries.facade';
 import {
   CostLibrariesLoaded,
   CreateCostLibrary,
-  GetLibraryForSpreadsheet,
   DeleteCostLibrary,
   UpdateCostLibrary,
   LoadCostLibrariesWithCostCenters,
@@ -159,14 +158,6 @@ describe(CostLibrariesFacade.name, () => {
       const costLibrary = createCostlibraries('Product-AAA');
       facade.createCostLibrary(costLibrary);
       expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostLibrary(costLibrary));
-    });
-
-    it('getLibraryForSpreadsheet should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-      facade.getLibraryForSpreadsheet('1');
-      expect(dispatchSpy).toHaveBeenCalledWith(new GetLibraryForSpreadsheet('1'));
     });
 
     it('deleteCostLibrary should dispatch appropriate action', () => {

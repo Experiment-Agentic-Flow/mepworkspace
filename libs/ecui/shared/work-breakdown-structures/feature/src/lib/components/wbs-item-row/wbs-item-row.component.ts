@@ -582,7 +582,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       wbs.isExpanded = false;
     });
 
-    const wbsTypeLevel = this.wbsTypes[this.wbsRow.levelNumber];
+    const currentLevel = this.wbsRow?.levelNumber ?? 0;
+    const wbsTypeLevel = this.wbsTypes[currentLevel];
     const wbsItem = new WbsItem();
     wbsItem.id = FieldUtils.createGuidString();
     wbsItem.wbsType = wbsTypeLevel;
@@ -592,7 +593,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     wbsRow.editingWbsRowParent = this.wbsRow;
     wbsRow.isRowSelected = true;
     wbsRow.isNewWbsRow = true;
-    wbsRow.levelNumber = this.wbsRow.levelNumber + 1;
+    wbsRow.levelNumber = currentLevel + 1;
     this.wbsRow.children.push(wbsRow);
     this.allWbsRows.push(wbsRow);
     EditingWbsRow.errorId = 'new';
@@ -614,7 +615,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   getRowPadding(wbsRow: EditingWbsRow): number {
-    const rowLevel = wbsRow ? wbsRow.levelNumber : 1;
+    const rowLevel = typeof wbsRow?.levelNumber === 'number' ? wbsRow.levelNumber : 0;
     const indent = rowLevel + 1; // why + 1 and not -1? The level number is one-based, would expect - 1
     return indent * 6;
   }

@@ -1,0 +1,346 @@
+<div class="content-section">
+  <div class="section-title">
+    <div>
+      <h2>Shop Structure</h2>
+      <p class="section-description">
+        Configure your workshop hierarchy: workshops, departments, stations, and equipment
+      </p>
+    </div>
+    <modus-wc-button color="primary" [fullWidth]="isMobileViewport()" (buttonClick)="onAddWorkshop()">
+      Add Workshop
+    </modus-wc-button>
+  </div>
+  <div class="shop-structure">
+    @if (shopLoading()) {
+      <div class="loading-state">
+        <p>Loading shop structure...</p>
+      </div>
+    } @else {
+      <div class="tree-view">
+        @for (workshopNode of treeData(); track workshopNode.workshop.id) {
+          <div class="tree-node workshop-node">
+            <div class="node-header">
+              <div class="node-left">
+                <modus-wc-button
+                  class="expand-button"
+                  variant="borderless"
+                  color="tertiary"
+                  size="xs"
+                  shape="square"
+                  [attr.aria-label]="workshopNode.isExpanded ? 'Collapse workshop' : 'Expand workshop'"
+                  (buttonClick)="toggleWorkshop(workshopNode)"
+                >
+                  <modus-wc-icon
+                    [name]="workshopNode.isExpanded ? 'expand_more' : 'chevron_right'"
+                    size="sm"
+                  ></modus-wc-icon>
+                </modus-wc-button>
+                <modus-wc-icon name="warehouse" size="sm" class="node-icon workshop-icon"></modus-wc-icon>
+                @if (workshopNode.isEditing) {
+                  <modus-wc-text-input
+                    #workshopNameInput
+                    class="node-name-input"
+                    [value]="workshopNode.workshop.name"
+                    size="sm"
+                    (keydown.enter)="onSaveWorkshop(workshopNode, workshopNameInput.value)"
+                    (keydown.escape)="onCancelWorkshop(workshopNode)"
+                  >
+                  </modus-wc-text-input>
+                } @else {
+                  <modus-wc-tooltip content="Click to edit">
+                    <span class="node-name editable" (click)="onEditWorkshop(workshopNode.workshop, workshopNode)">
+                      {{ workshopNode.workshop.name }}
+                    </span>
+                  </modus-wc-tooltip>
+                }
+              </div>
+              <div class="node-actions">
+                @if (workshopNode.isEditing) {
+                  <modus-wc-button
+                    class="icon-button success"
+                    variant="borderless"
+                    color="success"
+                    size="xs"
+                    shape="square"
+                    aria-label="Save"
+                    title="Save"
+                    (buttonClick)="onSaveWorkshop(workshopNode, workshopNameInput.value)"
+                  >
+                    <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                  <modus-wc-button
+                    class="icon-button"
+                    variant="borderless"
+                    color="tertiary"
+                    size="xs"
+                    shape="square"
+                    aria-label="Cancel"
+                    title="Cancel"
+                    (buttonClick)="onCancelWorkshop(workshopNode)"
+                  >
+                    <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                } @else {
+                  <modus-wc-button
+                    class="icon-button"
+                    variant="borderless"
+                    color="tertiary"
+                    size="xs"
+                    shape="square"
+                    aria-label="Add Department"
+                    title="Add Department"
+                    (buttonClick)="onAddDepartment(workshopNode.workshop, workshopNode)"
+                  >
+                    <modus-wc-icon name="add" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                  <modus-wc-button
+                    class="icon-button"
+                    variant="borderless"
+                    color="tertiary"
+                    size="xs"
+                    shape="square"
+                    aria-label="Edit Workshop"
+                    title="Edit Workshop"
+                    (buttonClick)="onEditWorkshop(workshopNode.workshop, workshopNode)"
+                  >
+                    <modus-wc-icon name="edit" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                  <modus-wc-button
+                    class="icon-button danger"
+                    variant="borderless"
+                    color="danger"
+                    size="xs"
+                    shape="square"
+                    aria-label="Delete Workshop"
+                    title="Delete Workshop"
+                    (buttonClick)="onDeleteWorkshop(workshopNode.workshop)"
+                  >
+                    <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
+                }
+              </div>
+            </div>
+            @if (workshopNode.isExpanded) {
+              <div class="node-children">
+                @for (departmentNode of workshopNode.departments; track departmentNode.department.id) {
+                  <div class="tree-node department-node">
+                    <div class="node-header">
+                      <div class="node-left">
+                        <modus-wc-button
+                          class="expand-button"
+                          variant="borderless"
+                          color="tertiary"
+                          size="xs"
+                          shape="square"
+                          [attr.aria-label]="departmentNode.isExpanded ? 'Collapse department' : 'Expand department'"
+                          (buttonClick)="toggleDepartment(departmentNode)"
+                        >
+                          <modus-wc-icon
+                            [name]="departmentNode.isExpanded ? 'expand_more' : 'chevron_right'"
+                            size="sm"
+                          ></modus-wc-icon>
+                        </modus-wc-button>
+                        <modus-wc-icon name="category" size="sm" class="node-icon department-icon"></modus-wc-icon>
+                        @if (departmentNode.isEditing) {
+                          <modus-wc-text-input
+                            #deptNameInput
+                            class="node-name-input"
+                            [value]="departmentNode.department.name"
+                            size="sm"
+                            (keydown.enter)="onSaveDepartment(departmentNode, deptNameInput.value)"
+                            (keydown.escape)="onCancelDepartment(departmentNode)"
+                          >
+                          </modus-wc-text-input>
+                        } @else {
+                          <div
+                            class="department-color-swatch"
+                            [style.background-color]="departmentNode.department.color"
+                            (click)="onDepartmentColorClick(departmentNode)"
+                          ></div>
+                          <input
+                            type="color"
+                            class="color-picker-hidden"
+                            [value]="departmentNode.department.color"
+                            (change)="onDepartmentColorChange(departmentNode, $event)"
+                            #colorPicker
+                            [id]="'color-picker-' + departmentNode.department.id"
+                          />
+                          <modus-wc-tooltip content="Click to edit">
+                            <span
+                              class="node-name editable"
+                              (click)="onEditDepartment(departmentNode.department, departmentNode)"
+                            >
+                              {{ departmentNode.department.name }}
+                            </span>
+                          </modus-wc-tooltip>
+                        }
+                      </div>
+                      <div class="node-actions">
+                        @if (departmentNode.isEditing) {
+                          <modus-wc-button
+                            class="icon-button success"
+                            variant="borderless"
+                            color="success"
+                            size="xs"
+                            shape="square"
+                            aria-label="Save"
+                            title="Save"
+                            (buttonClick)="onSaveDepartment(departmentNode, deptNameInput.value)"
+                          >
+                            <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
+                            aria-label="Cancel"
+                            title="Cancel"
+                            (buttonClick)="onCancelDepartment(departmentNode)"
+                          >
+                            <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                        } @else {
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
+                            aria-label="Add Station"
+                            title="Add Station"
+                            (buttonClick)="onAddStation(departmentNode.department, departmentNode)"
+                          >
+                            <modus-wc-icon name="add" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
+                            aria-label="Edit Department"
+                            title="Edit Department"
+                            (buttonClick)="onEditDepartment(departmentNode.department, departmentNode)"
+                          >
+                            <modus-wc-icon name="edit" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button danger"
+                            variant="borderless"
+                            color="danger"
+                            size="xs"
+                            shape="square"
+                            aria-label="Delete Department"
+                            title="Delete Department"
+                            (buttonClick)="onDeleteDepartment(departmentNode.department)"
+                          >
+                            <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                        }
+                      </div>
+                    </div>
+                    @if (departmentNode.isExpanded) {
+                      <div class="node-children">
+                        @for (stationNode of departmentNode.stations; track stationNode.station.id) {
+                          <div class="tree-node station-node">
+                            <div class="node-header">
+                              <div class="node-left">
+                                <span class="expand-button placeholder">
+                                  <modus-wc-icon name="fiber_manual_record" size="xs"></modus-wc-icon>
+                                </span>
+                                <modus-wc-icon
+                                  name="workstation"
+                                  size="sm"
+                                  class="node-icon station-icon"
+                                ></modus-wc-icon>
+                                @if (stationNode.isEditing) {
+                                  <modus-wc-text-input
+                                    #stationNameInput
+                                    class="node-name-input"
+                                    [value]="stationNode.station.name"
+                                    size="sm"
+                                    (keydown.enter)="onSaveStation(stationNode, stationNameInput.value)"
+                                    (keydown.escape)="onCancelStation(stationNode)"
+                                  >
+                                  </modus-wc-text-input>
+                                } @else {
+                                  <modus-wc-tooltip content="Click to edit">
+                                    <span
+                                      class="node-name editable"
+                                      (click)="onEditStation(stationNode.station, stationNode)"
+                                    >
+                                      {{ stationNode.station.name }}
+                                    </span>
+                                  </modus-wc-tooltip>
+                                }
+                              </div>
+                              <div class="node-actions">
+                                @if (stationNode.isEditing) {
+                                  <modus-wc-button
+                                    class="icon-button success"
+                                    variant="borderless"
+                                    color="success"
+                                    size="xs"
+                                    shape="square"
+                                    aria-label="Save"
+                                    title="Save"
+                                    (buttonClick)="onSaveStation(stationNode, stationNameInput.value)"
+                                  >
+                                    <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                  <modus-wc-button
+                                    class="icon-button"
+                                    variant="borderless"
+                                    color="tertiary"
+                                    size="xs"
+                                    shape="square"
+                                    aria-label="Cancel"
+                                    title="Cancel"
+                                    (buttonClick)="onCancelStation(stationNode)"
+                                  >
+                                    <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                } @else {
+                                  <modus-wc-button
+                                    class="icon-button"
+                                    variant="borderless"
+                                    color="tertiary"
+                                    size="xs"
+                                    shape="square"
+                                    aria-label="Edit Station"
+                                    title="Edit Station"
+                                    (buttonClick)="onEditStation(stationNode.station, stationNode)"
+                                  >
+                                    <modus-wc-icon name="edit" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                  <modus-wc-button
+                                    class="icon-button danger"
+                                    variant="borderless"
+                                    color="danger"
+                                    size="xs"
+                                    shape="square"
+                                    aria-label="Delete Station"
+                                    title="Delete Station"
+                                    (buttonClick)="onDeleteStation(stationNode.station)"
+                                  >
+                                    <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                }
+                              </div>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

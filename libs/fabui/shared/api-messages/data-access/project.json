@@ -1,0 +1,27 @@
+{
+  "name": "fabui-shared-api-messages-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/shared/api-messages/data-access/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:data-access", "scope:fabui-shared-api-messages"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/fabui/shared/api-messages/data-access/**/*.ts",
+          "libs/fabui/shared/api-messages/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/shared/api-messages/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui/shared/api-messages/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-shared-api-messages-data-access"]
+    }
+  }
+}

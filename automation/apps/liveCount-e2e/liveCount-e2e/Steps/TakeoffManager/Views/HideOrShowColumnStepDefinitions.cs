@@ -34,7 +34,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [Then(@"the ItemType column should be removed from the current view")]
     public void ThenTheItemTypeColumnShouldBeRemovedFromTheCurrentView()
     {
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       Assert.DoesNotContain(TakeoffManagerGridColumnNames.ItemType, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
 
@@ -49,14 +49,14 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     public void WhenClicksTheApplyChangesButton()
     {
       _takeoffManagerTablePage.ClickApplyChangesButtonColumnOptionsModal();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator clicks the Column Options button, and moves the ItemType field from the Visible list to the Hidden list")]
     public void WhenTheEstimatorClicksTheColumnOptionsButtonAndMovesTheItemTypeFieldFromTheVisibleListToTheHiddenList()
     {
       _takeoffManagerTablePage.ClickColumnsOptionsButton();
-      _waitHelper.PowerNap("medium");
+      //_waitHelper.PowerNap("medium");
       _takeoffManagerTableHelper.MoveColumnFromVisibleListToHiddenList(TakeoffManagerGridColumnNames.ItemType);
     }
   }

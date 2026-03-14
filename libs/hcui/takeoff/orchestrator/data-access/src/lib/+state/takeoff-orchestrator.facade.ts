@@ -1,14 +1,13 @@
 import { Injectable, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { delay } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { linkLineItemAnnotationFailed, unlinkAnnotationFailed } from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
-import { unlinkAnnotationFailed } from './takeoff-orchestrator.actions';
-import { linkLineItemAnnotationFailed } from './takeoff-orchestrator.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -69,7 +68,7 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItems }));
   }
 
-  setTakeoffAnnotationGroups(annotationGroups: AnnotationGroup[]) {
+  setTakeoffAnnotationGroups(annotationGroups: TakeoffAnnotationGroup[]) {
     this.store.dispatch(TakeoffOrchestratorActions.setTakeoffAnnotationGroups({ annotationGroups }));
   }
 }

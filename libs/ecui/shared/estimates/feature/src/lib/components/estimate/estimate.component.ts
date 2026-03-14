@@ -283,6 +283,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
+  featureEnableAlternates: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -390,21 +391,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly fieldNameForJobUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit");
 
   toolbarItems: ToolbarItem[] = [
-    new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
-    new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
-    new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
-    new ToolbarItem('addNew', 'add', SpreadsheetRowCellCommandNames.AddNew),
-    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
-    new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
-    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
-    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
+    ToolbarItem.createSeparator('separator-1'),
+
+    new ToolbarItem('refresh', 'refresh.svg', SpreadsheetRowCellCommandNames.Refresh, true),
+    new ToolbarItem('undo', 'undo.svg', SpreadsheetRowCellCommandNames.Undo, true),
+    new ToolbarItem('redo', 'redo.svg', SpreadsheetRowCellCommandNames.Redo, true),
+
+    ToolbarItem.createSeparator('separator-2'),
+
+    new ToolbarItem('addNew', 'addRow.svg', SpreadsheetRowCellCommandNames.AddNew, true),
+    new ToolbarItem('cut', 'cut.svg', SpreadsheetRowCellCommandNames.ClipboardCut, true),
+    new ToolbarItem('copy', 'copy.svg', SpreadsheetRowCellCommandNames.ClipboardCopy, true),
+    new ToolbarItem('paste', 'paste.svg', SpreadsheetRowCellCommandNames.ClipboardPaste, true),
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
-    new ToolbarItem('combineLikeItems', 'items_equal.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
+
+    ToolbarItem.createSeparator('separator-3'),
+
+    new ToolbarItem('combineLikeItems', 'combine_items.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true).withPressedIcon('combine_items_blue.svg'),
+    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'updateLinked.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
-    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'update-from-linked-measurements.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
-    new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
-    new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
-    
+
+    ToolbarItem.createSeparator('separator-4'),
+
+    new ToolbarItem('delete', 'delete.svg', SpreadsheetRowCellCommandNames.Delete, true),
   ];
 
   // Helpers
@@ -445,6 +454,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   estimateDataAccess: EstimateDataAccess;
 
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  wbsHierarchyAlternateCandidates: WbsHierarchy[] = [];
 
   public readonly spinnerLoading = computed(() => {
     // EDA may not be ready yet
@@ -485,7 +495,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitRepository: UnitRepository,
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
-    private formulaEngineService: FormulaEngineService,
     public commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
@@ -499,13 +508,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
+    const formulaEngineService = inject(FormulaEngineService);
+
     this.chipHelper = new ChipHelper(this.viewState);
     this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = true;
           this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
+          this.featureEnableAlternates = data.Twine_Alternates ?? false;
+          this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
 
@@ -576,10 +588,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
       if (wbsHierarchy) {
-        // let parts = new EstimateDataSourceParts();
-        // parts.wbsHierarchies = [wbsHierarchy];
-        // EstimateDataSource.connectWbsParts(this.estimate, parts);
-
         this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
       }
@@ -1276,7 +1284,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
 
-  private addSingleItemToEstimate(
+  public addSingleItemToEstimate(
     whoAdded: string,
     costLibraryId: string,
     costLibraryItemId: string,
@@ -1406,9 +1414,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
-      .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
-        CostType.cleanupCostTypes(ct);
-        this.gotEstimateData(ct, kqt, wh, wei, ei, projectViews, et, le);
+      .subscribe(([costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData]) => {
+        // Uncomment the lines below to download the loaded estimate data to a file for testing and development purposes.
+        // Note that you should remove the file from the list of ignore .ts files from tsconfig.lib.json
+        // exportEstimateLoadDataToFile({
+        //    costTypes, keyQuantityTypes, 
+        //    wbsHierarchies, wbsItemDtos: [], wbsTypeDtos: [],
+        //    wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData });
+        CostType.cleanupCostTypes(costTypes);
+        this.gotEstimateData(costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData);      
 
         setTimeout(() => {
           this.estimateIsLoading.set(false);
@@ -1417,7 +1431,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private scheduleLoadHistoryFromService(estimateItemIds: string[]) {    
-    const ids = [...estimateItemIds, this.estimate.id]; // add in the estimate id for estimate tab on tyhge history panel
+    const ids = [...estimateItemIds];
+    if (!this.changeHelper.containsChangesForId(this.estimate.id))  
+      ids.push(this.estimate.id); // add in the estimate id for estimate tab on the history panel
+    
     this.changeHelper.isLoading = true;
     this.loadHistorySubject.next(ids);
   }
@@ -1501,7 +1518,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    takeoffServiceResults: any,
+    estimateItemDtos: any,
     projectViews: ProjectViewDto[],
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
@@ -1531,6 +1548,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
+    this.estimate.enableAlternates = this.featureEnableAlternates;
 
     this.estimateStatusBar.estimate = this.estimate;
     this.estimateStatusBar.costTypes = costTypes;
@@ -1541,6 +1559,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setEstimate(this.estimate, this.estimateDataAccess);
 
     if (this.estimate.projectId) {
+      // MEPTW-6343 it seems inefficient to load all estimates for the project just to get the names for the title bar, 
+      // but we need the estimate names to show in the title bar dropdown. We can optimize this later by having an API 
+      // that just returns the estimate names and ids for a project.
       this.estimatesFacade.loadAll();
     }
 
@@ -1568,11 +1589,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setTotalsPageItems(totalsPageItemDtos);
 
     // Check against UT w/ null
-    if (takeoffServiceResults) {
-      this.estimateItemsLoaded(takeoffServiceResults);
+    if (estimateItemDtos) {
+      this.estimateItemsLoaded(estimateItemDtos);
     }
-
-    this.loadCombineLikeItemsInfo();
 
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(
       this.estimate.costTypes.getAll(),
@@ -1914,6 +1933,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.undoRedoActiveEntryChangedSubject) {
       this.undoRedoActiveEntryChangedSubject.unsubscribe();
       this.undoRedoActiveEntryChangedSubject = undefined;
+    }
+
+    if (this.estimateViewRecManager) {
+      this.estimateViewRecManager.destroy();
     }
 
     this.multiWindowManager.unregister();
@@ -2898,8 +2921,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     ];
   }
 
-  wbsHierarchyAlternateCandidates: WbsHierarchy[] = [];
-
   private wbsHierarchiesChanged() {
     this.loadItemTotalsByWbsViews();
     this.reloadAlternateComponent();
@@ -3119,7 +3140,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.multiWindowManager.sendMessageToChild('renameEstimate', { estimate: this.estimate.mepEstimate.mepEstimateDto });
 
       this.sharedEstimateService.updateEstimateName(this.estimate.id, this.estimate.name);
-      this.estimateDataAccess.updateEstimate();
+
+      let estimateFieldName = data.fieldName;
+      let newValue = FieldPath.getValueFromPropertyPath(this.estimate, estimateFieldName);
+      let trackableChangeUpdate = new TrackableChangeUpdate(
+        this.estimate.id,
+        this.estimate.id,
+        TypeId.Estimate,
+        estimateFieldName,
+        data.oldValue,
+        newValue
+      );
+  
+      trackableChangeUpdate.baseItemId = this.estimate.id;
+      trackableChangeUpdate.changeMethod = ChangeMethod.Edit;
+  
+      this.estimateDataAccess.updateItem(TypeId.Estimate, this.estimate, estimateFieldName, trackableChangeUpdate, ChangeMethod.Edit);
+  
+      const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
+      this.changeHelper.receiveChange(cm);    
+
       this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
     }
   }
@@ -3739,9 +3779,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   } 
 
   navigateToDrawingsPage() {
-    const estimateHasChildWindow = this.multiWindowManager.hasRegisteredChild();
+    const isAnyChildRegistered = this.multiWindowManager.isAnyChildRegistered();
 
-    if (!estimateHasChildWindow) {
+    if (!isAnyChildRegistered) {
       this.estimatesFacade.openingCanvasTab(true);
 
       this.multiWindowManager.promoteToParent();
@@ -3750,6 +3790,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
       );
       window.open(url, "_blank");
+    } else {
+      this.showSnackbar(this.translation.translate("app.drawingsAlreadyOpened"), SnackbarEntryMessageType.Warning);
     }
   }
 

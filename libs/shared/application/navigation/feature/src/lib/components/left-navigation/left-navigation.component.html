@@ -1,7 +1,9 @@
 <div id="left-sidebar" class="fx-flex-fill">
-  <div class="no-menu" *ngIf="(menuOptions$ | async)?.noMenuMessage as noMenuMessage">
-    <div class="error-message">{{ noMenuMessage }}</div>
-  </div>
+  @if ((menuOptions$ | async)?.noMenuMessage; as noMenuMessage) {
+    <div class="no-menu">
+      <div class="error-message">{{ noMenuMessage }}</div>
+    </div>
+  }
 
   <mep-app-menu [menuOptions]="menuOptions$ | async" [ngClass]="{ isUpWards: isSideBarUpWards }"></mep-app-menu>
 </div>

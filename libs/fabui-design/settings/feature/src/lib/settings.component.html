@@ -1,0 +1,1105 @@
+<div class="settings-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Settings</h1>
+        <p class="subtitle">Manage your sandbox preferences and configuration</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Layout with Side Navigation -->
+  <div class="settings-layout">
+    <!-- Side Navigation -->
+    <nav class="settings-nav">
+      <fabui-mini-sidenav
+        [navItems]="navItems"
+        [activeSection]="activeSection()"
+        [initialExpandedMenus]="['general']"
+        (activeSectionChange)="setActiveSection($event)"
+      >
+      </fabui-mini-sidenav>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="settings-main">
+      <!-- Profile Section -->
+      @if (activeSection() === 'profile') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Profile</h2>
+              <p class="section-description">Manage your personal profile information</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <modus-wc-input-label label-text="Full Name" size="md"></modus-wc-input-label>
+                  <modus-wc-text-input
+                    [value]="fullName"
+                    (valueChange)="onFullNameChange($event)"
+                    placeholder="John Doe"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+                <div class="form-group">
+                  <modus-wc-input-label label-text="Email Address" size="md"></modus-wc-input-label>
+                  <modus-wc-text-input
+                    [value]="emailAddress"
+                    type="email"
+                    (valueChange)="onEmailChange($event)"
+                    placeholder="john.doe@example.com"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <modus-wc-input-label label-text="Phone Number" size="md"></modus-wc-input-label>
+                  <modus-wc-text-input
+                    [value]="phoneNumber"
+                    type="tel"
+                    (valueChange)="onPhoneChange($event)"
+                    placeholder="+1 (555) 123-4567"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+                <div class="form-group">
+                  <modus-wc-input-label label-text="Company" size="md"></modus-wc-input-label>
+                  <modus-wc-text-input
+                    [value]="company"
+                    (valueChange)="onCompanyChange($event)"
+                    placeholder="Trimble Inc."
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group form-group-half">
+                  <modus-wc-input-label label-text="Role" size="md"></modus-wc-input-label>
+                  <modus-wc-text-input
+                    [value]="role"
+                    (valueChange)="onRoleChange($event)"
+                    placeholder="Project Manager"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <modus-wc-button
+              variant="outlined"
+              color="secondary"
+              size="md"
+              [full-width]="isMobileViewport()"
+              (buttonClick)="onReset()"
+            >
+              Reset to Defaults
+            </modus-wc-button>
+            <modus-wc-button
+              variant="fill"
+              color="primary"
+              size="md"
+              [full-width]="isMobileViewport()"
+              (buttonClick)="onSave()"
+            >
+              Save Changes
+            </modus-wc-button>
+          </div>
+        </div>
+      }
+
+      <!-- Preferences Section -->
+      @if (activeSection() === 'preferences') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Preferences</h2>
+              <p class="section-description">Customize your application preferences</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content preferences-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <modus-wc-input-label label-text="Language" size="md"></modus-wc-input-label>
+                  <modus-wc-select
+                    [options]="languageOptions"
+                    [value]="language()"
+                    (inputChange)="onLanguageChange($event)"
+                    size="md"
+                  >
+                  </modus-wc-select>
+                </div>
+                <div class="form-group">
+                  <modus-wc-input-label label-text="Timezone" size="md"></modus-wc-input-label>
+                  <modus-wc-select
+                    [options]="timezoneOptions"
+                    [value]="timezone()"
+                    (inputChange)="onTimezoneChange($event)"
+                    size="md"
+                  >
+                  </modus-wc-select>
+                </div>
+                <div class="form-group">
+                  <modus-wc-input-label label-text="Date Format" size="md"></modus-wc-input-label>
+                  <modus-wc-select
+                    [options]="dateFormatOptions"
+                    [value]="dateFormat()"
+                    (inputChange)="onDateFormatChange($event)"
+                    size="md"
+                  >
+                  </modus-wc-select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <modus-wc-input-label label-text="Auto-Save" size="md"></modus-wc-input-label>
+                  <p class="setting-description">Automatically save changes as you work</p>
+                </div>
+                <modus-wc-switch [value]="autoSave" (inputChange)="onAutoSaveChange()"> </modus-wc-switch>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <modus-wc-input-label label-text="Theme" size="md"></modus-wc-input-label>
+                  <p class="setting-description">Choose your preferred theme</p>
+                </div>
+                <modus-wc-select
+                  [options]="themeOptions"
+                  [value]="theme()"
+                  (inputChange)="onThemeChange($event)"
+                  [attr.data-testid]="'theme-select'"
+                  size="md"
+                >
+                </modus-wc-select>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <modus-wc-input-label label-text="Project Data Source" size="md"></modus-wc-input-label>
+                  <p class="setting-description">Toggle between mock data and database data for projects demo page</p>
+                </div>
+                <modus-wc-switch [value]="useMockData()" (inputChange)="onMockDataToggle()"> </modus-wc-switch>
+              </div>
+              <div class="setting-details">
+                <p class="setting-helper-text">
+                  <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+                  @if (useMockData()) {
+                    <span>Currently using <strong>mock data</strong> (simulated project data for testing)</span>
+                  } @else {
+                    <span>Currently using <strong>database data</strong> (real API endpoints)</span>
+                  }
+                </p>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
+                  <p class="setting-description">Switch between the bundled viewer and the federated (iframe) viewer</p>
+                </div>
+                <modus-wc-switch [value]="useIframeViewer()" (inputChange)="onViewerModeToggle()"> </modus-wc-switch>
+              </div>
+              <div class="setting-details">
+                <p class="setting-helper-text">
+                  <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+                  @if (useIframeViewer()) {
+                    <span
+                      >Currently using <strong>Federated viewer</strong> (iframe, requires fab-viewer-host
+                      running)</span
+                    >
+                  } @else {
+                    <span>Currently using <strong>Tarball viewer</strong> (bundled, no external dependencies)</span>
+                  }
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <modus-wc-button
+              variant="outlined"
+              color="secondary"
+              size="md"
+              [full-width]="isMobileViewport()"
+              (buttonClick)="onReset()"
+            >
+              Reset to Defaults
+            </modus-wc-button>
+            <modus-wc-button
+              variant="fill"
+              color="primary"
+              size="md"
+              [full-width]="isMobileViewport()"
+              (buttonClick)="onSave()"
+            >
+              Save Changes
+            </modus-wc-button>
+          </div>
+        </div>
+      }
+
+      <!-- Notifications Section -->
+      @if (activeSection() === 'notifications') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Notifications</h2>
+              <p class="section-description">Control how you receive notifications</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Email Notifications" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Receive updates and alerts via email</p>
+                </div>
+                <modus-wc-switch [value]="emailNotifications" (inputChange)="onEmailNotificationsChange()">
+                </modus-wc-switch>
+              </div>
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Push Notifications" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Receive browser push notifications</p>
+                </div>
+                <modus-wc-switch [value]="pushNotifications" (inputChange)="onPushNotificationsChange()">
+                </modus-wc-switch>
+              </div>
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Weekly Digest" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Get a weekly summary of activity</p>
+                </div>
+                <modus-wc-switch [value]="weeklyDigest" (inputChange)="onWeeklyDigestChange()"> </modus-wc-switch>
+              </div>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <modus-wc-button
+              variant="outlined"
+              color="secondary"
+              size="md"
+              [full-width]="isMobileViewport()"
+              (buttonClick)="onReset()"
+            >
+              Reset to Defaults
+            </modus-wc-button>
+            <modus-wc-button
+              variant="fill"
+              color="primary"
+              size="md"
+              [full-width]="isMobileViewport()"
+              (buttonClick)="onSave()"
+            >
+              Save Changes
+            </modus-wc-button>
+          </div>
+        </div>
+      }
+
+      <!-- Security Section -->
+      @if (activeSection() === 'security') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Security</h2>
+              <p class="section-description">Manage your security and authentication settings</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="security-item">
+                <div class="security-info">
+                  <modus-wc-input-label label-text="Password" size="md"></modus-wc-input-label>
+                  <p class="security-description">Change your password to keep your account secure</p>
+                </div>
+                <modus-wc-button variant="outlined" color="primary" size="md" (buttonClick)="onChangePassword()">
+                  Change Password
+                </modus-wc-button>
+              </div>
+              <div class="security-item">
+                <div class="security-info">
+                  <modus-wc-input-label label-text="Two-Factor Authentication" size="md"></modus-wc-input-label>
+                  <p class="security-description">Add an extra layer of security to your account</p>
+                </div>
+                <modus-wc-button variant="outlined" color="primary" size="md" (buttonClick)="onEnable2FA()">
+                  Enable 2FA
+                </modus-wc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Shop Structure Section -->
+      @if (activeSection() === 'shop-structure') {
+        <fabui-settings-shop-structure [isMobileViewport]="isMobileViewport()" />
+      }
+
+      <!-- Team Members Section -->
+      @if (activeSection() === 'team-members') {
+        <fabui-settings-team-members [workshops]="workshopsForFilter()" />
+      }
+
+      <!-- Workflows Section -->
+      @if (activeSection() === 'workflows') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Workflows</h2>
+              <p class="section-description">Configure project workflows, approval processes, and task automation</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Enable Workflows" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Activate workflow management for projects</p>
+                </div>
+                <modus-wc-switch [value]="workflowsEnabled" (inputChange)="onWorkflowsEnabledChange()">
+                </modus-wc-switch>
+              </div>
+
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Auto-Assign Tasks" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Automatically assign tasks based on role and availability</p>
+                </div>
+                <modus-wc-switch [value]="autoAssignTasks" (inputChange)="onAutoAssignTasksChange()"> </modus-wc-switch>
+              </div>
+
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Require Approvals" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Require manager approval for stage transitions</p>
+                </div>
+                <modus-wc-switch [value]="requireApprovals" (inputChange)="onRequireApprovalsChange()">
+                </modus-wc-switch>
+              </div>
+
+              <div class="form-group settings-mt-lg">
+                <p class="section-description settings-mb-md">
+                  Configure workflow stages, approval hierarchies, and automation rules. Coming soon: Visual workflow
+                  designer.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Users Section -->
+      @if (activeSection() === 'users') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Users</h2>
+              <p class="section-description">
+                Manage user accounts and invitations ({{ activeUsersCount() }} active of {{ usersCount() }} total)
+              </p>
+            </div>
+            <modus-wc-button color="primary" (buttonClick)="onInviteUser()"> Invite User </modus-wc-button>
+          </div>
+          <div class="users-panel">
+            <!-- Search -->
+            <div class="panel-search">
+              <modus-wc-text-input
+                [value]="userSearchQuery()"
+                (valueChange)="onUserSearchChange($event)"
+                placeholder="Search users by name, email, or role..."
+                size="md"
+                [includeSearch]="true"
+              >
+              </modus-wc-text-input>
+            </div>
+
+            <!-- Users List -->
+            <div class="users-list">
+              @for (user of filteredUsers(); track user.id) {
+                <div class="user-card">
+                  <div class="user-avatar-circle">
+                    <modus-wc-icon name="person" decorative size="sm"></modus-wc-icon>
+                  </div>
+                  <div class="user-info">
+                    <div class="user-main-info">
+                      <h3 class="user-name">{{ user.name }}</h3>
+                      <fabui-label-badge
+                        [label]="user.status"
+                        [color]="getUserStatusColor(user.status)"
+                      ></fabui-label-badge>
+                    </div>
+                    <p class="user-email">{{ user.email }}</p>
+                    <div class="user-meta">
+                      <span class="meta-item">
+                        <modus-wc-icon name="badge" decorative size="sm" class="meta-icon"></modus-wc-icon>
+                        {{ user.role }}
+                      </span>
+                      <span class="meta-item">
+                        <modus-wc-icon name="verified" decorative size="sm" class="meta-icon"></modus-wc-icon>
+                        {{ user.licenseType }}
+                      </span>
+                      <span class="meta-item">
+                        <modus-wc-icon name="schedule" decorative size="sm" class="meta-icon"></modus-wc-icon>
+                        Last active: {{ formatDate(user.lastActive) }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="user-actions">
+                    @if (user.status === 'pending') {
+                      <modus-wc-button
+                        variant="outlined"
+                        color="secondary"
+                        size="sm"
+                        (buttonClick)="onResendInvite(user)"
+                      >
+                        Resend Invite
+                      </modus-wc-button>
+                    }
+                    <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onEditUser(user)">
+                      Edit
+                    </modus-wc-button>
+                    @if (user.status === 'active') {
+                      <modus-wc-button
+                        variant="outlined"
+                        color="danger"
+                        size="sm"
+                        (buttonClick)="onDeactivateUser(user)"
+                      >
+                        Deactivate
+                      </modus-wc-button>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-state">
+                  <modus-wc-icon name="people" decorative size="sm"></modus-wc-icon>
+                  <h3>No users found</h3>
+                  <p>Try adjusting your search criteria</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Roles & Permissions Section -->
+      @if (activeSection() === 'roles-permissions') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Roles & Permissions</h2>
+              <p class="section-description">Define roles and assign permissions</p>
+            </div>
+            <modus-wc-button color="primary" (buttonClick)="onCreateRole()"> Create Role </modus-wc-button>
+          </div>
+          <div class="roles-panel">
+            <!-- Search -->
+            <div class="panel-search">
+              <modus-wc-text-input
+                [value]="roleSearchQuery()"
+                (valueChange)="onRoleSearchChange($event)"
+                placeholder="Search roles..."
+                size="md"
+                [includeSearch]="true"
+              >
+              </modus-wc-text-input>
+            </div>
+
+            <!-- Roles Grid -->
+            <div class="roles-grid">
+              @for (role of filteredRoles(); track role.id) {
+                <div class="role-card">
+                  <div class="role-header">
+                    <div class="role-icon-circle">
+                      <modus-wc-icon name="user_permissions" decorative size="sm"></modus-wc-icon>
+                    </div>
+                    <h3 class="role-name">{{ role.name }}</h3>
+                    <fabui-count-badge [count]="role.userCount" suffix="users"></fabui-count-badge>
+                  </div>
+                  <p class="role-description">{{ role.description }}</p>
+                  <div class="role-permissions">
+                    <h4 class="permissions-label">Permissions:</h4>
+                    <div class="permissions-list">
+                      @for (permission of role.permissions; track permission) {
+                        <fabui-label-badge [label]="permission" color="primary" variant="counter"></fabui-label-badge>
+                      }
+                    </div>
+                  </div>
+                  <div class="role-actions">
+                    <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onEditRole(role)">
+                      Edit
+                    </modus-wc-button>
+                    <modus-wc-button variant="outlined" color="danger" size="sm" (buttonClick)="onDeleteRole(role)">
+                      Delete
+                    </modus-wc-button>
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-state">
+                  <modus-wc-icon name="user_permissions" decorative size="sm"></modus-wc-icon>
+                  <h3>No roles found</h3>
+                  <p>Try adjusting your search criteria</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Permissions Matrix Section -->
+      @if (activeSection() === 'permissions-matrix') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Permission Matrix</h2>
+              <p class="section-description">View and manage role-based permissions across all categories</p>
+            </div>
+          </div>
+          <div class="matrix-panel">
+            <!-- Permission Matrix Table -->
+            <div class="permission-matrix-container">
+              @for (
+                category of [
+                  PermissionCategory.Projects,
+                  PermissionCategory.Workshop,
+                  PermissionCategory.Reports,
+                  PermissionCategory.Users,
+                  PermissionCategory.Settings,
+                ];
+                track category
+              ) {
+                <div class="matrix-category">
+                  <h3 class="category-title">{{ category }}</h3>
+                  <div class="matrix-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th class="permission-col">Permission</th>
+                          @for (roleMatrix of permissionMatrix(); track roleMatrix.roleId) {
+                            <th class="role-col">{{ roleMatrix.roleName }}</th>
+                          }
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (permission of getPermissionsByCategory(category); track permission.id) {
+                          <tr>
+                            <td class="permission-name">
+                              <div class="permission-info">
+                                <span class="perm-name">{{ permission.name }}</span>
+                                <span class="perm-desc">{{ permission.description }}</span>
+                              </div>
+                            </td>
+                            @for (roleMatrix of permissionMatrix(); track roleMatrix.roleId) {
+                              <td class="permission-toggle">
+                                <modus-wc-button
+                                  class="toggle-button"
+                                  [class.active]="hasPermissionInMatrix(roleMatrix.roleId, permission.id)"
+                                  variant="borderless"
+                                  [color]="
+                                    hasPermissionInMatrix(roleMatrix.roleId, permission.id) ? 'success' : 'danger'
+                                  "
+                                  size="xs"
+                                  shape="square"
+                                  [attr.aria-label]="
+                                    (hasPermissionInMatrix(roleMatrix.roleId, permission.id) ? 'Revoke ' : 'Grant ') +
+                                    permission.name +
+                                    ' for ' +
+                                    roleMatrix.roleName
+                                  "
+                                  [title]="
+                                    hasPermissionInMatrix(roleMatrix.roleId, permission.id)
+                                      ? 'Click to revoke'
+                                      : 'Click to grant'
+                                  "
+                                  (buttonClick)="togglePermission(roleMatrix.roleId, permission.id)"
+                                >
+                                  <modus-wc-icon
+                                    [name]="
+                                      hasPermissionInMatrix(roleMatrix.roleId, permission.id)
+                                        ? 'check_circle'
+                                        : 'cancel_circle'
+                                    "
+                                    size="sm"
+                                  >
+                                  </modus-wc-icon>
+                                </modus-wc-button>
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Licensing Section -->
+      @if (activeSection() === 'licensing') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>License Management</h2>
+              <p class="section-description">Manage license types and allocations</p>
+            </div>
+          </div>
+          <div class="licensing-panel">
+            <!-- License Cards -->
+            <div class="license-cards">
+              @for (license of licenseTypes(); track license.id) {
+                <div class="license-card">
+                  <div class="license-header">
+                    <div class="license-icon-circle">
+                      <modus-wc-icon name="verified" decorative size="sm"></modus-wc-icon>
+                    </div>
+                    <div class="license-title-section">
+                      <h3 class="license-name">{{ license.name }}</h3>
+                      <p class="license-description">{{ license.description }}</p>
+                    </div>
+                  </div>
+
+                  <div class="license-usage">
+                    <div class="usage-info">
+                      <span class="usage-count">{{ license.assigned }} / {{ license.total }}</span>
+                      <span class="usage-label">licenses used</span>
+                    </div>
+                    <div class="usage-bar-container">
+                      <div
+                        class="usage-bar"
+                        [style.width.%]="getLicenseUtilization(license)"
+                        [style.background-color]="getLicenseUtilizationColor(getLicenseUtilization(license))"
+                      ></div>
+                    </div>
+                    <span class="usage-percentage">{{ getLicenseUtilization(license) }}% utilized</span>
+                  </div>
+
+                  <div class="license-features">
+                    <h4 class="features-label">Included Features:</h4>
+                    <ul class="features-list">
+                      @for (feature of license.features; track feature) {
+                        <li class="feature-item">
+                          <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
+                          {{ feature }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+
+                  <div class="license-actions">
+                    <modus-wc-button variant="outlined" color="secondary" (buttonClick)="onManageLicense(license)">
+                      Manage Assignments
+                    </modus-wc-button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Tags Section -->
+      @if (activeSection() === 'tags') {
+        <fabui-settings-tags [workshops]="workshopsForFilter()" />
+      }
+
+      <!-- Tag Storybook Section -->
+      @if (activeSection() === 'tag-storybook') {
+        <fabui-settings-tag-storybook />
+      }
+
+      <!-- Templates Section -->
+      @if (activeSection() === 'templates') {
+        <fabui-settings-templates [workshops]="workshopsForFilter()" />
+      }
+
+      <!-- CAD/BIM Integration Section -->
+      @if (activeSection() === 'cad-bim') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>CAD/BIM Integration</h2>
+              <p class="section-description">Connect with AutoCAD, Revit, Tekla, and other design tools</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <!-- AutoCAD -->
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="AutoCAD Integration" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Enable two-way sync with AutoCAD drawings</p>
+                </div>
+                <modus-wc-switch [value]="autocadEnabled" (inputChange)="onAutocadEnabledChange()"> </modus-wc-switch>
+              </div>
+
+              @if (autocadEnabled) {
+                <div class="form-group settings-offset-group">
+                  <modus-wc-text-input
+                    label="AutoCAD API Key"
+                    [value]="autocadApiKey"
+                    (valueChange)="onAutocadApiKeyChange($event)"
+                    type="password"
+                    placeholder="Enter API key"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+              }
+
+              <!-- Revit -->
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Revit Integration" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Connect with Revit BIM models</p>
+                </div>
+                <modus-wc-switch [value]="revitEnabled" (inputChange)="onRevitEnabledChange()"> </modus-wc-switch>
+              </div>
+
+              @if (revitEnabled) {
+                <div class="form-group settings-offset-group">
+                  <modus-wc-text-input
+                    label="Revit API Key"
+                    [value]="revitApiKey"
+                    (valueChange)="onRevitApiKeyChange($event)"
+                    type="password"
+                    placeholder="Enter API key"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+              }
+
+              <!-- Tekla -->
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Tekla Structures Integration" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Sync with Tekla structural models</p>
+                </div>
+                <modus-wc-switch [value]="teklaEnabled" (inputChange)="onTeklaEnabledChange()"> </modus-wc-switch>
+              </div>
+
+              @if (teklaEnabled) {
+                <div class="form-group settings-offset-group">
+                  <modus-wc-text-input
+                    label="Tekla API Key"
+                    [value]="teklaApiKey"
+                    (valueChange)="onTeklaApiKeyChange($event)"
+                    size="md"
+                    type="password"
+                    placeholder="Enter API key"
+                  >
+                  </modus-wc-text-input>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Trimble Connect Section -->
+      @if (activeSection() === 'trimble-connect') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Trimble Connect</h2>
+              <p class="section-description">Collaborate and share project data via Trimble Connect</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Enable Trimble Connect" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Sync projects with Trimble Connect cloud</p>
+                </div>
+                <modus-wc-switch [value]="trimbleConnectEnabled" (inputChange)="onTrimbleConnectEnabledChange()">
+                </modus-wc-switch>
+              </div>
+
+              @if (trimbleConnectEnabled) {
+                <div class="form-group settings-spacing-group">
+                  <modus-wc-text-input
+                    label="Project ID"
+                    [value]="trimbleConnectProjectId"
+                    (valueChange)="onTrimbleConnectProjectIdChange($event)"
+                    placeholder="Enter Trimble Connect Project ID"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <modus-wc-input-label label-text="Auto-Sync" size="md"></modus-wc-input-label>
+                    <p class="notification-description">Automatically sync changes to Trimble Connect</p>
+                  </div>
+                  <modus-wc-switch [value]="trimbleConnectAutoSync" (inputChange)="onTrimbleConnectAutoSyncChange()">
+                  </modus-wc-switch>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (activeSection() === 'projectsight') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>ProjectSight</h2>
+              <p class="section-description">Integrate with ProjectSight for construction management</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Enable ProjectSight" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Connect with ProjectSight platform</p>
+                </div>
+                <modus-wc-switch [value]="projectsightEnabled" (inputChange)="onProjectsightEnabledChange()">
+                </modus-wc-switch>
+              </div>
+
+              @if (projectsightEnabled) {
+                <div class="form-group settings-spacing-group">
+                  <modus-wc-text-input
+                    label="ProjectSight URL"
+                    [value]="projectsightUrl"
+                    (valueChange)="onProjectsightUrlChange($event)"
+                    placeholder="https://your-instance.projectsight.com"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+
+                <div class="form-group settings-spacing-group">
+                  <modus-wc-text-input
+                    label="API Key"
+                    [value]="projectsightApiKey"
+                    (valueChange)="onProjectsightApiKeyChange($event)"
+                    type="password"
+                    placeholder="Enter API key"
+                    size="md"
+                  >
+                  </modus-wc-text-input>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI Features Section -->
+      @if (activeSection() === 'ai-features') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>AI Features</h2>
+            <p class="section-description">Enable and configure AI-powered features</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <modus-wc-icon name="auto_awesome" decorative size="lg" class="placeholder-icon"></modus-wc-icon>
+                <p>AI features configuration coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI Behavior Section -->
+      @if (activeSection() === 'ai-behavior') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>AI Behavior</h2>
+            <p class="section-description">Customize AI behavior and responses</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <modus-wc-icon name="settings_suggest" decorative size="lg" class="placeholder-icon"></modus-wc-icon>
+                <p>AI behavior settings coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI Training Data Section -->
+      @if (activeSection() === 'ai-training') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>Training Data</h2>
+            <p class="section-description">Manage AI training data and model improvements</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <modus-wc-icon name="school" decorative size="lg" class="placeholder-icon"></modus-wc-icon>
+                <p>Training data management coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- AI API Settings Section -->
+      @if (activeSection() === 'ai-api') {
+        <div class="content-section">
+          <div class="section-title">
+            <h2>API Settings</h2>
+            <p class="section-description">Configure AI API endpoints and authentication</p>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <modus-wc-icon name="api" decorative size="lg" class="placeholder-icon"></modus-wc-icon>
+                <p>API settings coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Advanced Section -->
+      @if (activeSection() === 'advanced') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Advanced Settings</h2>
+              <p class="section-description">Advanced configuration options (TBD)</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <div class="placeholder-content">
+                <modus-wc-icon name="code" decorative size="lg" class="placeholder-icon"></modus-wc-icon>
+                <p>Advanced settings coming soon...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Backup & Recovery Section -->
+      @if (activeSection() === 'backup-recovery') {
+        <div class="content-section">
+          <div class="section-title">
+            <div>
+              <h2>Backup & Recovery</h2>
+              <p class="section-description">Configure automatic backups, retention policies, and disaster recovery</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-content">
+              <!-- Automatic Backup -->
+              <h3 class="settings-section-heading">Automatic Backup</h3>
+
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Enable Automatic Backups" size="md"></modus-wc-input-label>
+                  <p class="notification-description">Automatically backup system data on a regular schedule</p>
+                </div>
+                <modus-wc-switch [value]="autoBackupEnabled" (inputChange)="onAutoBackupEnabledChange()">
+                </modus-wc-switch>
+              </div>
+
+              @if (autoBackupEnabled) {
+                <div class="form-row settings-offset-row">
+                  <div class="form-group">
+                    <modus-wc-select
+                      label="Backup Frequency"
+                      [value]="backupFrequency"
+                      (inputChange)="onBackupFrequencyChange($event)"
+                      [options]="backupFrequencyOptions"
+                      size="md"
+                    >
+                    </modus-wc-select>
+                  </div>
+                  <div class="form-group">
+                    <modus-wc-select
+                      label="Backup Location"
+                      [value]="backupLocation"
+                      (inputChange)="onBackupLocationChange($event)"
+                      [options]="backupLocationOptions"
+                      size="md"
+                    >
+                    </modus-wc-select>
+                  </div>
+                </div>
+
+                <div class="form-group settings-offset-group">
+                  <modus-wc-input-label label-text="Last Backup" size="md"></modus-wc-input-label>
+                  <p class="settings-inline-hint">
+                    {{ lastBackupDate | date: 'medium' }}
+                  </p>
+                </div>
+              }
+
+              <!-- Backup Retention -->
+              <h3 class="settings-section-heading-top">Backup Retention Policy</h3>
+
+              <div class="form-group settings-spacing-group">
+                <modus-wc-number-input
+                  label="Retention Period (days)"
+                  [value]="backupRetentionDays.toString()"
+                  [min]="7"
+                  [max]="365"
+                  helperText="Number of days to keep backup files (7-365)"
+                >
+                </modus-wc-number-input>
+              </div>
+
+              <!-- Disaster Recovery -->
+              <h3 class="settings-section-heading-top">Disaster Recovery</h3>
+
+              <div class="notification-item">
+                <div class="notification-info">
+                  <modus-wc-input-label label-text="Disaster Recovery Mode" size="md"></modus-wc-input-label>
+                  <p class="notification-description">
+                    Enable advanced disaster recovery procedures and off-site replication
+                  </p>
+                </div>
+                <modus-wc-switch [value]="disasterRecoveryEnabled" (inputChange)="onDisasterRecoveryEnabledChange()">
+                </modus-wc-switch>
+              </div>
+
+              @if (disasterRecoveryEnabled) {
+                <div class="form-group settings-offset-group-top">
+                  <p class="section-description">
+                    Disaster recovery includes: Geographic redundancy, real-time replication, automated failover, and
+                    point-in-time recovery. Contact your system administrator for DR configuration.
+                  </p>
+                </div>
+              }
+
+              <!-- Data Migration -->
+              <h3 class="settings-section-heading-top">Data Migration</h3>
+
+              <div class="form-group">
+                <p class="section-description settings-mb-md">
+                  Import and export data for system migrations, archival, or integration with external systems.
+                </p>
+                <div class="settings-inline-actions">
+                  <modus-wc-button variant="outlined" color="secondary"> Export Data </modus-wc-button>
+                  <modus-wc-button variant="outlined" color="secondary"> Import Data </modus-wc-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </main>
+  </div>
+</div>

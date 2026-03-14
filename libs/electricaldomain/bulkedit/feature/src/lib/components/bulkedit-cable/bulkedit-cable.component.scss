@@ -1,0 +1,14 @@
+@use '../../../../../../common/styles/common.styles.scss';
+
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  height: 100%;
+
+  bulkedit-grid {
+    width: 100%;
+    max-width: 1600px;
+  }
+}

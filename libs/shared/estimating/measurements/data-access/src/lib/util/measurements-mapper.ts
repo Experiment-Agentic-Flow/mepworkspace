@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, AnnotationWith, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationWith,
+  TakeoffAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
@@ -23,7 +27,7 @@ export class MeasurementsMapper {
         return;
       }
 
-      const measurementId = group.multiPageId || group.id;
+      const measurementId = ('multiPageId' in group && group.multiPageId) || group.id;
       if (measurements.find((m) => m.id === measurementId)) {
         return;
       }
@@ -55,7 +59,7 @@ export class MeasurementsMapper {
     return measurements;
   }
 
-  private isTakeoffGroup(group: AnnotationGroup): group is AnnotationGroup<TakeoffAnnotation> {
+  private isTakeoffGroup(group: AnnotationGroup): group is TakeoffAnnotationGroup {
     return this.annotationObjectInfo.isTakeoffType(group.annotations[0]);
   }
 }

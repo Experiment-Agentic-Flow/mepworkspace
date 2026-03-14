@@ -1,0 +1,72 @@
+{
+  "bidBreakdowns": "Bid Breakdowns",
+  "bidBreakdownDefinitionsGrid": {
+    "columns": {
+      "name": "Name",
+      "unallocatedCost": "Unallocated Cost",
+      "groupedBy": "Grouped By",
+      "roundTotal": "Round Total",
+      "autoAllocationMethod": "Auto Allocation Method"
+    },
+    "noRounding": "No rounding",
+    "MaterialAndLabor": "Material and labour",
+    "Material": "Material",
+    "Labor": "Labour",
+    "WorkBreakdown2": "System",
+    "UnitPrice": "Unit Price"
+  },
+  "bidBreakdownGrid": {
+    "noDataTitle": "No Bid Breakdown Data",
+    "noDataMessagePart1": "To populate this view, add",
+    "noDataMessagePart2": "items or define costs (such as",
+    "noDataMessagePart3": "or",
+    "noDataMessagePart4": "). Once these expenses are assigned to a work breakdown, your bid totals will appear here.",
+    "links": {
+      "takeoff": "takeoff",
+      "indirectLabor": "Indirect Labour",
+      "rentalEquipment": "Prelims",
+      "generalExpenses": "Overheads",
+      "subContractors": "Sub-contractors",
+      "quotes": "Quotes"
+    },
+    "allocateCost": "Allocate Cost",
+    "allocateCostTooltip": "Allocate costs to work breakdowns",
+    "columns": {
+      "description": "Description",
+      "total": "Total",
+      "totalQty": "Total / Qty",
+      "quantity": "Quantity",
+      "totalMaterialLabor": "Total Material & Labour",
+      "material": "Material",
+      "totalLaborHrs": "Total Labour (Hrs)",
+      "totalLabor": "Total Labour",
+      "labor": "Labour",
+      "laborHrs": "Labour (Hrs)",
+      "laborFact": "Labour Fact.",
+      "laborFactHrs": "Labour Fact. (Hrs)",
+      "indLabor": "Ind. Labour",
+      "indLaborHrs": "Ind. Labour (Hrs)",
+      "equipment": "Prelims",
+      "genExp": "Overheads",
+      "subContractors": "Sub-contractors",
+      "quotes": "Quotes",
+      "adjustments": "Adjustments",
+      "overhead": "Overheads",
+      "markup": "Markup",
+      "materialQty": "Material / Qty",
+      "totalLaborQty": "Total Labour / Qty",
+      "totalMaterialLaborQty": "Total Material & Labour / Qty",
+      "equipmentQty": "Prelims / Qty",
+      "genExpQty": "Overheads / Qty",
+      "subContractorsQty": "Sub-contractors / Qty",
+      "quotesQty": "Quotes / Qty",
+      "overheadQty": "Overheads / Qty",
+      "markupQty": "Markup / Qty",
+      "adjustmentsQty": "Adjustments / Qty"
+    }
+  },
+  "export": {
+    "downloadTooltip": "Download bid breakdown",
+    "failed": "Failed to download the bid breakdown"
+  }
+}

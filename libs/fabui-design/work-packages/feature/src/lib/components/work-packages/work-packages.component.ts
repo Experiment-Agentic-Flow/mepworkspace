@@ -1,0 +1,615 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  OnDestroy,
+  signal,
+  computed,
+  inject,
+  input,
+  DestroyRef,
+  ViewChild,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  WorkPackagesService,
+  WorkPackageFilter,
+  PaginationOptions,
+  CreateWorkPackagePayload,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
+import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';
+import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
+import { ReleaseToShopModalComponent } from './modals/release-to-shop-modal.component';
+import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages-toolbar-panel.component';
+import {
+  WorkPackageCreateDropdownComponent,
+  CreateWorkPackageFormData,
+  CreatedFor3DEvent,
+} from './create-dropdown/work-package-create-dropdown.component';
+
+export type ViewMode = 'table' | 'board';
+
+// Toolbar width constant (same as Projects page - compact static toolbar)
+const TOOLBAR_WIDTH = 48;
+
+@Component({
+  selector: 'fabui-work-packages',
+  standalone: true,
+  imports: [
+    CommonModule,
+    WorkPackagesFilterBarComponent,
+    WorkPackagesModusTableComponent,
+    WorkPackagesBoardComponent,
+    ReleaseToShopModalComponent,
+    WorkPackagesToolbarPanelComponent,
+    WorkPackageCreateDropdownComponent,
+    ModusWcButtonComponent,
+    ModusWcIconComponent,
+  ],
+  templateUrl: './work-packages.component.html',
+  styleUrls: ['./work-packages.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class WorkPackagesComponent implements OnInit, OnDestroy {
+  @ViewChild(WorkPackagesModusTableComponent) private wpTable?: WorkPackagesModusTableComponent;
+
+  private workPackagesService = inject(WorkPackagesService);
+  private destroyRef = inject(DestroyRef);
+  private toastService = inject(MepToastService);
+  private router = inject(Router);
+  private wpCreationContext = inject(WpCreationContextService);
+
+  /** When set, filters work packages to this project only */
+  readonly projectId = input<string | undefined>();
+
+  /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
+  readonly trimbleConnectProjectId = input<string | undefined>();
+
+  /** When true, hides the page header and toolbar panel for embedding in another page */
+  readonly embedded = input<boolean>(false);
+
+  /** Initial filter to apply on load (e.g. from dashboard metric card navigation) */
+  readonly initialFilter = input<WorkPackageFilter | undefined>();
+
+  // Toolbar panel state
+  toolbarPanelOpen = signal(false);
+  toolbarPanelClosing = signal(false);
+  toolbarPanelWidth = signal(340);
+  toolbarWidth = TOOLBAR_WIDTH;
+
+  // Mobile viewport detection (for conditional margin application)
+  isMobileViewport = signal(false);
+  private mediaQuery?: MediaQueryList;
+  private mediaQueryHandler?: (event: MediaQueryListEvent) => void;
+
+  // View state
+  viewMode = signal<ViewMode>('table');
+  isFilterPanelOpen = signal(false);
+
+  // Data signals
+  workPackages = signal<WorkPackage[]>([]);
+  projects = signal<Project[]>([]);
+  workshops = signal<Workshop[]>([]);
+  isLoading = signal(true); // Start true for skeleton on initial load
+  isLoadingMore = signal(false); // For infinite scroll loading
+
+  // Pagination
+  currentPage = signal(1);
+  pageSize = signal(25);
+  totalCount = signal(0);
+  totalPages = computed(() => Math.ceil(this.totalCount() / this.pageSize()));
+
+  // Filter state
+  filter = signal<WorkPackageFilter>({});
+  searchTerm = signal('');
+
+  // Selection state
+  selectedIds = signal<Set<string>>(new Set());
+  isAllSelected = computed(() => {
+    const packages = this.workPackages();
+    const selected = this.selectedIds();
+    return packages.length > 0 && packages.every((p) => selected.has(p.id));
+  });
+  selectedCount = computed(() => this.selectedIds().size);
+  hasSelection = computed(() => this.selectedIds().size > 0);
+
+  // Create dropdown state
+  showCreateDropdown = signal(false);
+
+  // Bulk action modals
+  showReleaseModal = signal(false);
+  releaseModalPackages = signal<WorkPackage[]>([]);
+
+  // Stats for bulk actions
+  selectedDraftCount = computed(() => {
+    const packages = this.workPackages();
+    const selected = this.selectedIds();
+    return packages.filter((p) => selected.has(p.id) && p.status === 'Draft').length;
+  });
+
+  // Count selected packages that can be released (not already released)
+  selectedReleasableCount = computed(() => {
+    const packages = this.workPackages();
+    const selected = this.selectedIds();
+    return packages.filter((p) => selected.has(p.id) && !p.isReleasedToShop).length;
+  });
+
+  // Count selected packages that are released (can be unreleased)
+  selectedReleasedCount = computed(() => {
+    const packages = this.workPackages();
+    const selected = this.selectedIds();
+    return packages.filter((p) => selected.has(p.id) && p.isReleasedToShop).length;
+  });
+
+  // Count active filters
+  activeFilterCount = computed(() => {
+    const f = this.filter();
+    let count = 0;
+    if (f.statuses?.length) count += f.statuses.length;
+    if (f.materials?.length) count += f.materials.length;
+    if (f.workshopSlugs?.length) count += f.workshopSlugs.length;
+    if (f.dueDateRange) count += 1;
+    if (f.searchTerm) count += 1;
+    if (f.isReleasedToShop !== undefined) count += 1;
+    if (f.isAssigned !== undefined) count += 1;
+    return count;
+  });
+
+  ngOnInit(): void {
+    this.initMobileDetection();
+    const initial = this.initialFilter();
+    if (initial) {
+      this.filter.set(initial);
+    }
+    this.loadInitialData();
+  }
+
+  ngOnDestroy(): void {
+    // Clean up media query listener
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      if (this.mediaQuery.removeEventListener) {
+        this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      } else {
+        this.mediaQuery.removeListener(this.mediaQueryHandler);
+      }
+    }
+  }
+
+  private initMobileDetection(): void {
+    // Check initial state
+    this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
+
+    // Set up media query listener for responsive updates
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.mediaQueryHandler = (event: MediaQueryListEvent) => {
+      this.isMobileViewport.set(event.matches);
+    };
+
+    // Use addEventListener for better browser support
+    if (this.mediaQuery.addEventListener) {
+      this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
+    } else {
+      this.mediaQuery.addListener(this.mediaQueryHandler);
+    }
+  }
+
+  private loadInitialData(): void {
+    this.isLoading.set(true);
+
+    // Load projects and workshops
+    this.workPackagesService
+      .getProjects()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((projects) => this.projects.set(projects));
+
+    this.workPackagesService
+      .getWorkshops()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((workshops) => this.workshops.set(workshops));
+
+    // Load work packages
+    this.loadWorkPackages();
+  }
+
+  private buildFilter(): WorkPackageFilter {
+    const base = this.filter();
+    const pid = this.projectId();
+    return pid ? { ...base, projectId: pid } : base;
+  }
+
+  private loadWorkPackages(): void {
+    this.isLoading.set(true);
+
+    const pagination: PaginationOptions = {
+      page: this.currentPage(),
+      pageSize: this.pageSize(),
+    };
+
+    this.workPackagesService
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response) => {
+        this.workPackages.set(response.items);
+        this.totalCount.set(response.totalCount);
+        this.isLoading.set(false);
+      });
+  }
+
+  // Computed: Work packages filtered for board/Prioritize view (only released to shop)
+  boardWorkPackages = computed(() => {
+    return this.workPackages().filter((wp) => wp.isReleasedToShop);
+  });
+
+  // ============================================
+  // VIEW MODE
+  // ============================================
+
+  onViewModeChange(mode: ViewMode): void {
+    this.viewMode.set(mode);
+    // Clear selection when switching views
+    this.clearSelection();
+  }
+
+  toggleFilterPanel(): void {
+    this.isFilterPanelOpen.update((open) => !open);
+  }
+
+  // ============================================
+  // FILTERING
+  // ============================================
+
+  onSearchChange(term: string): void {
+    this.searchTerm.set(term);
+    this.filter.update((f) => ({ ...f, searchTerm: term }));
+    this.currentPage.set(1);
+    this.loadWorkPackages();
+  }
+
+  onFilterChange(newFilter: WorkPackageFilter): void {
+    this.filter.set(newFilter);
+    this.currentPage.set(1);
+    this.loadWorkPackages();
+  }
+
+  clearFilters(): void {
+    this.filter.set({});
+    this.searchTerm.set('');
+    this.currentPage.set(1);
+    this.loadWorkPackages();
+  }
+
+  // ============================================
+  // TOOLBAR PANEL
+  // ============================================
+
+  onToolbarPanelOpened(): void {
+    this.toolbarPanelClosing.set(false);
+    this.toolbarPanelOpen.set(true);
+  }
+
+  onToolbarPanelClosing(): void {
+    // Start page shift immediately when panel begins closing.
+    this.toolbarPanelClosing.set(true);
+    this.toolbarPanelOpen.set(false);
+  }
+
+  onToolbarPanelClosed(): void {
+    this.toolbarPanelClosing.set(false);
+    this.toolbarPanelOpen.set(false);
+  }
+
+  onToolbarPanelResizeChanged(event: { width?: number; height?: number; layout: string }): void {
+    if (event.width) {
+      this.toolbarPanelWidth.set(event.width);
+    }
+  }
+
+  // ============================================
+  // PAGINATION
+  // ============================================
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
+    this.loadWorkPackages();
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize.set(size);
+    this.currentPage.set(1);
+    this.loadWorkPackages();
+  }
+
+  onLoadMore(): void {
+    if (this.isLoading() || this.isLoadingMore()) return;
+
+    // Check if there are more items to load
+    if (this.workPackages().length >= this.totalCount()) return;
+
+    // Load next page and append to existing data
+    this.currentPage.update((p) => p + 1);
+    this.loadMoreWorkPackages();
+  }
+
+  private loadMoreWorkPackages(): void {
+    this.isLoadingMore.set(true);
+
+    const pagination = {
+      page: this.currentPage(),
+      pageSize: this.pageSize(),
+    };
+
+    this.workPackagesService
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response) => {
+        this.workPackages.update((existing) => [...existing, ...response.items]);
+        this.totalCount.set(response.totalCount);
+        this.isLoadingMore.set(false);
+      });
+  }
+
+  // ============================================
+  // SELECTION
+  // ============================================
+
+  onSelectionChange(ids: Set<string>): void {
+    this.selectedIds.set(ids);
+  }
+
+  toggleSelectAll(): void {
+    if (this.isAllSelected()) {
+      this.clearSelection();
+    } else {
+      const allIds = new Set(this.workPackages().map((p) => p.id));
+      this.selectedIds.set(allIds);
+    }
+  }
+
+  clearSelection(): void {
+    this.selectedIds.set(new Set());
+  }
+
+  // ============================================
+  // BULK ACTIONS
+  // ============================================
+
+  onReleaseToShop(): void {
+    const packages = this.workPackages();
+    const selected = this.selectedIds();
+    const selectedPackages = packages.filter((p) => selected.has(p.id));
+
+    this.releaseModalPackages.set(selectedPackages);
+    this.showReleaseModal.set(true);
+  }
+
+  onConfirmRelease(ids: string[]): void {
+    this.workPackagesService
+      .releaseToShop(ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.showReleaseModal.set(false);
+        this.clearSelection();
+        this.loadWorkPackages();
+
+        if (result.successCount > 0) {
+          this.toastService.success(
+            `Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`
+          );
+        } else if (result.skippedCount > 0) {
+          this.toastService.warning(`No packages released. ${result.skippedCount} package(s) skipped.`);
+        }
+      });
+  }
+
+  onCancelRelease(): void {
+    this.showReleaseModal.set(false);
+  }
+
+  onPutOnHold(): void {
+    const ids = Array.from(this.selectedIds());
+
+    this.workPackagesService
+      .putOnHold(ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.clearSelection();
+        this.loadWorkPackages();
+
+        if (result.successCount > 0) {
+          this.toastService.success(`Put ${result.successCount} package(s) on hold`);
+        }
+      });
+  }
+
+  onUnreleaseFromShop(): void {
+    const ids = Array.from(this.selectedIds());
+
+    this.workPackagesService
+      .unreleaseFromShop(ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.clearSelection();
+        this.loadWorkPackages();
+
+        if (result.successCount > 0) {
+          this.toastService.success(`Unreleased ${result.successCount} package(s) from shop`);
+        }
+      });
+  }
+
+  // ============================================
+  // INDIVIDUAL ACTIONS
+  // ============================================
+
+  onStatusChange(event: { id: string; status: WorkPackageStatus }): void {
+    this.workPackagesService
+      .updateStatus(event.id, event.status)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+      });
+  }
+
+  onPriorityChange(event: { id: string; priority: number }): void {
+    this.workPackagesService
+      .updatePriority(event.id, event.priority)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+      });
+  }
+
+  onWorkshopChange(event: { id: string; workshopSlug: string }): void {
+    this.workPackagesService
+      .assignToWorkshop(event.id, [event.workshopSlug])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+      });
+  }
+
+  onWorkAreaChange(event: { id: string; workAreaSlug: string }): void {
+    this.workPackagesService
+      .assignToWorkArea(event.id, [event.workAreaSlug])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+      });
+  }
+
+  onAutoAssign(id: string): void {
+    this.workPackagesService
+      .autoAssign(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadWorkPackages();
+      });
+  }
+
+  onAutoAssignAll(): void {
+    this.workPackagesService
+      .autoAssignAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.loadWorkPackages();
+
+        if (result.successCount > 0) {
+          this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
+        }
+      });
+  }
+
+  onCreateWorkPackage(): void {
+    this.showCreateDropdown.update((v) => !v);
+  }
+
+  onCreateDropdownCancelled(): void {
+    this.showCreateDropdown.set(false);
+  }
+
+  onWorkPackageCreated(formData: CreateWorkPackageFormData): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: formData.projectId,
+      name: formData.name,
+      status: formData.status,
+      dueDate: formData.dueDate,
+      startDate: formData.startDate || undefined,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
+      description: formData.description || undefined,
+      tags: formData.tags.length > 0 ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+        this.toastService.success(`Work package "${created.name}" created`);
+
+        // Prepend the new WP so it's immediately visible at the top of the table
+        this.workPackages.update((existing) => [created, ...existing]);
+        this.totalCount.update((n) => n + 1);
+
+        // Wait for Angular change detection + DOM render, then scroll to the new row
+        requestAnimationFrame(() => {
+          setTimeout(() => this.wpTable?.scrollToWorkPackage(created.id));
+        });
+      });
+  }
+
+  onWorkPackageCreatedFor3D(event: CreatedFor3DEvent): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: event.formData.projectId,
+      name: event.formData.name,
+      status: event.formData.status,
+      dueDate: event.formData.dueDate,
+      startDate: event.formData.startDate || undefined,
+      vdcDueDate: event.formData.vdcDueDate || undefined,
+      fabricationStartDate: event.formData.fabricationStartDate || undefined,
+      description: event.formData.description || undefined,
+      tags: event.formData.tags.length > 0 ? event.formData.tags : undefined,
+      workshopSlug: event.formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.showCreateDropdown.set(false);
+
+        this.wpCreationContext.setContext({
+          wpId: created.id,
+          wpName: created.name,
+          trimbleConnectProjectId: event.trimbleConnectProjectId,
+          modelId: event.modelId,
+          modelName: event.modelName,
+          dueDate: event.formData.dueDate,
+          startDate: event.formData.startDate,
+          description: event.formData.description,
+          status: event.formData.status,
+          tags: event.formData.tags,
+        });
+
+        this.router.navigate(['/viewer-3d'], {
+          queryParams: { wpContext: 'true' },
+        });
+      });
+  }
+
+  onSplitPackage(wpId: string): void {
+    this.workPackagesService
+      .splitWorkPackage(wpId, 2) // Default to 2 splits
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((splitWPs) => {
+        this.loadWorkPackages();
+
+        if (splitWPs.length > 0) {
+          this.toastService.success(`Split work package into ${splitWPs.length} portion(s)`);
+        }
+      });
+  }
+
+  onMergePackages(wpIds: string[]): void {
+    this.workPackagesService
+      .mergeWorkPackages(wpIds)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((mergedWP) => {
+        this.loadWorkPackages();
+
+        if (mergedWP) {
+          this.toastService.success(`Merged ${wpIds.length} work package(s) successfully`);
+        }
+      });
+  }
+}

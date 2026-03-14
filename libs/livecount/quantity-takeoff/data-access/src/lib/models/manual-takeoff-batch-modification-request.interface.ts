@@ -1,5 +1,6 @@
 import { ConnectFileItem } from './connect-file-data.interface';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { AnnotationGroupSaveObjectRequest, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Represents a partial update to a specific field on a takeoff item.
@@ -30,6 +31,17 @@ export interface TakeoffItemPatch {
  */
 export interface ManualTakeoffBatchModificationRequest {
   /**
+   * The job/estimate ID for this operation.
+   */
+  jobId?: string;
+
+  /**
+   * SignalR group ID for async delete notifications.
+   * Format: {customerId}_{userId}_{estimateId}_DELETE_TAKEOFF_ENTRY
+   */
+  groupId?: string;
+
+  /**
    * List of manual takeoff items to create or update (upsert).
    * Used for new manual items/elements.
    */
@@ -44,4 +56,10 @@ export interface ManualTakeoffBatchModificationRequest {
    * List of all partial updates for detail and master rows.
    */
   itemPatches?: TakeoffItemPatch[];
+
+  /**
+   * Annotation groups to save atomically with takeoff items.
+   * Used for new row insertions that include graphical annotations.
+   */
+  annotationGroupsToSave?: TakeoffAnnotationGroup[];
 }

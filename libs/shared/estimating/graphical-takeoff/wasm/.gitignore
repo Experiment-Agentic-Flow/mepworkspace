@@ -1,0 +1,5 @@
+/target
+
+/pkg/*
+!/pkg/sgto.d.ts
+!/pkg/sgto.js

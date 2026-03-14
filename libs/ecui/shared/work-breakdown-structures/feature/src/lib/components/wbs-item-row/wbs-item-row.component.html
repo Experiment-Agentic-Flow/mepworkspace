@@ -47,7 +47,7 @@
             [tabindex]="!wbsRow?.isRowSelected && !isDisabled ? 0 : -1"
             (mousedown)="wbsHierarchyNameClick($event)"
             (focus)="wbsHierarchyNameFocus($event)"
-            [ngStyle]="{ width: 'calc(100% - ' + (getRowPadding(wbsRow) + 38) + 'px', outline: 'none' }"
+            [ngStyle]="{ width: 'calc(100% - ' + (getRowPadding(wbsRow) + 38) + 'px)', outline: 'none' }"
             >
             {{ wbsRow?.wbs?.wbsType?.name }}
           </div>

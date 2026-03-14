@@ -1,0 +1,347 @@
+// =============================================================================
+// Static Toolbar
+// A full-length toolbar docked to one edge of a container.
+// =============================================================================
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.static-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  box-sizing: border-box;
+  z-index: var(--fab-z-navbar);
+
+  // ── Orientation ──────────────────────────────────────────────────────────
+  &.orientation-horizontal {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  &.orientation-vertical {
+    flex-direction: column;
+    height: 100%;
+  }
+
+  // ── Alignment along the main axis ────────────────────────────────────────
+  &.align-start {
+    justify-content: flex-start;
+  }
+
+  &.align-center {
+    justify-content: center;
+  }
+
+  &.align-end {
+    justify-content: flex-end;
+  }
+
+  // ── Dock positions ───────────────────────────────────────────────────────
+  // Each dock position removes the border on the docked edge and adds a
+  // subtle shadow towards the content side.
+
+  &.dock-left {
+    border-left: none;
+    border-top: none;
+    border-bottom: none;
+    border-right: 1px solid var(--fab-color-border-default);
+    // Remove radius on all edges since toolbar fills container edge-to-edge
+    border-radius: 0;
+  }
+
+  &.dock-right {
+    border-right: none;
+    border-top: none;
+    border-bottom: none;
+    // Side toolbars should not render a left edge stroke.
+    border-left: none;
+    border-radius: 0;
+  }
+
+  &.dock-top {
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid var(--fab-color-border-default);
+    border-radius: 0;
+  }
+
+  &.dock-bottom {
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--fab-color-border-default);
+    border-radius: 0;
+  }
+
+  // ── Spacious mode ────────────────────────────────────────────────────────
+  // More breathing room between buttons and extra padding on the leading edge
+  &.spacious {
+    gap: 10px;
+
+    &.orientation-vertical {
+      padding-top: 14px;
+    }
+
+    &.orientation-horizontal {
+      padding-left: 14px;
+    }
+  }
+
+  // ── Compact mode ─────────────────────────────────────────────────────────
+  &.compact {
+    padding: 8px;
+    gap: 4px;
+
+    .toolbar-item {
+      padding: 4px;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .toolbar-divider {
+      margin: 0 2px;
+    }
+
+    &.orientation-vertical .toolbar-divider {
+      margin: 2px 0;
+    }
+  }
+
+  // ── With labels ──────────────────────────────────────────────────────────
+  &.with-labels {
+    .toolbar-item {
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 10px;
+    }
+
+    .item-label {
+      font-size: 10px;
+      line-height: 1.2;
+      color: var(--fab-color-text-secondary);
+      white-space: nowrap;
+    }
+  }
+
+  // ── Background variants ──────────────────────────────────────────────────
+  &.variant-white {
+    background: var(--fab-color-surface-primary);
+  }
+
+  &.variant-light-gray {
+    background: var(--fab-color-surface-primary);
+    border-color: var(--fab-color-border-strong);
+
+    .toolbar-item {
+      color: var(--fab-color-text-primary);
+
+      &:hover:not(.disabled) {
+        background-color: var(--fab-color-surface-secondary);
+      }
+
+      &:active:not(.disabled) {
+        background-color: var(--fab-color-border-default);
+      }
+
+      &.active {
+        background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+        color: var(--fab-color-interactive-primary);
+
+        &:hover {
+          background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+        }
+      }
+
+      &.disabled {
+        color: var(--fab-color-text-secondary);
+        opacity: 0.5;
+      }
+    }
+
+    .toolbar-divider {
+      background-color: var(--fab-color-border-default);
+    }
+
+    .item-label {
+      color: var(--fab-color-text-secondary);
+    }
+  }
+
+  &.variant-gray {
+    background: var(--fab-color-surface-secondary);
+  }
+
+  &.variant-light-blue {
+    background: var(--fab-color-interactive-pale);
+    border-color: var(--fab-color-border-default);
+  }
+
+  &.variant-blue {
+    background: var(--fab-color-surface-primary);
+    border-color: var(--fab-color-border-default);
+
+    .toolbar-item {
+      color: var(--fab-color-text-primary);
+
+      &:hover:not(.disabled) {
+        background-color: var(--fab-color-surface-secondary);
+      }
+
+      &:active:not(.disabled) {
+        background-color: var(--fab-color-border-default);
+      }
+
+      &.active {
+        background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+        color: var(--fab-color-interactive-primary);
+
+        &:hover {
+          background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+        }
+      }
+
+      &.disabled {
+        color: var(--fab-color-text-secondary);
+        opacity: 0.5;
+      }
+    }
+
+    .toolbar-divider {
+      background-color: var(--fab-color-border-default);
+    }
+
+    .item-label {
+      color: var(--fab-color-text-secondary);
+    }
+  }
+}
+
+// ── Toolbar items ────────────────────────────────────────────────────────────
+.toolbar-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--fab-radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
+  color: var(--fab-color-text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+
+  &:hover:not(.disabled) {
+    background-color: var(--fab-color-surface-secondary);
+  }
+
+  &:focus-visible {
+    box-shadow: var(--fab-shadow-focus-ring);
+  }
+
+  &:active:not(.disabled) {
+    background-color: var(--fab-color-border-default);
+  }
+
+  &.active {
+    background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+    color: var(--fab-color-interactive-primary);
+
+    &:hover {
+      background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+    }
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  modus-wc-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.filter-has-active::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background-color: var(--modus-wc-color-success, #1e8e5e);
+      border-radius: 50%;
+      border: 0.5px solid var(--fab-color-surface-primary);
+      z-index: 2;
+      pointer-events: none;
+    }
+  }
+
+  .toolbar-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    background-color: var(--fab-color-interactive-primary);
+    color: var(--fab-color-text-inverse);
+    border-radius: var(--fab-radius-lg);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--fab-shadow-toolbar);
+    z-index: 1;
+
+    .toolbar-item.active & {
+      background-color: var(--modus-wc-color-primary-dark, #004d7a);
+    }
+  }
+}
+
+// ── Dividers ─────────────────────────────────────────────────────────────────
+.toolbar-divider {
+  background-color: var(--fab-color-border-default);
+  flex-shrink: 0;
+}
+
+.orientation-horizontal .toolbar-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+}
+
+.orientation-vertical .toolbar-divider {
+  width: 20px;
+  height: 1px;
+  margin: 4px 0;
+}
+
+.item-label {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss

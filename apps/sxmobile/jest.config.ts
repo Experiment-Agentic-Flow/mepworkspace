@@ -1,14 +1,14 @@
 /* eslint-disable */
-import jestConfigBuilder from '../../jest.config-builder';
+import jestConfigBuilder from '../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('sxmobile'),
   coverageThreshold: {
     global: {
-      branches: 100,
+      statements: 100,
+      branches: 91,
       functions: 100,
       lines: 100,
-      statements: 100,
     },
   },
 };

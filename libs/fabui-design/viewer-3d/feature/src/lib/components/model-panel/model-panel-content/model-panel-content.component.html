@@ -1,0 +1,103 @@
+<!-- Project Selector - only visible in Models view -->
+@if (activeView() === 'models') {
+  <fabui-model-panel-project-selector
+    [projects]="tcProjects()"
+    [selectedProject]="selectedProject()"
+    [loadingProjects]="loadingProjects()"
+    (projectSelected)="onProjectSelected($event)"
+  >
+  </fabui-model-panel-project-selector>
+}
+
+<!-- Tab Content -->
+<div class="panel-content">
+  @switch (activeView()) {
+    @case ('models') {
+      <fabui-models-tab
+        [modelFiles]="getModelFiles()"
+        [loadingTCFiles]="loadingTCFiles()"
+        [selectedProjectName]="selectedProject()?.name || null"
+        [fileThumbnails]="fileThumbnails()"
+        [fileConversionStatus]="fileConversionStatus()"
+        [fileConversionInProgress]="fileConversionInProgress()"
+        [modelVisibility]="modelVisibility()"
+        [modelLoading]="modelLoading()"
+        (refreshRequested)="selectedProject() && loadProjectFiles(selectedProject()!.id)"
+        (uploadRequested)="onUploadRequested()"
+        (visibilityToggled)="onModelVisibilityToggled($event)"
+        (conversionRequested)="triggerFileConversion($event)"
+        (moreOptionsRequested)="onModelMoreOptions($event)"
+      >
+      </fabui-models-tab>
+    }
+
+    @case ('assemblies') {
+      <fabui-assemblies-tab
+        [allAssemblies]="allAssemblies()"
+        [activeAssembly]="activeAssembly()"
+        [selectedElementIds]="selectedElementIds()"
+        [currentPreview]="currentPreview()"
+        [assemblyLoading]="assemblyLoading()"
+        [allWorkPackages]="allWorkPackages()"
+        [colorByMode]="colorByMode()"
+        [showCreateFormInput]="assemblyShowCreateForm()"
+        [batchModeEnabledInput]="assemblyBatchModeEnabled()"
+        (createRequested)="onAssemblyCreateRequest($event)"
+        (cancelRequested)="cancelCreate()"
+        (assemblyClicked)="onAssemblyClick($event)"
+        (editRequested)="onAssemblyEdit($event)"
+        (showAllRequested)="onShowAllAssemblies()"
+        (deleteRequested)="onAssemblyDelete($event)"
+        (showCreateFormChanged)="onAssemblyShowCreateFormChanged($event)"
+        (batchModeEnabledChanged)="onAssemblyBatchModeEnabledChanged($event)"
+        (openInFocusRequested)="openInFocusRequested.emit($event)"
+      >
+      </fabui-assemblies-tab>
+    }
+
+    @case ('workPackages') {
+      <fabui-work-packages-tab
+        [workPackages]="allWorkPackages()"
+        [allAssemblies]="allAssemblies()"
+        [loading]="workPackageLoading()"
+        [error]="workPackageError()"
+        [selectedElementIds]="selectedElementIds()"
+        [colorByMode]="colorByMode()"
+        [editWorkPackageId]="editWorkPackageId()"
+        (createRequested)="onWorkPackageCreateRequested()"
+        (workPackageClicked)="onWorkPackageClick($event)"
+        (openInFocusRequested)="openInFocusRequested.emit($event)"
+        (editWorkPackageIdHandled)="editWorkPackageId.set(undefined)"
+      >
+      </fabui-work-packages-tab>
+    }
+
+    @case ('filters') {
+      <fabui-filters-tab
+        [bomParts]="bomParts()"
+        [workPackages]="allWorkPackages()"
+        [assemblies]="allAssemblies()"
+        [filterState]="filterState()"
+        (filterChanged)="onFilterChanged($event)"
+      >
+      </fabui-filters-tab>
+    }
+
+    @case ('bom') {
+      <!-- BOM is handled directly in model-panel component, not here -->
+    }
+
+    @case ('appearance') {
+      <fabui-appearance-tab
+        [assemblies]="allAssemblies()"
+        [workPackages]="allWorkPackages()"
+        [colorByMode]="colorByMode()"
+        [selectedElementIds]="selectedElementIds()"
+        (colorByModeChanged)="onColorByModeChanged($event)"
+        (tagsChanged)="onTagsChanged($event)"
+        (measurementsChanged)="onMeasurementsChanged($event)"
+        (transparencyChanged)="onTransparencyChanged($event)"
+      />
+    }
+  }
+</div>

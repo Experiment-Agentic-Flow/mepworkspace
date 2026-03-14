@@ -1,0 +1,159 @@
+<!-- Toolbar Panel (right side - filters) - hidden when embedded in another page -->
+@if (!embedded()) {
+  <fabui-work-packages-toolbar-panel
+    #toolbarPanel
+    [currentFilter]="filter()"
+    [activeFilterCount]="activeFilterCount()"
+    (opened)="onToolbarPanelOpened()"
+    (closing)="onToolbarPanelClosing()"
+    (closed)="onToolbarPanelClosed()"
+    (filterChange)="onFilterChange($event)"
+    (resizeChanged)="onToolbarPanelResizeChanged($event)"
+  />
+}
+
+<div
+  class="page-container"
+  [class.with-toolbar-panel]="!embedded() && toolbarPanelOpen() && !isMobileViewport()"
+  [class.panel-closing]="!embedded() && toolbarPanelClosing() && !isMobileViewport()"
+  [class.embedded]="embedded()"
+  [style.margin-right.px]="
+    embedded() ? 0 : isMobileViewport() ? 0 : toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth
+  "
+>
+  <!-- Fixed Header Container -->
+  <div class="fixed-header-container">
+    <!-- Page Header - hidden when embedded -->
+    @if (!embedded()) {
+      <div class="page-header">
+        <div class="header-content">
+          <div>
+            <h1>Work Packages</h1>
+            <p class="subtitle">Manage and prioritize fabrication work packages</p>
+          </div>
+          <div class="header-actions">
+            <modus-wc-button color="primary" [pressed]="showCreateDropdown()" (buttonClick)="onCreateWorkPackage()">
+              <modus-wc-icon name="add" decorative></modus-wc-icon>
+              New Work Package
+            </modus-wc-button>
+            @if (showCreateDropdown()) {
+              <fabui-wp-create-dropdown
+                [projectId]="projectId()"
+                [trimbleConnectProjectId]="trimbleConnectProjectId()"
+                (created)="onWorkPackageCreated($event)"
+                (createdFor3D)="onWorkPackageCreatedFor3D($event)"
+                (cancelled)="onCreateDropdownCancelled()"
+              />
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (embedded()) {
+      <div class="embedded-actions">
+        <modus-wc-button
+          color="primary"
+          size="sm"
+          [pressed]="showCreateDropdown()"
+          (buttonClick)="onCreateWorkPackage()"
+        >
+          <modus-wc-icon name="add" decorative></modus-wc-icon>
+          New Work Package
+        </modus-wc-button>
+        @if (showCreateDropdown()) {
+          <fabui-wp-create-dropdown
+            [projectId]="projectId()"
+            [trimbleConnectProjectId]="trimbleConnectProjectId()"
+            (created)="onWorkPackageCreated($event)"
+            (createdFor3D)="onWorkPackageCreatedFor3D($event)"
+            (cancelled)="onCreateDropdownCancelled()"
+          />
+        }
+      </div>
+    }
+
+    <!-- Filter Bar -->
+    <fabui-work-packages-filter-bar
+      [viewMode]="viewMode()"
+      [showViewToggle]="!embedded()"
+      [searchTerm]="searchTerm()"
+      [selectedCount]="selectedCount()"
+      [selectedDraftCount]="selectedDraftCount()"
+      [selectedReleasableCount]="selectedReleasableCount()"
+      [selectedReleasedCount]="selectedReleasedCount()"
+      [currentCount]="workPackages().length"
+      [totalCount]="totalCount()"
+      (viewModeChange)="onViewModeChange($event)"
+      (searchChange)="onSearchChange($event)"
+      (releaseToShop)="onReleaseToShop()"
+      (unreleaseFromShop)="onUnreleaseFromShop()"
+      (putOnHold)="onPutOnHold()"
+      (clearSelection)="clearSelection()"
+    />
+  </div>
+  <!-- End Fixed Header Container -->
+
+  <!-- Scrollable Content Area -->
+  <div class="scrollable-content">
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Empty State (only when not loading and no data) -->
+      @if (!isLoading() && workPackages().length === 0) {
+        <div class="empty-state">
+          <modus-wc-icon name="inbox" decorative size="md" class="notranslate"></modus-wc-icon>
+          <h3>No work packages found</h3>
+          <p>Try adjusting your filters or create a new work package.</p>
+          @if (filter() | json) {
+            <modus-wc-button variant="borderless" (buttonClick)="clearFilters()"> Clear Filters </modus-wc-button>
+          }
+        </div>
+      } @else {
+        <!-- Table View (with built-in skeleton loading) -->
+        @if (viewMode() === 'table') {
+          <fabui-work-packages-modus-table
+            [workPackages]="workPackages()"
+            [projects]="projects()"
+            [workshops]="workshops()"
+            [selectedIds]="selectedIds()"
+            [totalCount]="totalCount()"
+            [loading]="isLoading()"
+            [loadingMore]="isLoadingMore()"
+            [hideProjectColumn]="embedded()"
+            (selectionChange)="onSelectionChange($event)"
+            (statusChange)="onStatusChange($event)"
+            (priorityChange)="onPriorityChange($event)"
+            (workshopChange)="onWorkshopChange($event)"
+            (loadMore)="onLoadMore()"
+          />
+        }
+
+        <!-- Board View (only shows released to shop packages) -->
+        @if (viewMode() === 'board') {
+          <fabui-work-packages-board
+            [workPackages]="boardWorkPackages()"
+            [projects]="projects()"
+            [selectedIds]="selectedIds()"
+            (selectionChange)="onSelectionChange($event)"
+            (statusChange)="onStatusChange($event)"
+            (priorityChange)="onPriorityChange($event)"
+            (workAreaChange)="onWorkAreaChange($event)"
+            (autoAssignAll)="onAutoAssignAll()"
+            (splitPackage)="onSplitPackage($event)"
+            (mergePackages)="onMergePackages($event)"
+          />
+        }
+      }
+    </div>
+  </div>
+  <!-- End Scrollable Content -->
+</div>
+
+<!-- Release to Shop Modal -->
+@if (showReleaseModal()) {
+  <fabui-release-to-shop-modal
+    [workPackages]="releaseModalPackages()"
+    (confirm)="onConfirmRelease($event)"
+    (cancel)="onCancelRelease()"
+  />
+}
