@@ -1,4 +1,5 @@
-import { Subject, take } from 'rxjs';
+import { take } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import {
     SnackbarService,
     ViewState,
@@ -40,7 +41,7 @@ import {
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { Estimate, LabEqRateTable } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
-import { TranslocoService } from '@jsverse/transloco';
+import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -48,7 +49,6 @@ import { ModifyCellsCommand } from './modify-cells-command';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { Transition } from '../view/transition';
 import { EstimateItemsClipboard } from './estimateitems-clipboard';
 
@@ -58,8 +58,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   private combineLikeItemCommand: CombineLikeItemsCommand;
   private unitRepository: UnitRepository;
   private wbsLoadSave: WbsLoadSaveService;
-  private unsubscribe = new Subject<void>();
-  private clipboardEstimateItems: EstimateItem[] = [];
   private transition: Transition;
   
   estimateItemsClipboard: EstimateItemsClipboard;
@@ -350,12 +348,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (this.doClipboardCopyRows(this.clipboard, rows, true)) {
         const ids = [];
         rows = this.viewState.getSelectedRows();
-        const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
         this.clipboard.isRowCut = true;
-        const estimate = vrm.viewRecParent as Estimate;
-        //take a backup of items list before removing records, to use them while pasting
-        this.clipboardEstimateItems = [...estimate.estimateItems.getAll()];
-
         const repository = this.deleteRows(rows);
         actionCompleted = true;
         try {
@@ -697,7 +690,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
         if (EstimateItem.isWbsItemFieldName(destFieldName) || EstimateItem.isWbsItemFieldName(copiedCell.fieldName)) {
           const wbsItemfieldName = item.getLowestWbsItemsByCodeFieldName(destFieldName);
-          if ( ! wbsItemfieldName) {
+          if (!wbsItemfieldName) {
             allowPaste = false;
           } else {
             allowPaste = wbsItemfieldName === copiedCell.fieldName;

@@ -68,16 +68,16 @@ describe(WbsHierarchyService.name, () => {
     const service: WbsHierarchyService = TestBed.inject(WbsHierarchyService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const toSend1 = new WbsHierarchyDto();
-    const toSend2 = new WbsHierarchyDto();
+    const wbsHierarchy1 = new WbsHierarchyDto();
+    const wbsHierarchy2 = new WbsHierarchyDto();
 
     let results = [];
-    service.batchAddHierarchies([toSend1, toSend2]).subscribe(result => {
+    service.batchAddHierarchies([wbsHierarchy1, wbsHierarchy2]).subscribe(result => {
       results = results.concat(result);
     });
 
     const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbshierarchies/batchaddhierarchies`);
-    testRequest.flush([toSend1, toSend2]);
+    testRequest.flush([wbsHierarchy1, wbsHierarchy2]);
 
     expect(results.length).toBe(2);
     expect(testRequest.request.url).toEqual(`${config.wbsURI}/wbshierarchies/batchaddhierarchies`);
@@ -85,8 +85,8 @@ describe(WbsHierarchyService.name, () => {
 });
 
 // Helper class to provide consistent service stub/mock across unit tests
-export class WbsHierarchyServiceStub extends CrudServiceStub {
+export class WbsHierarchyServiceStub {
   static provide() { return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() } }
 
-  batchAdd(items: object[]) { return of([]) }
+  batchAddHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]) { return of(wbsHierarchyDtos) }
 }

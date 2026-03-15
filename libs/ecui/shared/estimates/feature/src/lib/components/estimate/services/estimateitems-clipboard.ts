@@ -78,7 +78,6 @@ export class EstimateItemsClipboard {
     } else {
       let estSourceWbsHierarchies = estimateSource.wbsHierarchies.filter((wh) => wh.wbsTypeClient === WbsTypeClients.estimate && wh.clientId === estimateSource.id);
       let estDestWbsHierarchies = estimateDest.wbsHierarchies.filter((wh) => wh.wbsTypeClient === WbsTypeClients.estimate && wh.clientId === estimateDest.id);
-      //let nonEstDestWbsHierarchies = estimateDest.wbsHierarchies.filter((wh) => wh.wbsTypeClient !== WbsTypeClients.estimate);
   
       this.copySourceWbsHierarchies = this.getCopySourceWbsHierarchies(estimateSource, estimateDest, estSourceWbsHierarchies, estDestWbsHierarchies, clipboardEstimateItems);
 
@@ -128,13 +127,13 @@ export class EstimateItemsClipboard {
               }
             }, 
             error: (error: HttpErrorResponse) => {
-              this.showSnackbarHttpError('spreadsheet.clipboardErrors.estSpecificWbsCreationFailedOnPaste', error);
+              this.showSnackbarHttpError('spreadsheet.clipboardErrors.pasteFailedCreatingWbsItems', error);
             }
           });            
 
         }, 
         error: (error: HttpErrorResponse) => {
-          this.showSnackbarHttpError('spreadsheet.clipboardErrors.estSpecificWbsHierarchyCreationFailedOnPaste', error);
+          this.showSnackbarHttpError('spreadsheet.clipboardErrors.pasteFailedCreatingWbsHierarchies', error);
         }
       });          
     }
@@ -187,7 +186,6 @@ export class EstimateItemsClipboard {
             member.lastModifiedOn = createdOn;
           }
 
-          // MEPTW-2606: Detach assembly member
           const parent = estimate.estimateItems.getById(member.parentItemId);
           if (parent) {
             if (parent.childItems) {
@@ -311,7 +309,7 @@ export class EstimateItemsClipboard {
     data.modalClass = 'modal-lg';
     data.width = '800px';
     data.title = this.translation.translate('spreadsheet.clipboardErrors.pasteCompletedButWithSomeIssuesTitle');
-    data.paragraphs = [ this.translation.translate('spreadsheet.clipboardErrors.estSpecificWbsHierarchySkippedOnPaste'), ...dashWbsHierachyNames];
+    data.paragraphs = [ this.translation.translate('spreadsheet.clipboardErrors.wbsItemsSkippedOnPaste'), ...dashWbsHierachyNames];
     data.okText = this.translation.translate('ok');
 
     simpleOkModalAdapter.init(data);
