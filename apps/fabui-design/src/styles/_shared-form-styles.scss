@@ -1,0 +1,122 @@
+/**
+ * Shared Form Styles
+ *
+ * Common form layout and typography patterns used across project SCSS files.
+ * Import this partial to reduce duplication. Component-specific overrides
+ * (e.g. modal-form-alignment, ::ng-deep Modus overrides) remain in components.
+ */
+
+// ─── Form Field Base ───────────────────────────────────────────────────────
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// ─── Form Row Layouts ──────────────────────────────────────────────────────
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+}
+
+.form-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+}
+
+.form-row-three {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+}
+
+// ─── Section Typography ─────────────────────────────────────────────────────
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  margin: 0 0 1.25rem 0;
+}
+
+.section-description {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin: 0 0 2rem 0;
+  line-height: 1.5;
+}
+
+// ─── Action Buttons ─────────────────────────────────────────────────────────
+
+.action-buttons-group,
+.button-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+// ─── Skeleton Loading ───────────────────────────────────────────────────────
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--modus-wc-color-base-200, #f1f1f6) 25%,
+    var(--modus-wc-color-base-300, #e0e1e9) 50%,
+    var(--modus-wc-color-base-200, #f1f1f6) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--fab-radius-sm, 4px);
+}
+
+.form-field-spaced {
+  margin-top: 1rem;
+}

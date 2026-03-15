@@ -1,4 +1,4 @@
-import { FilterSelectionState } from '@hcworkspace/fabui/shared/feature';
+import { FilterSelectionState } from '@hcworkspace/fabui/shared/filter-panel';
 import { ProjectsFilterState, ProjectsFilterValue } from '../project-list-filter/project-list-filter.component';
 
 export interface ProjectsFilterDateRange {

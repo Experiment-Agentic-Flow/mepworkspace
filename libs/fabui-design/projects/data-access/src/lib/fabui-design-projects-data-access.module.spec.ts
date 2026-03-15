@@ -7,24 +7,20 @@ import { ProjectsDataAccessConfig } from './config/projects.config';
 import { FabuiProjectsDataAccessModule } from './fabui-design-projects-data-access.module';
 
 describe('FabuiProjectsDataAccessModule', () => {
-	it('should provide ProjectsFacade when module is imported', () => {
-		const config = { apiBaseUrl: '/api' } as ProjectsDataAccessConfig;
-		TestBed.configureTestingModule({
-			imports: [
-				StoreModule.forRoot({}),
-				EffectsModule.forRoot([]),
-				FabuiProjectsDataAccessModule.forRoot(config),
-			],
-		});
+  it('should provide ProjectsFacade when module is imported', () => {
+    const config = { apiBaseUrl: '/api' } as ProjectsDataAccessConfig;
+    TestBed.configureTestingModule({
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), FabuiProjectsDataAccessModule.forRoot(config)],
+    });
 
-		expect(TestBed.inject(ProjectsFacade)).toBeTruthy();
-	});
+    expect(TestBed.inject(ProjectsFacade)).toBeTruthy();
+  });
 
-	it('should expose forRoot configuration', () => {
-		const config = { apiBaseUrl: '/api' } as ProjectsDataAccessConfig;
-		const result = FabuiProjectsDataAccessModule.forRoot(config);
+  it('should expose forRoot configuration', () => {
+    const config = { apiBaseUrl: '/api' } as ProjectsDataAccessConfig;
+    const result = FabuiProjectsDataAccessModule.forRoot(config);
 
-		expect(result.ngModule).toBe(FabuiProjectsDataAccessModule);
-		expect(result.providers).toEqual([{ provide: ProjectsDataAccessConfig, useValue: config }]);
-	});
+    expect(result.ngModule).toBe(FabuiProjectsDataAccessModule);
+    expect(result.providers).toEqual([{ provide: ProjectsDataAccessConfig, useValue: config }]);
+  });
 });

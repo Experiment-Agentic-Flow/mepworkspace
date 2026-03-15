@@ -21,8 +21,6 @@ import {
 } from '@hcworkspace/fabui/projects/model';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-
 @Component({
   selector: 'fabui-project-list-page',
   standalone: true,
@@ -33,8 +31,6 @@ import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angu
     ProjectListControlsComponent,
     ProjectListComponent,
     ProjectsToolbarPanelComponent,
-    ModusWcButton,
-    ModusWcIcon,
   ],
   providers: [
     {
@@ -63,6 +59,9 @@ export class ProjectListPageComponent {
   readonly searchFields = signal<KeywordSearchField[]>([...this.defaultSearchFields]);
   readonly sortField = signal<SortFieldKey>('name');
   readonly sortOrder = signal<SortOrder>('asc');
+
+  readonly paginationLoaded = signal(0);
+  readonly paginationTotal = signal(0);
 
   readonly filterPanelProjects = signal<Project[]>([]);
   readonly filterPanelLoading = signal(true);

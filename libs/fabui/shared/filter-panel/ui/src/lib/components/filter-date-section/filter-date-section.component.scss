@@ -1,0 +1,87 @@
+@use '../filter-section-common' as filterSectionCommon;
+
+@include filterSectionCommon.filter-section-host;
+
+// NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
+
+// Filter section header styling - matches filter-section.component.scss
+@include filterSectionCommon.filter-section-header;
+
+// Dark mode support for header
+:host-context([data-theme='modus-modern-dark']) {
+  @include filterSectionCommon.filter-section-dark-header;
+}
+
+.filter-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0 0.5rem 0;
+  background-color: transparent;
+}
+
+// Clear button row
+.clear-button-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0 0;
+  margin-bottom: 0;
+  font-size: 0.75rem;
+
+  modus-wc-button {
+    min-width: auto;
+  }
+}
+
+// Date inputs layout
+.date-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filter-panel__date-input {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 4px;
+  padding: 0.375rem 0.5rem;
+
+  &:focus {
+    outline: none;
+    border-color: var(--modus-wc-color-primary, #0063a3);
+    box-shadow: 0 0 0 2px var(--modus-wc-color-primary-light, #dcedf9);
+  }
+}
+
+// Date hint badge
+.date-hint {
+  margin-top: 0.25rem;
+}
+
+// Validation error styling
+.validation-error {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  color: var(--modus-wc-color-error);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+// Dark mode support for content
+:host-context([data-theme='modus-modern-dark']) {
+  .filter-section-content {
+    background-color: var(--modus-wc-color-base-page, #1e1e1e);
+  }
+}

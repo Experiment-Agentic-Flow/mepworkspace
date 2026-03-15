@@ -391,21 +391,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly fieldNameForJobUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit");
 
   toolbarItems: ToolbarItem[] = [
-    new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
-    new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
-    new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
-    new ToolbarItem('addNew', 'add', SpreadsheetRowCellCommandNames.AddNew),
-    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
-    new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
-    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
-    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
+    ToolbarItem.createSeparator('separator-1'),
+
+    new ToolbarItem('refresh', 'refresh.svg', SpreadsheetRowCellCommandNames.Refresh, true),
+    new ToolbarItem('undo', 'undo.svg', SpreadsheetRowCellCommandNames.Undo, true),
+    new ToolbarItem('redo', 'redo.svg', SpreadsheetRowCellCommandNames.Redo, true),
+
+    ToolbarItem.createSeparator('separator-2'),
+
+    new ToolbarItem('addNew', 'addRow.svg', SpreadsheetRowCellCommandNames.AddNew, true),
+    new ToolbarItem('cut', 'cut.svg', SpreadsheetRowCellCommandNames.ClipboardCut, true),
+    new ToolbarItem('copy', 'copy.svg', SpreadsheetRowCellCommandNames.ClipboardCopy, true),
+    new ToolbarItem('paste', 'paste.svg', SpreadsheetRowCellCommandNames.ClipboardPaste, true),
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
-    new ToolbarItem('combineLikeItems', 'items_equal.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
+
+    ToolbarItem.createSeparator('separator-3'),
+
+    new ToolbarItem('combineLikeItems', 'combine_items.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true).withPressedIcon('combine_items_blue.svg'),
+    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'updateLinked.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
-    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'update-from-linked-measurements.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
-    new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
-    new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
-    
+
+    ToolbarItem.createSeparator('separator-4'),
+
+    new ToolbarItem('delete', 'delete.svg', SpreadsheetRowCellCommandNames.Delete, true),
   ];
 
   // Helpers

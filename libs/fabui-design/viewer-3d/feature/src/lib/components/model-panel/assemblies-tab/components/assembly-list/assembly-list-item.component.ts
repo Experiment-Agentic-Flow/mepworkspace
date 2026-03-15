@@ -1,6 +1,11 @@
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcBadgeComponent,
+  ModusWcIconComponent,
+  ModusWcModalComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
@@ -9,13 +14,19 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
   imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcModalComponent],
   templateUrl: './assembly-list-item.component.html',
   styleUrl: './assembly-list-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssemblyListItemComponent {
   // Inputs
   readonly assembly = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
   readonly isFocused = input<boolean>(false);
+  readonly isHighlighted = input<boolean>(false);
   readonly disabled = input<boolean>(false);
+  readonly showFocusAction = input<boolean>(false);
+  readonly showOpenInFocusAction = input<boolean>(true);
+  readonly showDeleteAction = input<boolean>(true);
+  readonly allowModelSourcedActions = input<boolean>(false);
 
   /** True when the assembly was detected from model data (e.g. SysQue / Revit spool tags). */
   readonly isModelSourced = computed(() => this.assembly().id.includes('drawing-spool:'));
@@ -24,6 +35,7 @@ export class AssemblyListItemComponent {
   readonly itemClicked = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+  readonly openInFocusRequested = output<IFabItem>();
 
   /** Get the modal-id used on the inner <dialog> */
   private get modalId(): string {
@@ -44,7 +56,7 @@ export class AssemblyListItemComponent {
   getStatusBadgeColor(): string {
     const status = this.assembly().fabDataAssembly?.assemblyStatus;
     if (!status) return 'tertiary';
-    
+
     switch (status) {
       case AssemblyStatusType.None:
         return 'tertiary';
@@ -65,6 +77,11 @@ export class AssemblyListItemComponent {
 
   getStatusLabel(): string {
     return this.assembly().fabDataAssembly?.assemblyStatus || 'None';
+  }
+
+  onOpenInFocus(event: Event): void {
+    event.stopPropagation();
+    this.openInFocusRequested.emit(this.assembly());
   }
 
   onEdit(event: Event): void {

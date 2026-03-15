@@ -1,6 +1,7 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
@@ -19,13 +20,15 @@ import {
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffFeatures,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   CanvasToolSource,
@@ -57,10 +60,8 @@ import ActiveUser from './+state/active-user';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
-import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSaveProcessor } from './core/annotation-save-processor';
-import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
@@ -78,6 +79,8 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
+import { TouchEventsHandler } from './events/touch-events.handler';
+import { TouchPanZoomEventsHandler } from './events/touch-pan-zoom-events.handler';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolHandler } from './tools/tool.handler';
@@ -85,12 +88,11 @@ import { CanvasToolsHandler } from './tools/tools.handler';
 import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
-  let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationsApi: AnnotationsApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
-  let annotationSplitProcessor: AnnotationSplitProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasToolHandlersProvider: CanvasToolHandlersProvider;
@@ -109,7 +111,10 @@ describe('CanvasManager', () => {
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
+  let touchEventsHandler: TouchEventsHandler;
+  let touchPanZoomEventsHandler: TouchPanZoomEventsHandler;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -122,14 +127,12 @@ describe('CanvasManager', () => {
       resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
     });
 
-    annotationMergeProcessor = MockService(AnnotationMergeProcessor);
-    spyOnAllFunctions(annotationMergeProcessor);
-
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    annotationSplitProcessor = MockService(AnnotationSplitProcessor);
-    spyOnAllFunctions(annotationSplitProcessor);
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      activeStyle: signal({ lineColor: 'pink', highlighterColor: 'yellow' } as Style),
+    });
 
     canvasToolsHandler = MockService(CanvasToolsHandler);
     spyOnAllFunctions(canvasToolsHandler);
@@ -191,6 +194,7 @@ describe('CanvasManager', () => {
     patternUtils = MockService(PatternUtils);
     spyOnAllFunctions(patternUtils);
 
+    const isInitializedCanvasManager = signal(false);
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -219,12 +223,20 @@ describe('CanvasManager', () => {
       get pointText() {
         return signal(false);
       },
+      isInitializedCanvasManager,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
     (sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations as jest.Mock).mockImplementation(() => {
       return new Promise<boolean>((resolve) => {
         resolve(true);
       });
+    });
+    jest.spyOn(sharedGraphicalTakeoffFacade, 'toggleIsInitializedCanvasManager').mockImplementation((initialized) => {
+      isInitializedCanvasManager.set(initialized);
+    });
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      touch: signal(false),
     });
 
     utilities = MockService(Utilities);
@@ -325,12 +337,11 @@ describe('CanvasManager', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
-        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasToolHandlersProvider, useValue: canvasToolHandlersProvider },
@@ -338,25 +349,25 @@ describe('CanvasManager', () => {
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: Decoration, useValue: decoration },
+        { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
-        { provide: MepDialogService, useValue: dialogService },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
+        { provide: TouchEventsHandler, useValue: touchEventsHandler },
+        { provide: TouchPanZoomEventsHandler, useValue: touchPanZoomEventsHandler },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         // using actual implementation of RequestUtils
-
-        // injected by tool classes (which are not mocked) with injector
-        { provide: AutocountApi, useValue: {} },
       ],
     });
   });
@@ -492,6 +503,69 @@ describe('CanvasManager', () => {
       await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(objects, scale);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should enable drawing mode on foreground canvas for pen and freehand highlighter', async () => {
+      const canvasTool = signal<CanvasTool>(undefined);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+
+      const canvasMode = signal<MODES>(MODES.select);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+
+      canvasTool.set({ name: AnnotationGroupType.pen });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeTruthy();
+
+      canvasMode.set(MODES.pan);
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+
+      canvasTool.set({ name: AnnotationGroupType.freehandHighlighter });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+
+      canvasMode.set(MODES.select);
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeTruthy();
+
+      canvasTool.set({ name: AnnotationGroupType.note });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBeFalsy();
+    });
+
+    it('should set freeDrawingBrush props on foreground canvas to have correct style for pen or freehand highlighter', async () => {
+      const activeStyle = signal({
+        lineColor: '#000000',
+        highlighterColor: '#ffffff',
+        strokeWidth: 2,
+        highlighterWidth: 4,
+      } as Style);
+      jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(activeStyle);
+
+      const canvasTool = signal<CanvasTool>(undefined);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+
+      const canvasMode = signal<MODES>(MODES.select);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+
+      canvasTool.set({ name: AnnotationGroupType.pen });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual('rgba(0, 0, 0, 1)');
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(2);
+
+      canvasTool.set({ name: AnnotationGroupType.freehandHighlighter });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual('rgba(255, 255, 255, 0.4)');
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(4);
     });
   });
 

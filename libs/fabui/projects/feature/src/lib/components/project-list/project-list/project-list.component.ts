@@ -7,6 +7,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
 import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
 import {
   FilterElement,
   FilterGroup,
@@ -43,6 +44,7 @@ type ApiFilterField =
   standalone: true,
   imports: [
     CommonModule,
+    TranslocoModule,
     DxDataGridModule,
     DxListModule,
     RouterModule,
@@ -84,6 +86,9 @@ export class ProjectListComponent {
   public readonly searchTags: InputSignal<string[]> = input<string[]>([]);
   public readonly searchTagsChange = output<string[]>();
   public readonly filterState: InputSignal<ProjectsFilterState | null> = input<ProjectsFilterState | null>(null);
+
+  public readonly paginationLoadedChange = output<number>();
+  public readonly paginationTotalChange = output<number>();
 
   public readonly remoteOperations = {
     paging: true,
@@ -133,6 +138,15 @@ export class ProjectListComponent {
             this.error.set(error);
             throw error;
           }
+
+          const skip = typeof loadOptions.skip === 'number' ? loadOptions.skip : 0;
+          const take = typeof loadOptions.take === 'number' ? loadOptions.take : this.projectListPageSize();
+          //--- projects contains the full list of projects loaded so far in the facade,
+          //--- slice it according to the skip/take for the current page
+          const pageData = (projects ?? []).slice(skip, skip + take);
+
+          this.paginationLoadedChange.emit(skip + pageData.length);
+          this.paginationTotalChange.emit(pagination?.totalItems ?? 0);
 
           return {
             data: projects ?? [],
@@ -465,22 +479,6 @@ export class ProjectListComponent {
         return 'success';
       case 'on-hold':
         return 'danger';
-      default:
-        return '';
-    }
-  }
-
-  getPriorityIcon(priority: string): string {
-    const normalized = (priority ?? '').toLowerCase();
-    switch (normalized) {
-      case 'low':
-        return 'chevron_double_down';
-      case 'medium':
-        return 'item_equals';
-      case 'high':
-        return 'chevron_double_up';
-      case 'critical':
-        return 'chevron_double_up';
       default:
         return '';
     }

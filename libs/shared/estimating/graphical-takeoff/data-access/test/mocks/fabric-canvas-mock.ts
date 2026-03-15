@@ -68,6 +68,9 @@ export default class FabricCanvasMock {
       cancelSelection: jest.fn().mockName('canvas.cancelSelection'),
       getCanvasPanZoom: jest.fn().mockName('canvas.getCanvasPanZoom'),
       Canvas: function () {},
+      freeDrawingBrush: {
+        color: 'black',
+      },
     };
     canvas.clear.mockImplementation(() => {
       canvas._objects.length = 0;
