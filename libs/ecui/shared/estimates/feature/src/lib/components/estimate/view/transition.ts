@@ -424,7 +424,7 @@ export class Transition {
             
             estimate.estimateItems.forEach(ei => {
                 let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
-                if ( ! wbsItem) {
+                if (!wbsItem) {
                     ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
                 }
             });

@@ -2035,9 +2035,9 @@
     },
     "clipboardErrors": {
       "pasteCompletedButWithSomeIssuesTitle": "The Paste completed but with some issues",
-      "estSpecificWbsHierarchySkippedOnPaste": "WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
-      "estSpecificWbsHierarchyCreationFailedOnPaste": "Paste failed, because creating estimate-specific WBS Hierarchy failed",
-      "estSpecificWbsItemCreationFailedOnPaste": "Paste failed, because creating estimate-specific WBS Item failed"
+      "wbsItemsSkippedOnPaste": "WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
+      "pasteFailedCreatingWbsHierarchies": "Paste failed, because creating estimate-specific WBS Hierarchy failed",
+      "pasteFailedCreatingWbsItems": "Paste failed, because creating estimate-specific WBS Item failed"
     },
     "clipboardInstruction": {
       "title": "Instructions",

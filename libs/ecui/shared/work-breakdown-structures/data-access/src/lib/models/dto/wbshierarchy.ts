@@ -31,6 +31,5 @@ export class WbsHierarchyDto {
     id: string;
     code: string;
     name: string;
-    wbsItems?: WbsItemDto[];
   }[];
 }

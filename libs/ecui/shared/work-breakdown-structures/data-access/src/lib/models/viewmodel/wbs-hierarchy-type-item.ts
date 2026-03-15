@@ -370,7 +370,6 @@ export class WbsHierarchy {
 
     return dto;
   }
-
   
   // create WbsHierarchies from wbsTypeDtos
   static getHierarchiesFromWbsTypeDtos(systemWbsTypeDtos: WbsTypeDto[], justTheseWbsTypeIds?: string[]): WbsHierarchy[] {

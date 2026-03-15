@@ -80,16 +80,16 @@ describe(WbsService.name, () => {
     const service: WbsService = TestBed.inject(WbsService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const toSend1 = new WbsItemDto();
-    const toSend2 = new WbsItemDto();
+    const wbsItem1 = new WbsItemDto();
+    const wbsItem2 = new WbsItemDto();
 
     let results = [];
-    service.batchAdd([toSend1, toSend2]).subscribe(result => {
+    service.batchAdd([wbsItem1, wbsItem2]).subscribe(result => {
       results = results.concat(result);
     });
 
     const testRequest = httpTestingController.expectOne(`${config.wbsURI}/workbreakdowns/batchadd`);
-    testRequest.flush([toSend1, toSend2]);
+    testRequest.flush([wbsItem1, wbsItem2]);
 
     expect(results.length).toBe(2);
     expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/batchadd`);

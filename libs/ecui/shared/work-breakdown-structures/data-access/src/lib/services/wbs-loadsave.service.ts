@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { WbsTypeService } from "../services/wbstype.service";
 import { WbsService } from "../services/wbs.service";
-import { BehaviorSubject, Observable, Subject, forkJoin, from, of, throwError } from "rxjs";
+import { BehaviorSubject, Observable, Subject, forkJoin, from, of } from "rxjs";
 import { WbsTypeDto } from "../models/dto/wbstype";
 import { WbsItemDto} from "../models/dto/wbsitem";
 import { catchError, map, mergeMap, tap, toArray } from "rxjs/operators";

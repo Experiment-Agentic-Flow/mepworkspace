@@ -18,15 +18,14 @@ import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { WbsHierarchy, WbsItem, WbsType } from '../../../data/wbs-hierarchy-type-item';
 import { WbsItemFlags } from '../../../data/WbsItemFlags';
+import { TypeId } from '../../../data/TypeId';
+import { EstimateDataSource, EstimateDataSourceParts } from '../../../data/EstimateDataSource';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './estimateitems-spreadsheetrowcell-commandexecuter';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
-import { TypeId } from '../../../data/TypeId';
-import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { EstimateDataSource, EstimateDataSourceParts } from '../../../data/EstimateDataSource';
-import { WbsHierarchy as WbsHierarchyForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeClients, WbsHierarchy as WbsHierarchyForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
@@ -68,7 +67,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
         get wbsItemIntersectsDeleted$() {return of(undefined)},
         get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
-
     };
     const transition = <any>{
       loadNewWbsHierarchies(estimate: Estimate, wbsHierarchies: WbsHierarchyForService[], typeId: TypeId) { 
@@ -82,7 +80,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
             
             estimate.estimateItems.forEach(ei => {
                 let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
-                if ( ! wbsItem) {
+                if (!wbsItem) {
                     ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
                 }
             });
@@ -655,9 +653,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         // ACT!
         subject.executeClipboardPaste();
         
-        //estimateItemsRepository = estimateDest.estimateItems;
-        //wbsTypesRepository = estimateDest.wbsTypes;
-  
         // item added?
         expect(estimateDest.estimateItems.length).toBe(2);
   
