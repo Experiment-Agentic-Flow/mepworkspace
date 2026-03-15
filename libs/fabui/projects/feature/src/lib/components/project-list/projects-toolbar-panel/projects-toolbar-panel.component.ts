@@ -8,9 +8,9 @@ import {
   ModusWcStaticToolbarComponent,
   PanelMode,
   PanelPosition,
-  SidePanelHeaderAction,
   StaticToolbarDockPosition,
 } from '@hcworkspace/fabui/shared/feature';
+import { SidePanelHeaderAction, SidePanelHeaderComponent } from '@hcworkspace/fabui/shared/side-panel-header';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { Subject } from 'rxjs';

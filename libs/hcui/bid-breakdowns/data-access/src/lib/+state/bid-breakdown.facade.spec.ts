@@ -12,18 +12,20 @@ describe('BidBreakdownFacade', () => {
 
   const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
+      id: '1',
+      estimateId: 'est-1',
       name: 'System',
-      unallocatedCost: 9999,
-      groupedBy: 'System',
+      groupedBy: ['System'],
       roundTotal: 10,
-      autoAllocationMethod: 'Material',
+      autoAllocationMethod: 'Labor',
     },
     {
+      id: '2',
+      estimateId: 'est-1',
       name: 'Unit',
-      unallocatedCost: 56757,
-      groupedBy: 'Unit',
+      groupedBy: ['UnitPrice'],
       roundTotal: 1000,
-      autoAllocationMethod: 'Labour',
+      autoAllocationMethod: 'Material',
     },
   ];
 
@@ -47,22 +49,22 @@ describe('BidBreakdownFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  describe('loadBidBreakdowns', () => {
-    it('should dispatch loadBidBreakdowns action', () => {
+  describe('loadBidBreakdownDefinitions', () => {
+    it('should dispatch loadBidBreakdownDefinitions action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.loadBidBreakdowns();
+      facade.loadBidBreakdownDefinitions();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdowns());
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdownDefinitions());
     });
   });
 
   describe('selectors', () => {
     it('should select loaded state', () => {
-      store.overrideSelector(bidBreakdownQuery.getLoaded, true);
+      store.overrideSelector(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded, true);
       store.refreshState();
 
-      expect(facade.loaded()).toBe(true);
+      expect(facade.bidBreakdownDefinitionsLoaded()).toBe(true);
     });
 
     it('should select bid breakdowns', () => {
@@ -74,11 +76,12 @@ describe('BidBreakdownFacade', () => {
 
     it('should get currently selected bid breakdown item', () => {
       const selectedItem: BidBreakdownDefinition = {
+        id: '2',
+        estimateId: 'est-1',
         name: 'Unit',
-        unallocatedCost: 56757,
-        groupedBy: 'Unit',
+        groupedBy: ['UnitPrice'],
         roundTotal: 1000,
-        autoAllocationMethod: 'Labour',
+        autoAllocationMethod: 'Material',
       };
       store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownDefinition, selectedItem);
       store.refreshState();
@@ -96,11 +99,12 @@ describe('BidBreakdownFacade', () => {
     it('should dispatch selectedBidBreakdownDefinition action with the provided item', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const bidBreakdownDefinition: BidBreakdownDefinition = {
+        id: '1',
+        estimateId: 'est-1',
         name: 'System',
-        unallocatedCost: 9999,
-        groupedBy: 'System',
+        groupedBy: ['System'],
         roundTotal: 10,
-        autoAllocationMethod: 'Material',
+        autoAllocationMethod: 'Labor',
       };
 
       facade.selectBidBreakdownDefinition(bidBreakdownDefinition);

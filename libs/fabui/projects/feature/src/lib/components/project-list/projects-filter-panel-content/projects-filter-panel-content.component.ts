@@ -17,7 +17,7 @@ import {
   FilterSectionConfig,
   FilterSelectAllEvent,
   uniqueValuesByAccessor,
-} from '@hcworkspace/fabui/shared/feature';
+} from '@hcworkspace/fabui/shared/filter-panel';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { combineLatest } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';

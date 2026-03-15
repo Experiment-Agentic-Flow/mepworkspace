@@ -16,7 +16,7 @@ export class ContactsPanelComponent{
 
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
-  @Input() width: number;
+  @Input() width: string;
   @Output() public closeContactsPanel = new EventEmitter<any>();
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();

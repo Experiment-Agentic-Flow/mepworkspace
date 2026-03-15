@@ -39,7 +39,6 @@
           [bordered]="true"
           id="projectSearch"
           [style.width.%]="100"
-          class=""
           type="search"
           name="projectSearch"
           placeholder="search..."
@@ -101,6 +100,12 @@
         <modus-wc-button [size]="'md'" [color]="'tertiary'" [variant]="'borderless'" (click)="onRefresh()">
           <modus-wc-icon name="sync"></modus-wc-icon>
         </modus-wc-button>
+      </div>
+
+      <div class="project-list__control-group pagination-group">
+        <!-- pagination details for infinite scroll lists... weird, we shouldn't display this -->
+        <!-- this kind of translations require a more complex setup - translation templates!!! -->
+        <span class="pagination-details">Showing {{ paginationLoaded() }} of {{ paginationTotal() }} projects</span>
       </div>
 
     </div>

@@ -17,7 +17,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { SidePanelHeaderAction, SidePanelHeaderComponent } from '../../side-panel-header/side-panel-header.component';
+import { SidePanelHeaderAction, SidePanelHeaderComponent } from '../../../../../../side-panel-header/ui/src/libs';
 import { MOBILE_BREAKPOINT, PanelMode, PanelPosition, PanelPositionCoords, PanelSize } from '../component-interfaces';
 
 /**

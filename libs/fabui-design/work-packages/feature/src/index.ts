@@ -20,5 +20,8 @@ export * from './lib/components/work-packages/table/cells/work-package-workshops
 export * from './lib/components/work-packages/board/work-packages-board.component';
 export * from './lib/components/work-packages/card/work-package-card.component';
 
+// Work Packages Feature - Create Dropdown
+export * from './lib/components/work-packages/create-dropdown/work-package-create-dropdown.component';
+
 // Work Packages Feature - Modals
 export * from './lib/components/work-packages/modals/release-to-shop-modal.component';

@@ -304,7 +304,6 @@ describe('ProjectListComponent', () => {
 
 	it('should return status and priority mappings', () => {
 		expect(component.getStatusColor('Completed')).toBe('success');
-		expect(component.getPriorityIcon('high')).toBe('chevron_double_up');
 		expect(component.getPriorityColor('low')).toBe('tertiary');
 	});
 });

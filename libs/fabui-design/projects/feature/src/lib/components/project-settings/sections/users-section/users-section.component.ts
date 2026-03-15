@@ -1,7 +1,13 @@
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcTextInputComponent,
+  ModusWcBadgeComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { StatusBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 type ConflictStatus = 'synced' | 'conflict' | 'corsa-only' | 'pending-sync';
 
@@ -49,6 +55,7 @@ interface SyncStatus {
   ],
   templateUrl: './users-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersSectionComponent {
   // Inputs from parent
@@ -165,8 +172,8 @@ export class UsersSectionComponent {
   }
 
   // Event handlers
-  onSearchChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onSearchChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.searchQueryChange.emit(value);
   }
 

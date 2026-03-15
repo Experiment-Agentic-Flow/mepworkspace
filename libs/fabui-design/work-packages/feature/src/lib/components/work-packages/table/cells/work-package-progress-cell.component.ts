@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -6,14 +6,15 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './work-package-progress-cell.component.html',
-  styleUrls: ['./work-package-progress-cell.component.scss']
+  styleUrls: ['./work-package-progress-cell.component.scss'],
 })
 export class WorkPackageProgressCellComponent {
-  @Input() completedItems = 0;
-  @Input() totalItems = 0;
+  completedItems = input(0);
+  totalItems = input(0);
 
   get percentage(): number {
-    if (this.totalItems === 0) return 0;
-    return Math.round((this.completedItems / this.totalItems) * 100);
+    const total = this.totalItems();
+    if (total === 0) return 0;
+    return Math.round((this.completedItems() / total) * 100);
   }
 }

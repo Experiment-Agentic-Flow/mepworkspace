@@ -210,8 +210,10 @@
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
-      "@hcworkspace/fabui/shared/ui-components": ["libs/fabui/shared/ui-components/src/index.ts"],
+      "@hcworkspace/fabui/shared/side-panel-header": ["libs/fabui/shared/side-panel-header/ui/src/libs/index.ts"],
+      "@hcworkspace/fabui/shared/filter-panel": ["libs/fabui/shared/filter-panel/ui/src/index.ts"],
       "@hcworkspace/fabui/shared/common/model": ["libs/fabui/shared/common/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/common/util": ["libs/fabui/shared/common/util/src/index.ts"],
       "@hcworkspace/fabui/shared/new-relic/data-access": ["libs/fabui/shared/new-relic/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/data-access": ["libs/fabui/shared/api-messages/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/feature": ["libs/fabui/shared/api-messages/feature/src/index.ts"],
@@ -393,6 +395,9 @@
       ],
       "@hcworkspace/shared/application/navigation/data-access": [
         "libs/shared/application/navigation/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/application/navigation/api": [
+        "libs/shared/application/navigation/api/src/index.ts"
       ],
       "@hcworkspace/shared/application/navigation/feature": ["libs/shared/application/navigation/feature/src/index.ts"],
       "@hcworkspace/shared/application/navigation/model": ["libs/shared/application/navigation/model/src/index.ts"],

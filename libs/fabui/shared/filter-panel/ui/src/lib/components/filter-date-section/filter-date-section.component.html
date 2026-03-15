@@ -1,0 +1,60 @@
+<modus-wc-collapse
+  *transloco="let t; read: 'sharedFilterPanelUI'"
+  [expanded]="actualExpanded()"
+  [bordered]="true"
+  (expandedChange)="onExpandedChange($event)">
+  <div slot="header" class="filter-section-header">
+    <span class="filter-section-title">{{ title() }}</span>
+    @if (hasActiveFilter()) {
+      <span class="filter-section-indicator">●</span>
+    }
+  </div>
+  <div slot="content" class="filter-section-content">
+    <!-- Clear Button -->
+    <div class="clear-button-row">
+      <modus-wc-button
+        variant="outlined"
+        color="primary"
+        size="xs"
+        [disabled]="!canClear()"
+        title=""
+        (buttonClick)="onClearDate()">
+        {{ t('clear') }}
+      </modus-wc-button>
+    </div>
+
+    <!-- Date Inputs -->
+    <div class="date-inputs">
+      <!-- From Date -->
+      <div class="date-field">
+        <modus-wc-input-label [labelText]="dateFromLabel() || t('from')" size="md"></modus-wc-input-label>
+          <input
+            type="date"
+            class="filter-panel__date-input"
+            [value]="currentDateFrom() || ''"
+            (input)="onDateFromChange($event)"
+          />
+      </div>
+
+      <!-- To Date -->
+      <div class="date-field">
+        <modus-wc-input-label [labelText]="dateToLabel() || t('to')" size="md"></modus-wc-input-label>
+          <input
+            type="date"
+            class="filter-panel__date-input"
+            [value]="currentDateTo() || ''"
+            [min]="minDateTo() || null"
+            (input)="onDateToChange($event)"
+          />
+      </div>
+    </div>
+
+    <!-- Validation Error -->
+    @if (isInvalid()) {
+      <div class="validation-error">
+        {{ validationError() }}
+      </div>
+    }
+
+  </div>
+</modus-wc-collapse>

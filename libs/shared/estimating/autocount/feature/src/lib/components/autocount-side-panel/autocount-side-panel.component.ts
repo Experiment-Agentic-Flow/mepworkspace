@@ -1,13 +1,25 @@
-import { Component, computed, effect, EventEmitter, Output, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostBinding,
+  Output,
+  QueryList,
+  ViewChildren,
+  computed,
+  effect,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@jsverse/transloco';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-autocount-side-panel',
@@ -15,13 +27,46 @@ import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model
   styleUrls: ['./autocount-side-panel.component.scss'],
   standalone: false,
 })
-export class AutoCountSidePanelComponent {
+export class AutoCountSidePanelComponent implements AfterViewInit {
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+  @ViewChildren('displayGrid') private displayGrids!: QueryList<ElementRef<HTMLElement>>;
+  @HostBinding('style.--autocount-side-panel-display-grid-width.px') displayGridWidthPx: number | undefined;
 
   readonly currentlyEditingSearchId = signal<string>(undefined);
+
+  public static readonly COLLAPSED_STORAGE_KEY = 'autocount-panel-collapsed-categories';
+
+  private loadCollapsedCategories(): Set<string> {
+    try {
+      const stored = this.sessionStorageService.get<string[]>(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY);
+      return stored ? new Set<string>(stored) : new Set<string>();
+    } catch {
+      return new Set<string>();
+    }
+  }
+
+  private readonly collapsedCategories = signal<Set<string>>(this.loadCollapsedCategories());
+
+  toggleCategoryCollapsed(category: string): void {
+    this.collapsedCategories.update((set) => {
+      const newSet = new Set(set);
+
+      if (newSet.has(category)) {
+        newSet.delete(category);
+      } else {
+        newSet.add(category);
+      }
+      try {
+        this.sessionStorageService.set(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY, Array.from(newSet));
+      } catch {
+        // sessionStorage unavailable
+      }
+      return newSet;
+    });
+  }
 
   patternDataUrls = [];
 
@@ -84,6 +129,7 @@ export class AutoCountSidePanelComponent {
         existingGroup = {
           category: category,
           categoryLabel: this.translateCategory(category),
+          collapsed: this.collapsedCategories().has(category),
           searches: [],
         };
         groups.push(existingGroup);
@@ -122,6 +168,7 @@ export class AutoCountSidePanelComponent {
       {
         category: AutocountAICategory.Undefined,
         categoryLabel: this.translocoService.translate(`${featureScopeName}.panel.customAutoCounts`),
+        collapsed: this.collapsedCategories().has(AutocountAICategory.Undefined),
         searches: customSearches,
       },
     ];
@@ -144,6 +191,7 @@ export class AutoCountSidePanelComponent {
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
+    private sessionStorageService: SessionStorageService,
     private translocoService: TranslocoService
   ) {
     effect(() => {
@@ -160,6 +208,10 @@ export class AutoCountSidePanelComponent {
         });
       }
     });
+  }
+
+  ngAfterViewInit() {
+    queueMicrotask(() => this.updateDisplayGridWidth());
   }
 
   onPanelClosed() {
@@ -210,6 +262,11 @@ export class AutoCountSidePanelComponent {
     this.currentlyEditingSearchId.set(isEditing ? searchId : undefined);
   }
 
+  private updateDisplayGridWidth() {
+    const maxWidth = Math.max(...this.displayGrids.map((grid) => Math.ceil(grid.nativeElement.scrollWidth)), 0);
+    this.displayGridWidthPx = maxWidth > 0 ? maxWidth : undefined;
+  }
+
   private translateCategory(category: AutocountAICategory | ScheduleCategory): string {
     switch (category) {
       case AutocountAICategory.OutletsAndReceptacles:
@@ -241,5 +298,6 @@ export class AutoCountSidePanelComponent {
 class SearchGroup {
   category: AutocountAICategory | ScheduleCategory;
   categoryLabel: string;
+  collapsed: boolean;
   searches: SearchResult[];
 }
