@@ -189,15 +189,12 @@
       "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],
-
-      "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
-      "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
-      "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
-      "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
-
       "@hcworkspace/fabui-design/projects/data-access": ["libs/fabui-design/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/projects/feature": ["libs/fabui-design/projects/feature/src/index.ts"],
       "@hcworkspace/fabui-design/projects/models": ["libs/fabui-design/projects/model/src/index.ts"],
+      "@hcworkspace/fabui-design/home/feature": ["libs/fabui-design/home/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/home/data-access": ["libs/fabui-design/home/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/focus/feature": ["libs/fabui-design/focus/feature/src/index.ts"],
       "@hcworkspace/fabui-design/settings/feature": ["libs/fabui-design/settings/feature/src/index.ts"],
       "@hcworkspace/fabui-design/shared/data-access": ["libs/fabui-design/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/shared/feature": ["libs/fabui-design/shared/feature/src/index.ts"],
@@ -206,20 +203,23 @@
       "@hcworkspace/fabui-design/viewer-3d/feature": ["libs/fabui-design/viewer-3d/feature/src/index.ts"],
       "@hcworkspace/fabui-design/work-packages/data-access": ["libs/fabui-design/work-packages/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
-
+      "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
+      "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
+      "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
+      "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
-      "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
-      "@hcworkspace/fabui/shared/side-panel-header": ["libs/fabui/shared/side-panel-header/ui/src/libs/index.ts"],
-      "@hcworkspace/fabui/shared/filter-panel": ["libs/fabui/shared/filter-panel/ui/src/index.ts"],
       "@hcworkspace/fabui/shared/common/model": ["libs/fabui/shared/common/model/src/index.ts"],
       "@hcworkspace/fabui/shared/common/util": ["libs/fabui/shared/common/util/src/index.ts"],
+      "@hcworkspace/fabui/shared/common/ui": ["libs/fabui/shared/common/ui/src/index.ts"],
       "@hcworkspace/fabui/shared/new-relic/data-access": ["libs/fabui/shared/new-relic/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/data-access": ["libs/fabui/shared/api-messages/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/feature": ["libs/fabui/shared/api-messages/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/model": ["libs/fabui/shared/api-messages/model/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/data-access": ["libs/fabui/shared/picklist/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/model": ["libs/fabui/shared/picklist/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/side-panel-header": ["libs/fabui/shared/side-panel-header/ui/src/index.ts"],
+      "@hcworkspace/fabui/shared/filter-panel": ["libs/fabui/shared/filter-panel/ui/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/feature": ["libs/fabui/projects/feature/src/index.ts"],
       "@hcworkspace/fabui/projects/model": ["libs/fabui/projects/model/src/index.ts"],
@@ -393,11 +393,9 @@
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/application/navigation/api": ["libs/shared/application/navigation/api/src/index.ts"],
       "@hcworkspace/shared/application/navigation/data-access": [
         "libs/shared/application/navigation/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/application/navigation/api": [
-        "libs/shared/application/navigation/api/src/index.ts"
       ],
       "@hcworkspace/shared/application/navigation/feature": ["libs/shared/application/navigation/feature/src/index.ts"],
       "@hcworkspace/shared/application/navigation/model": ["libs/shared/application/navigation/model/src/index.ts"],
@@ -919,6 +917,9 @@
       ],
       "@hcworkspace/admin-assist-portal/branch-config/feature": [
         "libs/admin-assist-portal/branch-config/feature/src/index.ts"
+      ],
+      "@hcworkspace/admin-assist-portal/distributor-integrations/feature": [
+        "libs/admin-assist-portal/distributor-integrations/feature/src/index.ts"
       ],
       "@hcworkspace/admin-assist-portal/branch-search/feature": [
         "libs/admin-assist-portal/branch-search/feature/src/index.ts"
