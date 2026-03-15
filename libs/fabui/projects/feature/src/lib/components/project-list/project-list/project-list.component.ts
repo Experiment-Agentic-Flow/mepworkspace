@@ -49,6 +49,7 @@ type ApiFilterField =
     DxListModule,
     RouterModule,
     TranslocoModule,
+    FormatDateTimePipe,
     ModusWcBadge,
     ModusWcChip,
     ModusWcIcon,
@@ -149,7 +150,7 @@ export class ProjectListComponent {
           this.paginationTotalChange.emit(pagination?.totalItems ?? 0);
 
           return {
-            data: projects ?? [],
+            data: pageData,
             totalCount: pagination?.totalItems ?? 0,
           };
         } catch (error) {
