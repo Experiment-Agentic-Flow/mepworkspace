@@ -82,6 +82,13 @@
       <div class="wizard__footer-left">
         <modus-wc-button
           [type]="'button'"
+          [color]="'tertiary'"
+          [variant]="'outlined'"
+          [size]="'md'"
+          (click)="cancelWizard()"
+        >Cancel</modus-wc-button>
+        <modus-wc-button
+          [type]="'button'"
           [color]="'secondary'"
           [variant]="'outlined'"
           [size]="'md'"
