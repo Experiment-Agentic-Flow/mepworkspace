@@ -4,8 +4,11 @@
 			<h1 class="wizard__title">{{ wizardTitle }}</h1>
 			<p class="wizard__subtitle">{{ wizardDescription }}</p>
 		</div>
-    <div class="wizard__progress-nav">
-      <div class="wizard__progress" aria-live="polite">
+    <!-- keep steps and form controls hidden on the home step (fabui-design style) -->
+    @let isHomeStep = currentStep().id === 'home';
+    <div class="wizard__progress-nav" [style.display]="isHomeStep ? 'none' : ''">
+      <!-- keep progress bar hidden (fabui-design style) -->
+      <div class="wizard__progress" aria-live="polite" [style.display]="'none'">
         <div class="wizard__progress-bar" role="presentation">
           <span class="wizard__progress-bar-fill" [style.width.%]="progress() * 100"></span>
         </div>
@@ -14,7 +17,7 @@
       <nav class="wizard__nav" aria-label="Wizard steps">
         <ol class="wizard__step-list">
           @for (step of steps; track step.id; let index = $index) {
-            <li class="wizard__step-item" [class.wizard__step-item--active]="isStepActive(step.id)">
+            <li class="wizard__step-item" [class.wizard__step-item--active]="isStepActive(step.id)" [style.display]="step.id === 'home' ? 'none' : ''">
               <button
                 type="button"
                 class="wizard__step-button"
@@ -24,7 +27,9 @@
                 (click)="goToStep(step.id)"
                 [attr.aria-current]="isStepActive(step.id) ? 'step' : null"
               >
-                <span class="wizard__step-index">{{ index + 1 }}</span>
+                <!-- home is the first step (index 0) but we don't want to show "Step 1", so using index instead of index + 1 for display -->
+                <!-- <span class="wizard__step-index">{{ index + 1 }}</span> -->
+                <span class="wizard__step-index">{{ index }}</span>
                 <span class="wizard__step-text">
                   <span class="wizard__step-label">{{ step.label }}</span>
                   <span class="wizard__step-description">{{ step.description }}</span>
@@ -79,7 +84,7 @@
       }
     </section>
   </div>
-  <div class="project-wizard__layout--footer">
+  <div class="project-wizard__layout--footer" [style.display]="currentStep().id === 'home' ? 'none' : ''">
     <footer class="wizard__footer">
       <div class="wizard__footer-left">
         <modus-wc-button
