@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BidBreakdownService } from './bid-breakdown.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
 import { signal } from '@angular/core';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('BidBreakdownService', () => {
   let service: BidBreakdownService;
@@ -17,7 +18,16 @@ describe('BidBreakdownService', () => {
     estimatesApi.selectedEstimateId = signal('estimate1');
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [
+        HttpClientTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         BidBreakdownService,
         { provide: EstimatesApi, useValue: estimatesApi },
@@ -34,7 +44,6 @@ describe('BidBreakdownService', () => {
   });
 
   describe('getBidBreakdownDefinitions()', () => {
-
     it('should return an observable of bid breakdown items', () => {
       let result: BidBreakdownDefinition[] | undefined;
       const items: BidBreakdownDefinition[] = [
@@ -120,7 +129,7 @@ describe('BidBreakdownService', () => {
         },
       ];
 
-      service.getBidBreakdowns('def-1').subscribe((data: BidBreakdownView[]) => {
+      service.getBidBreakdowns('def-1').subscribe((data: BidBreakdown[]) => {
         result = data;
       });
 
@@ -128,7 +137,7 @@ describe('BidBreakdownService', () => {
         url: `http://service/closeout/bidbreakdowns?estimateId=estimate1&bidBreakdownDefinitionId=def-1`,
         method: 'GET',
       });
-      req.flush(views);
+      req.flush(views as BidBreakdown[]);
 
       expect(result).toBeDefined();
       expect(Array.isArray(result)).toBe(true);
@@ -137,9 +146,9 @@ describe('BidBreakdownService', () => {
     });
 
     it('should return an empty array when no bid breakdowns exist', () => {
-      let result: BidBreakdownView[] | undefined;
+      let result: BidBreakdown[] | undefined;
 
-      service.getBidBreakdowns('def-empty').subscribe((data: BidBreakdownView[]) => {
+      service.getBidBreakdowns('def-empty').subscribe((data: BidBreakdown[]) => {
         result = data;
       });
 
@@ -147,10 +156,40 @@ describe('BidBreakdownService', () => {
         url: `http://service/closeout/bidbreakdowns?estimateId=estimate1&bidBreakdownDefinitionId=def-empty`,
         method: 'GET',
       });
-      req.flush([]);
+      req.flush([] as BidBreakdown[]);
 
       expect(result).toBeDefined();
       expect(result).toHaveLength(0);
+    });
+
+    it('should return an observable of bid breakdown views and set description "No system" when this is not defined for a given definition id', () => {
+      let result: BidBreakdown[] | undefined;
+
+      service.getBidBreakdowns('def-id').subscribe((data: BidBreakdown[]) => {
+        result = data;
+      });
+
+      const req = httpMock.expectOne({
+        url: `http://service/closeout/bidbreakdowns?estimateId=estimate1&bidBreakdownDefinitionId=def-id`,
+        method: 'GET',
+      });
+      req.flush([
+        {
+          description: null,
+          total: 500,
+          totalPerQty: 50,
+        },
+      ]);
+
+      expect(result).toBeDefined();
+      expect(result).toHaveLength(1);
+      expect(result).toEqual([
+        {
+          description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
+          total: 500,
+          totalPerQty: 50,
+        },
+      ] as BidBreakdown[]);
     });
   });
 });
