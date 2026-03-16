@@ -1,11 +1,10 @@
 import { Component, inject, OnInit, computed, CUSTOM_ELEMENTS_SCHEMA, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access'
+import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access'
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -15,24 +14,27 @@ import { BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditCableComponent implements OnInit {
-  private readonly cableFacade = inject(CableFacade);
+  private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
 
-  bulkCablesSignal = this.cableFacade.bulkCablesSignal;
-  bulkCablesLoadedSignal = this.cableFacade.bulkCablesLoadedSignal;
+  bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
+  bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
   gridDataSource = computed(() =>
     this.bulkCablesSignal().map((cable) => ({
-      id: cable.currentState?.id ?? '',
-      name: cable.currentState?.name ?? '',
-      description: cable.currentState?.description ?? '',
-      cableTypeId: cable.currentState?.cableType?.id ?? '',
-      installationMethodId: cable.currentState?.installationMethod?.id ?? '',
-      length: cable.currentState?.cableLength?.length ?? null,
-      temperature: cable.currentState?.cableThermalSettings?.temperature ?? null,
-      sizeAuto: cable.currentState?.size?.isAuto ? 'Auto' : 'Manual',
+      id: cable.id ?? '',
+      name: cable.name ?? '',
+      description: cable.description ?? '',
+      cableTypeDescription: cable.cableTypeDisplayName?.descriptionDisplayName ?? '',
+      cableTypeMaterial: cable.cableTypeDisplayName?.materialDisplayName ?? '',
+      installationMethod: cable.installationMethodDisplayName ?? '',
+      connectionType: cable.connectionTypeDisplayName ?? '',
+      length: cable.cableLength?.length ?? null,
+      temperature: cable.cableThermalSettings?.temperature ?? null,
+      sizeDisplayName: cable.sizeDisplayName ?? '',
+      configuration: cable.configurationDisplayName ?? '',
     }))
   );
 
@@ -41,10 +43,19 @@ export class BulkEditCableComponent implements OnInit {
     columns: [
       { dataField: 'name', caption: 'Name', allowEditing: true },
       { dataField: 'description', caption: 'Description', allowEditing: true },
-      { dataField: 'cableTypeId', caption: 'Cable Type', allowEditing: true },
-      { dataField: 'installationMethodId', caption: 'Installation Method', allowEditing: true },
+      { dataField: 'cableTypeDescription', caption: 'Cable Type', allowEditing: false },
+      { dataField: 'cableTypeMaterial', caption: 'Material', allowEditing: false },
+      { dataField: 'installationMethod', caption: 'Installation Method', allowEditing: false },
+      { dataField: 'connectionType', caption: 'Connection Type', allowEditing: false },
       { dataField: 'length', caption: 'Length', allowEditing: true },
       { dataField: 'temperature', caption: 'Temperature', allowEditing: true },
+      { dataField: 'sizeDisplayName', caption: 'Size', allowEditing: false },
+      { dataField: 'configuration', caption: 'Configuration', allowEditing: false },
+      /*
+      TODO
+      TODO Think how we could hanlde something like this
+      TODO
+      TODO
       {
         dataField: 'sizeAuto',
         caption: 'Size Auto',
@@ -57,7 +68,7 @@ export class BulkEditCableComponent implements OnInit {
           valueExpr: 'value',
           displayExpr: 'display'
         }
-      },
+      },*/
     ],
       paging: {
         enabled: true,
@@ -79,8 +90,8 @@ export class BulkEditCableComponent implements OnInit {
 
   ngOnInit(): void {
     const projectId = this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
-    if(projectId) {
-      this.cableFacade.getBulkCables(projectId);
+    if (projectId) {
+      this.bulkEditFacade.getBulkCables(projectId);
     }
   }
 
