@@ -10,6 +10,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
 import { take, tap } from 'rxjs/operators';
@@ -165,7 +166,10 @@ export class EstimateLineItemService {
     if (!estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
+    const loadUrl = `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`;
+
     let errorHandler: (error) => void;
+    let datasource: DataSource;
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
@@ -194,7 +198,7 @@ export class EstimateLineItemService {
           )
           .toPromise();
       },
-      loadUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`,
+      loadUrl: loadUrl,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => errorHandler(error),
     };
@@ -203,9 +207,31 @@ export class EstimateLineItemService {
       estimateId: estimateId,
     };
     const store = AspNetData.createStore(options);
+
+    const wrappedStore = new CustomStore({
+      key: 'id',
+      load: (loadOptions) =>
+        new Promise((resolve, reject) => {
+          const loadPromise = store.load(loadOptions as any) as any;
+
+          if (loadPromise?.done && loadPromise?.fail) {
+            loadPromise
+              .done(async (data: any, extra: any) => {
+                 resolve({ data, totalCount: extra?.totalCount });
+                 return;
+              })
+              .fail(reject);
+
+            return;
+          }
+        }),
+      byKey: (key) => store.byKey(key),
+      update: (key, values) => store.update(key, values),
+    });
     
-    var datasource = new DataSource({
-      store: store,
+    datasource = new DataSource({
+      store: wrappedStore,
+      requireTotalCount: true,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
     });

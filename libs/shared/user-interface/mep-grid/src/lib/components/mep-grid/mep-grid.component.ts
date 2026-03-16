@@ -100,6 +100,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private itemCount$ = new BehaviorSubject(0);
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
+  private subscribedDataSources = new WeakSet<DataSource>();
+  private subscribedStores = new WeakSet<object>();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
@@ -239,7 +241,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
       if (e.fullName === 'dataSource') {
-        this.initializeItemCount(e.value);
+        const activeDataSource =
+          this.dxGrid?.instance && typeof this.dxGrid.instance.getDataSource === 'function'
+            ? this.dxGrid.instance.getDataSource()
+            : e.value;
+
+        this.initializeItemCount(activeDataSource);
       }
     });
 
@@ -395,6 +402,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
+    // if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems && this.totalItemsCount() === -1) {
+    //   this.itemCount$.next(event.component.getTotalSummaryValue('count'));
+    // }
     if (this.gridOptions.showFiltersCount) {
       this.updateFiltersCount();
     }
@@ -760,18 +770,49 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
+  private isValidTotalCount(totalCount: unknown): totalCount is number {
+    return typeof totalCount === 'number' && Number.isFinite(totalCount) && totalCount >= 0;
+  }
+
   private initializeItemCount(dataSource) {
     if (dataSource instanceof DataSource) {
-      dataSource.on('changed', () => {
-        this.itemCount$.next(dataSource.items().length);
-      });
+      if (!this.subscribedDataSources.has(dataSource)) {
+        dataSource.on('changed', () => {
+          const totalCount = dataSource.totalCount();
+
+          if (this.isValidTotalCount(totalCount)) {
+            if (totalCount === 0) {
+              return;
+            }
+
+            this.itemCount$.next(totalCount);
+          }
+        });
+
+        this.subscribedDataSources.add(dataSource);
+      }
+
+      const store = typeof dataSource.store === 'function' ? dataSource.store() : null;
+      if (store && typeof store.on === 'function' && !this.subscribedStores.has(store)) {
+        store.on('loaded', (loadResult: { totalCount?: number }) => {
+          const totalCount = loadResult?.totalCount;
+          if (this.isValidTotalCount(totalCount)) {
+            this.itemCount$.next(totalCount);
+          }
+        });
+
+        this.subscribedStores.add(store);
+      }
     }
     if (dataSource instanceof Array) {
       this.itemCount$.next(dataSource.length);
     }
     if (dataSource instanceof CustomStore) {
       dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
-        this.itemCount$.next(e?.totalCount);
+        const totalCount = e?.totalCount;
+        if (this.isValidTotalCount(totalCount)) {
+          this.itemCount$.next(totalCount);
+        }
       });
     }
   }
