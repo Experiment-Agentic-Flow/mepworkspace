@@ -7,7 +7,6 @@
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
   margin-left: 19px;
   margin-right: 17px;
-  width: 97%;  
 }
 
 .text-title {
@@ -32,6 +31,8 @@
   max-width: 100%;
   display: inline-block;
   padding: 0px 0px 0px 0px;
+  height: calc(100vh);
+  overflow: auto;
 }
 ::-webkit-scrollbar {
   width: 8px;
