@@ -69,13 +69,24 @@ describe('ViewStateColumns', () => {
     });
 
     it('reorderColumns', () => {
-        const newOrder = [columnQuantity, columnName];
+        const newOrder = [columnQuantity.fieldName, columnName.fieldName];
 
         expect(viewInfo.columns[0].fieldName).toBe("name");
         expect(viewInfo.columns[1].fieldName).toBe("quantity");
         viewState.viewStateColumns.reorderColumns(newOrder);
         expect(viewInfo.columns[0].fieldName).toBe("quantity");
         expect(viewInfo.columns[1].fieldName).toBe("name");
+    });
+
+    it('resizedColumn', () => {
+      const spy = spyOn(viewState, 'columnsChanged');
+      viewInfo.columns[0].width = 200;
+      viewState.viewStateColumns.resizedColumn(0, 100);
+      expect(viewInfo.columns[0].width).toBe(100);
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      viewState.viewStateColumns.resizedColumn(100, 200);
+      expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('removeColumn', () => {
