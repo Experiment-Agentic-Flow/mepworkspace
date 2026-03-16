@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
@@ -13,13 +13,15 @@ import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 
 @Component({
-  selector: 'mep-add-models',
-  templateUrl: './add-models.component.html',
-  styleUrls: ['./add-models.component.scss'],
+  selector: 'mep-manage-models',
+  templateUrl: './manage-models.component.html',
+  styleUrls: ['./manage-models.component.scss'],
   providers: [AddModelDialogService],
   standalone: false,
 })
-export class AddModelsComponent implements OnDestroy {
+export class ManageModelsComponent implements OnDestroy {
+  @Input() isAddNewVersion = false; 
+  @Input() modelName: string; 
   @Output() close = new EventEmitter();
   selectedItemTypes: ItemType[] = [];
   isMetricJob: boolean = false;
@@ -84,9 +86,17 @@ export class AddModelsComponent implements OnDestroy {
   }
 
   async onAddModel(): Promise<void> {
+    // For Add New Version mode: just close the dialog (actual functionality will be implemented later)
+    if (this.isAddNewVersion) {
+      this.emitClose();
+      return;
+    }
+
+    // For Add Model mode: process the model as usual
     this.processModel();
     this.emitClose();
   }
+  
 
   public cancelAddModel(): void {
     this.modelsFacade.CancelAddModel();

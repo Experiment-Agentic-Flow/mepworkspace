@@ -5,7 +5,14 @@
   mepSpinnerPosition="centre"
 >
   @if (isAddModelsModalVisible) {
-    <mep-add-models (close)="toggleAddModelModal()"></mep-add-models>
+    <mep-manage-models (close)="toggleAddModelModal()"></mep-manage-models>
+  }
+  @if (isAddNewVersionModalVisible) {
+    <mep-manage-models 
+      [isAddNewVersion]="true" 
+      [modelName]="selectedModelForVersioning.name"
+      (close)="toggleAddNewVersionModal()">
+    </mep-manage-models>
   }
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>

@@ -62,11 +62,11 @@ describe('SelectModelComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
+        SelectModelComponent,
         MockComponent(ProjectFilesSelectorComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(MepInfographicCompactComponent),
-        MockComponent(SelectModelComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -389,6 +389,56 @@ describe('SelectModelComponent', () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
       });
+    });
+  });
+
+  describe('Template rendering', () => {
+    it('should display "Add model to" description when isAddNewVersion is false', () => {
+      stateService.selectedEstimate$ = of({ id: 'est-id', name: 'Test Estimate' } as Estimate);
+      createComponent();
+      
+      component.isAddNewVersion = false;
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).toContain('modelsFeature.newModelList.addModelTo');
+      expect(descriptionElement.textContent).toContain('Test Estimate');
+      expect(descriptionElement.textContent).toContain('modelsFeature.newModelList.canSelectMoreFiles');
+    });
+
+    it('should display "Select new version" description when isAddNewVersion is true', () => {
+      createComponent();
+      
+      component.isAddNewVersion = true;
+      component.modelName = 'Building Model.ifc';
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).toContain('modelsFeature.newModelList.selectNewVersion.description');
+      expect(descriptionElement.textContent).toContain('Building Model.ifc');
+    });
+
+    it('should not display "Add model to" description when isAddNewVersion is true', () => {
+      createComponent();
+      
+      component.isAddNewVersion = true;
+      component.modelName = 'Test Model';
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).not.toContain('modelsFeature.newModelList.addModelTo');
+      expect(descriptionElement.textContent).not.toContain('modelsFeature.newModelList.canSelectMoreFiles');
+    });
+
+    it('should not display "Select new version" description when isAddNewVersion is false', () => {
+      stateService.selectedEstimate$ = of({ id: 'est-id', name: 'Test Estimate' } as Estimate);
+      createComponent();
+      
+      component.isAddNewVersion = false;
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).not.toContain('modelsFeature.newModelList.selectNewVersion.description');
     });
   });
 });

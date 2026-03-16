@@ -10,9 +10,9 @@
     "status": "Status",
     "selectNewVersion": {
       "title": "Select new version",
-      "description": "Select a new version for the model {{modelName}}.",
+      "description": "Select a new version for the model",
       "cancel": "Cancel",
-      "addNewVersion": "Add new version"
+      "addVersionBtn": "Add version"
     },
     "dateFormat": "MM/dd/yyyy",
     "uploaded": "Uploaded",

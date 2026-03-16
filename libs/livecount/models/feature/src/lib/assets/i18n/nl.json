@@ -10,9 +10,9 @@
     "status": "Status",
     "selectNewVersion": {
       "title": "Nieuwe versie selecteren",
-      "description": "Selecteer een nieuwe versie voor model {{modelName}}.",
+      "description": "Selecteer een nieuwe versie voor model",
       "cancel": "Annuleren",
-      "addNewVersion": "Nieuwe versie toevoegen"
+      "addVersionBtn": "Versie toevoegen"
     },
     "dateFormat": "dd/mm/jjjj",
     "uploaded": "Geüpload",

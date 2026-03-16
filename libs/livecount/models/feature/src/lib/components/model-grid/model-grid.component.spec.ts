@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxPopupComponent } from 'devextreme-angular';
-import { AddModelsComponent } from '../add-models/add-models.component';
+import { ManageModelsComponent } from '../manage-models/manage-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -120,7 +120,7 @@ describe('ModelGridComponent', () => {
         ModelGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(DxPopupComponent),
-        MockComponent(AddModelsComponent),
+        MockComponent(ManageModelsComponent),
         MockDirective(SpinnerDirective)
       ],
       providers: [
@@ -466,6 +466,40 @@ describe('ModelGridComponent', () => {
       component.onCellClick(event);
       expect(event.column.dataField).toBe('name');
     });
+
+    it('should open add new version modal when clicking on version column', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        name: 'Test Model',
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        thumbnailPath: 'thumbnail.png',
+        createdDate: '2024-01-01',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customer-id',
+        projectId: 'project-id',
+        versionId: '1',
+        isModelConverted: true,
+      };
+
+      jest.spyOn(component, 'openAddNewVersionModal');
+
+      const event = <any>{
+        rowType: 'data',
+        key: 'test-id',
+        column: { dataField: 'version' },
+        row: { data: testModel },
+        data: testModel,
+      };
+      
+      component.onCellClick(event);
+      
+      expect(component.openAddNewVersionModal).toHaveBeenCalledWith(testModel);
+    });
   });
 
   it('should trigger the Add Models modal when click button', () => {
@@ -775,5 +809,196 @@ describe('ModelGridComponent', () => {
     component.isAddModelsModalVisible = true;
     component.toggleAddModelModal();
     component.isAddModelsModalVisible = false;
+  });
+
+  describe('openAddNewVersionModal', () => {
+    it('should set selectedModelForVersioning and show the modal', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        name: 'Test Model',
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        thumbnailPath: 'thumbnail.png',
+        createdDate: '2024-01-01',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customer-id',
+        projectId: 'project-id',
+        versionId: '1',
+        isModelConverted: true,
+      };
+
+      component.openAddNewVersionModal(testModel);
+
+      expect(component.selectedModelForVersioning).toBe(testModel);
+      expect(component.isAddNewVersionModalVisible).toBe(true);
+    });
+
+    it('should render mep-manage-models component with correct inputs when modal is visible', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        name: 'Test Model.ifc',
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        thumbnailPath: 'thumbnail.png',
+        createdDate: '2024-01-01',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customer-id',
+        projectId: 'project-id',
+        versionId: '1',
+        isModelConverted: true,
+      };
+
+      component.openAddNewVersionModal(testModel);
+      fixture.detectChanges();
+
+      const addModelsComponents = fixture.debugElement.queryAll(By.directive(ManageModelsComponent));
+      const addNewVersionComponent = addModelsComponents.find(
+        (el) => el.componentInstance.isAddNewVersion === true
+      );
+
+      expect(addNewVersionComponent).toBeTruthy();
+      expect(addNewVersionComponent.componentInstance.isAddNewVersion).toBe(true);
+      expect(addNewVersionComponent.componentInstance.modelName).toBe('Test Model.ifc');
+    });
+
+    it('should not render add new version component when modal is not visible', () => {
+      createComponent();
+      component.isAddNewVersionModalVisible = false;
+      fixture.detectChanges();
+
+      const addModelsComponents = fixture.debugElement.queryAll(By.directive(ManageModelsComponent));
+      const addNewVersionComponent = addModelsComponents.find(
+        (el) => el.componentInstance.isAddNewVersion === true
+      );
+
+      expect(addNewVersionComponent).toBeFalsy();
+    });
+
+    it('should call toggleAddNewVersionModal when close event is emitted', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        name: 'Test Model',
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        thumbnailPath: 'thumbnail.png',
+        createdDate: '2024-01-01',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customer-id',
+        projectId: 'project-id',
+        versionId: '1',
+        isModelConverted: true,
+      };
+
+      jest.spyOn(component, 'toggleAddNewVersionModal');
+      component.openAddNewVersionModal(testModel);
+      fixture.detectChanges();
+
+      const addModelsComponents = fixture.debugElement.queryAll(By.directive(ManageModelsComponent));
+      const addNewVersionComponent = addModelsComponents.find(
+        (el) => el.componentInstance.isAddNewVersion === true
+      );
+
+      addNewVersionComponent.componentInstance.close.emit();
+
+      expect(component.toggleAddNewVersionModal).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleAddNewVersionModal', () => {
+    it('should toggle modal visibility from false to true', () => {
+      createComponent();
+      component.isAddNewVersionModalVisible = false;
+
+      component.toggleAddNewVersionModal();
+
+      expect(component.isAddNewVersionModalVisible).toBe(true);
+    });
+
+    it('should toggle modal visibility from true to false and clear selectedModelForVersioning', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        name: 'Test Model',
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        thumbnailPath: 'thumbnail.png',
+        createdDate: '2024-01-01',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customer-id',
+        projectId: 'project-id',
+        versionId: '1',
+        isModelConverted: true,
+      };
+      component.selectedModelForVersioning = testModel;
+      component.isAddNewVersionModalVisible = true;
+
+      component.toggleAddNewVersionModal();
+
+      expect(component.isAddNewVersionModalVisible).toBe(false);
+      expect(component.selectedModelForVersioning).toBeNull();
+    });
+
+    it('should not clear selectedModelForVersioning when toggling from false to true', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        name: 'Test Model',
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        thumbnailPath: 'thumbnail.png',
+        createdDate: '2024-01-01',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        customerId: 'customer-id',
+        projectId: 'project-id',
+        versionId: '1',
+        isModelConverted: true,
+      };
+      component.selectedModelForVersioning = testModel;
+      component.isAddNewVersionModalVisible = false;
+
+      component.toggleAddNewVersionModal();
+
+      expect(component.isAddNewVersionModalVisible).toBe(true);
+      expect(component.selectedModelForVersioning).toBe(testModel);
+    });
+  });
+
+  describe('openAdddModal', () => {
+    it('should call toggleAddModelModal', () => {
+      createComponent();
+      jest.spyOn(component, 'toggleAddModelModal');
+
+      component.openAdddModal();
+
+      expect(component.toggleAddModelModal).toHaveBeenCalled();
+    });
+
+    it('should call addModelsButtonClicked when hub is not connected', () => {
+      modelsOrchestratorFacade.isHubConnected$ = of(false);
+      createComponent();
+      component.isHubConnected = false;
+
+      component.openAdddModal();
+
+      expect(modelsFacade.addModelsButtonClicked).toHaveBeenCalled();
+    });
   });
 });
