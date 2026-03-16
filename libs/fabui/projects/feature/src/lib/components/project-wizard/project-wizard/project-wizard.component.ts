@@ -3,6 +3,8 @@ import { Component, computed, effect, inject, signal, WritableSignal } from '@an
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { CreateProjectRequest, Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
 import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizard-home.component';
@@ -51,6 +53,7 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 	standalone: true,
 	imports: [
 		CommonModule,
+    TranslocoModule,
     ProjectWizardHomeComponent,
 		ProjectWizardIntegrationsComponent,
 		ProjectWizardBasicsComponent,
@@ -58,14 +61,18 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 		ProjectWizardLocationComponent,
 		ModusWcButton,
 	],
+	providers: [
+		{
+			provide: TRANSLOCO_SCOPE,
+			useFactory: featureScopeFactory,
+			multi: true,
+		},
+	],
 	templateUrl: './project-wizard.component.html',
 	styleUrls: ['./project-wizard.component.scss'],
 })
 export class ProjectWizardComponent {
 	readonly steps = WIZARD_STEPS;
-
-  readonly wizardTitle = 'Create New Project';
-  readonly wizardDescription = 'Follow the steps to set up your new project with the necessary details and configurations.';
 
 	private readonly projectsFacade = inject(ProjectsFacade);
 	private readonly router = inject(Router);
