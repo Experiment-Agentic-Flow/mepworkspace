@@ -42,8 +42,10 @@
         @case ('home') {
           <fabui-project-wizard-home
             [skipIntegrations]="skipIntegrations()"
+            [isActive]="isStepActive('home')"
             (skipIntegrationsChange)="onSkipIntegrationsChange($event)"
             (validityChange)="onStepValidityChange('home', $event)"
+            (advance)="next()"
           />
         }
         @case ('integrations') {

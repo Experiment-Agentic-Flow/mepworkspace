@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { CreateProjectRequest, Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
@@ -67,6 +68,8 @@ export class ProjectWizardComponent {
   readonly wizardDescription = 'Follow the steps to set up your new project with the necessary details and configurations.';
 
 	private readonly projectsFacade = inject(ProjectsFacade);
+	private readonly router = inject(Router);
+	private readonly route = inject(ActivatedRoute);
 
 	readonly draft: WritableSignal<Partial<ProjectWizardDraft>> = signal({ ...INITIAL_PROJECT_DRAFT });
 	readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
@@ -86,6 +89,15 @@ export class ProjectWizardComponent {
 	readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
 
 	constructor() {
+		this.route.queryParamMap
+			.pipe(takeUntilDestroyed())
+			.subscribe((params) => this.applyStepFromQuery(params.get('step')));
+
+		effect(() => {
+			const stepId = this.currentStep().id;
+			this.updateStepQueryParam(stepId);
+		});
+
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
 		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set((res instanceof HttpErrorResponse) ? res : null));
 		this.projectsFacade.createProjectSuccess$
@@ -105,6 +117,17 @@ export class ProjectWizardComponent {
  			return;
  		}
 		this.stepValidity.update((state) => ({ ...state, [stepId]: isValid }));
+
+		if (stepId === 'home' && !isValid) {
+			const homeIndex = this.indexOf('home');
+			if (homeIndex !== -1) {
+				this.furthestEnabledIndex.set(homeIndex);
+				if (this.currentStepIndex() > homeIndex) {
+					this.currentStepIndex.set(homeIndex);
+				}
+			}
+			return;
+		}
 
 		if (isValid) {
 			const index = this.indexOf(stepId);
@@ -219,6 +242,10 @@ export class ProjectWizardComponent {
 		this.skipIntegrations.set(skip);
 		this.stepValidity.update((state) => ({ ...state, integrations: skip ? true : false }));
 
+		if (!this.stepValidity().home) {
+			return;
+		}
+
 		const integrationsIndex = this.indexOf('integrations');
 		if (integrationsIndex === -1) {
 			return;
@@ -287,6 +314,39 @@ export class ProjectWizardComponent {
 
 	private isCreationLockedStep(stepId: WizardStepId): boolean {
 		return (CREATION_LOCKED_STEPS as readonly WizardStepId[]).includes(stepId);
+	}
+
+	private applyStepFromQuery(stepParam: string | null): void {
+		const stepId = this.parseStepParam(stepParam);
+		if (!stepId || this.isStepSkipped(stepId)) {
+			return;
+		}
+		const index = this.indexOf(stepId);
+		if (index === -1) {
+			return;
+		}
+		this.currentStepIndex.set(index);
+		this.furthestEnabledIndex.update((furthest) => Math.max(furthest, index));
+	}
+
+	private parseStepParam(stepParam: string | null): WizardStepId | null {
+		if (!stepParam) {
+			return null;
+		}
+		const match = this.steps.find((step) => step.id === stepParam);
+		return match ? match.id : null;
+	}
+
+	private updateStepQueryParam(stepId: WizardStepId): void {
+		if (this.route.snapshot.queryParamMap.get('step') === stepId) {
+			return;
+		}
+		void this.router.navigate([], {
+			relativeTo: this.route,
+			queryParams: { step: stepId },
+			queryParamsHandling: 'merge',
+			replaceUrl: true,
+		});
 	}
 
 	private submitCreate(): void {
