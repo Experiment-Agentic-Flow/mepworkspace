@@ -289,17 +289,17 @@ export class FlexGridUpdatableWrapper {
     }
   }
 
-  // In the event that a EstCon column property changed, then copy those changes over to the wijmo columns.  
-  // Note that we do *not* handle reordering here, only way to reorder columns at the moment is via Wijmo UI.
-  // In the unlikely event that we are out sync regarding order, the property updates will still happen.  
+  // In the event that a EstCon column property changed outside of the flexgid's control, then copy those changes over 
+  // to the flexgrid's columns.  Note that we do *not* handle reordering here, only way to reorder columns at the moment is via flexgrid UI.
+  // In the unlikely event that we are out sync regarding order, the property updates will still happen.
   updateColumns(columns: ColumnInfo[]) {
     this._flexGrid.columns.beginUpdate();
     
     columns.forEach((column, index) => {
-      // columns should at the same index
+      // the ColumnInfo columns should in the same order as the wijmo columns
       let wjColumn = this._flexGrid.columns[index];
       if (!wjColumn|| wjColumn.name != column.fieldName) {
-        // but if they are not, find
+        // but if they are not, find by unique name/fieldName
         wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
       }
 
@@ -441,8 +441,6 @@ export class FlexGridUpdatableWrapper {
 
       this._flexGrid.rows.endUpdate();
     }
-
-    //this.invalidate(false);
   }
 
   updateFooterRow(row: WijmoRow) {
