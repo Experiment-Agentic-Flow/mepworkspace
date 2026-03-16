@@ -6,7 +6,13 @@
     "takeoffItem": "Artikel hinzufügen",
     "cancel": "Abbrechen",
     "commit": "Übernehmen",
-    "sizeRequired": "Bitte geben Sie eine Abmessung ein"
+    "sizeRequired": "Bitte geben Sie eine Abmessung ein",
+    "cancelConfirmation": {
+      "title": "Verlassen?",
+      "message": "Ihre Arbeit wird nicht gespeichert",
+      "leave": "Ja, verlassen",
+      "stay": "Bleiben"
+    }
   },
   "takeoffPricingAndLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit"

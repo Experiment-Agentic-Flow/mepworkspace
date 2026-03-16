@@ -1,4 +1,4 @@
-<form [formGroup]="uploadFileMetadataForm">
+<form [formGroup]="uploadFileMetadataForm" autocomplete="off">
   <div class="uploaded-file-metadata mt-4">
     <modus-wc-autocomplete
       include-clear="true"
@@ -58,7 +58,7 @@
     </div>
     @if (!!uploadFileMetadataForm.controls.hasPricing.value) {
       <modus-wc-date
-        custom-class="text-uppercase"
+        custom-class="text-uppercase fst-normal"
         format="mm/dd/yyyy"
         label="Price Effective Date"
         placeholder="MM/DD/YYYY"

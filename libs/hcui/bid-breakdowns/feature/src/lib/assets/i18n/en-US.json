@@ -1,6 +1,6 @@
 {
   "bidBreakdowns": "Bid Breakdowns",
-  "bidBreakdownsGrid": {
+  "bidBreakdownDefinitionsGrid": {
     "columns": {
       "name": "Name",
       "unallocatedCost": "Unallocated Cost",
@@ -15,7 +15,7 @@
     "WorkBreakdown2": "System",
     "UnitPrice": "Unit Price"
   },
-  "bidBreakdownViewGrid": {
+  "bidBreakdownGrid": {
     "noDataTitle": "No Bid Breakdown Data",
     "noDataMessagePart1": "To populate this view, add",
     "noDataMessagePart2": "items or define costs (such as",

@@ -1,6 +1,12 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcCollapseComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcCheckboxComponent,
+  ModusWcBadgeComponent,
+  ModusWcCollapseComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
 
 /**
@@ -17,9 +23,17 @@ export interface SelectedElement {
 @Component({
   selector: 'fabui-selection-section',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcCheckboxComponent, ModusWcCollapseComponent, ModusWcIconComponent],
+  imports: [
+    CommonModule,
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent,
+    ModusWcCheckboxComponent,
+    ModusWcCollapseComponent,
+    ModusWcIconComponent,
+  ],
   templateUrl: './selection-section.component.html',
   styleUrl: './selection-section.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectionSectionComponent {
   // Inputs
@@ -45,7 +59,7 @@ export class SelectionSectionComponent {
   readonly elements = computed<SelectedElement[]>(() => {
     const ids = this.selectedElementIds();
     const checkState = this.elementCheckState();
-    return ids.map(id => ({
+    return ids.map((id) => ({
       id,
       externalId: id,
       checked: checkState.get(id) ?? true,
@@ -57,13 +71,13 @@ export class SelectionSectionComponent {
   readonly elementListMaxHeight = computed(() => {
     const count = this.selectedCount();
     if (count === 0) return '180px';
-    
+
     // 4 elements visible at ~45px each = 180px max
     const heightPerElement = 45;
     const maxVisibleElements = 4;
     const calculatedHeight = count * heightPerElement;
     const maxHeight = maxVisibleElements * heightPerElement; // 180px
-    
+
     // Expand with content but cap at 4 elements visible
     const finalHeight = Math.min(calculatedHeight, maxHeight);
     return `${finalHeight}px`;
@@ -72,7 +86,7 @@ export class SelectionSectionComponent {
   constructor() {}
 
   toggleExpand(): void {
-    this.isExpanded.update(v => !v);
+    this.isExpanded.update((v) => !v);
   }
 
   // Handle collapse expandedChange event
@@ -103,12 +117,14 @@ export class SelectionSectionComponent {
     return `${weight.toFixed(1)} kg`;
   }
 
-  formatDimensions(dimensions: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | undefined): string {
+  formatDimensions(
+    dimensions: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | undefined
+  ): string {
     if (!dimensions) return '—';
     const width = Math.abs(dimensions.max.x - dimensions.min.x);
     const height = Math.abs(dimensions.max.y - dimensions.min.y);
     const depth = Math.abs(dimensions.max.z - dimensions.min.z);
-    
+
     // Convert to inches if small
     if (width < 1 && height < 1) {
       return `${(width * 12).toFixed(0)}" × ${(height * 12).toFixed(0)}"`;

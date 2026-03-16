@@ -34,12 +34,42 @@
   display: flex;
   flex-direction: row;
   gap: 0.125rem;
+  justify-content: flex-start;
 
   &.search-group {
+    max-width: 20rem;
+    @media (max-width: 768px) {
+      display: flex;
+      flex-grow: 1;
+      max-width: 100%;
+    }
+  }
+
+  &.sort-group {
+    max-width: 20rem;
+  }
+
+  &.pagination-group {
     display: flex;
     flex-grow: 1;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+
+    & .pagination-details {
+      font-weight: 500;
+      color: var(--modus-wc-color-gray-7, #585c65);
+      font-size: 0.875rem;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 768px) {
+      display: none;
+    }
 
   }
+
   @media (max-width: 768px) {
     &.view-mode-group {
       display: none;

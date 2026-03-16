@@ -6,11 +6,11 @@ The Connected Element Selection feature allows users to incrementally select con
 
 ## Keyboard Shortcuts
 
-| Key | Action | Description |
-|-----|--------|-------------|
-| **R** | Grow Forward | Adds the next connected element to the selection (expands from the "end" of the chain) |
+| Key   | Action        | Description                                                                                  |
+| ----- | ------------- | -------------------------------------------------------------------------------------------- |
+| **R** | Grow Forward  | Adds the next connected element to the selection (expands from the "end" of the chain)       |
 | **T** | Grow Backward | Adds the previous connected element to the selection (expands from the "start" of the chain) |
-| **D** | Debug | Logs detailed properties of selected elements to the console (development only) |
+| **D** | Debug         | Logs detailed properties of selected elements to the console (development only)              |
 
 ## How to Use
 
@@ -35,13 +35,13 @@ Press T:     [Element Z] → [Element A] → [Element B] → [Element C] selecte
 
 Elements have connection data stored in the "Data" property set with these key properties:
 
-| Property | Description |
-|----------|-------------|
-| `Element Unique ID` | Unique identifier for the element (GUID format) |
-| `Connection connected object ID-1` | ID of element connected at port 1 |
-| `Connection connected object ID-2` | ID of element connected at port 2 |
+| Property                           | Description                                           |
+| ---------------------------------- | ----------------------------------------------------- |
+| `Element Unique ID`                | Unique identifier for the element (GUID format)       |
+| `Connection connected object ID-1` | ID of element connected at port 1                     |
+| `Connection connected object ID-2` | ID of element connected at port 2                     |
 | `Connection connected object ID-3` | ID of element connected at port 3 (for tees, crosses) |
-| `Connection connected object ID-4` | ID of element connected at port 4 (for crosses) |
+| `Connection connected object ID-4` | ID of element connected at port 4 (for crosses)       |
 
 ### Algorithm
 
@@ -58,9 +58,9 @@ Elements have connection data stored in the "Data" property set with these key p
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
-| `libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts` | Keyboard handling, selection chain management |
+| File                                                                                           | Purpose                                                |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts`                           | Keyboard handling, selection chain management          |
 | `libs/fabui-design/shared/data-access/src/lib/services/assembly/viewer-integration.service.ts` | `getNextConnectedElements()` - core connectivity logic |
 
 ## Known Issues & Limitations
@@ -68,6 +68,7 @@ Elements have connection data stored in the "Data" property set with these key p
 ### Current Limitations
 
 1. **Stops at certain elements**: The selection chain may stop before reaching the end of a pipe run
+
    - **Possible causes**:
      - Element's `Connection connected object ID-X` property is set to "N/A"
      - The connected element's `Element Unique ID` doesn't exist in the model
@@ -75,10 +76,12 @@ Elements have connection data stored in the "Data" property set with these key p
    - **Workaround**: Select a different starting element and try again
 
 2. **Starting element dependency**: The behavior may vary depending on which element is selected first
+
    - Elements at the "middle" of a run work best as starting points
    - Elements at endpoints may only have connections in one direction
 
 3. **Performance**: For large models, scanning entities to find matching unique IDs can be slow
+
    - Current scan range: entities 1-1000
    - May need optimization for models with more entities
 
@@ -137,6 +140,7 @@ When growing selection, you'll see logs like:
 ```
 
 If it stops:
+
 ```
 [ViewerIntegration] No unselected connections found in forward direction
 [Viewer3D] No more elements to add in forward direction
