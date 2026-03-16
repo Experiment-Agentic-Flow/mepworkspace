@@ -25,7 +25,7 @@ export class BidBreakdownService {
     return this.httpClient
       .get<
         BidBreakdown[]
-      >(`${this.closeoutBaseUri}/bidbreakdowns?estimateId=${this.estimatesApi.selectedEstimateId()}&bidBreakdownDefinitionId=${bidBreakdownDefinitionId}`)
+      >(`${this.closeoutBaseUri}/bidbreakdown?estimateId=${this.estimatesApi.selectedEstimateId()}&bidBreakdownDefinitionId=${bidBreakdownDefinitionId}`)
       .pipe(
         map((response) =>
           response.map((item) => {
