@@ -33,10 +33,24 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
   });
 
   describe('getColumns', () => {
-    it('should return exactly 4 columns', () => {
+    it('should return exactly 5 columns', () => {
       const columns = service.getColumns();
 
-      expect(columns).toHaveLength(4);
+      expect(columns).toHaveLength(5);
+    });
+
+    describe('selection column', () => {
+      it('should have type selection', () => {
+        const col = service.getColumns().find((c) => c.type === 'selection');
+
+        expect(col).toBeDefined();
+        expect(col!.type).toBe('selection');
+        expect(col!.width).toBe(40);
+        expect(col!.allowFiltering).toBe(false);
+        expect(col!.allowSorting).toBe(false);
+        expect(col!.allowResizing).toBe(false);
+        expect(col!.allowReordering).toBe(false);
+      });
     });
 
     describe('tagName column', () => {
