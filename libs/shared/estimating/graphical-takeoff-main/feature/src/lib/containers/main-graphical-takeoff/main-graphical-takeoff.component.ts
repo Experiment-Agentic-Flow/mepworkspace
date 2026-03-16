@@ -210,6 +210,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   });
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
+  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
 
   displayHoverPanel = false;
   hoverPanelPosition = {

@@ -1,0 +1,22 @@
+<dx-popup
+  id="searchTextPopup"
+  [visible]="true"
+  [container]="containerElement"
+  [wrapperAttr]="{ class: 'search-text-popup-dropdown' }"
+  height="auto"
+  width="auto"
+  [shading]="false"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="false"
+  [showTitle]="false"
+>
+  <button
+    id="closeSearchTextContainerBtn"
+    type="button"
+    class="search-text-close-btn"
+    title="Close"
+    (click)="closeSearchTextContainer(); $event.stopPropagation()"
+  >
+    <i class="modus-icons" aria-hidden="true">close</i>
+  </button>
+</dx-popup>
