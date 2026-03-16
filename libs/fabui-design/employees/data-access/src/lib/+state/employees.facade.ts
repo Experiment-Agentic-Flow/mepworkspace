@@ -24,5 +24,4 @@ export class EmployeesFacade {
   public getEmployees(): void {
     this.store.dispatch(EmployeesActions.getEmployees());
   }
-
 }

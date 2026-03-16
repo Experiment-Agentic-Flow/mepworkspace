@@ -15,7 +15,7 @@ export class LabEqCrewDto {
     lastModified: Date;
 
     constructor() {
-      this.id = "";
+      this.id = null;
       this.databaseId = "";
       this.code = "";
       this.name = "";
