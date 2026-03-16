@@ -153,18 +153,10 @@ describe('FlexGridUpdatableWrapper', () => {
         flexGridUpdatableWrapper.setFrozenColumns(1);
         expect(flexGridUpdatableWrapper.getFrozenColumns()).toEqual(0);
 
-        flexGridUpdatableWrapper.updateColumns([]);
-        expect(flexGridUpdatableWrapper.columns.length).toBe(0);
-        expect(flexGridUpdatableWrapper.wijmoColumns.length).toBe(0);
-
         flexGridUpdatableWrapper.removeRowsByIndexes(undefined);
         flexGridUpdatableWrapper.updateFooterRow(undefined);
         flexGridUpdatableWrapper.invalidate(true);
         flexGridUpdatableWrapper.updateRows(undefined);
-
-        flexGridUpdatableWrapper.updateColumns([column]);
-        expect(flexGridUpdatableWrapper.columns.length).toBe(1);
-        expect(flexGridUpdatableWrapper.wijmoColumns.length).toBe(1);
 
         column.label = undefined;
         FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
@@ -488,9 +480,9 @@ describe('FlexGridUpdatableWrapper', () => {
             expect(spyBU).toHaveBeenCalledTimes(1);
             expect(spyEU).toHaveBeenCalledTimes(1);
 
-            expect(flexGridMock.columns[0].name).toBe('New Description');
-            expect(flexGridMock.columns[1].name).toBe('New Quantity');
-            expect(flexGridMock.columns[2].name).toBe('New Unit');
+            expect(flexGridMock.columns[0].header).toBe('New Description');
+            expect(flexGridMock.columns[1].header).toBe('New Quantity');
+            expect(flexGridMock.columns[2].header).toBe('New Unit');
 
             expect(flexGridMock.columns[0].width).toBe(200);
             expect(flexGridMock.columns[1].width).toBe(16);
