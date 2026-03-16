@@ -29,7 +29,15 @@
               >
                 <!-- home is the first step (index 0) but we don't want to show "Step 1", so using index instead of index + 1 for display -->
                 <!-- <span class="wizard__step-index">{{ index + 1 }}</span> -->
-                <span class="wizard__step-index">{{ index }}</span>
+                <span class="wizard__step-index">
+                @if (isStepCompleted(step.id)) {
+                  <span class="wizard__step-index-icon">
+                    <modus-wc-icon [name]="'check'" [size]="'sm'"></modus-wc-icon>
+                  </span>
+                } @else {
+                  <span class="wizard__step-index-number">{{ index }}</span>
+                }
+                </span>
                 <span class="wizard__step-text">
                   <span class="wizard__step-label">{{ step.label }}</span>
                   <span class="wizard__step-description">{{ step.description }}</span>
