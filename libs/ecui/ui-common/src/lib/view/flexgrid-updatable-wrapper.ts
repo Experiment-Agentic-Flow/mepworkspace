@@ -16,7 +16,7 @@ import { ViewState } from './view-state';
 import { ViewRec } from './view-rec';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewColumn } from './view-column';
-import { AlignText, ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewSelection } from './view-selection';
 import { CssStyleOverride } from './view-rec-manager';
 
@@ -40,10 +40,13 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.autoSizeMode = AutoSizeMode.Both;
 
       _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
+        // The _flexGrid.columns array reflects the current visual order after a drag operation.
+        // Tell the viewState about the changed order via an array of column names in the new order
         this._viewState.getViewStateColumns().reorderColumns(this._flexGrid.columns.map((c) => c.name));
       });
 
       _flexGrid.resizedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
+        // Tell the viewState about the changed width
         this._viewState.getViewStateColumns().resizedColumn(e.col, e.getColumn().width);
       });
 
@@ -269,8 +272,14 @@ export class FlexGridUpdatableWrapper {
 
   updateColumns(columns: ColumnInfo[]) {
     this._flexGrid.columns.beginUpdate();
-    columns.forEach((column) => {
-      const wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
+    columns.forEach((column, index) => {
+      // columns should at the same index
+      let wjColumn = this._flexGrid.columns[index];
+      if (wjColumn.name != column.fieldName) {
+        // but if they are not, find
+        wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
+      }
+
       if (wjColumn) {
         if (wjColumn.width != column.width) {
           wjColumn.width = column.width;
@@ -280,6 +289,7 @@ export class FlexGridUpdatableWrapper {
         }
       }
     });
+    
     this._flexGrid.columns.endUpdate();    
   }
 
