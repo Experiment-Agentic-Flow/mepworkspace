@@ -79,12 +79,13 @@ describe('ViewStateColumns', () => {
     });
 
     it('resizedColumn', () => {
-      const spy = spyOn(viewState, 'columnsChanged');
+      const spy = jest.spyOn(viewState, 'columnsChanged');
       viewInfo.columns[0].width = 200;
       viewState.viewStateColumns.resizedColumn(0, 100);
       expect(viewInfo.columns[0].width).toBe(100);
       expect(spy).toHaveBeenCalledTimes(1);
 
+      // bad column index is ignored
       viewState.viewStateColumns.resizedColumn(100, 200);
       expect(spy).toHaveBeenCalledTimes(1);
     });
