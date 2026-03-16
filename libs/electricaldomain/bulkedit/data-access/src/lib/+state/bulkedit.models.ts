@@ -10,6 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
+import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -129,4 +130,56 @@ export interface BulkEditChangeEvent {
   previousValues: Map<string | number, any>;
   affectedKeys: (string | number)[];
   sourceKey: string | number;
+}
+
+/** Mirrors the backend DisplayableViewCable (extends ViewCable with display names). */
+export interface DisplayableViewCable extends ViewCable {
+  connectionTypeDisplayName?: string;
+  cableTypeDisplayName?: DisplayableCableType;
+  sizeDisplayName?: string;
+  installationMethodDisplayName?: string;
+  configurationDisplayName?: string;
+  cableMaterialDisplayName?: string;
+  conduitTrunkingMaterialDisplayName?: string;
+  cableLengthDisplayName?: DisplayableCableLength;
+  euroClassificationDisplayName?: DisplayableCableEuroClassification;
+  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime;
+  cableNeutralSettingDisplayName?: DisplayableCableNeutral;
+  groupedCablesSettingsDisplayName?: DisplayableGroupedCablesSettings;
+  cpcDisplayName?: DisplayableCpc;
+  lastVerifiedDateTimeUtcDisplayName?: string;
+}
+
+export interface DisplayableCableType {
+  descriptionDisplayName?: string;
+  materialDisplayName?: string;
+  codesDisplayName?: string;
+}
+
+export interface DisplayableCableLength {
+  overrideDesignAllowanceTypeDisplayName?: string;
+}
+
+export interface DisplayableCableEuroClassification {
+  euroClassDisplayName?: string;
+  smokeProductionDisplayName?: string;
+  acidityDisplayName?: string;
+  flamingDropletsDisplayName?: string;
+}
+
+export interface DisplayableEarthFaultDisconnectionTime {
+  maxDisconnectionTimeModeDisplayName?: string;
+}
+
+export interface DisplayableCableNeutral {
+  reducedNeutralDisplayName?: string;
+  reducedNeutralSizeIdDisplayName?: string;
+}
+
+export interface DisplayableGroupedCablesSettings {
+  groupingArrangementDisplayName?: string;
+}
+
+export interface DisplayableCpc {
+  separateConductorSizeDisplayName?: string;
 }
