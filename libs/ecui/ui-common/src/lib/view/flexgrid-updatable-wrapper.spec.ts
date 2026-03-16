@@ -1,13 +1,9 @@
-import { ViewColumn } from '../view/view-column';
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
-import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ViewState } from './view-state';
-import { ViewColumnInfo } from "./view-info";
 import { TestBed } from '@angular/core/testing';
 import { ViewRow } from './view-row';
 import {
     HitTestInfo,
-    Column as WijmoColumn,
     CellType,
     CellRange,
     CellRangeEventArgs,

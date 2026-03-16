@@ -538,8 +538,8 @@ export class FlexGridUpdatableWrapper {
           continue;
 
         for (c = c1; c <= c2; c++) {
-          const column = this.columns[c];
-          if (!this.columns.length || (column && !column.hidden))
+          const column = this._flexGrid.columns[c];
+          if (!this._flexGrid.columns.length || (column && column.visible))
               cells.push({ rowIndex: r, colIndex: c });
         }
       }
