@@ -12,26 +12,46 @@
 .project-wizard__layout--header {
   background-color: transparent;
   border-radius: none;
+  padding: 1rem;
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
+  padding-bottom: 0;
 }
 
 .project-wizard__layout--content {
   flex-grow: 1;
   overflow: hidden;
+  padding: 1rem;
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
   & .wizard__content {
     height: 100%;
     overflow-y: auto;
+    border-radius: var(--rounded-box);
+    background-color: var(--fab-color-surface-primary);
+    box-shadow: var(--fab-shadow-card);
   }
 }
 
 .project-wizard__layout--footer {
   background-color: transparent;
   border-radius: none;
+  padding: 1rem;
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
+  padding-top: 0;
   & .wizard__footer {
     display: flex;
     flex-direction: row;
     gap: 0.5rem;
     & .wizard__footer-left {
       flex-grow: 0;
+      display: flex;
+      justify-content: flex-start;
+      gap: 0.5rem;
     }
     & .wizard__footer-right {
       flex-grow: 1;

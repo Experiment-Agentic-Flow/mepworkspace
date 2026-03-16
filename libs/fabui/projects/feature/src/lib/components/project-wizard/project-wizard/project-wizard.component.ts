@@ -210,6 +210,11 @@ export class ProjectWizardComponent {
 		this.onStepValidityChange('home', true);
 	}
 
+  cancelWizard(): void {
+    //--- add confirmation dialog and navigate to project list page on confirm ---
+    this.resetWizard();
+  }
+
 	onSkipIntegrationsChange(skip: boolean): void {
 		this.skipIntegrations.set(skip);
 		this.stepValidity.update((state) => ({ ...state, integrations: skip ? true : false }));
