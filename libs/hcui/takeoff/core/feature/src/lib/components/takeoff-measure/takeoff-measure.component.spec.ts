@@ -26,6 +26,7 @@ describe('TakeoffMeasureComponent', () => {
       takeoffMeasure$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
+      parallelRunsUpdated: (x) => {},
       isMeasureLinked$: of(false),
       measureTypeSelected: (x) => {},
       updateTakeoffCount$: updateTakeoffCountSubject$.asObservable(),
@@ -898,6 +899,128 @@ describe('TakeoffMeasureComponent', () => {
           .injector.get(DxNumberBoxComponent);
 
         expect(lengthInput.format).toEqual('#,##0.##');
+      });
+    });
+  });
+
+  describe('Parallel Runs Control', () => {
+    describe('Validation', () => {
+      it('should fail validation when value is null', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        component.measureForm.controls.parallelRuns.setValue(null);
+        fixture.detectChanges();
+
+        expect(component.measureForm.controls.parallelRuns.valid).toEqual(false);
+      });
+
+      it('should fail validation when value is less than 1', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        component.measureForm.controls.parallelRuns.setValue(0);
+        fixture.detectChanges();
+
+        expect(component.measureForm.controls.parallelRuns.valid).toEqual(false);
+      });
+
+      it('should fail validation when value is greater than 100', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        component.measureForm.controls.parallelRuns.setValue(101);
+        fixture.detectChanges();
+
+        expect(component.measureForm.controls.parallelRuns.valid).toEqual(false);
+      });
+
+      it('should fail validation when value is not an integer', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        component.measureForm.controls.parallelRuns.setValue(1.5);
+        fixture.detectChanges();
+
+        expect(component.measureForm.controls.parallelRuns.valid).toEqual(false);
+      });
+
+      it('should pass validation when value is an integer between 1 and 100', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        component.measureForm.controls.parallelRuns.setValue(4);
+        fixture.detectChanges();
+
+        expect(component.measureForm.controls.parallelRuns.valid).toEqual(true);
+      });
+    });
+
+    describe('Value Changes', () => {
+      it('should update the form value when state value changes', () => {
+        const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        const takeoffSubject = new Subject<ActiveTakeoff>();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
+
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const setValueSpy = jest.spyOn(component.measureForm.controls.parallelRuns, 'setValue');
+
+        takeoffSubject.next({ parallelRuns: 3 } as any);
+
+        expect(setValueSpy).toHaveBeenCalledWith(3, { emitEvent: false });
+        expect(component.measureForm.controls.parallelRuns.value).toEqual(3);
+      });
+
+      it('should update the parallel runs value in state when the form value is changed', () => {
+        const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        const parallelRunsUpdateSpy = jest.spyOn(takeoffMeasureFacade, 'parallelRunsUpdated');
+
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        component.measureForm.controls.parallelRuns.setValue(5);
+        fixture.detectChanges();
+
+        expect(parallelRunsUpdateSpy).toHaveBeenCalledWith(5);
+      });
+
+      it('should NOT update the parallel runs value in state when the form value is changed due to a state change', () => {
+        const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        const takeoffMeasureSubject = new Subject<TakeoffMeasure>();
+        takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
+        const parallelRunsUpdateSpy = jest.spyOn(takeoffMeasureFacade, 'parallelRunsUpdated');
+
+        const { fixture } = setupFixture();
+        fixture.detectChanges();
+
+        takeoffMeasureSubject.next({ parallelRuns: 6 } as any);
+        fixture.detectChanges();
+
+        expect(parallelRunsUpdateSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Visibility', () => {
+      it('should show the Parallel Runs control when isParallelRunsVisible is true', () => {
+        const { fixture, component } = setupFixture();
+        component.isParallelRunsVisible = true;
+        fixture.detectChanges();
+
+        const parallelRunsDiv = fixture.debugElement.query(By.css('.parallel-runs-div'));
+
+        expect(parallelRunsDiv).not.toBeNull();
+      });
+
+      it('should hide the Parallel Runs control when isParallelRunsVisible is false', () => {
+        const { fixture, component } = setupFixture();
+        component.isParallelRunsVisible = false;
+        fixture.detectChanges();
+
+        const parallelRunsDiv = fixture.debugElement.query(By.css('.parallel-runs-div'));
+
+        expect(parallelRunsDiv).toBeNull();
       });
     });
   });

@@ -45,11 +45,11 @@ describe('AssemblyFacade', () => {
       var actualChanged;
       subject.isAssemblyDefinitionChanged$.subscribe((changed) => (actualChanged = changed));
 
-      expect(actualChanged).toBeTruthy()
+      expect(actualChanged).toBeTruthy();
     });
   });
 
-   describe('hasUnsavedChanged$', () => {
+  describe('hasUnsavedChanged$', () => {
     it('should provide the assembly changed flag', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AssemblyTakeoffQuery.getHasUnsavedChanges, true);
@@ -58,7 +58,7 @@ describe('AssemblyFacade', () => {
       var actualChanges;
       subject.hasUnsavedChanges$.subscribe((changes) => (actualChanges = changes));
 
-      expect(actualChanges).toBeTruthy()
+      expect(actualChanges).toBeTruthy();
     });
   });
 
@@ -137,6 +137,18 @@ describe('AssemblyFacade', () => {
       subject.takeoffEdited(undefined);
 
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined }));
+    });
+  });
+
+  describe('parallelRunsChanged', () => {
+    it('should dispatch the assemblyParallelRunsChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.parallelRunsChanged(5);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyParallelRunsChanged({ parallelRuns: 5 }));
     });
   });
 });

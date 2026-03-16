@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import {
+  SEEDED_WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -284,7 +287,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject.getSpecializedAssembliesSearchConfig().subscribe((result) => (searchConfig = result));
 
-      expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
+      expect(searchConfig.providerKey).toEqual(SEEDED_WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
     });
 
     it('should return configuration with search adapter', () => {

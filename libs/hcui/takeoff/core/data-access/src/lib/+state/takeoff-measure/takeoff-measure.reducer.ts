@@ -12,6 +12,7 @@ export const initialMeasureState: TakeoffMeasureState = {
   count: null,
   length: null,
   measureType: null,
+  parallelRuns: 1,
   isLinked: null,
   isLengthAndCount: false,
 };
@@ -42,6 +43,10 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     };
     return newState;
   }),
+  on(TakeoffMeasureAction.parallelRunsUpdated, (state, action) => ({
+    ...state,
+    parallelRuns: action.parallelRuns,
+  })),
   on(TakeoffMeasureAction.measureTypeSelected, (state, action) => {
     if (state.measureType !== action.measureType) {
       return {
@@ -88,6 +93,7 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     measureType: action.details.measureType,
     length: action.length,
     count: action.count,
+    parallelRuns: action.parallelRuns ?? 1,
     isLinked: action.isLinked,
     isLengthAndCount: action.isLengthAndCount,
   })),

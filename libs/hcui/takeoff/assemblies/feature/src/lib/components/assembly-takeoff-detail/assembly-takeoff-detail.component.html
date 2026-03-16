@@ -1,15 +1,17 @@
 <form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'assembliesTakeoffFeature.takeoffPanel'">
   <div class="theme-form-group">
-    <mep-item-description
-      formControlName="description"
-      [isEditable]="assemblyCategory !== 'Designation'"
-      [isMultiLine]="true"
-      [isRequired]="true"
-    ></mep-item-description>
-    @if (takeoffForm.controls.description.errors?.notUniqueDescription) {
-      <div class="theme-input-error-message" data-test-error="notUniqueDescription">
-        {{ t('assemblyDescriptionNotUnique') }}
-      </div>
+    @if (showDescription) {
+      <mep-item-description
+        formControlName="description"
+        [isEditable]="assemblyCategory !== 'Designation'"
+        [isMultiLine]="true"
+        [isRequired]="true"
+      ></mep-item-description>
+      @if (takeoffForm.controls.description.errors?.notUniqueDescription) {
+        <div class="theme-input-error-message" data-test-error="notUniqueDescription">
+          {{ t('assemblyDescriptionNotUnique') }}
+        </div>
+      }
     }
 
     <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute" />
@@ -19,6 +21,7 @@
     <mep-takeoff-measure
       [takeoffForm]="takeoffForm"
       [isMeasureTypeVisible]="false"
+      [isParallelRunsVisible]="assemblyCategory == 'Specialized'"
       [isCountDisabled]="isCountDisabled$ | async"
       [isLengthDisabled]="isLengthDisabled$ | async"
       [isFocused]="true"
