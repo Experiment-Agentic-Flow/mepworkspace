@@ -42,6 +42,7 @@ import {
   DrawingTabComponent,
   FoundScaleAiNotificationComponent,
   RenameDrawingPopupComponent,
+  SearchTextPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -310,6 +311,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       canvasTool: signal<CanvasTool>(undefined),
       canvasTooltip: signal<CanvasTooltipInfo>(null),
       isSelectingEndpointOnDrawing: signal<boolean>(false),
+      isSearchTextVisible: signal<boolean>(false),
+      toggleSearchText: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -443,6 +446,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(ManageAnnotationLayerComponent),
         MockComponent(MeasurementSummaryComponent),
         MockComponent(MepInfographicComponent),
+        MockComponent(SearchTextPopupComponent),
         MockComponent(RenameDrawingPopupComponent),
         MockComponent(SliderPanelComponent),
         MockComponent(SymbolPointCreateComponent),
