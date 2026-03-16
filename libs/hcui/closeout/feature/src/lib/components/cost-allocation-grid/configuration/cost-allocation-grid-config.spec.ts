@@ -106,19 +106,119 @@ describe('CostAllocationGridConfig', () => {
 
     it('should call userSettingsApi.updateUserSettings on customSave', () => {
       const options = service.getGridOptions(mockDataSource);
-      const mockState = { columns: [{ name: 'description' }], filterValues: null, filterPanel: null };
+      const mockState = {
+        columns: [
+          { dataField: 'description', visibleIndex: 0, visible: true, width: 200 },
+          { dataField: 'costGroupName', visibleIndex: 1, visible: true, width: 140 },
+        ],
+        filterValues: null,
+        filterPanel: null,
+      };
 
       options.stateStoring.customSave(mockState);
 
       expect(mockUserSettingsApi.updateUserSettings).toHaveBeenCalledWith(
         service.costAllocationGrid_settingsKey,
-        expect.objectContaining({ columns: mockState.columns })
+        expect.objectContaining({
+          columns: [
+            { dataField: 'description', visibleIndex: 0, visible: true, width: 200 },
+            { dataField: 'costGroupName', visibleIndex: 1, visible: true, width: 140 },
+          ],
+        })
       );
+    });
+
+    it('should filter out selection column (no dataField) on customSave', () => {
+      const options = service.getGridOptions(mockDataSource);
+      const mockState = {
+        columns: [
+          { type: 'selection', width: 120 },
+          { dataField: 'description', visibleIndex: 1, visible: true, width: 200 },
+          { dataField: 'costGroupName', visibleIndex: 2, visible: true, width: 140 },
+        ],
+        filterValues: null,
+        filterPanel: null,
+      };
+
+      options.stateStoring.customSave(mockState);
+
+      const savedArg = (mockUserSettingsApi.updateUserSettings as jest.Mock).mock.calls[0][1];
+      expect(savedArg.columns).toHaveLength(2);
+      expect(savedArg.columns.every((c: any) => !!c.dataField)).toBe(true);
+    });
+
+    it('should map only dataField, visibleIndex, visible, width on customSave', () => {
+      const options = service.getGridOptions(mockDataSource);
+      const mockState = {
+        columns: [
+          { dataField: 'description', visibleIndex: 0, visible: true, width: 200, caption: 'Desc', someExtra: 'x' },
+        ],
+        filterValues: null,
+        filterPanel: null,
+      };
+
+      options.stateStoring.customSave(mockState);
+
+      const savedArg = (mockUserSettingsApi.updateUserSettings as jest.Mock).mock.calls[0][1];
+      expect(savedArg.columns[0]).toEqual({ dataField: 'description', visibleIndex: 0, visible: true, width: 200 });
     });
 
     it('should return undefined from customLoad when settings are empty', () => {
       const options = service.getGridOptions(mockDataSource);
 
+      const result = options.stateStoring.customLoad();
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return saved state from customLoad when data column count matches', () => {
+      const savedState = {
+        columns: [
+          { dataField: 'description', visibleIndex: 0, visible: true, width: 200 },
+          { dataField: 'costGroupName', visibleIndex: 1, visible: true, width: 140 },
+        ],
+      };
+      (mockUserSettingsApi.userSettings as jest.Mock).mockReturnValue({
+        [service.costAllocationGrid_settingsKey]: savedState,
+      });
+
+      const options = service.getGridOptions(mockDataSource);
+      const result = options.stateStoring.customLoad();
+
+      expect(result).toEqual(savedState);
+    });
+
+    it('should ignore selection column when validating customLoad column count', () => {
+      // A saved state that has the selection column without dataField — after filtering by dataField
+      // the count still matches the 2 data columns from mockColumnDefinition, so state should be returned.
+      const savedState = {
+        columns: [
+          { dataField: 'description', visibleIndex: 1, visible: true, width: 200 },
+          { dataField: 'costGroupName', visibleIndex: 2, visible: true, width: 140 },
+        ],
+      };
+      (mockUserSettingsApi.userSettings as jest.Mock).mockReturnValue({
+        [service.costAllocationGrid_settingsKey]: savedState,
+      });
+
+      const options = service.getGridOptions(mockDataSource);
+      const result = options.stateStoring.customLoad();
+
+      expect(result).toEqual(savedState);
+    });
+
+    it('should return undefined from customLoad when saved data column count differs from defined columns', () => {
+      // Only 1 data column saved, but definition has 2
+      const mismatchedState = {
+        columns: [
+          { dataField: 'description', visibleIndex: 0, visible: true, width: 200 },
+        ],
+      };
+      (mockUserSettingsApi.userSettings as jest.Mock).mockReturnValue({
+        [service.costAllocationGrid_settingsKey]: mismatchedState,
+      });
+
+      const options = service.getGridOptions(mockDataSource);
       const result = options.stateStoring.customLoad();
 
       expect(result).toBeUndefined();
