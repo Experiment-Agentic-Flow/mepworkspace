@@ -14,7 +14,52 @@
       <as-split direction="horizontal" class="horizontal-splitter-container">
         <as-split-area [size]="30" [minSize]="30">
           <as-split direction="vertical">
-            <as-split-area> </as-split-area>
+            <as-split-area>
+              <div class="wizard-first-step-section">
+                <dx-accordion
+                  id="assemblyItemsAccordion"
+                  [collapsible]="true"
+                  [dataSource]="accordionItems"
+                  [selectedItems]="accordionSelectedItems"
+                >
+                  <div id="assemblyItemsHeading" *dxTemplate="let _ of 'title'">{{ assemblyDescription }}</div>
+                  <div *dxTemplate="let _ of 'item'">
+                    <mep-assembly-takeoff-detail
+                      class="assembly-takeoff-detail"
+                      [takeoffForm]="form"
+                      [assemblyCategory]="assemblyCategory()"
+                      [showDescription]="false"
+                    ></mep-assembly-takeoff-detail>
+                    <div class="panel-bottom-spacing"></div>
+                    <div class="details-section-title">
+                      {{ 'assembliesTakeoffFeature.assemblyItems.header' | transloco }}
+                    </div>
+                    <div class="panel-bottom-spacing"></div>
+                    <div class="assembly-items-container">
+                      <mep-assembly-items
+                        (addItemClicked)="onAddAssemblyItemClicked()"
+                        [assemblyCategory]="assemblyCategory()"
+                      ></mep-assembly-items>
+                    </div>
+                    <div class="panel-bottom-spacing"></div>
+                    <mep-takeoff-pricing-and-labor
+                      class="takeoff-pricing-and-labor"
+                      [currency]="currency()"
+                      [showPriceQuantity]="false"
+                      [showLaborQuantity]="false"
+                      [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
+                      [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
+                    ></mep-takeoff-pricing-and-labor>
+                    <div class="panel-bottom-spacing"></div>
+                    <div class="add-assembly-button-container">
+                      <button id="addAssemblyButton" class="theme-button-primary btn-primary">
+                        {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
+                      </button>
+                    </div>
+                  </div>
+                </dx-accordion>
+              </div>
+            </as-split-area>
           </as-split>
         </as-split-area>
 
@@ -23,3 +68,7 @@
     </div>
   </div>
 </mep-takeoff-panel>
+
+@if (isAssemblyItemSearchVisible) {
+  <mep-assembly-item-search (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"></mep-assembly-item-search>
+}

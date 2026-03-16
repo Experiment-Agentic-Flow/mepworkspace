@@ -23,6 +23,7 @@
     "itemIs": "Artikel ist",
     "count": "Anzahl",
     "length": "Länge",
+    "parallelRuns": "Parallelläufe",
     "countPlaceholder": "Anzahl eingeben",
     "lengthPlaceholder": "Länge eingeben",
     "countRequired": "Die Menge ist erforderlich",

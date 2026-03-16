@@ -24,6 +24,7 @@
     "itemIs": "Item is",
     "count": "Count",
     "length": "Length",
+    "parallelRuns": "Parallel Runs",
     "countPlaceholder": "Enter Count",
     "lengthPlaceholder": "Enter Length",
     "countRequired": "Quantity is required",
