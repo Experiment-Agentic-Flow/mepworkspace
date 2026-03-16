@@ -418,6 +418,7 @@ describe('FlexGridUpdatableWrapper', () => {
             column2.name = 'unit';
             column2.header = 'Unit';
             column2.width = 5;
+            flexGridMock.columns.push(column0);
             flexGridMock.columns.push(column1);
             flexGridMock.columns.push(column2);
           });
