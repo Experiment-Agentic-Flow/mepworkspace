@@ -16,6 +16,6 @@ export class WbsHierarchyService {
   }
 
   batchAddHierarchies(wbsHierarchies: WbsHierarchyDto[]): Observable<WbsHierarchyDto[]> {
-    return this.httpClient.post<WbsHierarchyDto[]>(this.env.wbsURI + '/batchaddhierarchies', wbsHierarchies);
+    return this.httpClient.post<WbsHierarchyDto[]>(this.env.wbsURI + '/wbshierarchies/batchaddhierarchies', wbsHierarchies);
   }
 }
