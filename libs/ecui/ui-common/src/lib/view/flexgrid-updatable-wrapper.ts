@@ -21,8 +21,6 @@ import { ViewSelection } from './view-selection';
 import { CssStyleOverride } from './view-rec-manager';
 
 export class FlexGridUpdatableWrapper {
-  private _wijmoColumns: WijmoColumn[] = [];
-  private _columns: ColumnInfo[] = [];
   private itemStyleInitialValues = CssStyleOverride.initialValues();
   private readonly defaultNumberOfPaddingRows = 100;
   // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
@@ -42,13 +40,11 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.autoSizeMode = AutoSizeMode.Both;
 
       _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-        this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().reorderColumns(this.columns);
+        this._viewState.getViewStateColumns().reorderColumns(this._flexGrid.columns.map((c) => c.name));
       });
 
       _flexGrid.resizedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-        this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().resizeColumns([this.columns[e.col]], [e.col]);
+        this._viewState.getViewStateColumns().resizedColumn(e.col, e.getColumn().width);
       });
 
       _flexGrid.selectionChanging.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
@@ -220,38 +216,6 @@ export class FlexGridUpdatableWrapper {
     }
   }
 
-  loadFromFlexGridColumn(infoFrom: WijmoColumn): ColumnInfo {
-    let col = {} as ColumnInfo;
-    col.fieldName = infoFrom.name;
-    col.fieldDisplayName = infoFrom.header;
-    col.width = infoFrom.width;
-    col.dataType = infoFrom.dataType;
-    col.align = infoFrom.align as AlignText;
-    col.format = infoFrom.format;
-    col.hidden = !infoFrom.visible;
-
-    return col;
-  }
-    
-  static loadFlexGridColumn(col: WijmoColumn, infoFrom: ColumnInfo) {
-    col.name = infoFrom.fieldName;
-    col.header = infoFrom.label ? infoFrom.label : infoFrom.fieldDisplayName;
-
-    col.width = infoFrom.width;
-
-    col.dataType = infoFrom.dataType;
-    col.align = infoFrom.align;
-    col.format = infoFrom.format;
-    col.visible = true;
-    if (infoFrom.hidden === true)
-        col.visible = false;
-    if (infoFrom.visible === false)
-        col.visible = false;
-
-    col.allowSorting = false;
-    col.isReadOnly = infoFrom.readOnly || infoFrom.nonEditable;
-  }
-
   private contextMenuHitTest(hitTest: HitTestInfo) {
     if (hitTest.cellType == CellType.RowHeader) {
       if (!this.getSelectedRowIndexes().includes(hitTest.row))
@@ -274,14 +238,6 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid = flexGrid;
   }
 
-  get columns(): ColumnInfo[] {
-    return this._columns;
-  }
-
-  get wijmoColumns(): Array<WijmoColumn> {
-    return this._wijmoColumns;
-  }
-
   invalidate(fullUpdate?: boolean): void {
     if (this._flexGrid)
         this._flexGrid.invalidate(fullUpdate);
@@ -302,34 +258,6 @@ export class FlexGridUpdatableWrapper {
     return count;
   }
 
-  // this must be called when the grid columns are changed outside of
-  // our control (for example, when user uses grids native UI to reorder or resize columns)
-  private reloadColumnsFromGrid() {
-    const wijmoColumns = new Array<WijmoColumn>();
-
-    if (this._flexGrid) {
-        this._flexGrid.columns.forEach((c) => wijmoColumns.push(c));
-    }
-
-    this._wijmoColumns = wijmoColumns;
-    this._columns = wijmoColumns.map((c) => this.loadFromFlexGridColumn(c));
-  }
-
-  private getFlexGridColumns(viewColumns: ColumnInfo[]): WijmoColumn[] {
-    const wjColumns = new Array<WijmoColumn>();
-    let ix: number;
-
-    for (ix = 0; ix < viewColumns.length; ++ix) {
-      const wjColumn = new WijmoColumn();
-      const column = viewColumns[ix];
-      FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
-
-      wjColumns.push(wjColumn);
-    }
-
-    return wjColumns;
-  }
-
   columnClicked(columnIndex: number, isShift: boolean, isCtrl: boolean) {
     if (isShift && this.lastSelectedColumnIndex >= 0) {
       this.setSelectionToColumnRange(this.lastSelectedColumnIndex, columnIndex, true);
@@ -340,8 +268,19 @@ export class FlexGridUpdatableWrapper {
   }
 
   updateColumns(columns: ColumnInfo[]) {
-    this._columns = columns;
-    this._wijmoColumns = this.getFlexGridColumns(columns);
+    this._flexGrid.columns.beginUpdate();
+    columns.forEach((column) => {
+      const wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
+      if (wjColumn) {
+        if (wjColumn.width != column.width) {
+          wjColumn.width = column.width;
+        }
+        if (wjColumn.header != column.fieldDisplayName) {
+          wjColumn.header = column.fieldDisplayName;
+        }
+      }
+    });
+    this._flexGrid.columns.endUpdate();    
   }
 
   updateRows(rows: Array<WijmoRow>) {
