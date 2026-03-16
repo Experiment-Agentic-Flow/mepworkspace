@@ -63,7 +63,8 @@
       "overheadQty": "Frais généraux / Qté",
       "markupQty": "Supplément / Qté",
       "adjustmentsQty": "Ajustements / Qté"
-    }
+    },
+    "noSystem": "< Aucun système >"
   },
   "export": {
     "downloadTooltip": "Télécharger la répartition des offres",

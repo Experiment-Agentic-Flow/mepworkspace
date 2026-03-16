@@ -63,7 +63,8 @@
       "overheadQty": "Overheads / Qty",
       "markupQty": "Markup / Qty",
       "adjustmentsQty": "Adjustments / Qty"
-    }
+    },
+    "noSystem": "< No system >"
   },
   "export": {
     "downloadTooltip": "Download bid breakdown",
