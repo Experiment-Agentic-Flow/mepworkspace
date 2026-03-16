@@ -1,0 +1,151 @@
+<div class="dashboard-container">
+  <!-- Status Banner -->
+  <div class="status-banner" [class]="projectStatusClass()">
+    <div class="status-content">
+      <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+      <span class="status-text">Project Status: <strong>{{ projectStatusLabel() }}</strong></span>
+    </div>
+    <div class="status-summary">
+      {{ completedWorkPackages() }} of {{ totalWorkPackages() }} Work Packages Completed
+    </div>
+  </div>
+
+  <!-- KPI Metrics Row -->
+  <div class="metrics-grid">
+    @for (tile of metricTiles; track tile.label; let i = $index) {
+      <div class="metric-card" [class]="tile.colorClass + '-card'">
+        <div class="metric-icon" [class]="tile.colorClass">
+          <modus-wc-icon [name]="tile.icon" decorative size="md"></modus-wc-icon>
+        </div>
+        <div class="metric-content">
+          <div class="metric-value">{{ getMetricValue(i) }}</div>
+          <div class="metric-label">{{ tile.label }}</div>
+          @if (i === 0) {
+            <div class="metric-progress-bar">
+              <div class="metric-progress-fill" [style.width.%]="progressPercentage()"></div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+    <!-- Work Package Overview Tile -->
+    <div class="section-card wp-overview-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title">Work Packages</h2>
+          <modus-wc-badge color="primary" variant="counter" size="sm">
+            {{ totalWorkPackages() }}
+          </modus-wc-badge>
+        </div>
+        <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onViewAllWorkPackages()">
+          View All
+        </modus-wc-button>
+      </div>
+
+      <div class="wp-list">
+        @for (wp of recentWorkPackages(); track wp.id) {
+          <div class="wp-row">
+            <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+            <div class="wp-id-group">
+              <div class="wp-package-id">{{ wp.packageId }}</div>
+              <div class="wp-name">{{ wp.name }}</div>
+            </div>
+            <div class="wp-date" [class.overdue]="isOverdue(wp)">
+              <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+              </modus-wc-icon>
+              {{ wp.needByDate | date: 'MMM d' }}
+            </div>
+            <modus-wc-badge [color]="statusConfig[wp.status].color" size="sm">
+              {{ statusConfig[wp.status].label }}
+            </modus-wc-badge>
+          </div>
+        } @empty {
+          <div class="empty-state">
+            <modus-wc-icon name="assignment" decorative size="lg"></modus-wc-icon>
+            <p>No work packages yet</p>
+          </div>
+        }
+      </div>
+
+      <!-- Status Summary Bar -->
+      @if (totalWorkPackages() > 0) {
+        <div class="wp-status-summary">
+          <div class="summary-item">
+            <span class="summary-dot active"></span>
+            <span class="summary-label">{{ activeWorkPackages() }} Active</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-dot completed"></span>
+            <span class="summary-label">{{ completedWorkPackages() }} Complete</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-dot remaining"></span>
+            <span class="summary-label">{{ totalWorkPackages() - completedWorkPackages() - activeWorkPackages() }} Other</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- 3D Viewer Launch Tile -->
+    <div class="section-card viewer-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title">3D Models</h2>
+          <modus-wc-badge color="primary" variant="counter" size="sm">
+            {{ totalModels() }}
+          </modus-wc-badge>
+        </div>
+      </div>
+
+      <div class="model-list">
+        @if (loadingModels()) {
+          <div class="models-loading-state">
+            <div class="spinner-icon"></div>
+            <p>Loading models from Trimble Connect...</p>
+          </div>
+        } @else {
+          @for (model of models(); track model.id) {
+            <div class="model-row clickable" (click)="onOpenModel(model)">
+              <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
+                @if (model.thumbnailUrl) {
+                  <img [src]="model.thumbnailUrl" [alt]="model.name" class="thumbnail-image" />
+                } @else {
+                  <div class="thumbnail-placeholder">
+                    <span class="file-extension">{{ getFileExtension(model.name) }}</span>
+                  </div>
+                }
+              </div>
+              <div class="model-details">
+                <div class="model-name">{{ model.name }}</div>
+                <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
+              </div>
+              <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+            </div>
+          } @empty {
+            <div class="no-models-message">
+              <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+              <p>No models in this project</p>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Launch Button -->
+      <div class="viewer-launch">
+        <modus-wc-button
+          variant="filled"
+          color="primary"
+          size="lg"
+          full-width
+          (buttonClick)="onOpenViewer()">
+          <modus-wc-icon name="view_in_ar" decorative size="sm"></modus-wc-icon>
+          Open 3D Viewer
+        </modus-wc-button>
+      </div>
+    </div>
+  </div>
+</div>

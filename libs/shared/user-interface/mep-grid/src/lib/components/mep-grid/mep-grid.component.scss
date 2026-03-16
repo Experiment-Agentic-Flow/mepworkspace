@@ -81,11 +81,16 @@
   color: $col_trimble_brand_neutral_gray;
 }
 
-::ng-deep .dx-context-menu {
+::ng-deep .dx-context-menu.mep-grid-context-menu {
   &,
   * {
     cursor: default !important;
   }
+
+  .dx-submenu {
+    min-height: 206px !important;
+  }
+
   .dx-menu-item {
     padding: 4px 0 4px 12px;
     border-radius: 4px;

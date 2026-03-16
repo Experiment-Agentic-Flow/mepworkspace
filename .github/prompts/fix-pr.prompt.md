@@ -153,7 +153,7 @@ export class ExampleComponent {
   }
 }
 
-// ✅ After: Modern Angular 20+ patterns
+// ✅ After: Modern Angular 21+ patterns
 @Component({
   selector: 'mep-example',
   templateUrl: './example.component.html',
@@ -332,7 +332,7 @@ git add .
 git commit -m "fix(pr-<PR_ID>): Address review feedback
 
 - Fix build failures in affected projects
-- Migrate to Angular 20+ patterns
+- Migrate to Angular 21+ patterns
 - Add missing tests
 - Apply code formatting
 
