@@ -1570,6 +1570,7 @@
       }
     },
     "estimateItem": {
+      "#": "Row Number",
       "id": "Id",
       "parentItemId": "Parent Id",
       "formulaId": "Formula Id",
@@ -1577,7 +1578,8 @@
       "assemblyHeaderId": "Assembly Header Id",
       "assemblyMemberId": "Assembly Member Id",
       "isActive": "Active",
-      "order": "Takeoff Order",
+      "takeoffIndex": "Takeoff View Item Index",
+      "order": "Takeoff Order",      
       "createdOn": "Created",
       "createdBy": "Created By",
       "lastModifiedOn": "Last Modified",

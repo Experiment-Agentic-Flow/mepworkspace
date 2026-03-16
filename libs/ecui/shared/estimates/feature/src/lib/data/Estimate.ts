@@ -356,6 +356,22 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         }
     }
 
+    public setupEstimateItemTakeoffIndexes(): void {
+      let sorted: EstimateItem[] = [];
+      
+      this.estimateItems.forEach((ei) => sorted.push(ei));
+      sorted.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+      let index = 1;
+      for (let ei of sorted) {
+        if (ei.isNormalItem) {
+          ei.takeoffIndex = index++;
+        } else {
+          ei.takeoffIndex = 0;          
+        }
+      }
+    }
+
     public repairEstimateItemsOrder(items: Enumerable<EstimateItem>): EstimateItem[] {
 
         const repaired: EstimateItem[] = [];

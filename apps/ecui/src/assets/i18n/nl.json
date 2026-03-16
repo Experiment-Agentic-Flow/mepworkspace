@@ -1565,6 +1565,7 @@
       }
     },
     "estimateItem": {
+      "#": "nl - Row Number",      
       "id": "nl - Id",
       "parentItemId": "nl - Parent Id",
       "formulaId": "nl - Formula Id",
@@ -1572,6 +1573,7 @@
       "assemblyHeaderId": "nl - Assembly Header Id",
       "assemblyMemberId": "nl - Assembly Member Id",
       "isActive": "nl - Active",
+      "takeoffIndex": "nl - Takeoff View Item Index",
       "order": "nl - Takeoff Order",
       "createdOn": "Aanmaakdatum",
       "createdBy": "nl - Created By",
