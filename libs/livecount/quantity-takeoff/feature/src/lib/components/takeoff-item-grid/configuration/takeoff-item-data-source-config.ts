@@ -718,8 +718,13 @@ export class TakeoffItemDataSourceConfig {
 
       // Case 1: Property doesn't exist on parent - create it
       if (!parentProp) {
-        const propertyType = this.getPropertyTypeForItemProperty(key);
-        parentItem[key] = this.createNewPropertyDetail(recomputedValue, false, propertyType);
+        if (this.isPrimitiveField(key)) {
+          // Primitive fields (e.g. sourceFileId) are stored as plain values, not PropertyDetail
+          parentItem[key] = recomputedValue;
+        } else {
+          const propertyType = this.getPropertyTypeForItemProperty(key);
+          parentItem[key] = this.createNewPropertyDetail(recomputedValue, false, propertyType);
+        }
         continue;
       }
 

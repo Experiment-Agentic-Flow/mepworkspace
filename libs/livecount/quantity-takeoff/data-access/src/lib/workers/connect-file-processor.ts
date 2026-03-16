@@ -380,10 +380,35 @@ export class ConnectFileProcessor {
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
+      sourceFileId: this.computeAggregatedSourceFileId(childItems) ?? undefined,
       ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
     };
 
     return headerRecord;
+  }
+
+  /**
+   * Computes an aggregated source file ID for a parent/header row from its child items.
+   * Collects all unique source file IDs across children (jobModelId for 3D items, drawingId for annotations).
+   * @returns null if no source files found, the single ID if all children share one source, or 'Varies' if mixed.
+   */
+  private computeAggregatedSourceFileId(items: ConnectFileItem[]): string | null {
+    const sourceFileIds = new Set<string>();
+
+    for (const item of items) {
+      // 3D model source
+      if (item.origin !== OriginType.manual && item.jobModelId) {
+        sourceFileIds.add(item.jobModelId);
+      }
+      // Drawing annotation sources (manual elements referencing a drawing)
+      Object.keys(item)
+        .filter((key) => !!item[key]?.annotationId && !!item[key]?.drawingId)
+        .forEach((key) => sourceFileIds.add(item[key].drawingId));
+    }
+
+    if (sourceFileIds.size === 0) return null;
+    if (sourceFileIds.size === 1) return [...sourceFileIds][0];
+    return OriginType.varies; // 'Varies'
   }
 
   /**
@@ -663,6 +688,12 @@ export class ConnectFileProcessor {
     // Step 2: Compute simplified property values for parent update
     const propertyValues = this.aggregatePropertyValues(propertyValuesMap, totalRowCount, false);
 
+    // Step 3: Recompute the aggregated source file ID from child elements
+    const aggregatedSourceFileId = this.computeAggregatedSourceFileId(elements);
+    if (aggregatedSourceFileId !== null) {
+      propertyValues['sourceFileId'] = aggregatedSourceFileId;
+    }
+
     return { propertyValues };
   }
 
@@ -744,9 +775,7 @@ export class ConnectFileProcessor {
     selectedItemTypes: string[] | null | undefined
   ): string[] {
     const itemTypes =
-      ifcClassName && ifcClassToItemTypesMap.has(ifcClassName)
-        ? ifcClassToItemTypesMap.get(ifcClassName)!
-        : ['other'];
+      ifcClassName && ifcClassToItemTypesMap.has(ifcClassName) ? ifcClassToItemTypesMap.get(ifcClassName)! : ['other'];
 
     return selectedItemTypes?.length ? itemTypes.filter((type) => selectedItemTypes.includes(type)) : itemTypes;
   }
