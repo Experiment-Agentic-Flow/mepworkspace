@@ -516,7 +516,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
           this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
-          this.featureEnableAlternates = true;
+          this.featureEnableAlternates = data.Twine_Alternates ?? false;
           this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
