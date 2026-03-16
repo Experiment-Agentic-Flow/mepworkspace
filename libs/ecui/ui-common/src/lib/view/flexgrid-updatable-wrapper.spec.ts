@@ -9,8 +9,13 @@ import {
     CellRangeEventArgs,
     FormatItemEventArgs,
     FlexGrid,
-    RowColCollection
+    RowCollection,
+    ColumnCollection,
+    Column
   } from '@mescius/wijmo.grid';
+import { ViewColumn } from "./view-column";
+import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { ViewColumnInfo } from "./view-info";
 
   class FlexGridMock {
     private __handlers: { [name: string]: (s: any, e: any) => void } = {};
@@ -39,19 +44,20 @@ import {
     }
 
     // Properties
-    public rows = [] as RowColCollection;
+    public rows = [] as RowCollection;
+    public columns = [] as ColumnCollection;
 
     constructor() {
-      this.rows = [] as RowColCollection;
+      this.rows = [] as RowCollection;
       this.rows.beginUpdate = function() {};
       this.rows.endUpdate = function() {};
-    }
 
-    public columns = {
-      forEach: (callback) => {},
-      length: 0
-    };
-  
+      this.columns = [] as ColumnCollection;
+      this.columns.beginUpdate = function() {};
+      this.columns.endUpdate = function() {};
+
+    }
+ 
     public selectedRanges: CellRange[] = [];
     public selectedItems: any[] = [];
     public collectionView = {
@@ -391,4 +397,51 @@ describe('FlexGridUpdatableWrapper', () => {
             expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(3);
         });      
     });
+
+    describe('updateColumns',()=> {
+        const viewState = new ViewState();      
+        const flexGridMock = new FlexGridMock();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+
+        beforeEach(() => {
+            jest.clearAllMocks();
+
+            const column0 = new Column();
+            const column1 = new Column();
+            const column2 = new Column();
+            column0.name = 'desc';
+            column0.header = 'Description';
+            column0.width = 100;            
+            column1.name = 'qty';
+            column1.header = 'Quantity';
+            column1.width = 8;
+            column2.name = 'unit';
+            column2.header = 'Unit';
+            column2.width = 5;
+            flexGridMock.columns.push(column1);
+            flexGridMock.columns.push(column2);
+          });
+
+        it('should updateColumns', () => {
+            const spyBU = jest.spyOn(flexGridMock.columns, 'beginUpdate');
+            const spyEU = jest.spyOn(flexGridMock.columns, 'endUpdate');
+            // not all in expected order
+            const columns: ViewColumnInfo[] = [ 
+              new ViewColumnInfo('desc', 'New Description', DataType.String, 200), 
+              new ViewColumnInfo('unit', 'New Unit', DataType.String, 10), 
+              new ViewColumnInfo('qty', 'New Quantity', DataType.Number, 16) 
+            ];
+            
+            flexGridUpdatableWrapper.updateColumns(columns);
+
+            expect(spyBU).toHaveBeenCalledTimes(1);
+            expect(spyEU).toHaveBeenCalledTimes(1);
+            expect(flexGridMock.columns[0].name).toBe('New Description');            
+            expect(flexGridMock.columns[1].name).toBe('New Quantity'); 
+            expect(flexGridMock.columns[2].name).toBe('New Unit');            
+            expect(flexGridMock.columns[0].width).toBe(200);            
+            expect(flexGridMock.columns[1].width).toBe(16); 
+            expect(flexGridMock.columns[2].width).toBe(10);            
+        });
+    });    
 });
