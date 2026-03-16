@@ -296,6 +296,22 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         });
     }
 
+    public setupEstimateItemTakeoffIndexes(): void {
+      let sortedEstimateItems: EstimateItem[] = [];
+      
+      this.estimateItems.forEach((ei) => sortedEstimateItems.push(ei));
+      sortedEstimateItems.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+      let index = 1;
+      for (let estimateItem of sortedEstimateItems) {
+        if (estimateItem.isNormalItem) {
+          estimateItem.takeoffIndex = index++;
+        } else {
+          estimateItem.takeoffIndex = 0;          
+        }
+      }
+    }    
+
   //OTM
 /*
     get messageService(): MessageService {
@@ -354,22 +370,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
             this._estimateItemNextOrder = maxOrder + 1;
         }
-    }
-
-    public setupEstimateItemTakeoffIndexes(): void {
-      let sorted: EstimateItem[] = [];
-      
-      this.estimateItems.forEach((ei) => sorted.push(ei));
-      sorted.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-      let index = 1;
-      for (let ei of sorted) {
-        if (ei.isNormalItem) {
-          ei.takeoffIndex = index++;
-        } else {
-          ei.takeoffIndex = 0;          
-        }
-      }
     }
 
     public repairEstimateItemsOrder(items: Enumerable<EstimateItem>): EstimateItem[] {
