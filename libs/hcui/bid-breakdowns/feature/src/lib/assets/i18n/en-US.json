@@ -31,6 +31,11 @@
     },
     "allocateCost": "Allocate Cost",
     "allocateCostTooltip": "Allocate costs to work breakdowns",
+    "totals": {
+      "revisedTotals": "Revised totals",
+      "remainder": "Remainder",
+      "finalPrice": "Final price"
+    },
     "columns": {
       "description": "Description",
       "total": "Total",
