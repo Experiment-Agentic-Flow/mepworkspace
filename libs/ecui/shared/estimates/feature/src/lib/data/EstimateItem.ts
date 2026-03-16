@@ -246,6 +246,7 @@ export class EstimateItem extends EstimateItemBase {
   parentItems: EstimateItem[];
 
   public isActive: boolean = true;
+  public takeoffIndex = 0; // this does not get stored on the server, it is run-time data only
 
   public updateAlternateActivation(wbsItemOpt?: WbsItem): boolean {
     const numberOfAlternates = this.estimate.alternateWbsTypeCodes ? this.estimate.alternateWbsTypeCodes.length : 0;
