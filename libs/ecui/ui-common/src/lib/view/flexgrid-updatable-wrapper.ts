@@ -219,6 +219,25 @@ export class FlexGridUpdatableWrapper {
     }
   }
 
+  static loadFlexGridColumn(col: WijmoColumn, infoFrom: ColumnInfo) {
+    col.name = infoFrom.fieldName;
+    col.header = infoFrom.label ? infoFrom.label : infoFrom.fieldDisplayName;
+
+    col.width = infoFrom.width;
+
+    col.dataType = infoFrom.dataType;
+    col.align = infoFrom.align;
+    col.format = infoFrom.format;
+    col.visible = true;
+    if (infoFrom.hidden === true)
+        col.visible = false;
+    if (infoFrom.visible === false)
+        col.visible = false;
+
+    col.allowSorting = false;
+    col.isReadOnly = infoFrom.readOnly || infoFrom.nonEditable;
+  }
+
   private contextMenuHitTest(hitTest: HitTestInfo) {
     if (hitTest.cellType == CellType.RowHeader) {
       if (!this.getSelectedRowIndexes().includes(hitTest.row))
@@ -270,26 +289,26 @@ export class FlexGridUpdatableWrapper {
     }
   }
 
+  // In the event that a EstCon column property changed, then copy those changes over to the wijmo columns.  
+  // Note that we do *not* handle reordering here, only way to reorder columns at the moment is via Wijmo UI.
+  // In the unlikely event that we are out sync regarding order, the property updates will still happen.  
   updateColumns(columns: ColumnInfo[]) {
     this._flexGrid.columns.beginUpdate();
+    
     columns.forEach((column, index) => {
       // columns should at the same index
       let wjColumn = this._flexGrid.columns[index];
-      if (wjColumn.name != column.fieldName) {
+      if (!wjColumn|| wjColumn.name != column.fieldName) {
         // but if they are not, find
         wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
       }
 
+      // it is possible that the column is not found while the grid is getting set up, no worries
       if (wjColumn) {
-        if (wjColumn.width != column.width) {
-          wjColumn.width = column.width;
-        }
-        if (wjColumn.header != column.fieldDisplayName) {
-          wjColumn.header = column.fieldDisplayName;
-        }
-      }
+        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+      } 
     });
-    
+
     this._flexGrid.columns.endUpdate();    
   }
 
