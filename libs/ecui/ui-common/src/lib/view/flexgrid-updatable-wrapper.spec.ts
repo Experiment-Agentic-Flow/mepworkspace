@@ -55,7 +55,6 @@ import { ViewColumnInfo } from "./view-info";
       this.columns = [] as ColumnCollection;
       this.columns.beginUpdate = function() {};
       this.columns.endUpdate = function() {};
-
     }
  
     public selectedRanges: CellRange[] = [];
@@ -131,6 +130,48 @@ describe('FlexGridUpdatableWrapper', () => {
         const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
 
         expect(flexGridUpdatableWrapper).toBeTruthy();
+    });
+
+    it('should handle columns', () => {
+        const viewState = new ViewState();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+
+        const column = new ViewColumnInfo("test", "Test", DataType.Number);
+        const wjColumn = new ViewColumn();
+        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+        expect(wjColumn.name).toBe(column.fieldName);
+        expect(wjColumn.dataType).toBe(column.dataType);
+
+        column.hidden = true;
+        column.visible = false;
+        column.label = undefined;
+        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+
+        flexGridUpdatableWrapper.currentItem = { id: '1'};
+        expect(flexGridUpdatableWrapper.currentItem).toBeUndefined();
+
+        flexGridUpdatableWrapper.setFrozenColumns(1);
+        expect(flexGridUpdatableWrapper.getFrozenColumns()).toEqual(0);
+
+        flexGridUpdatableWrapper.updateColumns([]);
+        expect(flexGridUpdatableWrapper.columns.length).toBe(0);
+        expect(flexGridUpdatableWrapper.wijmoColumns.length).toBe(0);
+
+        flexGridUpdatableWrapper.removeRowsByIndexes(undefined);
+        flexGridUpdatableWrapper.updateFooterRow(undefined);
+        flexGridUpdatableWrapper.invalidate(true);
+        flexGridUpdatableWrapper.updateRows(undefined);
+
+        flexGridUpdatableWrapper.updateColumns([column]);
+        expect(flexGridUpdatableWrapper.columns.length).toBe(1);
+        expect(flexGridUpdatableWrapper.wijmoColumns.length).toBe(1);
+
+        column.label = undefined;
+        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+
+        column.hidden = true;
+        column.visible = false;
+        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
     });
 
     afterAll(() => {
@@ -406,21 +447,28 @@ describe('FlexGridUpdatableWrapper', () => {
         beforeEach(() => {
             jest.clearAllMocks();
 
-            const column0 = new Column();
-            const column1 = new Column();
-            const column2 = new Column();
-            column0.name = 'desc';
-            column0.header = 'Description';
-            column0.width = 100;            
-            column1.name = 'qty';
-            column1.header = 'Quantity';
-            column1.width = 8;
-            column2.name = 'unit';
-            column2.header = 'Unit';
-            column2.width = 5;
-            flexGridMock.columns.push(column0);
-            flexGridMock.columns.push(column1);
-            flexGridMock.columns.push(column2);
+            const wjColDesc = new Column();
+            const wjColQty = new Column();
+            const wjColUnit = new Column();
+
+            wjColDesc.name = 'desc';
+            wjColDesc.header = 'Description';
+            wjColDesc.width = 100;            
+            wjColDesc.align = 'left';
+            
+            wjColQty.name = 'qty';
+            wjColQty.header = 'Quantity';
+            wjColQty.width = 8;
+            wjColQty.align = 'right';
+            
+            wjColUnit.name = 'unit';
+            wjColUnit.header = 'Unit';
+            wjColUnit.width = 5;
+            wjColUnit.align = 'center';
+            
+            flexGridMock.columns.push(wjColDesc);
+            flexGridMock.columns.push(wjColQty);
+            flexGridMock.columns.push(wjColUnit);
           });
 
         it('should updateColumns', () => {
@@ -428,21 +476,29 @@ describe('FlexGridUpdatableWrapper', () => {
             const spyEU = jest.spyOn(flexGridMock.columns, 'endUpdate');
             // not all in expected order
             const columns: ViewColumnInfo[] = [ 
-              new ViewColumnInfo('desc', 'New Description', DataType.String, 200), 
-              new ViewColumnInfo('unit', 'New Unit', DataType.String, 10), 
-              new ViewColumnInfo('qty', 'New Quantity', DataType.Number, 16) 
+              new ViewColumnInfo('desc', 'New Description', DataType.String, 200, 'left'), 
+              new ViewColumnInfo('unit', 'New Unit', DataType.String, 10, 'left'), 
+              new ViewColumnInfo('qty', 'New Quantity', DataType.Number, 16, 'right') 
             ];
             
+            columns[0].hidden = true;
+
             flexGridUpdatableWrapper.updateColumns(columns);
 
             expect(spyBU).toHaveBeenCalledTimes(1);
             expect(spyEU).toHaveBeenCalledTimes(1);
-            expect(flexGridMock.columns[0].name).toBe('New Description');            
-            expect(flexGridMock.columns[1].name).toBe('New Quantity'); 
-            expect(flexGridMock.columns[2].name).toBe('New Unit');            
-            expect(flexGridMock.columns[0].width).toBe(200);            
-            expect(flexGridMock.columns[1].width).toBe(16); 
-            expect(flexGridMock.columns[2].width).toBe(10);            
+
+            expect(flexGridMock.columns[0].name).toBe('New Description');
+            expect(flexGridMock.columns[1].name).toBe('New Quantity');
+            expect(flexGridMock.columns[2].name).toBe('New Unit');
+
+            expect(flexGridMock.columns[0].width).toBe(200);
+            expect(flexGridMock.columns[1].width).toBe(16);
+            expect(flexGridMock.columns[2].width).toBe(10);
+
+            expect(flexGridMock.columns[2].align).toBe('left');
+
+            expect(flexGridMock.columns[0].visible).toBe(false);
         });
     });    
 });
