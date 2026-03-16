@@ -6,6 +6,7 @@
 **Source:** Derived from current implementation in `libs/fabui-design/shared/feature/src/lib/components/filter-panel`
 
 **Note:** This document covers the generic, reusable Filter Panel component. For context-specific implementations, see:
+
 - `PROJECTS_FILTER_PANEL_USER_STORIES.md` - How Filter Panel is used in Projects context
 - `VIEWER_3D_FILTER_PANEL_USER_STORIES.md` - How Filter Panel is used in 3D Viewer context
 
@@ -586,20 +587,20 @@ THEN the Filter Summary header is not displayed
 
 ## Summary
 
-| # | Workflow | Scenarios |
-|---|----------|-----------|
-| 1 | View Filter Panel | 3 |
-| 2 | Search Filters | 3 |
-| 3 | Filter by Checkbox Section | 5 |
-| 4 | Filter by Range Section | 4 |
-| 5 | Select All / Deselect All | 4 |
-| 6 | Active Filters Bar | 6 |
-| 7 | Quick Filters | 2 |
-| 8 | Filter Presets | 4 |
-| 9 | Batch Mode | 5 |
-| 10 | Clear All Filters | 2 |
-| 11 | Filter Summary | 2 |
-| **Total** | | **40 scenarios** |
+| #         | Workflow                   | Scenarios        |
+| --------- | -------------------------- | ---------------- |
+| 1         | View Filter Panel          | 3                |
+| 2         | Search Filters             | 3                |
+| 3         | Filter by Checkbox Section | 5                |
+| 4         | Filter by Range Section    | 4                |
+| 5         | Select All / Deselect All  | 4                |
+| 6         | Active Filters Bar         | 6                |
+| 7         | Quick Filters              | 2                |
+| 8         | Filter Presets             | 4                |
+| 9         | Batch Mode                 | 5                |
+| 10        | Clear All Filters          | 2                |
+| 11        | Filter Summary             | 2                |
+| **Total** |                            | **40 scenarios** |
 
 ---
 
@@ -607,84 +608,88 @@ THEN the Filter Summary header is not displayed
 
 ### FilterPanelConfig Interface
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `sections` | `FilterSectionConfig[]` | Array of filter sections to display |
-| `showActiveFiltersBar` | `boolean?` | Whether to show active filters bar (default: true) |
-| `showFilterSummary` | `boolean?` | Whether to show filter summary header (default: false) |
-| `showMainSearch` | `boolean?` | Whether to show main search input (default: true) |
-| `mainSearchPlaceholder` | `string?` | Placeholder text for main search (default: "Search filters...") |
-| `emptyStateMessage` | `string?` | Message to show when no data (default: "No filter data available") |
-| `emptyStateHint` | `string?` | Optional hint text below empty state message |
-| `chipColors` | `Record<string, string>?` | Custom chip colors by section ID |
-| `labelFormatters` | `Record<string, (value: string) => string>?` | Custom label formatters by section ID |
-| `activeChips` | `ActiveFilterChip[]?` | Optional active chips to display (overrides computed) |
-| `quickFilters` | `Array<{id: string, label: string, icon?: string}>?` | Quick filter buttons |
-| `showQuickFilters` | `boolean?` | Whether to show quick filters (default: true) |
-| `showFilterPresets` | `boolean?` | Whether to show filter presets (default: false) |
-| `filterPresetsStorageKey` | `string?` | Storage key for presets (default: "filter-presets") |
-| `batchMode` | `boolean?` | Whether to enable batch/deferred mode (default: false) |
-| `applyButtonLabel` | `string?` | Label for apply button (default: "Apply Filters") |
-| `cancelButtonLabel` | `string?` | Label for cancel button (default: "Cancel") |
+| Field                     | Type                                                 | Description                                                        |
+| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
+| `sections`                | `FilterSectionConfig[]`                              | Array of filter sections to display                                |
+| `showActiveFiltersBar`    | `boolean?`                                           | Whether to show active filters bar (default: true)                 |
+| `showFilterSummary`       | `boolean?`                                           | Whether to show filter summary header (default: false)             |
+| `showMainSearch`          | `boolean?`                                           | Whether to show main search input (default: true)                  |
+| `mainSearchPlaceholder`   | `string?`                                            | Placeholder text for main search (default: "Search filters...")    |
+| `emptyStateMessage`       | `string?`                                            | Message to show when no data (default: "No filter data available") |
+| `emptyStateHint`          | `string?`                                            | Optional hint text below empty state message                       |
+| `chipColors`              | `Record<string, string>?`                            | Custom chip colors by section ID                                   |
+| `labelFormatters`         | `Record<string, (value: string) => string>?`         | Custom label formatters by section ID                              |
+| `activeChips`             | `ActiveFilterChip[]?`                                | Optional active chips to display (overrides computed)              |
+| `quickFilters`            | `Array<{id: string, label: string, icon?: string}>?` | Quick filter buttons                                               |
+| `showQuickFilters`        | `boolean?`                                           | Whether to show quick filters (default: true)                      |
+| `showFilterPresets`       | `boolean?`                                           | Whether to show filter presets (default: false)                    |
+| `filterPresetsStorageKey` | `string?`                                            | Storage key for presets (default: "filter-presets")                |
+| `batchMode`               | `boolean?`                                           | Whether to enable batch/deferred mode (default: false)             |
+| `applyButtonLabel`        | `string?`                                            | Label for apply button (default: "Apply Filters")                  |
+| `cancelButtonLabel`       | `string?`                                            | Label for cancel button (default: "Cancel")                        |
 
 ### FilterSectionConfig Interface
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | `string` | Unique identifier for the section |
-| `title` | `string` | Display title for the section |
-| `sectionType` | `'checkbox' \| 'range'?` | Section type (default: 'checkbox') |
-| `options` | `FilterOption[]` | Available filter options (checkbox type only) |
-| `selectedValues` | `string[]` | Currently selected values (checkbox type only) |
-| `showSearch` | `boolean?` | Whether to show search (auto-enabled if > 8 options) |
-| `expanded` | `boolean?` | Whether section is expanded (default: true) |
-| `visible` | `boolean?` | Whether section is visible (default: true) |
-| `unassignedValue` | `string?` | Special unassigned value |
-| `includeUnassigned` | `boolean?` | Whether unassigned is selected |
-| `rangeMin` | `number?` | Minimum boundary for range section |
-| `rangeMax` | `number?` | Maximum boundary for range section |
-| `currentMin` | `number \| null?` | Current minimum value (null = no min filter) |
-| `currentMax` | `number \| null?` | Current maximum value (null = no max filter) |
-| `rangeUnit` | `string?` | Unit label for range (e.g., "ft", "mm", "$") |
-| `rangeStep` | `number?` | Step value for range inputs |
-| `rangeMode` | `'simple' \| 'feet-inches'?` | Input mode for range (default: 'simple') |
+| Field               | Type                         | Description                                          |
+| ------------------- | ---------------------------- | ---------------------------------------------------- |
+| `id`                | `string`                     | Unique identifier for the section                    |
+| `title`             | `string`                     | Display title for the section                        |
+| `sectionType`       | `'checkbox' \| 'range'?`     | Section type (default: 'checkbox')                   |
+| `options`           | `FilterOption[]`             | Available filter options (checkbox type only)        |
+| `selectedValues`    | `string[]`                   | Currently selected values (checkbox type only)       |
+| `showSearch`        | `boolean?`                   | Whether to show search (auto-enabled if > 8 options) |
+| `expanded`          | `boolean?`                   | Whether section is expanded (default: true)          |
+| `visible`           | `boolean?`                   | Whether section is visible (default: true)           |
+| `unassignedValue`   | `string?`                    | Special unassigned value                             |
+| `includeUnassigned` | `boolean?`                   | Whether unassigned is selected                       |
+| `rangeMin`          | `number?`                    | Minimum boundary for range section                   |
+| `rangeMax`          | `number?`                    | Maximum boundary for range section                   |
+| `currentMin`        | `number \| null?`            | Current minimum value (null = no min filter)         |
+| `currentMax`        | `number \| null?`            | Current maximum value (null = no max filter)         |
+| `rangeUnit`         | `string?`                    | Unit label for range (e.g., "ft", "mm", "$")         |
+| `rangeStep`         | `number?`                    | Step value for range inputs                          |
+| `rangeMode`         | `'simple' \| 'feet-inches'?` | Input mode for range (default: 'simple')             |
 
 ### FilterOption Interface
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `value` | `string` | Filter option value |
-| `label` | `string` | Display label |
-| `count` | `number?` | Number of items matching this filter |
-| `disabled` | `boolean?` | Whether option is disabled |
+| Field      | Type       | Description                          |
+| ---------- | ---------- | ------------------------------------ |
+| `value`    | `string`   | Filter option value                  |
+| `label`    | `string`   | Display label                        |
+| `count`    | `number?`  | Number of items matching this filter |
+| `disabled` | `boolean?` | Whether option is disabled           |
 
 ### ActiveFilterChip Interface
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | `string` | Unique identifier (e.g., 'category-Pipe') |
-| `sectionId` | `string` | Filter section ID (e.g., 'category') |
-| `value` | `string` | Filter value (e.g., 'Pipe', 'pending') |
-| `displayLabel` | `string` | Display text (e.g., 'Category: Pipe') |
-| `color` | `string?` | Chip color theme (e.g., 'primary', 'secondary', 'tertiary') |
+| Field          | Type      | Description                                                 |
+| -------------- | --------- | ----------------------------------------------------------- |
+| `id`           | `string`  | Unique identifier (e.g., 'category-Pipe')                   |
+| `sectionId`    | `string`  | Filter section ID (e.g., 'category')                        |
+| `value`        | `string`  | Filter value (e.g., 'Pipe', 'pending')                      |
+| `displayLabel` | `string`  | Display text (e.g., 'Category: Pipe')                       |
+| `color`        | `string?` | Chip color theme (e.g., 'primary', 'secondary', 'tertiary') |
 
 ### Event Interfaces
 
 **FilterChangeEvent:**
+
 - `sectionId: string` - Section ID where change occurred
 - `value: string` - Option value that changed
 - `selected: boolean` - Whether option was selected (true) or deselected (false)
 
 **FilterSelectAllEvent:**
+
 - `sectionId: string` - Section ID where select all/deselect all occurred
 - `selectAll: boolean` - true = select all, false = deselect all
 
 **RangeFilterChangeEvent:**
+
 - `sectionId: string` - Section ID where range changed
 - `minValue: number | null` - New minimum value (null = no min)
 - `maxValue: number | null` - New maximum value (null = no max)
 
 **BatchFilterApplyEvent:**
+
 - `filterChanges: FilterChangeEvent[]` - All pending filter changes
 - `selectAllChanges: FilterSelectAllEvent[]` - All pending select all changes
 - `rangeChanges?: RangeFilterChangeEvent[]` - All pending range changes
@@ -714,6 +719,7 @@ THEN the Filter Summary header is not displayed
 ### Usage Contexts
 
 This generic Filter Panel component is used in:
+
 - **Projects Page**: Filtering projects by status, priority, type, team members, etc.
 - **3D Viewer Filters Tab**: Filtering model elements by discipline, category, status, work package, etc.
 - **BOM Panel**: Filtering bill of materials items

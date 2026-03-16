@@ -6,3 +6,6 @@ export * from './project.model';
 
 // Workshop models
 export * from './workshop.model';
+
+// Work Area models
+export * from './work-area.model';

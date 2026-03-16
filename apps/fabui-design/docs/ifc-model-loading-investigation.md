@@ -28,6 +28,7 @@ The Trimble Connect API returns file metadata showing that IFC/RVT/SKP files **a
 ```
 
 **Key Observations:**
+
 - ✅ Files upload successfully to Trimble Connect
 - ✅ Processing completes (status changes from `PROCESSING` → `PROCESSED`)
 - ✅ Thumbnail generation works (`thumbStatus: "READY"`)
@@ -41,14 +42,14 @@ The Trimble Connect API returns file metadata showing that IFC/RVT/SKP files **a
 
 We tested multiple API endpoints trying to find the converted model URL:
 
-| Endpoint | Result | Notes |
-|---|---|---|
-| `/files/{fileId}` | ❌ No model URL | Only returns file metadata |
-| `/files/{fileId}?tokenModelurl=true` | ❌ No model URL | Query param doesn't expose URL |
-| `/files/{fileId}?includeModelUrl=true` | ❌ Not valid | Endpoint doesn't exist |
-| `/model/{projectId}/files/{fileId}` | ❌ 404 Not Found | Not a valid TC endpoint |
-| `/files/{fileId}/webviewurl` | ❌ 404 Not Found | Endpoint doesn't exist |
-| `/files/{fileId}/derivatives` | ❌ 404 Not Found | Not accessible from frontend |
+| Endpoint                               | Result           | Notes                          |
+| -------------------------------------- | ---------------- | ------------------------------ |
+| `/files/{fileId}`                      | ❌ No model URL  | Only returns file metadata     |
+| `/files/{fileId}?tokenModelurl=true`   | ❌ No model URL  | Query param doesn't expose URL |
+| `/files/{fileId}?includeModelUrl=true` | ❌ Not valid     | Endpoint doesn't exist         |
+| `/model/{projectId}/files/{fileId}`    | ❌ 404 Not Found | Not a valid TC endpoint        |
+| `/files/{fileId}/webviewurl`           | ❌ 404 Not Found | Endpoint doesn't exist         |
+| `/files/{fileId}/derivatives`          | ❌ 404 Not Found | Not accessible from frontend   |
 
 ### Why It Doesn't Work
 
@@ -86,22 +87,27 @@ The **Trimble Connect file API** intentionally **does not expose** the converted
 ### Required Backend Flow
 
 1. **File Upload Detection**
+
    - Backend monitors Trimble Connect for IFC/RVT/SKP uploads
    - Triggers when new files are uploaded via webhook or polling
 
 2. **Request Conversion (if needed)**
+
    - Call Trimble Model Coordination API to initiate conversion
    - Trimble Connect usually auto-converts on upload
 
 3. **Poll for Conversion Status**
+
    - Query Model Coordination API: `/modelcoordination/v1/projects/{projectId}/models/{fileId}/status`
    - Wait for `status: "PROCESSED"`
 
 4. **Retrieve Derivative URL**
+
    - Call: `/modelcoordination/v1/projects/{projectId}/models/{fileId}/derivatives`
    - Get the TRB (Trimble Binary) derivative URL
 
 5. **Store in FAB Database**
+
    - Save the web-viewable URL in FAB database
    - Associate with the original Trimble Connect file ID
 
@@ -166,22 +172,22 @@ public async Task<IActionResult> GetViewerUrl(string fileId)
     var cached = await _db.ModelUrls.FindAsync(fileId);
     if (cached != null)
         return Ok(new { url = cached.Url });
-    
+
     // 2. Query Trimble Model Coordination API
     var derivatives = await _tcModelCoordination.GetDerivatives(projectId, fileId);
     var trbUrl = derivatives.FirstOrDefault(d => d.Type == "TRB")?.Url;
-    
+
     if (trbUrl == null)
         return NotFound("Model derivative not available");
-    
+
     // 3. Store in database for future use
-    await _db.ModelUrls.AddAsync(new ModelUrl 
-    { 
-        FileId = fileId, 
-        Url = trbUrl 
+    await _db.ModelUrls.AddAsync(new ModelUrl
+    {
+        FileId = fileId,
+        Url = trbUrl
     });
     await _db.SaveChangesAsync();
-    
+
     return Ok(new { url = trbUrl });
 }
 ```
@@ -197,7 +203,7 @@ async requestModelConversion(fileId: string): Promise<void> {
     const response = await firstValueFrom(
         this.httpClient.get<{ url: string }>(`/api/models/${fileId}/viewer-url`)
     );
-    
+
     if (response.url) {
         this.convertedModelUrls.set(fileId, response.url);
         // Update UI - model is ready to load
@@ -233,11 +239,13 @@ async requestModelConversion(fileId: string): Promise<void> {
 ### 🔨 What's Needed
 
 1. **Backend API Development**
+
    - Create FAB backend service
    - Integrate with Trimble Model Coordination API
    - Store derivative URLs in database
 
 2. **Database Schema**
+
    ```sql
    CREATE TABLE ModelUrls (
        FileId VARCHAR(50) PRIMARY KEY,
@@ -260,11 +268,13 @@ async requestModelConversion(fileId: string): Promise<void> {
 **Trimble Connect Web (TCWeb) successfully loads IFC models because:**
 
 1. **Full Backend Integration**
+
    - TCWeb has server-side services that query Model Coordination API
    - Backend stores converted model URLs
    - Frontend queries TCWeb backend, not Trimble Connect directly
 
 2. **SignalR Real-Time Updates**
+
    - Backend subscribes to Trimble Connect webhooks
    - Pushes conversion status updates to frontend
    - Users see real-time progress
@@ -304,4 +314,3 @@ async requestModelConversion(fileId: string): Promise<void> {
 
 **Status:** ✅ Investigation Complete - Backend Integration Required  
 **Next Step:** Create FAB backend API for Model Coordination integration
-

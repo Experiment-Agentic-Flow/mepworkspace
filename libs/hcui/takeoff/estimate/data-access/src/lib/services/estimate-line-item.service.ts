@@ -166,8 +166,6 @@ export class EstimateLineItemService {
     if (!estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
-    const loadUrl = `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`;
-
     let errorHandler: (error) => void;
     let datasource: DataSource;
     const options: AspNetData.Options = {
@@ -198,7 +196,7 @@ export class EstimateLineItemService {
           )
           .toPromise();
       },
-      loadUrl: loadUrl,
+      loadUrl: `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/audit-trail`,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => errorHandler(error),
     };

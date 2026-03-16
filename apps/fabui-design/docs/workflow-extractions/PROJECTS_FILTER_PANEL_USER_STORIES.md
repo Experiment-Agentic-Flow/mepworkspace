@@ -6,6 +6,7 @@
 **User Stories:** 12
 
 **Note:** This document describes how the Filter Panel component is used in the **Projects** context. The Projects Filter Panel uses the shared `FilterPanelComponent` from `@hcworkspace/fabui-design/shared/feature` with Projects-specific configuration including cascading filter logic. For the general Filter Panel component capabilities, see:
+
 - `FILTER_PANEL_WORKFLOW_EXTRACTION.md` - General Filter Panel component workflows
 - `FILTER_PANEL_USER_STORIES.md` - General Filter Panel component user stories
 
@@ -87,6 +88,7 @@ AND sections default to collapsed state
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Panel must display on left side of screen
 - Sections without data must be hidden
 - Options with zero counts must be hidden (cascading filter behavior)
@@ -94,18 +96,21 @@ AND sections default to collapsed state
 - Sections default to collapsed state
 
 **Dependencies:**
+
 - ProjectsFilterPanelComponent from `@hcworkspace/fabui-design/projects/feature`
 - Shared FilterPanelComponent from `@hcworkspace/fabui-design/shared/feature`
 - Project data must be available to calculate counts
 - Modus Web Components for UI elements
 
 **Definition of Ready:**
+
 - Project data model is finalized
 - Count calculation algorithm is designed
 - Panel layout design is approved
 - Section visibility rules are defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Panel opens and displays correctly
 - All sections display with correct counts
@@ -114,6 +119,7 @@ AND sections default to collapsed state
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Filter logic implementation (handled by parent component)
 - Project data fetching (handled by parent component)
 - Custom section ordering
@@ -166,6 +172,7 @@ AND the section search field is empty
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Main search filters entire sections
 - Section search only filters options within that section
 - Search is case-insensitive
@@ -173,16 +180,19 @@ AND the section search field is empty
 - Section search auto-appears when section has >8 options
 
 **Dependencies:**
+
 - Search input components from Modus Web Components
 - FilterPanelConfig with search functionality enabled
 - Performance optimization for real-time search
 
 **Definition of Ready:**
+
 - Search behavior requirements are defined
 - Performance requirements for real-time search are specified
 - Design for search input placement is approved
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Main search filters sections correctly
 - Section search filters options correctly
@@ -191,6 +201,7 @@ AND the section search field is empty
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Advanced search features (fuzzy matching, regex)
 - Search history or suggestions
 - Search result highlighting
@@ -251,23 +262,27 @@ AND counts update automatically when other filters change
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Multiple status selections allowed
 - Events must emit immediately for real-time filtering
 - Counts must reflect cascading filter behavior
 - Options with zero counts must be hidden
 
 **Dependencies:**
+
 - ProjectStatus enum values (Planning, Active, On Hold, Completed)
 - FilterPanelConfig with status section configuration
 - Event emission system for filter change events
 - Cascading filter count calculation logic
 
 **Definition of Ready:**
+
 - ProjectStatus enum is finalized
 - Filter change event interface is defined
 - Cascading count calculation algorithm is designed
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Status selection/deselection works correctly
 - Events emit correctly with proper data
@@ -275,6 +290,7 @@ AND counts update automatically when other filters change
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Custom status values (uses enum)
 - Status filtering logic (handled by parent component)
 - Status count calculation (handled by parent component)
@@ -324,23 +340,27 @@ AND the "Priority: High" chip is removed from the Active Filters Bar
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Multiple priority selections allowed
 - Events must emit immediately for real-time filtering
 - Counts must reflect cascading filter behavior
 - Options with zero counts must be hidden
 
 **Dependencies:**
+
 - ProjectPriority enum values (Low, Medium, High, Critical)
 - FilterPanelConfig with priority section configuration
 - Event emission system for filter change events
 - Cascading filter count calculation logic
 
 **Definition of Ready:**
+
 - ProjectPriority enum is finalized
 - Filter change event interface is defined
 - Cascading count calculation algorithm is designed
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Priority selection/deselection works correctly
 - Events emit correctly with proper data
@@ -348,6 +368,7 @@ AND the "Priority: High" chip is removed from the Active Filters Bar
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Custom priority values (uses enum)
 - Priority filtering logic (handled by parent component)
 - Priority count calculation (handled by parent component)
@@ -437,6 +458,7 @@ AND the section does not appear in the filter panel
 **Estimated Effort:** 8 Story Points
 
 **Constraints:**
+
 - Sections only appear when project data contains values for those fields
 - Values must be unique and sorted alphabetically
 - Multiple selections allowed per section
@@ -445,6 +467,7 @@ AND the section does not appear in the filter panel
 - Options with zero counts must be hidden
 
 **Dependencies:**
+
 - Project data model with all team member/organization fields
 - FilterPanelConfig with dynamic section configuration
 - Event emission system for filter change events
@@ -452,12 +475,14 @@ AND the section does not appear in the filter panel
 - Data extraction logic to get unique values from projects
 
 **Definition of Ready:**
+
 - Project data model is finalized
 - Filter change event interfaces are defined for all section types
 - Cascading count calculation algorithm is designed
 - Section visibility rules are defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - All section types (Type, Building Type, Team Members) work correctly
 - Sections appear/hide based on data availability
@@ -467,6 +492,7 @@ AND the section does not appear in the filter panel
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Custom section ordering
 - Section grouping or categorization
 - Team member search or autocomplete
@@ -547,6 +573,7 @@ AND no chip is added to the Active Filters Bar
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - "To" date cannot be before "From" date
 - Can select only "From", only "To", or both dates
 - Invalid dates must be rejected
@@ -554,18 +581,21 @@ AND no chip is added to the Active Filters Bar
 - Events must emit immediately for real-time filtering
 
 **Dependencies:**
+
 - Date picker component from Modus Web Components
 - FilterPanelConfig with due date section configuration
 - Event emission system for filter change events
 - Date validation logic
 
 **Definition of Ready:**
+
 - Date picker component is available
 - Date format requirements are defined
 - Filter change event interface for date ranges is defined
 - Date validation rules are specified
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Date selection works correctly (From, To, both)
 - Date validation works correctly
@@ -575,6 +605,7 @@ AND no chip is added to the Active Filters Bar
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Date presets (e.g., "Last 30 days")
 - Date range suggestions
 - Custom date formats
@@ -628,6 +659,7 @@ AND the cascading behavior works the same as with checkbox filters
 **Estimated Effort:** 13 Story Points
 
 **Constraints:**
+
 - Counts must update in real-time when any filter changes
 - Options with zero counts must be hidden
 - Cascading must work bidirectionally across all filter types
@@ -635,18 +667,21 @@ AND the cascading behavior works the same as with checkbox filters
 - Count calculation must use AND logic (all active filters)
 
 **Dependencies:**
+
 - Project data must be available for count calculation
 - Cascading filter count calculation algorithm
 - Performance optimization for real-time count updates
 - Filter state management system
 
 **Definition of Ready:**
+
 - Cascading filter algorithm is designed and approved
 - Performance requirements are specified
 - Count calculation logic is defined
 - Test data sets are prepared
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Counts update correctly when filters change
 - Zero-count options are hidden correctly
@@ -655,6 +690,7 @@ AND the cascading behavior works the same as with checkbox filters
 - Code review completed and approved
 
 **Out of Scope:**
+
 - OR logic for filters (uses AND logic only)
 - Custom count calculation rules
 - Count caching or optimization beyond basic performance
@@ -724,6 +760,7 @@ AND removing one date chip does not affect the other
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Active Filters Bar only visible when filters are active
 - Chips must be color-coded by category
 - Date range filters show separate chips for From and To
@@ -731,18 +768,21 @@ AND removing one date chip does not affect the other
 - Clear All must clear all filter types
 
 **Dependencies:**
+
 - Chip components from Modus Web Components
 - Active filter chip computation logic
 - Event emission system for filter change events
 - Date formatting utilities
 
 **Definition of Ready:**
+
 - Active Filters Bar design is approved
 - Chip color coding scheme is defined
 - Date formatting requirements are specified
 - Event interfaces are defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Active Filters Bar displays correctly
 - Chips display with correct colors and labels
@@ -753,6 +793,7 @@ AND removing one date chip does not affect the other
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Chip drag-and-drop reordering
 - Chip grouping or categorization
 - Chip tooltips or additional metadata
@@ -812,23 +853,27 @@ AND all section headers no longer show dot indicators
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - "Select All" only affects visible options (respects section search)
 - Button state must reflect current selection state
 - Events must emit immediately for reactive UI updates
 - Clear All must work safely even when no filters are active
 
 **Dependencies:**
+
 - FilterPanelConfig with checkbox section configuration
 - Event emission system for filter change events
 - Section search functionality (for visible options logic)
 - Active Filters Bar component
 
 **Definition of Ready:**
+
 - Select All/Deselect All behavior requirements are defined
 - Event interfaces are defined
 - Button state logic is specified
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Select All works correctly (all visible options)
 - Deselect All works correctly
@@ -839,6 +884,7 @@ AND all section headers no longer show dot indicators
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Select All across multiple sections
 - Custom button labels
 - Keyboard shortcuts for select all/deselect all
@@ -888,24 +934,28 @@ AND filter state persists across panel open/close cycles
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Panel width must be between 280px (min) and 600px (max)
 - Default width is 320px
 - Filter state must persist across open/close cycles
 - Panel must initialize with current filter state when opened
 
 **Dependencies:**
+
 - Panel close/open mechanism
 - Resize handle component
 - Filter state persistence system
 - Event emission system for closed and resizeChanged events
 
 **Definition of Ready:**
+
 - Panel width constraints are defined
 - Filter state persistence mechanism is designed
 - Resize behavior requirements are specified
 - Event interfaces are defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Panel closes and opens correctly
 - Filter state persists correctly
@@ -915,6 +965,7 @@ AND filter state persists across panel open/close cycles
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Panel position persistence (only width)
 - Panel animation customization
 - Panel state persistence across browser sessions
@@ -924,19 +975,19 @@ AND filter state persists across panel open/close cycles
 
 ## Summary
 
-| # | User Story | Persona | Priority | Scenarios |
-|---|------------|---------|----------|-----------|
-| US-1 | View Filter Panel | Project Manager | High | 1.1, 1.2, 1.3, 1.4 |
-| US-2 | Search Filters | Project Manager | Medium | 2.1, 2.2, 2.3 |
-| US-3 | Filter Projects by Status | Project Manager | High | 3.1, 3.2, 3.3, 3.4 |
-| US-4 | Filter Projects by Priority | Project Manager | High | 4.1, 4.2, 4.3 |
-| US-5 | Filter Projects by Type and Team | Project Manager | Medium | 5.1-13.3 (24 scenarios) |
-| US-6 | Filter Projects by Due Date Range | Project Manager | High | 7.1, 7.2, 7.3, 7.4, 7.5, 7.6 |
-| US-7 | Cascading Filter Behavior | Project Manager | High | 14.1, 14.2, 14.3, 14.4 |
-| US-8 | Manage Active Filters | Project Manager | High | 15.1, 15.2, 15.3, 15.4, 15.5 |
-| US-9 | Bulk Filter Actions | Project Manager | Medium | 16.1, 16.2, 16.3, 16.4, 17.1, 17.2, 17.3 |
-| US-10 | Manage Filter Panel | Project Manager | High | 18.1, 18.2, 18.3, 18.4 |
-| **Total** | **10 stories** | | | **60 scenarios** |
+| #         | User Story                        | Persona         | Priority | Scenarios                                |
+| --------- | --------------------------------- | --------------- | -------- | ---------------------------------------- |
+| US-1      | View Filter Panel                 | Project Manager | High     | 1.1, 1.2, 1.3, 1.4                       |
+| US-2      | Search Filters                    | Project Manager | Medium   | 2.1, 2.2, 2.3                            |
+| US-3      | Filter Projects by Status         | Project Manager | High     | 3.1, 3.2, 3.3, 3.4                       |
+| US-4      | Filter Projects by Priority       | Project Manager | High     | 4.1, 4.2, 4.3                            |
+| US-5      | Filter Projects by Type and Team  | Project Manager | Medium   | 5.1-13.3 (24 scenarios)                  |
+| US-6      | Filter Projects by Due Date Range | Project Manager | High     | 7.1, 7.2, 7.3, 7.4, 7.5, 7.6             |
+| US-7      | Cascading Filter Behavior         | Project Manager | High     | 14.1, 14.2, 14.3, 14.4                   |
+| US-8      | Manage Active Filters             | Project Manager | High     | 15.1, 15.2, 15.3, 15.4, 15.5             |
+| US-9      | Bulk Filter Actions               | Project Manager | Medium   | 16.1, 16.2, 16.3, 16.4, 17.1, 17.2, 17.3 |
+| US-10     | Manage Filter Panel               | Project Manager | High     | 18.1, 18.2, 18.3, 18.4                   |
+| **Total** | **10 stories**                    |                 |          | **60 scenarios**                         |
 
 ---
 
@@ -947,6 +998,7 @@ AND filter state persists across panel open/close cycles
 **Description:** Oversees project planning, tracks project status, manages resources, and reviews project data to make informed decisions. Needs to filter and organize projects by various criteria to focus on specific subsets.
 
 **Typical Goals:**
+
 - Filter projects by status, priority, type, and team members
 - Quickly identify projects that need attention (overdue, high priority)
 - Review projects assigned to specific team members or organizations
@@ -1001,6 +1053,7 @@ All acceptance criteria are derived directly from the GIVEN/WHEN/THEN clauses in
 ### Cascading Filter Benefits
 
 The cascading filter behavior is a key feature that:
+
 - Prevents users from selecting filter combinations that yield zero results
 - Provides real-time feedback on available options
 - Updates counts dynamically as filters change

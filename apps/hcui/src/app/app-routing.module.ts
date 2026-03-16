@@ -2,8 +2,8 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import {
-  BidBreakdownsComponent,
-  BidBreakdownViewComponent,
+  BidBreakdownDefinitionsComponent,
+  BidBreakdownComponent,
   bidBreakdownBreadcrumbResolver,
 } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
@@ -786,7 +786,7 @@ export const appRoutes: Routes = [
   },
   {
     path: 'bid-breakdowns',
-    component: BidBreakdownsComponent,
+    component: BidBreakdownDefinitionsComponent,
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
@@ -814,7 +814,7 @@ export const appRoutes: Routes = [
   },
   {
     path: 'bid-breakdown-view',
-    component: BidBreakdownViewComponent,
+    component: BidBreakdownComponent,
     canDeactivate: [canDeactivate],
     canActivate: [
       canActivateWithValidAuthentication,
