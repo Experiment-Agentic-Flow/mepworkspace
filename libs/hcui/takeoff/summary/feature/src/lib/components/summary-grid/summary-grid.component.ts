@@ -227,7 +227,7 @@ export class SummaryGridComponent implements OnInit {
 
         this.gridOptions.dataSource = this.isDxLoaderReplacementEnabled()
             ? this.estimateLineItemSummaryService.getSummaryDataSource(selectedEstimateId, this.activeGroupKeys)
-            : this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
+            : this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions).dataSource;
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
