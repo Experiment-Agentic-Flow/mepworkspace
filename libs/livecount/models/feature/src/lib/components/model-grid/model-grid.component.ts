@@ -28,6 +28,8 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
   isAddModelsModalVisible = false;
+  isAddNewVersionModalVisible = false;
+  selectedModelForVersioning: Model3D;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isModelsOperationInProgress: Signal<boolean>;
@@ -163,6 +165,18 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelsFacade.addModelsButtonClicked();
   }
 
+  openAddNewVersionModal(model: Model3D) {
+    this.selectedModelForVersioning = model;
+    this.isAddNewVersionModalVisible = true;
+  }
+
+  toggleAddNewVersionModal() {
+    this.isAddNewVersionModalVisible = !this.isAddNewVersionModalVisible;
+    if (!this.isAddNewVersionModalVisible) {
+      this.selectedModelForVersioning = null;
+    }
+  }
+
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     let updateModelRequest: Update3DModelRequest[] = [
@@ -227,6 +241,14 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onCellClick(e: any) {
+    // Handle version column click
+    if (e.rowType === 'data' && e.column.dataField === 'version') {
+      const model: Model3D = e.data;
+      this.openAddNewVersionModal(model);
+      return;
+    }
+    
+    // Handle thumbnail column click (existing functionality)
     if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
       const model: Model3D = e.data;
       this.modelsFacade.selectedModel(model.connectFileId);

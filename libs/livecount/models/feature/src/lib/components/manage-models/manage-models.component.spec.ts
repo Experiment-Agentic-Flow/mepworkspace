@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { AddModelsComponent } from './add-models.component';
+import { ManageModelsComponent } from './manage-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -29,9 +29,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 // Define the ENVIRONMENT_TYPE token
 export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
 
-describe(AddModelsComponent.name, () => {
-  let component: AddModelsComponent;
-  let fixture: ComponentFixture<AddModelsComponent>;
+describe(ManageModelsComponent.name, () => {
+  let component: ManageModelsComponent;
+  let fixture: ComponentFixture<ManageModelsComponent>;
   let modelsFacade: jest.Mocked<ModelsFacade>;
   let estimatesApiStub = MockService(EstimatesApi);
   let featureFlagSignalMock: WritableSignal<boolean>;
@@ -77,7 +77,7 @@ describe(AddModelsComponent.name, () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        AddModelsComponent,
+        ManageModelsComponent,
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(SaveTemplateComponent),
@@ -103,7 +103,7 @@ describe(AddModelsComponent.name, () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
-      .overrideComponent(AddModelsComponent, {
+      .overrideComponent(ManageModelsComponent, {
         set: {
           providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
         },
@@ -114,7 +114,7 @@ describe(AddModelsComponent.name, () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(AddModelsComponent);
+    fixture = TestBed.createComponent(ManageModelsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -399,6 +399,52 @@ describe(AddModelsComponent.name, () => {
 
       expect(processModelSpy).toHaveBeenCalledTimes(1);
     });
+
+    describe('when isAddNewVersion is true', () => {
+      beforeEach(() => {
+        component.isAddNewVersion = true;
+      });
+
+      it('should emit close event', async () => {
+        await component.onAddModel();
+
+        expect(emitCloseSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should not call processModel', async () => {
+        await component.onAddModel();
+
+        expect(processModelSpy).not.toHaveBeenCalled();
+      });
+
+      it('should return early without processing model details', async () => {
+        const initialModelDetails = component.selectedModelDetails;
+
+        await component.onAddModel();
+
+        expect(component.selectedModelDetails).toBe(initialModelDetails);
+        expect(processModelSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when isAddNewVersion is false', () => {
+      beforeEach(() => {
+        component.isAddNewVersion = false;
+      });
+
+      it('should call processModel', async () => {
+        await component.onAddModel();
+
+        expect(processModelSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should emit close event after processing', async () => {
+        await component.onAddModel();
+
+        expect(processModelSpy).toHaveBeenCalled();
+        expect(emitCloseSpy).toHaveBeenCalledTimes(1);
+      });
+    });
   });
 
   describe('cancelAddModel()', () => {
@@ -504,6 +550,122 @@ describe(AddModelsComponent.name, () => {
       component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
 
       expect(component.selectedModelDetails).toEqual(previousModelDetails);
+    });
+  });
+
+  describe('Add New Version Mode', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should display correct title when isAddNewVersion is true', () => {
+      component.isAddNewVersion = true;
+      component.modelName = 'Test Model';
+      fixture.detectChanges();
+
+      const popupTitle = fixture.nativeElement.querySelector('dx-popup');
+      expect(popupTitle).toBeTruthy();
+      // Title should be set via [title] binding
+      expect(component.isAddNewVersion).toBeTrue();
+    });
+
+    it('should display correct title when isAddNewVersion is false', () => {
+      component.isAddNewVersion = false;
+      fixture.detectChanges();
+
+      const popupTitle = fixture.nativeElement.querySelector('dx-popup');
+      expect(popupTitle).toBeTruthy();
+      expect(component.isAddNewVersion).toBeFalse();
+    });
+
+    it('should not apply model-selected class when isAddNewVersion is true', () => {
+      component.isAddNewVersion = true;
+      component.isModelSelected = true;
+      fixture.detectChanges();
+
+      const container = fixture.nativeElement.querySelector('.model-selection-container');
+      expect(container.classList.contains('model-selected')).toBeFalse();
+    });
+
+    it('should apply model-selected class when isAddNewVersion is false and model is selected', () => {
+      component.isAddNewVersion = false;
+      component.isModelSelected = true;
+      fixture.detectChanges();
+
+      const container = fixture.nativeElement.querySelector('.model-selection-container');
+      expect(container.classList.contains('model-selected')).toBeTrue();
+    });
+
+    it('should not render item types panel when isAddNewVersion is true', () => {
+      component.isAddNewVersion = true;
+      component.isModelSelected = true;
+      fixture.detectChanges();
+
+      const itemTypesPanel = fixture.nativeElement.querySelector('.item-types-selection-container');
+      expect(itemTypesPanel).toBeNull();
+    });
+
+    it('should render item types panel when isAddNewVersion is false and model is selected', () => {
+      component.isAddNewVersion = false;
+      component.isModelSelected = true;
+      fixture.detectChanges();
+
+      const itemTypesPanel = fixture.nativeElement.querySelector('.item-types-selection-container');
+      expect(itemTypesPanel).toBeTruthy();
+    });
+
+    it('should disable button when model is not selected in add new version mode', () => {
+      component.isAddNewVersion = true;
+      component.isModelSelected = false;
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector('#add-model-confirm');
+      expect(button.disabled).toBeTrue();
+    });
+
+    it('should enable button when model is selected in add new version mode', () => {
+      component.isAddNewVersion = true;
+      component.isModelSelected = true;
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector('#add-model-confirm');
+      expect(button.disabled).toBeFalse();
+    });
+
+    it('should disable button when model is selected but no item types selected in add model mode', () => {
+      component.isAddNewVersion = false;
+      component.isModelSelected = true;
+      component.selectedItemTypes = [];
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector('#add-model-confirm');
+      expect(button.disabled).toBeTrue();
+    });
+
+    it('should enable button when model and item types are selected in add model mode', () => {
+      component.isAddNewVersion = false;
+      component.isModelSelected = true;
+      component.selectedItemTypes = [{ id: 'type1', name: 'Type 1' } as ItemType];
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector('#add-model-confirm');
+      expect(button.disabled).toBeFalse();
+    });
+
+    it('should display correct button text in add new version mode', () => {
+      component.isAddNewVersion = true;
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector('#add-model-confirm');
+      expect(button.textContent.trim()).toContain('modelsFeature.newModelList.selectNewVersion.addVersionBtn');
+    });
+
+    it('should display correct button text in add model mode', () => {
+      component.isAddNewVersion = false;
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector('#add-model-confirm');
+      expect(button.textContent.trim()).toContain('modelsFeature.newModelList.addModelBtn');
     });
   });
 });

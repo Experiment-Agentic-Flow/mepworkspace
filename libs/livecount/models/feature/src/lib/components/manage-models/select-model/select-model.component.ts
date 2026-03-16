@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { BehaviorSubject, combineLatest, concat, Observable, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, take, withLatestFrom } from 'rxjs/operators';
@@ -27,6 +27,8 @@ import { FileProcessingStatus, ProcessedStatusCode } from '@hcworkspace/shared/p
   standalone: false,
 })
 export class SelectModelComponent {
+  @Input() isAddNewVersion = false;
+  @Input() modelName: string;
   @Output() modelSelected = new EventEmitter<{
     allFilesPromises: Promise<{
       blob: Blob;

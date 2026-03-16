@@ -10,9 +10,9 @@
     "status": "Statut",
     "selectNewVersion": {
       "title": "Sélectionner une nouvelle version",
-      "description": "Sélectionner une nouvelle version pour le modèle {{modelName}}.",
+      "description": "Sélectionner une nouvelle version pour le modèle",
       "cancel": "Annuler",
-      "addNewVersion": "Ajouter une nouvelle version"
+      "addVersionBtn": "Ajouter la version"
     },
     "dateFormat": "jj/mm/aaaa",
     "uploaded": "Téléchargé",
