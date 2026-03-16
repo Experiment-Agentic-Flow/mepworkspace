@@ -134,7 +134,7 @@ describe('BidBreakdownService', () => {
       });
 
       const req = httpMock.expectOne({
-        url: `http://service/closeout/bidbreakdowns?estimateId=estimate1&bidBreakdownDefinitionId=def-1`,
+        url: `http://service/closeout/bidbreakdown?estimateId=estimate1&bidBreakdownDefinitionId=def-1`,
         method: 'GET',
       });
       req.flush(views as BidBreakdown[]);
@@ -153,7 +153,7 @@ describe('BidBreakdownService', () => {
       });
 
       const req = httpMock.expectOne({
-        url: `http://service/closeout/bidbreakdowns?estimateId=estimate1&bidBreakdownDefinitionId=def-empty`,
+        url: `http://service/closeout/bidbreakdown?estimateId=estimate1&bidBreakdownDefinitionId=def-empty`,
         method: 'GET',
       });
       req.flush([] as BidBreakdown[]);
@@ -170,7 +170,7 @@ describe('BidBreakdownService', () => {
       });
 
       const req = httpMock.expectOne({
-        url: `http://service/closeout/bidbreakdowns?estimateId=estimate1&bidBreakdownDefinitionId=def-id`,
+        url: `http://service/closeout/bidbreakdown?estimateId=estimate1&bidBreakdownDefinitionId=def-id`,
         method: 'GET',
       });
       req.flush([
