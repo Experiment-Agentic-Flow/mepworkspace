@@ -1,4 +1,4 @@
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { AllocationMethod, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { cloneDeep } from 'lodash';
 import {
   BID_BREAKDOWN_FEATURE_KEY,
@@ -42,10 +42,11 @@ describe('BidBreakdown Selectors', () => {
       const mockBidBreakdowns: BidBreakdownDefinition[] = [
         {
           name: 'System',
-          unallocatedCost: 9999,
-          groupedBy: 'System',
+          id: '1',
+          estimateId: 'est-1',
+          groupedBy: ['System'],
           roundTotal: 10,
-          autoAllocationMethod: 'Material',
+          autoAllocationMethod: 'Material' as AllocationMethod,
         },
       ];
       initialState.bidBreakdownDefinitions = mockBidBreakdowns;
@@ -59,10 +60,11 @@ describe('BidBreakdown Selectors', () => {
     it('should return the selected bid breakdown item when present', () => {
       const selectedItem: BidBreakdownDefinition = {
         name: 'Selected System',
-        unallocatedCost: 5000,
-        groupedBy: 'Category',
+        id: 'selected-id',
+        estimateId: 'est-1',
+        groupedBy: ['Category'],
         roundTotal: 5,
-        autoAllocationMethod: 'Labor',
+        autoAllocationMethod: 'Labour' as AllocationMethod,
       };
       const stateWithSelection: BidBreakdownState = {
         ...initialState,
@@ -70,6 +72,68 @@ describe('BidBreakdown Selectors', () => {
       };
       const result = bidBreakdownQuery.getSelectedBidBreakdownDefinition.projector(stateWithSelection);
       expect(result).toEqual(selectedItem);
+    });
+  });
+
+  describe('getBidBreakdownsLoaded', () => {
+    it('should return false when not loaded', () => {
+      const result = bidBreakdownQuery.getBidBreakdownsLoaded(storeState);
+      expect(result).toBe(false);
+    });
+
+    it('should return true when loaded', () => {
+      initialState.bidBreakdownsLoaded = true;
+      const result = bidBreakdownQuery.getBidBreakdownsLoaded(storeState);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('getBidBreakdowns', () => {
+    it('should return empty array when not loaded', () => {
+      const result = bidBreakdownQuery.getBidBreakdowns(storeState);
+      expect(result).toEqual([]);
+    });
+
+    it('should return bid breakdowns when loaded', () => {
+      const mockBidBreakdowns: BidBreakdownView[] = [
+        {
+          description: 'Test Breakdown',
+          total: 1000,
+          totalPerQty: 100,
+          quantity: 10,
+          totalMaterialAndLabor: 800,
+          material: 400,
+          totalLaborHrs: 20,
+          totalLabor: 400,
+          labor: 300,
+          laborHrs: 15,
+          laborFact: 50,
+          laborFactHrs: 3,
+          indLabor: 50,
+          indLaborHrs: 2,
+          equipment: 50,
+          genExp: 30,
+          subcontractors: 20,
+          quotes: 10,
+          adjustments: 5,
+          overhead: 40,
+          markup: 45,
+          materialPerQty: 40,
+          totalLaborPerQty: 40,
+          totalMaterialAndLaborPerQty: 80,
+          equipmentPerQty: 5,
+          genExpPerQty: 3,
+          subcontractorsPerQty: 2,
+          quotesPerQty: 1,
+          overheadPerQty: 4,
+          markupPerQty: 4.5,
+          adjustmentsPerQty: 0.5,
+        },
+      ];
+      initialState.bidBreakdowns = mockBidBreakdowns;
+      initialState.bidBreakdownsLoaded = true;
+      const result = bidBreakdownQuery.getBidBreakdowns(storeState);
+      expect(result).toEqual(mockBidBreakdowns);
     });
   });
 });
