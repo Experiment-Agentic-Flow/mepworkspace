@@ -1180,7 +1180,7 @@ describe('EstimateLineItemService', () => {
       });
     });
 
-    it('should not append estimateId on options data when method is not update', () => {
+    it('should request total count on load without appending estimateId to load data', () => {
       const getStore = (options: any) => {
         const store = new CustomStore(options);
         store.load = (): any => {
@@ -1204,7 +1204,8 @@ describe('EstimateLineItemService', () => {
       const beforeSendOptions = { headers: {}, data: {} } as any;
       createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
 
-      expect(beforeSendOptions.data).toEqual({});
+      expect(beforeSendOptions.data).toEqual({ requireTotalCount: true });
+      expect(beforeSendOptions.data.estimateId).toBeUndefined();
     });
 
     it('should set loadParams with estimateId', () => {

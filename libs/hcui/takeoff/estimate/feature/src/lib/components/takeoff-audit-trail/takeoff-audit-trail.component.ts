@@ -102,7 +102,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           filterOptions: this.filter,
         };
 
-        if (this.isDxLoaderReplacementEnabled()) {
+        if (true) {
           this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
         } else {
           this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
