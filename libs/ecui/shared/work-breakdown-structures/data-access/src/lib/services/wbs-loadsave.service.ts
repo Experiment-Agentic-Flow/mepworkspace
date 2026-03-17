@@ -640,12 +640,14 @@ export class WbsLoadSaveService  {
               resultWbsItemDtos = this.getItemsFromPostChunks<WbsItemDto>(resultChunks);
 
               this.addWbsItemsFromWbsItemDtos(resultWbsItemDtos);
+              const createdWbsItems = resultWbsItemDtos.map((dto) => new WbsItem(dto));
+              this.wbsItemsCreated$.next(createdWbsItems);
           } else {
             const wbsItems = failedItemsChunks.map((dto) => new WbsItem(dto));
             this.wbsItemsCreateFailed$.next({ wbsItems: wbsItems, error: new HttpErrorResponse({})})
           }
 
-            return resultWbsItemDtos; 
+          return resultWbsItemDtos; 
           })
         );      
     }    
