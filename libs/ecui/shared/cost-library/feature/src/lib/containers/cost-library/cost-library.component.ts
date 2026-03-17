@@ -617,7 +617,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     }
 
     this.setFilterSource();
-    const element = document.getElementById("add-itemButton");
+    const element = document.getElementById("add-item");
     if (element) {
       element.focus();
     }
