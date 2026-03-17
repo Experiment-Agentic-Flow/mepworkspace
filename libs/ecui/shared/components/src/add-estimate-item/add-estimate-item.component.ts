@@ -1674,8 +1674,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onSearchWbsItems() {
 
-    this.displayedWbsItems = this.wbsItemsBrowser.setSearchState(this.searchState);
     this.showingWbsListSearchResults = true;
+    this.displayedWbsItems = this.wbsItemsBrowser.setSearchState(this.searchState);
     this.wbsListResultsLabel = this.searchResultsLabel;
   }
 
@@ -1685,8 +1685,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if ( ! this.searchState.matchCase)
       searchText = FieldUtils.toLocaleLowerCase(searchText);    
 
-    this.searchItemsOrAssemblies(searchText, this.searchState.matchCase, this.searchState.matchWholeWord);
     this.showingItemsAndAssembliesListSearchResults = true;
+    this.searchItemsOrAssemblies(searchText, this.searchState.matchCase, this.searchState.matchWholeWord);
     this.itemsAndAssembliesListResultsLabel = this.searchResultsLabel;
   }
 
@@ -1729,10 +1729,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           matchedItems.push(item);
       });
 
-      const wbsTypeCode = this.browsingByWbsHierarchy.wbsTypes.last().code;
-      matchedItems.sort((elem1: BrowserListItem, elem2: BrowserListItem) =>
-        this.compareBrowserListItems(elem1, elem2, wbsTypeCode)
-      );
+      if (this.browsingByWbsHierarchy) {
+        const wbsTypeCode = this.browsingByWbsHierarchy.wbsTypes.last().code;
+        matchedItems.sort((elem1: BrowserListItem, elem2: BrowserListItem) =>
+          this.compareBrowserListItems(elem1, elem2, wbsTypeCode)
+        );
+      }
 
       if (this.isBrowseByWbsNone)
         this.displayedItemsOrAssemblies = matchedItems;
