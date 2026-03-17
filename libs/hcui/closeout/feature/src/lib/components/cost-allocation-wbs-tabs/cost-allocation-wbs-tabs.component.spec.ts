@@ -466,11 +466,11 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.ngAfterViewInit();
 
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
-        expect.any(Array), 
+        expect.any(Array),
         expect.any(Function),
         expect.any(Function),
         expect.any(Function),
-        expect.anything(), 
+        expect.anything(),
         expect.any(Function));
       expect(component.gridOptions).toBeDefined();
     });
@@ -627,7 +627,7 @@ describe('CostAllocationWbsTabsComponent', () => {
           wbsCostAllocations: [{ ...mockEvent.oldData, ...mockEvent.newData }] as WbsCostAllocation[],
         },
       ];
-      expect(mockCloseoutFacade.updateCostAllocation).toHaveBeenCalledWith(expectedUpdates);
+      expect(mockCloseoutFacade.updateCostAllocation).toHaveBeenCalledWith( expectedUpdates,'estimate-123' );
     });
 
     it('should spread newData over oldData so newData fields win', () => {

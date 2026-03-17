@@ -122,7 +122,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     this.initializeTabs();
     this.gridOptions = this.gridConfig.getGridOptions(
-      [], 
+      [],
       () => this.onCreateNewTagClick(),
       () => this.onClearClick(),
       (event) => this.onSelectionChanged(event),
@@ -136,7 +136,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    */
   private onRowUpdating(e: any): void {
     const selectedAllocations = this.selectedCostAllocations();
-    
+
     if (selectedAllocations.length === 0) {
       return;
     }
@@ -151,8 +151,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       costAllocationId: costAllocation.id,
       wbsCostAllocations: [updatedWbsAllocation],
     }));
-
-    this.closeoutFacade.updateCostAllocation(updates);
+    const estimateId = this.estimatesApi.selectedEstimateId();
+    this.closeoutFacade.updateCostAllocation(updates, estimateId);
   }
 
   ngAfterViewInit(): void {
@@ -179,9 +179,9 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     if (selectedAllocations.length === 1) {
       // Use the store's costAllocations to get the latest data after updates
-      const costAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) 
+      const costAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id)
         ?? selectedAllocations[0];
-      
+
       const wbsAllocation = costAllocation.wbsCostAllocations?.find(
         (wbs) => wbs.tagId === node.id
       );
@@ -253,7 +253,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       instance.refresh();
     } else {
       this.gridOptions = this.gridConfig.getGridOptions(
-        items, 
+        items,
         () => this.onCreateNewTagClick(),
         () => this.onClearClick(),
         (event) => this.onSelectionChanged(event),
