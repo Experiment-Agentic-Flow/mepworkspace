@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -14,6 +14,9 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkCables: DisplayableViewCable[];
   bulkCablesLoaded: boolean;
   bulkCablesError?: string | null;
+
+  // Per-row cached cable options, keyed by cable ID
+  rowOptions: { [cableId: string]: BulkEditCableRowOptions };
 }
 
 export interface BulkEditPartialState {
@@ -27,6 +30,7 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   loaded: false,
   bulkCables: [],
   bulkCablesLoaded: false,
+  rowOptions: {},
 });
 
 const reducer = createReducer(
@@ -37,7 +41,7 @@ const reducer = createReducer(
   ),
   on(BulkEditActions.loadBulkEditFailure, (state, { error }) => ({ ...state, error })),
 
-    // Bulk cables
+  // Bulk cables
   on(BulkEditActions.getBulkCables, (state) => ({
     ...state,
     bulkCablesLoaded: false,
@@ -52,7 +56,46 @@ const reducer = createReducer(
     ...state,
     bulkCablesLoaded: true,
     bulkCablesError: error
-  }))
+  })),
+
+  // Row options with current state
+  on(BulkEditActions.getRowCableOptionsWithCurrentState, (state, { cableId, stateHash }) => ({
+    ...state,
+    rowOptions: {
+      ...state.rowOptions,
+      [cableId]: {
+        cableId,
+        stateHash,
+        options: state.rowOptions[cableId]?.options ?? null,
+        loading: true,
+        error: null,
+      },
+    },
+  })),
+  on(BulkEditActions.getRowCableOptionsWithCurrentStateSuccess, (state, { cableId, stateHash, options }) => ({
+    ...state,
+    rowOptions: {
+      ...state.rowOptions,
+      [cableId]: {
+        cableId,
+        stateHash,
+        options,
+        loading: false,
+        error: null,
+      },
+    },
+  })),
+  on(BulkEditActions.getRowCableOptionsWithCurrentStateFailure, (state, { cableId, error }) => ({
+    ...state,
+    rowOptions: {
+      ...state.rowOptions,
+      [cableId]: {
+        ...state.rowOptions[cableId],
+        loading: false,
+        error,
+      },
+    },
+  })),
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {

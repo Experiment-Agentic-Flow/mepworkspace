@@ -19,3 +19,8 @@ export const selectEntity = createSelector(selectBulkEditEntities, selectSelecte
 export const selectBulkCables = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkCables);
 export const selectBulkCablesLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkCablesLoaded);
 export const selectBulkCablesError = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkCablesError);
+
+// Row options selectors
+export const selectRowOptions = createSelector(selectBulkEditState, (state: BulkEditState) => state.rowOptions);
+export const selectRowOptionsForCable = (cableId: string) =>
+  createSelector(selectRowOptions, (rowOptions) => rowOptions[cableId] ?? null);
