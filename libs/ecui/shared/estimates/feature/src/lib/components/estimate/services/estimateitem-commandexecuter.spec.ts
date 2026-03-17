@@ -275,7 +275,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
-    let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepicing').and.returnValue(of(repriceDetails));
+    let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepricing').and.returnValue(of(repriceDetails));
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
     expect(hideSpy).toHaveBeenCalled();
 
