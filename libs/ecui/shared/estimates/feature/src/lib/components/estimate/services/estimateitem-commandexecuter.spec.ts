@@ -419,6 +419,26 @@ describe('EstimateItemCommandExecuter', () => {
 
     expect(spy).toHaveBeenCalled();
   })
+
+  it('should save repricing fields without mutating readonly settings', () => {
+    const existingReprice = Object.freeze({ selectedEstimateItemFieldNames: ['existing'] });
+    const existingSettings = Object.freeze({
+      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+      application: { dontAskClipboardFireFox: false },
+      views: { pinnedViews: [], userViews: [], defaultViewId: '' },
+      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+      reprice: existingReprice,
+    });
+    const saveSpy = spyOn(stateServiceStub, 'saveUserSettings');
+
+    (subject as any).userAppData.value = existingSettings;
+
+    expect(() => subject.setUserAppData(['description', 'quantity'])).not.toThrow();
+    expect(saveSpy).toHaveBeenCalled();
+    expect((subject as any).userAppData.value.reprice.selectedEstimateItemFieldNames).toEqual(['description', 'quantity']);
+    expect(existingReprice.selectedEstimateItemFieldNames).toEqual(['existing']);
+  });
+
   it('should hide EstimateItemExplorer in totals view', () => {
       const viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;
