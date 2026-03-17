@@ -38,3 +38,11 @@ modus-wc-card .modus-wc-card:not(.modus-wc-card-bordered) {
   top: 25px !important;
   right: 20px !important;
 }
+
+.required-asterisk:after {
+  color: #c81922;
+  content: "*";
+  margin-left: 5px;
+  font-size: 20px;
+  font-weight: 500;
+}
