@@ -248,7 +248,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     return FormulaMetaData.getIconInfo(item.formulaDefinition, item.formulaMetaData);
   };
 
-  public get assemblyData(): Assembly {
+  public get assemblyToEdit(): Assembly {
     return this.assembly ? this.assembly : undefined;
   }
 

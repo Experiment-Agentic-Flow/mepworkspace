@@ -325,9 +325,9 @@ describe('AddAssembliesHeaderComponent', () => {
     assemblies.push(assembly);
     component.assemblies = assemblies;
 
-    const assemblyData = new Assembly();
-    assemblyData.code = '1';
-    component.assembly = assemblyData;
+    const assembly2 = new Assembly();
+    assembly2.code = '1';
+    component.assembly = assembly2;
 
     component.assemblyNameLogic.value = 'Duplicate 1';
     component.validateAssemblyNameBlur();

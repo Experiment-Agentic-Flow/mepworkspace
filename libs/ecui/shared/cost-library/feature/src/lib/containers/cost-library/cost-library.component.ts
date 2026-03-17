@@ -143,7 +143,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   creatingItem = false;
   hideItems: boolean;
   assemblyToggleItem = new AssemblyToggleItem();
-  assemblyData = new Assembly();
+  assemblyToEdit = new Assembly();
   assemblyNameHasError = false;
   isEditAssembly = false;
   expandedRow = new Expanded();
@@ -753,36 +753,33 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
       this.setBreadcrumbs(this.library.name);
     } else {
-
-      const assemblyData = new Assembly();
-      assemblyData.libraryId = this.library.id;
-      assemblyData.id = undefined;
-      assemblyData.code = '';
-      assemblyData.unit = '';
-      assemblyData.wbsItemsByCode = {};
+      const assembly = new Assembly();
+      assembly.libraryId = this.library.id;
+      assembly.id = undefined;
+      assembly.code = '';
+      assembly.unit = '';
+      assembly.wbsItemsByCode = {};
 
       if (this.selectedWbsItemId && this.selectedWbsItemId != WbsHierarchy.noneWbsId) {
-        this.initWbsItemsByCode(assemblyData, this.selectedWbsItemId);
+        this.initWbsItemsByCode(assembly, this.selectedWbsItemId);
       }     
 
       this.addAssembly = true;
-      this.assemblyData = assemblyData;
+      this.assemblyToEdit = assembly;
       this.setBreadcrumbs(this.library.name);
     }
   }
 
-  initWbsItemsByCode(itemOrAssembly: { wbsItemsByCode: { [wbsTypeCode: string]: WbsItem} }, wbsItemId: string) {
-    if (wbsItemId) {
-      for (let wbsHierarchy of this.library.wbsHierarchies) {
-        let wbsItem = wbsHierarchy.wbsTypes.last().wbsItems?.find(wi => wi.id === wbsItemId);  
-        if (wbsItem && !wbsItem.isUnassigedWbsItem) {
+  private initWbsItemsByCode(itemOrAssembly: { wbsItemsByCode: { [wbsTypeCode: string]: WbsItem} }, wbsItemId: string) {
+    for (let wbsHierarchy of this.library.wbsHierarchies) {
+      let wbsItem = wbsHierarchy.wbsTypes.last().wbsItems?.find(wi => wi.id === wbsItemId);  
+      if (wbsItem && !wbsItem.isUnassigedWbsItem) {
+        itemOrAssembly.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+        while (wbsItem.parentWbsItem) {
+          wbsItem = wbsItem.parentWbsItem;
           itemOrAssembly.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
-          while (wbsItem.parentWbsItem) {
-            wbsItem = wbsItem.parentWbsItem;
-            itemOrAssembly.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
-          }
-          break;
         }
+        break;
       }
     }
   }   
@@ -1486,7 +1483,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
   assemblyBreadcrumbClicked(eventUnused: string) {
     this.addAssembly = false;
-    this.assemblyData = undefined;
+    this.assemblyToEdit = undefined;
     this.assemblyNameHasError = false;
     this.isEditAssembly = false;
     this.setBreadcrumbs(this.library.name);
@@ -1501,8 +1498,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       this.removeWbsHierarchyIds = [];
     }
   }
-  assemblyList(event: Assembly) {
-    this.assemblyData = event;
+  assemblyChanged(event: Assembly) {
+    this.assemblyToEdit = event;
   }
 
   assemblyToggle(event: AssemblyToggleItem) {
@@ -1511,7 +1508,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
   editAssembly(assembly: Assembly) {
     this.addAssembly = true;
-    this.assemblyData = assembly;
+    this.assemblyToEdit = assembly;
     this.isEditAssembly = true;
     this.setBreadcrumbs(this.library.name);
   }
