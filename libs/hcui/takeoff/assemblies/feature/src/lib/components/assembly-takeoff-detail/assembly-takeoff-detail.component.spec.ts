@@ -1,8 +1,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { HcuiTakeoffCoreFeatureModule, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -17,12 +16,17 @@ import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
-  const assemblyCatalogSubject = new Subject<string>();
+  let assemblyParallelRunsSignal;
 
   beforeEach(async () => {
+    assemblyParallelRunsSignal = signal<number>(null);
+
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: of({ description: 'assembly', catalog: Catalog.Assemblies } as ActiveTakeoff),
     });
@@ -35,7 +39,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       isAssemblyDefinitionChanged$: of(false),
       assemblyCount$: of(null),
       assemblyLength$: of(null),
-      assemblyParallelRuns$: signal(null),
+      assemblyParallelRuns: assemblyParallelRunsSignal,
       parallelRunsChanged: jest.fn(),
     });
 
@@ -432,6 +436,80 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
   });
 
+  describe('parallelRuns', () => {
+    it('should add the parallelRuns control for specialized assemblies', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.assemblyCategory = AssemblyCategory.Specialized;
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.takeoffForm.contains('parallelRuns')).toBe(true);
+    });
+
+    it('should sync parallelRuns from signal to form control', fakeAsync(() => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.assemblyCategory = AssemblyCategory.Specialized;
+      fixture.detectChanges();
+
+      assemblyParallelRunsSignal.set(5);
+      fixture.detectChanges();
+      tick();
+
+      expect(fixture.componentInstance.takeoffForm.controls.parallelRuns.value).toBe(5);
+    }));
+
+    it('should emit parallelRunsChanged when parallelRuns control changes to a valid value', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.assemblyCategory = AssemblyCategory.Specialized;
+      fixture.detectChanges();
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+
+      fixture.componentInstance.takeoffForm.controls.parallelRuns.setValue(3);
+
+      expect(assemblyFacade.parallelRunsChanged).toHaveBeenCalledWith(3);
+    });
+
+    it('should remove parallelRuns control on destroy when present', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.assemblyCategory = AssemblyCategory.Specialized;
+      fixture.detectChanges();
+      jest.spyOn(fixture.componentInstance.takeoffForm, 'removeControl').mockImplementation();
+
+      fixture.destroy();
+
+      expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('parallelRuns');
+    });
+
+    it('should not add the parallelRuns control for non-specialized assemblies', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.assemblyCategory = AssemblyCategory.Designation;
+      fixture.detectChanges();
+
+      expect(component.takeoffForm.contains('parallelRuns')).toBe(false);
+    });
+
+    it('should not dispatch parallelRunsChanged for non-specialized assemblies', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.assemblyCategory = AssemblyCategory.Designation;
+      fixture.detectChanges();
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+
+      expect(component.takeoffForm.contains('parallelRuns')).toBe(false);
+      expect(assemblyFacade.parallelRunsChanged).not.toHaveBeenCalled();
+    });
+  });
+
   describe('takeoff measure', () => {
     it('should be configured with the components takeoff form', () => {
       const fixture = setupFixture();
@@ -451,18 +529,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .injector.get(TakeoffMeasureComponent);
 
       expect(takeoffMeasureComponent.isMeasureTypeVisible).toBe(false);
-    });
-
-    it('should show parallel runs when the assembly category is specialized', () => {
-      const fixture = setupFixture();
-      fixture.componentInstance.assemblyCategory = AssemblyCategory.Specialized;
-      fixture.detectChanges();
-
-      const takeoffMeasureComponent = fixture.debugElement
-        .query(By.directive(TakeoffMeasureComponent))
-        .injector.get(TakeoffMeasureComponent);
-
-      expect(takeoffMeasureComponent.isParallelRunsVisible).toBe(true);
     });
 
     it('should disable the length input when assembly type is count', () => {
@@ -597,40 +663,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
       takeoffSubject.next({ length: 200 } as ActiveTakeoff);
 
       expect(assemblyFacade.lengthChanged).toHaveBeenCalledWith(200);
-    });
-  });
-
-  describe('activeTakeoff$ parallelRunsChanged', () => {
-    it('should emit parallel runs changed to AssemblyFacade', () => {
-      const assemblyFacade = TestBed.inject(AssemblyFacade);
-      jest.spyOn(assemblyFacade, 'parallelRunsChanged').mockImplementation();
-
-      const takeoffSubject = new Subject<ActiveTakeoff>();
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-
-      setupFixture();
-
-      takeoffSubject.next({ parallelRuns: null } as ActiveTakeoff);
-      takeoffSubject.next({ parallelRuns: 3 } as ActiveTakeoff);
-
-      expect(assemblyFacade.parallelRunsChanged).toHaveBeenCalledWith(3);
-    });
-
-    it('should not emit parallel runs changed when the value matches the current assembly parallel runs', () => {
-      const assemblyFacade = TestBed.inject(AssemblyFacade);
-      assemblyFacade.assemblyParallelRuns$ = signal(3);
-      jest.spyOn(assemblyFacade, 'parallelRunsChanged').mockImplementation();
-
-      const takeoffSubject = new Subject<ActiveTakeoff>();
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-
-      setupFixture();
-
-      takeoffSubject.next({ parallelRuns: 3 } as ActiveTakeoff);
-
-      expect(assemblyFacade.parallelRunsChanged).not.toHaveBeenCalled();
     });
   });
 

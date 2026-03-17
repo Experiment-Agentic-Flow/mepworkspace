@@ -35,10 +35,6 @@ export class TakeoffMeasureFacade {
     this.store.dispatch(TakeoffMeasureAction.lengthUpdated({ quantity: length }));
   }
 
-  parallelRunsUpdated(parallelRuns: number) {
-    this.store.dispatch(TakeoffMeasureAction.parallelRunsUpdated({ parallelRuns }));
-  }
-
   measureTypeSelected(measureType: ItemMeasureType) {
     this.store.dispatch(TakeoffMeasureAction.measureTypeSelected({ measureType }));
   }

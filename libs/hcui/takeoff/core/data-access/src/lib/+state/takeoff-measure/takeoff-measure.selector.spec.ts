@@ -32,7 +32,6 @@ describe('Takeoff Measure Selectors', () => {
     it('should return the takeoff measure details', () => {
       measureState.count = 1;
       measureState.length = 0;
-      measureState.parallelRuns = 1;
       measureState.measureType = ItemMeasureType.Count;
       measureState.isLinked = true;
       measureState.isLengthAndCount = true;
@@ -42,7 +41,6 @@ describe('Takeoff Measure Selectors', () => {
       expect(result).toEqual({
         count: 1,
         length: 0,
-        parallelRuns: 1,
         measureType: ItemMeasureType.Count,
         isLinked: true,
         isLengthAndCount: true,

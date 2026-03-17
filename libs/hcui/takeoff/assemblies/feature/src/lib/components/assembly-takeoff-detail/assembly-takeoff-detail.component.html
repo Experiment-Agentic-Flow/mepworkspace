@@ -21,10 +21,26 @@
     <mep-takeoff-measure
       [takeoffForm]="takeoffForm"
       [isMeasureTypeVisible]="false"
-      [isParallelRunsVisible]="assemblyCategory == 'Specialized'"
       [isCountDisabled]="isCountDisabled$ | async"
       [isLengthDisabled]="isLengthDisabled$ | async"
       [isFocused]="true"
     ></mep-takeoff-measure>
+
+    @if (assemblyCategory === 'Specialized') {
+      <div class="parallel-runs-div">
+        <label class="theme-input-label" data-test-label="parallelRuns">{{ t('parallelRuns') }}</label>
+        <dx-number-box
+          id="parallelRunsInput"
+          class="parallel-runs-input"
+          valueChangeEvent="keyup"
+          formControlName="parallelRuns"
+          data-test-input="parallelRuns"
+          [format]="'#,##0'"
+          [min]="1"
+          [max]="100"
+        >
+        </dx-number-box>
+      </div>
+    }
   </div>
 </form>

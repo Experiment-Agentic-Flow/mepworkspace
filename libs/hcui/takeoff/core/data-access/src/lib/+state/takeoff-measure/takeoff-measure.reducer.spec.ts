@@ -71,15 +71,6 @@ describe('TakeoffMeasureReducer', () => {
     });
   });
 
-  describe('parallelRunsUpdated', () => {
-    it('should update the parallel runs value', () => {
-      state.parallelRuns = 1;
-      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.parallelRunsUpdated({ parallelRuns: 3 }));
-
-      expect(result.parallelRuns).toBe(3);
-    });
-  });
-
   describe('measureTypeSelected', () => {
     it('should update the measure type and set count and length to null only if the measure type has changed', () => {
       state.measureType = ItemMeasureType.Count;
@@ -317,25 +308,6 @@ describe('TakeoffMeasureReducer', () => {
 
       expect(result.length).toBe(20);
       expect(result.count).toBe(5);
-    });
-
-    it('should update the parallel runs value', () => {
-      const result = takeoffMeasureReducer(
-        state,
-        CoreTakeoffAction.detailsLoaded({ parallelRuns: 4, details: { measureType: ItemMeasureType.Count } } as any)
-      );
-
-      expect(result.parallelRuns).toBe(4);
-    });
-
-    it('should default the parallel runs value to 1 when not provided', () => {
-      state.parallelRuns = 8;
-      const result = takeoffMeasureReducer(
-        state,
-        CoreTakeoffAction.detailsLoaded({ details: { measureType: ItemMeasureType.Count } } as any)
-      );
-
-      expect(result.parallelRuns).toBe(1);
     });
 
     it('should update isLengthAndCount', () => {

@@ -95,7 +95,6 @@ export class AssemblyTakeoffEffects {
         CoreTakeoffAction.detailsLoaded({
           count: action.assembly.count,
           length: action.assembly.length,
-          parallelRuns: action.assembly.parallelRuns,
           isLinked: !!action.assembly.annotationGroupId,
           isLengthAndCount: action.assembly.assemblyType === AssemblyType.LengthAndCount,
           details: {

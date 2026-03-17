@@ -20,7 +20,6 @@ export class SpecializedTakeoffSearchComponent {
   private workbenchAssembliesApi = inject(WorkbenchAssembliesApi);
   private assemblyFacade = inject(AssemblyFacade);
   isTakeoffPanelVisible = false;
-  assemblyCategory = AssemblyCategory.Specialized;
 
   constructor() {
     this.searchProviderConfigs = toSignal(
@@ -32,7 +31,7 @@ export class SpecializedTakeoffSearchComponent {
   }
 
   onTakeoffClicked(e) {
-    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name, this.assemblyCategory);
+    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name, AssemblyCategory.Specialized);
     this.isTakeoffPanelVisible = true;
   }
 }
