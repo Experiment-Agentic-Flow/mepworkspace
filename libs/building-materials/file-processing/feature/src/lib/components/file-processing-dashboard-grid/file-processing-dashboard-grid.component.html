@@ -3,6 +3,7 @@
   <dx-data-grid
     class="file-processing-dashboard-grid"
     [dataSource]="files()"
+    (onCellPrepared)="onGroupCellPrepared($event)"
     #dataGrid
     id="product-grid-container"
     noDataText="No results found"
@@ -52,8 +53,7 @@
     <dxi-column dataField="fileName" caption="File Name" />
     <dxi-column dataField="manufacturerName" caption="Manufacturer" />
     <dxi-column dataField="ucc" caption="UCC" />
-    <!-- Status column is temporarily removed as the API is not yet providing the status and steps data. Will be added back once the API is ready. -->
-    <!-- <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
+    <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
     <div *dxTemplate="let cell of 'statusTemplate'">
       <div [id]="'file-name-' + cell.data.id" [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
         <modus-wc-icon
@@ -62,7 +62,11 @@
           [name]="fileJobStatusIcon[cell.value]"
           [variant]="cell.value === FileJobStatus.InProgress ? 'outlined' : 'solid'"
         ></modus-wc-icon>
-        <span class="status-label">{{ fileJobStatusLabel[cell.value] }}</span>
+        <span class="status-label">{{
+          cell.value === FileJobStatus.InProgress
+            ? fileJobStepNameLabel[cell.data.activeStep]
+            : fileJobStatusLabel[cell.value]
+        }}</span>
       </div>
       <dx-tooltip
         class="active-step-tooltip"
@@ -79,7 +83,7 @@
                   [name]="fileJobStepStatusIcon[step.status]"
                   size="xs"
                   custom-class="mr-2"
-                  variant="solid"
+                  [variant]="step.status === FileJobStepStatus.InProgress ? 'outlined' : 'solid'"
                 ></modus-wc-icon>
                 <span>{{ fileJobStepNameLabel[step.name] }}</span>
               </div>
@@ -87,7 +91,7 @@
           </div>
         </div>
       </dx-tooltip>
-    </div> -->
+    </div>
     <dxi-column dataField="priority" caption="Priority" cellTemplate="priorityTemplate" />
     <div *dxTemplate="let cell of 'priorityTemplate'">
       @if (cell.value) {
