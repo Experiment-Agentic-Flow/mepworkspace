@@ -620,6 +620,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         case TakeoffContainerType.CustomItem:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
           break;
+        case TakeoffContainerType.Assemblies:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Assemblies;
+          break;
         case TakeoffContainerType.EstimateAssemblies:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
           break;
@@ -628,6 +631,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           break;
         case TakeoffContainerType.Recommended:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
+          break;
+        case TakeoffContainerType.Designations:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Designations;
           break;
         case TakeoffContainerType.Specialized:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Specialized;
