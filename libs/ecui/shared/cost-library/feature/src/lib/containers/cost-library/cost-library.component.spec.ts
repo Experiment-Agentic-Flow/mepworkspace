@@ -695,11 +695,11 @@ describe(CostLibraryComponent.name, () => {
       component.selectedWbsItemId = wbsItemInitializeTo.id;
       component.createItem();
 
-      let addedItem = component.assemblyData;
+      let addedItem = component.assemblyToEdit;
       expect(addedItem?.wbsItemsByCode).toBeDefined();
       expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.wbsType.code].id).toBe(wbsItemInitializeTo.id);
       expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(wbsItemInitializeTo.parentWbsItem.id);
-    });     
+    });    
   });
 
   it('it should return wbs type suggestion on add', () => {
@@ -1446,7 +1446,7 @@ describe(CostLibraryComponent.name, () => {
   it('should breadcrumb navigation to assemblies', () => {
     component.assemblyBreadcrumbClicked(undefined);
     expect(component.addAssembly).toBeFalsy();
-    expect(component.assemblyData).toBeUndefined();
+    expect(component.assemblyToEdit).toBeUndefined();
     expect(component.assemblyNameHasError).toBeFalsy();
   });
 
@@ -1500,12 +1500,12 @@ describe(CostLibraryComponent.name, () => {
     let assembly = new Assembly();
     assembly.id = '1';
     (assembly.code = '1'), (assembly.description = 'test');
-    component.assemblyList(assembly);
-    expect(component.assemblyData).toBeDefined();
+    component.assemblyChanged(assembly);
+    expect(component.assemblyToEdit).toBeDefined();
 
     assembly = undefined;
-    component.assemblyList(assembly);
-    expect(component.assemblyData).toBeUndefined();
+    component.assemblyChanged(assembly);
+    expect(component.assemblyToEdit).toBeUndefined();
 
     let assemblyToggle = new AssemblyToggleItem();
     assemblyToggle.assemblyMember = true;
@@ -1528,7 +1528,7 @@ describe(CostLibraryComponent.name, () => {
 
     component.editAssembly(assembly);
     expect(component.addAssembly).toBeTruthy();
-    expect(component.assemblyData).toBeDefined();
+    expect(component.assemblyToEdit).toBeDefined();
     expect(component.isEditAssembly).toBeTruthy();
   });
 
