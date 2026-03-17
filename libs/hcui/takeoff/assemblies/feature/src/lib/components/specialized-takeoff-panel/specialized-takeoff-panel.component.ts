@@ -35,12 +35,13 @@ export class SpecializedTakeoffPanelComponent {
   private estimatesApi = inject(EstimatesApi);
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
   visible = model<boolean>(true);
-  assemblyCategory = AssemblyCategory.Specialized;
-  assemblyDescription: string;
   currency = this.estimatesApi.currency;
   panelWidth = computed(() => `calc(100% - ${this.navigationApi.sidebarWidth()})`);
-  accordionItems = [{}];
-  accordionSelectedItems = [this.accordionItems[0]];
+  readonly specializedAssemblyCategory = AssemblyCategory.Specialized;
+  readonly accordionItems: { title: string }[] = [
+    { title: '' }, // dynamic: set from active takeoff description
+  ];
+  readonly accordionSelectedItems = [this.accordionItems[0]];
   isAssemblyItemSearchVisible = false;
 
   constructor() {
@@ -52,7 +53,7 @@ export class SpecializedTakeoffPanelComponent {
         takeUntilDestroyed()
       )
       .subscribe((description) => {
-        this.assemblyDescription = description;
+        this.accordionItems[0].title = description;
       });
   }
 

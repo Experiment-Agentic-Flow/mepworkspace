@@ -118,23 +118,23 @@ describe('SpecializedTakeoffPanelComponent', () => {
   });
 
   describe('activeTakeoff$', () => {
-    it('should set the assembly description when the takeoff has a description', async () => {
+    it('should set the accordion title when the takeoff has a description', async () => {
       await createComponent();
 
       activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly A' });
       fixture.detectChanges();
 
-      expect(component.assemblyDescription).toBe('Assembly A');
+      expect(component.accordionItems[0].title).toBe('Assembly A');
     });
 
-    it('should not update the assembly description when the takeoff id has not changed', async () => {
+    it('should not update the accordion title when the takeoff id has not changed', async () => {
       await createComponent();
 
       activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly A' });
       activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly B' });
       fixture.detectChanges();
 
-      expect(component.assemblyDescription).toBe('Assembly A');
+      expect(component.accordionItems[0].title).toBe('Assembly A');
     });
   });
 

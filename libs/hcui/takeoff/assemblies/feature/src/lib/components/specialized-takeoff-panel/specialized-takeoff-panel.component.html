@@ -15,20 +15,21 @@
         <as-split-area [size]="30" [minSize]="30">
           <as-split direction="vertical">
             <as-split-area>
-              <div class="wizard-first-step-section">
-                <dx-accordion
-                  id="assemblyItemsAccordion"
-                  [collapsible]="true"
-                  [dataSource]="accordionItems"
-                  [selectedItems]="accordionSelectedItems"
-                >
-                  <div id="assemblyItemsHeading" *dxTemplate="let _ of 'title'">{{ assemblyDescription }}</div>
-                  <div *dxTemplate="let _ of 'item'">
+              <dx-accordion
+                id="wizardStagesAccordion"
+                [collapsible]="true"
+                [dataSource]="accordionItems"
+                [selectedItems]="accordionSelectedItems"
+              >
+                <div id="assemblyItemsHeading" *dxTemplate="let item of 'title'">{{ item.title }}</div>
+                <div *dxTemplate="let item of 'item'">
+                  @if (item === accordionItems[0]) {
                     <mep-assembly-takeoff-detail
                       class="assembly-takeoff-detail"
                       [takeoffForm]="form"
-                      [assemblyCategory]="assemblyCategory"
+                      [assemblyCategory]="specializedAssemblyCategory"
                       [showDescription]="false"
+                      [showParallelRuns]="true"
                     ></mep-assembly-takeoff-detail>
                     <div class="panel-bottom-spacing"></div>
                     <div class="details-section-title">
@@ -38,7 +39,7 @@
                     <div class="assembly-items-container">
                       <mep-assembly-items
                         (addItemClicked)="onAddAssemblyItemClicked()"
-                        [assemblyCategory]="assemblyCategory"
+                        [assemblyCategory]="specializedAssemblyCategory"
                       ></mep-assembly-items>
                     </div>
                     <div class="panel-bottom-spacing"></div>
@@ -56,9 +57,9 @@
                         {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
                       </button>
                     </div>
-                  </div>
-                </dx-accordion>
-              </div>
+                  }
+                </div>
+              </dx-accordion>
             </as-split-area>
           </as-split>
         </as-split-area>
