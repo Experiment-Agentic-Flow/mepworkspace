@@ -8,8 +8,8 @@
   margin: 0;
   padding: 1rem;
   border-radius: var(--rounded-box);
-  background-color: var(--modus-wc-color-base-100);
-  border: 0px solid var(--modus-wc-color-base-200);
+  background-color: var(--fab-color-surface-primary);
+  border: 0px solid var(--fab-color-surface-secondary);
   @media (max-width: 768px) {
     padding: 0.5rem;
   }
@@ -46,7 +46,7 @@
     max-width: 40%;
     gap: 0.5rem;
     padding: 1rem;
-    background-color: var(--modus-wc-color-base-200);
+    background-color: var(--fab-color-surface-secondary);
     border-radius: var(--rounded-box);
 
     & .wizard-step-form__no-tags {
@@ -55,7 +55,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--modus-wc-color-gray-5);
+      color: var(--fab-color-text-secondary);
     }
 
     @media (max-width: 768px) {
@@ -69,7 +69,7 @@
     display: flex;
     flex-direction: row;
     gap: 0.5rem;
-    background-color: var(--modus-wc-color-base-100);
+    background-color: var(--fab-color-surface-primary);
     border-radius: var(--rounded-box);
     & input[type="text"] {
       flex-grow: 1;
@@ -92,30 +92,27 @@
   align-items: center;
   gap: 0rem;
   border-radius: 999px;
-  background-color: var(--modus-wc-color-blue-pale);
+  background-color: var(--fab-color-interactive-pale);
   & .wizard-step-form__chip-tag {
     font-size: 0.875rem;
     padding: 0 0.25rem 0 1rem;
-    font-weight: 500;
+    font-weight: 600;
     max-width: 9rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--modus-wc-color-blue-dark);
+    color: var(--fab-color-text-primary);
   }
   & .modus-wc-btn {
-    background-color: var(--modus-wc-color-primary);
+    background-color: var(--fab-color-interactive-primary);
     border: none;
     box-shadow: none;
     margin: 0.25rem;
     &:hover {
-      background-color: var(--modus-wc-color-blue-dark);
+      background-color: var(--fab-color-interactive-active);
     }
   }
   @media (prefers-color-scheme: dark) {
-    background-color: color-mix(in sRGB, var(--modus-wc-color-primary) 30%, transparent);
-    & .wizard-step-form__chip-tag {
-      color: var(--modus-wc-color-blue-pale);
-    }
+    background-color: color-mix(in sRGB, var(--fab-color-interactive-primary) 30%, transparent);
   }
 }

@@ -12,11 +12,6 @@
 // Filter section header styling
 @include filterSectionCommon.filter-section-header;
 
-// Dark mode support for header
-:host-context([data-theme='modus-modern-dark']) {
-  @include filterSectionCommon.filter-section-dark-header;
-}
-
 .section-search {
   margin-bottom: 0.5rem;
   // NOTE: modus-wc-text-input width/display are set globally in styles.scss
@@ -37,7 +32,7 @@
   }
 
   .separator {
-    color: var(--modus-wc-color-base-400, #cbcdd6);
+    color: var(--fab-color-border-strong);
   }
 }
 
@@ -52,16 +47,16 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: var(--modus-wc-color-base-200, #f5f6f7);
+    background: var(--fab-color-surface-secondary);
     border-radius: 3px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--modus-wc-color-base-400, #cbcdd6);
+    background: var(--fab-color-border-strong);
     border-radius: 3px;
 
     &:hover {
-      background: var(--modus-wc-color-base-500, #9ca0ab);
+      background: var(--fab-color-text-tertiary);
     }
   }
 
@@ -72,11 +67,11 @@
     padding: 0.25rem 0.75rem;
     margin: 0.125rem 0;
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--fab-radius-sm);
     transition: background-color 0.15s;
 
     &:hover:not(.disabled) {
-      background-color: var(--modus-wc-color-base-200, #f5f6f7);
+      background-color: var(--fab-color-surface-secondary);
     }
 
     &.disabled {
@@ -92,14 +87,14 @@
     .option-label {
       flex: 1;
       font-size: 0.8125rem;
-      color: var(--modus-wc-color-base-700, #252a2e);
+      color: var(--fab-color-text-primary);
       cursor: pointer;
       user-select: none;
     }
 
     .option-count-inline {
       font-size: 0.75rem;
-      color: var(--modus-wc-color-base-600, #6a6e79);
+      color: var(--fab-color-text-secondary);
       margin-left: 0.25rem;
     }
   }
@@ -107,56 +102,11 @@
   .no-results {
     padding: 1rem;
     text-align: center;
-    color: var(--modus-wc-color-base-600, #6e7087);
+    color: var(--fab-color-text-secondary);
 
     p {
       margin: 0;
       font-size: 0.8125rem;
-    }
-  }
-}
-
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .filter-section-content {
-    background-color: var(--modus-wc-color-base-page, #1e1e1e);
-  }
-
-  .select-controls {
-    .separator {
-      color: var(--modus-wc-color-base-400, #4b5563);
-    }
-  }
-
-  .options-list {
-    &::-webkit-scrollbar-track {
-      background: var(--modus-wc-color-base-200, #2d3238);
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: var(--modus-wc-color-base-400, #4b5563);
-
-      &:hover {
-        background: var(--modus-wc-color-base-500, #6b7280);
-      }
-    }
-
-    .option-item {
-      &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #2d3238);
-      }
-
-      .option-label {
-        color: var(--modus-wc-color-base-700, #e5e7eb);
-      }
-
-      .option-count-inline {
-        color: var(--modus-wc-color-base-600, #9ca3af);
-      }
-    }
-
-    .no-results {
-      color: var(--modus-wc-color-base-600, #9ca3af);
     }
   }
 }

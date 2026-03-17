@@ -42,10 +42,10 @@
   align-items: stretch;
 }
 .position-right .toolbar-wrapper {
-  box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--fab-shadow-panel-docked);
 }
 .position-left .toolbar-wrapper {
-  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--fab-shadow-panel-docked);
 }
 .panel-open .toolbar-wrapper {
   box-shadow: none;
@@ -124,25 +124,25 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: var(--modus-wc-color-primary-light, #dcedf9);
+    background: var(--fab-color-interactive-pale);
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 1.5rem;
     modus-wc-icon {
-      color: var(--modus-wc-color-primary, #0063a3);
+      color: var(--fab-color-interactive-primary);
     }
   }
   h3 {
     margin: 0 0 0.75rem 0;
     font-size: 1.25rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
   }
   p {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     line-height: 1.5;
     max-width: 280px;
   }
@@ -155,7 +155,7 @@
   padding: 1.25rem 1rem;
   min-height: 120px;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
 }
 
 
@@ -168,7 +168,7 @@
   padding: 1.5rem 1rem;
   min-height: 160px;
   text-align: center;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   p {
     margin: 0;
     font-size: 0.875rem;
@@ -176,15 +176,15 @@
 }
 
 .projects-toolbar-panel__retry {
-  border: 1px solid var(--modus-wc-color-primary, #0063a3);
+  border: 1px solid var(--fab-color-interactive-primary);
   border-radius: 4px;
   background: transparent;
-  color: var(--modus-wc-color-primary, #0063a3);
+  color: var(--fab-color-interactive-primary);
   font-size: 0.875rem;
   padding: 0.4rem 0.9rem;
   cursor: pointer;
   &:hover {
-    background: rgba(0, 99, 163, 0.08);
+    background: var(--fab-color-selection-subtle);
   }
 }
 

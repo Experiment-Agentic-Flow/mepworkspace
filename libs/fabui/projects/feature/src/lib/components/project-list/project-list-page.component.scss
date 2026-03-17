@@ -67,9 +67,8 @@
 }
 
 .project-list__layout--content {
-  flex: 1 1 auto;
-  min-width: 0;
-  background-color: var(--modus-wc-color-base-page);
+  flex-grow: 1;
+  background-color: var(--fab-color-surface-page);
 }
 .project-list__layout--content--grid,
 .project-list__layout--content--list {
