@@ -114,13 +114,13 @@ export class WbsLoadSaveService  {
       }
     
       allWbsItems1.forEach((wi) => {
-        if ( ! wi.wbsType.wbsItems.includes(wi)) {
+        if (!wi.wbsType.wbsItems.includes(wi)) {
           console.log(`sanity failure wbsItem.wbsType.wbsItems: "${wi.code} ${wi.name}" not in  "${wi.wbsType.code} ${wi.wbsType.name}"`)
         }
       });
 
       allWbsTypes1.forEach((wt) => {
-        if ( ! wt.wbsHierarchy.wbsTypes.includes(wt)) {
+        if (!wt.wbsHierarchy.wbsTypes.includes(wt)) {
           console.log(`sanity failure wbsType.wbsHierarchy.wbsTypes: "${wt.code} ${wt.name}" not in  "${wt.wbsHierarchy.code} ${wt.wbsHierarchy.name}"`)
         }
       });
@@ -423,53 +423,32 @@ export class WbsLoadSaveService  {
       }
     }    
 
-    public addWbsHierarchiesFromWbsTypeDtos(wbsTypeDtos: WbsTypeDto[]): WbsHierarchy[] {
-      const wbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypeDtos(wbsTypeDtos);
-      if (wbsHierarchies?.length) {
-        for (const wbsHierarchy of wbsHierarchies) {
-          this.allWbsHierarchies.push(wbsHierarchy);
-          
-          wbsHierarchy.wbsTypes.forEach(wt => {
-            this.allWbsTypes.push(wt);
-            // I think wt.wbsItems is empty, but just in case it is not
-            wt.wbsItems.forEach(wi => this.allWbsItems.push(wi));
-          });
-
-          this.wbsHierarchyCreated$.next(wbsHierarchy);
-        }
-      }
-
-      return wbsHierarchies;
-    }  
-
     public addWbsHierarchiesFromWbsHierarchyDtos(wbsHierarchyDtos: WbsHierarchyDto[]): WbsHierarchy[] {
       const wbsHierarchies = wbsHierarchyDtos.map((wbsHierarchyDto) => WbsHierarchy.fromDto(wbsHierarchyDto));
-      if (wbsHierarchies?.length) {
-        for (const wbsHierarchy of wbsHierarchies) {
-          this.allWbsHierarchies.push(wbsHierarchy);
-          
-          wbsHierarchy.wbsTypes.forEach(wt => {
-            this.allWbsTypes.push(wt);
-            // I think wt.wbsItems is empty, but just in case it is not
-            wt.wbsItems.forEach(wi => this.allWbsItems.push(wi));
-          });
+      for (const wbsHierarchy of wbsHierarchies) {
+        this.allWbsHierarchies.push(wbsHierarchy);
+        
+        wbsHierarchy.wbsTypes.forEach(wt => {
+          this.allWbsTypes.push(wt);
+          // I think wt.wbsItems is empty, but just in case it is not
+          wt.wbsItems.forEach(wi => this.allWbsItems.push(wi));
+        });
 
-          this.wbsHierarchyCreated$.next(wbsHierarchy);
-        }
+        this.wbsHierarchyCreated$.next(wbsHierarchy);
       }
 
       return wbsHierarchies;
     }      
 
     public createWbsHierarchy(wbsHierarchyToCreate: WbsHierarchy) {
-      if ( ! wbsHierarchyToCreate.id) 
+      if (!wbsHierarchyToCreate.id) 
         wbsHierarchyToCreate.id = Guid.create().toString();
       
       wbsHierarchyToCreate.wbsHierarchyTypeDto.rootWorkBreakDownTypeId = wbsHierarchyToCreate.id;
 
       const dtos = [wbsHierarchyToCreate.wbsHierarchyTypeDto];
       wbsHierarchyToCreate.wbsTypes.forEach(wbsType => {
-        if ( ! wbsType.id) 
+        if (!wbsType.id) 
           wbsType.id = Guid.create().toString();
 
         wbsType.wbsTypeDto.isOnline = wbsHierarchyToCreate.isOnline;
@@ -493,23 +472,21 @@ export class WbsLoadSaveService  {
 
     public addWbsItemsFromWbsItemDtos(wbsItemDtos: WbsItemDto[]): WbsItem[] {
       const wbsItems: WbsItem[] = [];
-      if (wbsItemDtos?.length) {
-        for (const wbsItemDto of wbsItemDtos) {
-          if (wbsItemDto) {
-            const wbsItem = new WbsItem(wbsItemDto);
-            const wbsType = this.allWbsTypes.find(wt => wt.id === wbsItem.wbsTypeId);
-            wbsItem.wbsType = wbsType;        
-            if (wbsType) {
-              // this might have been added to the wbsType already by other code, so only add if not there yet
-              if (!wbsType.wbsItems.find(wi => wi.id == wbsItem.id)) { 
-                wbsType.wbsItems.push(wbsItem);
-              }
+      for (const wbsItemDto of wbsItemDtos) {
+        if (wbsItemDto) {
+          const wbsItem = new WbsItem(wbsItemDto);
+          const wbsType = this.allWbsTypes.find(wt => wt.id === wbsItem.wbsTypeId);
+          wbsItem.wbsType = wbsType;        
+          if (wbsType) {
+            // this might have been added to the wbsType already by other code, so only add if not there yet
+            if (!wbsType.wbsItems.find(wi => wi.id == wbsItem.id)) { 
+              wbsType.wbsItems.push(wbsItem);
             }
-
-            wbsItems.push(wbsItem);
-
-            this.allWbsItems.push(wbsItem);
           }
+
+          wbsItems.push(wbsItem);
+
+          this.allWbsItems.push(wbsItem);
         }
       }
 
@@ -517,7 +494,7 @@ export class WbsLoadSaveService  {
     }  
 
     public createWbsItem(wbsItem: WbsItem) {
-      if ( ! wbsItem.id) {
+      if (!wbsItem.id) {
         wbsItem.id = Guid.create().toString();
       }
 
@@ -569,8 +546,8 @@ export class WbsLoadSaveService  {
       return items;
     }
 
-    batchAddWbsHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]):  Observable<WbsHierarchyDto[]> {
-      if ( ! wbsHierarchyDtos.length) {
+    public batchAddWbsHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]):  Observable<WbsHierarchyDto[]> {
+      if (!wbsHierarchyDtos.length) {
         return of([] as WbsHierarchyDto[]);
       }
 
@@ -581,7 +558,6 @@ export class WbsLoadSaveService  {
             let resultWbsHierarchyDtos: WbsHierarchyDto[] = [];
             if (failedItemsChunks.length == 0) {
               resultWbsHierarchyDtos = this.getItemsFromPostChunks<WbsHierarchyDto>(resultChunks);
-
               this.addWbsHierarchiesFromWbsHierarchyDtos(resultWbsHierarchyDtos);
             } else {
               const wbsHierarchies = failedItemsChunks.map((dto) => { 
@@ -599,7 +575,7 @@ export class WbsLoadSaveService  {
         );      
     }
 
-    batchAddHierarchyChunks(dtos: WbsHierarchyDto[]): Observable<PostChunk<WbsHierarchyDto>[]> {
+    private batchAddHierarchyChunks(dtos: WbsHierarchyDto[]): Observable<PostChunk<WbsHierarchyDto>[]> {
       if (dtos.length === 0) {
         return of([]);
       }
@@ -646,13 +622,13 @@ export class WbsLoadSaveService  {
       // mergeMap() subscribes to these Observables.
       // toArray() collects all results (PostChunk) once all inner Observables complete.
       return from(batchRequestWbsHierarchyObservables).pipe(
-        mergeMap(requestObservable => requestObservable),
+        mergeMap(requestObservable => requestObservable, 1),
         toArray()
       );
     }
 
-    batchAddWbsItems(wbsItemDtos: WbsItemDto[]):  Observable<WbsItemDto[]> {
-      if ( ! wbsItemDtos.length)
+    public batchAddWbsItems(wbsItemDtos: WbsItemDto[]):  Observable<WbsItemDto[]> {
+      if (!wbsItemDtos.length)
         return of([] as WbsItemDto[]);
       
       return this.batchAddWbsItemChunks(wbsItemDtos) 
@@ -674,7 +650,7 @@ export class WbsLoadSaveService  {
         );      
     }    
 
-    batchAddWbsItemChunks(dtos: WbsItemDto[]): Observable<PostChunk<WbsItemDto>[]> {
+    private batchAddWbsItemChunks(dtos: WbsItemDto[]): Observable<PostChunk<WbsItemDto>[]> {
       if (dtos.length === 0) {
         return of([]);
       }
