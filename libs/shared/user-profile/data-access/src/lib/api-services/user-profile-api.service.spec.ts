@@ -1,12 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
+import { MockService } from 'ng-mocks';
 import { UserProfileFacade } from '../+state/user-profile.facade';
 import { UserProfileApiService } from './user-profile-api.service';
 
 describe('UserProfileApiService', () => {
   let service: UserProfileApiService;
-  let mockFacade: jest.Mocked<UserProfileFacade>;
+  let mockFacade: UserProfileFacade;
 
   const mockUserProfile: UserProfile = {
     firstName: 'John',
@@ -18,9 +19,9 @@ describe('UserProfileApiService', () => {
   };
 
   beforeEach(() => {
-    mockFacade = {
+    mockFacade = MockService(UserProfileFacade,{
       profile: signal<UserProfile>(mockUserProfile),
-    } as any;
+    });
 
     TestBed.configureTestingModule({
       providers: [UserProfileApiService, { provide: UserProfileFacade, useValue: mockFacade }],
