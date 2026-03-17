@@ -34,8 +34,8 @@
   margin: 0;
   padding: 0;
   border-radius: var(--rounded-box);
-  background-color: var(--modus-wc-color-base-100);
-  border: 0px solid var(--modus-wc-color-base-200);
+  background-color: var(--fab-color-surface-primary);
+  border: 0px solid var(--fab-color-surface-secondary);
 }
 
 .wizard-step-form__legend {
@@ -105,7 +105,7 @@
     max-width: 40%;
     gap: 0.5rem;
     padding: 1rem;
-    background-color: var(--modus-wc-color-base-200);
+    background-color: var(--fab-color-surface-secondary);
     border-radius: var(--rounded-box);
 
     @media (max-width: 768px) {
@@ -119,7 +119,7 @@
     display: flex;
     flex-direction: row;
     gap: 0.5rem;
-    background-color: var(--modus-wc-color-base-100);
+    background-color: var(--fab-color-surface-primary);
     border-radius: var(--rounded-box);
     & input[type="text"] {
       flex-grow: 1;

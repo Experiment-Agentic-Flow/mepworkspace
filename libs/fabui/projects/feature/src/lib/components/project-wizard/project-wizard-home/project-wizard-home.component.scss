@@ -20,7 +20,7 @@
 }
 
 .wizard-home__description {
-  color: var(--modus-wc-color-gray-5);
+  color: var(--fab-color-text-secondary);
   font-size: 0.95rem;
   text-align: center;
   @media (max-width: 768px) {
@@ -83,13 +83,13 @@
     flex-grow: 1;
     & .wizard-home__option-title {
       font-weight: 600;
-      color: var(--modus-wc-color-base-900);
+      color: var(--fab-color-text-primary);
       font-size: 1.125rem;
       margin: 0;
       text-align: center;
     }
     & .wizard-home__option-text {
-      color: var(--modus-wc-color-gray-5);
+      color: var(--fab-color-text-secondary);
       font-size: 0.875rem;
       margin: 0 0 1.5rem 0;
       line-height: 1.5;
@@ -122,10 +122,10 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.8125rem;
-    color: var(--modus-wc-color-gray-5);
+    color: var(--fab-color-text-secondary);
     & .wizard-home__feature-icon {
       font-size: 1rem;
-      color: var(--modus-wc-color-success);
+      color: var(--fab-color-status-success);
       flex-shrink: 0;
     }
   }
