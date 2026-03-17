@@ -52,20 +52,20 @@
     min-width: 12rem;
     border-radius: var(--rounded-box);
     /*
-    background-color: var(--modus-wc-color-base-300);
+    background-color: var(--fab-color-border-default);
     */
 
     & .project-editor__body--menu-top {
       overflow-y: auto;
       border-radius: var(--rounded-box);
       /*
-      background: var(--modus-wc-color-base-300);
+      background: var(--fab-color-border-default);
       */
     }
     & .project-editor__body--menu-bottom {
       border-radius: var(--rounded-box);
       /*
-      background: var(--modus-wc-color-base-300);
+      background: var(--fab-color-border-default);
       */
     }
   }
@@ -75,7 +75,7 @@
     overflow-y: auto;
     /*
     border-radius: var(--rounded-box);
-    background: var(--modus-wc-color-base-page);
+    background: var(--fab-color-surface-page);
     */
   }
 
