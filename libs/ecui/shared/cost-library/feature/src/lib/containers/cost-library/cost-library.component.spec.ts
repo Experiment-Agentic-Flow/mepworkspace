@@ -622,7 +622,7 @@ describe(CostLibraryComponent.name, () => {
     component.library.systemCostTypes = library.systemCostTypes;
 
     component.setBreadcrumbs(lib);
-    const element = document.getElementById('add-itemButton');
+    const element = document.getElementById('add-item');
     expect(element.focus).toBeTruthy();
   });
 
