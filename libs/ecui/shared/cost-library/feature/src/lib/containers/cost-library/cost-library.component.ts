@@ -83,7 +83,7 @@ import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-a
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
-import { ItemRow } from '../../item-row';
+import { ItemRow, WbsItem } from '../../item-row';
 
 
 export enum ItemsOrAssembliesRadio {
@@ -742,6 +742,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       item.costItemsByCode = {};
       item.wbsItemsByCode = {};
 
+      if (this.selectedWbsItemId && this.selectedWbsItemId != WbsHierarchy.noneWbsId) {
+        this.initWbsItemsByCode(item, this.selectedWbsItemId);
+      }       
+
       if (this.itemsContainerComponent.addItemRow(item)) 
         this.library.items?.push(item);
 
@@ -749,10 +753,39 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
       this.setBreadcrumbs(this.library.name);
     } else {
+
+      const assemblyData = new Assembly();
+      assemblyData.libraryId = this.library.id;
+      assemblyData.id = undefined;
+      assemblyData.code = '';
+      assemblyData.unit = '';
+      assemblyData.wbsItemsByCode = {};
+
+      if (this.selectedWbsItemId && this.selectedWbsItemId != WbsHierarchy.noneWbsId) {
+        this.initWbsItemsByCode(assemblyData, this.selectedWbsItemId);
+      }     
+
       this.addAssembly = true;
+      this.assemblyData = assemblyData;
       this.setBreadcrumbs(this.library.name);
     }
   }
+
+  initWbsItemsByCode(itemOrAssembly: { wbsItemsByCode: { [wbsTypeCode: string]: WbsItem} }, wbsItemId: string) {
+    if (wbsItemId) {
+      for (let wbsHierarchy of this.library.wbsHierarchies) {
+        let wbsItem = wbsHierarchy.wbsTypes.last().wbsItems?.find(wi => wi.id === wbsItemId);  
+        if (wbsItem && !wbsItem.isUnassigedWbsItem) {
+          itemOrAssembly.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+          while (wbsItem.parentWbsItem) {
+            wbsItem = wbsItem.parentWbsItem;
+            itemOrAssembly.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+          }
+          break;
+        }
+      }
+    }
+  }   
 
   // TODO: Disable import btn when adding/importing add add btn when importing
   // fileBrowse() {

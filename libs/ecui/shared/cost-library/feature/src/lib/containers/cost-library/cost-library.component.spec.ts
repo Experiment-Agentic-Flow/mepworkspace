@@ -626,46 +626,80 @@ describe(CostLibraryComponent.name, () => {
     expect(element.focus).toBeTruthy();
   });
 
-  it('Should Add Item', () => {
-    component.itemSelected = true;
-    component.library = new LibraryDataVM();
-    component.library.systemCostTypes = [];
-    component.library.items = new Array();
-    component.library.id = 'L1';
-    fixture.detectChanges();
-
-    const costCenters = new Array<CostCenterVM>();
-    const names = [
-      { id: '1', name: 'East' },
-      { id: '2', name: 'West' },
-    ];
-    names.forEach((n) => {
-      const ccvm = new CostCenterVM();
-      ccvm.id = n.id;
-      ccvm.name = n.name;
-      costCenters.push(ccvm);
+  describe('createItem', () => {
+    beforeEach(() => {
+      component.itemSelected = true;
+      component.library = new LibraryDataVM();
+      component.library.systemCostTypes = [];
+      component.library.items = new Array();
+      component.library.id = 'L1';
+      fixture.detectChanges();
+  
+      const costCenters = new Array<CostCenterVM>();
+      const names = [
+        { id: '1', name: 'East' },
+        { id: '2', name: 'West' },
+      ];
+      names.forEach((n) => {
+        const ccvm = new CostCenterVM();
+        ccvm.id = n.id;
+        ccvm.name = n.name;
+        costCenters.push(ccvm);
+      });    
     });
 
-    const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
-    addItemSpy.and.returnValue(true as any);
+    it('Should Add Item', () => {
+      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
+      addItemSpy.and.returnValue(true as any);
 
-    // component.itemsContainerComponent.currentCostCentersSelected = [...costCenter];
-    // component.itemsContainerComponent.library = new LibraryDataVM();
-    // component.itemsContainerComponent.library.costCenters = [...costCenter];
-    component.itemSelected = true;
-    component.showFilter = true;
-    component.createItem();
-    expect(component.library.items.length).toBe(1);
+      // component.itemsContainerComponent.currentCostCentersSelected = [...costCenter];
+      // component.itemsContainerComponent.library = new LibraryDataVM();
+      // component.itemsContainerComponent.library.costCenters = [...costCenter];
+      component.itemSelected = true;
+      component.showFilter = true;
+      component.createItem();
+      expect(component.library.items.length).toBe(1);
 
-    component.showFilter = false;
-    component.createItem();
-    expect(component.library.items.length).toBe(2);
+      component.showFilter = false;
+      component.createItem();
+      expect(component.library.items.length).toBe(2);
 
-    // Else part
-    component.itemSelected = false;
-    addItemSpy.and.returnValue(false as any);
-    component.createItem();
-    expect(component.library.items.length).toBe(2);
+      // Else part
+      component.itemSelected = false;
+      addItemSpy.and.returnValue(false as any);
+      component.createItem();
+      expect(component.library.items.length).toBe(2);
+    });
+
+    it('should create Item with wbs initialized from selected wbsItem', () => {
+      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow').and.returnValue(true);
+       
+      component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('TestAddItem', 2)];  // two level hierarchy
+      const wbsItemInitializeTo = component.library.wbsHierarchies.last().wbsTypes.last().wbsItems[0];
+
+      component.itemSelected = true;
+      component.selectedWbsItemId = wbsItemInitializeTo.id;
+      component.createItem();
+
+      let addedItem = component.library.items?.last();
+      expect(addedItem?.wbsItemsByCode).toBeDefined();
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.wbsType.code].id).toBe(wbsItemInitializeTo.id);
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(wbsItemInitializeTo.parentWbsItem.id);
+    }); 
+    
+    it('should create Assembly with wbs initialized from selected wbsItem', () => {
+      component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('TestAddItem', 2)]; // two level hierarchy
+      const wbsItemInitializeTo = component.library.wbsHierarchies.last().wbsTypes.last().wbsItems[0];
+
+      component.itemSelected = false;
+      component.selectedWbsItemId = wbsItemInitializeTo.id;
+      component.createItem();
+
+      let addedItem = component.assemblyData;
+      expect(addedItem?.wbsItemsByCode).toBeDefined();
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.wbsType.code].id).toBe(wbsItemInitializeTo.id);
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(wbsItemInitializeTo.parentWbsItem.id);
+    });     
   });
 
   it('it should return wbs type suggestion on add', () => {
