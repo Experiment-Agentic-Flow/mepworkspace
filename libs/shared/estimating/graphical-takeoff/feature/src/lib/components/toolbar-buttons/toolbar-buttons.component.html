@@ -26,6 +26,9 @@
         </div>
       </dx-tooltip>
     </button>
+    @if (overlayContent()?.buttonId === btn.value.id) {
+      <ng-container [ngTemplateOutlet]="overlayContent().template"></ng-container>
+    }
     @if (btn.options.length > 0) {
       <button
         #buttonPickerButton

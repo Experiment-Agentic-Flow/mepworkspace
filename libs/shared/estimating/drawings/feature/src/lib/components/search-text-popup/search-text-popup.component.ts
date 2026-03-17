@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
@@ -8,12 +8,6 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
   standalone: false,
 })
 export class SearchTextPopupComponent {
-  /**
-   * Specifies the container in which to render the popup.
-   * @example "#myToolbarButton"
-   */
-  @Input({ required: true }) containerElement: string | Element;
-
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
 
   constructor(private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
