@@ -30,7 +30,7 @@
     </div>
 
     <div class="flex-column">
-      <label id="integrationTypeLabel" class="info-title">{{ t('integrationType') }}</label>
+      <label id="integrationTypeLabel" class="info-title required-asterisk">{{ t('integrationType') }}</label>
       
       <div class="radio-btns-container">
         <modus-wc-radio name="radio-group" input-id="pricingRadioBtn" [label]="t('pricing')" size="md" (inputChange)="radioBtnChanged($event)"></modus-wc-radio>
