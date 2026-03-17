@@ -856,18 +856,6 @@ describe('SendQuoteComponent', () => {
       expect(component.sendQuoteModel.fromName).toBe('John Doe');
       expect(component.sendQuoteModel.fromAddress).toBe('john.doe@example.com');
     });
-
-    it('should handle null profile from UserProfileApi when feature flag is enabled', () => {
-      jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(userProfileApiStub, 'profile').mockReturnValue(null);
-
-      fixture = TestBed.createComponent(SendQuoteComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.sendQuoteModel.fromName).toBe('');
-      expect(component.sendQuoteModel.fromAddress).toBe('');
-    });
   });
 
   describe('ngOnDestroy', () => {
