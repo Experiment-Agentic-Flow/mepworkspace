@@ -89,9 +89,9 @@ export class CostAllocationGridConfig {
   }
 
   private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and filter values
     // Filter out columns without dataField (e.g. selection column) to prevent
     // DevExtreme's default selection column width from overriding the configured width.
+    // Only dataField, visibleIndex, visible and width are persisted per column.
     const settingsToStore = {
       columns: state.columns
         ?.filter((col: any) => !!col.dataField)
