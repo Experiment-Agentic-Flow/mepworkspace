@@ -320,9 +320,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     if (refreshOrganizeBy) {
       this.organizeByWbsChanged(wbsHierarchy.id, true);
+      this.formatItemOrAssemblyListLabels();
     }
 
     return refreshAttributes || refreshOrganizeBy;
+  }
+
+  refreshWbsItemsForCurrentOrganizeBy() {
+    const wbsHierarchy = this.wbsHierarchies.find(wh => wh.id == this.browseByWbsHierarchyId);
+    if (wbsHierarchy) {
+      this.wbsItemsBrowser.browseByWbsHierarchy(wbsHierarchy);
+      this.displayedWbsItems = this.wbsItemsBrowser.displayedWbsItems;
+      this.flatWbsItems = this.wbsItemsBrowser.flatWbsItems;
+      this.selectedWbsItem = this.flatWbsItems.find(wi => wi.id === this.selectedWbsItemId);
+      this.displayedItemsOrAssemblies = this.browsingForItems ? this.costLibraryItems : this.costLibraryAssemblies;
+    }
   }
 
   ngOnInit() {
@@ -933,6 +945,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.initializeEmptyState();
     this.formatItemOrAssemblyListLabels();
+
+    this.refreshWbsItemsForCurrentOrganizeBy();
   }
 
   //Don't delete it useful for responsive design
@@ -1625,7 +1639,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   formatItemOrAssemblyListLabels() {
     let keyCount = this.browsingForItems ? "itemCountOfLabel" : "assemblyCountOfLabel";
-    let ofLength = this.browsingForItems ? this.costLibraryItems.length : this.allAssemblies.length;
+    let ofLength = this.browsingForItems ? this.costLibraryItems.length : this.costLibraryAssemblies.length;
     
     if (this.displayedItemsOrAssemblies.length === 0 && ofLength === 0) {
       keyCount = this.browsingForItems ? "itemCountLabel" : "assemblyCountLabel";
@@ -1872,7 +1886,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   private applyChangeBrowsingFor() {
     this.initializeEmptyState();
-    this.formatItemOrAssemblyListLabels();
+    this.displayedItemsOrAssemblies = [];
 
     if (this.searchText)
       this.onSearchItemsOrAssemblies();
@@ -1885,6 +1899,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.displayedItemsOrAssemblies = [];
         this.filterCostLibraryItemsOrAssemblies();
       }
+
+      this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
+      this.formatItemOrAssemblyListLabels();
     }
   }
 
