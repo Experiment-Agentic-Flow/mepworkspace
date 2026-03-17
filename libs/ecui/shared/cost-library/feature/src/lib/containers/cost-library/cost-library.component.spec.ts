@@ -648,26 +648,22 @@ describe(CostLibraryComponent.name, () => {
       });    
     });
 
-    it('Should Add Item', () => {
+    it('should Add Item', () => {
       const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
       addItemSpy.and.returnValue(true as any);
-
-      // component.itemsContainerComponent.currentCostCentersSelected = [...costCenter];
-      // component.itemsContainerComponent.library = new LibraryDataVM();
-      // component.itemsContainerComponent.library.costCenters = [...costCenter];
       component.itemSelected = true;
       component.showFilter = true;
-      component.createItem();
+      component.createItemOrAssembly();
       expect(component.library.items.length).toBe(1);
 
       component.showFilter = false;
-      component.createItem();
+      component.createItemOrAssembly();
       expect(component.library.items.length).toBe(2);
 
       // Else part
       component.itemSelected = false;
       addItemSpy.and.returnValue(false as any);
-      component.createItem();
+      component.createItemOrAssembly();
       expect(component.library.items.length).toBe(2);
     });
 
@@ -679,7 +675,7 @@ describe(CostLibraryComponent.name, () => {
 
       component.itemSelected = true;
       component.selectedWbsItemId = wbsItemInitializeTo.id;
-      component.createItem();
+      component.createItemOrAssembly();
 
       let addedItem = component.library.items?.last();
       expect(addedItem?.wbsItemsByCode).toBeDefined();
@@ -693,7 +689,7 @@ describe(CostLibraryComponent.name, () => {
 
       component.itemSelected = false;
       component.selectedWbsItemId = wbsItemInitializeTo.id;
-      component.createItem();
+      component.createItemOrAssembly();
 
       let addedItem = component.assemblyToEdit;
       expect(addedItem?.wbsItemsByCode).toBeDefined();

@@ -281,7 +281,7 @@ describe('AssembliesContainerComponent', () => {
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBe("costLibrary.assembliesContainer.emptyStateNoRowsTitle");
 
-    component.assemblies = [ assemblyDto];
+    component.assemblies = [ assemblyDto ];
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesSelected");
 
