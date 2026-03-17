@@ -715,22 +715,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     );
   }
 
-  // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
-  // the item a unique code, so that is handled in the ItemFormItemRowComponent
-  createItem() {
-    // Validating the items radio button is enabled for adding CL item
+  // Open the item editing panel or assembly editing panel, loaded with a new empty item or assembly
+  createItemOrAssembly() {
     if (this.itemSelected) {
-      // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
-      // may be filtered out if filter condition isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
-      // may hide errors (like duplicate code) returned from server after collapsing.
-      // not using the filter feature for now but leaving code here for now
-      // if (this.showFilter) {
-      //    this.filterButton.buttonClicked();
-      //}
-
+      // we are viewing items
       const item = new ItemVM();
       item.libraryId = this.library.id;
-      //item.library = this.library;
       item.id = undefined;
       item.code = undefined;
       item.takeoffUnit = '';
@@ -743,16 +733,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       item.wbsItemsByCode = {};
 
       if (this.selectedWbsItemId && this.selectedWbsItemId != WbsHierarchy.noneWbsId) {
-        this.initWbsItemsByCode(item, this.selectedWbsItemId);
+        this.loadWbsItemsByCode(item.wbsItemsByCode, this.selectedWbsItemId);
       }       
 
-      if (this.itemsContainerComponent.addItemRow(item)) 
+      if (this.itemsContainerComponent.addItemRow(item)) {
         this.library.items?.push(item);
+      }
 
       this.creatingItem = true;
 
       this.setBreadcrumbs(this.library.name);
     } else {
+      // we are viewing assemblies
       const assembly = new Assembly();
       assembly.libraryId = this.library.id;
       assembly.id = undefined;
@@ -761,7 +753,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       assembly.wbsItemsByCode = {};
 
       if (this.selectedWbsItemId && this.selectedWbsItemId != WbsHierarchy.noneWbsId) {
-        this.initWbsItemsByCode(assembly, this.selectedWbsItemId);
+        this.loadWbsItemsByCode(assembly.wbsItemsByCode, this.selectedWbsItemId);
       }     
 
       this.addAssembly = true;
@@ -770,14 +762,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     }
   }
 
-  private initWbsItemsByCode(itemOrAssembly: { wbsItemsByCode: { [wbsTypeCode: string]: WbsItem} }, wbsItemId: string) {
+  private loadWbsItemsByCode(wbsItemsByCode: { [wbsTypeCode: string]: WbsItem}, wbsItemId: string) {
     for (let wbsHierarchy of this.library.wbsHierarchies) {
       let wbsItem = wbsHierarchy.wbsTypes.last().wbsItems?.find(wi => wi.id === wbsItemId);  
       if (wbsItem && !wbsItem.isUnassigedWbsItem) {
-        itemOrAssembly.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+        wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
         while (wbsItem.parentWbsItem) {
           wbsItem = wbsItem.parentWbsItem;
-          itemOrAssembly.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+          wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
         }
         break;
       }
