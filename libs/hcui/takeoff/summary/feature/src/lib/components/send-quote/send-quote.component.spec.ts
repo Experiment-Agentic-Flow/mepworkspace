@@ -156,7 +156,6 @@ describe('SendQuoteComponent', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-
     const sendQuoteModel = {
       subject: 'Vendor Quote',
       fromName: '',
