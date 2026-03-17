@@ -14,7 +14,7 @@ import { ProjectWizardLocationComponent } from '../project-wizard-location/proje
 import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizard-tags.component';
 import { ProjectWizardDraft } from './project-wizard.models';
 
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
 type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location';
 interface WizardStep {
@@ -60,6 +60,7 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 		ProjectWizardTagsComponent,
 		ProjectWizardLocationComponent,
 		ModusWcButton,
+		ModusWcIcon,
 	],
 	providers: [
 		{
