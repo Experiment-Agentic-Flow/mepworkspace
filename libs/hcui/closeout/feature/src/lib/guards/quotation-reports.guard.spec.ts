@@ -1,20 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot } from '@angular/router';
-
-import { ReportsGuard } from './reports.guard';
+import { QuotationReportsGuard } from '@hcworkspace/hcui/closeout/feature';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { cold } from 'jest-marbles';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
-describe('ReportsGuard', () => {
+describe('QuotationReportsGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() => ReportsGuard(...guardParameters));
+    TestBed.runInInjectionContext(() => QuotationReportsGuard(...guardParameters));
 
-  let reportsFacade: ReportsFacade;
+  let closeoutFacade: CloseoutFacade;
   let router: Router;
   let estimatesApi: EstimatesApi;
 
@@ -27,8 +26,8 @@ describe('ReportsGuard', () => {
   } as unknown as ActivatedRouteSnapshot;
 
   beforeEach(() => {
-    reportsFacade = MockService(ReportsFacade, {
-      closeoutFinalPrice$: EMPTY,
+    closeoutFacade = MockService(CloseoutFacade, {
+      finalPricing$: EMPTY,
     });
     router = MockService(Router);
     estimatesApi = MockService(EstimatesApi, {
@@ -38,7 +37,7 @@ describe('ReportsGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         provideMockStore(),
-        { provide: ReportsFacade, useValue: reportsFacade },
+        { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: Router, useValue: router },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
@@ -49,17 +48,17 @@ describe('ReportsGuard', () => {
     expect(executeGuard).toBeTruthy();
   });
 
-  it('should activate when closeoutFinalPrice$ emits a value', () => {
-    reportsFacade.closeoutFinalPrice$ = of(10);
+  it('should activate when finalPricing$ emits a value', () => {
+    closeoutFacade.finalPricing$ = of({ footerProjectTotal: 10 } as any);
 
     const expected$ = cold('(a|)', { a: true });
 
     expect(executeGuard(mockRoute, {} as RouterStateSnapshot)).toBeObservable(expected$);
   });
 
-  it('should not activate when closeoutFinalPrice$ does not emit a value and route home', () => {
+  it('should not activate when finalPricing$ emits null and selectedEstimate exists', () => {
     estimatesApi.selectedEstimate$ = of({ id: 'id1' } as Estimate);
-    reportsFacade.closeoutFinalPrice$ = of(null);
+    closeoutFacade.finalPricing$ = of(null);
 
     const routerSpy = jest.spyOn(router, 'parseUrl');
 
@@ -68,9 +67,9 @@ describe('ReportsGuard', () => {
     expect(routerSpy).toHaveBeenCalledWith('final-pricing');
   });
 
-  it('should not activate when closeoutFinalPrice$ does not emit a value and route to final-pricing', () => {
+  it('should not activate when finalPricing$ emits null and no selectedEstimate', () => {
     estimatesApi.selectedEstimate$ = of(null);
-    reportsFacade.closeoutFinalPrice$ = of(null);
+    closeoutFacade.finalPricing$ = of(null);
 
     const routerSpy = jest.spyOn(router, 'parseUrl');
 
