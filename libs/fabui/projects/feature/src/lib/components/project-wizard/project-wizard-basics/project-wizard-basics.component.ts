@@ -25,6 +25,7 @@ type BasicsFormGroup = FormGroup<{
 	prefix: FormControl<string | null>;
 	sequence: FormControl<string | null>;
 	suffix: FormControl<string | null>;
+  number: FormControl<string | null>;
 	description: FormControl<string | null>;
 	status: FormControl<string>;
 	priority: FormControl<string>;
@@ -71,6 +72,7 @@ export class ProjectWizardBasicsComponent {
 		prefix: this.formBuilder.control<string | null>(null),
 		sequence: this.formBuilder.control<string | null>(null),
 		suffix: this.formBuilder.control<string | null>(null),
+    number: this.formBuilder.control<string | null>({ value: null, disabled: true }),
 		description: this.formBuilder.control<string | null>(null, {
 			validators: [Validators.required],
 		}),
@@ -95,7 +97,6 @@ export class ProjectWizardBasicsComponent {
     projectPhoto: this.formBuilder.control<string | null>(null),
 	});
 
-	readonly projectNumber = computed(() => this.composeProjectNumber());
 	readonly statusOptions = computed(() => this.buildOptions('status', this.buildStatusFallback()));
 	readonly priorityOptions = computed(() => this.buildOptions('priority', this.buildPriorityFallback()));
 	readonly projectTypeOptions = computed(() => this.buildOptions('projectType'));
@@ -117,6 +118,8 @@ export class ProjectWizardBasicsComponent {
 			});
 
 		this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+			const projectNumber = this.composeProjectNumber(value) ?? null;
+			this.form.patchValue({ number: projectNumber }, { emitEvent: false });
 			this.valueChange.emit(this.mapFormValueToProject(value));
 			this.validityChange.emit(this.form.valid);
 		});
@@ -134,12 +137,22 @@ export class ProjectWizardBasicsComponent {
 				const dateObject = new Date(draft.estimatedCompletion);
 				localISOEstimatedCompletion = this.inputValueFromDateObject(dateObject) as TDateISODate;
 			}
+			const prefix = draft.prefix ?? null;
+			const sequence = draft.sequence ?? null;
+			const suffix = draft.suffix ?? null;
+			const number = this.composeProjectNumber({
+				...this.form.value,
+				prefix,
+				sequence,
+				suffix,
+			}) ?? null;
 			this.form.patchValue(
 				{
 					name: draft.name ?? '',
-					prefix: draft.prefix ?? null,
-					sequence: draft.sequence ?? null,
-					suffix: draft.suffix ?? null,
+					prefix,
+					sequence,
+					suffix,
+					number,
 					description: draft.description ?? null,
 					status: draft.status ?? ProjectStatus.Planning,
 					priority: draft.priority ?? ProjectPriority.Medium,
@@ -148,8 +161,8 @@ export class ProjectWizardBasicsComponent {
 					projectType: draft.projectType ?? null,
 					materialType: draft.materialType ?? null,
 					assignedShop: draft.assignedShop ?? null,
-          color: draft.color ?? null,
-          projectPhoto: draft.projectPhoto ?? null,
+					color: draft.color ?? null,
+					projectPhoto: draft.projectPhoto ?? null,
 				},
 				{ emitEvent: false }
 			);

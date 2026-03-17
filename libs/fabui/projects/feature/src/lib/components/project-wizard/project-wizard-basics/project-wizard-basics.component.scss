@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: row;
   gap: 1rem;
+  padding: 1rem;
   @media (max-width: 1200px) {
     flex-direction: column;
   }
@@ -21,15 +22,20 @@
   gap: 1rem;
 }
 
+.wizard-step-form__col-divider {
+  width: 1px;
+  background-color: var(--fab-color-surface-secondary);
+  @media (max-width: 1200px) {
+    display: none;
+  }
+}
+
 .wizard-step-form__fieldset {
   margin: 0;
-  padding: 1rem;
+  padding: 0;
   border-radius: var(--rounded-box);
   background-color: var(--modus-wc-color-base-100);
   border: 0px solid var(--modus-wc-color-base-200);
-  @media (max-width: 768px) {
-    padding: 0.5rem;
-  }
 }
 
 .wizard-step-form__legend {
@@ -37,6 +43,7 @@
 	font-size: 1.1rem;
   width: auto;
   padding: 0 0.5rem;
+  display: none;
 }
 
 .wizard-step-form__grid {
@@ -132,24 +139,33 @@
   position: relative;
   width: 100%;
   height: 9rem;
-  margin-bottom: 0rem;
-  background-color: var(--modus-wc-color-base-200);
+  margin: 0;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.5rem;
-  border-radius: 0.5rem;
   cursor: pointer;
+  border: 2px dashed var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+
 }
 
 .wizard-step-form__photo-preview:hover {
-  background-color: var(--modus-wc-color-base-300);
+  background-color: var(--fab-color-interactive-pale);
+  border-color: var(--fab-color-interactive-primary);
 }
 
 .wizard-step-form__photo-preview-image {
-  border-radius: 0.5rem;
+  border-radius: var(--fab-radius-lg);
   object-fit: cover;
   width: 100%;
   height: 100%;
+}
+
+/*--- number (readonly) input ---*/
+[formControlName="number"] {
+  font-weight: 600;
+  color: var(--fab-color-interactive-primary);
 }
