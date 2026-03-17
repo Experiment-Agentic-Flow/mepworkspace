@@ -1,6 +1,6 @@
-import { Injectable, inject, Signal } from '@angular/core';
-import { UserProfile } from '@hcworkspace/shared/user-profile/model';
+import { inject, Injectable, Signal } from '@angular/core';
 import { UserProfileApi } from '@hcworkspace/shared/user-profile/api';
+import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 import { UserProfileFacade } from '../+state/user-profile.facade';
 
 @Injectable({

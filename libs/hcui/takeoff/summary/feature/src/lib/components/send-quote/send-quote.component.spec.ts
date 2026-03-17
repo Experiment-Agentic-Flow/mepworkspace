@@ -3,16 +3,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormsModule, NG_ASYNC_VALIDATORS, NgForm } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { UserProfileApi } from '@hcworkspace/shared/user-profile/api';
 import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { MockDirective } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
-import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Directive({
   selector: '[mepUniqueQuoteName]',
@@ -81,9 +83,7 @@ describe('SendQuoteComponent', () => {
       return of(false);
     },
     isContactsSpinnerVisible$: of(false),
-    get alterActionContactStatus$() {
-      return of(false);
-    },
+    alterActionContactStatus$: of(false),
     selectedEstimate$: of({}),
     customer$: of({}),
     openContactsPanel() {},
@@ -110,6 +110,14 @@ describe('SendQuoteComponent', () => {
     hasIdToken: true,
     isAuthenticated$: of(true),
   };
+
+  const userProfileApiStub = MockService(UserProfileApi, {
+    profile: signal(null),
+  });
+
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -139,6 +147,8 @@ describe('SendQuoteComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
+        { provide: UserProfileApi, useValue: userProfileApiStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -146,6 +156,7 @@ describe('SendQuoteComponent', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+
     const sendQuoteModel = {
       subject: 'Vendor Quote',
       fromName: '',
@@ -364,7 +375,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('should reset contact panel when alter action succeed', () => {
-    jest.spyOn(stateServiceStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
+    stateServiceStub.alterActionContactStatus$ = of(true);
 
     const contactsPanelComponent = {
       reset: jest.fn(),
@@ -808,13 +819,56 @@ describe('SendQuoteComponent', () => {
   });
 
   it('should load contacts', () => {
-    jest.spyOn(stateServiceStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
+    stateServiceStub.alterActionContactStatus$ = of(true);
     const summaryFacade = TestBed.inject(SummaryFacade);
     const summarySpy = jest.spyOn(summaryFacade, 'loadContacts');
 
     fixture.detectChanges();
 
     expect(summarySpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('initializeNewQuoteModel behavior', () => {
+    it('should initialize quote model with user data from AuthenticateApi when feature flag is disabled', () => {
+      jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(false));
+
+      fixture = TestBed.createComponent(SendQuoteComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.sendQuoteModel.fromName).toBe('Test User');
+      expect(component.sendQuoteModel.fromAddress).toBe('test@example.com');
+    });
+
+    it('should initialize quote model with user data from UserProfileApi when feature flag is enabled', () => {
+      jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(userProfileApiStub, 'profile').mockReturnValue({
+        firstName: 'John',
+        lastName: 'Doe',
+        email: 'john.doe@example.com',
+        profilePictureUrl: null,
+        accountId: '123',
+      });
+
+      fixture = TestBed.createComponent(SendQuoteComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.sendQuoteModel.fromName).toBe('John Doe');
+      expect(component.sendQuoteModel.fromAddress).toBe('john.doe@example.com');
+    });
+
+    it('should handle null profile from UserProfileApi when feature flag is enabled', () => {
+      jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(userProfileApiStub, 'profile').mockReturnValue(null);
+
+      fixture = TestBed.createComponent(SendQuoteComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.sendQuoteModel.fromName).toBe('');
+      expect(component.sendQuoteModel.fromAddress).toBe('');
+    });
   });
 
   describe('ngOnDestroy', () => {
