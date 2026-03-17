@@ -6,6 +6,7 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
+            <span class="wizard-step-form__label">{{ t('projectPhoto') }}</span>
             <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick()">
               @if (form.get('projectPhoto')?.value; as photoUrl) {
                 <img
@@ -52,6 +53,8 @@
       </div>
     </fieldset>
   </div>
+
+  <div class="wizard-step-form__col-divider"></div>
   
   <div class="wizard-step-form__col2">
     <fieldset class="wizard-step-form__fieldset">
@@ -86,13 +89,12 @@
           </label>
         </div>
         <div class="wizard-step-form__field-group">
-          <span class="wizard-step-form__labell">{{ t('generatedNumber') }}</span>
-          @if (projectNumber(); as generatedNumber) {
-            <span class="wizard-step-form__valuee">{{ generatedNumber }}</span>
-          }
-          @if (!projectNumber()) {
-            <span class="wizard-step-form__placeholderr">{{ t('generatedNumberPlaceholder') }}</span>
-          }
+          <label class="wizard-step-form__field">
+            <span class="wizard-step-form__label">{{ t('projectNumber') }}</span>
+            <input type="text" formControlName="number" readonly
+            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+            [placeholder]="t('projectNumberPlaceholder')" />
+          </label>
         </div>
       </div>
     </fieldset>

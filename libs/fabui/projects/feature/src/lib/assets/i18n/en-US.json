@@ -193,12 +193,13 @@
     "saving": "Saving...",
     "steps": {
       "basics": {
+        "projectPhoto": "Project Photo",
         "selectPlaceholder": "Select an option...",
         "classification": "Classification",
         "description": "Description",
-        "estimatedCompletion": "Estimated Completion",
-        "generatedNumber": "Generated Number",
-        "generatedNumberPlaceholder": "Add a prefix, sequence, or suffix to generate",
+        "estimatedCompletion": "End Date",
+        "projectNumber": "Project Number",
+        "projectNumberPlaceholder": "Add a prefix, sequence, or suffix to generate",
         "label": "Basics",
         "overview": "Overview",
         "overviewPlaceholder": "Summarize the project scope",
