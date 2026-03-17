@@ -6,17 +6,14 @@ describe('FilesGridComponent', () => {
   let component: FilesGridComponent;
   let fixture: ComponentFixture<FilesGridComponent>;
 
-  const mockFiles = {
-    items: [
-      {
-        fileName: 'Easton Bussman.pdf',
-        status: 'Ready',
-        changes: 12,
-        publicationType: 'ES',
-      },
-    ],
-    totalItems: 1,
-  };
+  const mockFiles = [
+    {
+      fileName: 'Easton Bussman.pdf',
+      status: 'Ready',
+      changes: 12,
+      publicationType: 'ES',
+    },
+  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -35,8 +32,9 @@ describe('FilesGridComponent', () => {
 
   it('should accept files input data', () => {
     expect(component.files()).toEqual(mockFiles);
-    expect(component.files().items.length).toBe(1);
-    expect(component.files().totalItems).toBe(1);
+    expect(component.files()?.length).toBe(1);
+    expect(component.files()?.[0].fileName).toBe('Easton Bussman.pdf');
+    expect(component.files()?.[0].status).toBe('Ready');
   });
 
   it('should render the files grid container', () => {
