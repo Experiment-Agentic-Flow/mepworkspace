@@ -1,7 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, Signal } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../drawing-compare-flags';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
@@ -23,10 +25,13 @@ export class CompareDrawingsToolbarComponent {
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
   readonly DrawingCompareContextType = DrawingCompareContextType;
   readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
+  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
+  readonly manualAlignmentInProgress = this.drawingCompareFacade.manualAlignmentInProgress;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private drawingCompareFacade: DrawingCompareFacade
+    private drawingCompareFacade: DrawingCompareFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
@@ -64,7 +69,11 @@ export class CompareDrawingsToolbarComponent {
   }
 
   beginManualAlignment(): void {
-    this.drawingCompareFacade.manualAlignStep1();
+     if (!this.newManualDrawingAlignmentEnabled()){
+      this.drawingCompareFacade.manualAlignStep1();
+    } else {
+      this.drawingCompareFacade.startManualAlignment();
+    }
   }
 
   onCopyAllAnnotations() {

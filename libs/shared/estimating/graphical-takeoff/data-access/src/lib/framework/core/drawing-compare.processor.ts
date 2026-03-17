@@ -62,11 +62,11 @@ export class DrawingCompareProcessor {
     });
 
     // Lock image in place
-    ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
-      image[attr] = true;
-    });
-    image.hasControls = false;
-    image.selectable = false;
+    // ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
+    //   image[attr] = true;
+    // });
+    // image.hasControls = false;
+    // image.selectable = false;
 
     return result;
   }
