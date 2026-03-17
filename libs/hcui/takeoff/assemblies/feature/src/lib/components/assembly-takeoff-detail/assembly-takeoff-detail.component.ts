@@ -8,9 +8,11 @@ import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/fea
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoModule } from '@jsverse/transloco';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { Subject, of } from 'rxjs';
 import { distinctUntilChanged, filter, map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { DxNumberBoxModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -21,6 +23,7 @@ import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/
     CommonModule,
     ReactiveFormsModule,
     TranslocoModule,
+    DxNumberBoxModule,
     HcuiTakeoffCoreFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
   ],
@@ -43,6 +46,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
+  private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
+
   constructor(
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -58,7 +63,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.handleAllAbsoluteChange();
     this.handleTakeoffCountChange();
     this.handleTakeoffLengthChange();
-    this.handleTakeoffParallelRunsChange();
+    this.handleAssemblyParallelRunsChange();
+    this.handleParallelRunsInputChange();
     this.handleCatalogChange();
 
     if (this.showDescription) {
@@ -142,17 +148,28 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
   }
 
-  private handleTakeoffParallelRunsChange() {
-    this.coreTakeoffFacade.activeTakeoff$
+  private handleAssemblyParallelRunsChange() {
+    this.assemblyParallelRuns$
       .pipe(
-        filter((takeoff) => !!takeoff?.parallelRuns),
-        map((activeTakeoff) => activeTakeoff.parallelRuns),
+        filter((parallelRuns) => parallelRuns !== null && parallelRuns !== undefined),
         distinctUntilChanged(),
-        filter((takeoffParallelRuns) => takeoffParallelRuns !== this.assemblyFacade.assemblyParallelRuns$()),
         takeUntil(this.isDestroyed$)
       )
-      .subscribe((takeoffParallelRuns) => {
-        this.assemblyFacade.parallelRunsChanged(takeoffParallelRuns);
+      .subscribe((parallelRuns) => {
+        this.takeoffForm.controls.parallelRuns?.setValue(parallelRuns, { emitEvent: false });
+      });
+  }
+
+  private handleParallelRunsInputChange() {
+    this.takeoffForm.controls.parallelRuns?.valueChanges
+      .pipe(
+        filter((parallelRuns) => Number.isInteger(parallelRuns) && parallelRuns >= 1 && parallelRuns <= 100),
+        distinctUntilChanged(),
+        filter((parallelRuns) => parallelRuns !== this.assemblyFacade.assemblyParallelRuns()),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((parallelRuns) => {
+        this.assemblyFacade.parallelRunsChanged(parallelRuns);
       });
   }
 
@@ -201,6 +218,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     }
 
     this.takeoffForm.addControl('allAbsolute', new FormControl('', [], [this.allAbsoluteAssembly.bind(this)]));
+
+    if (this.assemblyCategory === AssemblyCategory.Specialized) {
+      this.takeoffForm.addControl('parallelRuns', new FormControl<number>(1));
+    }
   }
 
   private updateTakeoffOnFormEdit() {
@@ -244,6 +265,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     if (this.takeoffForm.contains('description')) {
       this.takeoffForm.removeControl('description');
     }
+
+    if (this.takeoffForm.contains('parallelRuns')) {
+      this.takeoffForm.removeControl('parallelRuns');
+    }
+
     this.takeoffForm.removeControl('allAbsolute');
   }
 }

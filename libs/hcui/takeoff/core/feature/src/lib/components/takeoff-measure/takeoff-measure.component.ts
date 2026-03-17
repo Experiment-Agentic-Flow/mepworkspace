@@ -23,12 +23,11 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
   templateUrl: './takeoff-measure.component.html',
   styleUrls: ['./takeoff-measure.component.scss'],
   providers: [TakeoffMeasureFacade],
-  standalone: false,
+  standalone: false
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() takeoffForm: FormGroup;
   @Input() isMeasureTypeVisible = true;
-  @Input() isParallelRunsVisible = false;
   @Input() isCountDisabled = false;
   @Input() isLengthDisabled = false;
   @Input() minCountValue = 0;
@@ -51,7 +50,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
       measureType: new FormControl<ItemMeasureType>(ItemMeasureType.Count),
       count: new FormControl<number>(undefined, [this.countValidator.bind(this)]),
       length: new FormControl<number>(undefined, [this.lengthValidator.bind(this)]),
-      parallelRuns: new FormControl<number>(1, [this.parallelRunsValidator.bind(this)]),
     },
     { validators: [this.countLengthValidator.bind(this)] } as AbstractControlOptions
   );
@@ -66,10 +64,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   showClearButton = signal(null);
   isMeasureLinkedOnLoad = signal(false);
 
-  constructor(
-    private takeoffMeasureFacade: TakeoffMeasureFacade,
-    private formBuilder: FormBuilder
-  ) {
+  constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
   }
 
@@ -175,19 +170,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
     return result;
   }
 
-  private parallelRunsValidator(control: AbstractControl) {
-    const value = control.value;
-    const isInvalid =
-      value === null ||
-      value === undefined ||
-      Number.isNaN(value) ||
-      !Number.isInteger(value) ||
-      value < 1 ||
-      value > 100;
-
-    return isInvalid ? { invalidParallelRuns: true } : null;
-  }
-
   private handleStateValueChanges() {
     this.takeoffMeasureFacade.takeoffMeasure$
       .pipe(
@@ -200,7 +182,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
         this.measureForm.controls.measureType.setValue(measure.measureType);
         this.measureForm.controls.count.setValue(measure.count);
         this.measureForm.controls.length.setValue(measure.length);
-        this.measureForm.controls.parallelRuns.setValue(measure.parallelRuns, this.withoutEmit);
         this.isFormSyncInProgress = false;
       });
   }
@@ -227,12 +208,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
           this.takeoffMeasureFacade.measureTypeSelected(measureType);
         }
       });
-
-    this.measureForm.controls.parallelRuns.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((parallelRuns) => {
-      if (!this.isFormSyncInProgress) {
-        this.takeoffMeasureFacade.parallelRunsUpdated(parallelRuns);
-      }
-    });
   }
 
   private isQuantityInvalid(quantity: number | null, minQuantity: number) {

@@ -12,11 +12,6 @@ export const lengthUpdated = createAction(
   props<{ quantity: number }>()
 );
 
-export const parallelRunsUpdated = createAction(
-  '[Core Takeoff Measure] Parallel Runs Updated',
-  props<{ parallelRuns: number }>()
-);
-
 export const countCleared = createAction('[Core Takeoff Measure] Count Cleared');
 
 export const lengthCleared = createAction('[Core Takeoff Measure] Length Cleared');

@@ -2,7 +2,6 @@
 
 :host ::ng-deep .measure-form-container {
   display: flex;
-  flex-wrap: wrap;
 
   #measureType {
     min-width: 126px;
@@ -15,15 +14,6 @@
   .measure-type-div {
     margin-top: 4px;
     margin-right: 4px;
-  }
-
-  .parallel-runs-div {
-    margin-top: 10px;
-    width: 100%;
-
-    .parallel-runs-input {
-      width: 100%;
-    }
   }
 
   .with-type-selector-parent {
@@ -48,39 +38,38 @@
       margin-top: -24px;
       margin-right: 4px;
     }
-  }
 
-  .count-length-div .length-input,
-  .count-length-div .count-input,
-  .parallel-runs-input {
-    border-radius: 0;
-    outline: none;
-    border: 1px solid $col_neutral_gray_1;
-    height: $spacing-05;
-
-    & div.dx-texteditor-container {
+    .length-input,
+    .count-input {
+      border-radius: 0;
+      outline: none;
+      border: 1px solid $col_neutral_gray_1;
       height: $spacing-05;
-    }
 
-    & div.dx-texteditor-input-container {
-      height: $spacing-05;
-      width: 100%;
-      & input {
+      & div.dx-texteditor-container {
         height: $spacing-05;
-        min-height: $spacing-05;
-        width: 100%;
-        border-radius: 0;
-        font-weight: $font-weight-regular;
-        font-size: $font-size-14;
-        color: $col_trimble_brand_neutral_gray;
       }
-    }
 
-    & div.dx-placeholder {
-      color: $col_neutral_gray_5;
-      font-size: $font-size-14;
-      font-style: $font-style-italic;
-      font-weight: $font-weight-regular;
+      & div.dx-texteditor-input-container {
+        height: $spacing-05;
+        width: 100%;
+        & input {
+          height: $spacing-05;
+          min-height: $spacing-05;
+          width: 100%;
+          border-radius: 0;
+          font-weight: $font-weight-regular;
+          font-size: $font-size-14;
+          color: $col_trimble_brand_neutral_gray;
+        }
+      }
+
+      & div.dx-placeholder {
+        color: $col_neutral_gray_5;
+        font-size: $font-size-14;
+        font-style: $font-style-italic;
+        font-weight: $font-weight-regular;
+      }
     }
   }
 }

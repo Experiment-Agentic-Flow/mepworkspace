@@ -9,7 +9,7 @@ import * as AssemblyAction from './assembly.actions';
 export class AssemblyFacade {
   assemblyCount$: Observable<number>;
   assemblyLength$: Observable<number>;
-  assemblyParallelRuns$: Signal<number>;
+  assemblyParallelRuns: Signal<number>;
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog: Signal<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
@@ -27,7 +27,7 @@ export class AssemblyFacade {
   constructor(private store: Store<any>) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
-    this.assemblyParallelRuns$ = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyParallelRuns);
+    this.assemblyParallelRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyParallelRuns);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);

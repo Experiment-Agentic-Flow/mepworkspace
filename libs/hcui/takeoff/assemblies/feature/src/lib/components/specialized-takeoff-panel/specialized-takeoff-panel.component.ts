@@ -6,13 +6,13 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule } from 'devextreme-angular';
-import { AssemblyCategory } from 'libs/data-models/estimate-models/src/lib/models/content/assembly-category.enum';
 import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-item-search.component';
 import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { distinctUntilChanged, filter, map } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-specialized-takeoff-panel',
@@ -35,7 +35,7 @@ export class SpecializedTakeoffPanelComponent {
   private estimatesApi = inject(EstimatesApi);
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
   visible = model<boolean>(true);
-  assemblyCategory = input<AssemblyCategory>();
+  assemblyCategory = AssemblyCategory.Specialized;
   assemblyDescription: string;
   currency = this.estimatesApi.currency;
   panelWidth = computed(() => `calc(100% - ${this.navigationApi.sidebarWidth()})`);

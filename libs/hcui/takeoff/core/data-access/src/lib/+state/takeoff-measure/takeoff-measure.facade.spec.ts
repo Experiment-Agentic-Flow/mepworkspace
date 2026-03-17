@@ -72,13 +72,4 @@ describe('TakeoffMeasureFacade', () => {
 
     expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.lengthCleared());
   });
-
-  it('parallelRunsUpdated() should dispatch parallelRunsUpdated action', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-    const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
-
-    takeoffMeasureFacade.parallelRunsUpdated(5);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.parallelRunsUpdated({ parallelRuns: 5 }));
-  });
 });

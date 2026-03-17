@@ -27,7 +27,7 @@
                     <mep-assembly-takeoff-detail
                       class="assembly-takeoff-detail"
                       [takeoffForm]="form"
-                      [assemblyCategory]="assemblyCategory()"
+                      [assemblyCategory]="assemblyCategory"
                       [showDescription]="false"
                     ></mep-assembly-takeoff-detail>
                     <div class="panel-bottom-spacing"></div>
@@ -38,7 +38,7 @@
                     <div class="assembly-items-container">
                       <mep-assembly-items
                         (addItemClicked)="onAddAssemblyItemClicked()"
-                        [assemblyCategory]="assemblyCategory()"
+                        [assemblyCategory]="assemblyCategory"
                       ></mep-assembly-items>
                     </div>
                     <div class="panel-bottom-spacing"></div>
