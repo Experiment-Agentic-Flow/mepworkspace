@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, computed, EventEmitter, input, OnDestroy, Output, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -26,6 +26,9 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
+  @ViewChild('searchPopupTemplate') searchPopupTemplate: TemplateRef<unknown>;
+
+  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
 
   readonly activeDrawing = input<Drawing>(undefined);
   readonly availableScales = input<Scale[]>(undefined);

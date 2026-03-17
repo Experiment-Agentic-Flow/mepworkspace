@@ -1,19 +1,20 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-::ng-deep {
-  .search-text-popup-dropdown {
-    .dx-overlay-content {
-      transform: none !important;
-      padding: 0;
-      top: 48px !important;
-      border: 1px solid $col_neutral_gray_2;
-    }
+:host {
+  display: contents;
+}
 
-    .dx-popup-content {
-      padding: 4px;
-      border: none;
-    }
-  }
+.search-text-popup-dropdown {
+  position: absolute;
+  top: 150%;
+  left: 0;
+  padding: 4px;
+  border: 1px solid $col_neutral_gray_2;
+  background: $col_neutral_white;
+  z-index: 1;
+  white-space: nowrap;
+  border-radius: 8px;
+  box-shadow: $box-shadow;
 }
 
 .search-text-close-btn {
@@ -23,6 +24,7 @@
   width: 32px;
   height: 32px;
   border: none;
+  outline: none;
   border-radius: 4px;
   background: transparent;
   color: $col_neutral_gray_8;
@@ -30,6 +32,6 @@
   font-size: 21px !important;
 
   &:hover {
-    background: $col_neutral_gray_1;
+    background: $col_neutral_gray_0;
   }
 }

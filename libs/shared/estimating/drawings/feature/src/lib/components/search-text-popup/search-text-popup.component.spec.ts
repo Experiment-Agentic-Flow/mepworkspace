@@ -23,7 +23,6 @@ describe('SearchTextPopupComponent', () => {
 
     fixture = TestBed.createComponent(SearchTextPopupComponent);
     component = fixture.componentInstance;
-    component.containerElement = 'mep-toolbar-buttons button[data-test-id="canvasToolSearchText"]';
     fixture.detectChanges();
   });
 

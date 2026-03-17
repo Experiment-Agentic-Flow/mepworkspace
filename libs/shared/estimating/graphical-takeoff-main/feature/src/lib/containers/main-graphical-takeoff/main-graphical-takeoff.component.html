@@ -24,10 +24,6 @@
     />
   </div>
 
-    @if (isSearchTextVisible()) {
-    <mep-search-text-popup containerElement="mep-toolbar-buttons button[data-test-id='canvasToolSearchText']" />
-  }
-
   <mep-canvas-layout
     [leftPanelTitle]="leftCanvasPanelTitleText()"
     (leftPanelClose)="closeLeftCanvasPanel()"
