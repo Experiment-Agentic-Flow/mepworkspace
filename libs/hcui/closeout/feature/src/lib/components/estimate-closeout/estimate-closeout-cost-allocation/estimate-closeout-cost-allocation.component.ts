@@ -42,7 +42,10 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
 
   bottomPanelSize: number;
   gridAreaSize: number;
-  maxBottomPanelSize: number;
+
+  get maxBottomPanelSize(): number {
+    return this.containerHeight - this.MIN_GRID_AREA_SIZE;
+  }
 
   private get containerHeight(): number {
     return this.splitContainerRef?.nativeElement?.offsetHeight || window.innerHeight;
@@ -54,7 +57,6 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
     const savedSize = this.localStorageService.get<number>(this.storageKey);
     this.bottomPanelSize = savedSize ?? this.defaultBottomPanelSize() ?? Math.floor(window.innerHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
     this.gridAreaSize = window.innerHeight - this.bottomPanelSize;
-    this.maxBottomPanelSize = window.innerHeight - this.MIN_GRID_AREA_SIZE;
 
     fromEvent(window, 'resize')
       .pipe(debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
@@ -90,7 +92,6 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
 
     this.gridAreaSize = availableHeight - bottomPanelSize;
     this.bottomPanelSize = bottomPanelSize;
-    this.maxBottomPanelSize = availableHeight - this.MIN_GRID_AREA_SIZE;
   }
 
   private refreshGrid(): void {

@@ -373,11 +373,11 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
     });
 
     describe('column order', () => {
-      it('should return columns in order: tagName, allocatedPercentage, allocatedCost, containsTakeoffs', () => {
+      it('should return columns in order: selection, tagName, allocatedPercentage, allocatedCost, containsTakeoffs', () => {
         const columns = service.getColumns();
-        const dataFields = columns.map((c) => c.dataField);
+        const dataFields = columns.map((c) => c.dataField ?? c.type);
 
-        expect(dataFields).toEqual(['tagName', 'allocatedPercentage', 'allocatedCost', 'containsTakeoffs']);
+        expect(dataFields).toEqual(['selection', 'tagName', 'allocatedPercentage', 'allocatedCost', 'containsTakeoffs']);
       });
     });
   });

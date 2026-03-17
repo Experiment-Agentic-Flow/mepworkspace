@@ -5,7 +5,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { MockService } from 'ng-mocks';
-import { signal } from '@angular/core';
 
 describe('CostAllocationGridConfig', () => {
   let service: CostAllocationGridConfig;
@@ -32,7 +31,7 @@ describe('CostAllocationGridConfig', () => {
     };
 
     mockUserSettingsApi = MockService(UserSettingsApi, {
-      userSettings: signal({}),
+      userSettings: jest.fn().mockReturnValue({}),
       updateUserSettings: jest.fn(),
     });
 
