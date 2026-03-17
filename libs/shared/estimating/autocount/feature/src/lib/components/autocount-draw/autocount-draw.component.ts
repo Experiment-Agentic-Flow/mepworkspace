@@ -5,6 +5,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
+  AutocountAICategory,
   AutocountContextType,
   MatchExtended,
   MatchSelection,
@@ -13,6 +14,7 @@ import {
   SearchResult,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
@@ -41,9 +43,11 @@ export class AutocountDrawComponent implements OnDestroy {
   readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
   private readonly unsubscribe$ = new Subject<void>();
   private primarySearchName: string;
+  addToAILibrary = true;
 
   constructor(
     private autocountFacade: AutocountFacade,
+    private drawingsApi: DrawingsApi,
     private layersFacade: LayersFacade,
     private searchResultService: SearchResultService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
@@ -131,7 +135,7 @@ export class AutocountDrawComponent implements OnDestroy {
         return;
       }
 
-      return this.getActiveStyle(this.selectedAutoCountStyleId)
+      this.getActiveStyle(this.selectedAutoCountStyleId)
         .pipe(take(1))
         .subscribe((style) => {
           const resultsToDraw: ResultsToDraw = {
@@ -144,6 +148,23 @@ export class AutocountDrawComponent implements OnDestroy {
             annotationDescription: this.primarySearchName,
           };
           this.autocountFacade.drawResults(resultsToDraw);
+
+          if (this.aiSymbolLibrary() && this.addToAILibrary) {
+            const createAISymbolsRequest = {
+              className: this.searchResult.name,
+              category: this.searchResult.autoDetectionCategory
+                ? this.searchResult.autoDetectionCategory
+                : AutocountAICategory.Undefined,
+              drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
+              bBoxes: resultsToDraw.matches.map((match) => ({
+                centerX: match.centerX,
+                centerY: match.centerY,
+                width: match.width,
+                height: match.height,
+              })),
+            };
+            this.autocountFacade.createAISymbols(createAISymbolsRequest);
+          }
 
           this.updateSearchStyleAndLayer(style.id);
 

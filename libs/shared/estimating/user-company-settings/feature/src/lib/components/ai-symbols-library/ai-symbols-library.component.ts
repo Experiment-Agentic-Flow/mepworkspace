@@ -1,6 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Injectable } from '@angular/core';
-import { AISymbol, AISymbolsByCategory } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { Component, effect, inject } from '@angular/core';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AISymbol, AISymbolsByCategory, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { TranslocoService } from '@jsverse/transloco';
 import { sortBy } from 'lodash';
 
 @Component({
@@ -10,29 +13,73 @@ import { sortBy } from 'lodash';
   styleUrl: './ai-symbols-library.component.scss',
 })
 export class AISymbolsLibraryComponent {
-  readonly aiSymbolService = inject(AISymbolService);
+  readonly autocountApi = inject(AutocountApi);
+  readonly translocoService = inject(TranslocoService);
   aiSymbolsByCategory: AISymbolsByCategory[] = [];
 
-  ngOnInit() {
-    this.loadAISymbols();
+  constructor() {
+    this.autocountApi.loadAISymbols();
+
+    effect(() => {
+      const aiSymbols = this.autocountApi.AISymbols().map((sb) => ({ ...sb })); // create a clone for
+
+      aiSymbols.forEach((symbol) => {
+        symbol.category = symbol.category || ScheduleCategory.Uncategorized;
+      });
+
+      this.groupAISymbols(aiSymbols);
+    });
   }
 
-  loadAISymbols() {
-    const aiSymbols = this.aiSymbolService.getAISymbols();
+  groupAISymbols(aiSymbols: AISymbol[]) {
     const sortedSymbols = sortBy(aiSymbols, [
       (doc) => this.padNumbersWithZeros(doc.category),
       (doc) => this.padNumbersWithZeros(doc.name),
     ]);
 
     this.aiSymbolsByCategory = sortedSymbols.reduce((acc, symbol) => {
-      const category = acc.find((c) => c.name === symbol.category);
+      // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
+      // Squash here for grouping purposes while maintaining compatibility with both enums
+      if (symbol.category === ScheduleCategory.SwitchesAndSensors) {
+        symbol.category = AutocountAICategory.SwitchesAndSensors;
+      }
+
+      if (symbol.category === ScheduleCategory.OutletsAndReceptacles) {
+        symbol.category = AutocountAICategory.OutletsAndReceptacles;
+      }
+
+      const category = acc.find((c) => c.category === symbol.category);
+
       if (category) {
-        category.symbols.push(symbol);
+        const symbolByName = category.symbolsByName.find((s) => s.name === symbol.name);
+        if (symbolByName) {
+          symbolByName.symbols.push(symbol);
+        } else {
+          category.symbolsByName.push({ name: symbol.name, symbols: [symbol] });
+        }
       } else {
-        acc.push({ name: symbol.category, symbols: [symbol] });
+        acc.push({
+          category: symbol.category,
+          categoryLabel: this.getCategoryLabel(symbol.category),
+          symbolsByName: [{ name: symbol.name, symbols: [symbol] }],
+        });
       }
       return acc;
     }, [] as AISymbolsByCategory[]);
+  }
+
+  private getCategoryLabel(category: AutocountAICategory | ScheduleCategory): string {
+    const isAutocountAICategory = Object.values(AutocountAICategory).includes(category as AutocountAICategory);
+    const isScheduleCategory = Object.values(ScheduleCategory).includes(category as ScheduleCategory);
+
+    let translationKey = `autoCount.aiSymbol.${category}`;
+
+    if (!isAutocountAICategory && isScheduleCategory) {
+      translationKey = `autoCount.scheduleCategories.${category}`;
+    }
+
+    const translatedCategory = this.translocoService.translate(translationKey);
+    return translatedCategory;
   }
 
   /**
@@ -45,124 +92,4 @@ export class AISymbolsLibraryComponent {
     const pad = value.replace(/\d+/g, (number) => number.padStart(7, '0'));
     return pad;
   };
-}
-
-@Injectable({
-  providedIn: 'root',
-})
-class AISymbolService {
-  getAISymbols(): AISymbol[] {
-    // This method would typically make an HTTP request to fetch AI symbols from a backend API.
-    // For demonstration purposes, we'll return a static list of AI symbols.
-    return [
-      {
-        id: '1',
-        category: 'Communications',
-        name: 'Symbol 1',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '2',
-        category: 'Communications',
-        name: 'Symbol 2',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '3',
-        category: 'Communications',
-        name: 'Symbol 3',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '4',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 4',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '5',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 5',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '6',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 6',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '7',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 7',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '8',
-        category: 'Communications',
-        name: 'Symbol 8',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '9',
-        category: 'Communications',
-        name: 'Symbol 9',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '10',
-        category: 'Communications',
-        name: 'Symbol 10',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '11',
-        category: 'Power distribution equipment',
-        name: 'Symbol 11',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '12',
-        category: 'Power distribution equipment',
-        name: 'Symbol 12',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '13',
-        category: 'Power distribution equipment',
-        name: 'Symbol 13',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '14',
-        category: 'Power distribution equipment',
-        name: 'Symbol 14',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '15',
-        category: 'Power distribution equipment',
-        name: 'Symbol 15',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '16',
-        category: 'Power distribution equipment',
-        name: 'Symbol 16',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '17',
-        category: 'Power distribution equipment',
-        name: 'Symbol 17',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '18',
-        category: 'Power distribution equipment',
-        name: 'Symbol 18',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-    ];
-  }
 }
