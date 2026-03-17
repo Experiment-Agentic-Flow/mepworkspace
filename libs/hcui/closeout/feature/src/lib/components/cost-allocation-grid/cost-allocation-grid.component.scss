@@ -28,10 +28,6 @@ mep-grid {
     }
   }
 
-  .dx-data-row td:first-child {
-    padding-right: 0;
-  }
-
   .dx-datagrid-content .dx-data-row td {
     height: 32px;
     padding: 0 $spacing-03;
@@ -52,6 +48,10 @@ mep-grid {
     > :not(.allocation-status-chip) {
       background-color: $col_neutral_gray_light;
     }
+  }
+
+  .dx-data-row td:first-child {
+    padding: 0;
   }
 
   .allocation-status-chip {
