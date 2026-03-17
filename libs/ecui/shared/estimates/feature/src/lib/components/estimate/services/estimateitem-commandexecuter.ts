@@ -259,7 +259,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
-      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceEstimateItemsFromCLItems, selectedFields: [] };
+      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, selectedFields: [] };
 
       if (this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
@@ -365,7 +365,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       //const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
-      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: [] };
+      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: [] };
 
       if (this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
