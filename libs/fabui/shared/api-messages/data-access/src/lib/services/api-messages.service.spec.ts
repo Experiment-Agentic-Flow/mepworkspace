@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/model';
 import { ApiMessagesFacade } from '../+state/api-messages.facade';
@@ -169,6 +169,23 @@ describe('ApiMessagesService', () => {
     expect(result?.message).toBe('Invalid data');
     expect(result?.details).toEqual({ name: ['Name is required'] });
     expect(result?.statusCode).toBe(400);
+  });
+
+  it('uses the custom success mapper when provided', () => {
+    const mapped: ApiMessage = {
+      id: 'mapped-success',
+      kind: 'success',
+      message: 'Mapped success',
+      createdAt: 1,
+      source: 'http',
+    };
+
+    config.mapHttpSuccess = jest.fn().mockReturnValue(mapped);
+
+    const request = new HttpRequest('GET', '/api/test');
+    const response = new HttpResponse({ status: 200 });
+
+    expect(service.fromHttpSuccess(response, request)).toBe(mapped);
   });
 
   it('uses string payload and default context when no request context is set', () => {
