@@ -489,10 +489,57 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
+  configureManualAlignment() {
+    ActiveCanvas.setCanvasBackgroundColor('grey');
+    //this.drawingCompareProcessor.hideImage(ImageName.revised);
+    const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
+    originalImage.originX = 'center';
+    originalImage.originY = 'center';
+    // originalImage.stroke = 'black';
+    // originalImage.strokeWidth = 5;
+    // originalImage.strokeUniform = true;
+    //originalImage.backgroundColor = 'white';
+    originalImage.set('backgroundColor', 'white');
+
+    const backer = new fabric.Rect({
+      width: originalImage.width,
+      height: originalImage.height,
+      fill: 'white',
+      selectable: false // Usually you want this to stay stuck to the image
+    }); 
+
+    const group = new fabric.Group([backer, originalImage], {
+      left: 0,
+      top: 0
+    });
+
+    originalImage.canvas.add(group);
+    
+    const revisedImage = this.drawingCompareProcessor.getImageObject(ImageName.revised);
+    revisedImage.originX = 'center';
+    revisedImage.originY = 'center';
+    revisedImage.lockRotation = false
+    revisedImage.lockScalingX = false;
+    revisedImage.lockScalingY = false;
+    revisedImage.lockMovementX = false;
+    revisedImage.lockMovementY = false;
+    revisedImage.hasControls = true;
+    revisedImage.selectable = true;
+    
+    revisedImage.canvas.add(revisedImage);
+    revisedImage.bringToFront();
+    revisedImage.canvas.setActiveObject(revisedImage);
+    revisedImage.setCoords();
+    revisedImage.canvas.renderAll();
+    ActiveCanvas.fitImageToViewport(originalImage);
+
+  }
+
   resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
+    ActiveCanvas.setCanvasBackgroundColor('white');
   }
 
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {

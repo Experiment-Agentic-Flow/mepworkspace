@@ -50,7 +50,13 @@
         </as-split-area>
       }
     </as-split>
-  } @else {
+  } @else if (newManualDrawingAlignmentEnabled()) {
+    <mep-drawing-compare-align-v2-container
+      (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
+      (toggleSpinner)="onToggleSpinner($event)"
+    ></mep-drawing-compare-align-v2-container>
+  } 
+  @else {
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"

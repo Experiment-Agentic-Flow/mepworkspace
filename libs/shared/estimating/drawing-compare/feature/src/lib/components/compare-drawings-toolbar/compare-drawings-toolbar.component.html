@@ -37,6 +37,12 @@
       </div>
     }
 
+     @if (manualAlignmentInProgress()) {
+       <div class="drawing-name-label">
+        Manual Align
+      </div>
+    }
+
     <div>
       @if (!isInManualAlignMode) {
         <button
