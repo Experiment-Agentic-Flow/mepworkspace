@@ -14,7 +14,7 @@
     id="closeSearchTextContainerBtn"
     type="button"
     class="search-text-close-btn"
-    title="Close"
+    [title]="'sharedGraphicalTakeoffFeature.canvas.close' | transloco"
     (click)="closeSearchTextContainer(); $event.stopPropagation()"
   >
     <i class="modus-icons" aria-hidden="true">close</i>

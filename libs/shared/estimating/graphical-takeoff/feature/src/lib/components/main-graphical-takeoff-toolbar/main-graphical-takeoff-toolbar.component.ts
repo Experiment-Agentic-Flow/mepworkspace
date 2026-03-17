@@ -9,8 +9,8 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -41,7 +41,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
   readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
-  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus(`TruEst_LC_2DCanvas_TextSearch`);
+  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_TextSearch);
 
   readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
@@ -82,14 +82,14 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.image,
   ];
 
-  readonly modeButtonsDataSource = [
+  readonly modeButtonsDataSource = computed(() => [
     this.toolbarButtonsConfig.legend,
     this.toolbarButtonsConfig.toggleAnnotations,
     this.toolbarButtonsConfig.pointText,
     ...(this.enableTextSearchTool() ? [this.toolbarButtonsConfig.searchText] : []),
     this.toolbarButtonsConfig.crosshair,
     this.toolbarButtonsConfig.polar,
-  ];
+  ]);
 
   readonly drawingUtilitySettingsDataSource = [
     this.toolbarButtonsConfig.measurementSummary,

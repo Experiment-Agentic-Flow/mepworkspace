@@ -12,13 +12,13 @@ export class SearchTextPopupComponent {
    * Specifies the container in which to render the popup.
    * @example "#myToolbarButton"
    */
-  @Input() containerElement: string | Element;
+  @Input({ required: true }) containerElement: string | Element;
 
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
 
   constructor(private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
-  closeSearchTextContainer() { 
+  closeSearchTextContainer() {
     if (this.isSearchTextVisible()) {
       this.sharedGraphicalTakeoffFacade.toggleSearchText();
     }
