@@ -75,6 +75,7 @@ export default jestConfigBuilder('fabui', {
 ```
 
 This specifies that the `fabui` app requires:
+
 - 80% statement coverage
 - 70% branch coverage
 - 80% function coverage
@@ -93,16 +94,16 @@ The `jest.setup.ts` file typically mocks browser APIs that are not available in 
 // Mock global objects that might be needed in tests
 Object.defineProperty(window, 'CSS', { value: null });
 Object.defineProperty(document, 'doctype', {
-  value: '<!DOCTYPE html>'
+  value: '<!DOCTYPE html>',
 });
 Object.defineProperty(window, 'getComputedStyle', {
   value: () => {
     return {
       display: 'none',
       appearance: ['-webkit-appearance'],
-      getPropertyValue: () => ''
+      getPropertyValue: () => '',
     };
-  }
+  },
 });
 
 // Mock IntersectionObserver
@@ -110,7 +111,7 @@ const mockIntersectionObserver = jest.fn();
 mockIntersectionObserver.mockReturnValue({
   observe: () => null,
   unobserve: () => null,
-  disconnect: () => null
+  disconnect: () => null,
 });
 window.IntersectionObserver = mockIntersectionObserver as any;
 
@@ -120,8 +121,8 @@ Object.defineProperty(window, 'localStorage', {
     getItem: jest.fn(),
     setItem: jest.fn(),
     removeItem: jest.fn(),
-    clear: jest.fn()
-  }
+    clear: jest.fn(),
+  },
 });
 ```
 
@@ -154,7 +155,7 @@ describe('MyComponent', () => {
     // Mock dependencies
     mockService = {
       someMethod: jest.fn(),
-      someProperty$: new BehaviorSubject<any>(defaultValue)
+      someProperty$: new BehaviorSubject<any>(defaultValue),
     };
 
     // Configure the test module
@@ -168,7 +169,7 @@ describe('MyComponent', () => {
         { provide: SomeService, useValue: mockService },
         // Other providers
       ],
-      schemas: [NO_ERRORS_SCHEMA] // Optional, to ignore unknown elements
+      schemas: [NO_ERRORS_SCHEMA], // Optional, to ignore unknown elements
     }).compileComponents();
 
     fixture = TestBed.createComponent(MyComponent);
@@ -196,14 +197,11 @@ describe('MyService', () => {
   beforeEach(() => {
     mockHttp = {
       get: jest.fn(),
-      post: jest.fn()
+      post: jest.fn(),
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        MyService,
-        { provide: HttpClient, useValue: mockHttp }
-      ]
+      providers: [MyService, { provide: HttpClient, useValue: mockHttp }],
     });
 
     service = TestBed.inject(MyService);

@@ -7,26 +7,30 @@
         [class.transitions-enabled]="transitionsEnabled()"
         selection-type="single"
         variant="outlined"
-        color="primary">
+        color="primary"
+      >
         <modus-wc-button
           [pressed]="vm === 'grid'"
           icon-only
           ariaLabel="Grid view"
-          (buttonClick)="onViewModeChange('grid')">
+          (buttonClick)="onViewModeChange('grid')"
+        >
           <modus-wc-icon name="view_grid" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
           [pressed]="vm === 'list'"
           icon-only
           ariaLabel="Compact list view"
-          (buttonClick)="onViewModeChange('list')">
+          (buttonClick)="onViewModeChange('list')"
+        >
           <modus-wc-icon name="view_list" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
           [pressed]="vm === 'table'"
           icon-only
           ariaLabel="Table view"
-          (buttonClick)="onViewModeChange('table')">
+          (buttonClick)="onViewModeChange('table')"
+        >
           <modus-wc-icon name="table" decorative></modus-wc-icon>
         </modus-wc-button>
       </modus-wc-button-group>
@@ -40,7 +44,8 @@
         include-clear
         placeholder="Search projects..."
         [value]="searchTerm()"
-        (inputChange)="onSearchInputChange($event)">
+        (inputChange)="onSearchInputChange($event)"
+      >
       </modus-wc-text-input>
     </div>
 
@@ -51,7 +56,8 @@
         [value]="sortBy()"
         (inputChange)="onSortChange($event)"
         size="md"
-        class="sort-select">
+        class="sort-select"
+      >
       </modus-wc-select>
     }
 

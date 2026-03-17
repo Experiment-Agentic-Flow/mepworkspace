@@ -16,6 +16,12 @@ export interface Project {
 
   /** Optional description */
   description?: string;
+
+  /** Linked Trimble Connect project ID (undefined = no TC link) */
+  trimbleConnectProjectId?: string;
+
+  /** Linked Trimble Connect project name */
+  trimbleConnectProjectName?: string;
 }
 
 /**

@@ -40,20 +40,24 @@ Corsa_Projects_FiltersToolbar: true,
 ## 🔧 Why False by Default?
 
 ### 1. **Statsig Controls Runtime Values**
+
 - The feature flag service (Statsig) determines which features are enabled
 - Source code defaults are just fallbacks when Statsig is unavailable
 - Committing `true` bypasses Statsig control
 
 ### 2. **Production Safety**
+
 - Prevents accidental feature enablement in production
 - New features start disabled by default (safe state)
 - Must be explicitly enabled via Statsig dashboard
 
 ### 3. **Clear Separation of Concerns**
+
 - **Source Code:** Defines available flags (always `false`)
 - **Statsig:** Controls actual runtime behavior (who sees what, when)
 
 ### 4. **Testing & Rollout Control**
+
 - Enable features for specific users/groups via Statsig
 - Gradual rollout percentages (5% → 25% → 100%)
 - A/B testing capabilities
@@ -66,12 +70,14 @@ Corsa_Projects_FiltersToolbar: true,
 You **don't need to change the code** to test features locally. Use Statsig instead:
 
 #### Option 1: Statsig Dashboard (Recommended)
+
 1. Log into Statsig dashboard
 2. Find the Corsa flag you want to test
 3. Enable it for your user account or development environment
 4. Refresh your local app
 
 #### Option 2: Browser DevTools (Temporary Override)
+
 ```javascript
 // Open browser console
 localStorage.setItem('Corsa_Projects_StatsCards', 'true');
@@ -89,11 +95,13 @@ location.reload();
 ### When Making Changes to Corsa Flags
 
 #### ✅ Acceptable Commits:
+
 - **Adding a new flag** (set to `false`)
 - **Removing a flag** (after feature is complete and always-on)
 - **Updating flag comments** (clarifying purpose)
 
 #### ❌ Unacceptable Commits:
+
 - **Changing flag value to `true`** (even temporarily)
 - **Enabling flags for local testing** (use Statsig instead)
 
@@ -139,6 +147,7 @@ grep -A 2 "Corsa_" libs/shared/feature-flags/model/src/lib/models/feature-flags.
 ### Code Review Checklist
 
 Reviewers should verify:
+
 - [ ] All Corsa flags remain `false` in `feature-flags.model.ts`
 - [ ] No hardcoded overrides in component code
 - [ ] Flag usage follows established patterns
@@ -147,6 +156,7 @@ Reviewers should verify:
 ## 🚀 Feature Flag Lifecycle
 
 ### 1. **Feature Development**
+
 - Add new flag to `feature-flags.model.ts` (set to `false`)
 - Wrap feature code in flag check
 - Commit code to repository
@@ -161,24 +171,27 @@ export class ProjectsComponent {
 ```html
 <!-- Template -->
 @if (showStatsCards()) {
-  <div class="stats-cards">
-    <!-- Feature UI -->
-  </div>
+<div class="stats-cards">
+  <!-- Feature UI -->
+</div>
 }
 ```
 
 ### 2. **Testing Phase**
+
 - Enable flag via Statsig for QA environment
 - Enable for specific test users
 - Collect feedback and metrics
 
 ### 3. **Gradual Rollout**
+
 - Enable for 5% of users
 - Monitor metrics and errors
 - Increase to 25%, 50%, 100%
 - A/B test if needed
 
 ### 4. **Feature Complete**
+
 - Once stable and always-on:
   - Remove flag check from code
   - Remove flag from `feature-flags.model.ts`
@@ -198,29 +211,29 @@ export class ProjectsComponent {
 
 ### Projects Area Flags
 
-| Flag Name | Purpose | Status |
-|---|---|-----|
-| `Corsa_Projects_StatsCards` | Project metrics dashboard | Active |
+| Flag Name                       | Purpose                      | Status |
+| ------------------------------- | ---------------------------- | ------ |
+| `Corsa_Projects_StatsCards`     | Project metrics dashboard    | Active |
 | `Corsa_Projects_FiltersToolbar` | Status/priority/sort filters | Active |
-| `Corsa_Projects_ViewToggle` | Grid/list view toggle | Active |
-| `Corsa_Projects_AdvancedModal` | Advanced project creation | Active |
-| `Corsa_Projects_EnhancedCards` | Detailed project cards | Active |
+| `Corsa_Projects_ViewToggle`     | Grid/list view toggle        | Active |
+| `Corsa_Projects_AdvancedModal`  | Advanced project creation    | Active |
+| `Corsa_Projects_EnhancedCards`  | Detailed project cards       | Active |
 
 ### Project Details Flags
 
-| Flag Name | Purpose | Status |
-|---|---|-----|
-| `Corsa_ProjectDetails_CorsaViews` | Corsa Views tab | Active |
-| `Corsa_ProjectDetails_ModelsTab` | Models file management | Active |
-| `Corsa_ProjectDetails_FilesTab` | Trimble Connect files | Active |
-| `Corsa_ProjectDetails_ViewToggle` | Grid/list toggle | Active |
-| `Corsa_ProjectDetails_AdvancedFiltering` | Advanced filters | Active |
-| `Corsa_ProjectDetails_Sidebar` | Details sidebar | Active |
+| Flag Name                                | Purpose                | Status |
+| ---------------------------------------- | ---------------------- | ------ |
+| `Corsa_ProjectDetails_CorsaViews`        | Corsa Views tab        | Active |
+| `Corsa_ProjectDetails_ModelsTab`         | Models file management | Active |
+| `Corsa_ProjectDetails_FilesTab`          | Trimble Connect files  | Active |
+| `Corsa_ProjectDetails_ViewToggle`        | Grid/list toggle       | Active |
+| `Corsa_ProjectDetails_AdvancedFiltering` | Advanced filters       | Active |
+| `Corsa_ProjectDetails_Sidebar`           | Details sidebar        | Active |
 
 ### Development/Test Flags
 
-| Flag Name | Purpose | Status |
-|---|---|-----|
+| Flag Name             | Purpose          | Status   |
+| --------------------- | ---------------- | -------- |
 | `Corsa_Dev_TestPage1` | Mike test page 1 | Dev Only |
 | `Corsa_Dev_TestPage2` | Mike test page 2 | Dev Only |
 | `Corsa_Dev_TestPage3` | Mike test page 3 | Dev Only |
@@ -232,6 +245,7 @@ export class ProjectsComponent {
 ### Q: Why are my features disabled locally?
 
 **A:** Because flags are `false` by default. Enable them via:
+
 1. Statsig dashboard (for your user account)
 2. Browser localStorage override (temporary)
 
@@ -242,6 +256,7 @@ export class ProjectsComponent {
 ### Q: How do I test a feature before it goes to production?
 
 **A:** Enable the flag in Statsig for:
+
 - Your user account only
 - QA environment only
 - Specific test users
@@ -254,6 +269,7 @@ export class ProjectsComponent {
 ## 📞 Support
 
 **Questions about Corsa feature flags?**
+
 - **Code/Implementation:** See `.cursor/rules/feature-flag-workflow.mdc`
 - **Architecture:** See `.github/instructions/feature-flags.instructions.md`
 - **Team Lead:** Mike Warden
@@ -263,4 +279,3 @@ export class ProjectsComponent {
 **Remember:** Corsa feature flags should **always** be `false` in the codebase. Runtime control happens via Statsig, not source code!
 
 **Last Updated:** November 2025
-

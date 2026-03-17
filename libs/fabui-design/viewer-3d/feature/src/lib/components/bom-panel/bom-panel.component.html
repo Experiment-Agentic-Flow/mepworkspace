@@ -1,80 +1,82 @@
 <!-- Enhanced BOM Panel -->
 <div class="bom-panel">
   <!-- Header - only show when showHeader is true (detached mode) -->
-  @if (showHeader) {
+  @if (showHeader()) {
     <div class="bom-panel-header">
-    <div class="header-left">
-      <h2 class="panel-title">Bill of Materials</h2>
-      @if (selectedItems().length > 0) {
-        <modus-wc-badge color="secondary" size="sm">
-          {{ selectedItems().length }} selected
-        </modus-wc-badge>
-      }
-      @if (viewerSelectedElementIds().length > 0) {
-        <modus-wc-tooltip content="Elements selected in 3D viewer">
-          <modus-wc-badge color="primary" size="sm">
-            <modus-wc-icon name="3d_rotation" size="xs"></modus-wc-icon>
-            {{ viewerSelectedElementIds().length }} in viewer
-          </modus-wc-badge>
-        </modus-wc-tooltip>
-      }
+      <div class="header-left">
+        <h2 class="panel-title">Bill of Materials</h2>
+        @if (selectedItems().length > 0) {
+          <modus-wc-badge color="secondary" size="sm"> {{ selectedItems().length }} selected </modus-wc-badge>
+        }
+        @if (viewerSelectedElementIds().length > 0) {
+          <modus-wc-tooltip content="Elements selected in 3D viewer">
+            <modus-wc-badge color="primary" size="sm">
+              <modus-wc-icon name="3d_rotation" size="xs"></modus-wc-icon>
+              {{ viewerSelectedElementIds().length }} in viewer
+            </modus-wc-badge>
+          </modus-wc-tooltip>
+        }
+      </div>
+      <div class="header-actions">
+        @if (!isDetached()) {
+          <modus-wc-button
+            class="header-btn"
+            size="xs"
+            variant="borderless"
+            color="primary"
+            icon-only
+            aria-label="Open in new window"
+            title="Open in new window"
+            (buttonClick)="onDetachClick($event)"
+          >
+            <modus-wc-icon name="window_dock_undock" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        } @else {
+          <modus-wc-button
+            class="header-btn"
+            size="xs"
+            variant="borderless"
+            color="primary"
+            icon-only
+            aria-label="Return to viewer"
+            title="Return to viewer"
+            (buttonClick)="attachPanel()"
+          >
+            <modus-wc-icon name="close_fullscreen" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        }
+
+        <modus-wc-button
+          class="header-btn"
+          size="xs"
+          variant="borderless"
+          color="primary"
+          icon-only
+          aria-label="Refresh"
+          title="Refresh"
+          (buttonClick)="loadBOM()"
+        >
+          <modus-wc-icon name="refresh" size="sm"></modus-wc-icon>
+        </modus-wc-button>
+
+        @if (!isDetached()) {
+          <modus-wc-button
+            class="header-btn close-btn"
+            size="xs"
+            variant="borderless"
+            color="primary"
+            icon-only
+            aria-label="Close BOM panel"
+            title="Close BOM panel"
+            (buttonClick)="closePanel()"
+          >
+            <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        }
+      </div>
     </div>
-    <div class="header-actions">
-      @if (!isDetached()) {
-        <modus-wc-button 
-          class="header-btn" 
-          size="xs"
-          variant="borderless"
-          color="primary"
-          icon-only
-          aria-label="Open in new window"
-          title="Open in new window"
-          (buttonClick)="onDetachClick($event)">
-          <modus-wc-icon name="window_dock_undock" size="sm"></modus-wc-icon>
-        </modus-wc-button>
-      } @else {
-        <modus-wc-button 
-          class="header-btn" 
-          size="xs"
-          variant="borderless"
-          color="primary"
-          icon-only
-          aria-label="Return to viewer"
-          title="Return to viewer"
-          (buttonClick)="attachPanel()">
-          <modus-wc-icon name="close_fullscreen" size="sm"></modus-wc-icon>
-        </modus-wc-button>
-      }
-      
-      <modus-wc-button 
-        class="header-btn" 
-        size="xs"
-        variant="borderless"
-        color="primary"
-        icon-only
-        aria-label="Refresh"
-        title="Refresh"
-        (buttonClick)="loadBOM()">
-        <modus-wc-icon name="refresh" size="sm"></modus-wc-icon>
-      </modus-wc-button>
-      
-      @if (!isDetached()) {
-        <modus-wc-button 
-          class="header-btn close-btn" 
-          size="xs"
-          variant="borderless"
-          color="primary"
-          icon-only
-          aria-label="Close BOM panel"
-          title="Close BOM panel"
-          (buttonClick)="closePanel()">
-          <modus-wc-icon name="close" size="sm"></modus-wc-icon>
-        </modus-wc-button>
-      }
-    </div>
-  </div>
   }
-  
+
   <!-- Content -->
   <div class="bom-panel-content">
     @if (bomLoading()) {
@@ -86,9 +88,7 @@
       <div class="error-state">
         <modus-wc-icon name="error" decorative size="sm" class="error-icon"></modus-wc-icon>
         <p>{{ bomError() }}</p>
-        <modus-wc-button color="secondary" size="sm" (buttonClick)="loadBOM()">
-          Retry
-        </modus-wc-button>
+        <modus-wc-button color="secondary" size="sm" (buttonClick)="loadBOM()"> Retry </modus-wc-button>
       </div>
     } @else {
       <fabui-bom-grid
@@ -106,7 +106,8 @@
         (createAssemblyRequested)="onCreateAssemblyRequested($event)"
         (createWorkPackageRequested)="onCreateWorkPackageRequested($event)"
         (dataLoadCountChanged)="reloadWithCount($event)"
-        (gridStateChanged)="onGridStateChanged($event)">
+        (gridStateChanged)="onGridStateChanged($event)"
+      >
       </fabui-bom-grid>
     }
   </div>

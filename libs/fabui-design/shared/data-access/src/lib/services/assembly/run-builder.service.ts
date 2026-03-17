@@ -10,13 +10,7 @@
 import { Injectable } from '@angular/core';
 import { AlgXYZ, XYZ } from '../../util/geometry';
 import { BaseMath } from '../../util/geometry/base-math';
-import {
-  DomainType,
-  PartConnection,
-  PartInfo,
-  PartType,
-  ProfileType,
-} from '../../models/assembly.model';
+import { DomainType, PartConnection, PartInfo, PartType, ProfileType } from '../../models/assembly.model';
 
 // ============================================
 // TYPES
@@ -208,10 +202,7 @@ export class RunBuilderService {
   /**
    * Get all run elements from part infos
    */
-  private getAllRunToolElements(
-    partInfos: RunPartInfo[],
-    mapInfos: Map<string, RunPartInfo>
-  ): RunElement[] {
+  private getAllRunToolElements(partInfos: RunPartInfo[], mapInfos: Map<string, RunPartInfo>): RunElement[] {
     const result: RunElement[] = [];
     partInfos.forEach((info) => {
       const currentElement = this.getRunToolElement(info, mapInfos);
@@ -225,10 +216,7 @@ export class RunBuilderService {
   /**
    * Connect elements based on connection IDs
    */
-  private connectElements(
-    allRunToolElements: RunElement[],
-    mapElements: Map<string, RunElement>
-  ): void {
+  private connectElements(allRunToolElements: RunElement[], mapElements: Map<string, RunElement>): void {
     for (const element of allRunToolElements) {
       const allConnections = [...element.mainConns, ...element.branchConns];
       allConnections.forEach((conn) => {
@@ -240,10 +228,7 @@ export class RunBuilderService {
   /**
    * Connect a single connection to its pair
    */
-  private connectConnection(
-    currentConn: RunConn,
-    mapElements: Map<string, RunElement>
-  ): void {
+  private connectConnection(currentConn: RunConn, mapElements: Map<string, RunElement>): void {
     if (
       !currentConn.connected &&
       currentConn.connection.connectedId &&
@@ -253,9 +238,7 @@ export class RunBuilderService {
 
       if (connectedElement) {
         const conns = [...connectedElement.mainConns, ...connectedElement.branchConns];
-        const connectedConn = conns.find(
-          (t) => t.connection.connectedId === currentConn.element.partInfo.id
-        );
+        const connectedConn = conns.find((t) => t.connection.connectedId === currentConn.element.partInfo.id);
         if (connectedConn) {
           currentConn.connected = connectedConn;
           connectedConn.connected = currentConn;
@@ -267,10 +250,7 @@ export class RunBuilderService {
   /**
    * Get a group of connected elements starting from one element
    */
-  private getElementsGroup(
-    currentElement: RunElement,
-    bufElements: RunElement[]
-  ): RunElement[] {
+  private getElementsGroup(currentElement: RunElement, bufElements: RunElement[]): RunElement[] {
     if (!currentElement) {
       return [];
     }
@@ -298,10 +278,7 @@ export class RunBuilderService {
   /**
    * Create a RunElement from a part info
    */
-  private getRunToolElement(
-    partInfo: RunPartInfo,
-    mapInfos: Map<string, RunPartInfo>
-  ): RunElement {
+  private getRunToolElement(partInfo: RunPartInfo, mapInfos: Map<string, RunPartInfo>): RunElement {
     const result: RunElement = {
       partInfo,
       mainConns: [],
@@ -359,10 +336,7 @@ export class RunBuilderService {
   /**
    * Create RunConn objects from connections
    */
-  private getRunToolConnections(
-    toolElement: RunElement,
-    connections: RunConnection[]
-  ): RunConn[] {
+  private getRunToolConnections(toolElement: RunElement, connections: RunConnection[]): RunConn[] {
     return connections.map((conn) => ({
       element: toolElement,
       connection: conn,
@@ -370,21 +344,14 @@ export class RunBuilderService {
     }));
   }
 
-  private getMainConnectionsForPart(
-    toolElement: RunElement
-  ): { mainConns: RunConn[]; branchConns: RunConn[] } {
+  private getMainConnectionsForPart(toolElement: RunElement): { mainConns: RunConn[]; branchConns: RunConn[] } {
     return {
-      mainConns: this.getRunToolConnections(
-        toolElement,
-        toolElement.partInfo.connections
-      ),
+      mainConns: this.getRunToolConnections(toolElement, toolElement.partInfo.connections),
       branchConns: [],
     };
   }
 
-  private getConnectionsForStraight(
-    toolElement: RunElement
-  ): { mainConns: RunConn[]; branchConns: RunConn[] } {
+  private getConnectionsForStraight(toolElement: RunElement): { mainConns: RunConn[]; branchConns: RunConn[] } {
     const mainConnections: RunConnection[] = [];
     const branchConnections: RunConnection[] = [];
 
@@ -402,21 +369,15 @@ export class RunBuilderService {
     };
   }
 
-  private getConnectionsForElbow(
-    toolElement: RunElement
-  ): { mainConns: RunConn[]; branchConns: RunConn[] } {
+  private getConnectionsForElbow(toolElement: RunElement): { mainConns: RunConn[]; branchConns: RunConn[] } {
     return this.getMainConnectionsForPart(toolElement);
   }
 
-  private getConnectionsForCap(
-    toolElement: RunElement
-  ): { mainConns: RunConn[]; branchConns: RunConn[] } {
+  private getConnectionsForCap(toolElement: RunElement): { mainConns: RunConn[]; branchConns: RunConn[] } {
     return this.getMainConnectionsForPart(toolElement);
   }
 
-  private getConnectionsForTee(
-    toolElement: RunElement
-  ): { mainConns: RunConn[]; branchConns: RunConn[] } {
+  private getConnectionsForTee(toolElement: RunElement): { mainConns: RunConn[]; branchConns: RunConn[] } {
     let mainConnections: RunConnection[] = [];
     let branchConnections: RunConnection[] = [];
 
@@ -480,9 +441,7 @@ export class RunBuilderService {
     };
   }
 
-  private getConnectionsForCross(
-    toolElement: RunElement
-  ): { mainConns: RunConn[]; branchConns: RunConn[] } {
+  private getConnectionsForCross(toolElement: RunElement): { mainConns: RunConn[]; branchConns: RunConn[] } {
     const mainConnections: RunConnection[] = [];
     const branchConnections: RunConnection[] = [];
     const conns = toolElement.partInfo.connections;
@@ -554,9 +513,7 @@ export class RunBuilderService {
       }
 
       started.otherElements = started.otherElements.filter((e) => buf.includes(e));
-      started.startedElements = started.startedElements.filter((e) =>
-        buf.includes(e.element)
-      );
+      started.startedElements = started.startedElements.filter((e) => buf.includes(e.element));
     }
 
     return result;
@@ -593,9 +550,7 @@ export class RunBuilderService {
       }
       // Secondary sort by connection size
       if (a.element.mainConns.length > 0 && b.element.mainConns.length > 0) {
-        const widthDiff =
-          b.element.mainConns[0].connection.width -
-          a.element.mainConns[0].connection.width;
+        const widthDiff = b.element.mainConns[0].connection.width - a.element.mainConns[0].connection.width;
         if (!BaseMath.isZero(widthDiff)) {
           return widthDiff;
         }
@@ -627,10 +582,7 @@ export class RunBuilderService {
     }
 
     // Single-connection cable trays
-    if (
-      element.partInfo.partType === 'cabletray' &&
-      element.partInfo.connections.length === 1
-    ) {
+    if (element.partInfo.partType === 'cabletray' && element.partInfo.connections.length === 1) {
       return {
         element,
         firstCon: undefined,
@@ -641,10 +593,7 @@ export class RunBuilderService {
     return undefined;
   }
 
-  private getFirstElement(
-    started: StartedElement[],
-    buf: RunElement[]
-  ): StartedElement | undefined {
+  private getFirstElement(started: StartedElement[], buf: RunElement[]): StartedElement | undefined {
     if (started.length > 0) {
       return started.shift();
     }
@@ -659,10 +608,7 @@ export class RunBuilderService {
     return undefined;
   }
 
-  private getBranchElement(
-    element: RunElement,
-    buf: RunElement[]
-  ): RunBranchElement | undefined {
+  private getBranchElement(element: RunElement, buf: RunElement[]): RunBranchElement | undefined {
     const bufIndex = buf.indexOf(element);
     if (bufIndex === -1) {
       return undefined;
@@ -722,4 +668,3 @@ export class RunBuilderService {
     return result;
   }
 }
-
