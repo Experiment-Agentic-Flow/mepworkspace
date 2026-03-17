@@ -18,17 +18,17 @@ jest.mock('./lib/components/bid-breakdown-definitions-grid/bid-breakdown-definit
   };
 });
 
-jest.mock('./lib/components/bid-breakdown-view-grid/bid-breakdown-view-grid.component', () => {
+jest.mock('./lib/components/bid-breakdown-grid/bid-breakdown-grid.component', () => {
   const { Component, Input } = require('@angular/core');
   @Component({
-    selector: 'mep-bid-breakdown-view-grid',
+    selector: 'mep-bid-breakdown-grid',
     template: '',
     standalone: true,
   })
-  class MockBidBreakdownViewGridComponent {
+  class MockBidBreakdownGridComponent {
     @Input() data: BidBreakdownView[];
   }
   return {
-    BidBreakdownViewGridComponent: MockBidBreakdownViewGridComponent,
+    BidBreakdownGridComponent: MockBidBreakdownGridComponent,
   };
 });

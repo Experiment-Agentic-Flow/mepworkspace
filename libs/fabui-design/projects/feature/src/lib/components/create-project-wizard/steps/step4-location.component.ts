@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 export interface LocationFormData {
   addressLine1?: string;
@@ -53,30 +54,26 @@ export class Step4LocationComponent implements OnInit {
     }
 
     // Emit value changes to parent
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(values => {
-        const formData: LocationFormData = {
-          addressLine1: values.addressLine1,
-          addressLine2: values.addressLine2,
-          city: values.city,
-          state: values.state,
-          postalCode: values.postalCode,
-        };
-        this.valueChange.emit(formData);
-      });
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((values) => {
+      const formData: LocationFormData = {
+        addressLine1: values.addressLine1,
+        addressLine2: values.addressLine2,
+        city: values.city,
+        state: values.state,
+        postalCode: values.postalCode,
+      };
+      this.valueChange.emit(formData);
+    });
 
     // Emit validity changes to parent
-    this.form.statusChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.validityChange.emit(this.form.valid);
-      });
+    this.form.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.validityChange.emit(this.form.valid);
+    });
   }
 
   // Methods
-  onFieldChange(field: string, event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+  onFieldChange(field: string, event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.patchValue({ [field]: value });
   }
 }
