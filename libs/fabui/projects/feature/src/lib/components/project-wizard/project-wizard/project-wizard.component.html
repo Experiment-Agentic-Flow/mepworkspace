@@ -44,6 +44,14 @@
                 </span>
               </button>
             </li>
+            @if (index >= 1 && index < steps.length - 1) {
+              <li class="wizard__step-item-connector"
+                [class.wizard__step-item-connector--active]="isStepActive(step.id)"
+                [class.wizard__step-item-connector--complete]="isStepCompleted(step.id)"
+              >
+                <span class="wizard__step-item-connector-line"></span>
+              </li>
+            }
           }
         </ol>
       </nav>
