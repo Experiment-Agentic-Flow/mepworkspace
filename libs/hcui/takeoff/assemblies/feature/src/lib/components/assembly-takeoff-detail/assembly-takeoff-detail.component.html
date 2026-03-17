@@ -26,7 +26,7 @@
       [isFocused]="true"
     ></mep-takeoff-measure>
 
-    @if (assemblyCategory === 'Specialized') {
+    @if (showParallelRuns) {
       <div class="parallel-runs-div">
         <label class="theme-input-label" data-test-label="parallelRuns">{{ t('parallelRuns') }}</label>
         <dx-number-box

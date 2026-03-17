@@ -437,22 +437,31 @@ describe('AssemblyTakeoffDetailComponent', () => {
   });
 
   describe('parallelRuns', () => {
-    it('should add the parallelRuns control for specialized assemblies', () => {
+    const setupParallelRunsFixture = (showParallelRuns: boolean) => {
       const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup([]);
       component.assemblyCategory = AssemblyCategory.Specialized;
+      component.showParallelRuns = showParallelRuns;
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.takeoffForm.contains('parallelRuns')).toBe(true);
+      return fixture;
+    };
+
+    it('should render the parallelRuns input when showParallelRuns is true', () => {
+      const fixture = setupParallelRunsFixture(true);
+
+      expect(fixture.debugElement.query(By.css("[data-test-input='parallelRuns']"))).toBeTruthy();
+    });
+
+    it('should not render the parallelRuns input when showParallelRuns is false', () => {
+      const fixture = setupParallelRunsFixture(false);
+
+      expect(fixture.debugElement.query(By.css("[data-test-input='parallelRuns']"))).toBeNull();
     });
 
     it('should sync parallelRuns from signal to form control', fakeAsync(() => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup([]);
-      component.assemblyCategory = AssemblyCategory.Specialized;
-      fixture.detectChanges();
+      const fixture = setupParallelRunsFixture(true);
 
       assemblyParallelRunsSignal.set(5);
       fixture.detectChanges();
@@ -462,11 +471,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
     }));
 
     it('should emit parallelRunsChanged when parallelRuns control changes to a valid value', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup([]);
-      component.assemblyCategory = AssemblyCategory.Specialized;
-      fixture.detectChanges();
+      const fixture = setupParallelRunsFixture(true);
       const assemblyFacade = TestBed.inject(AssemblyFacade);
 
       fixture.componentInstance.takeoffForm.controls.parallelRuns.setValue(3);
@@ -475,38 +480,12 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
 
     it('should remove parallelRuns control on destroy when present', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup([]);
-      component.assemblyCategory = AssemblyCategory.Specialized;
-      fixture.detectChanges();
+      const fixture = setupParallelRunsFixture(true);
       jest.spyOn(fixture.componentInstance.takeoffForm, 'removeControl').mockImplementation();
 
       fixture.destroy();
 
       expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('parallelRuns');
-    });
-
-    it('should not add the parallelRuns control for non-specialized assemblies', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup([]);
-      component.assemblyCategory = AssemblyCategory.Designation;
-      fixture.detectChanges();
-
-      expect(component.takeoffForm.contains('parallelRuns')).toBe(false);
-    });
-
-    it('should not dispatch parallelRunsChanged for non-specialized assemblies', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup([]);
-      component.assemblyCategory = AssemblyCategory.Designation;
-      fixture.detectChanges();
-      const assemblyFacade = TestBed.inject(AssemblyFacade);
-
-      expect(component.takeoffForm.contains('parallelRuns')).toBe(false);
-      expect(assemblyFacade.parallelRunsChanged).not.toHaveBeenCalled();
     });
   });
 

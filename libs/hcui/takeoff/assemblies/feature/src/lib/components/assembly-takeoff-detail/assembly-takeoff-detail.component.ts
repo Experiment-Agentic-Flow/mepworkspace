@@ -33,6 +33,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() assemblyCategory: AssemblyCategory;
   @Input() showDescription = true;
+  @Input() showParallelRuns = false;
   private isDestroyed$ = new Subject<void>();
   private initialItemId: string;
   private initialCatalog: string;
