@@ -55,6 +55,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
   userId: string;
+  useSummaryTotalCountForItemCount = false;
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
@@ -102,9 +103,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           filterOptions: this.filter,
         };
 
-        if (true) {
+        if (this.isDxLoaderReplacementEnabled()) {
+          this.useSummaryTotalCountForItemCount = false;
           this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
         } else {
+          this.useSummaryTotalCountForItemCount = true;
           this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
         }
       });
