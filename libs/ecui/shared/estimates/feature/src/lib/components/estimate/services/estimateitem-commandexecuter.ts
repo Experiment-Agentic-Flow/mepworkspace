@@ -278,7 +278,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             this.setUserAppData(event.repriceDetails.fieldNames);
 
             const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
-            repriceEstimateItem.applyRepicing(event.repriceDetails).subscribe((result) => {
+            repriceEstimateItem.applyRepricing(event.repriceDetails).subscribe((result) => {
               if (result) {
                 result.repricedItemIds.forEach((repricedItemId) => {
                   let estimateItem = result.estimateItems.find((x) => x.id === repricedItemId);
@@ -589,17 +589,17 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     }
 
     setUserAppData(fieldNames: string[]) {
-      if (!this.userAppData.value) {
-        this.userAppData.value = {};
-      }
+      const appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;
+      const repriceSettings = {
+        ...(appDataValue.reprice ?? {} as UserAppSettingsReprice),
+        selectedEstimateItemFieldNames: [...(fieldNames ?? [])],
+      } as UserAppSettingsReprice;
 
-      const appDataValue = this.userAppData.value as UserDataModelValue;
-      
-      if (!appDataValue.reprice) {
-          appDataValue.reprice = {} as UserAppSettingsReprice;
-      }
-      
-      appDataValue.reprice.selectedEstimateItemFieldNames = fieldNames ?? [];
+      this.userAppData.value = {
+        ...appDataValue,
+        reprice: repriceSettings,
+      } as UserDataModelValue;
+
       this.stateService.saveUserSettings(this.userAppData);
     }
 
