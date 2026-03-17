@@ -3,6 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
+import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 @Injectable()
 export class BulkEditFacade {
@@ -20,6 +21,9 @@ export class BulkEditFacade {
   bulkCablesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkCables);
   bulkCablesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkCablesLoaded);
 
+  // Row options
+  rowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectRowOptions);
+
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.
@@ -30,5 +34,17 @@ export class BulkEditFacade {
 
   getBulkCables(projectId: string) {
     this.store.dispatch(BulkEditActions.getBulkCables({ projectId }));
+  }
+
+  /**
+   * Request cable options for a specific row using its current state.
+   * The stateHash ensures we only call the API when the row state actually changed.
+   */
+  getRowCableOptionsWithCurrentState(projectId: string, cableId: string, stateHash: string, currentState: ViewCable) {
+    this.store.dispatch(BulkEditActions.getRowCableOptionsWithCurrentState({ projectId, cableId, stateHash, currentState }));
+  }
+
+  getRowOptionsForCable(cableId: string) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForCable(cableId));
   }
 }

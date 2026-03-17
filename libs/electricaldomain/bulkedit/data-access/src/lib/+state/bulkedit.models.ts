@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -26,6 +26,8 @@ export interface BulkEditColumnOptions {
   allowEditing?: boolean;
   allowFiltering?: boolean;
   allowSorting?: boolean;
+  sortOrder?: 'asc' | 'desc';
+  sortIndex?: number;
   visible?: boolean;
   cellTemplate?: string;
   editCellTemplate?: string;
@@ -36,6 +38,7 @@ export interface BulkEditColumnOptions {
   };
   validationRules?: any[];
   calculateCellValue?: (rowData: any) => any;
+  calculateDisplayValue?: (rowData: any) => string;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
 }
 
@@ -182,4 +185,17 @@ export interface DisplayableGroupedCablesSettings {
 
 export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string;
+}
+
+/**
+ * Cached cable options for a bulk-edit row.
+ * The stateHash is a fingerprint of the ViewCable currentState
+ * so we know when to re-fetch.
+ */
+export interface BulkEditCableRowOptions {
+  cableId: string;
+  stateHash: string;
+  options: CableOptions | null;
+  loading: boolean;
+  error?: string | null;
 }
