@@ -73,7 +73,7 @@
 .wizard__subtitle {
   font-size: 0.875rem;
 	margin: 0;
-	color: var(--modus-wc-color-gray-3);
+	color: var(--fab-color-text-tertiary);
   @media (max-width: 768px) {
     display: none;
   }
@@ -116,7 +116,7 @@
 	flex: 1;
 	height: 0.5rem;
 	border-radius: 999px;
-	background-color: var(--modus-wc-color-gray-2);
+	background-color: var(--fab-color-surface-secondary);
 	overflow: hidden;
 }
 
@@ -124,13 +124,13 @@
 	display: block;
 	height: 100%;
 	border-radius: inherit;
-  background-image: linear-gradient(90deg, var(--modus-wc-color-primary), var(--modus-wc-color-primary));
+  background-image: linear-gradient(90deg, var(--fab-color-interactive-primary), var(--fab-color-interactive-primary));
 	transition: width 200ms ease-in-out;
 }
 
 .wizard__progress-label {
 	font-size: 0.875rem;
-	color: var(--modus-wc-color-gray-3);
+	color: var(--fab-color-text-tertiary);
   @media (max-width: 768px) {
     display: none;
   }
@@ -206,29 +206,29 @@
 	padding: 0.5rem 0.25rem;
 	border-radius: 0.75rem;
 	background-color: transparent;
-	color: var(--modus-wc-color-base-content);
+	color: var(--fab-color-text-primary);
 	text-align: left;
 	transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .wizard__step-button:focus, .wizard__step-button:hover, .wizard__step-button:active {
   border: none;
-	outline: 0px solid var(--modus-wc-color-primary);
+	outline: 0px solid var(--fab-color-interactive-primary);
 	outline-offset: 0px;
 }
 
 .wizard__step-button:focus-visible {
-	outline: 0px solid var(--modus-wc-color-primary);
+	outline: 0px solid var(--fab-color-interactive-primary);
 	outline-offset: 0px;
 }
 
 .wizard__step-button--active {
-	border-color: var(--modus-wc-color-primary);
+	border-color: var(--fab-color-interactive-primary);
 	/*background-color: #dcedf9;*/
 }
 
 .wizard__step-button--complete {
-	border-color: var(--modus-wc-color-success);
+	border-color: var(--fab-color-status-success);
 }
 
 .wizard__step-button:disabled {
@@ -245,8 +245,8 @@
   min-width: 2.5rem;
   min-height: 2.5rem;
 	border-radius: 999px;
-	background-color: var(--modus-wc-color-primary);
-	color: var(--modus-wc-color-base-100);
+	background-color: var(--fab-color-interactive-primary);
+	color: var(--fab-color-surface-primary);
 	font-weight: 600;
 }
 
@@ -287,7 +287,7 @@
 .wizard__step-description {
   display:none;
 	font-size: 0.8125rem;
-	color: var(--modus-wc-color-gray-3);
+	color: var(--fab-color-text-tertiary);
   white-space: preserve nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -295,7 +295,7 @@
 }
 
 .wizard__step-button--complete .wizard__step-index {
-	background-color: var(--modus-wc-color-success);
+	background-color: var(--fab-color-status-success);
 }
 
 
