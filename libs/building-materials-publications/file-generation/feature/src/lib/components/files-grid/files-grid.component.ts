@@ -10,7 +10,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesGridComponent {
-  files = input<{ items: any[]; totalItems: number }>();
+  files = input<any[]>();
 
   constructor() {}
 
