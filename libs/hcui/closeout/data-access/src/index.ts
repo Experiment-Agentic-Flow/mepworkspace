@@ -18,3 +18,5 @@ export * from './lib/+state/closeout-quotes/closeout-quotes.facade';
 export * from './lib/services/closeout-quotes.service';
 
 export * from './lib/utils/signed-decimal.pipe';
+
+export * from './lib/reports/quotation-report-setup.service';
