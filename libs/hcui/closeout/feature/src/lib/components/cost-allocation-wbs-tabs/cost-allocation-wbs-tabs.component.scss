@@ -58,14 +58,14 @@
     border-bottom: 0 !important;
   }
 
-  .dx-command-select {
-    width: 50px;
-    min-width: 50px;
-    max-width: 50px;
-  }
+  .dx-data-row td:first-child,
+  .dx-header-row td:first-child {
+    padding: 0;
+    text-overflow: clip;
 
-  .dx-data-row td:first-child {
-    padding-right: 0;
+    &::before {
+      display: none;
+    }
   }
 
   .dx-scrollable-scrollbars-alwaysvisible > .dx-scrollable-wrapper > .dx-scrollable-container > .dx-scrollable-content {
