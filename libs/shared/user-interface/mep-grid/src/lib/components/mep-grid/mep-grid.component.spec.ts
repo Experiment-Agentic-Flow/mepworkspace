@@ -1174,6 +1174,26 @@ describe('MEPGridComponent', () => {
 
         expect(component.totalItemsCount()).toEqual(10);
       });
+
+      it('should set totalItemsCount from summary count when useSummaryTotalCount is enabled', () => {
+        component.gridOptions.showSelectedItemsCount = true;
+        component.gridOptions.useSummaryTotalCount = true;
+        component.gridOptions.summary = {
+          totalItems: [{ column: 'id', summaryType: 'count' }],
+        } as any;
+
+        const contentReadyEvent = {
+          element: { offsetHeight: 500 },
+          component: {
+            getTotalSummaryValue: jest.fn().mockReturnValue(7),
+            updateDimensions: jest.fn(),
+          },
+        };
+
+        component.onGridContentReady(contentReadyEvent);
+
+        expect(component.totalItemsCount()).toEqual(7);
+      });
     });
 
     describe('onToolbarItemClicked', () => {
@@ -1848,6 +1868,28 @@ describe('MEPGridComponent', () => {
 
         expect(component.itemCount()).toEqual(5);
         expect(component.totalItemsCount()).toEqual(5);
+      });
+
+      it('should ignore datasource totalCount updates when useSummaryTotalCount is enabled', () => {
+        const dataSource = new DataSource([]);
+        let dataSourceDataChangedCallBack;
+        dataSource.on = jest
+          .fn()
+          .mockName('on')
+          .mockImplementation((eventName, eventCallBack) => {
+            dataSourceDataChangedCallBack = eventCallBack;
+          });
+        jest.spyOn(dataSource, 'totalCount').mockReturnValue(5);
+
+        component.gridOptions.dataSource = dataSource;
+        component.gridOptions.useSummaryTotalCount = true;
+        fixture.detectChanges();
+
+        dataSourceDataChangedCallBack();
+        fixture.detectChanges();
+
+        expect(component.itemCount()).toEqual(0);
+        expect(component.totalItemsCount()).toEqual(0);
       });
 
       it('should show when the custom store finishes loading and has NO data', () => {

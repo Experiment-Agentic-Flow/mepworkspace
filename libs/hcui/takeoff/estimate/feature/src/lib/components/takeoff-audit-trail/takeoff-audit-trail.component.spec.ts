@@ -139,6 +139,7 @@ describe('TakeoffAuditTrailComponent', () => {
     const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const testComponent = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
@@ -148,7 +149,8 @@ describe('TakeoffAuditTrailComponent', () => {
         estimateId: estimateId,
       },
     };
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(testComponent.auditTrail, expectedRequestOptions);
+    expect(testComponent.useSummaryTotalCountForItemCount).toBe(true);
   });
 
   describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
@@ -181,6 +183,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
         estimateId
       );
+      expect(testComponent.useSummaryTotalCountForItemCount).toBe(false);
     });
   });
 

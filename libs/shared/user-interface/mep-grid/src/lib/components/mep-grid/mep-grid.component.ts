@@ -402,9 +402,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    // if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems && this.totalItemsCount() === -1) {
-    //   this.itemCount$.next(event.component.getTotalSummaryValue('count'));
-    // }
+    this.updateTotalItemsCountFromSummary(event);
     if (this.gridOptions.showFiltersCount) {
       this.updateFiltersCount();
     }
@@ -784,19 +782,39 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     return typeof totalCount === 'number' && Number.isFinite(totalCount) && totalCount >= 0;
   }
 
+  private shouldUseSummaryTotalCount(): boolean {
+    return !!this.gridOptions?.useSummaryTotalCount;
+  }
+
+  private updateTotalItemsCountFromSummary(event: any): void {
+    if (
+      !this.shouldUseSummaryTotalCount() ||
+      !this.gridOptions.showSelectedItemsCount ||
+      !this.gridOptions.summary?.totalItems?.length
+    ) {
+      return;
+    }
+
+    const summaryCount = event?.component?.getTotalSummaryValue?.('count');
+    if (this.isValidTotalCount(summaryCount)) {
+      this.itemCount$.next(summaryCount);
+    }
+  }
+
   private initializeItemCount(dataSource) {
     if (dataSource instanceof DataSource) {
       if (!this.subscribedDataSources.has(dataSource)) {
         dataSource.on('changed', () => {
-          const totalCount = dataSource.totalCount();
+          if (this.shouldUseSummaryTotalCount()) {
+            return;
+          }
 
-          if (this.isValidTotalCount(totalCount)) {
-            if (totalCount === 0) {
+          const totalCount = dataSource.totalCount();
+            if (totalCount <= 0) {
               return;
             }
 
             this.itemCount$.next(totalCount);
-          }
         });
 
         this.subscribedDataSources.add(dataSource);
@@ -805,6 +823,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       const store = typeof dataSource.store === 'function' ? dataSource.store() : null;
       if (store && typeof store.on === 'function' && !this.subscribedStores.has(store)) {
         store.on('loaded', (loadResult: { totalCount?: number }) => {
+          if (this.shouldUseSummaryTotalCount()) {
+            return;
+          }
+
           const totalCount = loadResult?.totalCount;
           if (this.isValidTotalCount(totalCount)) {
             this.itemCount$.next(totalCount);
@@ -819,6 +841,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     if (dataSource instanceof CustomStore) {
       dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
+        if (this.shouldUseSummaryTotalCount()) {
+          return;
+        }
+
         const totalCount = e?.totalCount;
         if (this.isValidTotalCount(totalCount)) {
           this.itemCount$.next(totalCount);
