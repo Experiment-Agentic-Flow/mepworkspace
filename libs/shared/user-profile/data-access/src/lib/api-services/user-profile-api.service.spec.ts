@@ -1,0 +1,42 @@
+import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { UserProfileApiService } from './user-profile-api.service';
+import { UserProfile } from '@hcworkspace/shared/user-profile/model';
+import { UserProfileFacade } from '../+state/user-profile.facade';
+
+describe('UserProfileApiService', () => {
+  let service: UserProfileApiService;
+  let mockFacade: jest.Mocked<UserProfileFacade>;
+
+  const mockUserProfile: UserProfile = {
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john.doe@example.com',
+    profilePictureUrl: 'https://example.com/profile.jpg',
+    accountId: '123',
+    accountName: 'Test Account',
+  };
+
+  beforeEach(() => {
+    mockFacade = {
+      profile: signal<UserProfile>(mockUserProfile),
+    } as any;
+
+    TestBed.configureTestingModule({
+      providers: [UserProfileApiService, { provide: UserProfileFacade, useValue: mockFacade }],
+    });
+
+    service = TestBed.inject(UserProfileApiService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('profile', () => {
+    it('should expose profile signal from facade', () => {
+      expect(service.profile).toBe(mockFacade.profile);
+      expect(service.profile()).toEqual(mockUserProfile);
+    });
+  });
+});
