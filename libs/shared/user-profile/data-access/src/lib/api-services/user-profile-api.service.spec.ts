@@ -1,8 +1,8 @@
-import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { UserProfileApiService } from './user-profile-api.service';
+import { TestBed } from '@angular/core/testing';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 import { UserProfileFacade } from '../+state/user-profile.facade';
+import { UserProfileApiService } from './user-profile-api.service';
 
 describe('UserProfileApiService', () => {
   let service: UserProfileApiService;
