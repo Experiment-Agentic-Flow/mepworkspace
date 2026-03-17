@@ -1,4 +1,4 @@
-/* 
+/*
  * Fix FormattingSettings styling when embedded in FAB UI (Corsa)
  * The FormattingSettings component uses Tailwind utility classes that are being
  * overridden by Corsa's global CSS. This file restores the intended layout.
@@ -49,7 +49,7 @@
     font-size: 13px !important;
     line-height: 1.5 !important;
     color: #252a2e !important;
-    background-color: var(--fab-color-text-inverse) !important;
+    background-color: #fff !important;
     border: 1px solid #cbcdd6 !important;
     border-radius: 4px !important;
     box-sizing: border-box !important;
@@ -101,4 +101,3 @@
     flex: 0 0 50% !important;
   }
 }
-
