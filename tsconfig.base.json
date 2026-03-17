@@ -947,6 +947,7 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
+      "@hcworkspace/shared/user-profile/api": ["libs/shared/user-profile/api/src/index.ts"],
       "@hcworkspace/shared/user-profile/model": ["libs/shared/user-profile/model/src/index.ts"],
       "@hcworkspace/shared/user-profile/data-access": ["libs/shared/user-profile/data-access/src/index.ts"],
       "@hcworkspace/shared/user-profile/feature": ["libs/shared/user-profile/feature/src/index.ts"],

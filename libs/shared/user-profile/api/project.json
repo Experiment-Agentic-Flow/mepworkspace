@@ -1,0 +1,8 @@
+{
+  "name": "shared-user-profile-api",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/user-profile/api/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:api"]
+}
