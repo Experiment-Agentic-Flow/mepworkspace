@@ -7,3 +7,86 @@
 @import 'trimbleThemes/libraries/devextreme-overrides/dx-list-overrides.scss';
 
 @import '../styles/variables.scss';
+
+.dx-datagrid {
+  color: $col_neutral_gray_10;
+
+  div.dx-datagrid-headers,
+  .dx-datagrid-table .dx-row > td,
+  &.dx-gridbase-container div.dx-datagrid-headers {
+    border: none !important;
+  }
+
+  .dx-datagrid-headers .dx-header-row {
+    height: 48px;
+  }
+
+  tr.dx-row.dx-data-row {
+    border-color: $col_neutral_gray_0;
+  }
+
+  .dx-datagrid-headers {
+    .dx-datagrid-content {
+      .dx-datagrid-table {
+        .dx-header-row {
+          background: $col_neutral_gray_light;
+          border-top: 1px solid $col_neutral_gray_0;
+          border-left: 1px solid $col_neutral_gray_0;
+          border-right: 1px solid $col_neutral_gray_0;
+
+          td[role='gridcell'] {
+            border-left: 1px solid $col_neutral_gray_0;
+          }
+
+          td[role='columnheader'],
+          td[role='gridcell'] {
+            background: $col_neutral_gray_light;
+            border-top: none;
+
+            .dx-datagrid-text-content {
+              background: $col_neutral_gray_light;
+              color: $col_neutral_gray_10;
+              font-size: 14px;
+              font-weight: 600;
+              margin-top: 0;
+              height: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .dx-datagrid-rowsview {
+    border-top: none;
+    .dx-datagrid-content {
+      .dx-datagrid-table {
+        .dx-row {
+          border-left: 1px solid $col_neutral_gray_0;
+          border-right: 1px solid $col_neutral_gray_0;
+
+          &.dx-data-row {
+            color: $col_neutral_gray_10;
+            border-bottom: 1px solid $col_neutral_gray_0;
+
+            .dx-command-edit {
+              border-left: 1px solid $col_neutral_gray_0;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .dx-datagrid-content tr.dx-data-row:hover td {
+    div.dx-template-wrapper {
+      background-color: $col_neutral_gray_0 !important;
+    }
+
+    background-color: $col_neutral_gray_0 !important;
+  }
+
+  .dx-datagrid-pager {
+    border-top: 0;
+  }
+}
