@@ -411,7 +411,7 @@ describe('EstimateItemCommandExecuter', () => {
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       })
     );
-    const data = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: ["test"] }
+    const data = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: ["test"] }
     subject.getUserAppData(data);
 
     spy.and.returnValue(of(undefined));
