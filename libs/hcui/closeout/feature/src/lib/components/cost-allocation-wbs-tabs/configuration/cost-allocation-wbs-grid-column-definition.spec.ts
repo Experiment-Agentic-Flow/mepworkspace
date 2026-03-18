@@ -184,6 +184,41 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
           expect(rule.type).toBe('range');
         });
       });
+
+      describe('customizeText', () => {
+        let translocoService: TranslocoService;
+
+        beforeEach(() => {
+          translocoService = TestBed.inject(TranslocoService);
+          jest.spyOn(translocoService, 'translate').mockReturnValue('Multiple Values');
+        });
+
+        [null, undefined].forEach((value) => {
+          it(`should return translated multipleValues message when value is ${value}`, () => {
+            const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+            const result = col.customizeText!({ value, valueText: '' });
+
+            expect(result).toBe('Multiple Values');
+          });
+        });
+
+        it('should return valueText when value is a number', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+          const result = col.customizeText!({ value: 50, valueText: '50.000' });
+
+          expect(result).toBe('50.000');
+        });
+
+        it('should return valueText when value is 0', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+          const result = col.customizeText!({ value: 0, valueText: '0.000' });
+
+          expect(result).toBe('0.000');
+        });
+      });
     });
 
     describe('allocatedCost column', () => {

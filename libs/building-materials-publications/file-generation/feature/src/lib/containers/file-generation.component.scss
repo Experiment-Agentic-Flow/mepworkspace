@@ -12,6 +12,7 @@
 
   .file-generation-header {
     display: flex;
+    align-items: center;
 
     .file-generation-titles {
       display: flex;
@@ -41,6 +42,7 @@
 
   .file-generation-content {
     height: 100%;
+    margin-top: 16px;
   }
 
   .no-files-message {
