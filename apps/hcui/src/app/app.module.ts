@@ -124,7 +124,7 @@ import {
   SharedLegacyUtilsCommonModule,
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
-import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { AptrinsicService, SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
@@ -144,6 +144,7 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
+
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
@@ -152,16 +153,17 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { UserProfileFeatureConfig, provideUserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoScope, provideTransloco } from '@jsverse/transloco';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { Action, Store, StoreModule } from '@ngrx/store';
+import { Action, StoreModule } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
@@ -230,7 +232,6 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -247,29 +248,34 @@ const providers: EnvironmentProviders | Provider = [
   },
   {
     provide: LOGGER_CONFIG,
-    useFactory: () => ({
-      error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
-        try {
-          if (err instanceof Error) {
-            err.name = message;
-          } else if (err) {
-            err = new Error(JSON.stringify(err));
-            err.name = message;
-          } else {
-            err = new Error(message);
+    useFactory: () => {
+      const aptrinsicService = inject(AptrinsicService);
+
+      return {
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
           }
-
-          console.error(message, err, extra);
-
-          LogRocket.captureException(err, { extra });
-        } catch (e) {
-          console.error(e);
-        }
-      },
-      track: (eventName: string, properties: Record<string, any>) => {
-        LogRocket.track(eventName, properties);
-      },
-    }),
+        },
+        track: (eventName: string, properties: Record<string, any>) => {
+          LogRocket.track(eventName, properties);
+          aptrinsicService.aptrinsicTrack(eventName, properties);
+        },
+      };
+    },
   },
   { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
