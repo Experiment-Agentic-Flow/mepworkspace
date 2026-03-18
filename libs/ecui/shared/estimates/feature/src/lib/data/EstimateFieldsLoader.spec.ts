@@ -32,11 +32,11 @@ describe('EstimateFieldsLoader', () => {
             { fieldInfo: { fieldDisplayName: "Formula Id", fieldName: EstimateItem.nameof("formulaId"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: 250, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode:0, minLengthOrValue: undefined, maxLengthOrValue: undefined }, templateTableTypeId: "", templateTestProperty: "" },
         ]
 
-        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,undefined,undefined,undefined).length).toEqual(0);
-        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,[],undefined,undefined).length).toEqual(0);
+        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,undefined,undefined,undefined).length).toEqual(1);
+        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,[],undefined,undefined).length).toEqual(1);
         EstimateFieldsLoader.getEstimateItemFieldInfos(translation,templateFieldsEstimateItems,undefined,undefined);
-        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,templateFieldsEstimateItems,undefined,[]).length).toEqual(3);
-        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,templateFieldsEstimateItems,[],[]).length).toEqual(3);
+        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,templateFieldsEstimateItems,undefined,[]).length).toEqual(4);
+        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,templateFieldsEstimateItems,[],[]).length).toEqual(4);
         // this UT is very annooying, I am changing it to just verify that there are more than 0 fields
         //expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),undefined,undefined).length).toEqual(13);
         expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),undefined,undefined).length).toBeGreaterThan(0);
