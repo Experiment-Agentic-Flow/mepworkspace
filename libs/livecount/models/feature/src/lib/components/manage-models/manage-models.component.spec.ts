@@ -13,7 +13,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal, provide
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { FeatureFlags } from '../../../../../models-flags';
+import { FeatureFlags } from '@hcworkspace/livecount/models/model';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { SelectModelComponent } from './select-model/select-model.component';
