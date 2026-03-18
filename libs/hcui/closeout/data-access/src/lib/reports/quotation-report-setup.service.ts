@@ -15,8 +15,7 @@ import { BreakdownType } from '../models/breakdown';
 const QUOTATION_REPORT_ENDPOINT = '/quotation/quotationEmbedConfig';
 /**
  * Concrete ReportEmbedSetupService for the quotation report.
- * NOT providedIn root — provided per-route via app-routing providers[].
- * Reads CloseoutFacade.finalPricing$ directly; no pre-navigation state copy needed.
+ * NOT providedIn root — provided per-route via app-routing providers[]. 
  */
 @Injectable()
 export class QuotationReportSetupService extends ReportEmbedSetupService {
