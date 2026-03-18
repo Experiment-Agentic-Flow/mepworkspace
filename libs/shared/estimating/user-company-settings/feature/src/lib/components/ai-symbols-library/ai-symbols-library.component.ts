@@ -21,33 +21,39 @@ export class AISymbolsLibraryComponent {
     this.autocountApi.loadAISymbols();
 
     effect(() => {
-      const aiSymbols = this.autocountApi.AISymbols().map((sb) => ({ ...sb })); // create a clone for
+      const cloneAISymbols = this.autocountApi.AISymbols().map((sb) => ({ ...sb })); // create a clone for
 
-      aiSymbols.forEach((symbol) => {
-        symbol.category = symbol.category || ScheduleCategory.Uncategorized;
+      const aiSymbolsWithCategoryLabel: (AISymbol & { categoryLabel: string })[] = cloneAISymbols.map((sb) => {
+        sb.category = sb.category || ScheduleCategory.Uncategorized;
+        // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
+        // Squash here for grouping purposes while maintaining compatibility with both enums
+        if (sb.category === ScheduleCategory.SwitchesAndSensors) {
+          sb.category = AutocountAICategory.SwitchesAndSensors;
+        }
+
+        if (sb.category === ScheduleCategory.OutletsAndReceptacles) {
+          sb.category = AutocountAICategory.OutletsAndReceptacles;
+        }
+
+        const symbolWithCategoryLabel: AISymbol & { categoryLabel: string } = {
+          ...sb,
+          categoryLabel: this.getCategoryLabel(sb.category),
+        };
+
+        return symbolWithCategoryLabel;
       });
 
-      this.groupAISymbols(aiSymbols);
+      this.groupAISymbols(aiSymbolsWithCategoryLabel);
     });
   }
 
-  groupAISymbols(aiSymbols: AISymbol[]) {
+  groupAISymbols(aiSymbols: (AISymbol & { categoryLabel: string })[]) {
     const sortedSymbols = sortBy(aiSymbols, [
-      (doc) => this.padNumbersWithZeros(doc.category),
+      (doc) => this.padNumbersWithZeros(doc.categoryLabel),
       (doc) => this.padNumbersWithZeros(doc.name),
     ]);
 
     this.aiSymbolsByCategory = sortedSymbols.reduce((acc, symbol) => {
-      // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
-      // Squash here for grouping purposes while maintaining compatibility with both enums
-      if (symbol.category === ScheduleCategory.SwitchesAndSensors) {
-        symbol.category = AutocountAICategory.SwitchesAndSensors;
-      }
-
-      if (symbol.category === ScheduleCategory.OutletsAndReceptacles) {
-        symbol.category = AutocountAICategory.OutletsAndReceptacles;
-      }
-
       const category = acc.find((c) => c.category === symbol.category);
 
       if (category) {
@@ -60,7 +66,7 @@ export class AISymbolsLibraryComponent {
       } else {
         acc.push({
           category: symbol.category,
-          categoryLabel: this.getCategoryLabel(symbol.category),
+          categoryLabel: symbol.categoryLabel,
           symbolsByName: [{ name: symbol.name, symbols: [symbol] }],
         });
       }
