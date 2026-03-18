@@ -104,10 +104,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
 
         if (this.isDxLoaderReplacementEnabled()) {
-          this.useSummaryTotalCountForItemCount = false;
           this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
         } else {
-          this.useSummaryTotalCountForItemCount = true;
           this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
         }
       });

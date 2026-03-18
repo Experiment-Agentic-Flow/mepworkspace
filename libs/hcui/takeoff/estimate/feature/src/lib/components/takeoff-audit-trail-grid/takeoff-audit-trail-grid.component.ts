@@ -141,24 +141,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
   private readonly userSettingsApi = inject(UserSettingsApi);
-  private _useSummaryTotalCountForItemCount = false;
-
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
 
-  @Input()
-  set useSummaryTotalCountForItemCount(value: boolean) {
-    this._useSummaryTotalCountForItemCount = !!value;
-
-    if (this.gridOptions) {
-      this.gridOptions.useSummaryTotalCount = this._useSummaryTotalCountForItemCount;
-    }
-  }
-
-  get useSummaryTotalCountForItemCount(): boolean {
-    return this._useSummaryTotalCountForItemCount;
-  }
 
   @Input() hasGraphicalTakeoff: boolean = false;
   @Output() selectedItemId = new EventEmitter<string>();
@@ -281,7 +267,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
-    this.gridOptions.useSummaryTotalCount = this.useSummaryTotalCountForItemCount;
     this.gridOptions.showFiltersCount = true;
     this.gridOptions.syncLookupFilterValues = false;
     this.gridOptions.onContentReady = (event) => {
