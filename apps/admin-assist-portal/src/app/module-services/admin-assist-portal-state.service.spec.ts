@@ -4,6 +4,7 @@ import { AdminAssistFacade } from '../+state/admin-assist/admin-assist.facade';
 import { AdminAssistPortalStateService } from './admin-assist-portal-state.service';
 import * as AdminAssistActions from '../+state/admin-assist/admin-assist.actions';
 import * as ErpRegistrationActions from '../+state/erp-registration/erp-registration.actions';
+import * as DistributorOnboardingActions from '../+state/distributor-onboarding/distributor-onboarding.actions';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SummaryCounters } from '../models/admin-assist-service/responses/summary-counters.model';
 import { DistributorSummary } from '../models/admin-assist-service/responses/distributor-summary.model';
@@ -19,6 +20,7 @@ import { ToastMessageFacade } from '../+state/toast-message/toast-message.facade
 import { PricingConfiguration } from '../models/erp-registration-service/responses/pricing-configuration.model';
 import { DistributorErpRegistration } from '../models/erp-registration-service/responses/distributor-erp-registration.model';
 import { ErpRegistrationFacade } from '../+state/erp-registration/erp-registration.facade';
+import { DistributorOnboardingFacade } from '../+state/distributor-onboarding/distributor-onboarding.facade';
 
 describe('AdminAssistPortalStateService', () => {
   let mockDistributorSummary = {
@@ -124,6 +126,20 @@ describe('AdminAssistPortalStateService', () => {
       getDistributorErpRegistration: jest.fn()
     };
 
+    const distributorOnboardingFacadeStub = {
+      get isCreateIntegrationFailure$() {
+        return of(new DistributorOnboardingActions.CreateIntegrationFailure({ error: 'error' }));
+      },
+      get isCreateIntegrationSuccess$() {
+        return of(new DistributorOnboardingActions.CreateIntegrationSuccess(undefined));
+      },
+      get openCreateIntegrationModal$() {
+        return of(new DistributorOnboardingActions.OpenCreateIntegrationModal(undefined));
+      },
+      createIntegration: jest.fn(),
+      openCreateIntegrationModal: jest.fn()
+    };
+
     const mepAuthenticationFacadeStub = {
       get userName$() {
         return of('John Doe');
@@ -155,6 +171,7 @@ describe('AdminAssistPortalStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub },
         { provide: LoginOrchestrationFacade, useFactory: () => loginOrchestrationFacadeStub },
         { provide: ErpRegistrationFacade, useFactory: () => erpRegistrationFacadeStub },
+        { provide: DistributorOnboardingFacade, useFactory: () => distributorOnboardingFacadeStub }
       ],
     });
   });
@@ -271,6 +288,36 @@ describe('AdminAssistPortalStateService', () => {
     expect(emits[0]).toEqual(action);
   });
 
+  it('should emit CreateIntegrationFailure action', () => {
+    const emits = [];
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    const action = new DistributorOnboardingActions.CreateIntegrationFailure({ error: 'error' });
+
+    subject.isCreateIntegrationFailure$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(action);
+  });
+
+  it('should emit CreateIntegrationSuccess action', () => {
+    const emits = [];
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    const action = new DistributorOnboardingActions.CreateIntegrationSuccess(undefined);
+
+    subject.isCreateIntegrationSuccess$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(action);
+  });
+
+  it('should emit OpenCreateIntegrationModal action', () => {
+    const emits = [];
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    const action = new DistributorOnboardingActions.OpenCreateIntegrationModal(undefined);
+
+    subject.openCreateIntegrationModal$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(action);
+  });
+
   it('should call showSpinner operation from SpinnerFacade', () => {
     const spinnerFacade = TestBed.inject(SpinnerFacade);
     jest.spyOn(spinnerFacade, 'showSpinner');
@@ -365,5 +412,25 @@ describe('AdminAssistPortalStateService', () => {
     subject.searchDistributorBranches(undefined);
 
     expect(adminAssistFacade.searchDistributorBranches).toHaveBeenCalled();
+  });
+
+  it('should call openCreateIntegrationModal operation from DistributorOnboardingFacade', () => {
+    const distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
+    jest.spyOn(distributorOnboardingFacade, 'openCreateIntegrationModal');
+
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    subject.openCreateIntegrationModal(undefined);
+
+    expect(distributorOnboardingFacade.openCreateIntegrationModal).toHaveBeenCalledWith(undefined);
+  });
+
+  it('should call createIntegration operation from DistributorOnboardingFacade', () => {
+    const distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
+    jest.spyOn(distributorOnboardingFacade, 'createIntegration');
+
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    subject.createIntegration(undefined);
+
+    expect(distributorOnboardingFacade.createIntegration).toHaveBeenCalledWith(undefined);
   });
 });

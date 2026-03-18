@@ -1,0 +1,56 @@
+<div class="section-card">
+  <div class="section-header">
+    <div class="section-title-group">
+      <h2 class="section-title">Issues</h2>
+      @if (issues().length > 0) {
+        <modus-wc-badge color="secondary" size="sm">
+          {{ issues().length }}
+        </modus-wc-badge>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton-card"></div>
+      }
+    </div>
+  } @else {
+    <div class="issue-list">
+      @for (issue of issues(); track issue.id) {
+        <div class="issue-card" [style.border-left-color]="priorityConfig[issue.priority].borderColor">
+          <div class="issue-card-header">
+            <modus-wc-icon
+              [name]="priorityConfig[issue.priority].icon"
+              decorative
+              size="xs"
+              [style.--modus-wc-icon-color]="priorityConfig[issue.priority].borderColor"
+            >
+            </modus-wc-icon>
+            <span class="issue-priority-label" [style.color]="priorityConfig[issue.priority].borderColor">
+              {{ priorityConfig[issue.priority].label | uppercase }}:
+            </span>
+            <span class="issue-title">{{ issue.title }}</span>
+          </div>
+          <div class="issue-meta">
+            <span class="issue-project">{{ issue.projectName }}</span>
+            @if (issue.dueDate) {
+              <span class="issue-date" [class.overdue]="isOverdue(issue)">
+                @if (isOverdue(issue)) {
+                  <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+                }
+                Due {{ issue.dueDate | date: 'MMM d' }}
+              </span>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <modus-wc-icon name="check_circle" decorative size="lg"></modus-wc-icon>
+          <p>No issues found</p>
+        </div>
+      }
+    </div>
+  }
+</div>

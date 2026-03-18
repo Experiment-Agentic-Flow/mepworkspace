@@ -54,6 +54,14 @@ export class CostAllocationGridConfig {
           return this.customLoad(this.costAllocationGrid_settingsKey);
         },
       },
+      summary: {
+        totalItems: [
+          {
+            column: 'id',
+            summaryType: 'count',
+          },
+        ],
+      },
       noDataInfoGraphic: {
         imageSrc: '',
         title: this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataTitle'),
