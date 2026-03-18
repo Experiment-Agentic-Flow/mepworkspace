@@ -152,6 +152,15 @@ export class ProjectEditorComponent {
         this.project.set(updated);
         this.draft.set({ ...updated });
       });
+
+    this.projectsFacade.deleteProjectSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((action) => {
+        if (!action?.id || action.id !== this.projectId()) {
+          return;
+        }
+        this.router.navigate(['/projects']);
+      });
   }
 
   onTabChange(tabId: ProjectEditorTabId): void {
@@ -199,7 +208,6 @@ export class ProjectEditorComponent {
     if (!id) {
       return;
     }
-    const request = this.buildUpdateRequest(this.project(), this.draft());
     this.projectsFacade.deleteProject(id, 'projects.project-delete');
   }
 
