@@ -4,24 +4,34 @@ import { Guid } from 'guid-typescript';
 import { AddModelDetails, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { filter, firstValueFrom, map, Subject, take, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, Subject, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
+import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
+import { DxPopupModule } from 'devextreme-angular';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { SelectModelComponent } from './select-model/select-model.component';
+import { SelectModelItemTypesComponent } from './select-item-types/select-model-item-types.component';
 
 @Component({
   selector: 'mep-manage-models',
+  standalone: true,
   templateUrl: './manage-models.component.html',
   styleUrls: ['./manage-models.component.scss'],
   providers: [AddModelDialogService],
-  standalone: false,
+  imports: [
+    DxPopupModule,
+    TranslocoDirective,
+    SelectModelComponent,
+    SelectModelItemTypesComponent,
+  ],
 })
 export class ManageModelsComponent implements OnDestroy {
-  @Input() isAddNewVersion = false; 
-  @Input() modelName: string; 
+  @Input() isAddNewVersion = false;
+  @Input() modelName: string;
   @Output() close = new EventEmitter();
   selectedItemTypes: ItemType[] = [];
   isMetricJob: boolean = false;
@@ -82,21 +92,28 @@ export class ManageModelsComponent implements OnDestroy {
 
   onItemTypesSelected(itemTypes: ItemType[]): void {
     this.selectedItemTypes = [...itemTypes];
-    
+
   }
 
+  /**
+   * Handles the confirmation action for adding a model or new version.
+   * 
+   * - **Add Model Mode**: Processes and adds the selected model with item types
+   * - **Add New Version Mode**: Currently closes the dialog (functionality is work-in-progress)
+   * 
+   * @note The "Add New Version" feature is intentionally incomplete and will be implemented in a future sprint.
+   * @todo Implement version creation logic (validation, file upload, version history update)
+   */
   async onAddModel(): Promise<void> {
     // For Add New Version mode: just close the dialog (actual functionality will be implemented later)
-    if (this.isAddNewVersion) {
-      this.emitClose();
-      return;
-    }
 
     // For Add Model mode: process the model as usual
-    this.processModel();
+    if (!this.isAddNewVersion) {
+      this.processModel();
+    }
     this.emitClose();
   }
-  
+
 
   public cancelAddModel(): void {
     this.modelsFacade.CancelAddModel();
