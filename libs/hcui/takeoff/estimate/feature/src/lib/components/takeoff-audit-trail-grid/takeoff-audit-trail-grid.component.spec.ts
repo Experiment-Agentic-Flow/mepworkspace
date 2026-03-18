@@ -620,7 +620,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
-      expect(mepGrid.gridOptions.useSummaryTotalCount).toEqual(false);
       expect(mepGrid.gridOptions.showFiltersCount).toEqual(true);
       expect(mepGrid.gridOptions.syncLookupFilterValues).toEqual(false);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
@@ -632,25 +631,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         summaryType: 'count',
       });
       expect(mepGrid.isLoadPanelDisabled).toBeFalsy();
-    });
-
-    it('should set useSummaryTotalCount when useSummaryTotalCountForItemCount input is true', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      component.useSummaryTotalCountForItemCount = true;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [<any>{ id: '1' }],
-        },
-      });
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      expect(mepGrid.gridOptions.useSummaryTotalCount).toEqual(true);
     });
 
     it(`should allow selection on multiple rows`, () => {

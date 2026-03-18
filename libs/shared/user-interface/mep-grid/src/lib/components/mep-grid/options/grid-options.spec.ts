@@ -52,7 +52,6 @@ describe('createGridOptions', () => {
     expect(options.columnMinWidth).toEqual(16);
     expect(options.noDataInfoGraphic).toEqual(undefined);
     expect(options.showSelectedItemsCount).toEqual(false);
-    expect(options.useSummaryTotalCount).toEqual(false);
     expect(options.showFiltersCount).toEqual(false);
     expect(options.showColumnHeaderTooltips).toEqual(false);
     expect(options.disableCellEditor).toEqual(undefined);
@@ -101,7 +100,6 @@ describe('createGridOptions', () => {
         buttonAction: buttonAction,
       },
       showSelectedItemsCount: true,
-      useSummaryTotalCount: true,
       showFiltersCount: true,
       showColumnHeaderTooltips: true,
       disableCellEditor: disableCellEditor,
@@ -147,7 +145,6 @@ describe('createGridOptions', () => {
       buttonAction: buttonAction,
     });
     expect(options.showSelectedItemsCount).toEqual(true);
-    expect(options.useSummaryTotalCount).toEqual(true);
     expect(options.showFiltersCount).toEqual(true);
     expect(options.showColumnHeaderTooltips).toEqual(true);
     expect(options.disableCellEditor).toEqual(disableCellEditor);

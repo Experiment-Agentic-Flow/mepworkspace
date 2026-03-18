@@ -439,6 +439,96 @@ describe('EstimateLineItemService', () => {
     expect(result).toBeDefined();
   });
 
+  it('should map deferred load result to { data, totalCount } for getDataSourceConfiguration wrappedStore', async () => {
+    const deferredResult: any = {
+      done: (callback: (data: any, extra: any) => void) => {
+        callback([{ id: '1' }], { totalCount: 9 });
+        return deferredResult;
+      },
+      fail: jest.fn().mockReturnThis(),
+    };
+
+    const baseStore: any = {
+      load: jest.fn().mockReturnValue(deferredResult),
+      byKey: jest.fn(),
+      update: jest.fn(),
+    };
+
+    jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const datasource = service.getDataSourceConfiguration(null, requestOptions);
+
+    const loadResult = await (datasource.store() as any).load({ skip: 0 });
+
+    expect(baseStore.load).toHaveBeenCalledWith({ skip: 0 });
+    expect(loadResult).toEqual({ data: [{ id: '1' }], totalCount: 9 });
+  });
+
+  it('should reject wrapped load promise for getDataSourceConfiguration when deferred fail callback is triggered', async () => {
+    const loadError = new Error('load failed');
+
+    const deferredResult: any = {
+      done: jest.fn().mockReturnThis(),
+      fail: (callback: (error: Error) => void) => {
+        callback(loadError);
+        return deferredResult;
+      },
+    };
+
+    const baseStore: any = {
+      load: jest.fn().mockReturnValue(deferredResult),
+      byKey: jest.fn(),
+      update: jest.fn(),
+    };
+
+    jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const datasource = service.getDataSourceConfiguration(null, requestOptions);
+
+    await expect((datasource.store() as any).load({})).rejects.toThrow('load failed');
+  });
+
+  it('should set loadParams for getDataSourceConfiguration', () => {
+    const getStore = (options: any) => new CustomStore(options);
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+      expect(options.loadParams).toEqual({
+        requireTotalCount: true,
+        distinctBy: 'ItemId',
+        estimateId: '123',
+      });
+      return getStore(options);
+    });
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+      distinctBy: 'ItemId',
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    service.getDataSourceConfiguration(null, requestOptions);
+
+    expect(createStoreSpy).toHaveBeenCalled();
+  });
+
   it('should create component line item', () => {
     const estimateLineItem: EstimateLineItem = {
       id: null,
@@ -1349,7 +1439,7 @@ describe('EstimateLineItemService', () => {
       let configuredOptions: AspNetData.Options;
       jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
         configuredOptions = options;
-        return new CustomStore(options);
+        return new CustomStore({ key: 'id', load: jest.fn().mockResolvedValue([]) });
       });
 
       const estimateId = 'test-estimate-id';
@@ -1365,7 +1455,7 @@ describe('EstimateLineItemService', () => {
       let configuredOptions: AspNetData.Options;
       jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
         configuredOptions = options;
-        return new CustomStore(options);
+        return new CustomStore({ key: 'id', load: jest.fn().mockResolvedValue([]) });
       });
 
       const estimateId = 'test-estimate-id';
