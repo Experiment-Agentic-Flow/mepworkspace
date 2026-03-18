@@ -108,6 +108,16 @@ describe('LibraryTakeoffReducer', () => {
       expect(result.material).toEqual(material);
     });
 
+    it('should fall back to materialName when material is not provided', () => {
+      const materialName = 'material';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { material: materialName } } as any)
+      );
+
+      expect(result.material).toEqual(materialName);
+    });
+
     it('should set the color', () => {
       const color = 'color';
       const result = libraryTakeoffReducer(

@@ -140,6 +140,17 @@ describe('CostAllocationGridConfig', () => {
       expect(options.noDataInfoGraphic.imageSrc).toBe('');
     });
 
+    it('should configure summary with a count totalItem on the id column', () => {
+      const options = service.getGridOptions(mockDataSource);
+
+      expect(options.summary).toBeDefined();
+      expect(options.summary.totalItems).toBeDefined();
+      expect(options.summary.totalItems).toContainEqual({
+        column: 'id',
+        summaryType: 'count',
+      });
+    });
+
     it('should accept array of CostAllocationSource as dataSource', () => {
       const mockData: CostAllocationSource[] = [
         {
