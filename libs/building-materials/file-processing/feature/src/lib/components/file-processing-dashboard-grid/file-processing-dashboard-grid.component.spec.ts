@@ -162,9 +162,9 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('onGroupCellPrepared()', () => {
-    const buildEvent = (rowType: string, dataField: string, items: FileJob[] = []) => {
+    const buildEvent = (rowType: string, dataField: string, items: FileJob[] = [], collapsedItems: FileJob[] = []) => {
       const cellElement = document.createElement('div');
-      return { rowType, column: { dataField }, data: { items }, cellElement } as any;
+      return { rowType, column: { dataField }, data: { items, collapsedItems }, cellElement } as any;
     };
 
     it('returns early when rowType is not group', () => {
@@ -209,13 +209,22 @@ describe('FileProcessingDashboardGridComponent', () => {
       const event = {
         rowType: 'group',
         column: { dataField: 'status' },
-        data: { items: [makeJob(FileJobStatus.Completed)] },
+        data: { items: [makeJob(FileJobStatus.Completed)], collapsedItems: [] },
         cellElement,
       } as any;
 
       component.onGroupCellPrepared(event);
 
       expect(replaceChildrenSpy).toHaveBeenCalled();
+    });
+
+    it('uses collapsedItems when items is empty (group is collapsed)', () => {
+      const spy = jest.spyOn(component as any, 'resolveManufacturerStatus');
+      const collapsedJob = makeJob(FileJobStatus.Failed);
+
+      component.onGroupCellPrepared(buildEvent('group', 'status', [], [collapsedJob]));
+
+      expect(spy).toHaveBeenCalledWith([collapsedJob]);
     });
   });
 
