@@ -164,8 +164,12 @@ export default class ActiveCanvas {
   }
 
   static setCanvasBackgroundColor(color: string) {
-    ActiveCanvas.backgroundCanvas?.setBackgroundColor(color, () => {
-      ActiveCanvas.backgroundCanvas.renderAll();
+    return new Promise<boolean>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setBackgroundColor(color, () => {
+        ActiveCanvas.backgroundCanvas.renderAll();
+          resolve(true);
+        },
+      );
     });
   }
 
