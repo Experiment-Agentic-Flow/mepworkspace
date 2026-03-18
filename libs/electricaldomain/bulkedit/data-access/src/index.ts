@@ -7,4 +7,3 @@ export * from './lib/data-access.module';
 export * from './lib/services/bulkedit-service';
 export * from './lib/electricaldomain-bulkedit-data-access.module';
 export * from './lib/config/bulkedit.config';
-export * from './lib/utils/state-hash';
