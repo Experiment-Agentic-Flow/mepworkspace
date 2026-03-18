@@ -1164,9 +1164,12 @@ describe('MEPGridComponent', () => {
         component.gridOptions.showSelectedItemsCount = true;
         fixture.detectChanges();
 
+        const rows = Array.from({ length: 10 }, (_, index) => ({ id: `item-${index}` }));
+        component.dxGrid.instance.getDataSource = jest.fn().mockReturnValue(rows);
+
         component.dxGrid.onOptionChanged.emit(<any>{
           fullName: 'dataSource',
-          value: Array.from({ length: 10 }, (_, index) => ({ id: `item-${index}` })),
+          value: rows,
         });
 
         expect(component.itemCount()).toEqual(10);
@@ -1396,9 +1399,12 @@ describe('MEPGridComponent', () => {
     });
 
     const emitDataSourceRows = (count: number) => {
+      const rows = Array.from({ length: count }, (_, index) => ({ id: `item-${index}` }));
+      component.dxGrid.instance.getDataSource = jest.fn().mockReturnValue(rows);
+
       component.dxGrid.onOptionChanged.emit(<any>{
         fullName: 'dataSource',
-        value: Array.from({ length: count }, (_, index) => ({ id: `item-${index}` })),
+        value: rows,
       });
     };
 
@@ -1438,10 +1444,7 @@ describe('MEPGridComponent', () => {
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
-        component.dxGrid.onOptionChanged.emit(<any>{
-          fullName: 'dataSource',
-          value: [],
-        });
+        emitDataSourceRows(0);
 
         expect(reorderItems.isDisabled()).toBeTruthy();
       });
@@ -1450,10 +1453,8 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
-        component.dxGrid.onOptionChanged.emit(<any>{
-          fullName: 'dataSource',
-          value: [{ id: 'item1' }, { id: 'item2' }],
-        });
+
+        emitDataSourceRows(2);
 
         expect(component.itemCount()).toEqual(2);
         expect(reorderItems.isDisabled()).toBeFalsy();
@@ -1465,10 +1466,7 @@ describe('MEPGridComponent', () => {
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
-        component.dxGrid.onOptionChanged.emit(<any>{
-          fullName: 'dataSource',
-          value: [{ id: 'item1' }],
-        });
+        emitDataSourceRows(1);
 
         expect(component.itemCount()).toEqual(1);
         expect(reorderItems.isDisabled()).toBeTruthy();
@@ -1526,10 +1524,7 @@ describe('MEPGridComponent', () => {
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
           const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
-          component.dxGrid.onOptionChanged.emit(<any>{
-            fullName: 'dataSource',
-            value: [],
-          });
+          emitDataSourceRows(0);
 
           expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
         });
@@ -1931,6 +1926,7 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.dataSource = [];
+        component.dxGrid.instance.getDataSource = jest.fn().mockReturnValue(component.gridOptions.dataSource);
         component.dxGrid.onOptionChanged.emit(<any>{
           fullName: 'dataSource',
           value: fixture.componentInstance.gridOptions.dataSource,
@@ -1950,6 +1946,7 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         component.gridOptions.dataSource = [];
+        component.dxGrid.instance.getDataSource = jest.fn().mockReturnValue(component.gridOptions.dataSource);
         fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
           fullName: 'dataSource',
           value: fixture.componentInstance.gridOptions.dataSource,
