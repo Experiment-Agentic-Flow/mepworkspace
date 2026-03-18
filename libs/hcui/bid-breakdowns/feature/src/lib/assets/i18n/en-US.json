@@ -9,11 +9,11 @@
       "autoAllocationMethod": "Auto Allocation Method"
     },
     "noRounding": "No rounding",
-    "MaterialAndLabor": "Material and labour",
-    "Material": "Material",
-    "Labor": "Labor",
-    "WorkBreakdown2": "System",
-    "UnitPrice": "Unit Price"
+    "materialAndLabor": "Material and labour",
+    "material": "Material",
+    "labor": "Labor",
+    "workBreakdown2": "System",
+    "unitPrice": "Unit Price"
   },
   "bidBreakdownGrid": {
     "noDataTitle": "No Bid Breakdown Data",
