@@ -21,9 +21,18 @@ describe('projectsQuery', () => {
         teamSize: 5,
       },
     ],
-    totalProjectCount: 25,
-    totalActiveProjects: 10,
-    totalAvgCompletion: 65,
+    pagination: {
+      pageIndex: 0,
+      pageSize: 100,
+      totalItems: 25,
+      totalPages: 1,
+      hasPrevious: false,
+      hasNext: false,
+    },
+    stats: {
+      totalActiveProjects: 10,
+      totalAvgCompletion: 65,
+    },
     loading: true,
     error: { message: 'boom' },
   };
@@ -32,16 +41,12 @@ describe('projectsQuery', () => {
     expect(projectsQuery.getProjects.projector(mockState)).toEqual(mockState.projects);
   });
 
-  it('should select total project count', () => {
-    expect(projectsQuery.getTotalProjectCount.projector(mockState)).toBe(25);
+  it('should select pagination metadata', () => {
+    expect(projectsQuery.getPagination.projector(mockState)).toEqual(mockState.pagination);
   });
 
-  it('should select total active projects', () => {
-    expect(projectsQuery.getTotalActiveProjects.projector(mockState)).toBe(10);
-  });
-
-  it('should select total average completion', () => {
-    expect(projectsQuery.getTotalAvgCompletion.projector(mockState)).toBe(65);
+  it('should select stats metadata', () => {
+    expect(projectsQuery.getStats.projector(mockState)).toEqual(mockState.stats);
   });
 
   it('should select loading flag', () => {

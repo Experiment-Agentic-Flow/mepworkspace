@@ -29,14 +29,8 @@ const createProject = (overrides: Partial<Project> = {}): Project => ({
   ...overrides,
 });
 
-interface ProjectsResponse {
-  projects: Project[];
-  totalCount: number;
-  stats: {
-    totalActiveProjects: number;
-    totalAvgCompletion: number;
-  };
-}
+import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
+import { ProjectAggregateStats } from '@hcworkspace/fabui-design/projects/models';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -75,10 +69,17 @@ describe('ProjectsEffects', () => {
   });
 
   it('should dispatch getProjectsSuccess when getProjects succeeds', async () => {
-    const response: ProjectsResponse = {
-      projects: [createProject({ id: '1' })],
-      totalCount: 1,
-      stats: {
+    const response: SearchResponse<Project, ProjectAggregateStats> = {
+      data: [createProject({ id: '1' })],
+      pagination: {
+        pageIndex: 1,
+        pageSize: 25,
+        totalItems: 1,
+        totalPages: 1,
+        hasPrevious: true,
+        hasNext: false,
+      },
+      meta: {
         totalActiveProjects: 1,
         totalAvgCompletion: 80,
       },
@@ -91,10 +92,7 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects,
-        totalCount: 1,
-        totalActiveProjects: 1,
-        totalAvgCompletion: 80,
+        response,
         append: true,
       })
     );
@@ -115,10 +113,17 @@ describe('ProjectsEffects', () => {
   });
 
   it('should flag append as false when requesting the first page', async () => {
-    const response: ProjectsResponse = {
-      projects: [createProject({ id: '42' })],
-      totalCount: 1,
-      stats: {
+    const response: SearchResponse<Project, ProjectAggregateStats> = {
+      data: [createProject({ id: '42' })],
+      pagination: {
+        pageIndex: 0,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        hasPrevious: false,
+        hasNext: false,
+      },
+      meta: {
         totalActiveProjects: 1,
         totalAvgCompletion: 50,
       },
@@ -131,10 +136,7 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects,
-        totalCount: 1,
-        totalActiveProjects: 1,
-        totalAvgCompletion: 50,
+        response,
         append: false,
       })
     );

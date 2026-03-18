@@ -1,5 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { Observable, of, delay, map } from 'rxjs';
+import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { WorkPackage, WorkPackageStatus, Material, WorkshopAssignment } from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop, DEFAULT_WORKSHOPS } from '../models/workshop.model';
@@ -51,15 +52,9 @@ export interface PaginationOptions {
 }
 
 /**
- * Paginated response
+ * @deprecated Use SearchResponse from @hcworkspace/fabui-design/shared/util instead
  */
-export interface PaginatedResponse<T> {
-  items: T[];
-  totalCount: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+export type PaginatedResponse<T> = SearchResponse<T>;
 
 /**
  * Bulk action result
@@ -160,30 +155,34 @@ export class WorkPackagesService {
   getWorkPackagesPaginated(
     filter?: WorkPackageFilter,
     pagination?: PaginationOptions
-  ): Observable<PaginatedResponse<WorkPackage>> {
+  ): Observable<SearchResponse<WorkPackage>> {
     let packages = [...this.workPackagesSignal()];
 
     if (filter) {
       packages = this.applyFilters(packages, filter);
     }
 
-    // Sort by priority
     packages.sort((a, b) => a.priority - b.priority);
 
     const page = pagination?.page ?? 1;
     const pageSize = pagination?.pageSize ?? 25;
     const totalCount = packages.length;
     const totalPages = Math.ceil(totalCount / pageSize);
+    const pageIndex = Math.max(0, page - 1);
 
-    const startIndex = (page - 1) * pageSize;
-    const items = packages.slice(startIndex, startIndex + pageSize);
+    const startIndex = pageIndex * pageSize;
+    const data = packages.slice(startIndex, startIndex + pageSize);
 
-    return this.simulateDelay({
-      items,
-      totalCount,
-      page,
-      pageSize,
-      totalPages,
+    return this.simulateDelay<SearchResponse<WorkPackage>>({
+      data,
+      pagination: {
+        pageIndex,
+        pageSize,
+        totalItems: totalCount,
+        totalPages,
+        hasPrevious: pageIndex > 0,
+        hasNext: pageIndex < totalPages - 1,
+      },
     });
   }
 

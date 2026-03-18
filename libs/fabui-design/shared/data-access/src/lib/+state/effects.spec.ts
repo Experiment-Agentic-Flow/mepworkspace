@@ -170,9 +170,16 @@ describe('DataAccessEffects', () => {
   describe('getProjects$', () => {
     it('should return getProjectsSuccess action on success', (done) => {
       const mockResponse = {
-        projects: mockProjects,
-        totalCount: 1,
-        stats: {
+        data: mockProjects,
+        pagination: {
+          pageIndex: 0,
+          pageSize: 10,
+          totalItems: 1,
+          totalPages: 1,
+          hasPrevious: false,
+          hasNext: false,
+        },
+        meta: {
           totalActiveProjects: 1,
           totalAvgCompletion: 50,
         },
@@ -183,10 +190,7 @@ describe('DataAccessEffects', () => {
       effects.getProjects$.subscribe((action) => {
         expect(action).toEqual(
           DataAccessActions.getProjectsSuccess({
-            projects: mockProjects,
-            totalCount: 1,
-            totalActiveProjects: 1,
-            totalAvgCompletion: 50,
+            response: mockResponse,
             append: false,
           })
         );

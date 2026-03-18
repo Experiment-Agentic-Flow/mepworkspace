@@ -3,10 +3,11 @@ import { Injectable, signal } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { PaginationMetadata, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { Project } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
+import { ProjectAggregateStats } from './service';
 import * as DataAccessActions from './actions';
 import { fabQuery } from './selectors';
 
@@ -26,9 +27,8 @@ export class DataAccessFacade {
   // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   public readonly sampleStrings$: Observable<string[]>;
   public readonly projects$: Observable<Project[]>;
-  public readonly totalProjectCount$: Observable<number>;
-  public readonly totalActiveProjects$: Observable<number>;
-  public readonly totalAvgCompletion$: Observable<number>;
+  public readonly pagination$: Observable<PaginationMetadata | null>;
+  public readonly stats$: Observable<ProjectAggregateStats | null>;
   public readonly users$: Observable<User[]>;
   public readonly tasks$: Observable<Task[]>;
   public readonly loading$: Observable<boolean>;
@@ -57,9 +57,8 @@ export class DataAccessFacade {
     // The following are currently only used by the Sandbox projects component and will be dropped in the future...
     this.sampleStrings$ = this.store.pipe(select(fabQuery.getSampleStrings));
     this.projects$ = this.store.pipe(select(fabQuery.getProjects));
-    this.totalProjectCount$ = this.store.pipe(select(fabQuery.getTotalProjectCount));
-    this.totalActiveProjects$ = this.store.pipe(select(fabQuery.getTotalActiveProjects));
-    this.totalAvgCompletion$ = this.store.pipe(select(fabQuery.getTotalAvgCompletion));
+    this.pagination$ = this.store.pipe(select(fabQuery.getPagination));
+    this.stats$ = this.store.pipe(select(fabQuery.getStats));
     this.users$ = this.store.pipe(select(fabQuery.getUsers));
     this.tasks$ = this.store.pipe(select(fabQuery.getTasks));
     this.loading$ = this.store.pipe(select(fabQuery.getLoading));

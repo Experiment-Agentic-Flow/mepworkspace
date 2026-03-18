@@ -44,11 +44,8 @@ export class DataAccessEffects {
         this.dataAccessService.getProjects(action.page, action.pageSize).pipe(
           map((response) => {
             return DataAccessActions.getProjectsSuccess({
-              projects: response.projects,
-              totalCount: response.totalCount,
-              totalActiveProjects: response.stats.totalActiveProjects,
-              totalAvgCompletion: response.stats.totalAvgCompletion,
-              append: (action.page || 1) > 1, // Append if not first page
+              response,
+              append: (action.page || 1) > 1,
             });
           }),
           catchError((error) => {
