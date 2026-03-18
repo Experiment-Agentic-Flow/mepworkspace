@@ -66,7 +66,7 @@ export class CostAllocationWbsGridColumnDefinition {
       editorOptions: {
         format: '#0.000',
         step: 0,
-        validationMessageMode: 'auto'
+        validationMessageMode: 'auto',
       },
       validationRules: [
         createRangeRule({
@@ -75,6 +75,12 @@ export class CostAllocationWbsGridColumnDefinition {
           message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationPercent`),
         }),
       ],
+      customizeText: (cellInfo: any) => {
+        if (cellInfo.value === null || cellInfo.value === undefined) {
+          return this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
+        }
+        return cellInfo.valueText;
+      },
     });
   }
 
