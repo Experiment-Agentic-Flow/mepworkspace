@@ -83,17 +83,10 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.snackbarService.hideAllSnackbars();
 
     if (this.drawingCompareConfig()?.realignMode) {
-      const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), realignMatrix).then((loaded) => {
-        if (loaded) {
-          this.toggleSpinner.emit(false);
-        } else {
-          this.onCancelDrawingCompareMode();
-        }
-        this.drawingCompareFacade.startManualAlignment();
-        this.isInManualAlignMode = true;
-        this.currentMatrix = realignMatrix;
-      });
+      //const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      
+      this.drawingCompareFacade.startManualAlignment();
+   
     } else {
       this.automaticallyAlignDrawings();
     }
@@ -111,15 +104,24 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
           returnedMatrix.b = -returnedMatrix.b;
           returnedMatrix.c = -returnedMatrix.c;
         }
-
-        //Create a new reference for the returned matrix to avoid changing the original matrix
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), { ...returnedMatrix }).then((loaded) => {
-          if (loaded) {
-            this.toggleSpinner.emit(false);
-          } else {
-            this.onCancelDrawingCompareMode();
-          }
+        this.canvasManager.setCanvasBackgroundColor('white');
+        this.canvasManager
+      .setOverlayImage({
+          overlayDrawingPath: this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
+          overlayMatrix: returnedMatrix,
+          invertOverlayMatrix: false,       
+          overlayColor: '#A10000',
+          activeColor: "#012394",
+          overlayOpacity: 1,
+          activeOpacity: 1,
+          overlayRotation: this.drawingCompareConfig().originalDrawing.rotation || 0,
+        })
+        .catch(() => {
+          console.error('Setting overlay image on canvas failed.');
         });
+
+        this.toggleSpinner.emit(false);
+
         this.currentMatrix = returnedMatrix;
 
         if (!isDrawingAlignError) {
@@ -162,12 +164,13 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     });
   }
 
-   configureManualAlignView() {
-    this.resetManualAlignValues();
+  configureManualAlignView() {
+    this.canvasManager.setCanvasBackgroundColor('grey');
+    this.canvasManager.removeOverlayImage();
+    this.toggleSpinner.emit(false);    
     this.isInManualAlignMode = true;
     this.snackbarService.hideAllSnackbars();
     this.drawingCompareMode = DrawingCompareMode.manual;
-    this.canvasManager.configureManualAlignment();
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {

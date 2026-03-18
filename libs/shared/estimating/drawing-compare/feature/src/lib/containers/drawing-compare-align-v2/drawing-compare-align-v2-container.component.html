@@ -12,7 +12,7 @@
   </mep-compare-drawings-toolbar>
 
   <mep-canvas-layout>
-    <mep-canvas id="canvas" [activeDrawing]="selectedDrawing()" [userSettings]="defaultUserSettings">
+    <mep-canvas id="canvas" [activeDrawing]="this.drawingCompareConfig().originalDrawing" [userSettings]="defaultUserSettings">
     </mep-canvas>
 
     <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
