@@ -103,38 +103,45 @@
       }
     </div>
   </div>
+  <fabui-modal
+    [horizontalPosition]="'center'"
+    [verticalPosition]="'center'"
+    [fullscreen]="false"
+    [open]="deleteConfirmOpen()"
+    (openChange)="deleteConfirmOpen.set($event)"
+    [closeOnBackdrop]="false"
+    (canceled)="cancelDelete()"
+    (closed)="cancelDelete()"
+  >
+    
+
+    <div fabui-modal-title>
+      <h2 class="project-editor__delete-confirm modal-title">{{ 'projects.editor.deleteConfirm.title' | transloco }}</h2>
+    </div>
+
+    <div class="project-editor__delete-confirm modal-body">
+      {{ 'projects.editor.deleteConfirm.message' | transloco }}
+    </div>
+
+    <div fabui-modal-actions>
+      <div class="project-editor__delete-confirm modal-actions">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'borderless'"
+          [color]="'tertiary'"
+          (click)="cancelDelete()"
+        >
+          <span>{{ 'projects.editor.deleteConfirm.cancel' | transloco }}</span>
+        </modus-wc-button>
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'filled'"
+          [color]="'danger'"
+          (click)="confirmDelete()"
+        >
+          <span>{{ 'projects.editor.deleteConfirm.confirm' | transloco }}</span>
+        </modus-wc-button>
+      </div>
+    </div>
+  </fabui-modal>
 </div>
-
-<fabui-modal
-  [horizontalPosition]="'center'"
-  [verticalPosition]="'center'"
-  [fullscreen]="false"
-  [open]="deleteConfirmOpen()"
-  (openChange)="deleteConfirmOpen.set($event)"
-  [closeOnBackdrop]="false"
-  (canceled)="cancelDelete()"
-  (closed)="cancelDelete()"
->
-  <h2 fabui-modal-title>{{ 'projects.editor.deleteConfirm.title' | transloco }}</h2>
-
-  <p>{{ 'projects.editor.deleteConfirm.message' | transloco }}</p>
-
-  <div fabui-modal-actions>
-    <modus-wc-button
-      [size]="'md'"
-      [variant]="'borderless'"
-      [color]="'primary'"
-      (click)="cancelDelete()"
-    >
-      <span>{{ 'projects.editor.deleteConfirm.cancel' | transloco }}</span>
-    </modus-wc-button>
-    <modus-wc-button
-      [size]="'md'"
-      [variant]="'filled'"
-      [color]="'danger'"
-      (click)="confirmDelete()"
-    >
-      <span>{{ 'projects.editor.deleteConfirm.confirm' | transloco }}</span>
-    </modus-wc-button>
-  </div>
-</fabui-modal>
