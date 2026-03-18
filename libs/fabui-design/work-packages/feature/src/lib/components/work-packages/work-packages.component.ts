@@ -238,8 +238,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
-        this.workPackages.set(response.items);
-        this.totalCount.set(response.totalCount);
+        this.workPackages.set(response.data);
+        this.totalCount.set(response.pagination.totalItems);
         this.isLoading.set(false);
       });
   }
@@ -351,8 +351,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
-        this.workPackages.update((existing) => [...existing, ...response.items]);
-        this.totalCount.set(response.totalCount);
+        this.workPackages.update((existing) => [...existing, ...response.data]);
+        this.totalCount.set(response.pagination.totalItems);
         this.isLoadingMore.set(false);
       });
   }

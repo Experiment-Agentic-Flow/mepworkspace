@@ -40,17 +40,18 @@ describe('projectsReducer', () => {
     const state = projectsReducer(
       initialState,
       ProjectsActions.getProjectsSuccess({
-        projects,
-        totalCount: 5,
-        totalActiveProjects: 2,
-        totalAvgCompletion: 70,
+        response: {
+          data: projects,
+          pagination: { pageIndex: 0, pageSize: 10, totalItems: 5, totalPages: 1, hasPrevious: false, hasNext: false },
+          meta: { totalActiveProjects: 2, totalAvgCompletion: 70 },
+        },
         append: false,
       })
     );
 
     expect(state.projects).toEqual(projects);
     expect(state.loading).toBe(false);
-    expect(state.totalProjectCount).toBe(5);
+    expect(state.pagination?.totalItems).toBe(5);
   });
 
   it('should append projects on getProjectsSuccess when append is true', () => {
@@ -62,10 +63,11 @@ describe('projectsReducer', () => {
     const state = projectsReducer(
       existingState,
       ProjectsActions.getProjectsSuccess({
-        projects: [newProject],
-        totalCount: 2,
-        totalActiveProjects: 1,
-        totalAvgCompletion: 60,
+        response: {
+          data: [newProject],
+          pagination: { pageIndex: 1, pageSize: 10, totalItems: 2, totalPages: 1, hasPrevious: true, hasNext: false },
+          meta: { totalActiveProjects: 1, totalAvgCompletion: 60 },
+        },
         append: true,
       })
     );

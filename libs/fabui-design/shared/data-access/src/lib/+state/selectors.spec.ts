@@ -67,9 +67,18 @@ describe('FabUI Data Access Selectors', () => {
     error: null,
     sampleStrings: mockSampleStrings,
     projects: mockProjects,
-    totalProjectCount: 100,
-    totalActiveProjects: 25,
-    totalAvgCompletion: 75.5,
+    pagination: {
+      pageIndex: 0,
+      pageSize: 100,
+      totalItems: 100,
+      totalPages: 1,
+      hasPrevious: false,
+      hasNext: false,
+    },
+    stats: {
+      totalActiveProjects: 25,
+      totalAvgCompletion: 75.5,
+    },
     users: mockUsers,
     tasks: mockTasks,
   };
@@ -228,48 +237,33 @@ describe('FabUI Data Access Selectors', () => {
     });
   });
 
-  describe('getTotalProjectCount', () => {
-    it('should select the total project count', () => {
-      const result = fabQuery.getTotalProjectCount(mockRootState);
-      expect(result).toBe(100);
+  describe('getPagination', () => {
+    it('should select the pagination metadata', () => {
+      const result = fabQuery.getPagination(mockRootState);
+      expect(result).toEqual(mockState.pagination);
     });
 
-    it('should return 0 when total project count is 0', () => {
-      const zeroState = {
-        [FABUI_FEATURE_KEY]: { ...mockState, totalProjectCount: 0 },
+    it('should return null when pagination is null', () => {
+      const nullState = {
+        [FABUI_FEATURE_KEY]: { ...mockState, pagination: null },
       };
-      const result = fabQuery.getTotalProjectCount(zeroState);
-      expect(result).toBe(0);
+      const result = fabQuery.getPagination(nullState);
+      expect(result).toBeNull();
     });
   });
 
-  describe('getTotalActiveProjects', () => {
-    it('should select the total active projects', () => {
-      const result = fabQuery.getTotalActiveProjects(mockRootState);
-      expect(result).toBe(25);
+  describe('getStats', () => {
+    it('should select the stats metadata', () => {
+      const result = fabQuery.getStats(mockRootState);
+      expect(result).toEqual(mockState.stats);
     });
 
-    it('should return 0 when total active projects is 0', () => {
-      const zeroState = {
-        [FABUI_FEATURE_KEY]: { ...mockState, totalActiveProjects: 0 },
+    it('should return null when stats is null', () => {
+      const nullState = {
+        [FABUI_FEATURE_KEY]: { ...mockState, stats: null },
       };
-      const result = fabQuery.getTotalActiveProjects(zeroState);
-      expect(result).toBe(0);
-    });
-  });
-
-  describe('getTotalAvgCompletion', () => {
-    it('should select the total average completion', () => {
-      const result = fabQuery.getTotalAvgCompletion(mockRootState);
-      expect(result).toBe(75.5);
-    });
-
-    it('should return 0 when total average completion is 0', () => {
-      const zeroState = {
-        [FABUI_FEATURE_KEY]: { ...mockState, totalAvgCompletion: 0 },
-      };
-      const result = fabQuery.getTotalAvgCompletion(zeroState);
-      expect(result).toBe(0);
+      const result = fabQuery.getStats(nullState);
+      expect(result).toBeNull();
     });
   });
 

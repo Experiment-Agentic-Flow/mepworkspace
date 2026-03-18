@@ -1,14 +1,12 @@
-import { Project } from '@hcworkspace/fabui-design/projects/models';
+import { Project, ProjectAggregateStats } from '@hcworkspace/fabui-design/projects/models';
+import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { createAction, props } from '@ngrx/store';
 
 export const getProjects = createAction('[FabProjects] Get Projects', props<{ page?: number; pageSize?: number }>());
 export const getProjectsSuccess = createAction(
   '[Projects] Get Projects Success',
   props<{
-    projects: Project[];
-    totalCount: number;
-    totalActiveProjects: number;
-    totalAvgCompletion: number;
+    response: SearchResponse<Project, ProjectAggregateStats>;
     append?: boolean;
   }>()
 );

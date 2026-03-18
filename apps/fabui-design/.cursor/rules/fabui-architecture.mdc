@@ -90,6 +90,8 @@ mepworkspace/
 
 **⭐ NgRx State Management:** See `.cursor/rules/ngrx-state-management.mdc` for the complete pattern
 
+**⭐ API Data Patterns:** See `.cursor/rules/api-data-patterns.mdc` for the standard `SearchResponse<T>` contract, mock data toggle, and filter operators. ADR reference docs live in `apps/fabui-design/docs/adr/`. Shared search/pagination models are in `@hcworkspace/fabui-design/shared/util` (`SearchRequest`, `SearchResponse`, `PaginationMetadata`, `mockSearchResponse`).
+
 ---
 
 ## 📦 Component Pattern

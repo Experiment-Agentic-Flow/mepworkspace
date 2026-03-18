@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Project } from '@hcworkspace/fabui-design/projects/models';
+import { Project, ProjectAggregateStats } from '@hcworkspace/fabui-design/projects/models';
+import { PaginationMetadata } from '@hcworkspace/fabui-design/shared/util';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -9,9 +10,8 @@ import { projectsQuery } from './projects.selectors';
 @Injectable({ providedIn: 'root' })
 export class ProjectsFacade {
   public readonly projects$: Observable<Project[]>;
-  public readonly totalProjectCount$: Observable<number>;
-  public readonly totalActiveProjects$: Observable<number>;
-  public readonly totalAvgCompletion$: Observable<number>;
+  public readonly pagination$: Observable<PaginationMetadata | null>;
+  public readonly stats$: Observable<ProjectAggregateStats | null>;
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<unknown>;
 
@@ -23,9 +23,8 @@ export class ProjectsFacade {
     private actions$: Actions
   ) {
     this.projects$ = this.store.pipe(select(projectsQuery.getProjects));
-    this.totalProjectCount$ = this.store.pipe(select(projectsQuery.getTotalProjectCount));
-    this.totalActiveProjects$ = this.store.pipe(select(projectsQuery.getTotalActiveProjects));
-    this.totalAvgCompletion$ = this.store.pipe(select(projectsQuery.getTotalAvgCompletion));
+    this.pagination$ = this.store.pipe(select(projectsQuery.getPagination));
+    this.stats$ = this.store.pipe(select(projectsQuery.getStats));
     this.loading$ = this.store.pipe(select(projectsQuery.getLoading));
     this.error$ = this.store.pipe(select(projectsQuery.getError));
 
