@@ -1541,6 +1541,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
+    
+    console.log ("================== enableKeyQuantityTypes set to: " + this.estimate.enableKeyQuantityTypes);
+
     this.estimate.enableRateTables = this.featureEnableRateTables;
     this.estimate.enableAlternates = this.featureEnableAlternates;
 
