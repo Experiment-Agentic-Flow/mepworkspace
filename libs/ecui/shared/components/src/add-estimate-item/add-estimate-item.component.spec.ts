@@ -1150,8 +1150,16 @@ describe('AddEstimateItemComponent', () => {
 
     assemblyDto.code = "test";
     component.allAssemblies = [assemblyDto, assemblyDto1];
+    component.browsingByWbsHierarchy = undefined;
     component.onSearchGo();
     expect(component.takeoffList.length).toBe(0);
+
+    component.wbsHierarchies = undefined;
+    component.browseAssembliesByWbsHierarchyId = component.noneWbsHierarchyId;
+    component.costLibraryAssemblies = [BrowserListItem.createFromAssemblyDto(assemblyDto, ""), BrowserListItem.createFromAssemblyDto(assemblyDto1, "")];
+    component.searchText = "test";
+    component.onSearchGo();
+    expect(component.displayedItemsOrAssemblies.length).toBe(1);
   });
 
   it('should clear search text', () => {

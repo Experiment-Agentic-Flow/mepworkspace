@@ -1674,8 +1674,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onSearchWbsItems() {
 
-    this.showingWbsListSearchResults = true;
     this.displayedWbsItems = this.wbsItemsBrowser.setSearchState(this.searchState);
+    this.showingWbsListSearchResults = true;
     this.wbsListResultsLabel = this.searchResultsLabel;
   }
 
@@ -1685,8 +1685,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if ( ! this.searchState.matchCase)
       searchText = FieldUtils.toLocaleLowerCase(searchText);    
 
-    this.showingItemsAndAssembliesListSearchResults = true;
     this.searchItemsOrAssemblies(searchText, this.searchState.matchCase, this.searchState.matchWholeWord);
+    this.showingItemsAndAssembliesListSearchResults = true;
     this.itemsAndAssembliesListResultsLabel = this.searchResultsLabel;
   }
 
@@ -1738,7 +1738,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       if (this.isBrowseByWbsNone)
         this.displayedItemsOrAssemblies = matchedItems;
-      else
+      else if (this.browsingByWbsHierarchy)
         this.displayedItemsOrAssemblies = this.insertWbsHeaderListItems(matchedItems, this.flatWbsItems, this.browsingByWbsHierarchy.wbsTypes.last());
 
       this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
