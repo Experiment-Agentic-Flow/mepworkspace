@@ -122,7 +122,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     this.initializeTabs();
     this.gridOptions = this.gridConfig.getGridOptions(
-      [], 
+      [],
       () => this.onCreateNewTagClick(),
       () => this.onClearClick(),
       (event) => this.onSelectionChanged(event),
@@ -136,7 +136,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    */
   private onRowUpdating(e: any): void {
     const selectedAllocations = this.selectedCostAllocations();
-    
+
     if (selectedAllocations.length === 0) {
       return;
     }
@@ -169,24 +169,38 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   }
 
   /**
-   * Map WBS node to WbsCostAllocation type
-   * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
+   * Map WBS node to WbsCostAllocationRow for display.
+   *
+   * - Single selection: uses that allocation's allocatedPercentage and allocatedCost.
+   * - Multi-selection: uses the shared percentage when all selected allocations carry
+   *   the same value for this tag; sets allocatedPercentage to null otherwise so the
+   *   grid can render "< Multiple values >".
    */
   private mapNodeToCostAllocation(node: WbsNode): WbsCostAllocation {
     const selectedAllocations = this.selectedCostAllocations();
-    let allocatedPercentage = 0;
+    let allocatedPercentage: number | null = 0;
     let allocatedCost = 0;
 
     if (selectedAllocations.length === 1) {
       // Use the store's costAllocations to get the latest data after updates
-      const costAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) 
-        ?? selectedAllocations[0];
-      
-      const wbsAllocation = costAllocation.wbsCostAllocations?.find(
-        (wbs) => wbs.tagId === node.id
-      );
+      const costAllocation =
+        this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) ?? selectedAllocations[0];
+
+      const wbsAllocation = costAllocation.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id);
       allocatedPercentage = wbsAllocation?.allocatedPercentage ?? 0;
       allocatedCost = wbsAllocation?.allocatedCost ?? 0;
+    } else if (selectedAllocations.length > 1) {
+      // Resolve each allocation against the store for the latest data
+      const resolvedAllocations = selectedAllocations.map(
+        (sa) => this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa
+      );
+
+      const percentages = resolvedAllocations.map(
+        (ca) => ca.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id)?.allocatedPercentage ?? 0
+      );
+
+      const allSame = percentages.every((p) => p === percentages[0]);
+      allocatedPercentage = allSame ? percentages[0] : null;
     }
 
     return {
@@ -253,7 +267,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       instance.refresh();
     } else {
       this.gridOptions = this.gridConfig.getGridOptions(
-        items, 
+        items,
         () => this.onCreateNewTagClick(),
         () => this.onClearClick(),
         (event) => this.onSelectionChanged(event),
