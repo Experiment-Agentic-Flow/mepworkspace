@@ -25,6 +25,7 @@ import {
   DxTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of } from 'rxjs';
@@ -37,6 +38,7 @@ describe('AutocountDrawComponent', () => {
 
   let autocountFacade: AutocountFacade;
   let layersFacade: LayersFacade;
+  let logger: Logger;
   let searchResultService: SearchResultService;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stylesFacade: StylesFacade;
@@ -52,6 +54,10 @@ describe('AutocountDrawComponent', () => {
 
     drawingApi = MockService(DrawingsApi, {
       selectedDrawing: signal({ pngPath: 'drawing-url' } as Drawing),
+    });
+
+    logger = MockService(Logger, {
+      track: jest.fn().mockName('track').mockImplementation(),
     });
 
     stylesFacade = MockService(StylesFacade, {
@@ -95,6 +101,7 @@ describe('AutocountDrawComponent', () => {
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: DrawingsApi, useValue: drawingApi },
         { provide: LayersFacade, useValue: layersFacade },
+        { provide: Logger, useValue: logger },
         { provide: SearchResultService, useValue: searchResultService },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
@@ -712,6 +719,77 @@ describe('AutocountDrawComponent', () => {
         ],
       });
     });
+
+    it('should track custom event called "AutoCountDrawResults" with parameters: type, category, search name an numberOfDrawResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ]);
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+        { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style]);
+
+      createComponent();
+
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
+        type: 'Manual',
+        category: AutocountAICategory.Communications,
+        searchName: 'Receptacle',
+        numberOfDrawResults: 2,
+      });
+
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          isAutomated: true,
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ]);
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
+        type: 'Generic symbol recognition (AI)',
+        category: AutocountAICategory.Communications,
+        searchName: 'Receptacle',
+        numberOfDrawResults: 2,
+      });
+
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          isAutomated: true,
+          isAutoScheduleDetection: true,
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ]);
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
+        type: 'Schedule search (AI)',
+        category: AutocountAICategory.Communications,
+        searchName: 'Receptacle',
+        numberOfDrawResults: 2,
+      });
+    });
   });
 
   describe('onDrawAndClose', () => {
@@ -853,6 +931,77 @@ describe('AutocountDrawComponent', () => {
           { centerX: 1, centerY: 1, width: 1, height: 1 },
           { centerX: 2, centerY: 2, width: 2, height: 2 },
         ],
+      });
+    });
+
+    it('should track custom event called "AutoCountDrawResults" with parameters: type, category, search name an numberOfDrawResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ]);
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+        { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style]);
+
+      createComponent();
+
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
+        type: 'Manual',
+        category: AutocountAICategory.Communications,
+        searchName: 'Receptacle',
+        numberOfDrawResults: 2,
+      });
+
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          isAutomated: true,
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ]);
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
+        type: 'Generic symbol recognition (AI)',
+        category: AutocountAICategory.Communications,
+        searchName: 'Receptacle',
+        numberOfDrawResults: 2,
+      });
+
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          isAutomated: true,
+          isAutoScheduleDetection: true,
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ]);
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
+        type: 'Schedule search (AI)',
+        category: AutocountAICategory.Communications,
+        searchName: 'Receptacle',
+        numberOfDrawResults: 2,
       });
     });
   });
