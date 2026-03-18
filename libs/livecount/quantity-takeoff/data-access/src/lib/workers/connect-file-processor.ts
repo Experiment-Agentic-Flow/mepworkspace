@@ -392,7 +392,7 @@ export class ConnectFileProcessor {
    * Collects all unique source file IDs across children (jobModelId for 3D items, drawingId for annotations).
    * @returns null if no source files found, the single ID if all children share one source, or 'Varies' if mixed.
    */
-  private computeAggregatedSourceFileId(items: ConnectFileItem[]): string | null {
+  public computeAggregatedSourceFileId(items: ConnectFileItem[]): string | null {
     const sourceFileIds = new Set<string>();
 
     for (const item of items) {

@@ -264,6 +264,16 @@ export class TakeoffItemDataSourceConfig {
     // Normalize element properties to include propertyType (element needs full property details)
     this.normalizeItemProperties(takeoffElement, true);
 
+    // Compute sourceFileId for the new parent from its first element's annotation data.
+    // recomputeItemProperties internally calls computeAggregatedSourceFileId, which picks up
+    // drawingId from any PropertyDetail that has annotationId + drawingId set.
+    const recomputedValues = await firstValueFrom(
+      this.quantityTakeoffOPFSService.recomputeItemProperties([takeoffElement])
+    );
+    if (recomputedValues?.propertyValues?.['sourceFileId']) {
+      baseItem.sourceFileId = recomputedValues.propertyValues['sourceFileId'] as string;
+    }
+
     // Return:
     // - Both parent and element to send to API
     // - No parent update needed (new item creation)
