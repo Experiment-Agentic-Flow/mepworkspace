@@ -11,9 +11,13 @@
 	max-width: 100vw;
 	max-height: 100vh;
 	box-sizing: border-box;
-	display: flex;
+	display: none;
 	align-items: center;
 	justify-content: center;
+}
+
+.fabui-modal[open] {
+	display: flex;
 }
 
 .fabui-modal[data-horizontal='left'] {
