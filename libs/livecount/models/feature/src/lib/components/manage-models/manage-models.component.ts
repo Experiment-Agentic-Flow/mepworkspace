@@ -7,7 +7,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, firstValueFrom, Subject, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../models-flags';
+import { FeatureFlags } from '@hcworkspace/livecount/models/model'
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';

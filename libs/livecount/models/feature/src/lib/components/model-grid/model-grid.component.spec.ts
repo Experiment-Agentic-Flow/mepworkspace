@@ -497,41 +497,6 @@ describe('ModelGridComponent', () => {
       expect(event.column.dataField).toBe('name');
     });
 
-  //   it('should open add new version modal when clicking on version column', () => {
-  //     createComponent();
-  //     const testModel: Model3D = {
-  //       id: 'test-id',
-  //       name: 'Test Model',
-  //       estimateId: 'estimate-id',
-  //       connectFileId: 'connect-file-id',
-  //       thumbnailPath: 'thumbnail.png',
-  //       createdDate: '2024-01-01',
-  //       status: 'Complete',
-  //       groupingDefinition: [],
-  //       selectedItemTypes: [],
-  //       activeProperties: [],
-  //       customerId: 'customer-id',
-  //       projectId: 'project-id',
-  //       versionId: '1',
-  //       isModelConverted: true,
-  //     };
-
-  //     jest.spyOn(component, 'onAddNewVersion');
-
-  //     const event = <any>{
-  //       rowType: 'data',
-  //       key: 'test-id',
-  //       column: { dataField: 'version' },
-  //       row: { data: testModel },
-  //       data: testModel,
-  //     };
-      
-  //     component.onCellClick(event);
-      
-  //     expect(component.onAddNewVersion).toHaveBeenCalledWith(testModel);
-  //   });
-  // });
-
   it('should trigger the Add Models modal when click button', () => {
     createComponent();
 
