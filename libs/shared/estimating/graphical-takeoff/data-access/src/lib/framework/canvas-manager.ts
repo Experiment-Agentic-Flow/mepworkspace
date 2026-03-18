@@ -79,6 +79,7 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { RequestUtils } from './utils/request-utils';
+import { ImageAnnotationProcessor } from '../application-services/image-annotation.processor';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 @Injectable({
@@ -116,6 +117,7 @@ export class CanvasManager {
   private readonly translocoService = inject(TranslocoService);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
+  private readonly imageAnnotationProcessor = inject(ImageAnnotationProcessor);
 
   private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
 
@@ -489,14 +491,69 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
+  addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string, ): Promise<fabric.Image> {
+    const DEFAULT_CENTER_TOP = 0;
+    const DEFAULT_CENTER_LEFT = 0;
+
+    return new Promise((resolve, reject) => {
+      // 1. Use fromURL instead of new Image(undefined)
+      fabric.Image.fromURL(imagePath, (img) => {
+        if (!img) {
+          return reject(new Error("Image failed to load"));
+        }
+
+        // 2. Set all your options on the valid image object
+        img.set({
+          opacity: 0.6,
+          top: DEFAULT_CENTER_TOP,
+          left: DEFAULT_CENTER_LEFT,
+          originX: 'center',
+          originY: 'center',
+          globalCompositeOperation: 'multiply',
+          
+          // Ensure interactivity is explicit
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          
+          // Unlock everything
+          lockRotation: false,
+          lockScalingX: false,
+          lockScalingY: false,
+          lockMovementX: false,
+          lockMovementY: false,
+        });
+
+        // 3. Add to canvas
+        ActiveCanvas.canvas.add(img);
+        ActiveCanvas.canvas.setActiveObject(img);
+        
+        // 4. IMPORTANT: setCoords must happen AFTER adding to canvas 
+        // so Fabric knows where the handles sit relative to the viewport
+        ActiveCanvas.canvas.controlsAboveOverlay = true; 
+        ActiveCanvas.applyColorToImage(img, revisedImageBackgroundColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
+        ActiveCanvas.applyColorToImage(
+          ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image, 
+          originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+        this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+          
+        img.bringToFront();
+        img.setCoords();
+        ActiveCanvas.canvas.requestRenderAll();
+
+        resolve(img);
+      }, { crossOrigin: 'anonymous' });
+    });
+  }
+
   resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
   }
 
-   setCanvasBackgroundColor(color: string) {
-    ActiveCanvas.setCanvasBackgroundColor(color);
+  async setCanvasBackgroundColor(color: string) {
+    await ActiveCanvas.setCanvasBackgroundColor(color);
   }
 
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
