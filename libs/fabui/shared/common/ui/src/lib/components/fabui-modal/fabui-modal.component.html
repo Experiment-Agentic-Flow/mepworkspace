@@ -1,6 +1,9 @@
 <dialog
 	#dialog
 	class="fabui-modal"
+	[class.fabui-modal--fullscreen]="fullscreen()"
+	[attr.data-horizontal]="horizontalPosition()"
+	[attr.data-vertical]="verticalPosition()"
 	[attr.aria-label]="ariaLabel()"
 	(close)="onDialogClose($event)"
 	(cancel)="onDialogCancel($event)"

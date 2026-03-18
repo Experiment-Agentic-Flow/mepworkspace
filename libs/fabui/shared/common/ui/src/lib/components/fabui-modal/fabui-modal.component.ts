@@ -11,6 +11,8 @@ import {
 } from '@angular/core';
 
 type FabuiModalMode = 'modal' | 'non-modal';
+type FabuiModalHorizontalPosition = 'left' | 'center' | 'right';
+type FabuiModalVerticalPosition = 'bottom' | 'center' | 'top';
 
 @Component({
 	selector: 'fabui-modal',
@@ -30,6 +32,9 @@ export class FabuiModalComponent implements AfterViewInit {
 	returnValue = input<string | undefined>(undefined);
 	ariaLabel = input<string | null>(null);
 	showClose = input(true);
+	horizontalPosition = input<FabuiModalHorizontalPosition>('center');
+	verticalPosition = input<FabuiModalVerticalPosition>('center');
+	fullscreen = input(false);
 
 	opened = output<void>();
 	closed = output<string | undefined>();
