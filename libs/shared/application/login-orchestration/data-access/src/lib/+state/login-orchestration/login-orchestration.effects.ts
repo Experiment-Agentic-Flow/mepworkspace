@@ -7,6 +7,7 @@ import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/ga
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { loadUserProfile } from '@hcworkspace/shared/user-profile/data-access';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -30,6 +31,17 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActions.MepAuthenticateActionTypes.SetToken),
       mergeMap(() => [CustomerActions.ClearCustomerState(), LicenseActions.clearLicenseState()])
+    )
+  );
+
+  loadProfileAfterAuthentication$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        MepAuthenticateActions.MepAuthenticateActionTypes.SetToken,
+        MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired,
+        MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin
+      ),
+      map(() => loadUserProfile())
     )
   );
 
