@@ -1,0 +1,56 @@
+:host {
+	display: block;
+}
+
+.fabui-modal {
+	border: none;
+	padding: 0;
+	background: transparent;
+	max-width: 90vw;
+	max-height: 90vh;
+}
+
+.fabui-modal::backdrop {
+	background: rgba(16, 24, 40, 0.45);
+}
+
+.fabui-modal__surface {
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	min-width: min(640px, 90vw);
+	max-width: 90vw;
+	max-height: 90vh;
+	background: var(--fabui-surface, #ffffff);
+	color: var(--fabui-on-surface, #111827);
+	border-radius: 12px;
+	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+	overflow: hidden;
+}
+
+.fabui-modal__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 20px 24px 12px;
+	border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.fabui-modal__body {
+	padding: 20px 24px;
+	overflow: auto;
+}
+
+.fabui-modal__footer {
+	padding: 12px 24px 20px;
+	border-top: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.fabui-modal__close {
+	border: none;
+	background: transparent;
+	color: inherit;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}

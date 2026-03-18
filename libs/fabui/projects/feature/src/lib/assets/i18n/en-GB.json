@@ -170,6 +170,12 @@
     "saving": "Saving...",
     "delete": "Delete",
     "deleting": "Deleting...",
+    "deleteConfirm": {
+      "title": "Delete project?",
+      "message": "This will permanently delete the project and its data. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
     "loadError": "Unable to load project data",
     "menu": {
       "title": "Project Details",

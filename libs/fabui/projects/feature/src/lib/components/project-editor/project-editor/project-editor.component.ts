@@ -14,6 +14,7 @@ import { ProjectEditorSiteAddressComponent } from '../project-editor-site-addres
 import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
 
 import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
   selector: 'fabui-project-editor',
@@ -31,6 +32,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse } from '@
     ModusWcIcon,
     //ModusWcAccordion,
     //ModusWcCollapse,
+    FabuiModalComponent,
   ],
   providers: [
     {
@@ -63,6 +65,7 @@ export class ProjectEditorComponent {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<unknown | null>(null);
+  readonly deleteConfirmOpen = signal(false);
   //--- in edit mode - all forms should be valid by default, update validity of each tab as values are being edited.
   //--- we can have projects in invalid states (ex: with values that don't exist in picklists anymore)
   //--- that's ok - wrong values will be rejected by the api and messages will be shown to users.
@@ -173,6 +176,22 @@ export class ProjectEditorComponent {
     }
     const request = this.buildUpdateRequest(this.project(), this.draft());
     this.projectsFacade.updateProject(id, request, 'projects.project-update');
+  }
+
+  requestDelete(): void {
+    if (!this.canDelete()) {
+      return;
+    }
+    this.deleteConfirmOpen.set(true);
+  }
+
+  cancelDelete(): void {
+    this.deleteConfirmOpen.set(false);
+  }
+
+  confirmDelete(): void {
+    this.deleteConfirmOpen.set(false);
+    this.deleteProject();
   }
 
   deleteProject(): void {
