@@ -1,0 +1,10 @@
+{
+  "name": "fabui-design-home-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/home/data-access/src",
+  "prefix": "fabui",
+  "tags": ["domain:fabui-design", "type:data-access", "scope:lib"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project fabui-design-home-data-access --web",
+  "targets": {}
+}

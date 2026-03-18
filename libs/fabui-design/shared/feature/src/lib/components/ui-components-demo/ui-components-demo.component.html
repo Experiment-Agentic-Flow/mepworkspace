@@ -1349,7 +1349,7 @@
                   <p class="demo-overlay-title">Content Area</p>
                   <p class="demo-overlay-subtitle">Watch how the panel affects this content</p>
                 </div>
-                <modus-wc-side-panel
+                <fabui-side-panel
                   [mode]="sidePanelMode()"
                   [position]="sidePanelPosition()"
                   [isOpen]="sidePanelOpen"
@@ -1392,12 +1392,12 @@
                       </modus-wc-button>
                     </div>
                   </div>
-                </modus-wc-side-panel>
+                </fabui-side-panel>
               </div>
             </div>
             <div class="demo-group">
               <h3>Usage Example</h3>
-              <pre class="code-block"><code>&lt;modus-wc-side-panel
+              <pre class="code-block"><code>&lt;fabui-side-panel
   mode="floating"
   position="left"
   [isOpen]="panelOpen"
@@ -1408,7 +1408,7 @@
   [collapsible]="true"
   (panelClose)="onClose()"&gt;
   &lt;div&gt;Panel content here&lt;/div&gt;
-&lt;/modus-wc-side-panel&gt;</code></pre>
+&lt;/fabui-side-panel&gt;</code></pre>
             </div>
           </div>
           }
@@ -1422,7 +1422,7 @@
             <div class="demo-group">
               <h3>Basic Floating Toolbar</h3>
               <div class="demo-frame demo-frame-md">
-                <modus-wc-floating-toolbar
+                <fabui-floating-toolbar
                   [items]="floatingToolbarItems"
                   [position]="floatingToolbarPosition()"
                   [orientation]="floatingToolbarOrientation()"
@@ -1435,7 +1435,7 @@
                   [offsetY]="floatingToolbarDocked() ? 0 : 16"
                   (itemClick)="onFloatingToolbarItemClick($event)"
                   (positionChange)="onFloatingToolbarPositionChange($event)">
-                </modus-wc-floating-toolbar>
+                </fabui-floating-toolbar>
                 <div class="demo-frame-overlay">
                   <p class="demo-overlay-title">Content Area</p>
                   <p class="demo-overlay-subtitle">Floating toolbar positioned at {{ floatingToolbarPosition() }}</p>
@@ -1496,17 +1496,17 @@
             <div class="demo-group">
               <h3>Usage Example</h3>
               <pre class="code-block"><code>&lt;!-- Standard Floating Toolbar --&gt;
-&lt;modus-wc-floating-toolbar
+&lt;fabui-floating-toolbar
   [items]="toolbarItems"
   position="top-left"
   orientation="horizontal"
   [draggable]="true"
   [compact]="false"
   (itemClick)="onToolbarItemClick($event)"&gt;
-&lt;/modus-wc-floating-toolbar&gt;
+&lt;/fabui-floating-toolbar&gt;
 
 &lt;!-- Docked Toolbar (attached to edge) --&gt;
-&lt;modus-wc-floating-toolbar
+&lt;fabui-floating-toolbar
   [items]="toolbarItems"
   position="right-center"
   orientation="vertical"
@@ -1515,7 +1515,7 @@
   [offsetY]="0"
   [compact]="true"
   (itemClick)="onToolbarItemClick($event)"&gt;
-&lt;/modus-wc-floating-toolbar&gt;</code></pre>
+&lt;/fabui-floating-toolbar&gt;</code></pre>
             </div>
           </div>
           }
@@ -1531,7 +1531,7 @@
               <div class="static-toolbar-demo-container"
                    [class.dock-horizontal]="staticToolbarDockPosition() === 'top' || staticToolbarDockPosition() === 'bottom'"
                    [class.dock-end]="staticToolbarDockPosition() === 'right' || staticToolbarDockPosition() === 'bottom'">
-                <modus-wc-static-toolbar
+                <fabui-static-toolbar
                   [items]="staticToolbarItems"
                   [dockPosition]="staticToolbarDockPosition()"
                   [alignment]="staticToolbarAlignment()"
@@ -1539,7 +1539,7 @@
                   [showLabels]="staticToolbarShowLabels()"
                   [variant]="staticToolbarVariant()"
                   (itemClick)="onStaticToolbarItemClick($event)">
-                </modus-wc-static-toolbar>
+                </fabui-static-toolbar>
                 <div class="static-toolbar-demo-content">
                   <p class="static-toolbar-demo-label">Content Area</p>
                   <p class="static-toolbar-demo-sublabel">Static toolbar docked at {{ staticToolbarDockPosition() }}</p>
@@ -1586,25 +1586,25 @@
               <h3>Usage Example</h3>
               <pre class="code-block"><code>&lt;!-- Static toolbar docked to the left --&gt;
 &lt;div class="container"&gt;
-  &lt;modus-wc-static-toolbar
+  &lt;fabui-static-toolbar
     [items]="toolbarItems"
     dockPosition="left"
     alignment="start"
     [compact]="true"
     variant="light-gray"
     (itemClick)="onToolbarItemClick($event)"&gt;
-  &lt;/modus-wc-static-toolbar&gt;
+  &lt;/fabui-static-toolbar&gt;
   &lt;div class="content"&gt;...&lt;/div&gt;
 &lt;/div&gt;
 
 &lt;!-- Static toolbar docked to the top --&gt;
 &lt;div class="container"&gt;
-  &lt;modus-wc-static-toolbar
+  &lt;fabui-static-toolbar
     [items]="toolbarItems"
     dockPosition="top"
     alignment="start"
     (itemClick)="onToolbarItemClick($event)"&gt;
-  &lt;/modus-wc-static-toolbar&gt;
+  &lt;/fabui-static-toolbar&gt;
   &lt;div class="content"&gt;...&lt;/div&gt;
 &lt;/div&gt;</code></pre>
             </div>
@@ -1660,14 +1660,14 @@
                 </div>
               </div>
               <div class="demo-frame demo-frame-lg">
-                <modus-wc-docked-panel-container
+                <fabui-docked-panel-container
                   [position]="dockedPanelPosition()"
                   [panelSize]="dockedPanelSize()"
                   [isOpen]="dockedPanelOpen()"
                   (openChange)="onDockedPanelOpenChange($event)">
                   
                   <ng-template #toolbar>
-                    <modus-wc-floating-toolbar
+                    <fabui-floating-toolbar
                       class="attached-toolbar"
                       [items]="dockedPanelToolbarItems"
                       [position]="getDockedToolbarPosition()"
@@ -1678,7 +1678,7 @@
                       [docked]="true"
                       variant="light-gray"
                       (itemClick)="onDockedPanelToolbarClick($event)">
-                    </modus-wc-floating-toolbar>
+                    </fabui-floating-toolbar>
                   </ng-template>
                   
                   <ng-template #panel>
@@ -1696,7 +1696,7 @@
                       </div>
                     </div>
                   </ng-template>
-                </modus-wc-docked-panel-container>
+                </fabui-docked-panel-container>
                 
                 <div class="demo-frame-overlay">
                   <p class="demo-overlay-title">Content Area</p>
@@ -1716,14 +1716,14 @@
             </div>
             <div class="demo-group">
               <h3>Usage Example</h3>
-              <pre class="code-block"><code>&lt;modus-wc-docked-panel-container
+              <pre class="code-block"><code>&lt;fabui-docked-panel-container
   [position]="'right'"
   [panelSize]="374"
   [isOpen]="isOpen()"
   (openChange)="onOpenChange($event)"&gt;
   
   &lt;ng-template #toolbar&gt;
-    &lt;modus-wc-floating-toolbar
+    &lt;fabui-floating-toolbar
       class="attached-toolbar"
       [items]="toolbarItems"
       position="custom"
@@ -1731,13 +1731,13 @@
       [compact]="true"
       [docked]="true"
       (itemClick)="onToolbarClick($event)"&gt;
-    &lt;/modus-wc-floating-toolbar&gt;
+    &lt;/fabui-floating-toolbar&gt;
   &lt;/ng-template&gt;
   
   &lt;ng-template #panel&gt;
     &lt;!-- Your panel content --&gt;
   &lt;/ng-template&gt;
-&lt;/modus-wc-docked-panel-container&gt;</code></pre>
+&lt;/fabui-docked-panel-container&gt;</code></pre>
             </div>
 
             <!-- ── Fixed Toolbar Variant ─────────────────────────── -->
@@ -1788,7 +1788,7 @@
                 </div>
               </div>
               <div class="demo-frame demo-frame-lg">
-                <modus-wc-docked-panel-container
+                <fabui-docked-panel-container
                   [position]="fixedDockedPanelPosition()"
                   [panelSize]="fixedDockedPanelSize()"
                   [isOpen]="fixedDockedPanelOpen()"
@@ -1796,14 +1796,14 @@
                   (openChange)="onFixedDockedPanelOpenChange($event)">
 
                   <ng-template #toolbar>
-                    <modus-wc-static-toolbar
+                    <fabui-static-toolbar
                       [items]="fixedDockedPanelToolbarItems"
                       [dockPosition]="getFixedDockedToolbarDockPosition()"
                       [compact]="true"
                       [showLabels]="false"
                       variant="light-gray"
                       (itemClick)="onFixedDockedToolbarClick($event)">
-                    </modus-wc-static-toolbar>
+                    </fabui-static-toolbar>
                   </ng-template>
 
                   <ng-template #panel>
@@ -1821,7 +1821,7 @@
                       </div>
                     </div>
                   </ng-template>
-                </modus-wc-docked-panel-container>
+                </fabui-docked-panel-container>
 
                 <div class="demo-frame-overlay">
                   <p class="demo-overlay-title">Content Area</p>
@@ -1831,7 +1831,7 @@
             </div>
             <div class="demo-group">
               <h3>Usage Example (Fixed Toolbar)</h3>
-              <pre class="code-block"><code>&lt;modus-wc-docked-panel-container
+              <pre class="code-block"><code>&lt;fabui-docked-panel-container
   [position]="'left'"
   [panelSize]="374"
   [fixedToolbar]="true"
@@ -1839,19 +1839,19 @@
   (openChange)="onOpenChange($event)"&gt;
 
   &lt;ng-template #toolbar&gt;
-    &lt;modus-wc-static-toolbar
+    &lt;fabui-static-toolbar
       [items]="toolbarItems"
       dockPosition="left"
       [compact]="true"
       variant="light-gray"
       (itemClick)="onToolbarClick($event)"&gt;
-    &lt;/modus-wc-static-toolbar&gt;
+    &lt;/fabui-static-toolbar&gt;
   &lt;/ng-template&gt;
 
   &lt;ng-template #panel&gt;
     &lt;!-- Your panel content --&gt;
   &lt;/ng-template&gt;
-&lt;/modus-wc-docked-panel-container&gt;</code></pre>
+&lt;/fabui-docked-panel-container&gt;</code></pre>
             </div>
           </div>
           }

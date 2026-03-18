@@ -1292,5 +1292,37 @@ describe('EstimateLineItemService', () => {
 
     expect(dispatchSpy).toHaveBeenCalledWith(auditTrailLoadedSuccess());
   });
+
+    it('should set loadUrl to the audit trail endpoint', () => {
+      let configuredOptions: AspNetData.Options;
+      jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+        configuredOptions = options;
+        return new CustomStore(options);
+      });
+
+      const estimateId = 'test-estimate-id';
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+
+      service.getAuditTrailDataSource(estimateId);
+
+      expect(configuredOptions.loadUrl).toEqual(`${estimateLineItemURI}/v1/${estimateId}/view/audit-trail`);
+    });
+
+    it('should set updateUrl to the estimate line item records endpoint', () => {
+      let configuredOptions: AspNetData.Options;
+      jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+        configuredOptions = options;
+        return new CustomStore(options);
+      });
+
+      const estimateId = 'test-estimate-id';
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+
+      service.getAuditTrailDataSource(estimateId);
+
+      expect(configuredOptions.updateUrl).toEqual(`${estimateLineItemURI}/v2/estimatelineitem/records`);
+    });
   });
 });

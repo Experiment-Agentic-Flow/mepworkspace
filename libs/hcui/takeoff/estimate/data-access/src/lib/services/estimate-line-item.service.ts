@@ -194,7 +194,7 @@ export class EstimateLineItemService {
           )
           .toPromise();
       },
-      loadUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`,
+      loadUrl: `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/audit-trail`,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => errorHandler(error),
     };
