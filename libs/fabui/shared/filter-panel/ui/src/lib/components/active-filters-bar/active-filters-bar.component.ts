@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcChip, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 import { ActiveFilterChip } from '../filter-panel.models';
 
 /**
@@ -12,6 +13,13 @@ import { ActiveFilterChip } from '../filter-panel.models';
   selector: 'fabui-active-filters-bar',
   standalone: true,
   imports: [CommonModule, TranslocoModule, ModusWcChip, ModusWcButton, ModusWcIcon],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './active-filters-bar.component.html',
   styleUrls: ['./active-filters-bar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
