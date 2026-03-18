@@ -93,43 +93,47 @@ describe('BidBreakdownService', () => {
   describe('getBidBreakdowns()', () => {
     it('should return an observable of bid breakdown views for a given definition id', () => {
       let result: BidBreakdownView[] | undefined;
-      const views: BidBreakdownView[] = [
+      const bidBreakdown: BidBreakdown[] = [
         {
+          id: 'bb-1',
           description: 'Phase A',
-          total: 1000,
-          totalPerQty: 100,
-          quantity: 10,
-          totalMaterialAndLabor: 800,
-          material: 400,
-          totalLaborHrs: 50,
-          totalLabor: 400,
-          labor: 300,
-          laborHrs: 30,
-          laborFact: 80,
-          laborFactHrs: 10,
-          indLabor: 20,
-          indLaborHrs: 10,
-          equipment: 50,
-          genExp: 30,
-          subcontractors: 20,
-          quotes: 10,
-          adjustments: 5,
-          overhead: 40,
-          markup: 45,
-          materialPerQty: 40,
-          totalLaborPerQty: 40,
-          totalMaterialAndLaborPerQty: 80,
-          equipmentPerQty: 5,
-          genExpPerQty: 3,
-          subcontractorsPerQty: 2,
-          quotesPerQty: 1,
-          overheadPerQty: 4,
-          markupPerQty: 4.5,
-          adjustmentsPerQty: 0.5,
         },
       ];
+      const expectedBidBreakdownView: BidBreakdownView = {
+        description: 'Phase A',
+        total: 0,
+        totalPerQty: 0,
+        quantity: 0,
+        totalMaterialAndLabor: 0,
+        material: 0,
+        totalLaborHrs: 0,
+        totalLabor: 0,
+        labor: 0,
+        laborHrs: 0,
+        laborFact: 0,
+        laborFactHrs: 0,
+        indLabor: 0,
+        indLaborHrs: 0,
+        equipment: 0,
+        genExp: 0,
+        subcontractors: 0,
+        quotes: 0,
+        adjustments: 0,
+        overhead: 0,
+        markup: 0,
+        materialPerQty: 0,
+        totalLaborPerQty: 0,
+        totalMaterialAndLaborPerQty: 0,
+        equipmentPerQty: 0,
+        genExpPerQty: 0,
+        subcontractorsPerQty: 0,
+        quotesPerQty: 0,
+        overheadPerQty: 0,
+        markupPerQty: 0,
+        adjustmentsPerQty: 0,
+      };
 
-      service.getBidBreakdowns('def-1').subscribe((data: BidBreakdown[]) => {
+      service.getBidBreakdowns('def-1').subscribe((data: BidBreakdownView[]) => {
         result = data;
       });
 
@@ -137,18 +141,18 @@ describe('BidBreakdownService', () => {
         url: `http://service/closeout/bidbreakdown?estimateId=estimate1&bidBreakdownDefinitionId=def-1`,
         method: 'GET',
       });
-      req.flush(views as BidBreakdown[]);
+      req.flush(bidBreakdown);
 
       expect(result).toBeDefined();
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(1);
-      expect(result).toEqual(views);
+      expect(result).toEqual([expectedBidBreakdownView] as BidBreakdownView[]);
     });
 
     it('should return an empty array when no bid breakdowns exist', () => {
-      let result: BidBreakdown[] | undefined;
+      let result: BidBreakdownView[] | undefined;
 
-      service.getBidBreakdowns('def-empty').subscribe((data: BidBreakdown[]) => {
+      service.getBidBreakdowns('def-empty').subscribe((data: BidBreakdownView[]) => {
         result = data;
       });
 
@@ -163,9 +167,9 @@ describe('BidBreakdownService', () => {
     });
 
     it('should return an observable of bid breakdown views and set description "No system" when this is not defined for a given definition id', () => {
-      let result: BidBreakdown[] | undefined;
+      let result: BidBreakdownView[] | undefined;
 
-      service.getBidBreakdowns('def-id').subscribe((data: BidBreakdown[]) => {
+      service.getBidBreakdowns('def-id').subscribe((data: BidBreakdownView[]) => {
         result = data;
       });
 
@@ -175,10 +179,9 @@ describe('BidBreakdownService', () => {
       });
       req.flush([
         {
+          id: 'bb-1',
           description: null,
-          total: 500,
-          totalPerQty: 50,
-        },
+        } as BidBreakdown,
       ]);
 
       expect(result).toBeDefined();
@@ -186,10 +189,38 @@ describe('BidBreakdownService', () => {
       expect(result).toEqual([
         {
           description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
-          total: 500,
-          totalPerQty: 50,
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
         },
-      ] as BidBreakdown[]);
+      ] as BidBreakdownView[]);
     });
   });
 });
