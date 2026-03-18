@@ -529,7 +529,7 @@ describe('Assemblies Reducer', () => {
         {drawingId: 'drawing-789', listCategories: []}
       ];
 
-      const action = SchedulesActions.createAiDesignationCancelled({ drawingId: 'drawing-456', itemId: '9' });
+      const action = SchedulesActions.createAiDesignationCancelled({ drawingId: 'drawing-456', itemId: ['9', '8'] });
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedulesPending.length).toBe(1);

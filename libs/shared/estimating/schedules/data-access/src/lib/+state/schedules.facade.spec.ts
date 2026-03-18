@@ -434,10 +434,10 @@ describe('SchedulesFacade', () => {
     it('should dispatch createAiDesignationCancelled action', () => {
       const subject = TestBed.inject(SchedulesFacade);
 
-      subject.createAiDesignationCancelled('drawing-123', 'item-123');
+      subject.createAiDesignationCancelled('drawing-123', ['item-123', 'item-456', 'item-789']);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AiDesignationsActions.createAiDesignationCancelled({ drawingId: 'drawing-123', itemId: 'item-123' })
+        AiDesignationsActions.createAiDesignationCancelled({ drawingId: 'drawing-123', itemId: ['item-123', 'item-456', 'item-789'] })
       );
     });
   });
