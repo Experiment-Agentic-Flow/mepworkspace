@@ -105,23 +105,9 @@ export const partialModelsReducer = createReducer<ModelsState>(
 
     // Process each update request in the array
     action.update3DModelsRequest.forEach((updateRequest) => {
-      updatedModelsList = updatedModelsList.map((model) => {
-        if (model.id !== updateRequest.id) return model;
-
-        // Handle nested field paths (e.g. 'activeVersion.name')
-        const parts = updateRequest.fieldName.split('.');
-        if (parts.length === 2 && parts[0] === 'activeVersion') {
-          return {
-            ...model,
-            activeVersion: {
-              ...model.activeVersion,
-              [parts[1]]: updateRequest.updatedValue,
-            },
-          };
-        }
-
-        return { ...model, [updateRequest.fieldName]: updateRequest.updatedValue };
-      });
+      updatedModelsList = updatedModelsList.map((model) =>
+        model.id === updateRequest.id ? { ...model, [updateRequest.fieldName]: updateRequest.updatedValue } : model
+      );
     });
 
     return {

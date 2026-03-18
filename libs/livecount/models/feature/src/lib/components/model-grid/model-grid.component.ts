@@ -165,16 +165,11 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    // Resolve nested property path (e.g. 'activeVersion.name' → fieldName 'activeVersion.name')
-    const fieldName = updatePropertyName.includes('.')
-      ? updatePropertyName
-      : updatePropertyName;
-    const updatedValue = updatePropertyName.split('.').reduce((obj, key) => obj?.[key], event.newData);
     let updateModelRequest: Update3DModelRequest[] = [
       {
         id: event.key,
-        fieldName,
-        updatedValue,
+        fieldName: updatePropertyName,
+        updatedValue: event.newData[updatePropertyName],
       },
     ];
     this.modelsFacade.updateModels(updateModelRequest);

@@ -21,6 +21,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import {
   QuantityTakeoffItem,
   ConnectFilePsetDefinition,
+  ConnectFileVersion,
   PsetDefinition,
   OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -814,9 +815,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           }
         }),
         switchMap((models) => {
-          const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.activeVersion.connectFileId)))];
+          // Build unique connectFileId/versionId pairs for fetching pset definitions
+          const connectFileVersionMap = new Map<string, string>();
+          models.forEach((model) => {
+            connectFileVersionMap.set(model.activeVersion.connectFileId, model.activeVersion.connectVersionId);
+          });
+          const connectFileVersions = Array.from(connectFileVersionMap, ([connectFileId, versionId]) => ({
+            connectFileId,
+            versionId,
+          }));
           return this.quantityTakeoffService
-            .getPsetDefinitions(uniqueConnectFileIds)
+            .getPsetDefinitions(connectFileVersions)
             .pipe(map((response) => ({ models, response })));
         })
       )
