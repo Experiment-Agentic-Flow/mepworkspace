@@ -1468,6 +1468,8 @@
   },
 
   "fieldDisplayNames": {
+    "rowNumber": "nl - Row Number",
+
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
       "baseRate": "nl - Base Rate [[index]]",
@@ -1565,7 +1567,6 @@
       }
     },
     "estimateItem": {
-      "#": "nl - Row Number",      
       "id": "nl - Id",
       "parentItemId": "nl - Parent Id",
       "formulaId": "nl - Formula Id",
