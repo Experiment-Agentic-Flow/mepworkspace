@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit, signal, HostListener, inject } from '@ang
 import { Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
+import { ApiMessagesAlertComponent, ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { Subject } from 'rxjs';
@@ -29,7 +29,8 @@ interface MenuItem {
     CommonModule,
     RouterModule,
     TranslocoModule,
-    ApiMessagesModalComponent
+    ApiMessagesModalComponent,
+    ApiMessagesAlertComponent
   ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss']
