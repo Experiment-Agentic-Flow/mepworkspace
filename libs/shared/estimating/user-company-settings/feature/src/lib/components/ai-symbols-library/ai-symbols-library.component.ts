@@ -4,7 +4,6 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AISymbol, AISymbolsByCategory, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { sortBy } from 'lodash';
 
 @Component({
   selector: 'mep-ai-symbols-library',
@@ -48,10 +47,22 @@ export class AISymbolsLibraryComponent {
   }
 
   groupAISymbols(aiSymbols: (AISymbol & { categoryLabel: string })[]) {
-    const sortedSymbols = sortBy(aiSymbols, [
-      (doc) => this.padNumbersWithZeros(doc.categoryLabel),
-      (doc) => this.padNumbersWithZeros(doc.name),
-    ]);
+    const sortCollator = new Intl.Collator(this.translocoService.getActiveLang(), {
+      usage: 'sort',
+      ignorePunctuation: true,
+      sensitivity: 'base',
+      numeric: true,
+    });
+
+    const sortedSymbols = aiSymbols.sort((left, right) => {
+      const categoryComparison = sortCollator.compare(left.categoryLabel, right.categoryLabel);
+
+      if (categoryComparison !== 0) {
+        return categoryComparison;
+      }
+
+      return sortCollator.compare(left.name, right.name);
+    });
 
     this.aiSymbolsByCategory = sortedSymbols.reduce((acc, symbol) => {
       const category = acc.find((c) => c.category === symbol.category);
@@ -87,15 +98,4 @@ export class AISymbolsLibraryComponent {
     const translatedCategory = this.translocoService.translate(translationKey);
     return translatedCategory;
   }
-
-  /**
-   * Pads numbers in a string with leading zeros to ensure proper sorting.
-   * For example, "Symbol 2" becomes "Symbol 0000002", which allows it to be sorted correctly with "Symbol 10".
-   * @param value The input string that may contain numbers.
-   * @returns The modified string with numbers padded with zeros.
-   */
-  private padNumbersWithZeros = (value: string) => {
-    const pad = value.replace(/\d+/g, (number) => number.padStart(7, '0'));
-    return pad;
-  };
 }
