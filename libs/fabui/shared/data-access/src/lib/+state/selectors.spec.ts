@@ -57,7 +57,7 @@ describe('FabUI Data Access Selectors', () => {
     materialTypePicklist: mockMaterialTypePicklist,
     countryPicklist: mockCountryPicklist,
     contractTypePicklist: mockContractTypePicklist,
-    prioirityPicklist: mockPriorityPicklist,
+    priorityPicklist: mockPriorityPicklist,
     loading: false,
     error: null,
   };
@@ -194,7 +194,7 @@ describe('FabUI Data Access Selectors', () => {
 
     it('should return empty array when priority picklist is empty', () => {
       const emptyState = {
-        [FABUI_FEATURE_KEY]: { ...mockState, prioirityPicklist: [] },
+        [FABUI_FEATURE_KEY]: { ...mockState, priorityPicklist: [] },
       };
       const result = fabQuery.getPriorityPicklist(emptyState);
       expect(result).toEqual([]);
