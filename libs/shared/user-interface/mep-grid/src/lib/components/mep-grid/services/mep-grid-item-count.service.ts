@@ -35,11 +35,6 @@ export class MepGridItemCountService {
     }
   }
 
-  /** Push a count resolved from a grid summary (legacy onContentReady path). */
-  updateFromSummary(rawValue: unknown): void {
-    this.emit(rawValue);
-  }
-
   private subscribeLoaded(targetStore: object & { on: (...args: any[]) => void }): void {
     if (this.attached.has(targetStore)) return;
     this.attached.add(targetStore);
