@@ -106,6 +106,9 @@
 </div>
 
 <fabui-modal
+  [horizontalPosition]="'center'"
+  [verticalPosition]="'center'"
+  [fullscreen]="false"
   [open]="deleteConfirmOpen()"
   (openChange)="deleteConfirmOpen.set($event)"
   [closeOnBackdrop]="false"
