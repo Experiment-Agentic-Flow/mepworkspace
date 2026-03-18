@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions, computeRowStateHash } from '@hcworkspace/electricaldomain/bulkedit/data-access'
+import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access'
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { RowClickEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
@@ -55,7 +55,26 @@ export class BulkEditCableComponent implements OnInit {
       if (!opts) continue;
       for (const opt of opts) {
         if (!lookupMap.has(opt.value)) {
-          lookupMap.set(opt.value, `${opt.description} - ${opt.material}`);
+          lookupMap.set(opt.value, this.formatCableTypeDisplay(opt.description, opt.material));
+        }
+      }
+    }
+    return lookupMap;
+  });
+
+  /**
+   * Build a lookup map: installationMethodId → display string, from ALL cached row options.
+   */
+  private installationMethodLookupMap = computed(() => {
+    const allRowOptions = this.bulkEditFacade.rowOptionsSignal();
+    const lookupMap = new Map<number, string>();
+
+    for (const cableId of Object.keys(allRowOptions)) {
+      const opts = allRowOptions[cableId]?.options?.installationMethod?.id?.availableOptions;
+      if (!opts) continue;
+      for (const opt of opts) {
+        if (!lookupMap.has(opt.value)) {
+          lookupMap.set(opt.value, opt.description);
         }
       }
     }
@@ -64,6 +83,9 @@ export class BulkEditCableComponent implements OnInit {
 
   gridDataSource = computed(() =>
     this.bulkCablesSignal().map((cable) => ({
+      // TODO
+      // TODO: add more properties
+      // TODO
       id: cable.id ?? '',
       name: cable.name ?? '',
       description: cable.description ?? '',
@@ -72,7 +94,10 @@ export class BulkEditCableComponent implements OnInit {
       // Keep the display-only description for the initial render (before options are fetched)
       cableTypeDescription: cable.cableTypeDisplayName?.descriptionDisplayName ?? '',
       cableTypeMaterial: cable.cableTypeDisplayName?.materialDisplayName ?? '',
-      installationMethod: cable.installationMethodDisplayName ?? '',
+      // Store the numeric installation method ID for lookup-based editing
+      installationMethodId: cable.installationMethod?.id ?? null,
+      // Keep the display-only description for initial render
+      installationMethodDescription: cable.installationMethodDisplayName ?? '',
       connectionType: cable.connectionTypeDisplayName ?? '',
       length: cable.cableLength?.length ?? null,
       temperature: cable.cableThermalSettings?.temperature ?? null,
@@ -84,6 +109,9 @@ export class BulkEditCableComponent implements OnInit {
   gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
+      // TODO
+      // TODO: add more properties
+      // TODO
       {
         dataField: 'name',
         caption: 'Name',
@@ -105,18 +133,22 @@ export class BulkEditCableComponent implements OnInit {
         },
         // Use calculateDisplayValue so the grid always shows readable text,
         // even when the lookup dataSource hasn't been populated yet for that row
-        calculateDisplayValue: (rowData: any) => {
-          // First, try to resolve from the cached options lookup map
-          const lookupMap = this.cableTypeLookupMap();
-          if (rowData.cableTypeId != null && lookupMap.has(rowData.cableTypeId)) {
-            return lookupMap.get(rowData.cableTypeId)!;
-          }
-          // Fallback to the pre-computed display string from the bulk-cables response
-          return rowData.cableTypeDescription || '';
-        },
+        calculateDisplayValue: (rowData: any) => this.resolveCableTypeDisplayText(rowData),
       },
       { dataField: 'cableTypeMaterial', caption: 'Material', allowEditing: false },
-      { dataField: 'installationMethod', caption: 'Installation Method', allowEditing: false },
+      {
+        dataField: 'installationMethodId',
+        caption: 'Installation Method',
+        allowEditing: true,
+        width: 350,
+        minWidth: 250,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData),
+      },
       { dataField: 'connectionType', caption: 'Connection Type', allowEditing: false },
       { dataField: 'length', caption: 'Length', allowEditing: true },
       { dataField: 'temperature', caption: 'Temperature', allowEditing: true },
@@ -153,7 +185,7 @@ export class BulkEditCableComponent implements OnInit {
     if (!event.data) return;
 
     const cableId = event.data.id as string;
-    const stateHash = computeRowStateHash(event.data);
+    const stateHash = this.computeRowStateHash(event.data);
     const currentState = this.buildViewCableFromRow(event.data);
 
     this.selectedCableId.set(cableId);
@@ -162,7 +194,7 @@ export class BulkEditCableComponent implements OnInit {
     this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
   }
 
-    /**
+  /**
    * Dynamically sets the dropdown dataSource for the cableTypeId column
    * when the editor is about to open. This ensures the lookup reflects
    * the options fetched for the specific row being edited.
@@ -170,28 +202,33 @@ export class BulkEditCableComponent implements OnInit {
   onEditorPreparing(event: EditorPreparingEvent): void {
     if (event.parentType !== 'dataRow') return;
 
+    const cableId = event.row?.data?.id as string;
+    if (!cableId) return;
+
     if (event.dataField === 'cableTypeId') {
-      const cableId = event.row?.data?.id as string;
-      if (!cableId) return;
+      this.ensureRowOptionsLoaded(cableId, event.row?.data);
 
-      // Ensure options are being fetched
-      const stateHash = computeRowStateHash(event.row?.data ?? {});
-      const currentState = this.buildViewCableFromRow(event.row?.data ?? {});
-      // Fire outside DevExtreme cycle
-      setTimeout(() => {
-        this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
-      });
-
-      // Build a stub item for the current value so the editor can resolve it
-      // immediately — prevents the "Select..." flash while options are loading
       const currentCableTypeId = event.row?.data?.cableTypeId as number | null;
-      const currentDisplayText = this.resolveDisplayText(event.row?.data);
+      const currentDisplayText = this.resolveCableTypeDisplayText(event.row?.data);
 
-      // Always open the editor — the CustomStore will wait for data
-      // (The CustomStore will resolve immediately if cached, or wait for the API response)
       event.editorOptions = {
         ...event.editorOptions,
         dataSource: this.createCableTypeCustomStore(cableId, currentCableTypeId, currentDisplayText),
+        valueExpr: 'value',
+        displayExpr: 'description',
+        searchEnabled: true,
+      };
+    }
+
+    if (event.dataField === 'installationMethodId') {
+      this.ensureRowOptionsLoaded(cableId, event.row?.data);
+
+      const currentInstMethodId = event.row?.data?.installationMethodId as number | null;
+      const currentDisplayText = this.resolveInstallationMethodDisplayText(event.row?.data);
+
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createInstallationMethodCustomStore(cableId, currentInstMethodId, currentDisplayText),
         valueExpr: 'value',
         displayExpr: 'description',
         searchEnabled: true,
@@ -203,8 +240,92 @@ export class BulkEditCableComponent implements OnInit {
     console.log('Column edited:', event);
   }
 
+  /**
+   * Fired before a cell edit is committed. Maps grid field changes
+   * back to the DisplayableViewCable shape and updates NgRx state.
+   *
+   * event.oldData = full row, event.newData = only changed fields
+   */
   onRowUpdating(event: any): void {
-    console.log("Row updating:", event);
+    const cableId = event.key as string;
+    if (!cableId) return;
+
+    const newData = event.newData ?? {};
+    const changes: Record<string, any> = {};
+
+    // Cable Type — the user changed the numeric cableTypeId
+    if ('cableTypeId' in newData) {
+      changes['cableType'] = { id: newData.cableTypeId };
+
+      // Also update the display name from the lookup map
+      const lookupMap = this.cableTypeLookupMap();
+      const displayText = lookupMap.get(newData.cableTypeId) ?? '';
+      const parts = displayText.split(' - ');
+      changes['cableTypeDisplayName'] = {
+        descriptionDisplayName: parts[0]?.trim() ?? '',
+        materialDisplayName: parts[1]?.trim() ?? '',
+      };
+    }
+
+    // Installation Method — the user changed the numeric installationMethodId
+    if ('installationMethodId' in newData) {
+      changes['installationMethod'] = { id: newData.installationMethodId };
+
+      const lookupMap = this.installationMethodLookupMap();
+      changes['installationMethodDisplayName'] = lookupMap.get(newData.installationMethodId) ?? '';
+    }
+
+    // Cable Length
+    if ('length' in newData) {
+      const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
+      changes['cableLength'] = {
+        ...originalCable?.cableLength,
+        length: newData.length,
+      };
+    }
+
+    // Name
+    if ('name' in newData) {
+      changes['name'] = newData.name;
+    }
+
+    // Description
+    if ('description' in newData) {
+      changes['description'] = newData.description;
+    }
+
+    // Temperature
+    if ('temperature' in newData) {
+      const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
+      changes['cableThermalSettings'] = {
+        ...originalCable?.cableThermalSettings,
+        temperature: newData.temperature,
+      };
+    }
+
+    if (Object.keys(changes).length > 0) {
+      // 1. Update NgRx state with the new values
+      this.bulkEditFacade.updateBulkCableRow(cableId, changes);
+
+
+      // 2. If a field that affects other dropdowns was changed, invalidate cached options
+      //    so the next dropdown open shows loading spinner instead of stale options
+      const fieldsAffectingOptions = ['cableTypeId', 'installationMethodId'];
+      const changedAffectingField = fieldsAffectingOptions.some((f) => f in newData);
+      
+      if (changedAffectingField) {
+        this.bulkEditFacade.invalidateRowOptions(cableId);
+
+        // TODO
+        // TODO: Think if we want to do this part too (probably not for now)
+        // TODO
+        // 3. Re-fetch options for the updated row with the new state
+        // const mergedRowData = { ...event.oldData, ...newData };
+        // const stateHash = this.computeRowStateHash(mergedRowData);
+        // const currentState = this.buildViewCableFromRow(mergedRowData);
+        // this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
+      }
+    }
   }
 
   //
@@ -212,10 +333,20 @@ export class BulkEditCableComponent implements OnInit {
   //
 
   /**
-   * Resolves the display text for the current cable type from the row data.
-   * Checks the lookup map first, then falls back to the row's display names.
+   * Formats the cable type display string as "Description - Material".
+   * Handles missing/null values gracefully.
    */
-  private resolveDisplayText(rowData: any): string {
+  private formatCableTypeDisplay(description?: string, material?: string): string {
+    if (description && material) {
+      return `${description} - ${material}`;
+    }
+    return description || material || '';
+  }
+
+  /**
+   * Resolves the display text for the current cable type from the row data.
+   */
+  private resolveCableTypeDisplayText(rowData: any): string {
     if (!rowData) return '';
     const lookupMap = this.cableTypeLookupMap();
     if (rowData.cableTypeId != null && lookupMap.has(rowData.cableTypeId)) {
@@ -223,7 +354,46 @@ export class BulkEditCableComponent implements OnInit {
     }
     const desc = rowData.cableTypeDescription || '';
     const mat = rowData.cableTypeMaterial || '';
-    return mat ? `${desc} - ${mat}` : desc;
+    return this.formatCableTypeDisplay(desc, mat);
+  }
+
+  /**
+   * Creates a simple hash string from the relevant fields of a bulk-edit cable row.
+   * Used to detect whether the row state has changed since we last fetched options.
+   */
+  private computeRowStateHash(rowData: Record<string, any>): string {
+    // Include only the fields that affect which options the backend returns
+    // TODO
+    // TODO: Add more properties
+    // TODO
+    const relevantFields = {
+      cableTypeId: rowData['cableTypeId'] ?? null,
+      installationMethodId: rowData['installationMethodId'] ?? null,
+    };
+    return JSON.stringify(relevantFields);
+  }
+
+  /**
+   * Ensures options are being fetched for the given row (deferred to avoid DevExtreme cycle issues).
+   */
+  private ensureRowOptionsLoaded(cableId: string, rowData: any): void {
+    const stateHash = this.computeRowStateHash(rowData ?? {});
+    const currentState = this.buildViewCableFromRow(rowData ?? {});
+    setTimeout(() => {
+      this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
+    });
+  }
+
+  /**
+   * Resolves the display text for the current installation method from the row data.
+   */
+  private resolveInstallationMethodDisplayText(rowData: any): string {
+    if (!rowData) return '';
+    const lookupMap = this.installationMethodLookupMap();
+    if (rowData.installationMethodId != null && lookupMap.has(rowData.installationMethodId)) {
+      return lookupMap.get(rowData.installationMethodId)!;
+    }
+    return rowData.installationMethodDescription || '';
   }
 
   /**
@@ -238,7 +408,9 @@ export class BulkEditCableComponent implements OnInit {
 
     // Build ViewCable using the original cable as the base,
     // overlaying any values the user may have edited in the grid
+    // TODO
     // TODO: we may need to add logic for rowData if we add other columns
+    // TODO
     const viewCable: ViewCable = {
       id: cableId,
       name: rowData['name'] ?? originalCable?.name,
@@ -246,7 +418,9 @@ export class BulkEditCableComponent implements OnInit {
       cableType: rowData['cableTypeId'] != null
         ? { id: rowData['cableTypeId'] }
         : originalCable?.cableType,
-      installationMethod: originalCable?.installationMethod,
+      installationMethod: rowData['installationMethodId'] != null
+        ? { id: rowData['installationMethodId'] }
+        : originalCable?.installationMethod,
       connectionType: originalCable?.connectionType,
       cableLength: rowData['length'] != null
         ? { ...originalCable?.cableLength, length: rowData['length'] }
@@ -272,6 +446,10 @@ export class BulkEditCableComponent implements OnInit {
 
     return viewCable;
   }
+
+  //
+  // Cable Type CustomStore
+  //
 
   /**
    * Creates a DevExtreme CustomStore for the Cable Type dropdown editor.
@@ -309,7 +487,7 @@ export class BulkEditCableComponent implements OnInit {
 
         if (cached?.options?.cableType?.id?.availableOptions) {
           // Full list is ready, resolve immediately
-          return Promise.resolve(this.mapOptions(cached.options.cableType.id.availableOptions));
+          return Promise.resolve(this.mapCableTypeOptions(cached.options.cableType.id.availableOptions));
         }
 
         // 2. Build a stub item for the current value so the editor can resolve it instantly
@@ -329,7 +507,7 @@ export class BulkEditCableComponent implements OnInit {
           this.rowOptions$.pipe(
             map((opts) => opts[cableId]),
             filter((rowOpt) => !!rowOpt?.options?.cableType?.id?.availableOptions && !rowOpt.loading),
-            map((rowOpt) => this.mapOptions(rowOpt!.options!.cableType.id.availableOptions))
+            map((rowOpt) => this.mapCableTypeOptions(rowOpt!.options!.cableType.id.availableOptions))
           )
         ).catch(() => stubItem);
       },
@@ -344,7 +522,7 @@ export class BulkEditCableComponent implements OnInit {
           if (found) {
             return Promise.resolve({
               value: found.value,
-              description: `${found.description} - ${found.material}`,
+              description: this.formatCableTypeDisplay(found.description, found.material),
             });
           }
         }
@@ -360,7 +538,7 @@ export class BulkEditCableComponent implements OnInit {
     });
   }
 
-  private mapOptions(availableOptions: any[]): { value: number; description: string }[] {
+  private mapCableTypeOptions(availableOptions: any[]): { value: number; description: string }[] {
     return availableOptions
       .filter((opt: any) => opt.available)
       .map((opt: any) => ({
@@ -369,5 +547,60 @@ export class BulkEditCableComponent implements OnInit {
       }));
   }
 
+  //
+  // Installation Method CustomStore
+  //
+
+  private createInstallationMethodCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        if (cached?.options?.installationMethod?.id?.availableOptions) {
+          return Promise.resolve(this.mapInstallationMethodOptions(cached.options.installationMethod.id.availableOptions));
+        }
+
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.installationMethod?.id?.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapInstallationMethodOptions(rowOpt!.options!.installationMethod!.id.availableOptions))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        const opts = cached?.options?.installationMethod?.id?.availableOptions;
+        if (opts) {
+          const found = opts.find((o) => o.value === key);
+          if (found) {
+            return Promise.resolve({ value: found.value, description: found.description });
+          }
+        }
+
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  private mapInstallationMethodOptions(availableOptions: any[]): { value: number; description: string }[] {
+    return availableOptions.map((opt: any) => ({
+      value: opt.value,
+      description: opt.description,
+    }));
+  }
 
 }

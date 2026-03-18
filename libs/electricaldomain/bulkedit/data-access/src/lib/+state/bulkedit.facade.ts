@@ -3,6 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
+import { DisplayableViewCable } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 @Injectable()
@@ -46,5 +47,19 @@ export class BulkEditFacade {
 
   getRowOptionsForCable(cableId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForCable(cableId));
+  }
+
+  /**
+   * Updates a single cable row in the NgRx state after a cell edit.
+   */
+  updateBulkCableRow(cableId: string, changes: Partial<DisplayableViewCable>): void {
+    this.store.dispatch(BulkEditActions.updateBulkCableRow({ cableId, changes }));
+  }
+
+  /**
+   * Invalidates cached row options so the next dropdown open triggers a fresh API call.
+   */
+  invalidateRowOptions(cableId: string): void {
+    this.store.dispatch(BulkEditActions.invalidateRowOptions({ cableId }));
   }
 }

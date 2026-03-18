@@ -65,7 +65,8 @@ const reducer = createReducer(
       ...state.rowOptions,
       [cableId]: {
         cableId,
-        stateHash,
+        // stateHash is intentionally NOT updated here — preserved from last success
+        stateHash: state.rowOptions[cableId]?.stateHash ?? null,
         options: state.rowOptions[cableId]?.options ?? null,
         loading: true,
         error: null,
@@ -78,6 +79,7 @@ const reducer = createReducer(
       ...state.rowOptions,
       [cableId]: {
         cableId,
+        // stateHash is updated only on success, when we have fresh options
         stateHash,
         options,
         loading: false,
@@ -93,6 +95,29 @@ const reducer = createReducer(
         ...state.rowOptions[cableId],
         loading: false,
         error,
+      },
+    },
+  })),
+
+  // Update a single cable row in the bulkCables array after a cell edit
+  on(BulkEditActions.updateBulkCableRow, (state, { cableId, changes }) => ({
+    ...state,
+    bulkCables: state.bulkCables.map((cable) =>
+      cable.id === cableId ? { ...cable, ...changes } : cable
+    ),
+  })),
+
+  // Invalidate cached row options — forces next dropdown open to wait for fresh API data
+  on(BulkEditActions.invalidateRowOptions, (state, { cableId }) => ({
+    ...state,
+    rowOptions: {
+      ...state.rowOptions,
+      [cableId]: {
+        cableId,
+        stateHash: null,
+        options: null,
+        loading: false,
+        error: null,
       },
     },
   })),

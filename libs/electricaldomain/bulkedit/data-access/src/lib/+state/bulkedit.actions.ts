@@ -29,3 +29,15 @@ export const getRowCableOptionsWithCurrentStateFailure = createAction(
   '[BulkEdit] Get Row Cable Options With Current State Failure',
   props<{ cableId: string; error: any }>()
 );
+
+// Update a single cable row in the bulk cables list after cell edit
+export const updateBulkCableRow = createAction(
+  '[BulkEdit] Update Bulk Cable Row',
+  props<{ cableId: string; changes: Partial<DisplayableViewCable> }>()
+);
+
+// Invalidate cached row options so the next dropdown open triggers a fresh API call
+export const invalidateRowOptions = createAction(
+  '[BulkEdit] Invalidate Row Options',
+  props<{ cableId: string }>()
+);
