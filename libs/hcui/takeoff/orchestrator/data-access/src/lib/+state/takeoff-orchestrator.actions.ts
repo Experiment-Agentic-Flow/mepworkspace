@@ -146,13 +146,6 @@ export const syncLinkedAnnotationGroup = createAction(
   props<{ estimateLineItemId: string; measurementId: string; itemDescription: string }>()
 );
 
-export const updateTakeoffByScaleChange = createAction(
-  '[TakeoffOrchestrator] Update Takeoff By Scale Change',
-  props<{
-    updateByScaleChange: { estimateId: string; newScale: Scale; drawingId: string; scaleMultiplierRatio: number };
-  }>()
-);
-
 export const updateTakeoffByScaleChangeSuccess = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change Success',
   props<{
@@ -211,7 +204,6 @@ const takeoffOrchestratorActions = union({
   deleteTakeoffFailed,
   deleteTakeoffCompleted,
   updateTakeoff,
-  updateTakeoffByScaleChange,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
   editTypical,

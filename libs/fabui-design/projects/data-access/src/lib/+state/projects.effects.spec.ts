@@ -1,13 +1,42 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
 import { Action } from '@ngrx/store';
 
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
-import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ProjectsService } from '../services/projects.service';
+
+const iso = '2024-01-01T00:00:00.000Z';
+
+const createProject = (overrides: Partial<Project> = {}): Project => ({
+  id: '1',
+  name: 'Demo Project',
+  startDate: iso,
+  location: 'Denver',
+  status: ProjectStatus.Active,
+  priority: ProjectPriority.High,
+  description: 'Test project',
+  materialType: 'steel',
+  budget: 1000,
+  spent: 100,
+  estimatedCompletion: iso,
+  completion: 20,
+  teamSize: 5,
+  ...overrides,
+});
+
+interface ProjectsResponse {
+  projects: Project[];
+  totalCount: number;
+  stats: {
+    totalActiveProjects: number;
+    totalAvgCompletion: number;
+  };
+}
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -46,15 +75,15 @@ describe('ProjectsEffects', () => {
   });
 
   it('should dispatch getProjectsSuccess when getProjects succeeds', async () => {
-    const response = {
-      projects: [{ id: '1' }],
+    const response: ProjectsResponse = {
+      projects: [createProject({ id: '1' })],
       totalCount: 1,
       stats: {
         totalActiveProjects: 1,
         totalAvgCompletion: 80,
       },
     };
-    projectsService.getProjects.mockReturnValue(of(response as any));
+    projectsService.getProjects.mockReturnValue(of(response));
 
     const resultPromise = firstValueFrom(effects.getProjects$);
     actions$.next(ProjectsActions.getProjects({ page: 2, pageSize: 25 }));
@@ -62,7 +91,7 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects as any,
+        projects: response.projects,
         totalCount: 1,
         totalActiveProjects: 1,
         totalAvgCompletion: 80,
@@ -86,15 +115,15 @@ describe('ProjectsEffects', () => {
   });
 
   it('should flag append as false when requesting the first page', async () => {
-    const response = {
-      projects: [{ id: '42' }],
+    const response: ProjectsResponse = {
+      projects: [createProject({ id: '42' })],
       totalCount: 1,
       stats: {
         totalActiveProjects: 1,
         totalAvgCompletion: 50,
       },
     };
-    projectsService.getProjects.mockReturnValue(of(response as any));
+    projectsService.getProjects.mockReturnValue(of(response));
 
     const resultPromise = firstValueFrom(effects.getProjects$);
     actions$.next(ProjectsActions.getProjects({ pageSize: 10 }));
@@ -102,7 +131,7 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(
       ProjectsActions.getProjectsSuccess({
-        projects: response.projects as any,
+        projects: response.projects,
         totalCount: 1,
         totalActiveProjects: 1,
         totalAvgCompletion: 50,
@@ -113,7 +142,7 @@ describe('ProjectsEffects', () => {
   });
 
   it('should dispatch createProjectSuccess and toast success', async () => {
-    const project = { id: '1' } as any;
+    const project = createProject({ id: '1' });
     projectsService.createProject.mockReturnValue(of(project));
 
     const resultPromise = firstValueFrom(effects.createProject$);
@@ -137,7 +166,7 @@ describe('ProjectsEffects', () => {
   });
 
   it('should dispatch deleteProjectSuccess and toast success', async () => {
-    const project = { id: '42', name: 'demo' } as any;
+    const project = createProject({ id: '42', name: 'demo' });
     projectsService.deleteProject.mockReturnValue(of(void 0));
 
     const resultPromise = firstValueFrom(effects.deleteProject$);
@@ -149,7 +178,7 @@ describe('ProjectsEffects', () => {
   });
 
   it('should dispatch deleteProjectFailure and toast error', async () => {
-    const project = { id: '42' } as any;
+    const project = createProject({ id: '42' });
     const error = { error: { title: 'DeleteFail' } };
     projectsService.deleteProject.mockReturnValue(throwError(() => error));
 

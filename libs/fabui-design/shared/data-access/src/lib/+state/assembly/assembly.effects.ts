@@ -43,7 +43,6 @@ export class AssemblyEffects {
             })
           ),
           catchError((error) => {
-            console.warn('⚠️ Failed to load assemblies from model, returning empty list:', error);
             // Return empty list on error (assemblies might not exist yet)
             return of(
               AssemblyActions.loadAssemblyDataSuccess({
@@ -73,7 +72,6 @@ export class AssemblyEffects {
             })
           ),
           catchError((error) => {
-            console.warn('⚠️ Failed to load work packages from model, returning empty list:', error);
             // Return empty list on error (work packages might not exist yet)
             return of(
               AssemblyActions.loadWorkPackageDataSuccess({
@@ -89,16 +87,16 @@ export class AssemblyEffects {
 
   /**
    * Load assemblies from the model.
-   * 
+   *
    * Primary approach: Check if pre-existing spools were detected from element-level
    * "Spool Tag" properties. In iframe mode, the viewer-3d component requests the
    * connectivity index from the iframe and feeds the raw entity data to
    * ConnectedElementSelectionService.buildSpoolIndexFromRawData() BEFORE dispatching
    * this action. So by the time we get here, the spool caches are already populated.
-   * 
+   *
    * In non-iframe mode (direct viewer access), we try building the full connectivity
    * index on-demand via buildIndexForCurrentModel().
-   * 
+   *
    * Fallback: Try model-level property sets (FAB_Assembly, FAB_Spool, etc.)
    * via the original ViewerIntegrationService approach.
    */
@@ -108,7 +106,8 @@ export class AssemblyEffects {
     // loaded model must not be attributed to a different model.
     if (this.connectedElementSelection.hasDetectedSpools()) {
       const spoolModelId = this.connectedElementSelection.getSpoolIndexModelId();
-      const isForThisModel = spoolModelId === modelId ||
+      const isForThisModel =
+        spoolModelId === modelId ||
         spoolModelId === `${modelId}.trb` ||
         modelId === `${spoolModelId}.trb` ||
         spoolModelId.includes(modelId) ||
@@ -117,9 +116,6 @@ export class AssemblyEffects {
       if (isForThisModel) {
         return this.buildAssembliesFromDetectedSpools(modelId);
       }
-      console.warn(
-        `[AssemblyEffects] Spool cache is for model '${spoolModelId}', not '${modelId}' — skipping stale data`
-      );
     }
 
     // Non-iframe path: try building the connectivity index directly via viewer API
@@ -129,9 +125,9 @@ export class AssemblyEffects {
         return this.buildAssembliesFromDetectedSpools(modelId);
       }
     } catch (error) {
-      console.warn('[AssemblyEffects] Direct index build failed (expected in iframe mode):', error);
+      // Direct index build failed (expected in iframe mode)
     }
-    
+
     // Fallback: Try model-level property sets (original approach)
     return this.viewerIntegration.loadAssembliesFromModel(modelId);
   }
@@ -141,8 +137,6 @@ export class AssemblyEffects {
    */
   private buildAssembliesFromDetectedSpools(modelId: string): IFabItem[] {
     const detectedSpools = this.connectedElementSelection.getDetectedSpools();
-    console.log(`[AssemblyEffects] Detected ${detectedSpools.size} pre-existing spool(s) from model element properties`);
-
     const assemblies: IFabItem[] = [];
     const usedColors: string[] = [];
 
@@ -155,7 +149,7 @@ export class AssemblyEffects {
 
     for (const [spoolTag, entityIds] of detectedSpools) {
       // Build element IDs matching the iframe selection format: viewerModelId-entityId
-      const itemIds = entityIds.map(eid => `${viewerModelId}-${eid}`);
+      const itemIds = entityIds.map((eid) => `${viewerModelId}-${eid}`);
 
       // Infer domain from majority vote of element domains
       const domain = this.inferDomainFromEntities(entityIds);
@@ -186,7 +180,6 @@ export class AssemblyEffects {
       assemblies.push(assembly);
     }
 
-    console.log(`[AssemblyEffects] Created ${assemblies.length} assemblies from model spool data`);
     return assemblies;
   }
 
@@ -196,24 +189,24 @@ export class AssemblyEffects {
    */
   private inferDomainFromEntities(entityIds: number[]): DomainType {
     const domainCounts = new Map<DomainType, number>();
-    
+
     for (const entityId of entityIds) {
       const domain = this.connectedElementSelection.getCachedDomain(entityId);
       if (domain && domain !== DomainType.None) {
         domainCounts.set(domain, (domainCounts.get(domain) || 0) + 1);
       }
     }
-    
+
     let bestDomain = DomainType.Pipe; // Default to Pipe for sanitary piping models
     let bestCount = 0;
-    
+
     for (const [domain, count] of domainCounts) {
       if (count > bestCount) {
         bestCount = count;
         bestDomain = domain;
       }
     }
-    
+
     return bestDomain;
   }
 
@@ -248,10 +241,7 @@ export class AssemblyEffects {
             connections: [],
           }));
 
-          const preview = this.assemblyCreationService.generatePreview(
-            mockElements,
-            action.domain
-          );
+          const preview = this.assemblyCreationService.generatePreview(mockElements, action.domain);
 
           return of(AssemblyActions.generateAssemblyPreviewSuccess({ preview }));
         } catch (error: any) {
@@ -391,9 +381,7 @@ export class AssemblyEffects {
       switchMap((action) => {
         try {
           // TODO: Implement actual delete API call
-          return of(
-            AssemblyActions.deleteAssemblySuccess({ assemblyId: action.assemblyId })
-          );
+          return of(AssemblyActions.deleteAssemblySuccess({ assemblyId: action.assemblyId }));
         } catch (error: any) {
           return of(
             AssemblyActions.deleteAssemblyFailure({
@@ -417,7 +405,7 @@ export class AssemblyEffects {
           // TODO: Get actual element info from viewer
           // For now, return empty suggestions
           const mockElements: any[] = [];
-          
+
           const suggestions = this.assemblyCreationService.generateSuggestions(
             mockElements,
             action.domain,
@@ -457,10 +445,7 @@ export class AssemblyEffects {
           // Silent fail - not critical
           return of(
             AssemblyActions.generateAssemblyNameSuccess({
-              name: this.assemblyCreationService.generateAssemblyName(
-                action.domain,
-                0
-              ),
+              name: this.assemblyCreationService.generateAssemblyName(action.domain, 0),
             })
           );
         }
@@ -588,9 +573,7 @@ export class AssemblyEffects {
       switchMap((action) => {
         try {
           // TODO: Implement actual API call
-          return of(
-            AssemblyActions.deleteWorkPackageSuccess({ workPackageId: action.workPackageId })
-          );
+          return of(AssemblyActions.deleteWorkPackageSuccess({ workPackageId: action.workPackageId }));
         } catch (error: any) {
           return of(
             AssemblyActions.deleteWorkPackageFailure({
@@ -654,28 +637,6 @@ export class AssemblyEffects {
   // LOGGING (for debugging)
   // ============================================
 
-  logAssemblyCreated$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssemblyActions.createAssemblySuccess),
-        tap((action) => {
-          console.log('✅ Assembly created successfully:', action.result.assemblyId);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  logAssemblyDeleted$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssemblyActions.deleteAssemblySuccess),
-        tap((action) => {
-          console.log('🗑️ Assembly deleted:', action.assemblyId);
-        })
-      ),
-    { dispatch: false }
-  );
-
   logErrors$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -699,4 +660,3 @@ export class AssemblyEffects {
     { dispatch: false }
   );
 }
-

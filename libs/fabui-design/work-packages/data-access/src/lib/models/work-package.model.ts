@@ -75,8 +75,8 @@ export interface WorkPackage {
   /** Workshop assignments (can be assigned to multiple workshops) */
   workshopAssignments: WorkshopAssignment[];
 
-  /** Target completion date */
-  needByDate: Date;
+  /** Target completion date (required before release to shop) */
+  needByDate?: Date;
 
   /** Due date for display (alias for needByDate) */
   dueDate?: Date;
@@ -92,6 +92,9 @@ export interface WorkPackage {
 
   /** Categorization tags */
   tags: string[];
+
+  /** Work area slugs - fabrication discipline/material categories (e.g. copper, threaded, pvc) */
+  workAreaSlugs: string[];
 
   /** Required materials for fabrication */
   materials: Material[];
@@ -184,13 +187,13 @@ export const STATUS_CONFIG: Record<WorkPackageStatus, StatusConfig> = {
  * Material color mapping for badges
  */
 export const MATERIAL_COLORS: Record<Material, string> = {
-  Carbon: '#374151',      // Dark gray
-  Stainless: '#6b7280',   // Medium gray
-  Copper: '#ea580c',      // Orange
-  Malleable: '#0284c7',   // Blue
-  Aluminum: '#64748b',    // Slate
-  PVC: '#16a34a',         // Green
-  Alloy: '#7c3aed',       // Purple
+  Carbon: '#374151', // Dark gray
+  Stainless: '#6b7280', // Medium gray
+  Copper: '#ea580c', // Orange
+  Malleable: '#0284c7', // Blue
+  Aluminum: '#64748b', // Slate
+  PVC: '#16a34a', // Green
+  Alloy: '#7c3aed', // Purple
 };
 
 /**

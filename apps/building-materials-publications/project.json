@@ -52,6 +52,11 @@
             "glob": "pdf.worker.js",
             "input": "node_modules/ngx-extended-pdf-viewer/assets",
             "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/moduswebcomponents/styles/assets",
+            "output": "dist/styles/assets"
           }
         ],
         "styles": [
@@ -188,14 +193,20 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/building-materials-publications/jest.config.ts",
-        "assets": ["apps/building-materials-publications/src/favicon.ico", "apps/building-materials-publications/src/assets"]
+        "assets": [
+          "apps/building-materials-publications/src/favicon.ico",
+          "apps/building-materials-publications/src/assets"
+        ]
       },
       "outputs": ["{workspaceRoot}/testreports/building-materials-publications"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["apps/building-materials-publications/**/*.ts", "apps/building-materials-publications/**/*.html"]
+        "lintFilePatterns": [
+          "apps/building-materials-publications/**/*.ts",
+          "apps/building-materials-publications/**/*.html"
+        ]
       }
     }
   }
