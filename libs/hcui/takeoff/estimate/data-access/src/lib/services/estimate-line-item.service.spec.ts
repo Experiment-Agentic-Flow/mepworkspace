@@ -504,6 +504,38 @@ describe('EstimateLineItemService', () => {
     await expect((datasource.store() as any).load({})).rejects.toThrow('load failed');
   });
 
+  it('should proxy byKey and update for getDataSourceConfiguration wrappedStore', async () => {
+    const byKeyResult = { id: 'line-item-1' };
+    const updateResult = { id: 'line-item-1', netPrice: 2 };
+
+    const baseStore: any = {
+      load: jest.fn(),
+      byKey: jest.fn().mockResolvedValue(byKeyResult),
+      update: jest.fn().mockResolvedValue(updateResult),
+    };
+
+    jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const datasource = service.getDataSourceConfiguration(null, requestOptions);
+
+    const wrappedStore: any = datasource.store();
+    const byKeyValue = await wrappedStore.byKey('line-item-1');
+    const updatedValue = await wrappedStore.update('line-item-1', { netPrice: 2 });
+
+    expect(baseStore.byKey).toHaveBeenCalledWith('line-item-1');
+    expect(baseStore.update).toHaveBeenCalledWith('line-item-1', { netPrice: 2 });
+    expect(byKeyValue).toEqual(byKeyResult);
+    expect(updatedValue).toEqual(updateResult);
+  });
+
   it('should set loadParams for getDataSourceConfiguration', () => {
     const getStore = (options: any) => new CustomStore(options);
     const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
@@ -1347,6 +1379,31 @@ describe('EstimateLineItemService', () => {
       const datasource = service.getAuditTrailDataSource('123');
 
       await expect((datasource.store() as any).load({})).rejects.toThrow('load failed');
+    });
+
+    it('should proxy byKey and update for getAuditTrailDataSource wrappedStore', async () => {
+      const byKeyResult = { id: 'line-item-2' };
+      const updateResult = { id: 'line-item-2', labor: 3 };
+
+      const baseStore: any = {
+        load: jest.fn(),
+        byKey: jest.fn().mockResolvedValue(byKeyResult),
+        update: jest.fn().mockResolvedValue(updateResult),
+      };
+
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const datasource = service.getAuditTrailDataSource('123');
+
+      const wrappedStore: any = datasource.store();
+      const byKeyValue = await wrappedStore.byKey('line-item-2');
+      const updatedValue = await wrappedStore.update('line-item-2', { labor: 3 });
+
+      expect(baseStore.byKey).toHaveBeenCalledWith('line-item-2');
+      expect(baseStore.update).toHaveBeenCalledWith('line-item-2', { labor: 3 });
+      expect(byKeyValue).toEqual(byKeyResult);
+      expect(updatedValue).toEqual(updateResult);
     });
 
     it('should set loadParams with estimateId', () => {
