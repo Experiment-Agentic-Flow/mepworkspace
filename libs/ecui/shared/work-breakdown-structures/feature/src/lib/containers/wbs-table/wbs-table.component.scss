@@ -3,10 +3,12 @@
 }
 
 .box-system {
+  background-color:white;
   border-radius: 2px;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-  margin-left: 19px;
-  margin-right: 17px;
+  margin: 16px;
+  height: calc(100vh - 71px);
+  overflow: hidden;
 }
 
 .text-title {
@@ -29,9 +31,8 @@
   overflow-y: auto;
   overflow-x: hidden;
   max-width: 100%;
-  display: inline-block;
   padding: 0px 0px 0px 0px;
-  height: 100vh;
+  height: 100%;
 }
 ::-webkit-scrollbar {
   width: 8px;

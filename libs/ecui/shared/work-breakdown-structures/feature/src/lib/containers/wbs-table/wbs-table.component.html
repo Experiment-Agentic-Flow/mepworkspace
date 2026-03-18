@@ -1,5 +1,5 @@
-<div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'wbsHierarchies'">
-  <div id="div-wbshierarchy-table" class="box-system" style="background-color:white;">
+<div *transloco="let tl; read:'wbsHierarchies'">
+  <div class="box-system">
     <div class="container">
       <twineworkspace-table
         id="wbshierarchy-table"
@@ -28,7 +28,6 @@
         (isRowHasError)="disableTableCreateButton($event)"
       ></twineworkspace-table>
 
-      <!-- <div *ngIf="showSpace" style="height: 70px;"></div> -->
     </div>
     <twineworkspace-spinner [loading]="!wbsHierarchiesLoaded && !wbsHierarchiesLoadFailed"></twineworkspace-spinner>
   </div>
