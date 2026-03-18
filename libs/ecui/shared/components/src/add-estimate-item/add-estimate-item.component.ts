@@ -326,7 +326,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     return refreshAttributes || refreshOrganizeBy;
   }
 
-  refreshWbsItemsForCurrentOrganizeBy() {
+  private refreshWbsItemsForCurrentOrganizeBy() {
     const wbsHierarchy = this.wbsHierarchies.find(wh => wh.id == this.browseByWbsHierarchyId);
     if (wbsHierarchy) {
       this.wbsItemsBrowser.browseByWbsHierarchy(wbsHierarchy);
