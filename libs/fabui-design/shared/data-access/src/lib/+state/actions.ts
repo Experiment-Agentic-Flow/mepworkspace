@@ -50,6 +50,13 @@ export const createProject = createAction('[DataAccess] Create Project', props<{
 export const createProjectSuccess = createAction('[DataAccess] Create Project Success', props<{ project: Project }>());
 export const createProjectFailure = createAction('[DataAccess] Create Project Failure', props<{ error: any }>());
 
+export const updateProject = createAction(
+  '[DataAccess] Update Project',
+  props<{ id: string; project: Partial<Project> }>()
+);
+export const updateProjectSuccess = createAction('[DataAccess] Update Project Success', props<{ project: Project }>());
+export const updateProjectFailure = createAction('[DataAccess] Update Project Failure', props<{ error: any }>());
+
 export const deleteProject = createAction('[DataAccess] Delete Project', props<{ project: Project }>());
 export const deleteProjectSuccess = createAction('[DataAccess] Delete Project Success', props<{ project: Project }>());
 export const deleteProjectFailure = createAction('[DataAccess] Delete Project Failure', props<{ error: any }>());

@@ -65,6 +65,24 @@ export const projectsReducer = createReducer(
     error,
   })),
 
+  // Update Project
+  on(ProjectsActions.updateProject, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(ProjectsActions.updateProjectSuccess, (state, { project }) => ({
+    ...state,
+    projects: state.projects.map((p) => (p.id === project.id ? { ...p, ...project } : p)),
+    loading: false,
+    error: null,
+  })),
+  on(ProjectsActions.updateProjectFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+
   // Delete Project
   on(ProjectsActions.deleteProject, (state) => ({
     ...state,

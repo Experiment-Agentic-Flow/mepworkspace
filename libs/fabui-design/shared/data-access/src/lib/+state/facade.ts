@@ -37,6 +37,9 @@ export class DataAccessFacade {
   public readonly createProjectSuccess$: Observable<{ project: Project }>;
   public readonly createProjectFailure$: Observable<void>;
 
+  public readonly updateProjectSuccess$: Observable<{ project: Project }>;
+  public readonly updateProjectFailure$: Observable<void>;
+
   public readonly sandboxMode = signal<boolean>(false);
   public readonly mockDataMode = signal<boolean>(this.loadMockDataMode());
 
@@ -66,6 +69,9 @@ export class DataAccessFacade {
 
     this.createProjectSuccess$ = this.actions$.pipe(ofType(DataAccessActions.createProjectSuccess));
     this.createProjectFailure$ = this.actions$.pipe(ofType(DataAccessActions.createProjectFailure));
+
+    this.updateProjectSuccess$ = this.actions$.pipe(ofType(DataAccessActions.updateProjectSuccess));
+    this.updateProjectFailure$ = this.actions$.pipe(ofType(DataAccessActions.updateProjectFailure));
   }
 
   // Load mock data mode from localStorage
@@ -99,6 +105,10 @@ export class DataAccessFacade {
 
   public createProject(project: Partial<Project>): void {
     this.store.dispatch(DataAccessActions.createProject({ project }));
+  }
+
+  public updateProject(id: string, project: Partial<Project>): void {
+    this.store.dispatch(DataAccessActions.updateProject({ id, project }));
   }
 
   public deleteProject(project: Project): void {

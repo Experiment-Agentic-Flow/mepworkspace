@@ -18,6 +18,9 @@ export class ProjectsFacade {
   public readonly createProjectSuccess$: Observable<ReturnType<typeof ProjectsActions.createProjectSuccess>>;
   public readonly createProjectFailure$: Observable<ReturnType<typeof ProjectsActions.createProjectFailure>>;
 
+  public readonly updateProjectSuccess$: Observable<ReturnType<typeof ProjectsActions.updateProjectSuccess>>;
+  public readonly updateProjectFailure$: Observable<ReturnType<typeof ProjectsActions.updateProjectFailure>>;
+
   constructor(
     private store: Store,
     private actions$: Actions
@@ -30,6 +33,9 @@ export class ProjectsFacade {
 
     this.createProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.createProjectSuccess));
     this.createProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.createProjectFailure));
+
+    this.updateProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.updateProjectSuccess));
+    this.updateProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.updateProjectFailure));
   }
 
   public getProjects(page: number = 1, pageSize: number = 100): void {
@@ -38,6 +44,10 @@ export class ProjectsFacade {
 
   public createProject(project: Partial<Project>): void {
     this.store.dispatch(ProjectsActions.createProject({ project }));
+  }
+
+  public updateProject(id: string, project: Partial<Project>): void {
+    this.store.dispatch(ProjectsActions.updateProject({ id, project }));
   }
 
   public deleteProject(project: Project): void {

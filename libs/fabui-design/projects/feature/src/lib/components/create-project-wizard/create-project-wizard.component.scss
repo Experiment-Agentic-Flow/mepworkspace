@@ -1901,6 +1901,32 @@
   }
 }
 
+// Info banner for disabled/read-only sections
+.info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background-color: var(--modus-wc-color-info-bg, #e0f1ff);
+  border: 1px solid var(--modus-wc-color-info, #0063a3);
+  border-radius: 4px;
+  color: var(--modus-wc-color-info, #0063a3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  modus-wc-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+// Disabled section overlay style
+.disabled-section {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 // Dark mode support for DevExtreme DateBox — uses shared mixin from _dx-datebox-theme.scss
 // TODO(modus-upstream): DevExtreme DateBox requires ::ng-deep for dark theme until DX provides theme API
 :host-context([data-theme='modus-modern-dark']),

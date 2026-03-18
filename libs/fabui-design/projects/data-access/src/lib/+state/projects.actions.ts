@@ -16,6 +16,13 @@ export const createProject = createAction('[FabProjects] Create Project', props<
 export const createProjectSuccess = createAction('[FabProjects] Create Project Success', props<{ project: Project }>());
 export const createProjectFailure = createAction('[FabProjects] Create Project Failure', props<{ error: unknown }>());
 
+export const updateProject = createAction(
+  '[FabProjects] Update Project',
+  props<{ id: string; project: Partial<Project> }>()
+);
+export const updateProjectSuccess = createAction('[FabProjects] Update Project Success', props<{ project: Project }>());
+export const updateProjectFailure = createAction('[FabProjects] Update Project Failure', props<{ error: unknown }>());
+
 export const deleteProject = createAction('[FabProjects] Delete Project', props<{ project: Project }>());
 export const deleteProjectSuccess = createAction('[FabProjects] Delete Project Success', props<{ project: Project }>());
 export const deleteProjectFailure = createAction('[FabProjects] Delete Project Failure', props<{ error: unknown }>());
