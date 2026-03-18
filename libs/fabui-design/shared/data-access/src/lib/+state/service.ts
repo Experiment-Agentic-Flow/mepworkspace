@@ -250,6 +250,21 @@ export class DataAccessService {
     }
   }
 
+  updateProject(id: string, projectData: Partial<Project>): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      const updatedProject: Project = {
+        ...projectData,
+        id,
+        lastModifiedAt: new Date(),
+        lastModifiedBy: 'current-user',
+      } as Project;
+      return of(updatedProject).pipe(delay(500));
+    } else {
+      const validProject = this.validateProjectData({ ...projectData });
+      return this.httpClient.patch<Project>(`${this.corsaApiUri}/project/${id}`, validProject);
+    }
+  }
+
   deleteProject(project: Project): Observable<Project> {
     if (this.dataAccessFacade.mockDataMode()) {
       // Simulate API call with validation and ID generation

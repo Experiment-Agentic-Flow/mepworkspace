@@ -101,6 +101,25 @@ export class DataAccessEffects {
     )
   );
 
+  updateProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.updateProject),
+      mergeMap((action) =>
+        this.dataAccessService.updateProject(action.id, action.project).pipe(
+          map((project) => {
+            this.mepToastService.success('Project updated successfully');
+            return DataAccessActions.updateProjectSuccess({ project });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error updating project - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-updateProject', 5000);
+            return of(DataAccessActions.updateProjectFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
   deleteProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DataAccessActions.deleteProject),

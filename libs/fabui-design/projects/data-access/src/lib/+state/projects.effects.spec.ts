@@ -38,6 +38,7 @@ describe('ProjectsEffects', () => {
   let projectsService: {
     getProjects: jest.Mock;
     createProject: jest.Mock;
+    updateProject: jest.Mock;
     deleteProject: jest.Mock;
   };
   let toastService: { success: jest.Mock; error: jest.Mock };
@@ -48,6 +49,7 @@ describe('ProjectsEffects', () => {
     projectsService = {
       getProjects: jest.fn(),
       createProject: jest.fn(),
+      updateProject: jest.fn(),
       deleteProject: jest.fn(),
     };
 
@@ -165,6 +167,34 @@ describe('ProjectsEffects', () => {
 
     expect(result).toEqual(ProjectsActions.createProjectFailure({ error }));
     expect(toastService.error).toHaveBeenCalledWith('Error creating project - Fail', 'toastError-createProject', 5000);
+  });
+
+  it('should dispatch updateProjectSuccess and toast success', async () => {
+    const project = createProject({ id: '1', name: 'Updated' });
+    projectsService.updateProject.mockReturnValue(of(project));
+
+    const resultPromise = firstValueFrom(effects.updateProject$);
+    actions$.next(ProjectsActions.updateProject({ id: '1', project: { name: 'Updated' } }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.updateProjectSuccess({ project }));
+    expect(toastService.success).toHaveBeenCalledWith('Project updated successfully');
+  });
+
+  it('should dispatch updateProjectFailure and toast error', async () => {
+    const error = { error: { title: 'UpdateFail' } };
+    projectsService.updateProject.mockReturnValue(throwError(() => error));
+
+    const resultPromise = firstValueFrom(effects.updateProject$);
+    actions$.next(ProjectsActions.updateProject({ id: '1', project: { name: 'test' } }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.updateProjectFailure({ error }));
+    expect(toastService.error).toHaveBeenCalledWith(
+      'Error updating project - UpdateFail',
+      'toastError-updateProject',
+      5000
+    );
   });
 
   it('should dispatch deleteProjectSuccess and toast success', async () => {

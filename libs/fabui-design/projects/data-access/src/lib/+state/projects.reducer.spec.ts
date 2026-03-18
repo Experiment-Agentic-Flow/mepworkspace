@@ -101,6 +101,30 @@ describe('projectsReducer', () => {
     expect(state.error).toEqual(error);
   });
 
+  it('should set loading true on updateProject', () => {
+    const state = projectsReducer(
+      initialState,
+      ProjectsActions.updateProject({ id: '1', project: { name: 'Updated' } })
+    );
+    expect(state.loading).toBe(true);
+  });
+
+  it('should merge updated project on updateProjectSuccess', () => {
+    const existing = createProject({ id: 'up1', name: 'Old Name' });
+    const populated: ProjectsState = { ...initialState, projects: [existing] };
+    const updated = createProject({ id: 'up1', name: 'New Name' });
+    const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+    expect(state.projects[0].name).toBe('New Name');
+    expect(state.loading).toBe(false);
+  });
+
+  it('should capture error on updateProjectFailure', () => {
+    const error = { message: 'update failed' };
+    const state = projectsReducer(initialState, ProjectsActions.updateProjectFailure({ error }));
+    expect(state.error).toEqual(error);
+    expect(state.loading).toBe(false);
+  });
+
   it('should set loading true on deleteProject', () => {
     const project = createProject();
     const populated: ProjectsState = { ...initialState, projects: [project] };

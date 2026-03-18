@@ -234,6 +234,7 @@
         [initialData]="getStep1InitialData()"
         [projectSightActive]="projectSightActive()"
         [isProjectSightDisabled]="isProjectSightCheckboxDisabled()"
+        [disabled]="projectCreated()"
         (valueChange)="onStep1ValueChange($event)"
         (validityChange)="onStep1ValidityChange($event)"
       >
@@ -307,11 +308,17 @@
         }
 
         @if (isLastStep()) {
-          <modus-wc-button color="primary" size="md" variant="fill" (buttonClick)="createProject()">
+          <modus-wc-button color="primary" size="md" variant="fill" (buttonClick)="saveProject()">
             Save
           </modus-wc-button>
-        } @else if (currentStep() === 2) {
-          <modus-wc-button color="primary" size="md" variant="fill" (buttonClick)="nextStep()">
+        } @else if (currentStep() === 2 && !projectCreated()) {
+          <modus-wc-button
+            color="primary"
+            size="md"
+            variant="fill"
+            [disabled]="isCreatingProject()"
+            (buttonClick)="createAndContinue()"
+          >
             Create & Continue
           </modus-wc-button>
         } @else {
@@ -323,23 +330,49 @@
 </div>
 
 <!-- Cancel Confirmation Modal -->
-<fabui-modal
-  [visible]="showCancelModal()"
-  title="Discard Changes?"
-  subtitle="You have unsaved changes that will be lost if you cancel."
-  width="500px"
-  (closed)="onModalClosed()"
->
-  <div class="modal-warning-content">
-    <p>Are you sure you want to cancel? All the data you've filled in will be lost.</p>
-  </div>
+@if (projectCreated()) {
+  <fabui-modal
+    [visible]="showCancelModal()"
+    title="Leave Project Wizard?"
+    subtitle="Your project has already been saved."
+    width="500px"
+    (closed)="onModalClosed()"
+  >
+    <div class="modal-warning-content">
+      <p>
+        Project <strong>{{ newProject().name }}</strong> has been created.
+        Any additional changes made after the initial creation will not be saved.
+      </p>
+    </div>
 
-  <div footer class="modal-footer-actions">
-    <modus-wc-button color="secondary" size="md" variant="outlined" (buttonClick)="cancelCancel()">
-      Continue Editing
-    </modus-wc-button>
-    <modus-wc-button color="danger" size="md" variant="fill" (buttonClick)="confirmCancel()">
-      Discard Changes
-    </modus-wc-button>
-  </div>
-</fabui-modal>
+    <div footer class="modal-footer-actions">
+      <modus-wc-button color="secondary" size="md" variant="outlined" (buttonClick)="cancelCancel()">
+        Continue Editing
+      </modus-wc-button>
+      <modus-wc-button color="primary" size="md" variant="fill" (buttonClick)="confirmCancel()">
+        Leave
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+} @else {
+  <fabui-modal
+    [visible]="showCancelModal()"
+    title="Discard Changes?"
+    subtitle="You have unsaved changes that will be lost if you cancel."
+    width="500px"
+    (closed)="onModalClosed()"
+  >
+    <div class="modal-warning-content">
+      <p>Are you sure you want to cancel? All the data you've filled in will be lost.</p>
+    </div>
+
+    <div footer class="modal-footer-actions">
+      <modus-wc-button color="secondary" size="md" variant="outlined" (buttonClick)="cancelCancel()">
+        Continue Editing
+      </modus-wc-button>
+      <modus-wc-button color="danger" size="md" variant="fill" (buttonClick)="confirmCancel()">
+        Discard Changes
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}

@@ -89,6 +89,12 @@ describe('ProjectsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.createProject({ project }));
   });
 
+  it('should dispatch updateProject action', () => {
+    const partial = { name: 'Updated' };
+    facade.updateProject('up1', partial);
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.updateProject({ id: 'up1', project: partial }));
+  });
+
   it('should dispatch deleteProject action', () => {
     const project = createProject({ id: 'delete' });
     facade.deleteProject(project);
@@ -105,6 +111,20 @@ describe('ProjectsFacade', () => {
   it('should emit createProjectFailure$ when action is observed', async () => {
     const action = ProjectsActions.createProjectFailure({ error: { message: 'fail' } });
     const emission = firstValueFrom(facade.createProjectFailure$);
+    actionsSubject.next(action);
+    await expect(emission).resolves.toEqual(action);
+  });
+
+  it('should emit updateProjectSuccess$ when action is observed', async () => {
+    const action = ProjectsActions.updateProjectSuccess({ project: createProject({ id: 'updated' }) });
+    const emission = firstValueFrom(facade.updateProjectSuccess$);
+    actionsSubject.next(action);
+    await expect(emission).resolves.toEqual(action);
+  });
+
+  it('should emit updateProjectFailure$ when action is observed', async () => {
+    const action = ProjectsActions.updateProjectFailure({ error: { message: 'update fail' } });
+    const emission = firstValueFrom(facade.updateProjectFailure$);
     actionsSubject.next(action);
     await expect(emission).resolves.toEqual(action);
   });

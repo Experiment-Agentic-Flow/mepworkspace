@@ -47,6 +47,25 @@ export class ProjectsEffects {
     )
   );
 
+  updateProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.updateProject),
+      mergeMap((action) =>
+        this.projectsService.updateProject(action.id, action.project).pipe(
+          map((project) => {
+            this.mepToastService.success('Project updated successfully');
+            return ProjectsActions.updateProjectSuccess({ project });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error updating project - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-updateProject', 5000);
+            return of(ProjectsActions.updateProjectFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
   deleteProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.deleteProject),

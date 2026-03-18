@@ -169,6 +169,24 @@ export const dataAccessReducer = createReducer(
     error,
   })),
 
+  // Update Project
+  on(DataAccessActions.updateProject, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.updateProjectSuccess, (state, { project }) => ({
+    ...state,
+    projects: state.projects.map((p) => (p.id === project.id ? { ...p, ...project } : p)),
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.updateProjectFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+
   // Delete Project
   on(DataAccessActions.deleteProject, (state) => ({
     ...state,

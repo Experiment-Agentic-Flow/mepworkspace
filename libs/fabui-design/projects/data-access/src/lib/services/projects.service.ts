@@ -62,6 +62,11 @@ export class ProjectsService {
     return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
   }
 
+  updateProject(id: string, projectData: Partial<Project>): Observable<Project> {
+    const validProject = this.validateProjectData({ ...projectData });
+    return this.httpClient.patch<Project>(`${this.corsaApiUri}/project/${id}`, validProject);
+  }
+
   deleteProject(project: Project): Observable<Project> {
     return this.httpClient.delete<Project>(`${this.corsaApiUri}/project/${project.id}`);
   }
