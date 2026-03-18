@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ManageModelsComponent } from './manage-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
+import { DxPopupModule } from 'devextreme-angular';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
 import { DialogRef, DialogService } from '@ngneat/dialog';
@@ -16,18 +16,49 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { SelectModelComponent } from './select-model/select-model.component';
+import { SelectModelItemTypesComponent } from './select-item-types/select-model-item-types.component';
 import {
   PropertyInfo,
   PropertyType,
   SelectedQuantityFieldMapping,
-  Template,
-  TemplateOptions,
 } from '@hcworkspace/livecount/models/model';
-import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 // Define the ENVIRONMENT_TYPE token
 export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
+
+// Native dummy standalone mocks for child components to avoid ng-mocks decorator issues
+@Component({ selector: 'mep-select-model', standalone: true, template: '' })
+class MockSelectModelComponent {
+  @Input() isAddNewVersion: any;
+  @Input() modelName: any;
+  @Output() modelSelected = new EventEmitter<any>();
+}
+
+@Component({ selector: 'mep-select-model-item-types', standalone: true, template: '' })
+class MockSelectModelItemTypesComponent {
+  @Output() itemTypeSelectionChanged = new EventEmitter<any>();
+}
+
+// Mock DxPopup component to render inline for tests
+@Component({
+  selector: 'dx-popup',
+  standalone: true,
+  template: '<ng-content></ng-content>'
+})
+class MockDxPopupComponent {
+  @Input() visible: any;
+  @Input() width: any;
+  @Input() height: any;
+  @Input() dragEnabled: any;
+  @Input() showCloseButton: any;
+  @Input() hideOnOutsideClick: any;
+  @Input() showTitle: any;
+  @Input() title: any;
+  @Input() wrapperAttr: any;
+  @Output() visibleChange = new EventEmitter();
+}
 
 describe(ManageModelsComponent.name, () => {
   let component: ManageModelsComponent;
@@ -76,13 +107,7 @@ describe(ManageModelsComponent.name, () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        ManageModelsComponent,
-        MockComponent(DxPopupComponent),
-        MockComponent(DxScrollViewComponent),
-        MockComponent(SaveTemplateComponent),
-        MockComponent(DxPopupComponent),
-      ],
+      declarations: [],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -104,8 +129,17 @@ describe(ManageModelsComponent.name, () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
       .overrideComponent(ManageModelsComponent, {
-        set: {
-          providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
+        remove: { 
+          imports: [DxPopupModule, SelectModelComponent, SelectModelItemTypesComponent],
+          providers: [AddModelDialogService] 
+        },
+        add: { 
+          imports: [
+            MockDxPopupComponent,
+            MockSelectModelComponent,
+            MockSelectModelItemTypesComponent,
+          ],
+          providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }] 
         },
       })
       .compileComponents();

@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { StateService } from '../../../application-services/state.service';
 import { BehaviorSubject, combineLatest, concat, Observable, of } from 'rxjs';
-import { catchError, filter, map, shareReplay, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, shareReplay, take } from 'rxjs/operators';
 import {
   ConnectFileOrFolderItem,
   FILE_TYPE,
@@ -15,16 +16,22 @@ import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { FileProcessingStatus, ProcessedStatusCode } from '@hcworkspace/shared/platform/projects/model';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 
 @Component({
   selector: 'mep-select-model',
+  standalone: true,
   templateUrl: './select-model.component.html',
   styleUrls: ['./select-model.component.scss'],
-  standalone: false,
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+    SharedPlatformProjectFilesFeatureModule,
+  ],
 })
 export class SelectModelComponent {
   @Input() isAddNewVersion = false;

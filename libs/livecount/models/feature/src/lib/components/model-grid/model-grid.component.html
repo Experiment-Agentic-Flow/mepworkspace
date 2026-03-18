@@ -4,14 +4,11 @@
   mepSpinnerSize="small"
   mepSpinnerPosition="centre"
 >
-  @if (isAddModelsModalVisible) {
-    <mep-manage-models (close)="toggleAddModelModal()"></mep-manage-models>
-  }
-  @if (isAddNewVersionModalVisible) {
+  @if (isManageModalVisible) {
     <mep-manage-models 
-      [isAddNewVersion]="true" 
-      [modelName]="selectedModelForVersioning.name"
-      (close)="toggleAddNewVersionModal()">
+      [isAddNewVersion]="isAddNewVersion" 
+      [modelName]="selectedModelForVersioning?.name"
+      (close)="onManageModelClose()">
     </mep-manage-models>
   }
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>

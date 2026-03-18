@@ -1,4 +1,5 @@
 import { Component, effect, EventEmitter, OnInit, Output, signal, WritableSignal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import {
   getItemTypesByIndustry,
   getItemTypesOrGroupsByIndustry,
@@ -7,12 +8,17 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-select-model-item-types',
+  standalone: true,
   templateUrl: './select-model-item-types.component.html',
   styleUrls: ['./select-model-item-types.component.scss'],
-  standalone: false,
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+  ],
 })
 export class SelectModelItemTypesComponent implements OnInit {
   @Output() itemTypeSelectionChanged = new EventEmitter<ItemType[]>();
