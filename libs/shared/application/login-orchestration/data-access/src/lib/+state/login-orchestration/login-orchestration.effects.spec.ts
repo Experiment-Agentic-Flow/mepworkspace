@@ -12,6 +12,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { loadUserProfile } from '@hcworkspace/shared/user-profile/data-access';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -80,6 +81,28 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.setToken$).toBeObservable(
       hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: LicenseActions.clearLicenseState() })
     );
+  });
+
+  describe('loadProfileAfterAuthentication$', () => {
+    it('should dispatch loadUserProfile action after SetToken', () => {
+      actions$ = hot('a', { a: new SetToken({} as any) });
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('a', { a: loadUserProfile() }));
+    });
+
+    it('should dispatch loadUserProfile action after SessionAcquired', () => {
+      actions$ = hot('a', { a: { type: MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired } });
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('a', { a: loadUserProfile() }));
+    });
+
+    it('should dispatch loadUserProfile action after AuthenticatedLogin', () => {
+      actions$ = hot('a', {
+        a: { type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin, payload: {} as any },
+      });
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('a', { a: loadUserProfile() }));
+    });
   });
 
   it('should dispatch a checkFlagAvailability action after the customer state has been cleared', () => {
