@@ -17,6 +17,7 @@ export function mapToConnectFileOrFolderItems(
       expanded: false,
       isAdded: addedConnectFileIds.includes(fileOrFolder.id),
       versionId: fileOrFolder.vid,
+      revision: fileOrFolder.rv,
     };
   });
 }
