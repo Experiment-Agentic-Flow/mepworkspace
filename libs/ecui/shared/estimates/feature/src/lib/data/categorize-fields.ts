@@ -110,6 +110,8 @@ export class CategorizeFields {
       let match: string;
       let members: FieldInfo[];
 
+      // ============= collect top level fields (does not include CostItem fields and WbsItem fields!) =================
+
       // the item-level  fields, like takeoffQuantity, description, etc.
       members = fields.filter(
         f => FieldPath.getObjectPathLength(f.fieldName) === 1
@@ -121,11 +123,9 @@ export class CategorizeFields {
         members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
       }
       
-      if ( ! (estimate && estimate.enableKeyQuantityTypes && estimate.keyQuantityTypes.length > 0))
+      if (!(estimate && estimate.enableKeyQuantityTypes)) {
         members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
-
-      if ( ! (estimate && estimate.enableRateTables))
-        members = members.filter(f => ! EstimateItem.isCostItemFieldName(f.fieldName, CostItem.nameof("code")));
+      }
 
       // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
       // but for now I will make it a dev mode only field, since I suspect Mala will not like it
@@ -150,14 +150,19 @@ export class CategorizeFields {
           displayCategories.push(category);
         */
 
+
+      // ============= collect WbsItem fields =================          
+
       // all the wbs name and code fields
-      match = FieldPath.makeObjectPath("wbsItemsByCode", "");
+      match = FieldPath.makeObjectPath(EstimateItem.nameof("wbsItemsByCode"), "");
       members = fields.filter((f) => f.fieldName.startsWith(match) && (f.fieldName.endsWith('.name') || f.fieldName.endsWith('.code')));
 
       members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
 
       category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
       displayCategories.push(category);
+
+      // ============= collect CostItem fields =================
 
       // the cost type fields, one secion per type
       const costItemFieldName = EstimateItem.nameof("costItemsByCode");

@@ -520,10 +520,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
-
-          if (this.estimate) {
-            this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
-          }
         }
       });
     });
