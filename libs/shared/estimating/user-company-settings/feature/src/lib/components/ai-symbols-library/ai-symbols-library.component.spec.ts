@@ -80,8 +80,20 @@ describe('AiSymbolsLibraryComponent', () => {
           {
             name: 'Symbol C',
             symbols: [
-              { id: '4', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url4' },
-              { id: '43', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url43' },
+              {
+                id: '4',
+                name: 'Symbol C',
+                category: AutocountAICategory.Communications,
+                categoryLabel: 'autoCount.aiSymbol.Communications',
+                iconUrl: 'url4',
+              },
+              {
+                id: '43',
+                name: 'Symbol C',
+                category: AutocountAICategory.Communications,
+                categoryLabel: 'autoCount.aiSymbol.Communications',
+                iconUrl: 'url43',
+              },
             ],
           },
         ],
@@ -91,15 +103,27 @@ describe('AiSymbolsLibraryComponent', () => {
         categoryLabel: 'autoCount.aiSymbol.ReceptacleRecognition',
         symbolsByName: [
           {
-            name: 'Symbol A5',
+            name: 'Symbol A',
             symbols: [
-              { id: '35', name: 'Symbol A5', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url35' },
+              {
+                id: '3',
+                name: 'Symbol A',
+                category: AutocountAICategory.OutletsAndReceptacles,
+                categoryLabel: 'autoCount.aiSymbol.ReceptacleRecognition',
+                iconUrl: 'url3',
+              },
             ],
           },
           {
-            name: 'Symbol A',
+            name: 'Symbol A5',
             symbols: [
-              { id: '3', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url3' },
+              {
+                id: '35',
+                name: 'Symbol A5',
+                category: AutocountAICategory.OutletsAndReceptacles,
+                categoryLabel: 'autoCount.aiSymbol.ReceptacleRecognition',
+                iconUrl: 'url35',
+              },
             ],
           },
         ],
@@ -110,12 +134,26 @@ describe('AiSymbolsLibraryComponent', () => {
         symbolsByName: [
           {
             name: 'Symbol A',
-            symbols: [{ id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' }],
+            symbols: [
+              {
+                id: '1',
+                name: 'Symbol A',
+                category: AutocountAICategory.SwitchesAndSensors,
+                categoryLabel: 'autoCount.aiSymbol.SwitchRecognition',
+                iconUrl: 'url1',
+              },
+            ],
           },
           {
             name: 'Symbol A4',
             symbols: [
-              { id: '2', name: 'Symbol A4', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
+              {
+                id: '2',
+                name: 'Symbol A4',
+                category: AutocountAICategory.SwitchesAndSensors,
+                categoryLabel: 'autoCount.aiSymbol.SwitchRecognition',
+                iconUrl: 'url2',
+              },
             ],
           },
         ],
@@ -126,7 +164,15 @@ describe('AiSymbolsLibraryComponent', () => {
         symbolsByName: [
           {
             name: 'Symbol D',
-            symbols: [{ id: '5', name: 'Symbol D', category: ScheduleCategory.Uncategorized, iconUrl: 'url5' }],
+            symbols: [
+              {
+                id: '5',
+                name: 'Symbol D',
+                category: ScheduleCategory.Uncategorized,
+                categoryLabel: 'autoCount.scheduleCategories.Uncategorized',
+                iconUrl: 'url5',
+              },
+            ],
           },
         ],
       },
