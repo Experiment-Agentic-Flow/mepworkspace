@@ -14,6 +14,8 @@ import {
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -45,6 +47,7 @@ export class AutocountDrawComponent implements OnDestroy {
   constructor(
     private autocountFacade: AutocountFacade,
     private layersFacade: LayersFacade,
+    private logger: Logger,
     private searchResultService: SearchResultService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade
@@ -144,6 +147,17 @@ export class AutocountDrawComponent implements OnDestroy {
             annotationDescription: this.primarySearchName,
           };
           this.autocountFacade.drawResults(resultsToDraw);
+
+          this.logger.track('AutoCountDrawResults', {
+            type: this.searchResult.isAutomated
+              ? this.searchResult.isAutoScheduleDetection
+                ? 'Schedule search (AI)'
+                : 'Generic symbol recognition (AI)'
+              : 'Manual',
+            category: this.searchResult.autoDetectionCategory || ScheduleCategory.Uncategorized,
+            searchName: this.searchResult.name,
+            numberOfDrawResults: selectedMatches.length,
+          });
 
           this.updateSearchStyleAndLayer(style.id);
 
