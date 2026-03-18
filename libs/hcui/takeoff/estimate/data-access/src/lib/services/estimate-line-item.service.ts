@@ -145,13 +145,30 @@ export class EstimateLineItemService {
     };
 
     options.loadParams = {
+      requireTotalCount: true,
       distinctBy: requestOptions.distinctBy,
       estimateId: requestOptions.filterOptions.estimateId,
     };
     const store = AspNetData.createStore(options);
 
+    const wrappedStore = new CustomStore({
+      key: 'id',
+      load: (loadOptions) =>
+        new Promise((resolve, reject) => {
+          const loadPromise = store.load(loadOptions as any) as any;
+          loadPromise
+            .done(async (data: any, extra: any) => {
+              resolve({ data, totalCount: extra?.totalCount });
+              return;
+            })
+            .fail(reject);
+        }),
+      byKey: (key) => store.byKey(key),
+      update: (key, values) => store.update(key, values),
+    });
+
     datasource = new DataSource({
-      store: store,
+      store: wrappedStore,
       filter: this.buildFilter(requestOptions.filterOptions),
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
@@ -163,8 +180,8 @@ export class EstimateLineItemService {
   }
 
   getAuditTrailDataSource(estimateId: string) {
-    if (!estimateId)
-      throw new Error('Invalid options provided: estimate id was not provided!');
+    console.log("new")
+    if (!estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
 
     let errorHandler: (error) => void;
     let datasource: DataSource;
@@ -211,25 +228,19 @@ export class EstimateLineItemService {
       load: (loadOptions) =>
         new Promise((resolve, reject) => {
           const loadPromise = store.load(loadOptions as any) as any;
-
-          if (loadPromise?.done && loadPromise?.fail) {
-            loadPromise
-              .done(async (data: any, extra: any) => {
-                 resolve({ data, totalCount: extra?.totalCount });
-                 return;
-              })
-              .fail(reject);
-
-            return;
-          }
+          loadPromise
+            .done(async (data: any, extra: any) => {
+              resolve({ data, totalCount: extra?.totalCount });
+              return;
+            })
+            .fail(reject);
         }),
       byKey: (key) => store.byKey(key),
       update: (key, values) => store.update(key, values),
     });
-    
+
     datasource = new DataSource({
       store: wrappedStore,
-      requireTotalCount: true,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
     });
@@ -317,8 +328,8 @@ export class EstimateLineItemService {
     } else {
       this.toastService.error(error.message);
     }
-    }
-    
+  }
+
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {
