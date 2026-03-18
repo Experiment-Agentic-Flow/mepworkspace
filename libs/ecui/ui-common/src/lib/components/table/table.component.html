@@ -154,13 +154,6 @@
             class="ellipses"
             cdkDragLockAxis="y"
             >
-            <!--
-            (click)="onRowClick($event, row, rowIndex)"
-            (dblclick)="onDoubleClick($event, row, rowIndex)"
-            (keyup)="onRowKeyUp($event, row)"
-            (keydown)="onRowKeyDown($event, row,rowIndex)"
-            (keypress)="onKeyPress($event)"
-            -->
             @if (showDragVertIcon) {
               <td [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
                 @if (isDraggable(rowIndex)) {
