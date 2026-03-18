@@ -318,7 +318,7 @@ describe('SummaryGridComponent', () => {
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
     });
 
-    it('should use selectedEstimateId to create the summary data source', () => {
+    it('should use selectedEstimateId and current group keys to create the summary data source', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
@@ -329,13 +329,16 @@ describe('SummaryGridComponent', () => {
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(estimateLineItemSummaryService, 'getSummaryDataSource').mockReturnValue(<any>['item 1', 'item 2']);
+      const getSummaryDataSourceSpy = jest
+        .spyOn(estimateLineItemSummaryService, 'getSummaryDataSource')
+        .mockReturnValue(<any>['item 1', 'item 2']);
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
+      expect(getSummaryDataSourceSpy).toHaveBeenCalledWith('estimate-id', (component as any).activeGroupKeys);
     });
 
     it('should defined extension methods for other grid activities', () => {
@@ -3111,6 +3114,7 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
       expect(component.requestOptions.groupKeys).toEqual(['itemType']);
+      expect((component as any).activeGroupKeys()).toEqual(['itemType']);
     });
   });
 
