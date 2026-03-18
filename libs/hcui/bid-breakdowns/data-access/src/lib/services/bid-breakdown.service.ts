@@ -29,11 +29,42 @@ export class BidBreakdownService {
       .pipe(
         map((response) =>
           response.map((item) => {
-            const bidBreakdownView = { ...item };
-            bidBreakdownView.description =
-              item.description ?? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem');
+            const bidBreakdownView: BidBreakdownView = {
+              description:
+                item.description ?? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem'),
+              total: 0,
+              totalPerQty: 0,
+              quantity: 0,
+              totalMaterialAndLabor: 0,
+              material: 0,
+              totalLaborHrs: 0,
+              totalLabor: 0,
+              labor: 0,
+              laborHrs: 0,
+              laborFact: 0,
+              laborFactHrs: 0,
+              indLabor: 0,
+              indLaborHrs: 0,
+              equipment: 0,
+              genExp: 0,
+              subcontractors: 0,
+              quotes: 0,
+              adjustments: 0,
+              overhead: 0,
+              markup: 0,
+              materialPerQty: 0,
+              totalLaborPerQty: 0,
+              totalMaterialAndLaborPerQty: 0,
+              equipmentPerQty: 0,
+              genExpPerQty: 0,
+              subcontractorsPerQty: 0,
+              quotesPerQty: 0,
+              overheadPerQty: 0,
+              markupPerQty: 0,
+              adjustmentsPerQty: 0,
+            };
 
-            return bidBreakdownView as BidBreakdownView;
+            return bidBreakdownView;
           })
         )
       );
