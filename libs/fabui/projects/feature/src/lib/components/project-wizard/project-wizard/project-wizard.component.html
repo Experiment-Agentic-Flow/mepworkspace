@@ -174,29 +174,33 @@
   >
 
     <div fabui-modal-title>
-      <h2>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.title') : t('cancelUpdateConfirm.title') }}</h2>
-      <h3>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.subtitle') : t('cancelUpdateConfirm.subtitle') }}</h3>
+      <h2 class="wizard__cancel-confirm modal-title">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.title') : t('cancelUpdateConfirm.title') }}</h2>
+      <h3 class="wizard__cancel-confirm modal-subtitle">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.subtitle') : t('cancelUpdateConfirm.subtitle') }}</h3>
     </div>
 
-    <div>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.message') : t('cancelUpdateConfirm.message') }}</div>
+    <div class="wizard__cancel-confirm modal-body">
+      {{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.message') : t('cancelUpdateConfirm.message') }}
+    </div>
 
     <div fabui-modal-actions>
-      <modus-wc-button
-        [size]="'md'"
-        [variant]="'borderless'"
-        [color]="'primary'"
-        (click)="cancelCancel()"
-      >
-        <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.cancel') : t('cancelUpdateConfirm.cancel') }}</span>
-      </modus-wc-button>
-      <modus-wc-button
-        [size]="'md'"
-        [variant]="'filled'"
-        [color]="'danger'"
-        (click)="confirmCancel()"
-      >
-        <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.confirm') : t('cancelUpdateConfirm.confirm') }}</span>
-      </modus-wc-button>
+      <div class="wizard__cancel-confirm modal-actions">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'outlined'"
+          [color]="'secondary'"
+          (click)="cancelCancel()"
+        >
+          <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.cancel') : t('cancelUpdateConfirm.cancel') }}</span>
+        </modus-wc-button>
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'filled'"
+          [color]="'danger'"
+          (click)="confirmCancel()"
+        >
+          <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.confirm') : t('cancelUpdateConfirm.confirm') }}</span>
+        </modus-wc-button>
+      </div>
     </div>
   </fabui-modal>
 </div>
