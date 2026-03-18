@@ -1,7 +1,7 @@
 import { DebugElement, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ActiveFilterChip } from '../filter-panel.models';
 import { ActiveFiltersBarComponent } from './active-filters-bar.component';
 
@@ -31,20 +31,23 @@ describe('ActiveFiltersBarComponent', () => {
       imports: [
         TranslocoModule,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { 'en-US': {} },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+            reRenderOnLangChange: false,
           },
         }),
         ActiveFiltersBarComponent,
       ],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'sharedComponents' }, provideZoneChangeDetection()],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ActiveFiltersBarComponent);
     component = fixture.componentInstance;
     compiled = fixture.debugElement;
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
   });
 
@@ -83,14 +86,14 @@ describe('ActiveFiltersBarComponent', () => {
       fixture.componentRef.setInput('activeChips', initialChips);
       fixture.detectChanges();
 
-      expect(component.activeChips()).toHaveLength(1);
+      expect(component.activeChips().length).toBe(1);
       expect(component.activeChips()[0].displayLabel).toBe('Pipe');
 
       const updatedChips = mockChips;
       fixture.componentRef.setInput('activeChips', updatedChips);
       fixture.detectChanges();
 
-      expect(component.activeChips()).toHaveLength(2);
+      expect(component.activeChips().length).toBe(2);
     });
 
     it('should handle empty chips array', () => {
@@ -294,7 +297,7 @@ describe('ActiveFiltersBarComponent', () => {
       fixture.detectChanges();
 
       const chips = compiled.queryAll(By.css('modus-wc-chip'));
-      expect(chips).toHaveLength(2);
+      expect(chips.length).toBe(2);
     });
 
     it('should not render chips content when not expanded', () => {
@@ -320,7 +323,7 @@ describe('ActiveFiltersBarComponent', () => {
 
     it('should track chips by rendering them', () => {
       const chips = compiled.queryAll(By.css('modus-wc-chip'));
-      expect(chips).toHaveLength(mockChips.length);
+      expect(chips.length).toBe(mockChips.length);
     });
   });
 
@@ -402,7 +405,7 @@ describe('ActiveFiltersBarComponent', () => {
       fixture.componentRef.setInput('activeChips', [minimalChip]);
       fixture.detectChanges();
 
-      expect(component.activeChips()).toHaveLength(1);
+      expect(component.activeChips().length).toBe(1);
     });
 
     it('should handle large number of chips', () => {
@@ -416,13 +419,13 @@ describe('ActiveFiltersBarComponent', () => {
       fixture.componentRef.setInput('activeChips', manyChips);
       fixture.detectChanges();
 
-      expect(component.activeChips()).toHaveLength(50);
+      expect(component.activeChips().length).toBe(50);
 
       component.toggleExpanded();
       fixture.detectChanges();
 
       const chips = compiled.queryAll(By.css('modus-wc-chip'));
-      expect(chips).toHaveLength(50);
+      expect(chips.length).toBe(50);
     });
 
     it('should handle rapid toggle expansions', () => {
