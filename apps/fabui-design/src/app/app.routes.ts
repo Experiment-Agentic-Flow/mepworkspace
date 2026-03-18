@@ -96,14 +96,13 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['home'],
     },
   },
   {
     path: 'work-packages',
     loadComponent: () =>
-      import('@hcworkspace/fabui-design/work-packages/feature').then(
-        (m) => m.WorkPackagesPageComponent
-      ),
+      import('@hcworkspace/fabui-design/work-packages/feature').then((m) => m.WorkPackagesPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -114,14 +113,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['workPackages'],
     },
   },
   {
     path: 'projects',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/projects/feature').then(
-        (m) => m.ProjectsPageComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectsPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -132,14 +129,13 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
     path: 'projects/create',
     loadComponent: () =>
-      import('@hcworkspace/fabui-design/projects/feature').then(
-        (m) => m.CreateProjectWizardPageComponent
-      ),
+      import('@hcworkspace/fabui-design/projects/feature').then((m) => m.CreateProjectWizardPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     canDeactivate: [canDeactivate],
     data: {
@@ -151,14 +147,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
     path: 'projects/:slug',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/projects/feature').then(
-        (m) => m.ProjectDetailsComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectDetailsComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -169,14 +163,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
     path: 'projects/:slug/settings',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/projects/feature').then(
-        (m) => m.ProjectSettingsComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectSettingsComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -187,14 +179,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['projects'],
     },
   },
   {
     path: 'settings',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/settings/feature').then(
-        (m) => m.SettingsPageComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/settings/feature').then((m) => m.SettingsPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -205,14 +195,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['settings'],
     },
   },
   {
     path: 'viewer-3d',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/viewer-3d/feature').then(
-        (m) => m.Viewer3dPageComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.Viewer3dPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -223,14 +211,28 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['viewer3d'],
+    },
+  },
+  {
+    path: 'focus',
+    loadComponent: () => import('@hcworkspace/fabui-design/focus/feature').then((m) => m.FocusPageComponent),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+      menuItemIds: ['focus'],
     },
   },
   {
     path: 'dev/viewer-3d',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/viewer-3d/feature').then(
-        (m) => m.Viewer3dPageComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.Viewer3dPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -241,14 +243,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['viewer3d'],
     },
   },
   {
     path: 'dev/ui-components',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/shared/feature').then(
-        (m) => m.UiComponentsDemoComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/shared/feature').then((m) => m.UiComponentsDemoComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -259,14 +259,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      menuItemIds: ['uiComponentsDemo'],
     },
   },
   {
     path: 'bom-detached',
-    loadComponent: () =>
-      import('@hcworkspace/fabui-design/viewer-3d/feature').then(
-        (m) => m.BomDetachedPageComponent
-      ),
+    loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.BomDetachedPageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {

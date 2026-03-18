@@ -3,6 +3,7 @@
 Scope: `apps/fabui-design/src` and `libs/fabui-design`.
 
 This inventory focuses on the primitives targeted by the tokenization plan:
+
 - motion (`transition`/`animation` durations)
 - shadow (`box-shadow`)
 - structural primitives (`border-radius`, `z-index`)
@@ -26,6 +27,7 @@ This inventory focuses on the primitives targeted by the tokenization plan:
 ## High-Leverage Targets
 
 ### Shared primitives (highest leverage)
+
 - `libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.scss`
 - `libs/fabui-design/shared/feature/src/lib/components/custom-panels/floating-toolbar/floating-toolbar.component.scss`
 - `libs/fabui-design/shared/feature/src/lib/components/custom-panels/static-toolbar/static-toolbar.component.scss`
@@ -33,6 +35,7 @@ This inventory focuses on the primitives targeted by the tokenization plan:
 - `libs/fabui-design/shared/feature/src/lib/components/custom-panels/docked-panel-container/docked-panel-container.component.scss`
 
 ### Feature hotspots
+
 - `libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.scss`
 - `libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.scss`
 - `libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.scss`

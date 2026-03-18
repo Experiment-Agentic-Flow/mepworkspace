@@ -6,13 +6,15 @@ import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 
 import { FileProcessingEffects } from './file-processing.effects';
 import { FileUploadService } from '../services/file-upload/file-upload.service';
+import { FileProcessingJobService } from '../services/file-processing-job/file-processing-job.service';
 import * as FileProcessingActions from './file-processing.actions';
-import { FileUploadResponse } from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingJob, FileUploadResponse } from '@hcworkspace/building-materials/file-processing/model';
 
 describe('FileProcessingEffects', () => {
   let actions$: Subject<Action>;
   let effects: FileProcessingEffects;
   let fileUploadService: jest.Mocked<FileUploadService>;
+  let fileProcessingJobService: jest.Mocked<FileProcessingJobService>;
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
@@ -24,10 +26,15 @@ describe('FileProcessingEffects', () => {
       saveFileMetadata: jest.fn(),
     };
 
+    const fileProcessingJobServiceStub = {
+      getFiles: jest.fn(),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         FileProcessingEffects,
         { provide: FileUploadService, useValue: fileUploadServiceStub },
+        { provide: FileProcessingJobService, useValue: fileProcessingJobServiceStub },
         provideMockActions(() => actions$),
         provideMockStore(),
       ],
@@ -35,6 +42,7 @@ describe('FileProcessingEffects', () => {
 
     effects = TestBed.inject(FileProcessingEffects);
     fileUploadService = TestBed.inject(FileUploadService) as jest.Mocked<FileUploadService>;
+    fileProcessingJobService = TestBed.inject(FileProcessingJobService) as jest.Mocked<FileProcessingJobService>;
   });
 
   afterEach(() => {
@@ -181,7 +189,7 @@ describe('FileProcessingEffects', () => {
       actions$.next(FileProcessingActions.saveFileMetadata({ metadata }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.saveFileMetadataSuccess({ response } as any));
+      expect(result).toEqual(FileProcessingActions.saveFileMetadataSuccess({ response, metadata }));
       expect(fileUploadService.saveFileMetadata).toHaveBeenCalledWith(metadata);
     });
 
@@ -203,6 +211,50 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.saveFileMetadataFailure({ error: 'Save file metadata failed' }));
+    });
+  });
+
+  describe('getFiles$', () => {
+    it('should dispatch getFilesSuccess with the returned files', async () => {
+      const files: FileProcessingJob[] = [{ id: '1' } as FileProcessingJob];
+      fileProcessingJobService.getFiles.mockReturnValue(of(files));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesSuccess({ files }));
+      expect(fileProcessingJobService.getFiles).toHaveBeenCalled();
+    });
+
+    it('should dispatch getFilesFailure with the error message when an Error is thrown', async () => {
+      fileProcessingJobService.getFiles.mockReturnValue(throwError(() => new Error('Network error')));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch getFilesFailure with the fallback message when the error has no message', async () => {
+      fileProcessingJobService.getFiles.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesFailure({ error: 'Failed to get files' }));
+    });
+
+    it('should dispatch getFilesFailure with the fallback message when null is thrown', async () => {
+      fileProcessingJobService.getFiles.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesFailure({ error: 'Failed to get files' }));
     });
   });
 });

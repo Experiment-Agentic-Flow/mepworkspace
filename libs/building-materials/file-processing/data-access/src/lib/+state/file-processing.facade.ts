@@ -15,21 +15,27 @@ export class FileProcessingFacade {
   selectedFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectEntity));
   uploadFileStatus$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileStatus));
   manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
+  fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
+
   saveFileMetadataSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMetadataSuccess));
 
-  uploadFile(file: File) {
+  uploadFile(file: File): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file }));
   }
 
-  deleteFile(id: string) {
+  deleteFile(id: string): void {
     this.store.dispatch(FileProcessingActions.deleteFile({ id }));
   }
 
-  getManufacturers() {
+  getManufacturers(): void {
     this.store.dispatch(FileProcessingActions.loadManufacturers());
   }
 
-  saveFileMetadata(metadata: any) {
+  saveFileMetadata(metadata: any): void {
     this.store.dispatch(FileProcessingActions.saveFileMetadata({ metadata }));
+  }
+
+  getFiles(): void {
+    this.store.dispatch(FileProcessingActions.getFiles());
   }
 }

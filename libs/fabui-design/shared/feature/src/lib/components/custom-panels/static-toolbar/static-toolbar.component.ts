@@ -1,4 +1,4 @@
-import { Component, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 import {
@@ -30,21 +30,22 @@ export {
  *
  * Usage:
  * ```html
- * <modus-wc-static-toolbar
+ * <fabui-static-toolbar
  *   [items]="toolbarItems"
  *   dockPosition="left"
  *   [compact]="true"
  *   variant="light-gray"
  *   (itemClick)="onToolbarItemClick($event)">
- * </modus-wc-static-toolbar>
+ * </fabui-static-toolbar>
  * ```
  */
 @Component({
-  selector: 'modus-wc-static-toolbar',
+  selector: 'fabui-static-toolbar',
   standalone: true,
   imports: [CommonModule, ModusWcIcon, ModusWcTooltip],
   templateUrl: './static-toolbar.component.html',
   styleUrls: ['./static-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModusWcStaticToolbarComponent implements OnInit, OnDestroy {
   // Inputs

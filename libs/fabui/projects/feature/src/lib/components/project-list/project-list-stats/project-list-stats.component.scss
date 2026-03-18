@@ -16,7 +16,7 @@
   padding: 0.5rem;
   
   background-color: var(--fab-color-surface-primary);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border: 1px solid var(--fab-color-border-default, #b7b9c3);
   border-radius: var(--fab-radius-lg);
   box-shadow: var(--fab-shadow-sm);
   transition: box-shadow 0.2s ease;
@@ -33,37 +33,37 @@
 }
 
 .project-list__layout--widget-icon {
-  background-color: var(--modus-wc-color-base-200);
+  background-color: var(--fab-color-surface-secondary);
   border-radius: var(--rounded-box);
   padding: 0.15rem 0.5rem;
   &.wg-icon-c1 {
-    color: var(--modus-wc-color-primary);
-    background-color: var(--modus-wc-color-blue-pale);
+    color: var(--fab-color-interactive-primary);
+    background-color: var(--fab-color-interactive-pale);
   }
   &.wg-icon-c2 {
-    color: var(--modus-wc-color-yellow);
-    background-color: var(--modus-wc-color-yellow-pale);
+    color: var(--fab-color-status-warning);
+    background-color: var(--fab-color-status-warning-bg);
   }
   &.wg-icon-c3 {
-    color: var(--modus-wc-color-green);
-    background-color: var(--modus-wc-color-green-pale);
+    color: var(--fab-color-status-success);
+    background-color: var(--fab-color-status-success-bg);
   }
 }
 
 @media (prefers-color-scheme: dark) {
   .project-list__layout--widget-icon {
-    background-color: var(--modus-wc-color-base-200);
+    background-color: var(--fab-color-surface-secondary);
     &.wg-icon-c1 {
-      color: var(--modus-wc-color-blue-pale);
-      background-color: var(--modus-wc-color-blue-dark);
+      color: var(--fab-color-interactive-pale);
+      background-color: var(--fab-color-interactive-active);
     }
     &.wg-icon-c2 {
-      color: var(--modus-wc-color-yellow-pale);
-      background-color: var(--modus-wc-color-yellow-dark);
+      color: var(--fab-color-status-warning-bg);
+      background-color: var(--fab-color-status-warning);
     }
     &.wg-icon-c3 {
-      color: var(--modus-wc-color-green-pale);
-      background-color: var(--modus-wc-color-green-dark);
+      color: var(--fab-color-status-success-bg);
+      background-color: var(--fab-color-status-success);
     }
   }
 }
@@ -88,7 +88,7 @@
   .project-list__layout--widget-content-value {
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--modus-wc-color-base-content);
+    color: var(--fab-color-text-primary);
     line-height: 1.25rem;
 
     text-overflow: ellipsis;
@@ -98,13 +98,13 @@
     & .wg-content-value-secondary {
       font-size: 0.875rem;
       font-weight: 500;
-      color: var(--modus-wc-color-gray-6);
+      color: var(--fab-color-text-secondary);
     }
   }
   .project-list__layout--widget-content-label {
     font-size: 0.6875rem;
     font-weight: 500;
-    color: var(--modus-wc-color-gray-6);
+    color: var(--fab-color-text-secondary);
     line-height: 0.875rem;
 
     text-overflow: ellipsis;

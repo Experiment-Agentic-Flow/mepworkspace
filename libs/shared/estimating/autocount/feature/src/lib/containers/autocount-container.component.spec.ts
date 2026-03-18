@@ -1,4 +1,4 @@
-import { signal, TemplateRef, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -262,6 +262,8 @@ describe('AutoCountContainerComponent', () => {
         url: '_url_',
         name: '_name_',
         workspaceName: '_workspaceName_',
+        isAutomated: false,
+        isAutoScheduleDetection: false,
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
@@ -275,7 +277,6 @@ describe('AutoCountContainerComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
-        isAutomated: false,
       };
 
       createComponent();
@@ -891,6 +892,8 @@ describe('AutoCountContainerComponent', () => {
         url: '_url_',
         name: '_name_',
         workspaceName: '_workspaceName_',
+        isAutomated: false,
+        isAutoScheduleDetection: false,
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
@@ -904,7 +907,6 @@ describe('AutoCountContainerComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
-        isAutomated: false,
       };
     });
 

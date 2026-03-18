@@ -163,4 +163,3 @@ export class BaseMath {
     return a + (b - a) * t;
   }
 }
-
