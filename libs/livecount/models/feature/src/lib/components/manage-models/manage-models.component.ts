@@ -7,7 +7,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, firstValueFrom, Subject, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '@hcworkspace/livecount/models/model'
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
@@ -47,7 +46,7 @@ export class ManageModelsComponent implements OnDestroy {
   };
   selectedTemplate?: Template;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.LC_AddModelTemplate
+    'LC_AddModelTemplate'
   );
   public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
   public saveAsTemplateName = '';

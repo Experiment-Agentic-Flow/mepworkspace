@@ -13,7 +13,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal, provide
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { FeatureFlags } from '@hcworkspace/livecount/models/model';
+
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { SelectModelComponent } from './select-model/select-model.component';
@@ -217,7 +217,7 @@ describe(ManageModelsComponent.name, () => {
       processModelSpy = jest.spyOn(component, 'processModel');
     });
 
-    describe(`When the feature flag ${FeatureFlags.LC_AddModelTemplate} is disabled`, () => {
+    describe(`When the feature flag LC_AddModelTemplate is disabled`, () => {
       beforeEach(() => {
         featureFlagSignalMock.set(false);
       });
@@ -229,7 +229,7 @@ describe(ManageModelsComponent.name, () => {
       });
     });
 
-    describe(`When the feature flag ${FeatureFlags.LC_AddModelTemplate} is enabled`, () => {
+    describe(`When the feature flag LC_AddModelTemplate is enabled`, () => {
       beforeEach(() => {
         featureFlagSignalMock.set(true);
       });
