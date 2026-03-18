@@ -111,10 +111,11 @@ export class FileProcessingDashboardGridComponent {
   }
 
   private countByStatus(jobs: FileJob[]): Partial<Record<FileJobStatus, number>> {
-    return jobs.reduce<Partial<Record<FileJobStatus, number>>>((acc, job) => {
-      acc[job.status] = (acc[job.status] ?? 0) + 1;
-      return acc;
-    }, {});
+    const counts: Partial<Record<FileJobStatus, number>> = {};
+    for (const job of jobs) {
+      counts[job.status] = (counts[job.status] ?? 0) + 1;
+    }
+    return counts;
   }
 
   private buildTooltipContent(statusCounts: Partial<Record<FileJobStatus, number>>): HTMLElement {
