@@ -1160,39 +1160,16 @@ describe('MEPGridComponent', () => {
         expect(component.dxGrid.instance.element().querySelector).toHaveBeenCalled();
       });
 
-      it('should set totalItemsCount from itemCount when showSelectedItemsCount is true', () => {
+      it('should update itemCount when datasource changes and showSelectedItemsCount is true', () => {
         component.gridOptions.showSelectedItemsCount = true;
-        (component as any).itemCount$.next(10);
+        fixture.detectChanges();
 
-        const contentReadyEvent = {
-          element: { offsetHeight: 500 },
-          component: {
-            updateDimensions: jest.fn(),
-          },
-        };
-        component.onGridContentReady(contentReadyEvent);
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: Array.from({ length: 10 }, (_, index) => ({ id: `item-${index}` })),
+        });
 
-        expect(component.totalItemsCount()).toEqual(10);
-      });
-
-      it('should set totalItemsCount from summary count when useSummaryTotalCount is enabled', () => {
-        component.gridOptions.showSelectedItemsCount = true;
-        component.gridOptions.useSummaryTotalCount = true;
-        component.gridOptions.summary = {
-          totalItems: [{ column: 'id', summaryType: 'count' }],
-        } as any;
-
-        const contentReadyEvent = {
-          element: { offsetHeight: 500 },
-          component: {
-            getTotalSummaryValue: jest.fn().mockReturnValue(7),
-            updateDimensions: jest.fn(),
-          },
-        };
-
-        component.onGridContentReady(contentReadyEvent);
-
-        expect(component.totalItemsCount()).toEqual(7);
+        expect(component.itemCount()).toEqual(10);
       });
     });
 
@@ -1418,11 +1395,17 @@ describe('MEPGridComponent', () => {
       }));
     });
 
+    const emitDataSourceRows = (count: number) => {
+      component.dxGrid.onOptionChanged.emit(<any>{
+        fullName: 'dataSource',
+        value: Array.from({ length: count }, (_, index) => ({ id: `item-${index}` })),
+      });
+    };
+
     describe('Toolbar item', () => {
       it('should display the toolbar item as active when the item is clicked', () => {
-        // Set itemCount to 2 so reordering is not disabled
-        (component as any).itemCount$.next(2);
         fixture.detectChanges();
+        emitDataSourceRows(2);
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
@@ -1493,9 +1476,8 @@ describe('MEPGridComponent', () => {
 
       describe('Tooltip', () => {
         it('should display less than 2 disabled text when grid has less than 2 items', () => {
-          // Set itemCount to 1 to simulate having less than 2 items
-          (component as any).itemCount$.next(1);
           fixture.detectChanges();
+          emitDataSourceRows(1);
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
           const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
@@ -1557,8 +1539,6 @@ describe('MEPGridComponent', () => {
           Object.defineProperty(rowEditingService, 'isNewRowActive', {
             get: jest.fn().mockReturnValue(signal(true)),
           });
-          // Set itemCount to 2 so the check for new row active is reached
-          (component as any).itemCount$.next(2);
           component.gridOptions.noDataInfoGraphic = {
             imageSrc: 'noData.svg',
             message: 'no data',
@@ -1566,6 +1546,7 @@ describe('MEPGridComponent', () => {
             showOnlyOnInitialLoad: true,
           };
           fixture.detectChanges();
+          emitDataSourceRows(2);
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
           const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
@@ -1574,9 +1555,8 @@ describe('MEPGridComponent', () => {
         });
 
         it('should show default text when the toolbar item is active', () => {
-          // Set itemCount to 2 so the default text is shown
-          (component as any).itemCount$.next(2);
           fixture.detectChanges();
+          emitDataSourceRows(2);
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
           const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
@@ -1606,9 +1586,8 @@ describe('MEPGridComponent', () => {
 
     describe('Row drag icons', () => {
       it('should show the drag icons when the reorder option is clicked', () => {
-        // Set itemCount to 2 so reordering is not disabled
-        (component as any).itemCount$.next(2);
         fixture.detectChanges();
+        emitDataSourceRows(2);
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
@@ -1649,9 +1628,8 @@ describe('MEPGridComponent', () => {
       });
 
       it('should NOT hide the row drag icons when some other option is changed', () => {
-        // Set itemCount to 2 so reordering is not disabled
-        (component as any).itemCount$.next(2);
         fixture.detectChanges();
+        emitDataSourceRows(2);
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
@@ -1787,18 +1765,22 @@ describe('MEPGridComponent', () => {
 
       it('should show when the datasource finishes loading and has NO data', () => {
         const dataSource = new DataSource([]);
-        let dataSourceDataChangedCallBack;
-        dataSource.on = jest
-          .fn()
-          .mockName('on')
-          .mockImplementation((eventName, eventCallBack) => {
-            dataSourceDataChangedCallBack = eventCallBack;
-          });
-        jest.spyOn(dataSource, 'totalCount').mockReturnValue(0);
+        let storeLoadedCallBack = (_result?: { totalCount?: number }) => {};
+        const store = {
+          on: jest
+            .fn()
+            .mockName('on')
+            .mockImplementation((eventName, eventCallBack) => {
+              if (eventName === 'loaded') {
+                storeLoadedCallBack = eventCallBack;
+              }
+            }),
+        };
+        jest.spyOn(dataSource, 'store').mockReturnValue(<any>store);
         component.gridOptions.dataSource = dataSource;
         fixture.detectChanges();
 
-        dataSourceDataChangedCallBack();
+        storeLoadedCallBack({ totalCount: 0 });
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement
           .query(By.directive(MepInfographicComponent))
@@ -1809,18 +1791,22 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource finishes loading and has data', () => {
         const dataSource = new DataSource([]);
-        let dataSourceDataChangedCallBack;
-        dataSource.on = jest
-          .fn()
-          .mockName('on')
-          .mockImplementation((eventName, eventCallBack) => {
-            dataSourceDataChangedCallBack = eventCallBack;
-          });
-        jest.spyOn(dataSource, 'totalCount').mockReturnValue(1);
+        let storeLoadedCallBack = (_result?: { totalCount?: number }) => {};
+        const store = {
+          on: jest
+            .fn()
+            .mockName('on')
+            .mockImplementation((eventName, eventCallBack) => {
+              if (eventName === 'loaded') {
+                storeLoadedCallBack = eventCallBack;
+              }
+            }),
+        };
+        jest.spyOn(dataSource, 'store').mockReturnValue(<any>store);
         component.gridOptions.dataSource = dataSource;
         fixture.detectChanges();
 
-        dataSourceDataChangedCallBack();
+        storeLoadedCallBack({ totalCount: 1 });
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
 
@@ -1829,67 +1815,51 @@ describe('MEPGridComponent', () => {
 
       it('should ignore datasource totalCount when datasource totalCount is negative', () => {
         const dataSource = new DataSource([]);
-        let dataSourceDataChangedCallBack;
-        dataSource.on = jest
-          .fn()
-          .mockName('on')
-          .mockImplementation((eventName, eventCallBack) => {
-            dataSourceDataChangedCallBack = eventCallBack;
-          });
-        jest.spyOn(dataSource, 'totalCount').mockReturnValue(-1);
+        let storeLoadedCallBack = (_result?: { totalCount?: number }) => {};
+        const store = {
+          on: jest
+            .fn()
+            .mockName('on')
+            .mockImplementation((eventName, eventCallBack) => {
+              if (eventName === 'loaded') {
+                storeLoadedCallBack = eventCallBack;
+              }
+            }),
+        };
+        jest.spyOn(dataSource, 'store').mockReturnValue(<any>store);
         component.gridOptions.dataSource = dataSource;
         fixture.detectChanges();
 
-        dataSourceDataChangedCallBack();
+        storeLoadedCallBack({ totalCount: -1 });
         fixture.detectChanges();
 
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
 
         expect(component.itemCount()).toEqual(0);
-        expect(component.totalItemsCount()).toEqual(0);
         expect(noDataPlaceholder).toBeDefined();
       });
 
       it('should use datasource totalCount when it is non-negative', () => {
         const dataSource = new DataSource([]);
-        let dataSourceDataChangedCallBack;
-        dataSource.on = jest
-          .fn()
-          .mockName('on')
-          .mockImplementation((eventName, eventCallBack) => {
-            dataSourceDataChangedCallBack = eventCallBack;
-          });
-        jest.spyOn(dataSource, 'totalCount').mockReturnValue(5);
+        let storeLoadedCallBack = (_result?: { totalCount?: number }) => {};
+        const store = {
+          on: jest
+            .fn()
+            .mockName('on')
+            .mockImplementation((eventName, eventCallBack) => {
+              if (eventName === 'loaded') {
+                storeLoadedCallBack = eventCallBack;
+              }
+            }),
+        };
+        jest.spyOn(dataSource, 'store').mockReturnValue(<any>store);
         component.gridOptions.dataSource = dataSource;
         fixture.detectChanges();
 
-        dataSourceDataChangedCallBack();
+        storeLoadedCallBack({ totalCount: 5 });
         fixture.detectChanges();
 
         expect(component.itemCount()).toEqual(5);
-        expect(component.totalItemsCount()).toEqual(5);
-      });
-
-      it('should ignore datasource totalCount updates when useSummaryTotalCount is enabled', () => {
-        const dataSource = new DataSource([]);
-        let dataSourceDataChangedCallBack;
-        dataSource.on = jest
-          .fn()
-          .mockName('on')
-          .mockImplementation((eventName, eventCallBack) => {
-            dataSourceDataChangedCallBack = eventCallBack;
-          });
-        jest.spyOn(dataSource, 'totalCount').mockReturnValue(5);
-
-        component.gridOptions.dataSource = dataSource;
-        component.gridOptions.useSummaryTotalCount = true;
-        fixture.detectChanges();
-
-        dataSourceDataChangedCallBack();
-        fixture.detectChanges();
-
-        expect(component.itemCount()).toEqual(0);
-        expect(component.totalItemsCount()).toEqual(0);
       });
 
       it('should show when the custom store finishes loading and has NO data', () => {
@@ -1951,7 +1921,6 @@ describe('MEPGridComponent', () => {
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
 
         expect(component.itemCount()).toEqual(0);
-        expect(component.totalItemsCount()).toEqual(0);
         expect(noDataPlaceholder).toBeDefined();
       });
     });
@@ -1994,21 +1963,25 @@ describe('MEPGridComponent', () => {
 
       it('should show when the datasource finishes re-loading with NO data', () => {
         const dataSource = new DataSource([]);
-        let dataSourceDataChangedCallBack;
-        dataSource.on = jest
-          .fn()
-          .mockName('on')
-          .mockImplementation((eventName, eventCallBack) => {
-            dataSourceDataChangedCallBack = eventCallBack;
-          });
-        jest.spyOn(dataSource, 'totalCount').mockReturnValueOnce(1).mockReturnValueOnce(0);
+        let storeLoadedCallBack = (_result?: { totalCount?: number }) => {};
+        const store = {
+          on: jest
+            .fn()
+            .mockName('on')
+            .mockImplementation((eventName, eventCallBack) => {
+              if (eventName === 'loaded') {
+                storeLoadedCallBack = eventCallBack;
+              }
+            }),
+        };
+        jest.spyOn(dataSource, 'store').mockReturnValue(<any>store);
         component.gridOptions.dataSource = dataSource;
         fixture.detectChanges();
 
-        dataSourceDataChangedCallBack();
+        storeLoadedCallBack({ totalCount: 1 });
         fixture.detectChanges();
 
-        dataSourceDataChangedCallBack(); // re-load
+        storeLoadedCallBack({ totalCount: 0 }); // re-load
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement
           .query(By.directive(MepInfographicComponent))
@@ -2019,21 +1992,24 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on initial load ONLY', () => {
         const dataSource = new DataSource([]);
-        let dataSourceDataChangedCallBack;
-
-        dataSource.on = jest
-          .fn()
-          .mockName('on')
-          .mockImplementation((eventName, eventCallBack) => {
-            dataSourceDataChangedCallBack = eventCallBack;
-          });
-        jest.spyOn(dataSource, 'totalCount').mockReturnValueOnce(1).mockReturnValueOnce(0);
+        let storeLoadedCallBack = (_result?: { totalCount?: number }) => {};
+        const store = {
+          on: jest
+            .fn()
+            .mockName('on')
+            .mockImplementation((eventName, eventCallBack) => {
+              if (eventName === 'loaded') {
+                storeLoadedCallBack = eventCallBack;
+              }
+            }),
+        };
+        jest.spyOn(dataSource, 'store').mockReturnValue(<any>store);
         component.gridOptions.dataSource = dataSource;
         component.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad = true;
         fixture.detectChanges();
 
-        dataSourceDataChangedCallBack(); // initial load
-        dataSourceDataChangedCallBack(); // re-load
+        storeLoadedCallBack({ totalCount: 1 }); // initial load
+        storeLoadedCallBack({ totalCount: 0 }); // re-load
 
         fixture.detectChanges();
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
