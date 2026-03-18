@@ -63,7 +63,7 @@
           [color]="'danger'"
           full-width="true"
           [disabled]="!canDelete() || loading()"
-          (click)="deleteProject()">
+          (click)="requestDelete()">
             <!--<modus-wc-icon name="eraser" size="md"></modus-wc-icon>-->
             <span>{{ loading() ? ('...') : ('projects.editor.delete' | transloco) }}</span>
         </modus-wc-button>
@@ -104,3 +104,34 @@
     </div>
   </div>
 </div>
+
+<fabui-modal
+  [open]="deleteConfirmOpen()"
+  (openChange)="deleteConfirmOpen.set($event)"
+  [closeOnBackdrop]="false"
+  (canceled)="cancelDelete()"
+  (closed)="cancelDelete()"
+>
+  <h2 fabui-modal-title>{{ 'projects.editor.deleteConfirm.title' | transloco }}</h2>
+
+  <p>{{ 'projects.editor.deleteConfirm.message' | transloco }}</p>
+
+  <div fabui-modal-actions>
+    <modus-wc-button
+      [size]="'md'"
+      [variant]="'borderless'"
+      [color]="'primary'"
+      (click)="cancelDelete()"
+    >
+      <span>{{ 'projects.editor.deleteConfirm.cancel' | transloco }}</span>
+    </modus-wc-button>
+    <modus-wc-button
+      [size]="'md'"
+      [variant]="'filled'"
+      [color]="'danger'"
+      (click)="confirmDelete()"
+    >
+      <span>{{ 'projects.editor.deleteConfirm.confirm' | transloco }}</span>
+    </modus-wc-button>
+  </div>
+</fabui-modal>
