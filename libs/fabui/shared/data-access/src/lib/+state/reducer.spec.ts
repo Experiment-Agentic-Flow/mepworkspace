@@ -49,7 +49,7 @@ describe('DataAccessReducer', () => {
       expect(result.materialTypePicklist).toEqual(mockPicklists[5].list);
       expect(result.countryPicklist).toEqual(mockPicklists[6].list);
       expect(result.contractTypePicklist).toEqual(mockPicklists[7].list);
-      expect(result.prioirityPicklist).toEqual(mockPicklists[8].list);
+      expect(result.priorityPicklist).toEqual(mockPicklists[8].list);
       expect(result.loading).toBe(false);
       expect(result.error).toBeNull();
     });
@@ -82,7 +82,7 @@ describe('DataAccessReducer', () => {
       expect(result.materialTypePicklist).toEqual([]);
       expect(result.countryPicklist).toEqual([]);
       expect(result.contractTypePicklist).toEqual([]);
-      expect(result.prioirityPicklist).toEqual([]);
+      expect(result.priorityPicklist).toEqual([]);
       expect(result.loading).toBe(false);
       expect(result.error).toBeNull();
     });
