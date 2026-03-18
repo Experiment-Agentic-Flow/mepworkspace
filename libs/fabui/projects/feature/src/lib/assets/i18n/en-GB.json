@@ -197,6 +197,20 @@
     "saveAndContinue": "Save & Continue",
     "save": "Save",
     "saving": "Saving...",
+    "cancelCreateConfirm": {
+      "title": "New Project",
+      "subtitle": "Your project is not saved yet",
+      "message": "Are you sure you want to cancel? All the data you've filled in will be lost.",
+      "cancel": "Continue Editing",
+      "confirm": "Discard Changes"
+    },
+    "cancelUpdateConfirm": {
+      "title": "Existing Project",
+      "subtitle": "Your project was already created",
+      "message": "Are you sure you want to discard the latest changes? All unsaved changes you've made will be lost.",
+      "cancel": "Continue Editing",
+      "confirm": "Discard Changes"
+    },
     "steps": {
       "basics": {
         "projectPhoto": "Project Photo",

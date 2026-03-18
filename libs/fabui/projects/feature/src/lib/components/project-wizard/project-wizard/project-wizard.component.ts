@@ -15,6 +15,7 @@ import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizar
 import { ProjectWizardDraft } from './project-wizard.models';
 
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location';
 interface WizardStep {
@@ -61,6 +62,7 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 		ProjectWizardLocationComponent,
 		ModusWcButton,
 		ModusWcIcon,
+		FabuiModalComponent,
 	],
 	providers: [
 		{
@@ -87,6 +89,7 @@ export class ProjectWizardComponent {
 	readonly error = signal<HttpErrorResponse | null>(null);
 	readonly skipIntegrations = signal(false);
 	readonly projectCreated = signal(false);
+	readonly cancelConfirmOpen = signal(false);
 
 	readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
 	readonly isFirstStep = computed(() => this.findPreviousIndex(this.currentStepIndex()) === -1);
@@ -242,9 +245,18 @@ export class ProjectWizardComponent {
 	}
 
   cancelWizard(): void {
-    //--- add confirmation dialog and navigate to project list page on confirm ---
-    this.resetWizard();
+    this.cancelConfirmOpen.set(true);
   }
+
+	cancelCancel(): void {
+		this.cancelConfirmOpen.set(false);
+	}
+
+	confirmCancel(): void {
+		this.cancelConfirmOpen.set(false);
+		this.resetWizard();
+		void this.router.navigate(['/projects']);
+	}
 
 	onSkipIntegrationsChange(skip: boolean): void {
 		this.skipIntegrations.set(skip);
