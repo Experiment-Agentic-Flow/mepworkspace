@@ -7,6 +7,9 @@ import { Subject, filter, takeUntil } from 'rxjs';
 import { AptrinsicService } from '../../../../libs/shared/platform/gainsight/util/src';
 import { environment } from '../environments/environment';
 import { GainsightAccount, GainsightUser } from '../../../../libs/shared/platform/gainsight/model/src';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'mep-root',

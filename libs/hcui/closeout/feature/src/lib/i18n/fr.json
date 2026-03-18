@@ -97,6 +97,7 @@
     "validationPercent": "La valeur doit être comprise entre 0.000 et 100.000",
     "clear": "Supprimer",
     "clearValuesTooltip": "Effacer les valeurs des ventilations sélectionnées",
-    "clearValuesTooltipDisabled": "Pour effacer les valeurs, sélectionnez une ou plusieurs ventilations"
+    "clearValuesTooltipDisabled": "Pour effacer les valeurs, sélectionnez une ou plusieurs ventilations",
+    "multipleValues": "< Valeurs multiples >"
   }
 }
