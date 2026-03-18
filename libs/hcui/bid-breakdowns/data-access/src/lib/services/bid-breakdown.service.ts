@@ -31,7 +31,9 @@ export class BidBreakdownService {
           response.map((item) => {
             const bidBreakdownView: BidBreakdownView = {
               description:
-                item.description ?? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem'),
+                !item.description || item.description.trim() === ''
+                  ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
+                  : item.description,
               total: 0,
               totalPerQty: 0,
               quantity: 0,

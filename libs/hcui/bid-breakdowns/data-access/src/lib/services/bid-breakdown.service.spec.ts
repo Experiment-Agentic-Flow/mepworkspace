@@ -166,7 +166,7 @@ describe('BidBreakdownService', () => {
       expect(result).toHaveLength(0);
     });
 
-    it('should return an observable of bid breakdown views and set description "No system" when this is not defined for a given definition id', () => {
+    it('should return an observable of bid breakdown views and set description "No system" when this is empty for a given definition id', () => {
       let result: BidBreakdownView[] | undefined;
 
       service.getBidBreakdowns('def-id').subscribe((data: BidBreakdownView[]) => {
@@ -180,7 +180,7 @@ describe('BidBreakdownService', () => {
       req.flush([
         {
           id: 'bb-1',
-          description: null,
+          description: '',
         } as BidBreakdown,
       ]);
 
