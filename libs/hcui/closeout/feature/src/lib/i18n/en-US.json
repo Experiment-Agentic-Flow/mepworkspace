@@ -97,6 +97,7 @@
     "validationPercent": "Value must be between 0.000 and 100.000",
     "clear": "Clear",
     "clearValuesTooltip": "Clear values from selected breakdowns",
-    "clearValuesTooltipDisabled": "To clear values, select one or more breakdowns"
+    "clearValuesTooltipDisabled": "To clear values, select one or more breakdowns",
+    "multipleValues": "< Multiple values >"
   }
 }
