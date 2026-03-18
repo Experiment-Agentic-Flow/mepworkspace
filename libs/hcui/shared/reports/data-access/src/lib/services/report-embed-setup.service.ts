@@ -4,7 +4,6 @@ import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 /**
  * Abstract strategy resolved per route via Angular `providers[]`.
  * Each domain lib provides a concrete implementation for its report type.
- * ReportsComponent depends only on this token — zero domain knowledge in shared.
  */
 export abstract class ReportEmbedSetupService {
   /**

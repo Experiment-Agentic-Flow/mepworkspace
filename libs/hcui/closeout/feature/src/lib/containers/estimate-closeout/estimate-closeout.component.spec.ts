@@ -274,6 +274,7 @@ describe('EstimateCloseoutComponent', () => {
 
       component.generateQuotation(wbsCategory);
 
+      expect(closeoutFacade.prepareQuotationReport).toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith(['/quotation'], { queryParams: { type: wbsCategory } });
     });
   });
