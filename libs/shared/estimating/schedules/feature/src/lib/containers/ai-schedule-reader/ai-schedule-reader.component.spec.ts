@@ -746,21 +746,35 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onCancelButtonClicked', () => {
-    it('should emit cancelButtonClicked event and reset the reader state when called', () => {
-      initComponent();
-      jest.spyOn(component, 'resetReader').mockReturnValue();
+  it('should collect pending schedule IDs for the selected drawing and call facade.createAiDesignationCancelled', () => {
+    initComponent();
+    
+    const mockDrawingId = 'drawing-123';
+    const mockSchedules = [
+      { id: 'sched-1', drawingId: 'drawing-123' },
+      { id: 'sched-2', drawingId: 'drawing-123' },
+      { id: 'sched-3', drawingId: 'other-drawing' }
+    ] as AISchedule[];
 
-      // Spy on the output event
-      jest.spyOn(component.cancelButtonClicked, 'emit');
+    jest.spyOn(component, 'selectedDrawing').mockReturnValue({ id: mockDrawingId } as Drawing);
+    jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(mockSchedules);
+    
+    jest.spyOn(schedulesFacade, 'createAiDesignationCancelled');
+    jest.spyOn(component, 'resetReader').mockReturnValue();
+    jest.spyOn(component.cancelButtonClicked, 'emit');
 
-      // Call the method with a mock event
-      component.onCancelButtonClicked(new Event('click'));
+    component.onCancelButtonClicked(new Event('click'));
 
-      // Verify the event was emitted
-      expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
-      expect(component.resetReader).toHaveBeenCalled();
-    });
+    const expectedIds = ['sched-1', 'sched-2'];
+    
+    expect(schedulesFacade.createAiDesignationCancelled).toHaveBeenCalledWith(
+      mockDrawingId,
+      expectedIds
+    );
+    expect(component.resetReader).toHaveBeenCalled();
+    expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
   });
+});
 
   describe('onProcessSchedulesButtonClicked', () => {
     it('should emit processButtonClicked with the aiSchedulesPending', () => {
