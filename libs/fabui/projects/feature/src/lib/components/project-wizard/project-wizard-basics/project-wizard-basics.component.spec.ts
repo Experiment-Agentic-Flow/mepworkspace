@@ -50,7 +50,7 @@ describe('ProjectWizardBasicsComponent', () => {
 		component.form.controls.sequence.setValue('12');
 		component.form.controls.suffix.setValue('cd');
 
-		expect(component.projectNumber()).toBe('AB-12-CD');
+		expect(component.form.controls.number.value).toBe('AB-12-CD');
 	});
 
 	it('should clear projectPhoto for non-image files', () => {
