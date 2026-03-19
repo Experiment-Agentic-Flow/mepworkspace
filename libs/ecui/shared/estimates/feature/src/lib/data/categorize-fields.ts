@@ -123,7 +123,7 @@ export class CategorizeFields {
         members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
       }
       
-      if (!(estimate && estimate.enableKeyQuantityTypes)) {
+      if (!estimate || !estimate.enableKeyQuantityTypes) {
         members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
         console.log ("================== keyQuantityType field removed");        
       } else {

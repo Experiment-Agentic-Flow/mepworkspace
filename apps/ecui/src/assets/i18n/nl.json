@@ -1469,7 +1469,6 @@
 
   "fieldDisplayNames": {
     "rowNumber": "nl - Row Number",
-
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
       "baseRate": "nl - Base Rate [[index]]",
