@@ -12,7 +12,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { LegalDetailsComponent } from '../../components/legal-details/legal-details.component';
 import { UserProfileDetailsComponent } from '../../components/user-profile-details/user-profile-details.component';
 import { UserProfileLinksComponent } from '../../components/user-profile-links/user-profile-links.component';
-import { UserProfileFeatureConfigService } from '../../config/user-profile-feature.config';
+import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 import { featureScopeFactory } from '../../transloco.scope';
 /**
  * Container component for the profile panel
@@ -48,15 +48,15 @@ export class UserProfilePanelComponent {
   private readonly myTrimbleProfileUrl = inject(MY_TRIMBLE_PROFILE_URL);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly userProfileFeatureConfigService = inject(UserProfileFeatureConfigService);
+  private readonly userProfileConfigService = inject(UserProfileConfigService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly router = inject(Router);
 
   readonly isOpen = input.required<boolean>();
   readonly profile = this.profileFacade.profile;
   readonly error = this.profileFacade.error;
-  readonly canSignOut = this.userProfileFeatureConfigService.canSignOut;
-  readonly showMCAATokenLink = this.userProfileFeatureConfigService.showMCAATokenLink;
+  readonly canSignOut = this.userProfileConfigService.canSignOut;
+  readonly showMCAATokenLink = this.userProfileConfigService.showMCAATokenLink;
 
   readonly currentYear = new Date().getFullYear();
   readonly region = this.applicationSettingsApi.region;
