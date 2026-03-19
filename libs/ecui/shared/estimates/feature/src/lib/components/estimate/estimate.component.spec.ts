@@ -2016,6 +2016,20 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
+  it('should leave separator text and tooltips unchanged for both estimate toolbars', () => {
+    component.updateToolbarButtonTooltips(undefined);
+
+    const spreadsheetSeparators = component.toolbarItems.filter((item) => item.isSeparator());
+    expect(spreadsheetSeparators.every((item) => item.toolTip === '')).toBeTrue();
+
+    component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
+
+    const panelSeparator = component.panelToolbarHelper.items.find((item) => item.isSeparator());
+    expect(panelSeparator).toBeDefined();
+    expect(panelSeparator.caption).toBeUndefined();
+    expect(panelSeparator.panelTitle).toBeUndefined();
+  });
+
   it('createPanelToolbarItems should return expected panel toolbar items', () => {
     const items = component.createPanelToolbarItems();
 
