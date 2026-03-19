@@ -13,7 +13,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { FeatureFlags } from '../../flags';
@@ -51,11 +51,25 @@ export class LoginOrchestrationEffects {
         MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired,
         MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin
       ),
-      tap((action: { type: string }) => //TODO: should be removed
-        console.log(`Authentication successful [${action.type}], checking if we should load user profile...`)
+      tap(
+        (
+          action: { type: string } //TODO: should be removed the console.logs
+        ) => console.log(`Authentication successful [${action.type}], checking if we should load user profile...`)
       ),
-      filter(() => this.shouldLoadUserProfile()),
-      map(() => loadUserProfile())
+      switchMap(() =>
+        this.featureFlagsApi.flagsByGroupLoaded$.pipe(
+          filter((loaded) => {
+            console.log(`flagsByGroupLoaded: ${loaded}`);
+            return loaded;
+          }),
+          take(1),
+          filter(() => {
+            console.log(`shouldLoadUserProfile: ${this.shouldLoadUserProfile()}`);
+            return this.shouldLoadUserProfile();
+          }),
+          map(() => loadUserProfile())
+        )
+      )
     )
   );
 
