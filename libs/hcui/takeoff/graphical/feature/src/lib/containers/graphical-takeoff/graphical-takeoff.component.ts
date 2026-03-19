@@ -95,7 +95,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private gridRefreshService = inject(GridRefreshService);
-   private featureFlagsApi = inject(FeatureFlagsApi);
+  private featureFlagsApi = inject(FeatureFlagsApi);
 
   // Pixel values for split panel sizes
   readonly DEFAULT_CANVAS_SIZE = 700;

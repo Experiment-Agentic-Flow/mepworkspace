@@ -24,6 +24,8 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { FeatureFlags } from '../../../../../split-window-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -51,8 +53,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
+  private featureFlagsApi = inject(FeatureFlagsApi);
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
+  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
   isPrimaryDrawingDisabled = false;
 
   constructor() {
