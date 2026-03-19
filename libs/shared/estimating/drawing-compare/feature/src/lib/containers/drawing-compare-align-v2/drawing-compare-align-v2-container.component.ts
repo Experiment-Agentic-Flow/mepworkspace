@@ -239,7 +239,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   onManualAlignmentComplete() {    
   }
 
-  onManualAlignNextClick() {   
+  onManualAlignDone() {
+    this.currentMatrix = this.canvasManager.computeManualAlignTransformMatrix();
   }
 
   onSaveOverlay() {

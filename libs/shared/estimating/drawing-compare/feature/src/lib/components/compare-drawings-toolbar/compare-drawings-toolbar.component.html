@@ -71,13 +71,19 @@
       </button>
     }
 
-    @if (isInManualAlignMode) {
+    @if (isInManualAlignMode && !manualAlignmentInProgress()) {
       <button id="nextButton" [disabled]="isNextBtnDisabled" class="theme-button-primary" (click)="onManualAlignNext()">
         {{
           drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2
             ? t('finishButton')
             : t('nextButton')
         }}
+      </button>
+    }
+
+    @if (manualAlignmentInProgress()) {
+      <button id="doneButton"  class="theme-button-primary" (click)="onManualAlignDone()">
+       Done
       </button>
     }
 

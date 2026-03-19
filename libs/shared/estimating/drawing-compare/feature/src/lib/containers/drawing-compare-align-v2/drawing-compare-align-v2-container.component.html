@@ -8,11 +8,12 @@
     (manualAlignCancel)="onManualAlignCancel()"
     (saveOverlay)="onSaveOverlay()"
     (realignDrawingOverlay)="onRealignDrawingOverlay()"
+    (manualAlignDone)="onManualAlignDone()"
   >
   </mep-compare-drawings-toolbar>
 
   <mep-canvas-layout>
-    <mep-canvas id="canvas" [activeDrawing]="this.drawingCompareConfig().originalDrawing" [userSettings]="defaultUserSettings">
+    <mep-canvas id="canvas" [activeDrawing]="this.drawingCompareConfig().originalDrawing">
     </mep-canvas>
 
     <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
