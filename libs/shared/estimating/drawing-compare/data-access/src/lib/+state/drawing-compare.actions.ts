@@ -55,5 +55,3 @@ export const setDrawingCompareMode = createAction(
   '[Drawing Compare] Set Drawing Compare Mode',
   props<{ isActive: boolean }>()
 );
-
-
