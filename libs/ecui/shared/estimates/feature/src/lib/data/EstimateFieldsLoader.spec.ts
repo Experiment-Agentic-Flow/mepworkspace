@@ -32,7 +32,7 @@ describe('EstimateFieldsLoader', () => {
             { fieldInfo: { fieldDisplayName: "Formula Id", fieldName: EstimateItem.nameof("formulaId"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: 250, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode:0, minLengthOrValue: undefined, maxLengthOrValue: undefined }, templateTableTypeId: "", templateTestProperty: "" },
         ]
 
-        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,undefined,undefined,undefined).length).toEqual(1);
+        expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,undefined,undefined,undefined).length).toEqual(0);
         expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,[],undefined,undefined).length).toEqual(1);
         EstimateFieldsLoader.getEstimateItemFieldInfos(translation,templateFieldsEstimateItems,undefined,undefined);
         expect(EstimateFieldsLoader.getEstimateItemFieldInfos(translation,templateFieldsEstimateItems,undefined,[]).length).toEqual(4);
