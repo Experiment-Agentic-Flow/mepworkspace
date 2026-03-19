@@ -134,8 +134,6 @@ export class CanvasManager {
   );
 
   private nextViewport: Viewport;
-  private manualAlignInitialTransform: number[] | null = null;
-  private manualAlignImage: fabric.Image | null = null;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
@@ -370,8 +368,6 @@ export class CanvasManager {
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
 
-    this.manualAlignInitialTransform = null;
-    this.manualAlignImage = null;
     this.cancelRun(false);
     ActiveCanvas.canvas?.discardActiveObject();
 
@@ -498,49 +494,11 @@ export class CanvasManager {
   }
 
   resetDrawingCompare() {
-    this.removeManualAlignImage();
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
   }
-
-  removeManualAlignImage() {
-    if (this.manualAlignImage) {
-      ActiveCanvas.canvas.remove(this.manualAlignImage);
-      this.manualAlignImage.dispose();
-      this.manualAlignImage = null;
-    }
-    this.manualAlignInitialTransform = null;
-    this.activeOverlayColorSubject$.next(null);
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  /**
-   * Returns a {@link TransformMatrix} describing the net transform (translation,
-   * rotation, scale) applied to {@link img} since it was added via
-   * {@link addManualAlignImageToCanvas}.
-   *
-   * The matrix satisfies:  T_current = result * T_initial
-   *
-   * Returns the identity matrix when no initial snapshot is available.
-   */
-  computeManualAlignTransformMatrix(img?: fabric.Image): TransformMatrix {
-    const identity: TransformMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-    const target = img ?? this.manualAlignImage;
-    if (!this.manualAlignInitialTransform || !target) {
-      return identity;
-    }
-
-    const currentMatrix = target.calcTransformMatrix();
-    const invertedInitial = fabric.util.invertTransform(this.manualAlignInitialTransform as [number, number, number, number, number, number]);
-    const delta = fabric.util.multiplyTransformMatrices(
-      currentMatrix as [number, number, number, number, number, number],
-      invertedInitial
-    );
-    const [a, b, c, d, tx, ty] = delta;
-    return { a, b, c, d, tx, ty };
-  }
-
+ 
   async setCanvasBackgroundColor(color: string) {
     await ActiveCanvas.setCanvasBackgroundColor(color);
   }
