@@ -18,7 +18,6 @@ describe('SearchTextPopupComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SearchTextPopupComponent],
       providers: [{ provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SearchTextPopupComponent);
