@@ -21,7 +21,7 @@ export class CompareDrawingsToolbarComponent {
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
   @Output() realignDrawingOverlay = new EventEmitter<void>();
-  @Output() manualAlignDone = new EventEmitter<void>();
+  @Output() manualAlignComplete = new EventEmitter<void>();
  
 
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
@@ -69,8 +69,8 @@ export class CompareDrawingsToolbarComponent {
     }
   }
 
-   onManualAlignDone(): void {
-    this.manualAlignDone.emit();
+   onManualAlignDoneClicked(): void {
+    this.manualAlignComplete.emit();
   }
 
   beginManualAlignment(): void {
