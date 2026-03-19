@@ -214,10 +214,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   });
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
-  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
-  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
   private searchTextResizeObserver: ResizeObserver | null = null;
-
   readonly searchTextPopupLeft = signal(0);
 
   displayHoverPanel = false;
