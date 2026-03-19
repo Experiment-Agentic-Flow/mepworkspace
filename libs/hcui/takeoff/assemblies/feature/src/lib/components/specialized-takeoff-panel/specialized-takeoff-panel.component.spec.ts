@@ -1,35 +1,49 @@
-import { computed, signal } from '@angular/core';
+import { WritableSignal, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { HcuiTakeoffCoreFeatureModule, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
+import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule, TranslocoPipe } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule } from 'devextreme-angular';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { MockComponent, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-item-search.component';
 import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 
 describe('SpecializedTakeoffPanelComponent', () => {
+  type AssemblyFacadeStub = {
+    takeoffCommitted: jest.Mock;
+    specializedAssemblyDescription: WritableSignal<string>;
+    specializedAssemblyDescriptionChanged: jest.Mock;
+  };
+
   let component: SpecializedTakeoffPanelComponent;
   let fixture: ComponentFixture<SpecializedTakeoffPanelComponent>;
-  let assemblyFacade: AssemblyFacade;
+  let assemblyFacade: AssemblyFacadeStub;
   let activeTakeoffSubject$: Subject<any>;
+  let specializedAssemblyDescriptionSignal = signal('');
 
   const createComponent = async (sidebarWidth = '250px', currency = 'USD') => {
     const navigationApi = {
       sidebarWidth: computed(() => sidebarWidth),
     } as NavigationApi;
 
-    assemblyFacade = MockService(AssemblyFacade, {
+    specializedAssemblyDescriptionSignal = signal('');
+    assemblyFacade = {
       takeoffCommitted: jest.fn(),
-    });
+      specializedAssemblyDescription: specializedAssemblyDescriptionSignal,
+      specializedAssemblyDescriptionChanged: jest.fn(),
+    };
 
     const estimatesApi = MockService(EstimatesApi, {
       get currency() {
@@ -60,6 +74,9 @@ describe('SpecializedTakeoffPanelComponent', () => {
             AssemblyItemSearchComponent,
             AssemblyItemsGridComponent,
             AssemblyTakeoffDetailComponent,
+            ItemDescriptionComponent,
+            ItemPreviewGridComponent,
+            WbsSelectComponent,
             TranslocoModule,
           ],
         },
@@ -71,6 +88,9 @@ describe('SpecializedTakeoffPanelComponent', () => {
             MockComponent(AssemblyItemSearchComponent),
             MockComponent(AssemblyItemsGridComponent),
             MockComponent(AssemblyTakeoffDetailComponent),
+            MockComponent(ItemDescriptionComponent),
+            MockComponent(ItemPreviewGridComponent),
+            MockComponent(WbsSelectComponent),
             MockPipe(TranslocoPipe, (value: string) => value),
           ],
         },
@@ -105,6 +125,12 @@ describe('SpecializedTakeoffPanelComponent', () => {
     await createComponent('250px', 'USD');
 
     expect(component.currency()).toBe('USD');
+  });
+
+  it('should compute currency symbol from currency code', async () => {
+    await createComponent('250px', 'USD');
+
+    expect(component.currencySymbol()).toBe('$');
   });
 
   it('should call takeoffCommitted when core panel emits committed', async () => {
@@ -160,4 +186,38 @@ describe('SpecializedTakeoffPanelComponent', () => {
     });
   });
 
+  describe('getSpecializedAssemblyDescriptionControl', () => {
+    it('should create and return the description control when missing', async () => {
+      await createComponent();
+      const form = new FormGroup({});
+
+      const control = component.getSpecializedAssemblyDescriptionControl(form);
+
+      expect(control).toBeTruthy();
+      expect(form.get(component.specializedAssemblyDescriptionControlName)).toBe(control);
+    });
+
+    it('should initialize control with stored description if control is empty', async () => {
+      await createComponent();
+      const form = new FormGroup({});
+      specializedAssemblyDescriptionSignal.set('Stored description');
+
+      const control = component.getSpecializedAssemblyDescriptionControl(form);
+
+      expect(control.value).toBe('Stored description');
+    });
+
+    it('should emit description changes only once even when requested multiple times for same form', async () => {
+      await createComponent();
+      const form = new FormGroup({});
+      specializedAssemblyDescriptionSignal.set('');
+
+      const control = component.getSpecializedAssemblyDescriptionControl(form);
+      component.getSpecializedAssemblyDescriptionControl(form);
+      control.setValue('Updated description');
+
+      expect(assemblyFacade.specializedAssemblyDescriptionChanged).toHaveBeenCalledTimes(1);
+      expect(assemblyFacade.specializedAssemblyDescriptionChanged).toHaveBeenCalledWith('Updated description');
+    });
+  });
 });
