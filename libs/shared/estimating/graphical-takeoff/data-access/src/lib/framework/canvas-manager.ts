@@ -498,6 +498,11 @@ export class CanvasManager {
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
   }
+
+  setCanvasTextureSize() {
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.setCanvasTextureSize([activeImage]);
+  }
  
 
   removeManualAlignImage() {
