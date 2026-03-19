@@ -305,7 +305,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should define dataSource for mode toolbar buttons', () => {
     createComponent();
-    expect(component.modeButtonsDataSource).toEqual([
+    expect(component.modeButtonsDataSource()).toEqual([
       toolbarButtonsConfig.legend,
       toolbarButtonsConfig.toggleAnnotations,
       toolbarButtonsConfig.pointText,
@@ -320,7 +320,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       .mockImplementation((flag) => signal(flag === 'TruEst_LC_2DCanvas_TextSearch'));
 
     createComponent();
-    expect(component.modeButtonsDataSource).toEqual([
+    expect(component.modeButtonsDataSource()).toEqual([
       toolbarButtonsConfig.legend,
       toolbarButtonsConfig.toggleAnnotations,
       toolbarButtonsConfig.pointText,

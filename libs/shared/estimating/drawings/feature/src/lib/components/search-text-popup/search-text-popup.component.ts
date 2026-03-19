@@ -6,7 +6,6 @@ import { TranslocoModule } from '@jsverse/transloco';
   selector: 'mep-search-text-popup',
   templateUrl: './search-text-popup.component.html',
   styleUrls: ['./search-text-popup.component.scss'],
-  standalone: true,
   imports: [TranslocoModule],
 })
 export class SearchTextPopupComponent {

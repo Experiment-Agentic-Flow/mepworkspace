@@ -84,14 +84,18 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.image,
   ];
 
-  readonly modeButtonsDataSource = computed(() => [
-    this.toolbarButtonsConfig.legend,
-    this.toolbarButtonsConfig.toggleAnnotations,
-    this.toolbarButtonsConfig.pointText,
-    this.enableTextSearchTool() ? this.toolbarButtonsConfig.searchText : null,
-    this.toolbarButtonsConfig.crosshair,
-    this.toolbarButtonsConfig.polar,
-  ]);
+  readonly modeButtonsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+    data.push(this.toolbarButtonsConfig.legend);
+    data.push(this.toolbarButtonsConfig.toggleAnnotations);
+    data.push(this.toolbarButtonsConfig.pointText);
+    if (this.enableTextSearchTool()) {
+      data.push(this.toolbarButtonsConfig.searchText);
+    }
+    data.push(this.toolbarButtonsConfig.crosshair);
+    data.push(this.toolbarButtonsConfig.polar);
+    return data;
+  });
 
   readonly drawingUtilitySettingsDataSource = [
     this.toolbarButtonsConfig.measurementSummary,
