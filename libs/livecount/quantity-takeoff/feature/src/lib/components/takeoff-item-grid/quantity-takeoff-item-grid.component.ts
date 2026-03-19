@@ -44,7 +44,7 @@ import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent, CellPreparedEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { USER_SELECTED_VIEW, View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
@@ -52,7 +52,7 @@ import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
+import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation, CORE_CONNECT_FILE_ITEM_ATTRIBUTES } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
@@ -139,7 +139,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private sessionStorage: SessionStorageService,
-    private mepGridViewsApiService: MepGridViewsApi,
+    private mepGridViewsApiService: GridViewsApi,
     private estimatesApi: EstimatesApi,
     private modelsApi: ModelsApi,
     private annotationsApi: AnnotationsApi,

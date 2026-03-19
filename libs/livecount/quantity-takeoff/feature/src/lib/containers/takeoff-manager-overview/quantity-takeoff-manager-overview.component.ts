@@ -3,7 +3,7 @@ import { FilterOptions, QuantityTakeoffManagerFacade } from '@hcworkspace/liveco
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
+import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -23,7 +23,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
-    private mepGridViewsApiService: MepGridViewsApi
+    private mepGridViewsApiService: GridViewsApi
   ) {
     this.mepGridViewsApiService.checkApplicationSettingsGroupExists();
   }
