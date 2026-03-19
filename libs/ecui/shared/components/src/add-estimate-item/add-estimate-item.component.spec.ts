@@ -1147,19 +1147,38 @@ describe('AddEstimateItemComponent', () => {
     component.displayedItemsOrAssemblies = [bli2];
     component.onSearchGo();
     expect(component.takeoffList.length).toBe(0);
+  });
 
-    assemblyDto.code = "test";
-    component.allAssemblies = [assemblyDto, assemblyDto1];
-    component.browsingByWbsHierarchy = undefined;
-    component.onSearchGo();
-    expect(component.takeoffList.length).toBe(0);
+  it('should check onSearch with no WBS', () => {
+    const assemblyDto = new AssemblyDto();
+    assemblyDto.libraryId = '1';
+    assemblyDto.id = '1';
+    assemblyDto.description = "test";
+    assemblyDto.workBreakDownIds = {};
+    assemblyDto.members = [new AssemblyMember()];
 
-    component.wbsHierarchies = undefined;
+    const assemblyDto1 = new AssemblyDto();
+    assemblyDto1.libraryId = '1';
+    assemblyDto1.id = '2';
+    assemblyDto1.description = "new";
+    assemblyDto1.workBreakDownIds = {};
+    assemblyDto1.members = [new AssemblyMember()];
+
     component.browseAssembliesByWbsHierarchyId = component.noneWbsHierarchyId;
+    component.wbsHierarchies = undefined;
+    component.selectedCostLibraryId = '1';
+    component.allAssemblies = [assemblyDto, assemblyDto1];
     component.costLibraryAssemblies = [BrowserListItem.createFromAssemblyDto(assemblyDto, ""), BrowserListItem.createFromAssemblyDto(assemblyDto1, "")];
+    component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
+
+    component.searchText = "something completely different";
+    component.onSearchGo();
+    expect(component.displayedItemsOrAssemblies.length).toBe(0);
+
     component.searchText = "test";
     component.onSearchGo();
     expect(component.displayedItemsOrAssemblies.length).toBe(1);
+    expect(component.displayedItemsOrAssemblies[0].description).toBe("test");
   });
 
   it('should clear search text', () => {
