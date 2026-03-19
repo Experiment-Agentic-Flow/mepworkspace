@@ -32,7 +32,7 @@ describe('CustomItemValidationService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/customlineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description&sizeString=size-string';
+        '/v1/estimate-id/components/exists?itemId=item-id&itemDescription=item-description&sizeString=size-string';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

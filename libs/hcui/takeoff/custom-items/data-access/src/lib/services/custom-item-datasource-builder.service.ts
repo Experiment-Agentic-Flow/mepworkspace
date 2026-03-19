@@ -33,7 +33,7 @@ export class CustomItemDataSourceBuilderService {
       throw new Error('Invalid options provided: estimate id was not provided!');
     }
     let loadUrl: string;
-    loadUrl = `${this.estimateLineItemBaseURI}/customlineitem/records/custom-items`;
+    loadUrl = `${this.estimateLineItemBaseURI}/v1/${this.selectedEstimateId}/components`;
 
     let errorHandler: (error: any) => void;
     const options: AspNetData.Options = {
@@ -42,8 +42,6 @@ export class CustomItemDataSourceBuilderService {
         options.cache = true;
 
         if (method === 'update' && options.data?.values) {
-          options.data.estimateId = this.selectedEstimateId;
-
           const parsed = JSON.parse(options.data.values);
 
           const propertyName = Object.keys(parsed)[0];
@@ -81,7 +79,6 @@ export class CustomItemDataSourceBuilderService {
 
     options.loadParams = {
       distinctBy: 'ItemId',
-      estimateId: this.selectedEstimateId,
     };
     const store = AspNetData.createStore(options);
 
