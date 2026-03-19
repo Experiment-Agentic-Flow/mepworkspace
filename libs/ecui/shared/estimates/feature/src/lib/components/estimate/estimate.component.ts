@@ -1690,7 +1690,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   createPanelToolbarItems(): PanelToolbarItem[] {
     const separator = new PanelToolbarItem();
     separator.name = "main-separator";
-    separator.isSeparator = true;
+    separator.isSeparator.set(true);
 
     const estimateInfo = new PanelToolbarItem();
     estimateInfo.name = PtbItemNames.estimateInfo;

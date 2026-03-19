@@ -2021,7 +2021,7 @@ describe('EstimateComponent', () => {
 
     expect(items.length).toBe(8);
     expect(items[0].name).toBe('main-separator');
-    expect(items[0].isSeparator).toBeTrue();
+    expect(items[0].isSeparator()).toBeTrue();
 
     const actionableItems = items.slice(1);
     expect(actionableItems.map((item) => item.name)).toEqual([
@@ -2047,8 +2047,8 @@ describe('EstimateComponent', () => {
 
   it('toolbarItems should contain expected items and separators', () => {
     const items = component.toolbarItems;
-    const separators = items.filter(i => i.isSeparator);
-    const nonSeparators = items.filter(i => !i.isSeparator);
+    const separators = items.filter(i => i.isSeparator());
+    const nonSeparators = items.filter(i => !i.isSeparator());
 
     expect(separators.length).toBe(4);
 

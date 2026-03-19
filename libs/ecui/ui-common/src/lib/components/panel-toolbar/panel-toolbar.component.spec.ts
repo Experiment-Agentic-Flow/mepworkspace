@@ -85,7 +85,7 @@ describe(PanelToolbarComponent.name, () => {
   it('should ignore separator items', () => {
     const separator = new PanelToolbarItem();
     separator.name = 'separator';
-    separator.isSeparator = true;
+    separator.isSeparator.set(true);
     component.items = [separator];
 
     const spy = jest.spyOn(component.itemClicked, 'emit');
