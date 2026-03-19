@@ -464,7 +464,7 @@ describe('AddEstimateItemComponent', () => {
     component.costLibraries.push(costLibrary);
     component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
     component.selectedCostLibraryId = '1';
-    //@@@
+    
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('code test');
     const lowestWbsType = wbsHierarchy.wbsTypes.last();
     const wbs = new WbsItem();

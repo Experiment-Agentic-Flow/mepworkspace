@@ -239,6 +239,46 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.wbsLoadSaveSetup();
   }
 
+  ngOnInit() {
+    // Need to use the service directly to get all the wbs types.
+    // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
+    //this.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
+    const allCostlibraries$ = this.costLibraryService.getCostLibrariesWithCostCenters();
+    const allCostTypes$ = this.costTypeService.getAllCostTypes();
+
+    this.loadingObservableData = true;
+    this.initializeEmptyState();
+
+    forkJoin({
+      costLibraries: allCostlibraries$,
+      wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
+      costTypes: allCostTypes$,
+      userDataModelValue: this.userAppSettingManager.getSettings(),
+      })
+      .pipe(take(1))
+      .subscribe({
+        next: ({costLibraries, wbsHierarchies, costTypes, userDataModelValue}) => {
+          this.initializeFromWbsHierarchies(wbsHierarchies);
+          this.initializeFromDtos(costLibraries, costTypes, userDataModelValue);
+        },
+        error: (error) => {
+          this.loadingObservableData = false;
+        }
+      });
+
+    this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
+
+    this.loadingInit = false;
+    this.initializeEmptyState();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+    if (this.translationLanguageChanged)
+      this.translationLanguageChanged.destroy();
+  }
+
   wbsLoadSaveSetup() {    
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
       if (update)
@@ -324,50 +364,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     return refreshAttributes || refreshOrganizeBy;
-  }
-
-  private refreshWbsItemsForCurrentOrganizeBy() {
-    const wbsHierarchy = this.wbsHierarchies.find(wh => wh.id == this.browseByWbsHierarchyId);
-    if (wbsHierarchy) {
-      this.wbsItemsBrowser.browseByWbsHierarchy(wbsHierarchy);
-      this.displayedWbsItems = this.wbsItemsBrowser.displayedWbsItems;
-      this.flatWbsItems = this.wbsItemsBrowser.flatWbsItems;
-      this.selectedWbsItem = this.flatWbsItems.find(wi => wi.id === this.selectedWbsItemId);
-      this.displayedItemsOrAssemblies = this.browsingForItems ? this.costLibraryItems : this.costLibraryAssemblies;
-    }
-  }
-
-  ngOnInit() {
-    // Need to use the service directly to get all the wbs types.
-    // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
-    //this.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
-    const allCostlibraries$ = this.costLibraryService.getCostLibrariesWithCostCenters();
-    const allCostTypes$ = this.costTypeService.getAllCostTypes();
-
-    this.loadingObservableData = true;
-    this.initializeEmptyState();
-
-    forkJoin({
-      costLibraries: allCostlibraries$,
-      wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
-      costTypes: allCostTypes$,
-      userDataModelValue: this.userAppSettingManager.getSettings(),
-      })
-      .pipe(take(1))
-      .subscribe({
-        next: ({costLibraries, wbsHierarchies, costTypes, userDataModelValue}) => {
-          this.initializeFromWbsHierarchies(wbsHierarchies);
-          this.initializeFromDtos(costLibraries, costTypes, userDataModelValue);
-        },
-        error: (error) => {
-          this.loadingObservableData = false;
-        }
-      });
-
-    this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
-
-    this.loadingInit = false;
-    this.initializeEmptyState();
   }
 
   // This sets up the warning messages to the user, when the Wbs List or Items/Assemblies
@@ -648,13 +644,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   private translateBrowserKey(key: string, params?: HashMap<any>, lang?: string) {
     return this.translate("itemsOrAssembliesBrowser." + key, params, lang);
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe.next();
-    this.unsubscribe.complete();
-    if (this.translationLanguageChanged)
-      this.translationLanguageChanged.destroy();
   }
 
   // this apprears to be primarily for Unit Tests
@@ -2024,6 +2013,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   
   toggleNarrowWbsPanel() {
     this.narrowWbsPanel = ! this.narrowWbsPanel;
+  }
+
+  private refreshWbsItemsForCurrentOrganizeBy() {
+    const wbsHierarchy = this.wbsHierarchies.find(wh => wh.id == this.browseByWbsHierarchyId);
+    if (wbsHierarchy) {
+      this.wbsItemsBrowser.browseByWbsHierarchy(wbsHierarchy);
+      this.displayedWbsItems = this.wbsItemsBrowser.displayedWbsItems;
+      this.flatWbsItems = this.wbsItemsBrowser.flatWbsItems;
+      this.selectedWbsItem = this.flatWbsItems.find(wi => wi.id === this.selectedWbsItemId);
+      this.displayedItemsOrAssemblies = this.browsingForItems ? this.costLibraryItems : this.costLibraryAssemblies;
+    }
   }
 }
 
