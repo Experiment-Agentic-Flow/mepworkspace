@@ -23,4 +23,4 @@ export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   'id',
 ];
 
-export const PRIMITIVE_FIELDS: string[] = ['itemDescription', 'itemType', 'origin', 'documentName', 'sourceFileId'];
+export const PRIMITIVE_FIELDS: string[] = ['itemDescription', 'itemType', 'origin', 'documentName', 'parentSourceFileId'];

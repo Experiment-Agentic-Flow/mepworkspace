@@ -270,8 +270,8 @@ export class TakeoffItemDataSourceConfig {
     const recomputedValues = await firstValueFrom(
       this.quantityTakeoffOPFSService.recomputeItemProperties([takeoffElement])
     );
-    if (recomputedValues?.propertyValues?.['sourceFileId']) {
-      baseItem.parentSourceFileId = recomputedValues.propertyValues['sourceFileId'] as string;
+    if (recomputedValues?.propertyValues?.['parentSourceFileId']) {
+      baseItem.parentSourceFileId = recomputedValues.propertyValues['parentSourceFileId'] as string;
     }
 
     // Return:
