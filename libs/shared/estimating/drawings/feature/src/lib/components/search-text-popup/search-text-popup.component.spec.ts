@@ -16,7 +16,7 @@ describe('SearchTextPopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SearchTextPopupComponent],
+      imports: [SearchTextPopupComponent],
       providers: [{ provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
