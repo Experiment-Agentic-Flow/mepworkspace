@@ -2,7 +2,7 @@ import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { featureScopeName } from '../../../transloco.scope';
 
 @Injectable()
@@ -12,6 +12,11 @@ export class CostAllocationWbsGridColumnDefinition {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
   private currencySymbol = '';
+  costAmount = 0;
+
+  setCostAmount(amount: number): void {
+    this.costAmount = amount;
+  }
 
   constructor() {
     this.setupSubscriptions();
@@ -101,6 +106,26 @@ export class CostAllocationWbsGridColumnDefinition {
       allowReordering: false,
       visible: true,
       width: 140,
+      editorOptions: {
+        format: '#0.00',
+        step: 0,
+        validationMessageMode: 'auto',
+      },
+      validationRules: [
+        createCustomRule({
+          message: '',
+          validationCallback: (options: any) => {
+            const value = options.value;
+            if (value === null || value === undefined) return true;
+            const max = this.costAmount;
+            options.rule.message = this.translocoService.translate(
+              `${featureScopeName}.wbsCostAllocation.validationCostAmount`,
+              { max: max.toFixed(2) }
+            );
+            return value >= 0 && value <= max;
+          },
+        }),
+      ],
     });
   }
 
