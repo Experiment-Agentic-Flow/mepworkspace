@@ -1,17 +1,9 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host {
-  display: contents;
-}
-
 .search-text-popup-dropdown {
-  position: absolute;
-  top: 150%;
-  left: 0;
   padding: 4px;
   border: 1px solid $col_neutral_gray_2;
   background: $col_neutral_white;
-  z-index: 1;
   white-space: nowrap;
   border-radius: 8px;
   box-shadow: $box-shadow;
@@ -29,7 +21,6 @@
   background: transparent;
   color: $col_neutral_gray_8;
   cursor: pointer;
-  font-size: 21px !important;
 
   &:hover {
     background: $col_neutral_gray_0;

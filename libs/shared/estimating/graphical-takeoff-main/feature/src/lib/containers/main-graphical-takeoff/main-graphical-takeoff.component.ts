@@ -1,5 +1,7 @@
 import {
+  AfterViewInit,
   Component,
+  ElementRef,
   EventEmitter,
   Input,
   OnDestroy,
@@ -9,6 +11,7 @@ import {
   ViewChild,
   computed,
   effect,
+  signal,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -58,6 +61,7 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
@@ -69,7 +73,7 @@ import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operato
   styleUrls: ['./main-graphical-takeoff.component.scss'],
   standalone: false,
 })
-export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
+export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
@@ -211,6 +215,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
+  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
+  private searchTextResizeObserver: ResizeObserver | null = null;
+
+  readonly searchTextPopupLeft = signal(0);
 
   displayHoverPanel = false;
   hoverPanelPosition = {
@@ -285,11 +293,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private elementRef: ElementRef
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -367,6 +377,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.openScaleSelectMenu();
+
+    const canvasLayout = this.elementRef.nativeElement.querySelector('#mep-canvas-layout') as HTMLElement;
+    if (canvasLayout) {
+      // check when canvas is initialized/resized and set the search text popup position near to the search icon from toolbar
+      this.searchTextResizeObserver = new ResizeObserver(() => {
+        this.updateSearchTextPopupPosition(canvasLayout);
+      });
+      this.searchTextResizeObserver.observe(canvasLayout);
+    }
+  }
+
+  private updateSearchTextPopupPosition(canvasLayout: HTMLElement): void {
+    const btnRect = this.mainToolbar?.getSearchTextButtonRect();
+    if (btnRect) {
+      const canvasRect = canvasLayout.getBoundingClientRect();
+      this.searchTextPopupLeft.set(btnRect.left - canvasRect.left);
+    }
   }
 
   private startSubscriptions() {
@@ -576,7 +603,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-
+    this.searchTextResizeObserver?.disconnect();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 

@@ -1,11 +1,13 @@
-<div class="search-text-popup-dropdown">
-  <button
-    id="closeSearchTextContainerBtn"
-    type="button"
-    class="search-text-close-btn"
-    [title]="'sharedGraphicalTakeoffFeature.canvas.close' | transloco"
-    (click)="closeSearchTextContainer(); $event.stopPropagation()"
-  >
-    <i class="modus-icons" aria-hidden="true">close</i>
-  </button>
-</div>
+@if (isSearchTextVisible()) {
+  <div class="search-text-popup-dropdown">
+    <button
+      id="closeSearchTextContainerBtn"
+      type="button"
+      class="search-text-close-btn"
+      [title]="'sharedGraphicalTakeoffFeature.canvas.close' | transloco"
+      (click)="closeSearchTextContainer(); $event.stopPropagation()"
+    >
+      <i class="modus-icons">close</i>
+    </button>
+  </div>
+}
