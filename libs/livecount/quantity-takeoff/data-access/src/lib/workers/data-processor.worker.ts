@@ -242,29 +242,29 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
  * @param manualOnlyItems - Combined array of manual parent items and their child elements
  * @returns The same items array with sourceFileId populated on parents that have children
  */
-function enrichManualParentsWithSourceFileId(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
+function assignAggregatedSourceFileIdToParents(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
   const parents = manualOnlyItems.filter((item) => !item.parentId);
   const children = manualOnlyItems.filter((item) => !!item.parentId);
 
   if (parents.length === 0) return manualOnlyItems;
 
   // Build a lookup map of children by parentId
-  const childrenByParentId = new Map<string, ConnectFileItem[]>();
+  const parentToChildrenMap = new Map<string, ConnectFileItem[]>();
   for (const child of children) {
-    const group = childrenByParentId.get(child.parentId!) ?? [];
+    const group = parentToChildrenMap.get(child.parentId!) ?? [];
     group.push(child);
-    childrenByParentId.set(child.parentId!, group);
+    parentToChildrenMap.set(child.parentId!, group);
   }
 
-  const enrichedParents = parents.map((parent) => {
-    const parentChildren = childrenByParentId.get(parent.id!) ?? [];
+  const parentsWithAggregatedSourceFileId = parents.map((parent) => {
+    const parentChildren = parentToChildrenMap.get(parent.id!) ?? [];
     if (parentChildren.length === 0) return parent;
 
     const aggregatedSourceFileId = connectFileProcessor.computeAggregatedSourceFileId(parentChildren);
-    return aggregatedSourceFileId !== null ? { ...parent, sourceFileId: aggregatedSourceFileId } : parent;
+    return aggregatedSourceFileId !== null ? { ...parent, parentSourceFileId: aggregatedSourceFileId } : parent;
   });
 
-  return [...enrichedParents, ...children];
+  return [...parentsWithAggregatedSourceFileId, ...children];
 }
 
 /**
@@ -300,7 +300,6 @@ function processAllModels(
 
     // Process each item to replace keys containing commas with new keys that include modelId
     let processedItems = processItemKeys(filteredItems, modelId);
-
     // Merge manual elements that belong to this 3D model (before conversion & aggregation)
     const manualElementsForModel = threeDLinkedManualElements.get(modelId) || [];
     if (manualElementsForModel.length > 0) {
@@ -325,10 +324,9 @@ function processAllModels(
 
     allItems = allItems.concat(groupedItems);
   });
-
   // Add manual-only hierarchy (manual items + their elements) at the end
   if (manualOnlyItems.length > 0) {
-    const enrichedManualItems = enrichManualParentsWithSourceFileId(manualOnlyItems);
+    const enrichedManualItems = assignAggregatedSourceFileIdToParents(manualOnlyItems);
     allItems = [...enrichedManualItems, ...allItems];
   }
 
@@ -419,10 +417,8 @@ async function loadAndProcessConnectFiles(
 ): Promise<boolean> {
   try {
     const { connectFileIds, modelsList, isMetricJob, estimateId, estimateIndustry } = request;
-
     // Step 1: Load all required data from OPFS in parallel
     const fileData = await loadRequiredFileData(connectFileIds, estimateId, opfsService);
-
     // Step 2: Process the data directly using the loaded file data
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
@@ -434,9 +430,7 @@ async function loadAndProcessConnectFiles(
       changeSetDetails: fileData.changeSetDetails,
       manualTakeoffData: fileData.manualTakeoffData,
     };
-
     const processedData = processConnectFileDataForModels(dataProcessingRequest);
-
     // Step 3: Save processed data back to OPFS
     return await saveProcessedData(estimateId, processedData, opfsService);
   } catch (error) {
@@ -472,17 +466,13 @@ async function loadRequiredFileData(
         return [id, data] as [string, ConnectFileItem[]];
       })
     ),
-
     // Load PSet definitions
     opfsService.loadPSetDefinitions(connectFileIds),
-
     // Load change sets
     opfsService.loadChangesets(estimateId),
-
     // Load manual takeoff data
     opfsService.loadManualTakeoffData(estimateId),
   ]);
-
   // Convert connect files entries to a record manually instead of using Object.fromEntries
   // which is not available in older TypeScript target libraries
   const connectFilesData: Record<string, ConnectFileItem[]> = connectFilesEntries.reduce(
@@ -492,12 +482,11 @@ async function loadRequiredFileData(
     },
     {} as Record<string, ConnectFileItem[]>
   );
-
   return {
     connectFilesData,
     psetDefinitionsForConnectFileIds: pSetDefinitions,
     changeSetDetails,
-    manualTakeoffData,
+    manualTakeoffData
   };
 }
 
@@ -517,43 +506,33 @@ async function saveProcessedData(
   try {
     // Save parent items normally
     const itemsSaved = await opfsService.saveEstimateItems(estimateId, processedData.parentItems);
-
     if (!itemsSaved) {
       console.error('Failed to save parent items to OPFS');
       return false;
     }
-
     // Group child items by parentId
     const childItemsByParentId = groupChildItemsByParentId(processedData.childItems);
-
     // Track success of all element saves
     const elementSaveResults: boolean[] = [];
-
     // Save each group of elements to a separate file
     for (const parentId of Object.keys(childItemsByParentId)) {
       const childItems = childItemsByParentId[parentId];
-
       // Skip if there are no child items for this parentId
       if (!childItems || childItems.length === 0) continue;
-
       // Save elements for this parentId
       const elementsSaved = await opfsService.saveEstimateElementsForParent(estimateId, parentId, childItems);
-
       elementSaveResults.push(elementsSaved);
-
       if (!elementsSaved) {
         console.error(`Failed to save elements for parentId ${parentId}`);
       }
     }
-
     // If there are no child items to save, consider it successful (nothing to fail)
     // Otherwise, all saves must have succeeded
-    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every((result) => result === true);
+    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
 
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');
     }
-
     return itemsSaved && allElementsSaved;
   } catch (error) {
     console.error('Error saving processed data to OPFS:', error);
@@ -569,19 +548,15 @@ async function saveProcessedData(
  */
 function groupChildItemsByParentId(childItems: ConnectFileItem[]): Record<string, ConnectFileItem[]> {
   const groupedItems: Record<string, ConnectFileItem[]> = {};
-
   for (const item of childItems) {
     // Skip items without a parentId
     if (!item.parentId) continue;
-
     // Initialize array for this parentId if it doesn't exist
     if (!groupedItems[item.parentId]) {
       groupedItems[item.parentId] = [];
     }
-
     // Add the item to its parent's group
     groupedItems[item.parentId].push(item);
   }
-
   return groupedItems;
 }

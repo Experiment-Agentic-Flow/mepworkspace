@@ -199,11 +199,11 @@ export class TakeoffItemGridColumnDefinition {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
 
     // For parent rows: use the pre-aggregated sourceFileId instead of recalculating from children
-    if (rowData.sourceFileId) {
-      if (rowData.sourceFileId === 'Varies') {
+    if (rowData.parentSourceFileId) {
+      if (rowData.parentSourceFileId === 'Varies') {
         return this.translocoService.translate('quantityTakeoffFeature.varies');
       }
-      return documentNames.find((doc) => doc.id === rowData.sourceFileId)?.name;
+      return documentNames.find((doc) => doc.id === rowData.parentSourceFileId)?.name;
     }
 
     // For manual elements, skip jobModelId-based document names
