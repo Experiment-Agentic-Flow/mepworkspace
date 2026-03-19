@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -33,7 +33,7 @@ describe('CanvasSettingsComponent', () => {
     outlineColor: '#fbad26',
     strokeWidth: 3,
     maxZoomLevel: 5,
-  };
+  } as CanvasSettings;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -57,9 +57,7 @@ describe('CanvasSettingsComponent', () => {
         MockComponent(ToggleButtonComponent),
         MockDirective(ColorPickerDirective),
       ],
-      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
-        provideZoneChangeDetection()
-      ],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -79,7 +77,7 @@ describe('CanvasSettingsComponent', () => {
       jest.spyOn(component, 'createFormObject');
       jest.spyOn(component.canvasSettingsChanged, 'emit');
 
-      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, undefined) });
+      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(undefined, canvasData, true) });
       expect(component.createFormObject).toHaveBeenCalled();
 
       component.canvasSettingsForm.get('showPointText').setValue(PointTexts.showNever);
@@ -93,7 +91,7 @@ describe('CanvasSettingsComponent', () => {
       component.canvasSettingsViewModel = canvasData;
       jest.spyOn(component, 'createFormObject');
 
-      component.ngOnChanges({ canvasSettingsViewModel1: new SimpleChange(true, '', undefined) });
+      component.ngOnChanges({ canvasSettingsViewModel1: new SimpleChange(undefined, '', true) });
 
       expect(component.createFormObject).not.toHaveBeenCalled();
     });
@@ -111,11 +109,13 @@ describe('CanvasSettingsComponent', () => {
       outlineColor: '#fbad26',
       strokeWidth: 3,
       maxZoomLevel: 5,
+      crossHairEnabled: false,
+      polarModeEnabled: false,
     };
 
     it('should call onVerticalLengthChange when Elevation is selected', () => {
       component.canvasSettingsViewModel = canvasData;
-      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, undefined) });
+      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(undefined, canvasData, true) });
       component.canvasSettingsForm.controls['verticalLength'].setValue('Elevation');
 
       component.onVerticalLengthChange({ target: { value: 'Elevation' } });
@@ -134,16 +134,18 @@ describe('CanvasSettingsComponent', () => {
         outlineColor: '#fbad26',
         strokeWidth: 3,
         maxZoomLevel: 5,
+        crossHairEnabled: false,
+        polarModeEnabled: false,
       };
       component.canvasSettingsViewModel = canvasSettings;
-      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
+      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(undefined, canvasSettings, true) });
 
       component.onVerticalLengthChange({ target: { value: 'Adder' } });
       expect(component.canvasSettingsForm.value.verticalLength).toEqual('Adder');
     });
 
     it('should call onVerticalLengthChange, When the Adder Value is empty and the user changes to Elevation then assign default the Adder Value to 0', () => {
-      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
+      component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(undefined, canvasData, true) });
       component.canvasSettingsForm.value.adderValue = null;
       component.canvasSettingsForm.controls['verticalLength'].setValue('Elevation');
 
@@ -152,9 +154,9 @@ describe('CanvasSettingsComponent', () => {
     });
   });
 
-  it('should set stroke width value as viewmodel data if strokeWidth control has error', () => {
+  it('should set stroke width value as view model data if strokeWidth control has error', () => {
     jest.spyOn(component, 'canvasSettingsChangedEmitter');
-    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
+    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(undefined, canvasData, true) });
     component.canvasSettingsForm.controls['strokeWidth'].setValue(0);
 
     component.setIsShowOutlineToggled(true);
@@ -165,7 +167,7 @@ describe('CanvasSettingsComponent', () => {
   it('should set stroke width value based on form if strokeWidth control has no error', () => {
     component.isShowOutline = false;
     jest.spyOn(component, 'canvasSettingsChangedEmitter');
-    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
+    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(undefined, canvasData, true) });
     component.canvasSettingsForm.controls['strokeWidth'].setValue(5);
 
     component.setIsShowOutlineToggled({ value: true });
@@ -186,11 +188,13 @@ describe('CanvasSettingsComponent', () => {
       outlineColor: '#fbad26',
       strokeWidth: 0,
       maxZoomLevel: 5,
+      crossHairEnabled: false,
+      polarModeEnabled: false,
     };
 
     jest.spyOn(component, 'canvasSettingsChangedEmitter');
     component.canvasSettingsViewModel = canvasSettings;
-    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
+    component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(undefined, canvasSettings, true) });
 
     jest.spyOn(component.canvasSettingsForm.valueChanges, 'subscribe').mockReturnValue(null);
     component.canvasSettingsForm.patchValue(canvasSettings);

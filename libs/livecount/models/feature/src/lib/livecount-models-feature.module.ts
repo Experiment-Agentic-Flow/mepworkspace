@@ -20,24 +20,24 @@ import {
   DxTreeViewModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { AddModelsComponent } from './components/add-models/add-models.component';
+import { ManageModelsComponent } from './components/manage-models/manage-models.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
-import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
-import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
-import { SelectToiBuilderPropertiesComponent } from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
-import { MapQuantitiesComponent } from './components/add-models/map-quantities/map-quantities.component';
-import { AddTakeoffQuantityComponent } from './components/add-models/map-quantities/add-takeoff-quantity/add-takeoff-quantity.component';
+import { SelectModelComponent } from './components/manage-models/select-model/select-model.component';
+import { SelectModelItemTypesComponent } from './components/manage-models/select-item-types/select-model-item-types.component';
+import { SelectToiBuilderPropertiesComponent } from './components/manage-models/select-toi-builder-properties/select-toi-builder-properties.component';
+import { MapQuantitiesComponent } from './components/manage-models/map-quantities/map-quantities.component';
+import { AddTakeoffQuantityComponent } from './components/manage-models/map-quantities/add-takeoff-quantity/add-takeoff-quantity.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
-import { SelectModelPropertiesGridComponent } from './components/add-models/select-model-properties-grid/select-model-properties-grid.component';
+import { SelectModelPropertiesGridComponent } from './components/manage-models/select-model-properties-grid/select-model-properties-grid.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { SaveTemplateComponent } from './components/save-template/save-template.component';
-import { TemplateOptionsComponent } from './components/add-models/template-options/template-options.component';
-import { TemplateComponent } from './components/add-models/template/template.component';
+import { TemplateOptionsComponent } from './components/manage-models/template-options/template-options.component';
+import { TemplateComponent } from './components/manage-models/template/template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -66,14 +66,12 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxMenuModule,
     DxTooltipModule,
     VersionCellTemplateComponent,
+    ManageModelsComponent,
   ],
   declarations: [
     ModelsContainerComponent,
     ModelGridComponent,
     ThumbnailCellTemplateComponent,
-    AddModelsComponent,
-    SelectModelComponent,
-    SelectModelItemTypesComponent,
     SelectModelPropertiesGridComponent,
     SelectToiBuilderPropertiesComponent,
     MapQuantitiesComponent,
