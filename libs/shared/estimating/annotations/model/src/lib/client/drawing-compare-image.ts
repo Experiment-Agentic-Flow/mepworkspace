@@ -25,7 +25,6 @@ export class ImageOptions {
   name: ImageName;
   angle: number;
   globalCompositeOperation = 'multiply';
-  backgroundColor?: string;
 }
 
 export enum ImageName {
@@ -37,11 +36,10 @@ export enum ImageName {
 export class OriginalImageConfig extends ImageConfig {
   color = '#A10000';
 
-  constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix, rotation: number, backgroundColor?: string) {
+  constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix, rotation: number) {
     super(top, left, url, transformMatrix);
     this.options.name = ImageName.original;
     this.options.opacity = 1;
-    this.options.backgroundColor = backgroundColor;
 
     if (rotation !== 0) {
       this.options.angle = rotation;

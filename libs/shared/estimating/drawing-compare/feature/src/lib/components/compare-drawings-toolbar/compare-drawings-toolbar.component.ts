@@ -28,7 +28,6 @@ export class CompareDrawingsToolbarComponent {
   readonly DrawingCompareContextType = DrawingCompareContextType;
   readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
   readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
-  readonly manualAlignmentInProgress = this.drawingCompareFacade.manualAlignmentInProgress;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

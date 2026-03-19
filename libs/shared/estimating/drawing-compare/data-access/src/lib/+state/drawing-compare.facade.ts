@@ -22,7 +22,6 @@ export class DrawingCompareFacade {
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
   showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
-  manualAlignmentInProgress = this.store.selectSignal(DrawingCompareSelectors.getManualAlignmentInProgress);
   manualAlignmentInProgress$ = this.store.select(DrawingCompareSelectors.getManualAlignmentInProgress);
 
   constructor(private store: Store<DrawingComparePartialState>) {}

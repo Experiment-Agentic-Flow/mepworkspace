@@ -37,7 +37,7 @@
       </div>
     }
 
-     @if (manualAlignmentInProgress()) {
+     @if (isInManualAlignMode && newManualDrawingAlignmentEnabled()) {
        <div class="drawing-name-label">
         Manual Align
       </div>
@@ -71,7 +71,7 @@
       </button>
     }
 
-    @if (isInManualAlignMode && !manualAlignmentInProgress()) {
+    @if (isInManualAlignMode && !newManualDrawingAlignmentEnabled()) {
       <button id="nextButton" [disabled]="isNextBtnDisabled" class="theme-button-primary" (click)="onManualAlignNext()">
         {{
           drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2
@@ -81,7 +81,7 @@
       </button>
     }
 
-    @if (manualAlignmentInProgress()) {
+    @if (isInManualAlignMode && newManualDrawingAlignmentEnabled()) {
       <button id="doneButton"  class="theme-button-primary" (click)="onManualAlignDone()">
        Done
       </button>
