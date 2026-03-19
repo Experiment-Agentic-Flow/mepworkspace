@@ -5,7 +5,7 @@ import { BulkEditEntity } from "../+state/bulkedit.models";
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
-import { DisplayableViewCable } from "../+state/bulkedit.models";
+import { DisplayableViewCable, BatchUpdateCablesRequest, BatchUpdateCablesResponse } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 const CABLE_ENDPOINT = 'cable';
@@ -40,4 +40,16 @@ export class BulkEditService{
     console.log(url);
     return this.httpClient.post<CableEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
   }
+
+  /**
+   * Batch-updates multiple cables with a partial patch.
+   * PATCH cable/batchupdate/{projectId}
+   */
+  batchUpdateCables(projectId: string, request: BatchUpdateCablesRequest): Observable<BatchUpdateCablesResponse> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cBatchUpdateCables URL:', 'background: black; color: Orange');
+    const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/batchupdate/${projectId}`;
+    console.log(url);
+    return this.httpClient.patch<BatchUpdateCablesResponse>(url, request, { headers: { 'Accept-Language': lang } });
+  }  
 }

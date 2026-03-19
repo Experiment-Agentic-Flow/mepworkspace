@@ -199,3 +199,47 @@ export interface BulkEditCableRowOptions {
   loading: boolean;
   error?: string | null;
 }
+
+//
+// Batch Update Models
+//
+
+// Patch object for ViewCable — all properties nullable for partial updates.
+// TODO
+// TODO: detail all the properties so that they match with the backend
+// TODO
+export interface ViewCablePatch {
+  name?: string | null;
+  description?: string | null;
+  connectionType?: number | null;
+  cableType?: { id?: number | null } | null;
+  size?: { id?: number | null; isAuto?: boolean | null } | null;
+  installationMethod?: { id?: number | null } | null;
+  configuration?: number | null;
+  cableMaterial?: number | null;
+  conduitTrunkingMaterial?: number | null;
+  cableLength?: { length?: number | null } | null;
+  cableThermalSettings?: { temperature?: number | null } | null;
+}
+
+// Request body for PATCH batchupdate/{projectId}
+export interface BatchUpdateCablesRequest {
+  cables: ViewCable[];
+  activeCableId: string | null;
+  patch: ViewCablePatch;
+}
+
+// A single cable result inside the batch response.
+export interface BatchUpdateCableResult {
+  cableId: string;
+  currentState: DisplayableViewCable | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[];
+}
+
+// Response from PATCH batchupdate/{projectId}
+export interface BatchUpdateCablesResponse {
+  results: BatchUpdateCableResult[];
+  activeCableOptions: CableOptions | null;
+}

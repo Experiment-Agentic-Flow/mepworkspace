@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, BatchUpdateCableResult } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
@@ -40,4 +40,18 @@ export const updateBulkCableRow = createAction(
 export const invalidateRowOptions = createAction(
   '[BulkEdit] Invalidate Row Options',
   props<{ cableId: string }>()
+);
+
+// Batch update actions
+export const batchUpdateCables = createAction(
+  '[BulkEdit] Batch Update Cables',
+  props<{ projectId: string; cables: ViewCable[]; patch: ViewCablePatch }>()
+);
+export const batchUpdateCablesSuccess = createAction(
+  '[BulkEdit] Batch Update Cables Success',
+  props<{ response: BatchUpdateCablesResponse }>()
+);
+export const batchUpdateCablesFailure = createAction(
+  '[BulkEdit] Batch Update Cables Failure',
+  props<{ error: any }>()
 );

@@ -121,6 +121,40 @@ const reducer = createReducer(
       },
     },
   })),
+
+  // Batch update: replace each cable's state with the server response
+  on(BulkEditActions.batchUpdateCablesSuccess, (state, { response }) => {
+    const updatedCables = state.bulkCables.map((cable) => {
+      const result = response.results.find((r) => r.cableId === cable.id);
+      if (result?.currentState) {
+        // Server returned the updated DisplayableViewCable — use it
+        return result.currentState;
+      }
+      // No result for this cable — keep as-is
+      return cable;
+    });
+
+    // Invalidate rowOptions for all cables that were updated,
+    // because the server may have coerced dependent fields
+    const updatedRowOptions = { ...state.rowOptions };
+    for (const result of response.results) {
+      if (updatedRowOptions[result.cableId]) {
+        updatedRowOptions[result.cableId] = {
+          cableId: result.cableId,
+          stateHash: null,
+          options: null,
+          loading: false,
+          error: null,
+        };
+      }
+    }
+
+    return {
+      ...state,
+      bulkCables: updatedCables,
+      rowOptions: updatedRowOptions,
+    };
+  }),
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {

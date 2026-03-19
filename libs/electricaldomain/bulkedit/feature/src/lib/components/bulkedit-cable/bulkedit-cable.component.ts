@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access'
+import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access'
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { RowClickEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
@@ -242,43 +242,49 @@ export class BulkEditCableComponent implements OnInit {
 
   /**
    * Fired before a cell edit is committed. Maps grid field changes
-   * back to the DisplayableViewCable shape and updates NgRx state.
-   *
-   * event.oldData = full row, event.newData = only changed fields
+   * to a ViewCablePatch and calls the batch update endpoint.
    */
   onRowUpdating(event: any): void {
     const cableId = event.key as string;
     if (!cableId) return;
 
     const newData = event.newData ?? {};
-    const changes: Record<string, any> = {};
+    const patch: ViewCablePatch = {};
+    const localChanges: Record<string, any> = {};
 
-    // Cable Type — the user changed the numeric cableTypeId
+    // Capture the ORIGINAL cable BEFORE any  update 
+    // This is the pre-edit ViewCable that the backend expects in the request body.
+    const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
+    const preEditViewCable = this.stripDisplayProperties(originalCable);
+
+    // Cable Type
     if ('cableTypeId' in newData) {
-      changes['cableType'] = { id: newData.cableTypeId };
+      patch.cableType = { id: newData.cableTypeId };
 
-      // Also update the display name from the lookup map
       const lookupMap = this.cableTypeLookupMap();
       const displayText = lookupMap.get(newData.cableTypeId) ?? '';
       const parts = displayText.split(' - ');
-      changes['cableTypeDisplayName'] = {
+      localChanges['cableType'] = { id: newData.cableTypeId };
+      localChanges['cableTypeDisplayName'] = {
         descriptionDisplayName: parts[0]?.trim() ?? '',
         materialDisplayName: parts[1]?.trim() ?? '',
       };
     }
 
-    // Installation Method — the user changed the numeric installationMethodId
+    // Installation Method
     if ('installationMethodId' in newData) {
-      changes['installationMethod'] = { id: newData.installationMethodId };
+      patch.installationMethod = { id: newData.installationMethodId };
 
       const lookupMap = this.installationMethodLookupMap();
-      changes['installationMethodDisplayName'] = lookupMap.get(newData.installationMethodId) ?? '';
+      localChanges['installationMethod'] = { id: newData.installationMethodId };
+      localChanges['installationMethodDisplayName'] = lookupMap.get(newData.installationMethodId) ?? '';
     }
 
     // Cable Length
     if ('length' in newData) {
-      const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
-      changes['cableLength'] = {
+      patch.cableLength = { length: newData.length };
+
+      localChanges['cableLength'] = {
         ...originalCable?.cableLength,
         length: newData.length,
       };
@@ -286,45 +292,51 @@ export class BulkEditCableComponent implements OnInit {
 
     // Name
     if ('name' in newData) {
-      changes['name'] = newData.name;
+      patch.name = newData.name;
+      localChanges['name'] = newData.name;
     }
 
     // Description
     if ('description' in newData) {
-      changes['description'] = newData.description;
+      patch.description = newData.description;
+      localChanges['description'] = newData.description;
     }
 
     // Temperature
     if ('temperature' in newData) {
-      const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
-      changes['cableThermalSettings'] = {
+      patch.cableThermalSettings = { temperature: newData.temperature };
+
+      localChanges['cableThermalSettings'] = {
         ...originalCable?.cableThermalSettings,
         temperature: newData.temperature,
       };
     }
 
-    if (Object.keys(changes).length > 0) {
-      // 1. Update NgRx state with the new values
-      this.bulkEditFacade.updateBulkCableRow(cableId, changes);
+    // Only proceed if there's actually a patch to send
+    if (Object.keys(patch).length === 0) return;
 
+    // 1. Optimistic local update so the grid reflects the change immediately
+    if (Object.keys(localChanges).length > 0) {
+      this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
+    }
 
-      // 2. If a field that affects other dropdowns was changed, invalidate cached options
-      //    so the next dropdown open shows loading spinner instead of stale options
-      const fieldsAffectingOptions = ['cableTypeId', 'installationMethodId'];
-      const changedAffectingField = fieldsAffectingOptions.some((f) => f in newData);
-      
-      if (changedAffectingField) {
-        this.bulkEditFacade.invalidateRowOptions(cableId);
+    // 2. Invalidate cached options for affected dropdowns
+    const fieldsAffectingOptions = ['cableTypeId', 'installationMethodId'];
+    const changedFieldAffectingOptions = fieldsAffectingOptions.some((f) => f in newData);
+    if (changedFieldAffectingOptions) {
+      this.bulkEditFacade.invalidateRowOptions(cableId);
+    }
 
-        // TODO
-        // TODO: Think if we want to do this part too (probably not for now)
-        // TODO
-        // 3. Re-fetch options for the updated row with the new state
-        // const mergedRowData = { ...event.oldData, ...newData };
-        // const stateHash = this.computeRowStateHash(mergedRowData);
-        // const currentState = this.buildViewCableFromRow(mergedRowData);
-        // this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
-      }
+    // 3. Call the batch update endpoint with the PRE-EDIT cable
+    //    The patch contains only the new values; the cable body has the original state
+    const fieldsToAvoidForBatchUpdate = ['name', 'description'];
+    const changedFieldToAvoidForBatchUpdate = fieldsToAvoidForBatchUpdate.some((f) => f in newData);
+    if (!changedFieldToAvoidForBatchUpdate) {
+      this.bulkEditFacade.batchUpdateCables(
+        this.projectId,
+        preEditViewCable ? [preEditViewCable] : [],
+        patch
+      );
     }
   }
 
@@ -445,6 +457,34 @@ export class BulkEditCableComponent implements OnInit {
     };
 
     return viewCable;
+  }
+
+  /**
+   * Strips display-only properties from a DisplayableViewCable,
+   * returning a plain ViewCable suitable for the API request body.
+   */
+  private stripDisplayProperties(cable: any): ViewCable | null {
+    if (!cable) return null;
+
+    const {
+      connectionTypeDisplayName,
+      cableTypeDisplayName,
+      sizeDisplayName,
+      installationMethodDisplayName,
+      configurationDisplayName,
+      cableMaterialDisplayName,
+      conduitTrunkingMaterialDisplayName,
+      cableLengthDisplayName,
+      euroClassificationDisplayName,
+      earthFaultDisconnectionTimeDisplayName,
+      cableNeutralSettingDisplayName,
+      groupedCablesSettingsDisplayName,
+      cpcDisplayName,
+      lastVerifiedDateTimeUtcDisplayName,
+      ...viewCable
+    } = cable;
+
+    return viewCable as ViewCable;
   }
 
   //
