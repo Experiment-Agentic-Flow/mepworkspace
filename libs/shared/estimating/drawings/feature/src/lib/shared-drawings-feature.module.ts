@@ -145,6 +145,7 @@ export const drawingRoutes: Route[] = [
     DrawingFullNameCellTemplateComponent,
     DrawingFullNamePipe,
     ScaleSelectComponent,
+    SearchTextPopupComponent,
   ],
   declarations: [
     AddDrawingsComponent,
@@ -164,7 +165,6 @@ export const drawingRoutes: Route[] = [
     RenameDrawingComponent,
     RenameDrawingMenuComponent,
     RenameDrawingPopupComponent,
-    SearchTextPopupComponent,
     RequestConnectAccessComponent,
     TakeoffOptionsComponent,
     UnlinkDrawingsCellTemplateComponent,
