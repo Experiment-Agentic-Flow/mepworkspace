@@ -161,7 +161,8 @@
               }
             </select>
           </label>
-          <label class="wizard-step-form__field">
+          <!-- keep hidden for now as per requirements in FAB-234, remove when ready -->
+          <label class="wizard-step-form__field" [style.display]="'none'">
             <span class="wizard-step-form__label">{{ t('assignedShop') }}</span>
             <select formControlName="assignedShop"
             class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
@@ -179,9 +180,9 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('overview') }} <span class="input-required">*</span></span>
+            <span class="wizard-step-form__label">{{ t('description') }} <span class="input-required">*</span></span>
             <textarea formControlName="description" rows="4"
-            [placeholder]="t('overviewPlaceholder')"
+            [placeholder]="t('descriptionPlaceholder')"
             class="modus-wc-textarea modus-wc-w-full modus-wc-textarea-bordered modus-wc-textarea-md"></textarea>
           </label>
         </div>

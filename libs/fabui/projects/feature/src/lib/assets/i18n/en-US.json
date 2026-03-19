@@ -217,6 +217,7 @@
         "selectPlaceholder": "Select an option...",
         "classification": "Classification",
         "description": "Description",
+        "descriptionPlaceholder": "Add any relevant details or notes about the project",
         "estimatedCompletion": "End Date",
         "projectNumber": "Project Number",
         "projectNumberPlaceholder": "Add a prefix, sequence, or suffix to generate",
