@@ -69,6 +69,7 @@ describe('LoginOrchestrationEffects', () => {
 
     featureFlagsApi = MockService(FeatureFlagsApi);
     featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(isNewUserProfileFFEnabledSignal);
+    featureFlagsApi.flagsByGroupLoaded$ = of(true);
 
     userProfileConfigService = MockService(UserProfileConfigService);
     Object.defineProperty(userProfileConfigService, 'isNewUserProfileEnabled', {
@@ -218,6 +219,60 @@ describe('LoginOrchestrationEffects', () => {
           const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
           expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
         });
+      });
+    });
+
+    describe('when flagsByGroupLoaded$ has not emitted true yet', () => {
+      it('should not dispatch loadUserProfile when flagsByGroupLoaded$ emits only false', () => {
+        featureFlagsApi.flagsByGroupLoaded$ = hot('a', { a: false });
+        actions$ = hot('a', {
+          a: new SetToken({
+            uuid: '',
+            expires: '',
+            accessToken: '',
+            name: '',
+            email: '',
+            roles: [],
+            jwt: '',
+          } as SessionToken),
+        });
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
+      });
+
+      it('should dispatch loadUserProfile once flagsByGroupLoaded$ emits true', () => {
+        featureFlagsApi.flagsByGroupLoaded$ = hot('--b', { b: true });
+        actions$ = hot('a', {
+          a: new SetToken({
+            uuid: '',
+            expires: '',
+            accessToken: '',
+            name: '',
+            email: '',
+            roles: [],
+            jwt: '',
+          } as SessionToken),
+        });
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('--b', { b: loadUserProfile() }));
+      });
+
+      it('should not dispatch loadUserProfile when flagsByGroupLoaded$ emits true but shouldLoadUserProfile is false', () => {
+        isNewUserProfileFFEnabledSignal.set(false);
+        featureFlagsApi.flagsByGroupLoaded$ = hot('--b', { b: true });
+        actions$ = hot('a', {
+          a: new SetToken({
+            uuid: '',
+            expires: '',
+            accessToken: '',
+            name: '',
+            email: '',
+            roles: [],
+            jwt: '',
+          } as SessionToken),
+        });
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
       });
     });
   });

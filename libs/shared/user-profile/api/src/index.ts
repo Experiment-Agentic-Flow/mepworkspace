@@ -1,1 +1,1 @@
-export * from './user-profile-feature.config';
+export * from './user-profile.config';
