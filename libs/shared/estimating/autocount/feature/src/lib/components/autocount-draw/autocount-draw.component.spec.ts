@@ -17,10 +17,12 @@ import {
   MatchSelection,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   DxSliderTestDoubleComponent,
-  DxoTooltipTestDoubleComponent,
+  DxTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -40,6 +42,7 @@ describe('AutocountDrawComponent', () => {
   let searchResultService: SearchResultService;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stylesFacade: StylesFacade;
+  let drawingApi: DrawingsApi;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
@@ -48,6 +51,10 @@ describe('AutocountDrawComponent', () => {
     });
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
+    drawingApi = MockService(DrawingsApi, {
+      selectedDrawing: signal({ pngPath: 'drawing-url' } as Drawing),
+    });
 
     logger = MockService(Logger, {
       track: jest.fn().mockName('track').mockImplementation(),
@@ -88,10 +95,11 @@ describe('AutocountDrawComponent', () => {
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
         DxSliderTestDoubleComponent,
-        DxoTooltipTestDoubleComponent,
+        DxTooltipTestDoubleComponent,
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: DrawingsApi, useValue: drawingApi },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: Logger, useValue: logger },
         { provide: SearchResultService, useValue: searchResultService },
@@ -639,6 +647,79 @@ describe('AutocountDrawComponent', () => {
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
 
+    it('should not create AI symbols if the "addToAILibrary" flag is false', () => {
+      createComponent();
+      autocountFacade.activeDrawingSearches$ = of([
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+      ] as SearchResult[]);
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+        { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
+
+      component.onDrawAndContinue();
+
+      expect(autocountFacade.createAISymbols).not.toHaveBeenCalled();
+    });
+
+    it('should create AI symbols if the "addToAILibrary" flag is true', () => {
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ] as SearchResult[]);
+      autocountFacade.uncountedMatches$ = of([
+        {
+          className: 'match1',
+          confidence: 0.8,
+          selected: true,
+          centerX: 1,
+          centerY: 1,
+          width: 1,
+          height: 1,
+        } as MatchExtended,
+        {
+          className: 'match2',
+          confidence: 0.9,
+          selected: true,
+          centerX: 2,
+          centerY: 2,
+          width: 2,
+          height: 2,
+        } as MatchExtended,
+      ] as MatchExtended[]);
+
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+
+      jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
+
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+
+      createComponent();
+
+      component.init('search-id', undefined, 0);
+
+      component.onDrawAndContinue();
+
+      expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
+        className: 'Receptacle',
+        category: AutocountAICategory.Communications,
+        drawingUrl: 'drawing-url',
+        bBoxes: [
+          { centerX: 1, centerY: 1, width: 1, height: 1 },
+          { centerX: 2, centerY: 2, width: 2, height: 2 },
+        ],
+      });
+    });
+
     it('should track custom event called "AutoCountDrawResults" with parameters: type, category, search name an numberOfDrawResults', () => {
       autocountFacade.activeDrawingSearches$ = of([
         {
@@ -778,6 +859,79 @@ describe('AutocountDrawComponent', () => {
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
       expect(component.close.emit).toHaveBeenCalled();
+    });
+
+    it('should not create AI symbols if the "addToAILibrary" flag is false', () => {
+      createComponent();
+      autocountFacade.activeDrawingSearches$ = of([
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+      ] as SearchResult[]);
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+        { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
+
+      component.onDrawAndContinue();
+
+      expect(autocountFacade.createAISymbols).not.toHaveBeenCalled();
+    });
+
+    it('should create AI symbols if the "addToAILibrary" flag is true', () => {
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'search-id',
+          styleId: 'style-id',
+          layerId: 'layer-id',
+          name: 'Receptacle',
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult,
+      ] as SearchResult[]);
+      autocountFacade.uncountedMatches$ = of([
+        {
+          className: 'match1',
+          confidence: 0.8,
+          selected: true,
+          centerX: 1,
+          centerY: 1,
+          width: 1,
+          height: 1,
+        } as MatchExtended,
+        {
+          className: 'match2',
+          confidence: 0.9,
+          selected: true,
+          centerX: 2,
+          centerY: 2,
+          width: 2,
+          height: 2,
+        } as MatchExtended,
+      ] as MatchExtended[]);
+
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+
+      jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
+
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+
+      createComponent();
+
+      component.init('search-id', undefined, 0);
+
+      component.onDrawAndContinue();
+
+      expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
+        className: 'Receptacle',
+        category: AutocountAICategory.Communications,
+        drawingUrl: 'drawing-url',
+        bBoxes: [
+          { centerX: 1, centerY: 1, width: 1, height: 1 },
+          { centerX: 2, centerY: 2, width: 2, height: 2 },
+        ],
+      });
     });
 
     it('should track custom event called "AutoCountDrawResults" with parameters: type, category, search name an numberOfDrawResults', () => {
