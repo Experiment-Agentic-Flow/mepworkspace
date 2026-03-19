@@ -25,13 +25,29 @@
       </div>
 
       <div class="wizard-step-form__field wizard-step-form__form-group">
-        <input
-          type="text"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [formControlName]="'tag'"
-          [placeholder]="t('wizard.steps.tags.addTagPlaceholder')"
-          (keydown)="onTagInputKeydown($event)"
-        />
+        <div class="wizard-step-form__input-stack">
+          <input
+            type="text"
+            class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+            [formControlName]="'tag'"
+            [placeholder]="t('wizard.steps.tags.addTagPlaceholder')"
+            (keydown)="onTagInputKeydown($event)"
+          />
+          @if (suggestions().length > 0) {
+            <ul class="wizard-step-form__suggestions" role="listbox">
+              @for (suggestion of suggestions(); track suggestion) {
+                <li class="wizard-step-form__suggestion" role="option">
+                  <button
+                    type="button"
+                    class="wizard-step-form__suggestion-button"
+                    (click)="selectSuggestion(suggestion)">
+                    {{ suggestion }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
         <button
           type="button"
           class="modus-wc-btn modus-wc-btn-tertiary modus-wc-btn-md modus-wc-btn-borderless"

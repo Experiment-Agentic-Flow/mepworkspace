@@ -1,13 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { BehaviorSubject, of } from 'rxjs';
 import { ProjectWizardTagsComponent } from './project-wizard-tags.component';
+import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
 
 describe('ProjectWizardTagsComponent', () => {
 	let component: ProjectWizardTagsComponent;
 	let fixture: ComponentFixture<ProjectWizardTagsComponent>;
+	let tagsSubject: BehaviorSubject<string[]>;
+	let tagsFacadeMock: { tags$: BehaviorSubject<string[]>; getTags: jest.Mock };
 
 	beforeEach(async () => {
+		tagsSubject = new BehaviorSubject<string[]>([]);
+		tagsFacadeMock = {
+			tags$: tagsSubject,
+			getTags: jest.fn(),
+		};
+
 		await TestBed.configureTestingModule({
 			imports: [
 				ProjectWizardTagsComponent,
@@ -16,7 +26,13 @@ describe('ProjectWizardTagsComponent', () => {
 					translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
 				}),
 			],
-			providers: [provideZoneChangeDetection()],
+			providers: [
+				provideZoneChangeDetection(),
+				{
+					provide: TagsFacade,
+					useValue: tagsFacadeMock,
+				},
+			],
 			schemas: [CUSTOM_ELEMENTS_SCHEMA],
 		}).compileComponents();
 
@@ -58,5 +74,30 @@ describe('ProjectWizardTagsComponent', () => {
 		component.onTagInputKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
 		expect(component.tags()).toEqual(['Alpha', 'Gamma']);
+	});
+
+	it('should request tag suggestions when typing', fakeAsync(() => {
+		component.form.controls.tag.setValue('bolt');
+
+		tick(200);
+
+		expect(tagsFacadeMock.getTags).toHaveBeenCalledWith({ query: 'bolt', pageIndex: 0, pageSize: 10 });
+	}));
+
+	it('should compute suggestions excluding existing tags', fakeAsync(() => {
+		tagsSubject.next(['Alpha', 'Gamma', 'Delta']);
+		component.form.controls.tag.setValue('a');
+
+		tick(200);
+
+		expect(component.suggestions()).toEqual(['Gamma', 'Delta']);
+	}));
+
+	it('should add a tag when selecting a suggestion', () => {
+		component.selectSuggestion('Delta');
+
+		expect(component.tags()).toEqual(['Alpha', 'Delta']);
+		expect(component.form.controls.tag.value).toBe('');
+		expect(component.tagQuery()).toBe('');
 	});
 });
