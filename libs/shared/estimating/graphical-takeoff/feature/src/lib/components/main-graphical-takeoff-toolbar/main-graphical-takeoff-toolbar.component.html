@@ -35,15 +35,8 @@
     <mep-toolbar-buttons [dataSource]="nonTakeoffButtonsDataSource"></mep-toolbar-buttons>
   </div>
   <div class="control-section right-separator">
-    <mep-toolbar-buttons
-      [dataSource]="modeButtonsDataSource()"
-      [overlayContent]="isSearchTextVisible() ? { buttonId: 'canvasToolSearchText', template: searchPopupTemplate } : undefined"
-    ></mep-toolbar-buttons>
+    <mep-toolbar-buttons [dataSource]="modeButtonsDataSource()"></mep-toolbar-buttons>
   </div>
-
-  <ng-template #searchPopupTemplate>
-    <mep-search-text-popup />
-  </ng-template>
   <div class="control-section">
     <mep-toolbar-buttons [dataSource]="drawingUtilitySettingsDataSource"></mep-toolbar-buttons>
   </div>

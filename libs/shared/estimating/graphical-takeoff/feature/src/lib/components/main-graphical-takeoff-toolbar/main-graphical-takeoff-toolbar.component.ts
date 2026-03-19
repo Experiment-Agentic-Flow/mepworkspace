@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, input, OnDestroy, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -26,7 +26,6 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
-  @ViewChild('searchPopupTemplate') searchPopupTemplate: TemplateRef<unknown>;
 
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
 
@@ -114,7 +113,8 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
-    protected stateService: StateService
+    protected stateService: StateService,
+    private elementRef: ElementRef
   ) {
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
@@ -126,6 +126,11 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  getSearchTextButtonRect(): DOMRect | null {
+    const btn = this.elementRef.nativeElement.querySelector('[data-test-id="canvasToolSearchText"]');
+    return btn ? (btn as HTMLElement).getBoundingClientRect() : null;
   }
 
   onScaleChanged($event: { newScale: Scale; previousScale: Scale }) {

@@ -59,6 +59,10 @@
 
     <mep-calibrate-scale #calibratePane (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()" />
 
+    @if (enableTextSearchTool()) {
+      <mep-search-text-popup [style.left.px]="searchTextPopupLeft()" />
+    }
+
     <mep-adder-elevation-pane />
 
     @if (takeoffEditingDisabled()) {
