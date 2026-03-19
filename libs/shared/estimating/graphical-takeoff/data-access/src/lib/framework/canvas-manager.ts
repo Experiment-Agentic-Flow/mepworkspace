@@ -499,6 +499,12 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
  
+
+  removeManualAlignImage() {
+   //more code to add, but at the moment just need to trigger renderAll
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   async setCanvasBackgroundColor(color: string) {
     await ActiveCanvas.setCanvasBackgroundColor(color);
   }
@@ -966,6 +972,7 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    ActiveCanvas.requestRenderAll();
   }
 
   removeOverlayImage() {

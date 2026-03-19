@@ -45,7 +45,6 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
-  isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
@@ -166,7 +165,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
   async configureManualAlignView() {
     this.canvasManager.removeOverlayImage();
-    this.isInManualAlignMode = true;
+    //stop expression changed error 
+    setTimeout(() => (this.isInManualAlignMode = true));
     this.snackbarService.hideAllSnackbars();
     this.drawingCompareMode = DrawingCompareMode.manual;
 
@@ -369,7 +369,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   onManualAlignCancel() {
     this.toggleSpinner.emit(true);
     this.snackbarService.hideAllSnackbars();
-    this.canvasManager.resetDrawingCompare();
+    this.canvasManager.removeManualAlignImage();
     this.resetManualAlignValues();
     this.drawingCompareFacade.cancelManualAlignment();
 
@@ -384,7 +384,6 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
   private resetManualAlignValues() {
     this.isInManualAlignMode = false;
-    this.isNextBtnDisabled = true;
   }
 
   ngOnDestroy() {
