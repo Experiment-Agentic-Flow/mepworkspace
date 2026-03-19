@@ -55,7 +55,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
   userId: string;
-  useSummaryTotalCountForItemCount = false;
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);

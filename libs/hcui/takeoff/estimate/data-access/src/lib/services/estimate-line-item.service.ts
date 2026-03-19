@@ -157,9 +157,8 @@ export class EstimateLineItemService {
         new Promise((resolve, reject) => {
           const loadPromise = store.load(loadOptions as any) as any;
           loadPromise
-            .done(async (data: any, extra: any) => {
+            .done((data: any, extra: any) => {
               resolve({ data, totalCount: extra?.totalCount });
-              return;
             })
             .fail(reject);
         }),
