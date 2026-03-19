@@ -33,6 +33,9 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
+  private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
 
   estimateId = null;
   isInManualAlignMode = false;
@@ -80,8 +83,6 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
     this.snackbarService.hideAllSnackbars();
 
-   
-
     this.annotationsFacade.drawingCompareMatrix$
       .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.annotationsFacade.isDrawingAlignError$))
       .subscribe(([matrix, isDrawingAlignError]) => {
@@ -95,13 +96,13 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
           returnedMatrix.b = -returnedMatrix.b;
           returnedMatrix.c = -returnedMatrix.c;
         }
-        this.canvasManager.setCanvasBackgroundColor('white').then(() => {
+        this.canvasManager.setCanvasBackgroundColor(this.DEFAULT_CANVAS_BACKGROUND_COLOR).then(() => {
           this.canvasManager.setOverlayImage({
             overlayDrawingPath: this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
             overlayMatrix: returnedMatrix,
             invertOverlayMatrix: false,       
-            overlayColor: '#A10000',
-            activeColor: "#012394",
+            overlayColor: this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+            activeColor: this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR,
             overlayOpacity: 1,
             activeOpacity: 1,
             overlayRotation: this.drawingCompareConfig().originalDrawing.rotation || 0,
@@ -157,7 +158,6 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
   ngAfterViewInit() {
     if (this.drawingCompareConfig()?.realignMode) {
-        //const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
         this.drawingCompareFacade.startManualAlignment();
       } else {
         this.automaticallyAlignDrawings();
@@ -171,7 +171,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.drawingCompareMode = DrawingCompareMode.manual;
 
     setTimeout(async () => {
-      await this.canvasManager.setCanvasBackgroundColor('grey');
+      await this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR);
       this.canvasManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
       this.toggleSpinner.emit(false);    
     }, 1000);
