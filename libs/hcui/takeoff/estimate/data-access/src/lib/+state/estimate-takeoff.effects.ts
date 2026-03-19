@@ -194,7 +194,6 @@ export class EstimateTakeoffEffects {
         });
 
         const requestData = {
-          estimateId: action.estimateId,
           isReplaceAllInstances: action.isReplaceAllEnabled,
           existingItemId: action.itemToReplace.itemId,
           estimateLineItemId: action.itemToReplace.id,
@@ -202,7 +201,7 @@ export class EstimateTakeoffEffects {
           replacementComponent: selectedItemUpdate,
         };
 
-        return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
+        return this.estimateItemService.replaceEstimateLineItem(action.estimateId, requestData).pipe(
           map(() => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace')

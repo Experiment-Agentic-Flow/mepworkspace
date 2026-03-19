@@ -14,9 +14,8 @@ export class CustomItemValidationService {
   customItemExists(itemId: string, estimateId: string, itemDescription: string, sizeString: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
-      `${this.estimateLineItemBaseURI}/customlineitem/records/exists` +
+      `${this.estimateLineItemBaseURI}/v1/${estimateId}/components/exists` +
         `?itemId=${itemId}` +
-        `&estimateId=${estimateId}` +
         `&itemDescription=${encodedDescription}` +
         `&sizeString=${sizeString}`
     );

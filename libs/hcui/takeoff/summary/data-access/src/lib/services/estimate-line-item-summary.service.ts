@@ -169,8 +169,8 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  getReplacedItemDetail(replacedId: string): Observable<ReplacedItemDetail> {
-    return this.httpClient.get<ReplacedItemDetail>(`${this.estimateLineItemBaseURI}/ReplacedItemDetail/${replacedId}`);
+  getReplacedItemDetail(estimateId: string, replacedId: string): Observable<ReplacedItemDetail> {
+    return this.httpClient.get<ReplacedItemDetail>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/components/replacement/${replacedId}`);
   }
 
   quoteExists(estimateId: string, quoteName: string): Observable<boolean> {

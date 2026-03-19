@@ -49,7 +49,7 @@ export class EstimateLineItemService {
 
   createComponentLineItem(estimateLineItem: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/createcomponentlineitem`,
+      `${this.estimateLineItemBaseURI}/v1/${estimateLineItem.estimateId}/components/create`,
       estimateLineItem
     );
   }
@@ -63,8 +63,8 @@ export class EstimateLineItemService {
     return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, formData);
   }
 
-  replaceEstimateLineItem(request) {
-    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/components/replace`, request).pipe(
+  replaceEstimateLineItem(estimateId: string, request) {
+    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v1/${estimateId}/components/replace`, request).pipe(
       tap(() => {
         // Notify when an item was replaced
         if (request && request.existingItemId) {
@@ -104,7 +104,7 @@ export class EstimateLineItemService {
     let loadUrl: string;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl = `${this.estimateLineItemBaseURI}/customlineitem/records/custom-items`;
+      loadUrl = `${this.estimateLineItemBaseURI}/v1/${requestOptions.filterOptions.estimateId}/components`;
     } else {
       loadUrl = `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`;
     }

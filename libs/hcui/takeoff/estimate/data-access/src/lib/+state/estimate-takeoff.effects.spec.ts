@@ -539,14 +539,13 @@ describe('EstimateTakeoffEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
 
       const expectedRequestData = {
-        estimateId: estimateId,
         isReplaceAllInstances: isReplaceAllEnabled,
         existingItemId: itemToReplace.itemId,
         estimateLineItemId: itemToReplace.id,
         existingItemSizeString: itemToReplace.sizeString,
         replacementComponent: mockMappedComponent,
       };
-      expect(serviceSpy).toHaveBeenCalledWith(expectedRequestData);
+      expect(serviceSpy).toHaveBeenCalledWith(estimateId, expectedRequestData);
 
       expect(successToastSpy).toHaveBeenCalledTimes(1);
       expect(successToastSpy).toHaveBeenCalledWith('Successfully replaced item(s)');
