@@ -24,6 +24,7 @@ import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
+import { computeAggregatedSourceFileId } from '../utils/connect-file-processor.utils';
 
 @Injectable({
   providedIn: 'root',
@@ -380,35 +381,11 @@ export class ConnectFileProcessor {
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
-      parentSourceFileId: this.computeAggregatedSourceFileId(childItems) ?? undefined,
+      parentSourceFileId: computeAggregatedSourceFileId(childItems) ?? undefined,
       ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
     };
 
     return headerRecord;
-  }
-
-  /**
-   * Computes an aggregated source file ID for a parent/header row from its child items.
-   * Collects all unique source file IDs across children (jobModelId for 3D items, drawingId for annotations).
-   * @returns null if no source files found, the single ID if all children share one source, or 'Varies' if mixed.
-   */
-  public computeAggregatedSourceFileId(items: ConnectFileItem[]): string | null {
-    const sourceFileIds = new Set<string>();
-
-    for (const item of items) {
-      // 3D model source
-      if (item.origin !== OriginType.manual && item.jobModelId) {
-        sourceFileIds.add(item.jobModelId);
-      }
-      // Drawing annotation sources (manual elements referencing a drawing)
-      Object.keys(item)
-        .filter((key) => !!item[key]?.annotationId && !!item[key]?.drawingId)
-        .forEach((key) => sourceFileIds.add(item[key].drawingId));
-    }
-
-    if (sourceFileIds.size === 0) return null;
-    if (sourceFileIds.size === 1) return [...sourceFileIds][0];
-    return OriginType.varies; // 'Varies'
   }
 
   /**
@@ -689,9 +666,9 @@ export class ConnectFileProcessor {
     const propertyValues = this.aggregatePropertyValues(propertyValuesMap, totalRowCount, false);
 
     // Step 3: Recompute the aggregated source file ID from child elements
-    const aggregatedSourceFileId = this.computeAggregatedSourceFileId(elements);
+    const aggregatedSourceFileId = computeAggregatedSourceFileId(elements);
     if (aggregatedSourceFileId !== null) {
-      propertyValues['sourceFileId'] = aggregatedSourceFileId;
+      propertyValues['parentSourceFileId'] = aggregatedSourceFileId;
     }
 
     return { propertyValues };
