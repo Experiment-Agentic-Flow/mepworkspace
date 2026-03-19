@@ -214,7 +214,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   });
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
-  private searchTextResizeObserver: ResizeObserver | null = null;
+  private readonly searchTextResizeObserver: ResizeObserver | null = null;
   readonly searchTextPopupLeft = signal(0);
 
   displayHoverPanel = false;
