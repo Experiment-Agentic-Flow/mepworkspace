@@ -79,7 +79,6 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { RequestUtils } from './utils/request-utils';
-import { ImageAnnotationProcessor } from '../application-services/image-annotation.processor';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 @Injectable({
@@ -117,7 +116,6 @@ export class CanvasManager {
   private readonly translocoService = inject(TranslocoService);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
-  private readonly imageAnnotationProcessor = inject(ImageAnnotationProcessor);
 
   private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
 
@@ -495,63 +493,8 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
-  addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string, ): Promise<fabric.Image> {
-    return new Promise((resolve, reject) => {
-      // 1. Use fromURL instead of new Image(undefined)
-      fabric.Image.fromURL(imagePath, (img) => {
-        if (!img) {
-          return reject(new Error("Image failed to load"));
-        }
-
-        // 2. Set all your options on the valid image object.
-        // Use the same origin point (DEFAULT_CENTER_LEFT, DEFAULT_CENTER_TOP) that
-        // applyImageOptions uses for background images so the two images line up by default.
-        img.set({
-          opacity: 0.6,
-          top: Config.DEFAULT_CENTER_TOP,
-          left: Config.DEFAULT_CENTER_LEFT,
-          originX: 'center',
-          originY: 'center',
-          globalCompositeOperation: 'multiply',
-          
-          // Ensure interactivity is explicit
-          selectable: true,
-          hasControls: true,
-          hasBorders: true,
-          
-          // Unlock everything
-          lockRotation: false,
-          lockScalingX: false,
-          lockScalingY: false,
-          lockMovementX: false,
-          lockMovementY: false,
-          hasRotatingPoint: true,
-        });
-
-        // 3. Add to canvas
-        ActiveCanvas.canvas.add(img);
-        ActiveCanvas.canvas.controlsAboveOverlay = true;
-
-        // Apply color filters and trigger overlay color change before activating the object,
-        // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
-        // activeOverlayColorSubject$) do not clear the active selection.
-        ActiveCanvas.applyColorToImage(img, revisedImageBackgroundColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
-        this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-
-        // 4. bringToFront, then setActiveObject + setCoords last so the active state
-        // is set after all side-effecting calls that might discard it.
-        img.bringToFront();
-        img.setCoords();
-        // Snapshot the initial transform so computeManualAlignTransformMatrix can
-        // later return the delta (move / rotate / scale) relative to this placement.
-        this.manualAlignInitialTransform = img.calcTransformMatrix();
-        this.manualAlignImage = img;
-        ActiveCanvas.canvas.setActiveObject(img);
-        ActiveCanvas.canvas.requestRenderAll();
-
-        resolve(img);
-      }, { crossOrigin: 'anonymous' });
-    });
+  setBackgroundImageColor(color: string) {
+    this.activeOverlayColorSubject$.next(color);
   }
 
   resetDrawingCompare() {
