@@ -1476,7 +1476,6 @@
 
   "fieldDisplayNames": {
     "rowNumber": "Row Number",
-
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
