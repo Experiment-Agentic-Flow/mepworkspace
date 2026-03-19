@@ -681,6 +681,7 @@ describe('ConnectFileProcessor', () => {
           parentId: 'parent-1',
           referenceId: 'ref1',
           origin: OriginType.model3D,
+          jobModelId: 'model-1',
           count: {
             value: 5,
             propertyType: null,
@@ -763,6 +764,48 @@ describe('ConnectFileProcessor', () => {
       // Verify properties only present in one item (missing from another) use 'Varies'
       // Changed: Previously expected 'Type 1', now expects 'Varies' because the field is missing from element-2
       expect(result.propertyValues.type).toBe('Varies');
+      expect(result.propertyValues['parentSourceFileId']).toBe('model-1');
+    });
+
+    it('should set sourceFileId to Varies when elements come from multiple models', () => {
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'element-1',
+          parentId: 'parent-1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          jobModelId: 'model-1',
+          count: { value: 2, propertyType: null } as PropertyDetail,
+          itemDescription: 'Element 1',
+        },
+        {
+          id: 'element-2',
+          parentId: 'parent-1',
+          referenceId: 'ref2',
+          origin: OriginType.manual,
+          count: { value: 3, propertyType: null } as PropertyDetail,
+          itemDescription: 'Element 2',
+          // Drawing annotation: computeAggregatedSourceFileId collects drawingId
+          // from any property that has both annotationId and drawingId set
+          length: {
+            value: 5,
+            propertyType: PropertyType.LengthMeasure,
+            annotationId: 'annotation-1',
+            drawingId: 'drawing-1',
+            quantityTakeoffId: null,
+            hasAnnotation: true,
+            isManuallyEdited: false,
+            originalValue: null,
+          } as PropertyDetail,
+        },
+      ];
+
+      const result = processor.recomputeItemPropertiesFromElements(elements);
+
+      // element-1 contributes 'model-1' (via jobModelId)
+      // element-2 contributes 'drawing-1' (via length.drawingId + annotationId)
+      // Two distinct source file IDs → computeAggregatedSourceFileId returns OriginType.varies
+      expect(result.propertyValues['parentSourceFileId']).toBe(OriginType.varies);
     });
 
     it('should handle empty elements array', () => {

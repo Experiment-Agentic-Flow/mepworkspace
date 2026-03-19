@@ -705,6 +705,77 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(parentItem.length.quantityTakeoffId).toBeUndefined();
         expect(parentItem.length.pendingAnnotation).toBeUndefined();
       });
+
+      it('should set parentSourceFileId on parent item when recomputeItemProperties returns it', async () => {
+        // Arrange
+        const rowData = {
+          estimateId,
+          itemDescription: 'Drawing-linked Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: OriginType.manual,
+          count: { value: 1 },
+        };
+
+        jest
+          .spyOn(opfsService, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: { parentSourceFileId: 'drawing-file-123' } }));
+
+        const ds = config.getDataSourceConfiguration();
+
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - parentSourceFileId should be copied from recomputed values onto parent
+        const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const [parentItem] = entriesToCreate;
+        expect(parentItem.parentSourceFileId).toBe('drawing-file-123');
+      });
+
+      it('should not set parentSourceFileId on parent item when recomputeItemProperties returns no value for it', async () => {
+        // Arrange - element with no drawing annotation → worker returns empty propertyValues
+        const rowData = {
+          estimateId,
+          itemDescription: 'item without drawing',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: OriginType.manual,
+          count: { value: 1 },
+        };
+
+        jest.spyOn(opfsService, 'recomputeItemProperties').mockReturnValue(of({ propertyValues: {} }));
+
+        const ds = config.getDataSourceConfiguration();
+
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - parentSourceFileId guard prevents undefined assignment
+        const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const [parentItem] = entriesToCreate;
+        expect(parentItem.parentSourceFileId).toBeUndefined();
+      });
+
+      it('should not set parentSourceFileId on parent item when recomputeItemProperties returns null', async () => {
+        // Arrange - covers the recomputedValues?.propertyValues optional chain
+        const rowData = {
+          estimateId,
+          itemDescription: 'Null result item',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: OriginType.manual,
+          count: { value: 1 },
+        };
+
+        jest.spyOn(opfsService, 'recomputeItemProperties').mockReturnValue(of(null));
+
+        const ds = config.getDataSourceConfiguration();
+
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - optional chaining prevents crash and property is not set
+        const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const [parentItem] = entriesToCreate;
+        expect(parentItem.parentSourceFileId).toBeUndefined();
+      });
     });
 
     describe('Creating child element for existing parent', () => {
