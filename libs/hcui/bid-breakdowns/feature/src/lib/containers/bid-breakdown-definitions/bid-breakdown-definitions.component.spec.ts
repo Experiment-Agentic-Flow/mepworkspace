@@ -86,7 +86,7 @@ describe('BidBreakdownDefinitionsComponent', () => {
 
       fixture.detectChanges();
 
-      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGrid');
+      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGridContainer');
 
       expect(grid).toBeTruthy();
     });
@@ -100,7 +100,7 @@ describe('BidBreakdownDefinitionsComponent', () => {
 
       fixture.detectChanges();
 
-      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGrid');
+      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGridContainer');
 
       expect(grid).toBeTruthy();
     });
@@ -114,7 +114,7 @@ describe('BidBreakdownDefinitionsComponent', () => {
 
       fixture.detectChanges();
 
-      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGrid');
+      const grid = fixture.nativeElement.querySelector('#bidBreakdownDefinitionsGridContainer');
 
       expect(grid).toBeFalsy();
     });
