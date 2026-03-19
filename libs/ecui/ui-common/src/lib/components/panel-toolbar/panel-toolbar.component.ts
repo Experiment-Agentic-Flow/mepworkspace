@@ -1,5 +1,4 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { input, signal } from "@angular/core";
+import { Component, EventEmitter, Input, Output, input, signal } from "@angular/core";
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { IconButtonComponent } from "../buttons/icon-button/icon-button.component";
 import { NgClass } from "@angular/common";
@@ -30,7 +29,7 @@ export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];
     @Input() expandCollapseTitles: string[] = ['Expand', 'Collapse'];
     readonly useDxTooltip = input(false);
-    @Input() tooltipPosition: Position = 'bottom';
+    readonly tooltipPosition = input<Position>('bottom');
     @Output() itemClicked = new EventEmitter<string>();
 
     expanded = false;
