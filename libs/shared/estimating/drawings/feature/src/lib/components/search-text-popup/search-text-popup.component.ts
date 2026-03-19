@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
   selector: 'mep-search-text-popup',
@@ -8,13 +8,13 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
   standalone: false,
 })
 export class SearchTextPopupComponent {
-  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
+  readonly isSearchTextVisible = this.sharedGraphicalTakeoffApi.isSearchTextVisible;
 
-  constructor(private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+  constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {}
 
   closeSearchTextContainer() {
     if (this.isSearchTextVisible()) {
-      this.sharedGraphicalTakeoffFacade.toggleSearchText();
+      this.sharedGraphicalTakeoffApi.toggleSearchText();
     }
   }
 }

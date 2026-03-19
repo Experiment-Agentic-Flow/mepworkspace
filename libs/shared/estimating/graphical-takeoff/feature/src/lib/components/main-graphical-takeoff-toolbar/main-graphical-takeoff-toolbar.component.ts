@@ -43,7 +43,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
   readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
-  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_TextSearch);
+  readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
 
   readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
@@ -88,7 +88,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.legend,
     this.toolbarButtonsConfig.toggleAnnotations,
     this.toolbarButtonsConfig.pointText,
-    ...(this.enableTextSearchTool() ? [this.toolbarButtonsConfig.searchText] : []),
+    this.enableTextSearchTool() ? this.toolbarButtonsConfig.searchText : null,
     this.toolbarButtonsConfig.crosshair,
     this.toolbarButtonsConfig.polar,
   ]);

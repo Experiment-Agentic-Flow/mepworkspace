@@ -2315,4 +2315,20 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.resetActiveTool).toHaveBeenCalled();
     });
   });
+
+  describe('toggleSearchText()', () => {
+    it('should start as false', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(facade.isSearchTextVisible()).toBe(false);
+    });
+
+    it('should set isSearchTextVisible to true', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.toggleSearchText();
+
+      expect(facade.isSearchTextVisible()).toBe(true);
+    });
+  });
 });

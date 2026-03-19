@@ -1,6 +1,6 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockService } from 'ng-mocks';
 import { SearchTextPopupComponent } from './search-text-popup.component';
 
@@ -9,7 +9,7 @@ describe('SearchTextPopupComponent', () => {
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
 
-  const sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+  const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
     isSearchTextVisible: isSearchTextVisibleSignal,
     toggleSearchText: jest.fn(),
   });
@@ -17,7 +17,7 @@ describe('SearchTextPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SearchTextPopupComponent],
-      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade }],
+      providers: [{ provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -40,7 +40,7 @@ describe('SearchTextPopupComponent', () => {
 
     component.closeSearchTextContainer();
 
-    expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalledTimes(1);
+    expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
   });
 
   it('should not close search text container when hidden', () => {
@@ -48,6 +48,6 @@ describe('SearchTextPopupComponent', () => {
 
     component.closeSearchTextContainer();
 
-    expect(sharedGraphicalTakeoffFacade.toggleSearchText).not.toHaveBeenCalled();
+    expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
   });
 });

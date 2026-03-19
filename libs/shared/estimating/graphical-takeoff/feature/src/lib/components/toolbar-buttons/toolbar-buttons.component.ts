@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, signal, Signal, TemplateRef } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal, Signal } from '@angular/core';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { KeyboardShortcutData } from '../keyboard-shortcuts/keyboard-shortcuts.component';
 import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -13,7 +13,6 @@ export class ToolbarButtonsComponent {
   readonly userSettingsApi = inject(UserSettingsApi);
 
   readonly dataSource = input<(ToolbarButtonData | ToolbarButtonDataGroup)[]>([]);
-  readonly overlayContent = input<{ buttonId: string; template: TemplateRef<unknown> } | undefined>(undefined);
   readonly isButtonPickerVisible = signal<boolean>(false);
 
   readonly selectedButtonIdByKey = linkedSignal(() => {
