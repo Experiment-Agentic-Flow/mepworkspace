@@ -1,5 +1,15 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+#bidBreakdownDefinitionsGrid {
+  width: 100%;
+  overflow: auto;
+  height: 100%;
+
+  .dx-scrollable-content {
+    padding-bottom: 0 !important;
+  }
+}
+
 :host ::ng-deep {
 	#bidBreakdownDefinitionsGrid #noDataInfographic {
 		left: 40%;
