@@ -380,7 +380,7 @@ export class ConnectFileProcessor {
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
-      sourceFileId: this.computeAggregatedSourceFileId(childItems) ?? undefined,
+      parentSourceFileId: this.computeAggregatedSourceFileId(childItems) ?? undefined,
       ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
     };
 
