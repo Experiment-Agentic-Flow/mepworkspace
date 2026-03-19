@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { StateService } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable } from 'rxjs';
 

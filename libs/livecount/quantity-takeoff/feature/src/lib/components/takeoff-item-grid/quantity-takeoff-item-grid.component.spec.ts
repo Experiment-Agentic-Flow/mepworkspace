@@ -1,4 +1,4 @@
-import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
+import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
@@ -19,7 +19,7 @@ import {
   QuantityTakeoffItem,
   ArchitecturalItemTypes,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import DataSource from 'devextreme/data/data_source';
@@ -62,7 +62,7 @@ let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFaca
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
 let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
-let mepGridViewsApiService: jest.Mocked<Partial<MepGridViewsApi>>;
+let mepGridViewsApiService: jest.Mocked<Partial<GridViewsApi>>;
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 let modelsFacade: jest.Mocked<Partial<ModelsFacade>>;
 let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
@@ -226,7 +226,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: MepDialogService, useValue: dialogService },
         { provide: SessionStorageService, useValue: sessionStorage },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: MepGridViewsApi, useValue: mepGridViewsApiService },
+        { provide: GridViewsApi, useValue: mepGridViewsApiService },
         { provide: MepToastService, useValue: toastService },
         { provide: TakeoffItemGridConfig, useValue: gridConfig },
         { provide: ModelsFacade, useFactory: () => modelsFacade },

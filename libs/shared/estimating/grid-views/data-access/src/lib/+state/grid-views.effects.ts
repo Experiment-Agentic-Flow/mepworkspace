@@ -1,7 +1,8 @@
-import { Inject, Injectable } from '@angular/core';
+import { Inject, Injectable, Optional } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { switchMap, catchError, filter, withLatestFrom, map, mergeMap, take } from 'rxjs/operators';
+import { GRID_VIEWS_CONFIG, GridViewsConfig } from '../config/grid-views.config';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
 import {
@@ -26,24 +27,41 @@ export class GridViewsEffects {
     @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
     private readonly licenseApi: LicenseApi,
     private readonly authenticateApi: AuthenticateApi,
-    private readonly estimateApi: EstimatesApi,
+    @Optional() private readonly estimateApi: EstimatesApi,
     private sessionStorage: SessionStorageService,
-    private readonly store: Store
+    private readonly store: Store,
+    @Inject(GRID_VIEWS_CONFIG) private readonly config: GridViewsConfig
   ) {
-    this.estimateApi.selectedEstimateId$
-      .pipe(
-        withLatestFrom(this.authenticateApi.userId$, this.licenseApi.licenseAccountId$),
-        map(([estimateId, userId, customerId]) => {
-          if (customerId && userId && estimateId) {
-            return `${customerId}.${this.applicationId}.${userId}.${estimateId}.${GRID_VIEWS_FEATURE_KEY}`;
-          }
-          return undefined;
-        }),
-        filter(Boolean)
-      )
-      .subscribe((viewSettingsGroupKey) => {
-        this.viewSettingsGroupKey = viewSettingsGroupKey;
-      });
+    if (this.config.saveScope === 'user') {
+      combineLatest([this.authenticateApi.userId$, this.licenseApi.licenseAccountId$])
+        .pipe(
+          map(([userId, customerId]) => {
+            if (customerId && userId) {
+              return `${customerId}.${this.applicationId}.${userId}.${GRID_VIEWS_FEATURE_KEY}`;
+            }
+            return undefined;
+          }),
+          filter(Boolean)
+        )
+        .subscribe((key) => {
+          this.viewSettingsGroupKey = key;
+        });
+    } else {
+      this.estimateApi.selectedEstimateId$
+        .pipe(
+          withLatestFrom(this.authenticateApi.userId$, this.licenseApi.licenseAccountId$),
+          map(([estimateId, userId, customerId]) => {
+            if (customerId && userId && estimateId) {
+              return `${customerId}.${this.applicationId}.${userId}.${estimateId}.${GRID_VIEWS_FEATURE_KEY}`;
+            }
+            return undefined;
+          }),
+          filter(Boolean)
+        )
+        .subscribe((viewSettingsGroupKey) => {
+          this.viewSettingsGroupKey = viewSettingsGroupKey;
+        });
+    }
   }
 
   getAllMepGridViews$ = createEffect(() =>

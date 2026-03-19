@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { ManageViewComponent } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -12,7 +12,7 @@ import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/qua
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
-import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
+import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -30,7 +30,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       showCreateViewDialog: () => {},
     });
 
-    const mepGridViewsApiServiceStub = MockService(MepGridViewsApi, {
+    const mepGridViewsApiServiceStub = MockService(GridViewsApi, {
       checkApplicationSettingsGroupExists: () => {},
     });
 
@@ -66,7 +66,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: MepGridViewsApi, useFactory: () => mepGridViewsApiServiceStub },
+        { provide: GridViewsApi, useFactory: () => mepGridViewsApiServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
         { provide: Router, useValue: router },
         provideZoneChangeDetection(),
