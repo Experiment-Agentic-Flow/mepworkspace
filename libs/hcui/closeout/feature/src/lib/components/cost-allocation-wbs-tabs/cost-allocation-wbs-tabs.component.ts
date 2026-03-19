@@ -54,6 +54,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   private readonly wbsApi = inject(HcuiWbsApi);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
+  private readonly columnDefinition = inject(CostAllocationWbsGridColumnDefinition);
   private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
   private readonly estimatesApi = inject(EstimatesApi);
 
@@ -91,13 +92,16 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
+      const allocations = this.selectedCostAllocations();
+      const shouldShowAmountColumn = allocations.length <= 1;
       if (this.mepGrid?.dxGrid?.instance) {
         const instance = this.mepGrid.dxGrid.instance;
         if (typeof instance.columnOption === 'function') {
           instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
         }
       }
+      const costAmount = allocations.length === 1 ? (allocations[0].cost ?? 0) : 0;
+      this.columnDefinition.setCostAmount(costAmount);
     });
 
     effect(() => {
@@ -145,6 +149,16 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       ...e.oldData,
       ...e.newData,
     };
+
+    // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
+    if ('allocatedCost' in e.newData) {
+      const selectedAllocation = selectedAllocations[0];
+      const resolvedAllocation =
+        this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocation.id) ?? selectedAllocation;
+      const costAmount = resolvedAllocation.cost ?? 0;
+      const allocatedCost = e.newData.allocatedCost ?? 0;
+      updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
+    }
 
     // Create a list of UpdateWbsCostAllocation with the selected cost allocation IDs
     const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((costAllocation) => ({
