@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -8,15 +8,25 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { loadUserProfile } from '@hcworkspace/shared/user-profile/data-access';
+import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
+import { FeatureFlags } from '../../flags';
 
 @Injectable()
 export class LoginOrchestrationEffects {
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly userProfileConfigService = inject(UserProfileConfigService);
+
+  readonly isNewUserProfileFFEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_ProfilePanelUpdate);
+  readonly isNewUserProfileEnabled = this.userProfileConfigService.isNewUserProfileEnabled;
+  readonly shouldLoadUserProfile = computed(() => this.isNewUserProfileFFEnabled() && this.isNewUserProfileEnabled());
+
   constructor(
     private actions$: Actions,
     private router: Router,
@@ -41,6 +51,10 @@ export class LoginOrchestrationEffects {
         MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired,
         MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin
       ),
+      tap((action: { type: string }) => //TODO: should be removed
+        console.log(`Authentication successful [${action.type}], checking if we should load user profile...`)
+      ),
+      filter(() => this.shouldLoadUserProfile()),
       map(() => loadUserProfile())
     )
   );
