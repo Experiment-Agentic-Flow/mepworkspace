@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, withLatestFrom } from 'rxjs';
+import { of } from 'rxjs';
+import { switchMap, map, catchError, withLatestFrom, filter } from 'rxjs/operators';
 import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditFeature from './bulkedit.reducer';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
+import { BatchUpdateCablesRequest } from './bulkedit.models';
 
 @Injectable()
 export class BulkEditEffects {
@@ -65,6 +67,28 @@ export class BulkEditEffects {
           catchError((error) =>
             of(BulkEditActions.getRowCableOptionsWithCurrentStateFailure({ cableId: action.cableId, error }))
           )
+        );
+      })
+    )
+  );
+
+  /**
+   * Sends the BatchUpdateCablesRequest to the backend.
+   * The pre-edit ViewCable bodies are passed directly in the action
+   */
+  batchUpdateCables$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchUpdateCables),
+      switchMap((action) => {
+        const request: BatchUpdateCablesRequest = {
+          cables: action.cables,
+          activeCableId: null,
+          patch: action.patch,
+        };
+
+        return this.bulkEditService.batchUpdateCables(action.projectId, request).pipe(
+          map((response) => BulkEditActions.batchUpdateCablesSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchUpdateCablesFailure({ error })))
         );
       })
     )
