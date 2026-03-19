@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SelectModelItemTypesComponent } from './select-model-item-types.component';
 import {
   ItemType,
@@ -44,7 +45,13 @@ describe('SelectModelItemTypesComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [SelectModelItemTypesComponent],
+      imports: [
+        SelectModelItemTypesComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
       providers: [
         provideZoneChangeDetection({ eventCoalescing: true }),
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
