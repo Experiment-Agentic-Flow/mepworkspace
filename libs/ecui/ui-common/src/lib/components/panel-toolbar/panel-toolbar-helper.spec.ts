@@ -9,7 +9,7 @@ describe('PanelToolbarHelper', () => {
         item1.name = "hello";
         item2.name = "goodbye";
         separator.name = "separator";
-        separator.isSeparator = true;
+        separator.isSeparator.set(true);
 
         const subject = new PanelToolbarHelper([separator, item1, item2]);
         expect(subject).toBeDefined();
