@@ -413,6 +413,56 @@ describe('TakeoffItemGridColumnDefinition', () => {
       const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
       expect(result).toBeUndefined();
     });
+
+    it('should return document name for parent item using parentSourceFileId', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        parentSourceFileId: 'drawing-file-001',
+        itemDescription: 'Parent Item with Drawing Source',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'drawing-file-001', name: 'Plumbing Plan' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Plumbing Plan');
+    });
+
+    it('should return translated "Varies" when parentSourceFileId is "Varies"', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Varies');
+
+      const rowData = {
+        origin: OriginType.manual,
+        parentSourceFileId: 'Varies',
+        itemDescription: 'Parent with Mixed Sources',
+      };
+
+      stateService.getAllDocumentNames = () => [];
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Varies');
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+    });
+
+    it('should return undefined when parentSourceFileId does not match any document', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        parentSourceFileId: 'non-existent-drawing',
+        itemDescription: 'Parent with Unknown Source',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'different-drawing', name: 'Some Other Drawing' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toBeUndefined();
+    });
   });
 
   describe('itemDescription calculateDisplayValue', () => {
