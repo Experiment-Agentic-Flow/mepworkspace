@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import { GridViewsFacade } from '../+state/grid-views.facade';
@@ -13,10 +14,15 @@ export class GridViewsApiService implements GridViewsApi {
   isGridViewUpdated$: Observable<boolean>;
   selectedView$: Observable<View>;
 
+  private readonly _isGridEdited = signal<boolean>(false);
+  readonly isGridEdited: Signal<boolean> = this._isGridEdited.asReadonly();
+  readonly isGridEdited$: Observable<boolean>;
+
   public constructor(private readonly gridViewsFacade: GridViewsFacade) {
     this.isApplicationSettingsGroupExists$ = this.gridViewsFacade.isApplicationSettingsGroupExists$;
     this.isGridViewUpdated$ = this.gridViewsFacade.isGridViewUpdated$;
     this.selectedView$ = this.gridViewsFacade.selectedView$;
+    this.isGridEdited$ = toObservable(this._isGridEdited);
   }
 
   public setDefaultView(defaultView: View) {
@@ -48,4 +54,8 @@ export class GridViewsApiService implements GridViewsApi {
   }
 
   loadSelectedViewGridConfig = (): Promise<any> => this.gridViewsFacade.loadSelectedViewGridConfig();
+
+  setGridEdited(isGridEdited: boolean): void {
+    this._isGridEdited.set(isGridEdited);
+  }
 }

@@ -19,7 +19,9 @@ export class BidBreakdownGridConfig {
 
   getGridOptions(
     messageTemplate?: TemplateRef<any>,
-    downloadBidBreakdownTemplate: TemplateRef<unknown> | null = null
+    downloadBidBreakdownTemplate: TemplateRef<unknown> | null = null,
+    viewSelectorTemplate: TemplateRef<unknown> | null = null,
+    viewOptionsTemplate: TemplateRef<unknown> | null = null
   ): MEPGridOptions {
     const options = createGridOptions({
       height: '100%',
@@ -35,10 +37,6 @@ export class BidBreakdownGridConfig {
         showScrollbar: 'always',
         rowRenderingMode: 'virtual',
       },
-      stateStoring: {
-        enabled: true,
-        type: 'localStorage',
-      },
       currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
       noDataInfoGraphic: {
         imageSrc: '',
@@ -49,19 +47,33 @@ export class BidBreakdownGridConfig {
       },
     });
 
-    this.setupToolbarOptions(options, downloadBidBreakdownTemplate);
+    this.setupToolbarOptions(options, downloadBidBreakdownTemplate, viewSelectorTemplate, viewOptionsTemplate);
     return options;
   }
 
   private setupToolbarOptions(
     options: MEPGridOptions,
-    downloadBidBreakdownTemplate: TemplateRef<unknown> | null
+    downloadBidBreakdownTemplate: TemplateRef<unknown> | null,
+    viewSelectorTemplate: TemplateRef<unknown> | null,
+    viewOptionsTemplate: TemplateRef<unknown> | null
   ): void {
     options.toolbarOptions.visible = true;
     options.toolbarOptions.showColumnPicker = true;
     options.toolbarOptions.columnPickerLocation = 'right';
 
     options.toolbarOptions.items = [
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'selectView',
+        location: 'before',
+        htmlTemplateRef: viewSelectorTemplate,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'viewMenus',
+        location: 'before',
+        htmlTemplateRef: viewOptionsTemplate,
+      },
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'downloadBidBreakdown',
