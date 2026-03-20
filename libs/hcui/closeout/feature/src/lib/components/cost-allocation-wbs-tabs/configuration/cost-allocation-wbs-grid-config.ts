@@ -6,6 +6,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { getDefaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
@@ -20,7 +21,7 @@ export class CostAllocationWbsGridConfig {
     onClearClick: () => void,
     onSelectionChanged: (event: any) => void,
     selectedItemKeys: Signal<string[]>,
-    onRowUpdating?: (e: any) => void
+    onRowUpdating?: (e: RowUpdatingEvent<WbsCostAllocation>) => void
   ): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,

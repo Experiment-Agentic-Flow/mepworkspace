@@ -26,6 +26,7 @@ import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allo
 import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -132,7 +133,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   /**
    * Handle row updating event when user edits allocatedPercentage or allocatedCost
    */
-  private onRowUpdating(e: any): void {
+  private onRowUpdating(e: RowUpdatingEvent<WbsCostAllocation>): void {
     const selectedAllocations = this.selectedCostAllocations();
 
     if (selectedAllocations.length === 0) {
