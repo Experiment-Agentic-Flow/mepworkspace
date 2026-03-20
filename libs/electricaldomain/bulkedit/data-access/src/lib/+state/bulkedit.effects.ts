@@ -1,10 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { switchMap, map, catchError, withLatestFrom, filter } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
 import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import * as BulkEditFeature from './bulkedit.reducer';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
 import { BatchUpdateCablesRequest } from './bulkedit.models';

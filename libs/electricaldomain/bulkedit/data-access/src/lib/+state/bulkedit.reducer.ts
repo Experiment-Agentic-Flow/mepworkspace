@@ -107,21 +107,6 @@ const reducer = createReducer(
     ),
   })),
 
-  // Invalidate cached row options — forces next dropdown open to wait for fresh API data
-  on(BulkEditActions.invalidateRowOptions, (state, { cableId }) => ({
-    ...state,
-    rowOptions: {
-      ...state.rowOptions,
-      [cableId]: {
-        cableId,
-        stateHash: null,
-        options: null,
-        loading: false,
-        error: null,
-      },
-    },
-  })),
-
   // Batch update: replace each cable's state with the server response
   on(BulkEditActions.batchUpdateCablesSuccess, (state, { response }) => {
     const updatedCables = state.bulkCables.map((cable) => {

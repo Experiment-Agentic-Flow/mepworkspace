@@ -57,13 +57,6 @@ export class BulkEditFacade {
   }
 
   /**
-   * Invalidates cached row options so the next dropdown open triggers a fresh API call.
-   */
-  invalidateRowOptions(cableId: string): void {
-    this.store.dispatch(BulkEditActions.invalidateRowOptions({ cableId }));
-  }
-
-  /**
    * Sends a batch-update PATCH for the given cables with the specified patch.
    * @param cables The pre-edit ViewCable bodies (before the user's change).
    */

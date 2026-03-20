@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, computed, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal, effect, untracked } from '@angular/core';
+import { Component, inject, OnInit, computed, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -30,6 +30,14 @@ export class BulkEditCableComponent implements OnInit {
 
   // Currently selected row's cable ID
   selectedCableId = signal<string | null>(null);
+
+  // Track selected row keys for multi-edit propagation
+  selectedRowKeys = signal<string[]>([]);
+
+  /**
+   * Columns that support multi-edit propagation to other selected rows.
+   */
+  private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'length', 'temperature'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -169,9 +177,9 @@ export class BulkEditCableComponent implements OnInit {
       showScrollbar: 'onHover',
     },
     width: '90%',
-    onRowUpdated: (event) => this.onRowUpdated(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
+    onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
 
   ngOnInit(): void {
@@ -179,6 +187,11 @@ export class BulkEditCableComponent implements OnInit {
     if (projectId) {
       this.bulkEditFacade.getBulkCables(projectId);
     }
+  }
+
+  onSelectionChanged(event: any): void {
+    const keys = (event.selectedRowKeys ?? []) as string[];
+    this.selectedRowKeys.set(keys);
   }
 
   onRowClicked(event: RowClickEvent): void {
@@ -236,13 +249,10 @@ export class BulkEditCableComponent implements OnInit {
     }
   }
 
-  onRowUpdated(event: any): void {
-    console.log('Column edited:', event);
-  }
-
   /**
    * Fired before a cell edit is committed. Maps grid field changes
    * to a ViewCablePatch and calls the batch update endpoint.
+   * Also propagates changes to other selected rows if multi-edit applies.
    */
   onRowUpdating(event: any): void {
     const cableId = event.key as string;
@@ -292,13 +302,13 @@ export class BulkEditCableComponent implements OnInit {
 
     // Name
     if ('name' in newData) {
-      patch.name = newData.name;
+      // No need to patch the name using the batchUpdateCables endpoint (Step 1 is sufficient)
       localChanges['name'] = newData.name;
     }
 
     // Description
     if ('description' in newData) {
-      patch.description = newData.description;
+      // No need to patch the description using the batchUpdateCables endpoint (Step 1 is sufficient)
       localChanges['description'] = newData.description;
     }
 
@@ -312,29 +322,70 @@ export class BulkEditCableComponent implements OnInit {
       };
     }
 
-    // Only proceed if there's actually a patch to send
-    if (Object.keys(patch).length === 0) return;
-
-    // 1. Optimistic local update so the grid reflects the change immediately
+    // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
     }
 
-    // 2. Invalidate cached options for affected dropdowns
-    const fieldsAffectingOptions = ['cableTypeId', 'installationMethodId'];
-    const changedFieldAffectingOptions = fieldsAffectingOptions.some((f) => f in newData);
-    if (changedFieldAffectingOptions) {
-      this.bulkEditFacade.invalidateRowOptions(cableId);
-    }
+    // Step 2. Determine which multi-edit column was changed
+    const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
+    const selectedKeys = this.selectedRowKeys();
+    const isMultiEdit = changedMultiEditColumn
+      && selectedKeys.includes(cableId)
+      && selectedKeys.length > 1;
 
-    // 3. Call the batch update endpoint with the PRE-EDIT cable
-    //    The patch contains only the new values; the cable body has the original state
+    // Step 3. Collect all cable IDs and their pre-edit ViewCables for the batch update
+    const allAffectedCableIds: string[] = [cableId];
+    const allPreEditViewCables: ViewCable[] = preEditViewCable ? [preEditViewCable] : [];
+
     const fieldsToAvoidForBatchUpdate = ['name', 'description'];
     const changedFieldToAvoidForBatchUpdate = fieldsToAvoidForBatchUpdate.some((f) => f in newData);
-    if (!changedFieldToAvoidForBatchUpdate) {
+
+    if (isMultiEdit) {
+      const otherSelectedKeys = selectedKeys.filter((key) => key !== cableId);
+      // Step 4. Propagate optimistic local changes to other selected rows
+      for (const otherKey of otherSelectedKeys) {
+        if (!changedFieldToAvoidForBatchUpdate) {
+          const otherCable = this.bulkCablesSignal().find((c) => c.id === otherKey);
+          if (!otherCable) continue;
+
+          // Capture pre-edit state before optimistic update
+          const otherPreEdit = this.stripDisplayProperties(otherCable);
+          if (otherPreEdit) {
+            allPreEditViewCables.push(otherPreEdit);
+          }
+          allAffectedCableIds.push(otherKey);
+        }
+        else {
+          // Build local changes for the other row using the same patch values
+          const otherLocalChanges: Record<string, any> = {};
+
+          // Name
+          if ('name' in newData) {
+            otherLocalChanges['name'] = newData.name;
+          }
+        
+          // Description
+          if ('description' in newData) {
+            otherLocalChanges['description'] = newData.description;
+          }
+
+          // Step 4.1. Optimistic local update so the grid reflects the change immediately
+          if (Object.keys(otherLocalChanges).length > 0) {
+            this.bulkEditFacade.updateBulkCableRow(otherKey, otherLocalChanges);
+          }
+        }
+      }
+    }
+
+    // Only proceed if there's actually a patch to send
+    if (Object.keys(patch).length === 0) return;
+
+    // 5. Call the batch update endpoint with ALL affected cables
+    if (!changedFieldToAvoidForBatchUpdate && allPreEditViewCables.length > 0) {
       this.bulkEditFacade.batchUpdateCables(
         this.projectId,
-        preEditViewCable ? [preEditViewCable] : [],
+        allPreEditViewCables,
         patch
       );
     }
