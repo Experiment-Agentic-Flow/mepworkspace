@@ -227,7 +227,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
               if(wbsItem?.id && i=== wbsItem.wbsType.wbsHierarchyId) {
                 patch.replace('WorkBreakDownIds/' + wbsItem.wbsType.code, '');
                 if (patch.items.length > 0) {
-                  this.assembliesFacade.updateAssembly(this.assemblyData.id, patch);
+                  this.assembliesFacade.updateAssembly(this.assemblyToEdit.id, patch);
                   delete this.assembly.wbsItemsByCode[wbsItem.wbsType.code];
                 }
               }
@@ -248,7 +248,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     return FormulaMetaData.getIconInfo(item.formulaDefinition, item.formulaMetaData);
   };
 
-  public get assemblyData(): Assembly {
+  public get assemblyToEdit(): Assembly {
     return this.assembly ? this.assembly : undefined;
   }
 
