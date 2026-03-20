@@ -2122,6 +2122,8 @@
     "updatingItems": "Failed to update items",
     "creatingItems": "Failed to create items",
     "deletingItems": "Failed to delete items",
+    "creatingWbsItems": "Failed to create {{count}} WBS items",
+    "creatingWbsHierarchies": "Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "Failed to create, update, and or delete items",
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",

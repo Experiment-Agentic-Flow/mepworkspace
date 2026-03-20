@@ -36,9 +36,6 @@ import { ModalAdapterIds } from '../modal-adapter-ids';
 // specifically for handling paste with the addition of pasting from a different estimate 
 
 export class EstimateItemsClipboard {
-  copySourceWbsHierarchies: CopySourceWbsHierarchy[] = [];
-  estimateViewRecManager: EstimateViewRecManager;
-
   constructor (
       private readonly wbsLoadSave: WbsLoadSaveService,
       private readonly transition: Transition,
@@ -48,14 +45,9 @@ export class EstimateItemsClipboard {
       private readonly snackbarService: SnackbarService,
       private readonly modalAdapters: ModalAdapter[]
   ) {
-    this.estimateViewRecManager = viewState.viewRecManager as EstimateViewRecManager;
   }
 
-  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
-    this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
-  }
-
-  showSnackbarHttpError(key: string, error: HttpErrorResponse) {
+  public showSnackbarHttpError(key: string, error: HttpErrorResponse) {
     let message = this.translation.translate(key);
     if (error.status) {
       message += ` ( ${error.status} ${error.statusText})`;
@@ -64,24 +56,18 @@ export class EstimateItemsClipboard {
     this.showSnackbar(message, SnackbarEntryMessageType.Error);
   }
 
-  batchAddCompleted(count: number) {
-    const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });        
-    this.showSnackbar(message);
-  }
-
-  pasteEstimateItems(estimateDest: Estimate, estimateSource: Estimate, clipboardEstimateItems: EstimateItem[], isRowCut: boolean) {
+  public pasteEstimateItems(estimateDest: Estimate, estimateSource: Estimate, clipboardEstimateItems: EstimateItem[], isRowCut: boolean) {
     const copyFromOtherEstimate = (estimateSource && estimateDest && estimateSource.id !== estimateDest.id);
 
     if (!copyFromOtherEstimate) {
-      const estimateItems = this.prepareItemsToPaste(estimateDest, clipboardEstimateItems, this.copySourceWbsHierarchies, isRowCut, undefined, false);
+      const estimateItems = this.prepareItemsToPaste(estimateDest, estimateSource, clipboardEstimateItems, [], isRowCut, undefined, false);
       this.addPastedItemsToEstimate(estimateDest, estimateItems, this.viewState);
     } else {
       let estSourceWbsHierarchies = estimateSource.wbsHierarchies.filter((wh) => wh.wbsTypeClient === WbsTypeClients.estimate && wh.clientId === estimateSource.id);
       let estDestWbsHierarchies = estimateDest.wbsHierarchies.filter((wh) => wh.wbsTypeClient === WbsTypeClients.estimate && wh.clientId === estimateDest.id);
-  
-      this.copySourceWbsHierarchies = this.getCopySourceWbsHierarchies(estimateSource, estimateDest, estSourceWbsHierarchies, estDestWbsHierarchies, clipboardEstimateItems);
+      let copySourceWbsHierarchies = this.getCopySourceWbsHierarchies(estimateSource, estimateDest, estSourceWbsHierarchies, estDestWbsHierarchies, clipboardEstimateItems);
 
-      const createWbsHierarchyDtos = this.getDestWbsHierarchyDtosToCreate(this.copySourceWbsHierarchies, estimateDest, clipboardEstimateItems);
+      const createWbsHierarchyDtos = this.getDestWbsHierarchyDtosToCreate(copySourceWbsHierarchies, estimateDest, clipboardEstimateItems);
 
       this.wbsLoadSave.batchAddWbsHierarchies(createWbsHierarchyDtos).subscribe({ 
         next: (resultWbsHierarchyDtos) => {
@@ -90,7 +76,7 @@ export class EstimateItemsClipboard {
             this.transition.loadNewWbsHierarchies (estimateDest, resultWbsHierarchies, EstimateItem.typeId);
             // re-read these from the estimate (they were updated by loadNewWbsHierarchies)
             estDestWbsHierarchies = estimateDest.wbsHierarchies.filter((wh) => wh.wbsTypeClient === WbsTypeClients.estimate && wh.clientId === estimateDest.id);
-            for (const copySourceWbsHierarchy of this.copySourceWbsHierarchies) {
+            for (const copySourceWbsHierarchy of copySourceWbsHierarchies) {
               if (copySourceWbsHierarchy.sourceWbsHierarchy && ! copySourceWbsHierarchy.destWbsHierarchy) {
                 copySourceWbsHierarchy.createdDestWbsHierarchy = true;
                 copySourceWbsHierarchy.destWbsHierarchy = estDestWbsHierarchies.find((wh) => wh.name === copySourceWbsHierarchy.sourceWbsHierarchy.name && wh.wbsTypeClient === WbsTypeClients.estimate && wh.clientId === estimateDest.id);
@@ -98,7 +84,7 @@ export class EstimateItemsClipboard {
             }
           }
 
-          const createWbsItems = this.getDestWbsItemsToCreate(this.copySourceWbsHierarchies, estimateDest);
+          const createWbsItems = this.getDestWbsItemsToCreate(copySourceWbsHierarchies, estimateDest);
           const wbsItemDtos = this.getWbsItemsAsDtos(createWbsItems);
           this.wbsLoadSave.batchAddWbsItems(wbsItemDtos).subscribe({ 
             next: (resultWbsItemDtos) => {
@@ -112,15 +98,15 @@ export class EstimateItemsClipboard {
                   }
                 }
                 
-                this.connectUnassignedItemsToExistingDestEstItems(estimateDest, this.copySourceWbsHierarchies);
+                this.connectUnassignedItemsToExistingDestEstItems(estimateDest, copySourceWbsHierarchies);
 
-                this.loadDestWbsItemConnections(this.copySourceWbsHierarchies);
+                this.loadDestWbsItemConnections(copySourceWbsHierarchies);
               }
 
-              const estimateItems = this.prepareItemsToPaste(estimateDest, clipboardEstimateItems, this.copySourceWbsHierarchies, isRowCut, undefined, false);
+              const estimateItems = this.prepareItemsToPaste(estimateDest, estimateSource, clipboardEstimateItems, copySourceWbsHierarchies, isRowCut, undefined, false);
               this.addPastedItemsToEstimate(estimateDest, estimateItems, this.viewState);
 
-              const misaligned = this.copySourceWbsHierarchies.filter((c) => c.misalignedLevels);
+              const misaligned = copySourceWbsHierarchies.filter((c) => c.misalignedLevels);
               if (misaligned.length) {
                 const wbsHierachyNames = misaligned.map((c) => c.sourceWbsHierarchy.name);
                 this.showCantCopyAllWbsHierarchiesModifyModal(wbsHierachyNames);
@@ -140,17 +126,27 @@ export class EstimateItemsClipboard {
   }
 
   // This was moved over from EstimateItemsSpreadsheetRowCellCommandExecuter, with upgrades for cross-estimate pastes via attachCopiedWbsItems()
-  public prepareItemsToPaste(estimate: Estimate, clipboardEstimateItems: EstimateItem[], copyWbsHierarchies: CopySourceWbsHierarchy[], isRowCut: boolean, pasteInsertParentItemId: string, copyAssemblyIds?: boolean): EstimateItem[] {
+  public prepareItemsToPaste(estimateDest: Estimate, estimateSource: Estimate, clipboardEstimateItems: EstimateItem[], copyWbsHierarchies: CopySourceWbsHierarchy[], isRowCut: boolean, pasteInsertParentItemId: string, copyAssemblyIds?: boolean): EstimateItem[] {
     const createdOn = new Date();
     const estimateItems: EstimateItem[] = [];
+
+    if (!estimateSource) {
+      estimateSource = estimateDest;
+    }
+
     // Entries are EstimateItem or EstimateItemParentHeader only
-    const allItems = isRowCut ? clipboardEstimateItems : estimate.estimateItems.getAll();
+    const allItems = isRowCut ? clipboardEstimateItems : estimateSource.estimateItems.getAll();
     const headerMembers: { [id: string]: [EstimateItem, boolean][] } = {};
 
     // MEPTW-2606: Clone assembly full or partial
     // 1. Find assembly headers and members
     const headers = clipboardEstimateItems.filter((ei) => ei.isAssemblyHeader) as EstimateItemParentHeader[];
     const members = clipboardEstimateItems.filter((ei) => ei.isAssemblyMember);
+
+    // if we find any members, make a new copy of the incoming array since we will remove things from that array
+    if (members.length) {
+      clipboardEstimateItems = [...clipboardEstimateItems];
+    }
 
     // 2. Find headers' members from estimate, but keep headers in clipboard
     headers.forEach((header) => {
@@ -178,6 +174,8 @@ export class EstimateItemsClipboard {
       .sort((a, b) => a.order - b.order)
       .forEach((entity: EstimateItem) => {
         if (entity.isAssemblyMember) {
+          // This is for the case where assembly members have been copied or cut without the assy header
+          // In that case, we will disconnect from the assembly when pasted.
           const member = entity.clone();
           this.attachCopiedWbsItems(member, entity, copyWbsHierarchies);
 
@@ -186,7 +184,7 @@ export class EstimateItemsClipboard {
             member.lastModifiedOn = createdOn;
           }
 
-          const parent = estimate.estimateItems.getById(member.parentItemId);
+          const parent = estimateSource.estimateItems.getById(member.parentItemId);
           if (parent) {
             if (parent.childItems) {
               parent.childItems.remove(member);
@@ -209,18 +207,18 @@ export class EstimateItemsClipboard {
           this.addItemToList(
             member,
             estimateItems,
-            estimate,
+            estimateDest,
             isRowCut
           );
         } else if (entity.isAssemblyHeader) {
+          // This is for the case where find an assembly header, so we will copy the header and members.
           const array = headerMembers[entity.id];
-
           // Add header if it has any members
           if (array.length) {
             const header = headers.mustFind((hdr) => hdr.id === entity.id);
             const assemblyHeaderId = header.assemblyHeaderId;
             const newHeader = header.clone();
-            newHeader.id = estimate.getNewRecordId();
+            newHeader.id = estimateDest.getNewRecordId();
             this.attachCopiedWbsItems(newHeader, header, copyWbsHierarchies);
 
             if (!isRowCut) {
@@ -235,7 +233,7 @@ export class EstimateItemsClipboard {
             this.addItemToList(
               newHeader,
               estimateItems,
-              estimate,
+              estimateDest,
               isRowCut
             );
 
@@ -248,7 +246,7 @@ export class EstimateItemsClipboard {
             // Add them
             marked.forEach((item) => {
               const newItem = item.clone();
-              newItem.id = estimate.getNewRecordId();
+              newItem.id = estimateDest.getNewRecordId();
               this.attachCopiedWbsItems(newItem, item, copyWbsHierarchies);
 
               if (!isRowCut) {
@@ -264,7 +262,7 @@ export class EstimateItemsClipboard {
               this.addItemToList(
                 newItem,
                 estimateItems,
-                estimate,
+                estimateDest,
                 isRowCut
               );
             });
@@ -274,7 +272,7 @@ export class EstimateItemsClipboard {
               (ei) => ei.isAssemblyFooter && ei.assemblyHeaderId === header.assemblyHeaderId
             );
             if (footer) {
-              const newFooter = new EstimateItemParentFooter(estimate, '');
+              const newFooter = new EstimateItemParentFooter(estimateDest, '');
               newHeader.estimateItemParentFooter = newFooter;
               newFooter.estimateItemParentHeader = newHeader;
 
@@ -282,10 +280,11 @@ export class EstimateItemsClipboard {
               newFooter.assemblyHeaderId = assemblyHeaderId;
               newFooter.parentItemId = newHeader.id;
               newFooter.afterIdsLoaded();              
-              this.addItemToList(newFooter, estimateItems, estimate);
+              this.addItemToList(newFooter, estimateItems, estimateDest);
             }
           }
         } else {
+          // this covers items that are not assembly headers and not assembly members
           const item = entity.clone();
           this.attachCopiedWbsItems(item, entity, copyWbsHierarchies); 
 
@@ -294,11 +293,20 @@ export class EstimateItemsClipboard {
             item.lastModifiedOn = createdOn;
           }
 
-          this.addItemToList(item, estimateItems, estimate);
+          this.addItemToList(item, estimateItems, estimateDest);
         }
       });
 
     return estimateItems;
+  }
+
+  private showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
+    this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
+  }
+
+  private batchAddCompleted(count: number) {
+    const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });        
+    this.showSnackbar(message);
   }
 
   private showCantCopyAllWbsHierarchiesModifyModal(wbsHierarchyNames: string[]) {
@@ -494,31 +502,31 @@ export class EstimateItemsClipboard {
 
   private addPastedItemsToEstimate(estimateDest: Estimate, estimateItems: EstimateItem[], viewState: ViewState) {
     let firstId;
-
+    let estimateViewRecManager = viewState.viewRecManager as EstimateViewRecManager;
     if (estimateItems.length) {
       firstId = estimateItems[0].id;
       EstimateDataSource.addEstimateItemsToEstimate(estimateDest, estimateItems);
 
-      if (this.estimateViewRecManager.estimateDataAccess) {
+      if (estimateViewRecManager.estimateDataAccess) {
         try {
-          this.estimateViewRecManager.estimateDataAccess.batchAddBegin();
-          this.undoRedoStack.startBlock(this.estimateViewRecManager.uiContext, ChangeType.Add, ChangeMethod.RowPaste);
+          estimateViewRecManager.estimateDataAccess.batchAddBegin();
+          this.undoRedoStack.startBlock(estimateViewRecManager.uiContext, ChangeType.Add, ChangeMethod.RowPaste);
           estimateItems.forEach((estimateItem) => {
             if (!estimateItem.isAssemblyFooter) {
-              this.estimateViewRecManager.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
+              estimateViewRecManager.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
               const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowPaste);
-              this.estimateViewRecManager.trackableChangeHappened(trackableChangeAdd);
+              estimateViewRecManager.trackableChangeHappened(trackableChangeAdd);
 
-              this.undoRedoStack.addChange(trackableChangeAdd, this.estimateViewRecManager.uiContext);
+              this.undoRedoStack.addChange(trackableChangeAdd, estimateViewRecManager.uiContext);
             }
           });
         } finally {
           this.undoRedoStack.endBlock();
-          this.estimateViewRecManager.estimateDataAccess.batchAddEnd((count: number) => this.batchAddCompleted(count));
+          estimateViewRecManager.estimateDataAccess.batchAddEnd((count: number) => this.batchAddCompleted(count));
           }          
         }
 
-      this.estimateViewRecManager.calculateTotalsPage();
+      estimateViewRecManager.calculateTotalsPage();
       viewState.gridDataHasChanged();
 
       // This will cause the new view to be built according to whatever the viewInfo says

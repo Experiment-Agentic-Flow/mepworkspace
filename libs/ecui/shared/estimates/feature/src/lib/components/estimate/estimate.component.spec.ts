@@ -773,6 +773,32 @@ describe('EstimateComponent', () => {
       expect(getByIdSpy).toHaveBeenCalledWith('2');
       expect((component as any).deleted).toBeTrue();
     });
+
+    it('should wbsItemsCreateFailed$', () => {
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsItemsFailed');
+      const failure: {wbsItems: WbsItem[], error: { error: { status: number}}} = { wbsItems: [], error: { error: { status: 404}} }
+      spyOnProperty(wbsLoadSaveStub, 'wbsItemsCreateFailed$').and.returnValue(of(failure) as any);
+      TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should wbsHierarchiesCreateFailed$', () => {
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsHierarchiesFailed');
+      const failure: {wbsHierarchies: WbsHierarchy[], error: { error: { status: number}}} = { wbsHierarchies: [], error: { error: { status: 404}} };
+      spyOnProperty(wbsLoadSaveStub, 'wbsHierarchiesCreateFailed$').and.returnValue(of(failure) as any);
+      TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should showServiceFailureSnackBar', () => {
+      const spy = spyOn(component, 'showSnackbar');
+      const translation = { translate: (key: string, params?: any) => key } as TranslocoService;
+      const httpErrorResponse = { status: 404 } as HttpErrorResponse;
+      component.showServiceFailureSnackBar(translation, "key", { count: 0}, httpErrorResponse);
+      expect(spy).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.key : httpStatus.404", SnackbarEntryMessageType.Error);
+    });  
   });
 
   it('should return combinedTotalItemChildrenCheck appropriately', () => {

@@ -66,6 +66,7 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
+  ErrorMessageUtils,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -611,7 +612,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
       if (update) {
         this.estimateWbsItemsChange.updateWbsItemInEstimate(this.estimate, update.wbsItem);
-        this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
 
         this.refreshOnWbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
       }
@@ -634,6 +634,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     });    
 
+    this.wbsLoadSave.wbsItemsCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+      if (result) {
+        const translocoParams = { count: result.wbsItems?.length };        
+        this.showServiceFailureSnackBar(this.translation, "creatingWbsItems", translocoParams, result.error);
+        this.wbsLoadSave.clearCreateWbsItemsFailed();      
+      }
+    });    
+
+    this.wbsLoadSave.wbsHierarchiesCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+      if (result) {
+        const translocoParams = { count: result.wbsHierarchies?.length };
+        this.showServiceFailureSnackBar(this.translation, "creatingWbsHierarchies", translocoParams, result.error);
+        this.wbsLoadSave.clearCreateWbsHierarchiesFailed();        
+      }
+    });    
     
     /* Commented out to avoid adding more code. Since changeTimerId will get change notifications from time to time, this and that will result in
        duplicate rows in change UI, which requires extra code to create TrackableChange w/ id before sending to backend
@@ -761,6 +776,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     ).subscribe((estimateItemIds: string[]) => {
       this.executeLoadHistoryFromService(estimateItemIds);
     });
+  }
+
+  showServiceFailureSnackBar(translation: TranslocoService, translocoKey: string, translocoParams: object, httpErrorResponse: HttpErrorResponse) {
+    let message = translation.translate("errorMessageForServiceFailures." + translocoKey, translocoParams);
+    if (httpErrorResponse?.status > 0) {
+      const httpErrorText = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(translation, httpErrorResponse);
+      if (httpErrorText) {
+        message += " : " + httpErrorText;
+      }
+    }
+
+    this.showSnackbar(message, SnackbarEntryMessageType.Error);    
   }
 
   wbsTypeOrHierarchyNameChanged(wbsTypeOrHierarchyId: string, newWbsName: string) {
