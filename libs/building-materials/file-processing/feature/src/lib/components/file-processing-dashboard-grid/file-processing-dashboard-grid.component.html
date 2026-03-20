@@ -32,7 +32,7 @@
 
     <dxo-summary>
       <dxi-group-item
-        column="ucc"
+        column="manufacturerUccNumber"
         summaryType="min"
         displayFormat="{0}"
         [showInGroupFooter]="false"
@@ -52,10 +52,10 @@
     <dxi-column dataField="fileNo" caption="Job No" [minWidth]="80" />
     <dxi-column dataField="fileName" caption="File Name" />
     <dxi-column dataField="manufacturerName" caption="Manufacturer" />
-    <dxi-column dataField="ucc" caption="UCC" />
+    <dxi-column dataField="manufacturerUccNumber" caption="UCC" />
     <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
     <div *dxTemplate="let cell of 'statusTemplate'">
-      <div [id]="'file-name-' + cell.data.id" [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
+      <div [id]="'file-name-' + cell.data.fileId" [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
         <modus-wc-icon
           size="xs"
           custom-class="status-icon mr-1"
@@ -70,7 +70,7 @@
       </div>
       <dx-tooltip
         class="active-step-tooltip"
-        [target]="'#file-name-' + cell.data.id"
+        [target]="'#file-name-' + cell.data.fileId"
         showEvent="mouseenter"
         hideEvent="mouseleave"
         [hideOnOutsideClick]="false"

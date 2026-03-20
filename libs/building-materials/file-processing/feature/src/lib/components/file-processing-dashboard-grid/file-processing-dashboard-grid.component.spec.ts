@@ -18,7 +18,7 @@ jest.mock('devextreme/ui/tooltip', () => {
 
 const makeJob = (status: FileJobStatus, overrides: Partial<FileJob> = {}): FileJob =>
   ({
-    id: 'job-1',
+    fileId: 'job-1',
     fileNo: 1,
     fileName: 'file.xlsx',
     manufacturerName: 'Acme',
@@ -28,7 +28,7 @@ const makeJob = (status: FileJobStatus, overrides: Partial<FileJob> = {}): FileJ
     updatedAt: '2026-01-01',
     uploadedBy: 'user@test.com',
     countries: [],
-    ucc: 'UCC-001',
+    manufacturerUccNumber: null,
     uploadedAt: '2026-01-01',
     assignedTo: 'user@test.com',
     ...overrides,

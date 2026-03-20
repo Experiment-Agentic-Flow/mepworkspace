@@ -12,7 +12,8 @@ import {
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import { FileMetadata, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import * as moment from 'moment';
 import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploaded-file-metadata.component';
 
 @Component({
@@ -59,10 +60,8 @@ export class UploadFileModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.fileProcessingFacade.getManufacturers();
-
     this.fileProcessingFacade.saveFileMetadataSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
-      this.showSuccessMessage(`${res.metadata.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
+      this.showSuccessMessage(`${res.response.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
       this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
       this.closeModal();
     });
@@ -104,12 +103,17 @@ export class UploadFileModalComponent implements OnInit {
   }
 
   onCancelUpload(): void {
+    this.fileProcessingFacade.cancelUpload();
     this.selectedFile.set(null);
   }
 
   onFileDelete(): void {
-    this.fileProcessingFacade.deleteFile(this.selectedFile()?.name);
+    this.fileProcessingFacade.deleteFile();
     this.onCancelUpload();
+  }
+
+  onManufacturerSearch(searchText: string): void {
+    this.fileProcessingFacade.getManufacturers(searchText);
   }
 
   closeDiscardModal(): void {
@@ -129,10 +133,10 @@ export class UploadFileModalComponent implements OnInit {
     if (!form) return;
     form.markAllAsTouched();
     if (form.valid) {
-      this.fileProcessingFacade.saveFileMetadata({
-        ...form.value,
-        fileName: this.selectedFile()?.name,
-      });
+      const rawValue = form.getRawValue() as FileMetadata;
+      const isoDate = moment.utc(rawValue.priceEffectiveAt, 'MM/DD/YYYY').format('YYYY-MM-DD[T]HH:mm:ss[Z]');
+      const metadata: FileMetadata = { ...rawValue, priceEffectiveAt: isoDate };
+      this.fileProcessingFacade.saveFileMetadata(metadata);
     }
   }
 
