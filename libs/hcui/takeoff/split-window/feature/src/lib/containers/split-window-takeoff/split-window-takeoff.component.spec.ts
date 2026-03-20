@@ -9,8 +9,8 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
-import { signal, provideZoneChangeDetection } from '@angular/core';
-import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
+import { SplitWindowDrawingFacade, SplitWindowTakeoffFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
@@ -22,7 +22,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 
@@ -34,6 +34,8 @@ describe('SplitWindowTakeoffComponent', () => {
   let estimateTakeoffApi: EstimateTakeoffApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
+  let splitWindowTakeoffFacade: SplitWindowTakeoffFacade;
+  let isScaleChangeInProgressSignal: WritableSignal<boolean>;
   let stateService: PrimaryDrawingStateService;
   let authenticateApi: AuthenticateApi;
   let customItemsTakeoffApi: CustomItemsTakeoffApi;
@@ -47,6 +49,12 @@ describe('SplitWindowTakeoffComponent', () => {
       isWindowDrawingLoaded: boolean;
     }>();
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new Subject<boolean>();
+
+    isScaleChangeInProgressSignal = signal(false);
+
+    splitWindowTakeoffFacade = MockService(SplitWindowTakeoffFacade, {
+      isScaleChangeInProgress: isScaleChangeInProgressSignal,
+    });
 
     stateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(stateService);
@@ -63,7 +71,6 @@ describe('SplitWindowTakeoffComponent', () => {
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
-      isChangeScaleInProgress: signal(false),
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
@@ -91,13 +98,14 @@ describe('SplitWindowTakeoffComponent', () => {
       imports: [RouterModule.forRoot([])],
       providers: [
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
+        { provide: SplitWindowTakeoffFacade, useValue: splitWindowTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: PrimaryDrawingStateService, useValue: stateService },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: CustomItemsTakeoffApi, useValue: customItemsTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -122,13 +130,10 @@ describe('SplitWindowTakeoffComponent', () => {
     it('should call createTakeoffHubConnection estimate id and user id', () => {
       stateService.selectedEstimateId$ = of('selectEstimateId');
       authenticateApi.userId$ = of('userId');
-      const transactionId = 'transactionId';
 
       const fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
-      fixture.componentInstance['transactionId'] = transactionId;
+      const transactionId = fixture.componentInstance['transactionId'];
       fixture.detectChanges();
-
-      component.ngOnInit();
 
       expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
         'selectEstimateId',
@@ -185,9 +190,20 @@ describe('SplitWindowTakeoffComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should disconnect takeoff hub', () => {
-      component.ngOnDestroy();
+      stateService.selectedEstimateId$ = of('selectEstimateId');
+      authenticateApi.userId$ = of('userId');
 
-      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalled();
+      const fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
+      const transactionId = fixture.componentInstance['transactionId'];
+      fixture.detectChanges();
+
+      fixture.componentInstance.ngOnDestroy();
+
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith(
+        'selectEstimateId',
+        'userId',
+        transactionId
+      );
     });
 
     it('should call combine primary drawing', () => {
@@ -299,7 +315,12 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     it('should show spinner when scale change is in progress', () => {
-      takeoffOrchestratorApi.isChangeScaleInProgress = signal(true);
+      (
+        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+          isWindowDrawingLoaded: boolean;
+        }>
+      ).next({ isWindowDrawingLoaded: true });
+      isScaleChangeInProgressSignal.set(true);
 
       fixture.detectChanges();
 
