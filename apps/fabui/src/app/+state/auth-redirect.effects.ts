@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, tap } from 'rxjs/operators';
 
@@ -21,7 +22,7 @@ export class AuthRedirectEffects {
   loginSuccessRedirect$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.SetToken, MepAuthenticateActionTypes.LoginIsValid),
+        ofType(LicenseActions.loadLicenseSuccess),
         tap(() => {
           // Detached BOM window must stay on its route; do not apply global auth redirects.
           if (this.isDetachedBomRoute()) {
