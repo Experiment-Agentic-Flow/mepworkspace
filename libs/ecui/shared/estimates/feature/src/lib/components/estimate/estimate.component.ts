@@ -1521,7 +1521,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
   ) {
-
     // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
 
