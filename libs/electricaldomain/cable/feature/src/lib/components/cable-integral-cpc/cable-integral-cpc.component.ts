@@ -36,6 +36,6 @@ export class CableIntegralCpcComponent {
     this.cableFacade.updateIntegralCpc(integralCpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
       ComponentId: this.cableFacade.cableIdSignal(),
-      IsChecked: isChecked });
+      IsIntegralSelected: isChecked });
   }
 }

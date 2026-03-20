@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FloatingToolbarItem } from '../component-interfaces';
-import { ModusWcFloatingToolbarComponent } from './floating-toolbar.component';
+import { ModusWcFloatingToolbarComponent, MOBILE_BREAKPOINT } from './floating-toolbar.component';
 
 describe('ModusWcFloatingToolbarComponent', () => {
   let component: ModusWcFloatingToolbarComponent;
@@ -25,6 +25,10 @@ describe('ModusWcFloatingToolbarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should re-export the mobile breakpoint constant', () => {
+    expect(MOBILE_BREAKPOINT).toBe(768);
   });
 
   describe('Input Signals', () => {

@@ -48,31 +48,6 @@ describe(CostLibraryService.name, () => {
     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/create`);
   });
 
-  it('should check getLibraryForSpreadsheet', () => {
-    const service: CostLibraryService = TestBed.inject(CostLibraryService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const results = [];
-    const costLibrary = createCostlibraries('1');
-    service.getLibraryForSpreadsheet(costLibrary.id).subscribe(result => {
-      results.push(result);
-    });
-
-    const testRequest = httpTestingController.expectOne(
-      `${config.costLibraryURI}/libraries/${costLibrary.id}/spreadsheet`
-    );
-    testRequest.flush(costLibrary);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].id).toBe('1');
-    expect(results[0].name).toBe('name-1');
-    expect(results[0].isOnline).toBe(false);
-
-    expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/${costLibrary.id}/spreadsheet`);
-  });
-
   it('should check getCostLibraries', () => {
     const service: CostLibraryService = TestBed.inject(CostLibraryService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

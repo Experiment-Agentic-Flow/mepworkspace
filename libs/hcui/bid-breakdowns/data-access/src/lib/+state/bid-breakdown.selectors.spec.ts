@@ -19,15 +19,15 @@ describe('BidBreakdown Selectors', () => {
     };
   });
 
-  describe('getLoaded', () => {
+  describe('getBidBreakdownDefinitionsLoaded', () => {
     it('should return false when not loaded', () => {
-      const result = bidBreakdownQuery.getLoaded(storeState);
+      const result = bidBreakdownQuery.getBidBreakdownDefinitionsLoaded(storeState);
       expect(result).toBe(false);
     });
 
     it('should return true when loaded', () => {
-      initialState.loaded = true;
-      const result = bidBreakdownQuery.getLoaded(storeState);
+      initialState.bidBreakdownDefinitionsLoaded = true;
+      const result = bidBreakdownQuery.getBidBreakdownDefinitionsLoaded(storeState);
       expect(result).toBe(true);
     });
   });
@@ -49,7 +49,7 @@ describe('BidBreakdown Selectors', () => {
         },
       ];
       initialState.bidBreakdownDefinitions = mockBidBreakdowns;
-      initialState.loaded = true;
+      initialState.bidBreakdownDefinitionsLoaded = true;
       const result = bidBreakdownQuery.getBidBreakdownDefinitions(storeState);
       expect(result).toEqual(mockBidBreakdowns);
     });

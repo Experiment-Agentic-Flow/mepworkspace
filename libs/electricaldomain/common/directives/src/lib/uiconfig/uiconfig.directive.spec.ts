@@ -10,6 +10,10 @@ import { of } from 'rxjs';
 import { UiConfigReaderService } from '../services/uiconfigreader.services';
 import { UiconfigDirective } from './uiconfig.directive';
 
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
 export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<ProviderUiConfig>(s => ({
   client: s,
   loader: import(`./../../assets/i18n/uiConfig/${s}.json`)

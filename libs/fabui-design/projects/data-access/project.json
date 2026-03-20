@@ -9,9 +9,17 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui-design/projects/data-access/jest.config.ts"
+        "jestConfig": "libs/fabui-design/projects/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui-design/projects/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-design-projects-data-access"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/fabui-design/projects/data-access/**/*.ts"]
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { environment } from 'apps/fabui-design/src/environments/environment';
+import { Inject, Injectable } from '@angular/core';
+import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
 import { delay, map, Observable, of } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
@@ -15,9 +15,49 @@ export interface ProjectAggregateStats {
   totalAvgCompletion: number;
 }
 
+interface PicklistItemDto {
+  value: string;
+  displayName: string;
+}
+
+interface PicklistTypeDto {
+  name: string;
+  items: PicklistItemDto[];
+}
+
+interface PicklistsResponseDto {
+  picklistTypes: PicklistTypeDto[];
+}
+
+interface ProjectsSearchResponseDto {
+  projects: Project[];
+  pagination: {
+    totalCount: number;
+  };
+  stats?: ProjectAggregateStats;
+}
+
+type ProjectDateField =
+  | 'startDate'
+  | 'endDate'
+  | 'estimatedCompletion'
+  | 'actualCompletion'
+  | 'contractStartDate'
+  | 'contractEndDate'
+  | 'fabricationStart'
+  | 'fabricationEnd'
+  | 'assemblyStart'
+  | 'assemblyEnd'
+  | 'qaStart'
+  | 'qaEnd'
+  | 'targetShippingDate'
+  | 'createdAt'
+  | 'lastModifiedAt';
+
 @Injectable({ providedIn: 'root' })
 export class DataAccessService {
   constructor(
+    @Inject(FABUI_DESIGN_CORSA_API_URI) private corsaApiUri: string,
     private dataAccessFacade: DataAccessFacade,
     private httpClient: HttpClient
   ) {}
@@ -30,13 +70,13 @@ export class DataAccessService {
   > {
     const params = new URLSearchParams();
     listNames.forEach((name) => params.append('list', name));
-    const url = `${environment.corsaURI}/picklists?${params.toString()}`;
-    return this.httpClient.get<any>(url).pipe(
+    const url = `${this.corsaApiUri}/picklists?${params.toString()}`;
+    return this.httpClient.get<PicklistsResponseDto>(url).pipe(
       map((result) => {
         const picklistTypes = result.picklistTypes;
-        const lists = picklistTypes.map((type: any) => ({
+        const lists = picklistTypes.map((type) => ({
           listName: type.name,
-          list: type.items.map((item: any) => ({
+          list: type.items.map((item) => ({
             key: item.value,
             value: item.displayName,
           })),
@@ -96,11 +136,11 @@ export class DataAccessService {
           sortOrder: 'asc',
         },
       };
-      return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+      return this.httpClient.post<ProjectsSearchResponseDto>(`${this.corsaApiUri}/project/search`, searchParams).pipe(
         map((result) => {
           const pagination = result.pagination;
           return {
-            projects: result.projects as Project[],
+            projects: result.projects,
             totalCount: pagination.totalCount,
             stats: result.stats || {
               totalActiveProjects: 0,
@@ -217,7 +257,7 @@ export class DataAccessService {
       // console.log('\nMockDataMode mode disabled - calling real create endpoint');
       // console.log('projectData =', projectData);
       // console.log('project =', validProject);
-      return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+      return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
     }
   }
 
@@ -230,7 +270,7 @@ export class DataAccessService {
     } else {
       // console.log('\nMockDataMode mode disabled - calling real delete endpoint');
       // console.log('project =', project);
-      return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+      return this.httpClient.delete<Project>(`${this.corsaApiUri}/project/${project.id}`);
     }
   }
 
@@ -245,7 +285,7 @@ export class DataAccessService {
     delete projectData.locationRegion;
 
     // Ensure all date fields are in ISO 8601 format for API consistency
-    const dateFields: (keyof Project)[] = [
+    const dateFields: ProjectDateField[] = [
       'startDate',
       'endDate',
       'estimatedCompletion',
@@ -262,22 +302,23 @@ export class DataAccessService {
       'createdAt',
       'lastModifiedAt',
     ];
+    const dateProjectData = projectData as Partial<Record<ProjectDateField, string | Date>>;
 
     dateFields.forEach((field) => {
-      const value = projectData[field];
+      const value = dateProjectData[field];
       if (value) {
         // If it's a Date object, convert to ISO string
         if (value instanceof Date) {
-          (projectData[field] as any) = value.toISOString();
+          dateProjectData[field] = value.toISOString();
         }
         // If it's a string, validate and normalize to ISO format
         else if (typeof value === 'string') {
           const parsed = new Date(value);
           if (!isNaN(parsed.getTime())) {
-            (projectData[field] as any) = parsed.toISOString();
+            dateProjectData[field] = parsed.toISOString();
           } else {
             console.warn(`Invalid date value for ${field}:`, value);
-            delete projectData[field];
+            delete dateProjectData[field];
           }
         }
       }

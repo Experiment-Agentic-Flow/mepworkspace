@@ -5,6 +5,8 @@
     "netPriceUserIconTooltip": "Prix net défini par l'utilisateur",
     "laborUserIconTooltip": "Travail défini par l'utilisateur",
     "netPriceReadOnlyTooltip": "La modification du prix net des désignations n'est prise en charge que pour les désignations basées sur le nombre.",
-    "laborReadOnlyTooltip": "La modification de la main-d'œuvre par désignation n'est prise en charge que pour les désignations basées sur le nombre."
+    "laborReadOnlyTooltip": "La modification de la main-d'œuvre par désignation n'est prise en charge que pour les désignations basées sur le nombre.",
+    "missingPriceTooltip": "Le prix est manquant.",
+    "missingLaborTooltip": "La main-d'œuvre est manquante"
   }
 }

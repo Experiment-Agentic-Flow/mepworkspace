@@ -4,6 +4,7 @@ import {
   AiDrawing,
   AiScheduleItem,
   Count,
+  CreateAISymbolsRequest,
   Match,
   MatchSelection,
   PatternSearchArea,
@@ -50,6 +51,7 @@ export class AutocountFacade {
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
+  AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
 
@@ -214,15 +216,22 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
   }
 
-   runAIForSelectedDrawingsV2(estimateId: string, drawingsUrls: AiDrawing[], categories: string[], scheduleItems: AiScheduleItem[]) {
-    this.store.dispatch(AutocountActions.runAIForSelectedDrawingsV2({ estimateId, drawingsUrls, categories, scheduleItems }));
+  runAIForSelectedDrawingsV2(
+    estimateId: string,
+    drawingsUrls: AiDrawing[],
+    categories: string[],
+    scheduleItems: AiScheduleItem[]
+  ) {
+    this.store.dispatch(
+      AutocountActions.runAIForSelectedDrawingsV2({ estimateId, drawingsUrls, categories, scheduleItems })
+    );
   }
 
-  defineAISymbolRequest(area: PatternSearchArea) {
-    this.store.dispatch(AutocountActions.defineAISymbolRequest(area));
+  createAISymbols(createAISymbolsRequest: CreateAISymbolsRequest) {
+    this.store.dispatch(AutocountActions.createAISymbols({ createAISymbolsRequest }));
   }
 
-  drawAISymbolRequest() {
-    this.store.dispatch(AutocountActions.drawAISymbolRequest());
+  loadAISymbols() {
+    this.store.dispatch(AutocountActions.loadAISymbols());
   }
 }

@@ -176,7 +176,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     linkedViewService = MockService(LinkedViewService, {
       get linkingProgress$() {
-        return of(LinkedViewStep.notStarted);
+        return of(undefined);
       },
     });
     spyOnAllFunctions(linkedViewService);
@@ -748,7 +748,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -789,7 +789,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -803,7 +803,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
         createComponent();
         component.isScaleSet = true;
@@ -830,7 +830,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -855,7 +855,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
       component.isBottomPanelOpen = true;
@@ -874,44 +874,38 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     [
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: true },
+      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
@@ -1107,6 +1101,22 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Assemblies);
     });
 
+    it('should show designations takeoff component on bottom panel when Designations tab is clicked', () => {
+      component.setActiveContainer(TakeoffContainerType.Designations);
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Designations);
+    });
+
+    it('should show specialized takeoff component on bottom panel when Specialized tab is clicked', () => {
+      component.setActiveContainer(TakeoffContainerType.Specialized);
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Specialized);
+    });
+
     it('should set isBottomPanelVisible on true when toolbar item changes and isBottomPanelVisible is false', () => {
       component.isBottomPanelVisible.set(false);
       component.closeAndDisableBottomPanel();
@@ -1140,8 +1150,11 @@ describe('GraphicalTakeoffComponent', () => {
       { containerType: TakeoffContainerType.Library, toolbarOption: ToolbarOptions.Search },
       { containerType: TakeoffContainerType.Favorites, toolbarOption: ToolbarOptions.Favorites },
       { containerType: TakeoffContainerType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
+      { containerType: TakeoffContainerType.Assemblies, toolbarOption: ToolbarOptions.Assemblies },
       { containerType: TakeoffContainerType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
       { containerType: TakeoffContainerType.Recommended, toolbarOption: ToolbarOptions.Recommended },
+      { containerType: TakeoffContainerType.Designations, toolbarOption: ToolbarOptions.Designations },
+      { containerType: TakeoffContainerType.Specialized, toolbarOption: ToolbarOptions.Specialized },
     ].forEach(({ containerType, toolbarOption }) => {
       it('should set the activeContainer correctly when calling openAndEnableBottomPanel', () => {
         createComponent();
@@ -2025,14 +2038,12 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
       [
-        { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
-        { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
+        { linkedViewStep: LinkedViewStep.addingFirstLink, expectedResults: [true, false] },
+        { linkedViewStep: LinkedViewStep.addingSecondLink, expectedResults: [true, false] },
         { linkedViewStep: undefined, expectedResults: [false, true] },
       ].forEach((testCase) => {
         it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
-          const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+          const linkingProgress$ = new BehaviorSubject(undefined);
           jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(linkingProgress$);
 
           createComponent();
@@ -2298,11 +2309,13 @@ describe('GraphicalTakeoffComponent', () => {
         TakeoffContainerType.Assemblies,
         TakeoffContainerType.AuditTrail,
         TakeoffContainerType.CustomItem,
+        TakeoffContainerType.Designations,
         TakeoffContainerType.EstimateAssemblies,
         TakeoffContainerType.Favorites,
         TakeoffContainerType.HVAC,
         TakeoffContainerType.Library,
         TakeoffContainerType.Recommended,
+        TakeoffContainerType.Specialized,
       ].forEach((testCase) => {
         it(`should set the ${testCase} container`, () => {
           createComponent();

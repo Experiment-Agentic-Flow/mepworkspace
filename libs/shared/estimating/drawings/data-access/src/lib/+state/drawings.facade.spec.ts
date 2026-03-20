@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
   DocumentToConvert,
@@ -21,7 +21,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -55,8 +55,6 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -233,6 +231,30 @@ describe('DrawingsFacade', () => {
       subject.allActiveDrawings$.subscribe((drawings) => emits.push(drawings));
       expect(emits[0].length).toEqual(1);
       expect(emits[0]).toEqual(<Drawing[]>[{ id: 'id1', estimateId: 'estimate-id-1' }]);
+    });
+
+    it('should re-emit with the correct drawings when switching jobs (selectedEstimateId$ changes)', () => {
+      const selectedEstimateId$ = new BehaviorSubject<string>('job-a');
+      TestBed.overrideProvider(EstimatesApi, {
+        useValue: MockService(EstimatesApi, { selectedEstimateId$ }),
+      });
+
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, <Drawing[]>[{ id: 'id1', estimateId: 'job-a' }]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      const emits: Drawing[][] = [];
+
+      subject.allActiveDrawings$.subscribe((drawings) => emits.push(drawings));
+      expect(emits[0]).toEqual(<Drawing[]>[{ id: 'id1', estimateId: 'job-a' }]);
+
+      // drawings for job-b, but selectedEstimateId is still job-a
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, <Drawing[]>[{ id: 'id2', estimateId: 'job-b' }]);
+      store.refreshState();
+      expect(emits[1]).toEqual(<Drawing[]>[]);
+
+      selectedEstimateId$.next('job-b');
+      expect(emits[2]).toEqual(<Drawing[]>[{ id: 'id2', estimateId: 'job-b' }]);
     });
   });
 
@@ -1195,7 +1217,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(true);
     }));
 
-    it('should emit false when scaleChangeSuccess action is dispatched', fakeAsync(() => {
+    it('should emit false when DrawingCommands.syncScaleChange action is dispatched', fakeAsync(() => {
       const facade = TestBed.inject(DrawingsFacade);
 
       actions$.next(
@@ -1210,7 +1232,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(true);
 
       actions$.next(
-        scaleChangeSuccess({
+        DrawingCommands.syncScaleChange({
           drawingId: 'drawing-1',
           newScale: {} as Scale,
         })
@@ -1219,7 +1241,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(false);
     }));
 
-    it('should emit false when scaleChangeFailed action is dispatched', fakeAsync(() => {
+    it('should emit false when DrawingCommands.revertScaleChange action is dispatched', fakeAsync(() => {
       const facade = TestBed.inject(DrawingsFacade);
 
       actions$.next(
@@ -1234,7 +1256,7 @@ describe('DrawingsFacade', () => {
       expect(facade.isScaleChangeInProgress()).toEqual(true);
 
       actions$.next(
-        scaleChangeFailed({
+        DrawingCommands.revertScaleChange({
           drawingId: 'drawing-1',
         })
       );

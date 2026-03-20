@@ -1,1 +1,68 @@
-<router-outlet></router-outlet> <router-outlet name="aux"></router-outlet>
+@if (showLayout) {
+  <div class="layout-with-navbar">
+    <modus-wc-navbar [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
+      <div slot="start">
+        <img src="assets/images/navbar-logo.svg" alt="Admin Assist Logo" />
+      </div>
+
+      <div slot="end">
+        <div class="custom-user-icon" (click)="toggleProfileUserMenu()">
+          <modus-wc-avatar
+            alt="{{ userCard.avatarAlt }}"
+            imgSrc="{{ userCard.avatarSrc }}"
+            initials="{{ userCard.initials }}"
+            size="xs"
+            shape="circle"
+          >
+          </modus-wc-avatar>
+        </div>
+
+        <modus-wc-card class="custom-user-menu" bordered="true" [class.hidden]="!isProfileMenuOpen">
+          <div class="custom-user-menu-header">
+            <modus-wc-tooltip [content]="userCard.name" position="bottom">
+              <label class="user-name truncate-text">{{ userCard.name }}</label>
+            </modus-wc-tooltip>
+
+            <modus-wc-tooltip [content]="userCard.email" position="bottom">
+              <label class="user-email truncate-text">{{ userCard.email }}</label>
+            </modus-wc-tooltip>
+          </div>
+
+          <div class="logout-menu-item" (click)="onSignOutClick()">
+            <span>
+              <modus-wc-icon name="sign_out" size="16px"></modus-wc-icon>
+            </span>
+            <label class="logout-label">Sign Out</label>
+          </div>
+        </modus-wc-card>
+      </div>
+    </modus-wc-navbar>
+
+    <div class="main-content-row">
+      <modus-wc-side-navigation
+        class="side-navigation"
+        collapse-on-click-outside="true"
+        max-width="200px"
+        mode="push"
+        target-content=".page-content"
+        [expanded]="expanded"
+        (expandedChange)="onExpandedChange($event)"
+      >
+        <modus-wc-menu size="lg">
+          <modus-wc-menu-item
+            [ngClass]="{ 'custom-width': !expanded }"
+            [label]="expanded ? 'File Processing' : ''"
+            [selected]="selectedPath === BuildingMaterialsRoutes.FileProcessing"
+            (itemSelect)="onSelectMenu(BuildingMaterialsRoutes.FileProcessing)"
+          >
+            <modus-wc-icon slot="start-icon" name="briefcase"></modus-wc-icon>
+          </modus-wc-menu-item>
+        </modus-wc-menu>
+      </modus-wc-side-navigation>
+
+      <div class="page-content"><router-outlet></router-outlet> <router-outlet name="aux"></router-outlet></div>
+    </div>
+  </div>
+} @else {
+  <router-outlet></router-outlet>
+}

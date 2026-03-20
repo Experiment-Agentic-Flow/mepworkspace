@@ -1,4 +1,3 @@
-/* This makes the iframe take up full width and height of the page */
 #canvasContainer {
   width: 100%;
   height: 100%;
@@ -10,6 +9,13 @@
 
 #backgroundCanvas {
   background-color: #ffffff;
+}
+
+#canvasContainer,
+#annotationCanvas,
+#backgroundCanvas,
+#foregroundCanvas {
+  touch-action: none; /* Prevent default touch behaviors like scrolling and zooming */
 }
 
 #crosshair-h {

@@ -464,12 +464,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
             this.takeoffPanelFacade.takeoffPanelCancelled();
           }
 
-          if (
-            (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
-            (linkingProgress === undefined ||
-              linkingProgress === LinkedViewStep.notStarted ||
-              linkingProgress === LinkedViewStep.secondLinkAdded)
-          ) {
+          if ((this.isScaleSet || !selectedDrawing?.isDigitalDrawing) && !linkingProgress) {
             this.openAndEnableBottomPanel();
           } else {
             this.closeAndDisableBottomPanel();
@@ -625,6 +620,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         case TakeoffContainerType.CustomItem:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
           break;
+        case TakeoffContainerType.Assemblies:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Assemblies;
+          break;
         case TakeoffContainerType.EstimateAssemblies:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
           break;
@@ -633,6 +631,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           break;
         case TakeoffContainerType.Recommended:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
+          break;
+        case TakeoffContainerType.Designations:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Designations;
+          break;
+        case TakeoffContainerType.Specialized:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Specialized;
           break;
       }
     }
@@ -772,14 +776,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       ?.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((linkingProgress) => {
         switch (linkingProgress) {
-          case LinkedViewStep.notStarted:
-          case LinkedViewStep.secondLinkAdded:
-          case undefined:
-            this.openAndEnableBottomPanel();
-            break;
-          case LinkedViewStep.started:
-          case LinkedViewStep.firstLinkAdded:
+          case LinkedViewStep.addingFirstLink:
+          case LinkedViewStep.addingSecondLink:
             this.closeAndDisableBottomPanel();
+            break;
+          default:
+            this.openAndEnableBottomPanel();
             break;
         }
       });

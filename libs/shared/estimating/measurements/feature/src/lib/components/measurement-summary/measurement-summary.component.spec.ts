@@ -1,4 +1,4 @@
-import { ElementRef, Signal, signal, provideZoneChangeDetection } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection, Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -16,6 +16,7 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
@@ -38,6 +39,7 @@ describe('MeasurementSummaryComponent', () => {
   let measurementsFacade: MeasurementsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let userSettingsApi: UserSettingsApi;
+  let mepToastService: MepToastService;
 
   beforeEach(async () => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -67,6 +69,9 @@ describe('MeasurementSummaryComponent', () => {
       linkedSetting: (_key, defaultValue) => signal(defaultValue),
     });
 
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       imports: [
         MeasurementSummaryComponent,
@@ -85,6 +90,7 @@ describe('MeasurementSummaryComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsFacade, useValue: measurementsFacade },
+        { provide: MepToastService, useValue: mepToastService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
         provideZoneChangeDetection(),
@@ -832,6 +838,17 @@ describe('MeasurementSummaryComponent', () => {
       );
     });
 
+    it('should display a error toast if exportDataGrid throws an error', async () => {
+      const { comp } = setupDownload();
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockRejectedValue(new Error('Export failed'));
+
+      await comp.download();
+
+      expect(mepToastService.error).toHaveBeenCalledExactlyOnceWith(
+        'sharedAnnotations.measurementSummary.toast.errorNotification'
+      );
+    });
+
     it('should save file with estimate name and current date', async () => {
       const { comp, downloaded } = setupDownload();
       comp.download();
@@ -840,6 +857,9 @@ describe('MeasurementSummaryComponent', () => {
       expect(blob).toBeInstanceOf(Blob);
       expect(blob.type).toBe('application/octet-stream');
       expect(fileName).toMatch(/^Test Estimate_\d{8}\.xlsx$/);
+      expect(mepToastService.success).toHaveBeenCalledExactlyOnceWith(
+        'sharedAnnotations.measurementSummary.toast.completeMsg'
+      );
     });
 
     it('should detect band columns to determine header row count', async () => {
@@ -874,7 +894,7 @@ describe('MeasurementSummaryComponent', () => {
       jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
         const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
         capturedWorksheet = worksheet;
-        worksheet.addRow(['42', '0', 'text']);
+        worksheet.addRow(['42', '0']);
         return Promise.resolve(true);
       });
 
@@ -885,8 +905,58 @@ describe('MeasurementSummaryComponent', () => {
       expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(42);
       // '0' must NOT be skipped
       expect(capturedWorksheet.getRow(1).getCell(2).value).toBe(0);
-      // non-numeric strings stay as strings
-      expect(capturedWorksheet.getRow(1).getCell(3).value).toBe('text');
+    });
+
+    it('should not convert numeric string cell values to numbers when the string contains letters', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['1/2" EMT ON STL 2 #10']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe('1/2" EMT ON STL 2 #10');
+    });
+
+    it('should retain numbers as numbers', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow([6]);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(6);
+    });
+
+    it('should keep empty and whitespace-only strings as empty strings', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['', '   ']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe('');
+      expect(capturedWorksheet.getRow(1).getCell(2).value).toBe('');
     });
   });
 

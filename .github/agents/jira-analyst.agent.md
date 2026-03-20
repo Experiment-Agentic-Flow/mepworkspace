@@ -1,8 +1,8 @@
 ---
 name: Jira Analyst
 description: Produce a concise, verifiable Requirement Brief from a Jira ticket using MCP tools
-tools: ['execute/runInTerminal', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_search', 'agent']
-user-invokable: false
+tools: ['execute/runInTerminal', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_search', 'edit/createFile', 'edit/editFiles', 'search/textSearch', 'agent/runSubagent', 'vscode/runCommand']
+user-invocable: true
 disable-model-invocation: false
 handoffs:
   - label: Continue to Technical Research
@@ -140,7 +140,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
 - **Google Docs Extraction Failures**:
   - If Google Docs found but extraction fails (OAuth error, network issue, access denied):
     - Check if document is critical (referenced in description/acceptance criteria)
-    - If critical: **HARD STOP** and return blocker message (see Step 3.5)
+    - If critical: **HARD STOP** and return blocker message (see Step 4)
     - If non-critical: Log in Open Questions and proceed with partial brief
   - If OAuth credentials missing but docs detected:
     - **HARD STOP** and request credential configuration
@@ -165,5 +165,6 @@ Before returning Requirement Brief, verify:
 **If any validation gate fails**: Return blocker message with specific remediation steps. Do NOT generate incomplete Requirement Brief.
 
 ## Output Format
-- Markdown requirement brief, summary, checklist.
-- If blocked: Error message with remediation steps and hard stop indicator.
+- Markdown requirement brief (MUST save to file using `create_file` tool)
+- File location: `BRIEF-{JIRA_KEY}.md` (repository root only, no subdirectories)
+- Summary and checklist

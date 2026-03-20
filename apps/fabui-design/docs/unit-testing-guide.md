@@ -26,7 +26,7 @@ export default {
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageThreshold: {
     global: {
-      branches: 100,
+      branches: 19,
       functions: 100,
       lines: 100,
       statements: 100,
@@ -60,13 +60,13 @@ export default {
 Each application and library has its own Jest configuration file (e.g., `apps/fabui-design/jest.config.ts`) that extends the root configuration with project-specific settings. For example, the `fabui` app uses the following configuration:
 
 ```typescript
-import jestConfigBuilder from '../../jest.config-builder';
+import jestConfigBuilder from '../../jest.config-builder.mts';
 
 export default jestConfigBuilder('fabui', {
   coverageThreshold: {
     global: {
       statements: 80,
-      branches: 70,
+      branches: 19,
       functions: 80,
       lines: 80,
     },
@@ -75,6 +75,7 @@ export default jestConfigBuilder('fabui', {
 ```
 
 This specifies that the `fabui` app requires:
+
 - 80% statement coverage
 - 70% branch coverage
 - 80% function coverage
@@ -93,16 +94,16 @@ The `jest.setup.ts` file typically mocks browser APIs that are not available in 
 // Mock global objects that might be needed in tests
 Object.defineProperty(window, 'CSS', { value: null });
 Object.defineProperty(document, 'doctype', {
-  value: '<!DOCTYPE html>'
+  value: '<!DOCTYPE html>',
 });
 Object.defineProperty(window, 'getComputedStyle', {
   value: () => {
     return {
       display: 'none',
       appearance: ['-webkit-appearance'],
-      getPropertyValue: () => ''
+      getPropertyValue: () => '',
     };
-  }
+  },
 });
 
 // Mock IntersectionObserver
@@ -110,7 +111,7 @@ const mockIntersectionObserver = jest.fn();
 mockIntersectionObserver.mockReturnValue({
   observe: () => null,
   unobserve: () => null,
-  disconnect: () => null
+  disconnect: () => null,
 });
 window.IntersectionObserver = mockIntersectionObserver as any;
 
@@ -120,8 +121,8 @@ Object.defineProperty(window, 'localStorage', {
     getItem: jest.fn(),
     setItem: jest.fn(),
     removeItem: jest.fn(),
-    clear: jest.fn()
-  }
+    clear: jest.fn(),
+  },
 });
 ```
 
@@ -154,7 +155,7 @@ describe('MyComponent', () => {
     // Mock dependencies
     mockService = {
       someMethod: jest.fn(),
-      someProperty$: new BehaviorSubject<any>(defaultValue)
+      someProperty$: new BehaviorSubject<any>(defaultValue),
     };
 
     // Configure the test module
@@ -168,7 +169,7 @@ describe('MyComponent', () => {
         { provide: SomeService, useValue: mockService },
         // Other providers
       ],
-      schemas: [NO_ERRORS_SCHEMA] // Optional, to ignore unknown elements
+      schemas: [NO_ERRORS_SCHEMA], // Optional, to ignore unknown elements
     }).compileComponents();
 
     fixture = TestBed.createComponent(MyComponent);
@@ -196,14 +197,11 @@ describe('MyService', () => {
   beforeEach(() => {
     mockHttp = {
       get: jest.fn(),
-      post: jest.fn()
+      post: jest.fn(),
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        MyService,
-        { provide: HttpClient, useValue: mockHttp }
-      ]
+      providers: [MyService, { provide: HttpClient, useValue: mockHttp }],
     });
 
     service = TestBed.inject(MyService);

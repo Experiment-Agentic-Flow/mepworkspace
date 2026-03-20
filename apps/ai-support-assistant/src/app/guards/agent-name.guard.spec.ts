@@ -5,10 +5,12 @@ import { LoginOrchestrationStateService } from '../module-services/login-ochestr
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { signal } from '@angular/core';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 
 describe('AgentNameGuard', () => {
   let guard: AgentNameGuard;
+  let stateService: LoginOrchestrationStateService;
   beforeEach(() => {
 
 
@@ -28,6 +30,7 @@ describe('AgentNameGuard', () => {
       ],
     });
     guard = TestBed.inject(AgentNameGuard);
+    stateService = TestBed.inject(LoginOrchestrationStateService); // <-- add this
     guard.window = <any>{
       location: {
         _href: 'http://localhost/currentUrl',
@@ -76,4 +79,21 @@ describe('AgentNameGuard', () => {
     });
 
   });
+
+  describe('canActivate', () => {
+    it('should not set agent name when one already exists', () => {
+      const route = {
+        queryParams: { agentname: 'new-agent' },
+      } as unknown as ActivatedRouteSnapshot;
+
+      stateService.agentName.set('existing-agent');
+      const setSpy = jest.spyOn(stateService.agentName, 'set');
+
+      const result = guard.canActivate(route);
+
+      expect(result).toBe(true);
+      expect(setSpy).not.toHaveBeenCalled();
+    });
+  });
+
 });

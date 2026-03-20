@@ -3,7 +3,19 @@
   "ignorePatterns": ["!**/*"],
   "overrides": [
     {
+      "files": ["jest.config.ts"],
+      "parser": "@typescript-eslint/parser",
+      "parserOptions": {
+        "project": null,
+        "sourceType": "module"
+      },
+      "rules": {
+        "@nx/enforce-module-boundaries": "off"
+      }
+    },
+    {
       "files": ["*.ts"],
+      "excludedFiles": ["jest.config.ts"],
       "parserOptions": {
         "project": ["apps/fabui/tsconfig.*?.json"]
       },

@@ -25,8 +25,7 @@
   "nameRequired": "Naam is vereist",
   "duplicateName": "Voer een unieke naam in",
   "toast": {
-    "drawCustomSymbolPointToastContent": "Teken een rechthoek rond het grafische gebied dat u wilt gebruiken om een ​​aangepast symbool te maken",
-    "cancelButton": "Annuleren"
+    "drawCustomSymbolPointToastContent": "Teken een rechthoek rond het grafische gebied dat u wilt gebruiken om een ​​aangepast symbool te maken"
   },
   "noCompanySymbolsAddedMessage": "Er zijn geen bedrijfssymbolen toegevoegd",
   "createCustomSymbolsFromTakeoffPageMessage": "U kunt aangepaste symbolen aanmaken vanaf de Kwantificeren-pagina.",

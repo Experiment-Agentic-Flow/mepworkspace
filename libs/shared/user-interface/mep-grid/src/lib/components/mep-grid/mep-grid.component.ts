@@ -18,7 +18,7 @@ import {
   TemplateRef,
   ViewChild,
 } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -42,6 +42,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
+import { MepGridColumnContextMenuService } from '../../services/mep-grid-column-context-menu.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
 import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
@@ -114,7 +115,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService,
     private filterRowConfigurationService: FilterRowConfigurationService,
-    private customCellTemplateLoaderService: CustomCellTemplateLoaderService
+    private customCellTemplateLoaderService: CustomCellTemplateLoaderService,
+    private mepGridColumnContextMenuService: MepGridColumnContextMenuService
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
     this.itemCount = toSignal(this.itemCount$);
@@ -243,6 +245,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     //set up toolbar before loading the Group state
     this.prepareToolbar();
     this.loadColumnGroupingState();
+    this.setupColumnAutoFitOnSeparatorDblClick();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -457,7 +460,20 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onGridContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    if (this.gridOptions.showContextMenu) {
+      this.mepGridColumnContextMenuService.addMenuItems(e, this.gridOptions.showSortMenuItems);
+      // Mark context menu with custom class to add styling just for the grid's context menu without affecting other context menus in the application
+      this.markMepGridContextMenuOverlay();
+    }
     this.onContextMenuPreparing.emit(e);
+  }
+
+  private markMepGridContextMenuOverlay(): void {
+    requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLElement>('.dx-context-menu').forEach((el) => {
+        el.classList.add('mep-grid-context-menu');
+      });
+    });
   }
 
   onClearGridSelection() {
@@ -873,5 +889,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnDestroy(): void {
     this.destroyed$.next();
+  }
+
+  /** When context menu is enabled, double-clicking near a column separator auto-fits that column. */
+  private setupColumnAutoFitOnSeparatorDblClick(): void {
+    if (!this.gridOptions.showContextMenu) return;
+    this.mepGridColumnContextMenuService.setupColumnAutoFitOnSeparatorDblClick(
+      this.dxGridElementRef.nativeElement,
+      this.dxGrid.instance,
+      this.destroyed$
+    );
   }
 }

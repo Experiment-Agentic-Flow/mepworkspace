@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/livecount/message/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:livecount", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,15 +23,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/livecount/message/data-access/jest.config.ts"
+        "jestConfig": "libs/livecount/message/data-access/jest.config.ts",
+        "tsConfig": "libs/livecount/message/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-message-data-access"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:livecount", "type:data-access"]
+  }
 }

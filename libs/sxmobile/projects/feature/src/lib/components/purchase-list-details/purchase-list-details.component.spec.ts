@@ -184,7 +184,7 @@ describe('PurchaseListDetailsComponent', () => {
     });
 
     it('should set industrySwitcherVisible to true when more than one industry is available', () => {
-      const industries = ['Mechanical', 'Plumbing', 'Electrical'];
+      const industries = [IndustryType.M, IndustryType.P, IndustryType.E];
       const presetListsIndustries$ = new Subject<string[]>();
       projectsFacadeStub.presetListsIndustries$ = presetListsIndustries$.asObservable();
 
@@ -195,7 +195,7 @@ describe('PurchaseListDetailsComponent', () => {
     });
 
     it('should not set industrySwitcherVisible to true when only one industry is available', () => {
-      const industries = ['Plumbing'];
+      const industries = [IndustryType.P];
       const presetListsIndustries$ = new Subject<string[]>();
       projectsFacadeStub.presetListsIndustries$ = presetListsIndustries$.asObservable();
 

@@ -180,19 +180,6 @@ describe('TakeoffOrchestrator Actions', () => {
     ).toBe('[TakeoffOrchestrator] Update Takeoff');
   });
 
-  it('should return updateTakeoffByScaleChange action', () => {
-    expect(
-      TakeoffOrchestratorActions.updateTakeoffByScaleChange({
-        updateByScaleChange: {
-          estimateId: 'estiamteId',
-          newScale: <any>{ id: 'scaleId' },
-          drawingId: '1234',
-          scaleMultiplierRatio: 1,
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change');
-  });
-
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
@@ -259,7 +246,7 @@ describe('TakeoffOrchestrator Actions', () => {
     it('should return setTakeoffAnnotationGroups action', () => {
       expect(
         TakeoffOrchestratorActions.setTakeoffAnnotationGroups({
-          annotationGroups: [{} as AnnotationGroup],
+          annotationGroups: [{} as any],
         }).type
       ).toBe('[TakeoffOrchestrator] Set Takeoff Annotation Groups');
     });

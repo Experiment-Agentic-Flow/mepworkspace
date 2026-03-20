@@ -6,7 +6,7 @@
         <i class="modus-icons">menu</i>
       </button>
       <button class="logo-button" (click)="onLogoClick()" [attr.aria-label]="'layout.goToHome' | transloco">
-        <img src="assets/images/corsa-icon.svg" alt="" class="app-logo">
+        <span class="app-logo"></span>
         <span class="app-name">{{ 'layout.appName' | transloco }}</span>
       </button>
     </div>
@@ -152,5 +152,7 @@
       <router-outlet></router-outlet>
     </main>
   </div>
-</div>
 
+  <fabui-api-messages-modal></fabui-api-messages-modal>
+
+</div>

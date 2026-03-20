@@ -1,7 +1,7 @@
 import { CanActivateFn } from '@angular/router';
 
 const returnUrlStorageKey = 'fabui.returnUrl';
-const blockedRoutes = ['/login', '/logout', '/externalRedirect'];
+const blockedRoutes = ['/login', '/logout', '/externalRedirect', '/detached-bom'];
 
 export const canCaptureReturnUrl: CanActivateFn = (route, state) => {
   const url = state?.url;

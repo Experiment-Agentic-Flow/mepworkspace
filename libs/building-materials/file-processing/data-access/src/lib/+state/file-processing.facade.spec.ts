@@ -1,13 +1,11 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
-import { FileProcessingEffects } from './file-processing.effects';
 import { FileProcessingFacade } from './file-processing.facade';
-import { FileProcessingEntity } from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingEntity, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingReducer } from './file-processing.reducer';
 
 interface TestSchema {
@@ -17,79 +15,126 @@ interface TestSchema {
 describe('FileProcessingFacade', () => {
   let facade: FileProcessingFacade;
   let store: Store<TestSchema>;
+
   const createFileProcessingEntity = (id: string, name = ''): FileProcessingEntity => ({
     id,
     name: name || `name-${id}`,
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
-          EffectsModule.forFeature([FileProcessingEffects]),
-        ],
-        providers: [FileProcessingFacade],
-      })
-      class CustomFeatureModule {}
+  beforeEach(() => {
+    @NgModule({
+      imports: [StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer)],
+      providers: [FileProcessingFacade],
+    })
+    class CustomFeatureModule {}
 
-      @NgModule({
-        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+    @NgModule({
+      imports: [StoreModule.forRoot({}), CustomFeatureModule],
+    })
+    class RootModule {}
 
-      store = TestBed.inject(Store);
-      facade = TestBed.inject(FileProcessingFacade);
+    TestBed.configureTestingModule({ imports: [RootModule] });
+
+    store = TestBed.inject(Store);
+    facade = TestBed.inject(FileProcessingFacade);
+  });
+
+  describe('loaded$', () => {
+    it('should emit false initially', async () => {
+      const isLoaded = await firstValueFrom(facade.loaded$);
+      expect(isLoaded).toBe(false);
     });
 
-    it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await firstValueFrom(facade.allFileProcessing$);
-      let isLoaded = await firstValueFrom(facade.loaded$);
+    it('should emit true after loadFileProcessingSuccess', async () => {
+      store.dispatch(
+        FileProcessingActions.loadFileProcessingSuccess({
+          fileProcessing: [createFileProcessingEntity('AAA')],
+        })
+      );
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
-
-      facade.init();
-
-      list = await firstValueFrom(facade.allFileProcessing$);
-      isLoaded = await firstValueFrom(facade.loaded$);
-
-      expect(list.length).toBe(0);
+      const isLoaded = await firstValueFrom(facade.loaded$);
       expect(isLoaded).toBe(true);
     });
 
-    it('allFileProcessing$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await firstValueFrom(facade.allFileProcessing$);
-      let isLoaded = await firstValueFrom(facade.loaded$);
+    it('should emit false after loadFileProcessingFailure', async () => {
+      store.dispatch(FileProcessingActions.loadFileProcessingFailure({ error: 'Test error' }));
 
-      expect(list.length).toBe(0);
+      const isLoaded = await firstValueFrom(facade.loaded$);
       expect(isLoaded).toBe(false);
+    });
 
+    it('should emit false after resetState', async () => {
+      store.dispatch(
+        FileProcessingActions.loadFileProcessingSuccess({
+          fileProcessing: [createFileProcessingEntity('AAA')],
+        })
+      );
+      store.dispatch(FileProcessingActions.resetState());
+
+      const isLoaded = await firstValueFrom(facade.loaded$);
+      expect(isLoaded).toBe(false);
+    });
+  });
+
+  describe('allFileProcessing$', () => {
+    it('should emit an empty list initially', async () => {
+      const list = await firstValueFrom(facade.allFileProcessing$);
+      expect(list.length).toBe(0);
+    });
+
+    it('should emit entities after loadFileProcessingSuccess', async () => {
       store.dispatch(
         FileProcessingActions.loadFileProcessingSuccess({
           fileProcessing: [createFileProcessingEntity('AAA'), createFileProcessingEntity('BBB')],
         })
       );
 
-      list = await firstValueFrom(facade.allFileProcessing$);
-      isLoaded = await firstValueFrom(facade.loaded$);
-
+      const list = await firstValueFrom(facade.allFileProcessing$);
       expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
     });
 
-    it('should return undefined for selectedFileProcessing$ when no entity is selected', async () => {
-      const selected = await firstValueFrom(facade.selectedFileProcessing$);
+    it('should emit empty list after resetState', async () => {
+      store.dispatch(
+        FileProcessingActions.loadFileProcessingSuccess({
+          fileProcessing: [createFileProcessingEntity('AAA'), createFileProcessingEntity('BBB')],
+        })
+      );
+      store.dispatch(FileProcessingActions.resetState());
 
+      const list = await firstValueFrom(facade.allFileProcessing$);
+      expect(list.length).toBe(0);
+    });
+
+    it('should emit updated list after updateFileProcessingState', async () => {
+      const entities = [createFileProcessingEntity('AAA'), createFileProcessingEntity('BBB')];
+      store.dispatch(
+        FileProcessingActions.updateFileProcessingState({
+          restoredState: {
+            ids: ['AAA', 'BBB'],
+            entities: { AAA: entities[0], BBB: entities[1] },
+            loaded: true,
+            selectedId: 'AAA',
+            uploadFileStatus: null,
+            manufacturers: [],
+            fileProcessingJobs: [],
+          },
+        })
+      );
+
+      const list = await firstValueFrom(facade.allFileProcessing$);
+      expect(list.length).toBe(2);
+    });
+  });
+
+  describe('selectedFileProcessing$', () => {
+    it('should emit undefined when no entity is selected', async () => {
+      const selected = await firstValueFrom(facade.selectedFileProcessing$);
       expect(selected).toBeUndefined();
     });
 
-    it('should return the selected entity when selectedId is set', async () => {
+    it('should emit the selected entity after selectedId is set', async () => {
       const entities = [createFileProcessingEntity('AAA', 'Entity A'), createFileProcessingEntity('BBB', 'Entity B')];
-
       store.dispatch(FileProcessingActions.loadFileProcessingSuccess({ fileProcessing: entities }));
-
       store.dispatch(
         FileProcessingActions.updateFileProcessingState({
           restoredState: { selectedId: 'AAA' } as any,
@@ -97,71 +142,169 @@ describe('FileProcessingFacade', () => {
       );
 
       const selected = await firstValueFrom(facade.selectedFileProcessing$);
-
       expect(selected).toBeDefined();
       expect(selected?.id).toBe('AAA');
       expect(selected?.name).toBe('Entity A');
     });
 
-    it('should dispatch fileProcessingInit action when init() is called', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.init();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.fileProcessingInit());
-    });
-
-    it('should handle loadFileProcessingFailure action', async () => {
-      store.dispatch(FileProcessingActions.loadFileProcessingFailure({ error: 'Test error' }));
-
-      const isLoaded = await firstValueFrom(facade.loaded$);
-
-      expect(isLoaded).toBe(false);
-    });
-
-    it('should reset state when resetState action is dispatched', async () => {
-      store.dispatch(
-        FileProcessingActions.loadFileProcessingSuccess({
-          fileProcessing: [createFileProcessingEntity('AAA'), createFileProcessingEntity('BBB')],
-        })
-      );
-
-      let list = await firstValueFrom(facade.allFileProcessing$);
-      expect(list.length).toBe(2);
-
-      store.dispatch(FileProcessingActions.resetState());
-
-      list = await firstValueFrom(facade.allFileProcessing$);
-      const isLoaded = await firstValueFrom(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
-    });
-
-    it('should update state when updateFileProcessingState action is dispatched', async () => {
-      const entities = [createFileProcessingEntity('AAA'), createFileProcessingEntity('BBB')];
-
+    it('should emit undefined after resetState clears selectedId', async () => {
+      const entities = [createFileProcessingEntity('AAA', 'Entity A')];
+      store.dispatch(FileProcessingActions.loadFileProcessingSuccess({ fileProcessing: entities }));
       store.dispatch(
         FileProcessingActions.updateFileProcessingState({
-          restoredState: {
-            ids: ['AAA', 'BBB'],
-            entities: {
-              AAA: entities[0],
-              BBB: entities[1],
-            },
-            loaded: true,
-            selectedId: 'AAA',
-          } as any,
+          restoredState: { selectedId: 'AAA' } as any,
         })
       );
+      store.dispatch(FileProcessingActions.resetState());
 
-      const list = await firstValueFrom(facade.allFileProcessing$);
-      const isLoaded = await firstValueFrom(facade.loaded$);
       const selected = await firstValueFrom(facade.selectedFileProcessing$);
+      expect(selected).toBeUndefined();
+    });
+  });
 
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
-      expect(selected?.id).toBe('AAA');
+  describe('uploadFileStatus$', () => {
+    it('should emit null initially', async () => {
+      const status = await firstValueFrom(facade.uploadFileStatus$);
+      expect(status).toBeNull();
+    });
+
+    it('should emit Uploading after uploadFile action', async () => {
+      store.dispatch(FileProcessingActions.uploadFile({ file: new File([''], 'test.csv') }));
+
+      const status = await firstValueFrom(facade.uploadFileStatus$);
+      expect(status).toBe(UploadFileStatus.Uploading);
+    });
+
+    it('should emit Done after uploadFileSuccess action', async () => {
+      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { id: '1', status: 'Done' } }));
+
+      const status = await firstValueFrom(facade.uploadFileStatus$);
+      expect(status).toBe(UploadFileStatus.Done);
+    });
+
+    it('should emit Failed after uploadFileFailure action', async () => {
+      store.dispatch(FileProcessingActions.uploadFileFailure({ error: 'Upload failed' }));
+
+      const status = await firstValueFrom(facade.uploadFileStatus$);
+      expect(status).toBe(UploadFileStatus.Failed);
+    });
+
+    it('should emit null after resetState', async () => {
+      store.dispatch(FileProcessingActions.uploadFile({ file: new File([''], 'test.csv') }));
+      store.dispatch(FileProcessingActions.resetState());
+
+      const status = await firstValueFrom(facade.uploadFileStatus$);
+      expect(status).toBeNull();
+    });
+  });
+
+  describe('uploadFile()', () => {
+    it('should dispatch uploadFile action with the provided file', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+
+      facade.uploadFile(file);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.uploadFile({ file }));
+    });
+  });
+
+  describe('deleteFile()', () => {
+    it('should dispatch deleteFile action with the provided id', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.deleteFile('abc-123');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.deleteFile({ id: 'abc-123' }));
+    });
+  });
+
+  describe('getManufacturers()', () => {
+    it('should dispatch loadManufacturers action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getManufacturers();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers());
+    });
+  });
+
+  describe('saveFileMetadata()', () => {
+    it('should dispatch saveFileMetadata action with the provided metadata', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const metadata = { manufacturer: 'Acme', fileName: 'report.xlsx' };
+
+      facade.saveFileMetadata(metadata);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.saveFileMetadata({ metadata }));
+    });
+  });
+
+  describe('manufacturers$', () => {
+    it('should emit empty array initially', async () => {
+      const manufacturers = await firstValueFrom(facade.manufacturers$);
+
+      expect(manufacturers).toEqual([]);
+    });
+
+    it('should emit manufacturers after loadManufacturersSuccess', async () => {
+      const manufacturerList = [{ id: '1', name: 'Acme' }];
+      store.dispatch(FileProcessingActions.loadManufacturersSuccess({ manufacturers: manufacturerList }));
+
+      const manufacturers = await firstValueFrom(facade.manufacturers$);
+
+      expect(manufacturers).toEqual(manufacturerList);
+    });
+  });
+
+  describe('saveFileMetadataSuccess$', () => {
+    it('should emit when saveFileMetadataSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.saveFileMetadataSuccess$);
+
+      store.dispatch(
+        FileProcessingActions.saveFileMetadataSuccess({
+          response: { id: '1', status: 'Done' },
+          metadata: { manufacturer: '1', fileName: 'report.xlsx' },
+        })
+      );
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.saveFileMetadataSuccess.type);
+    });
+  });
+
+  describe('fileProcessingJobs$', () => {
+    it('should emit null initially', async () => {
+      const jobs = await firstValueFrom(facade.fileProcessingJobs$);
+
+      expect(jobs).toBeNull();
+    });
+
+    it('should emit jobs array after getFilesSuccess', async () => {
+      const files = [{ id: '1' }, { id: '2' }] as any[];
+      store.dispatch(FileProcessingActions.getFilesSuccess({ files }));
+
+      const jobs = await firstValueFrom(facade.fileProcessingJobs$);
+
+      expect(jobs).toEqual(files);
+    });
+
+    it('should emit empty array after getFilesFailure', async () => {
+      store.dispatch(FileProcessingActions.getFilesFailure({ error: 'fetch error' }));
+
+      const jobs = await firstValueFrom(facade.fileProcessingJobs$);
+
+      expect(jobs).toEqual([]);
+    });
+  });
+
+  describe('getFiles()', () => {
+    it('should dispatch getFiles action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFiles();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFiles());
     });
   });
 });

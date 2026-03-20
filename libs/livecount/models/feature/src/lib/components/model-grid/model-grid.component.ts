@@ -7,11 +7,12 @@ import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/m
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ModelActionsService } from '../../services/model-actions.service';
 
 @Component({
   selector: 'mep-model-grid',
@@ -27,12 +28,14 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   models: Model3D[];
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
-  isAddModelsModalVisible = false;
+  isAddNewVersion = false;
+  selectedModelForVersioning: Model3D;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isModelsOperationInProgress: Signal<boolean>;
   selectedEstimateId: string;
   isHubConnected: boolean;
+  isManageModalVisible = false;
 
   constructor(
     private newModelListGridConfig: ModelGridConfig,
@@ -42,7 +45,8 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private toastService: MepToastService,
     private estimatesApi: EstimatesApi,
-    private modelsOrchestratorFacade: ModelsOrchestratorFacade
+    private modelsOrchestratorFacade: ModelsOrchestratorFacade,
+    private modelActionsService: ModelActionsService
   ) {
     this.configureGridOptions();
     this.modelsOrchestratorFacade.resetHubConnection();
@@ -58,6 +62,13 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.isModelsOperationInProgress = this.modelsFacade.isModelsOperationInProgress;
+
+    // Subscribe to add version button clicks from version cell template
+    this.modelActionsService.addVersionClicked$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((model) => {
+        this.onAddNewVersion(model);
+      });
 
     // Get the selected estimate ID
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
@@ -143,7 +154,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
         ...defaultCreateToolbarItem,
         id: this.addModelsButtonId,
         text: this.translocoService.translate(`${featureScopeName}.newModelList.addModel`),
-        itemClicked: () => this.openAdddModal(),
+        itemClicked: () => this.onAddNewModel(),
       },
     ];
 
@@ -151,16 +162,24 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
-  openAdddModal() {
-    this.toggleAddModelModal();
+  onAddNewModel(): void {
+    this.isManageModalVisible = true;
+    this.isAddNewVersion = false;
     if (!this.isHubConnected) {
       this.modelsFacade.addModelsButtonClicked();
     }
   }
 
-  toggleAddModelModal() {
-    this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
-    this.modelsFacade.addModelsButtonClicked();
+  onAddNewVersion(model: Model3D): void {
+    this.isManageModalVisible = true;
+    this.isAddNewVersion = true;
+    this.selectedModelForVersioning = model;
+  }
+
+  onManageModelClose(): void {
+    this.isManageModalVisible = false;
+    this.isAddNewVersion = false;
+    this.selectedModelForVersioning = null;
   }
 
   onRowUpdating = (event) => {

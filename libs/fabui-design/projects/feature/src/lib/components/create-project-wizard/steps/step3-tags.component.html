@@ -2,7 +2,7 @@
   <div class="form-section">
     <h3 class="section-title">Project Tags</h3>
     <p class="section-description">Add tags to categorize and organize your project (optional)</p>
-    
+
     <div class="tags-input-container">
       <div class="tag-input-wrapper">
         <div class="tag-input-row">
@@ -15,10 +15,11 @@
             (inputChange)="onTagInputChange($event)"
             (inputFocus)="onTagInputFocus()"
             (keydown.enter)="onTagInputEnter($event)"
-            (blur)="onTagInputBlur()">
+            (blur)="onTagInputBlur()"
+          >
           </modus-wc-text-input>
         </div>
-        
+
         <!-- Suggestions Dropdown -->
         @if (showTagDropdown() && currentTagInput().trim()) {
           <div class="tag-suggestions-dropdown">
@@ -38,7 +39,10 @@
               <div class="suggestions-section create-section">
                 <div class="suggestion-item create-new" (click)="addTag()">
                   <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-                  <span>Create "<strong>{{ currentTagInput().trim() }}</strong>"</span>
+                  <span
+                    >Create "<strong>{{ currentTagInput().trim() }}</strong
+                    >"</span
+                  >
                 </div>
               </div>
             }
@@ -57,12 +61,7 @@
     <div class="tags-display">
       @if (projectTags().length > 0) {
         @for (tag of projectTags(); track tag) {
-          <modus-wc-chip
-            [label]="tag"
-            [showRemove]="true"
-            size="md"
-            (chipRemove)="removeTag(tag)">
-          </modus-wc-chip>
+          <modus-wc-chip [label]="tag" [showRemove]="true" size="md" (chipRemove)="removeTag(tag)"> </modus-wc-chip>
         }
       } @else {
         <p class="tags-empty-state">

@@ -9,6 +9,7 @@ Modus Web Components (inputs, buttons) were failing to render with repeated `[ob
 ## Root Cause
 
 We mixed two registration strategies:
+
 - Manual `defineCustomElements()` in `main.ts`
 - The APP_INITIALIZER inside `ModusAngularComponentsModule`
 
@@ -25,13 +26,17 @@ Calling both (or calling neither) produced duplicate or missing registrations, t
 ### 2. Avoid raw elements without wrappers
 
 **Before:**
+
 ```html
-<modus-wc-input-label>Color</modus-wc-input-label> <!-- ❌ No Angular wrapper -->
+<modus-wc-input-label>Color</modus-wc-input-label>
+<!-- ❌ No Angular wrapper -->
 ```
 
 **After:**
+
 ```html
-<label class="form-label">Color</label> <!-- ✅ Standard HTML -->
+<label class="form-label">Color</label>
+<!-- ✅ Standard HTML -->
 ```
 
 ## Complete Pattern
@@ -41,23 +46,12 @@ Calling both (or calling neither) produced duplicate or missing registrations, t
 ```typescript
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { 
-  ModusWcButton,
-  ModusWcTextInput,
-  ModusWcSelect,
-  ModusWcSwitch
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcTextInput, ModusWcSelect, ModusWcSwitch } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-settings',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcButton,
-    ModusWcTextInput,
-    ModusWcSelect,
-    ModusWcSwitch
-  ],
+  imports: [CommonModule, ModusWcButton, ModusWcTextInput, ModusWcSelect, ModusWcSwitch],
   // ✅ NO schemas: [CUSTOM_ELEMENTS_SCHEMA] needed!
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
@@ -71,21 +65,13 @@ export class SettingsComponent {
 
 ```html
 <!-- ✅ CORRECT: Use Angular wrapper components -->
-<modus-wc-text-input
-  label="Full Name"
-  [value]="fullName"
-  (valueChange)="onNameChange($event)">
-</modus-wc-text-input>
+<modus-wc-text-input label="Full Name" [value]="fullName" (valueChange)="onNameChange($event)"> </modus-wc-text-input>
 
-<modus-wc-button 
-  color="primary" 
-  (buttonClick)="onSave()">
-  Save Changes
-</modus-wc-button>
+<modus-wc-button color="primary" (buttonClick)="onSave()"> Save Changes </modus-wc-button>
 
 <!-- ✅ CORRECT: Use standard HTML for labels -->
 <label class="form-label">Color</label>
-<input type="color" [value]="color" (change)="onColorChange($event)">
+<input type="color" [value]="color" (change)="onColorChange($event)" />
 
 <!-- ❌ WRONG: Don't use raw web components without wrappers -->
 <modus-wc-input-label>Label</modus-wc-input-label>

@@ -1,9 +1,9 @@
 ---
 name: angular-patterns
-description: Angular 20+ modern patterns including standalone components, signals, control flow, RxJS best practices, and dependency injection. Use when building components, managing state, implementing reactive patterns, or refactoring legacy code.
+description: Angular 21+ modern patterns including standalone components, signals, control flow, RxJS best practices, and dependency injection. Use when building components, managing state, implementing reactive patterns, or refactoring legacy code.
 ---
 
-# Angular 20+ Patterns & Best Practices
+# Angular 21+ Patterns & Best Practices
 
 Modern Angular development guidance for the MEP workspace.
 
@@ -134,6 +134,7 @@ estimates$ = this.facade.estimates$;
 ```
 
 **Tracking Best Practices**:
+
 - Always provide explicit `track`
 - Prefer `track item.id` (stable identifier)
 - Avoid `track i` for mutable lists (causes DOM misalignment)
@@ -352,6 +353,18 @@ export class EstimateCardComponent {
   @Input({ required: true }) estimate: Estimate;
 }
 ```
+
+## Styling & Theming
+
+**Goal**: Keep styling consistent, token-driven, and scoped to avoid cross-app bleed.
+
+- **Global styles live in app `styles.scss` only** (resets, typography, theme tokens, and vendor overrides).
+- **Prefer theme tokens over raw values** for colors, spacing, and typography; literals are allowed only for vendor overrides or documented exceptions.
+- **Scope vendor overrides tightly** to the vendor namespace (DevExtreme, Bootstrap, NgSelect) and avoid broad selectors.
+- **Minimize global element selectors**; only `html`, `body`, and base `input`/`button` typography belong at the global level.
+- **Use Sass modules** (`@use`/`@forward`) for shared styles instead of `@import` in new code.
+- **Avoid `!important`** unless required for third-party overrides; add a short comment when used.
+- **One component = one SCSS file**, and reusable patterns belong in shared UI libs, not copy-pasted across apps.
 
 ## Performance Optimization Checklist
 
