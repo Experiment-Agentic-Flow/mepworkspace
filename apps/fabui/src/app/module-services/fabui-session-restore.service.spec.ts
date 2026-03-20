@@ -1,0 +1,105 @@
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { FabuiSessionRestoreService } from './fabui-session-restore.service';
+
+const SESSION_STORAGE_KEY = 'fabui_session_token';
+
+describe('FabuiSessionRestoreService', () => {
+  const setNavigationType = (type: 'navigate' | 'reload') => {
+    Object.defineProperty(performance, 'getEntriesByType', {
+      value: jest.fn().mockReturnValue([{ type } as PerformanceNavigationTiming]),
+      configurable: true,
+      writable: true,
+    });
+  };
+
+  const createToken = (expires: string): SessionToken =>
+    ({
+      uuid: 'token-1',
+      expires,
+      accessToken: 'access-token',
+      name: 'Test User',
+      ownerCode: 'owner',
+      profileCode: 'profile',
+      profileType: 'type',
+    }) as unknown as SessionToken;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    jest.restoreAllMocks();
+    setNavigationType('reload');
+    Object.defineProperty(window, 'opener', {
+      value: null,
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  it('should clear token on startup when navigation type is not reload', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
+    setNavigationType('navigate');
+
+    new FabuiSessionRestoreService();
+
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('should keep token on startup when navigation type is reload', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
+    setNavigationType('reload');
+
+    const service = new FabuiSessionRestoreService();
+
+    expect(service.restoreSessionToken()).toEqual(token);
+  });
+
+  it('should restore token from sessionStorage', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    setNavigationType('reload');
+    const service = new FabuiSessionRestoreService();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
+
+    expect(service.restoreSessionToken()).toEqual(token);
+  });
+
+  it('should copy token from opener when local sessionStorage is empty', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    setNavigationType('reload');
+    Object.defineProperty(window, 'opener', {
+      value: {
+        sessionStorage: {
+          getItem: jest.fn().mockReturnValue(JSON.stringify(token)),
+        },
+      },
+      configurable: true,
+      writable: true,
+    });
+
+    const service = new FabuiSessionRestoreService();
+
+    expect(service.restoreSessionToken()).toEqual(token);
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(JSON.stringify(token));
+  });
+
+  it('should return null and clear token when expired', () => {
+    const expiredToken = createToken('2000-01-01T00:00:00.000Z');
+    setNavigationType('reload');
+    const service = new FabuiSessionRestoreService();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(expiredToken));
+
+    expect(service.restoreSessionToken()).toBeNull();
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('should clear token explicitly', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    setNavigationType('reload');
+    const service = new FabuiSessionRestoreService();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
+
+    service.clearSessionToken();
+
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  });
+});

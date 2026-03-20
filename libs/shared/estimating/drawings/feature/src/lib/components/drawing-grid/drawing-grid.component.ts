@@ -155,9 +155,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly drawingsBusy = toSignal(this.drawingsFacade.busy$);
   readonly isBusy = computed(() => {
-    var isBusy = this.drawingsBusy();
+    let isBusy = this.drawingsBusy();
 
-    var isScaleChangeInProgress =
+    let isScaleChangeInProgress =
       this.drawingsFacade.isScaleChangeInProgress() && this.drawingsFacade.showSpinnerDuringScaleChange;
 
     return isBusy || isScaleChangeInProgress;

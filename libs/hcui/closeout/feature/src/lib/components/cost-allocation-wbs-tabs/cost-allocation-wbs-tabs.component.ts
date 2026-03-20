@@ -92,14 +92,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const allocations = this.selectedCostAllocations();
-      const shouldShowAmountColumn = allocations.length <= 1;
-      if (this.mepGrid?.dxGrid?.instance) {
-        const instance = this.mepGrid.dxGrid.instance;
-        if (typeof instance.columnOption === 'function') {
-          instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
-        }
-      }
+      this.selectedCostAllocations(); // track signal
+      this.applyColumnVisibility();
       const costAmount = allocations.length === 1 ? (allocations[0].cost ?? 0) : 0;
       this.columnDefinition.setCostAmount(costAmount);
     });
@@ -147,8 +141,6 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     const updatedWbsAllocation: WbsCostAllocation = {
       ...e.oldData,
-      ...e.newData,
-    };
 
     // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
     if ('allocatedCost' in e.newData) {
@@ -274,6 +266,14 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   /**
    * Refresh the grid with new data source
    */
+  private applyColumnVisibility(): void {
+    const instance = this.mepGrid?.dxGrid?.instance;
+    if (!instance || typeof instance.columnOption !== 'function') return;
+    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
+    instance.columnOption('allocatedPercentage', 'visible', true);
+    instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
+  }
+
   private refreshGrid(items: WbsCostAllocation[]): void {
     if (this.mepGrid?.dxGrid?.instance) {
       const instance = this.mepGrid.dxGrid.instance;

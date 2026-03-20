@@ -91,6 +91,19 @@ describe('AddTakeoffQuantityComponent', () => {
       expect(component.disabled).toBe(false);
     });
 
+    it('should not add duplicate field when checked and already exists in selectedQuantityFields', () => {
+      createComponent();
+      const quantityField: SelectedQuantityFieldMapping = { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] };
+      component.selectedQuantityFields = [quantityField];
+      const event = { target: { checked: true } };
+  
+      component.onChange(quantityField, event);
+  
+      expect(component.selectedQuantityFields).toEqual([quantityField]);
+      expect(component.selectedQuantityFields.length).toBe(1);
+      expect(component.disabled).toBe(false);
+    });
+
     it('should remove field from selectedQuantityFields on onChange when unchecked', () => {
       createComponent();
       const quantityField: SelectedQuantityFieldMapping = { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] };

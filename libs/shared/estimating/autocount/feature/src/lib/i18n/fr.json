@@ -91,7 +91,9 @@
   "aiSymbol": {
     "LightingFixtures": "Panneaux d'urgence et de sortie",
     "OutletsAndReceptacles": "Prises et prises",
+    "ReceptacleRecognition": "Prises et prises",
     "SwitchesAndSensors": "Commutateurs et capteurs",
+    "SwitchRecognition": "Commutateurs et capteurs",
     "MotorsAndControls": "Moteurs et commandes",
     "MotorizedAndHVACEquipment": "Équipements motorisés et CVC",
     "FireAlarm": "Alarme incendie",

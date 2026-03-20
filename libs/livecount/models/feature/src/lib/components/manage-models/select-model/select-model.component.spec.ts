@@ -8,14 +8,12 @@ import {
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { FileProcessingStatus, ProcessedStatusCode } from '@hcworkspace/shared/platform/projects/model';
+import { FileProcessingStatus, ProcessedStatusCode, Project } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { combineLatest, EMPTY, of } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
@@ -55,22 +53,20 @@ describe('SelectModelComponent', () => {
         name: 'selected_project_name',
         rootId: project_root_Id,
       } as Project),
-      filesAndFolders$: EMPTY,
+      filesAndFolders$: of([]),
       getFilesAndFolders: () => {},
     });
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      declarations: [
-        MockComponent(ProjectFilesSelectorComponent),
-        MockComponent(DxPopupComponent),
-        MockComponent(DxScrollViewComponent),
-        MockComponent(MepInfographicCompactComponent),
-        MockComponent(SelectModelComponent),
-      ],
+      declarations: [],
       imports: [
+        SelectModelComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { 
+            en: {},
+            'projectFilesFeature/en': {}
+          },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
@@ -84,7 +80,12 @@ describe('SelectModelComponent', () => {
         { provide: ProjectsApi, useValue: projectsApiMock },
         provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+    .overrideComponent(SelectModelComponent, {
+      remove: { imports: [SharedPlatformProjectFilesFeatureModule] },
+      add: { imports: [MockModule(SharedPlatformProjectFilesFeatureModule)] },
+    })
+    .compileComponents();
   });
   function createComponent() {
     fixture = TestBed.createComponent(SelectModelComponent);
@@ -389,6 +390,56 @@ describe('SelectModelComponent', () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
       });
+    });
+  });
+
+  describe('Template rendering', () => {
+    it('should display "Add model to" description when isAddNewVersion is false', () => {
+      stateService.selectedEstimate$ = of({ id: 'est-id', name: 'Test Estimate' } as Estimate);
+      createComponent();
+      
+      component.isAddNewVersion = false;
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).toContain('modelsFeature.newModelList.addModelTo');
+      expect(descriptionElement.textContent).toContain('Test Estimate');
+      expect(descriptionElement.textContent).toContain('modelsFeature.newModelList.canSelectMoreFiles');
+    });
+
+    it('should display "Select new version" description when isAddNewVersion is true', () => {
+      createComponent();
+      
+      component.isAddNewVersion = true;
+      component.modelName = 'Building Model.ifc';
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).toContain('modelsFeature.newModelList.selectNewVersion.description');
+      expect(descriptionElement.textContent).toContain('Building Model.ifc');
+    });
+
+    it('should not display "Add model to" description when isAddNewVersion is true', () => {
+      createComponent();
+      
+      component.isAddNewVersion = true;
+      component.modelName = 'Test Model';
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).not.toContain('modelsFeature.newModelList.addModelTo');
+      expect(descriptionElement.textContent).not.toContain('modelsFeature.newModelList.canSelectMoreFiles');
+    });
+
+    it('should not display "Select new version" description when isAddNewVersion is false', () => {
+      stateService.selectedEstimate$ = of({ id: 'est-id', name: 'Test Estimate' } as Estimate);
+      createComponent();
+      
+      component.isAddNewVersion = false;
+      fixture.detectChanges();
+
+      const descriptionElement = fixture.nativeElement.querySelector('#selectModelDescription');
+      expect(descriptionElement.textContent).not.toContain('modelsFeature.newModelList.selectNewVersion.description');
     });
   });
 });
