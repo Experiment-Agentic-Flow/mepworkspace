@@ -91,7 +91,9 @@
   "aiSymbol": {
     "LightingFixtures": "Nood- en uitgangsborden",
     "OutletsAndReceptacles": "Stopcontacten",
+    "ReceptacleRecognition": "Stopcontacten",
     "SwitchesAndSensors": "Schakelaars en sensoren",
+    "SwitchRecognition": "Schakelaars en sensoren",
     "MotorsAndControls": "Motoren en bedieningselementen",
     "MotorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
     "FireAlarm": "Brandalarm",

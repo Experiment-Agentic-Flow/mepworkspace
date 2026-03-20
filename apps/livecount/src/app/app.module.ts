@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, computed, inject, signal } from '@angular/core';
+import { computed, inject, NgModule, signal } from '@angular/core';
 import {
   ConnectViewerFeatureModule,
   ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
@@ -28,12 +28,12 @@ import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedMepChatBotDataAccessModule } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -48,8 +48,8 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -75,8 +75,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -84,12 +82,14 @@ import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industri
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { AptrinsicService, SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -101,8 +101,9 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { provideTransloco, TranslocoModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { EffectsModule } from '@ngrx/effects';
@@ -164,7 +165,6 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
-import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -262,29 +262,34 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
     },
     {
       provide: LOGGER_CONFIG,
-      useFactory: () => ({
-        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
-          try {
-            if (err instanceof Error) {
-              err.name = message;
-            } else if (err) {
-              err = new Error(JSON.stringify(err));
-              err.name = message;
-            } else {
-              err = new Error(message);
+      useFactory: () => {
+        const aptrinsicService = inject(AptrinsicService);
+
+        return {
+          error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+            try {
+              if (err instanceof Error) {
+                err.name = message;
+              } else if (err) {
+                err = new Error(JSON.stringify(err));
+                err.name = message;
+              } else {
+                err = new Error(message);
+              }
+
+              console.error(message, err, extra);
+
+              LogRocket.captureException(err, { extra });
+            } catch (e) {
+              console.error(e);
             }
-
-            console.error(message, err, extra);
-
-            LogRocket.captureException(err, { extra });
-          } catch (e) {
-            console.error(e);
-          }
-        },
-        track: (eventName: string, properties: Record<string, any>) => {
-          LogRocket.track(eventName, properties);
-        },
-      }),
+          },
+          track: (eventName: string, properties: Record<string, any>) => {
+            LogRocket.track(eventName, properties);
+            aptrinsicService.aptrinsicTrack(eventName, properties);
+          },
+        };
+      },
     },
     {
       provide: MepEmailConfig,
@@ -345,6 +350,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
+        feature_touch: featureFlagsApi.getFlagStatus('TruEst_LC_TouchScreenSupport'),
         feature_ai_takeoff_receptacles: (() => {
           const ff = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles');
           return computed(() => forceEnableAiFeatures() || ff());
@@ -372,7 +378,6 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         canSignOut: authenticateApi.hasIdToken,
         useNewUserProfilePanel: authenticateApi.hasIdToken,
         networkUrl: signal('https://networkcommunity.trimble.com/livecount-608'),
-        
       };
     }),
     provideSchedulesListDeletionHandler(),

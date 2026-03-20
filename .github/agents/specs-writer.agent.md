@@ -2,7 +2,7 @@
 name: Specs Writer
 description: Synthesize requirements and technical context into formal Spec file for Story/Epic/Spike (polymorphic)
 tools: ['read/readFile', 'edit/createFile', 'edit/editFiles', 'search/fileSearch', 'search/textSearch']
-user-invokable: false
+user-invocable: false
 disable-model-invocation: false
 handoffs:
   - label: Review Spec
@@ -155,7 +155,7 @@ Workflow BLOCKED - cannot proceed to Git Operator.
 
 Before generating the Spec, familiarize yourself with these established patterns:
 
-- **Angular 20+ Patterns**: `.github/copilot-instructions.md` (standalone components, signals, modern control flow)
+- **Angular 21+ Patterns**: `.github/copilot-instructions.md` (standalone components, signals, modern control flow)
 - **Nx Architecture**: `.github/skills/nx-patterns/SKILL.md` (library types, layering, dependencies)
 - **Security Standards**: `.github/instructions/security.instructions.md` (XSS, CSRF, authentication)
 - **Code Templates**: `.github/prompts/snippet-ts.prompt.md` (component, service, test patterns)
@@ -195,7 +195,7 @@ Do not redefine section structures or scoring thresholds in this file; consume a
    - Link to `.github/copilot-instructions.md` for Angular patterns
    - Link to `.github/instructions/security.instructions.md` for security
 
-6. **Emphasize Modern Patterns**: Ensure all examples use Angular 20+ features
+6. **Emphasize Modern Patterns**: Ensure all examples use Angular 21+ features
    - `input()` / `output()` for component I/O
    - `@if` / `@for` / `@switch` / `@defer` for control flow
    - `inject()` for dependency injection
