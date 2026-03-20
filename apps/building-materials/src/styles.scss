@@ -5,6 +5,8 @@
 @import 'trimbleThemes/core/buttons.scss';
 @import 'trimbleThemes/core/inputs.scss';
 
+@import './styles/theme.scss';
+
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 
 @import './styles/buttons.scss';
@@ -62,13 +64,21 @@ button:focus {
 .modus-wc-date-input {
   border-color: #6a6e79;
   border-radius: 8px;
+  color: #171c1e;
+  font-size: 12px;
 
+  &::placeholder,
   input::placeholder {
     color: #6a6e79;
+    font-style: normal;
   }
 
   &:focus-within {
     border-color: #217cbb;
     outline: none;
   }
+}
+
+modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot=start-icon] {
+  padding-inline-end: 0;
 }

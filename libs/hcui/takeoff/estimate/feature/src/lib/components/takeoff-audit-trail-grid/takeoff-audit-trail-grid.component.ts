@@ -187,8 +187,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
 
     this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
-      // Refresh the audit trail when an estimate item is updated
-      this.refreshGrid();
+      // Reload the audit trail when an estimate item is updated
+      this.reloadGrid();
       // Clear expanded rows to force assemblies and typicals to reload
       this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     });
@@ -642,17 +642,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe(() => {
         this.refreshGrid();
-      });
-
-    this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
-      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
-      .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        auditTrailExpandedRowDetails.forEach((item) => {
-          if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-            this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
-          }
-        });
-        this.reloadGrid();
       });
   }
 

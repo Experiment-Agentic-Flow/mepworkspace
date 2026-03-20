@@ -11,7 +11,7 @@ describe('UploadFileModalComponent', () => {
     Pick<FileProcessingFacade, 'uploadFile' | 'deleteFile' | 'getManufacturers' | 'saveFileMetadata'>
   >;
   let uploadFileStatus$: BehaviorSubject<UploadFileStatus | null>;
-  let saveFileMetadataSuccess$: Subject<void>;
+  let saveFileMetadataSuccess$: Subject<{ metadata: any }>;
 
   const createFile = (name: string, sizeBytes = 1024): File =>
     Object.defineProperty(new File([''], name), 'size', { value: sizeBytes });
@@ -21,7 +21,7 @@ describe('UploadFileModalComponent', () => {
 
   beforeEach(async () => {
     uploadFileStatus$ = new BehaviorSubject<UploadFileStatus | null>(null);
-    saveFileMetadataSuccess$ = new Subject<void>();
+    saveFileMetadataSuccess$ = new Subject<{ metadata: any }>();
 
     const facadeStub = {
       uploadFileStatus$,
@@ -81,7 +81,7 @@ describe('UploadFileModalComponent', () => {
   });
 
   describe('constructor — saveFileMetadataSuccess$ subscription', () => {
-    it('should show success toast, reset form and close modal on save success', fakeAsync(() => {
+    it('should show success toast with file name, reset form and close modal on save success', fakeAsync(() => {
       const mockDropzone = { reset: jest.fn() };
       const mockUploadModal = { close: jest.fn() };
       jest.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
@@ -90,12 +90,30 @@ describe('UploadFileModalComponent', () => {
         return null;
       });
 
-      saveFileMetadataSuccess$.next();
+      saveFileMetadataSuccess$.next({ metadata: { fileName: 'report.xlsx' } });
       fixture.detectChanges();
 
       expect(component.showFileToast()).toBe(true);
-      expect(component.toastInfo()).toEqual({ message: 'File metadata saved successfully.', type: 'success' });
+      expect(component.toastInfo()).toEqual({ message: 'report.xlsx  was uploaded.', type: 'success' });
       expect(mockUploadModal.close).toHaveBeenCalled();
+
+      tick(5000);
+    }));
+
+    it('should fall back to "File" in the toast message when fileName is null', fakeAsync(() => {
+      const mockDropzone = { reset: jest.fn() };
+      const mockUploadModal = { close: jest.fn() };
+      jest.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
+        if (selector === '#file-upload-dropzone') return mockDropzone as any;
+        if (selector === '#upload-file-modal') return mockUploadModal as any;
+        return null;
+      });
+
+      saveFileMetadataSuccess$.next({ metadata: { fileName: null } });
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(true);
+      expect(component.toastInfo()).toEqual({ message: 'File  was uploaded.', type: 'success' });
 
       tick(5000);
     }));

@@ -66,9 +66,9 @@ describe('BidBreakdownDefinitionsComponent', () => {
     });
   });
 
-  describe('bidBreakdownData', () => {
+  describe('bidBreakdownDefinitions', () => {
     it('should return bid breakdown definitions from facade', () => {
-      const data = component.bidBreakdownData();
+      const data = component.bidBreakdownDefinitions();
 
       expect(data).toBeDefined();
       expect(Array.isArray(data)).toBe(true);

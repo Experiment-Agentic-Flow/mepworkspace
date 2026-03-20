@@ -323,18 +323,14 @@
 // Animations — width/height transitions for the "reveal" effect
 .panel-slider.animations-enabled {
   transition:
-    width var(--animation-duration, var(--fab-motion-duration-panel, 200ms))
-      var(--fab-motion-ease-standard, ease-out),
-    height var(--animation-duration, var(--fab-motion-duration-panel, 200ms))
-      var(--fab-motion-ease-standard, ease-out);
+    width var(--animation-duration, var(--fab-motion-duration-panel, 200ms)) var(--fab-motion-ease-standard, ease-out),
+    height var(--animation-duration, var(--fab-motion-duration-panel, 200ms)) var(--fab-motion-ease-standard, ease-out);
 }
 
 .panel-slider.closing {
   transition:
-    width var(--animation-duration, var(--fab-motion-duration-panel, 200ms))
-      var(--fab-motion-ease-exit, ease-in),
-    height var(--animation-duration, var(--fab-motion-duration-panel, 200ms))
-      var(--fab-motion-ease-exit, ease-in);
+    width var(--animation-duration, var(--fab-motion-duration-panel, 200ms)) var(--fab-motion-ease-exit, ease-in),
+    height var(--animation-duration, var(--fab-motion-duration-panel, 200ms)) var(--fab-motion-ease-exit, ease-in);
 }
 
 // Panel area inside the slider — fixed dimensions so content

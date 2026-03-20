@@ -2,13 +2,13 @@
 
 /**
  * FABUI-Specific: Corsa Feature Flags Validation Script
- * 
+ *
  * This script validates that all Corsa (FABUI) feature flags are set to false.
  * It only checks flags that start with "Corsa_" prefix.
- * 
+ *
  * Usage:
  *   node apps/fabui-design/scripts/validate-corsa-flags.js
- * 
+ *
  * Exit codes:
  *   0 - All Corsa flags are false (success)
  *   1 - One or more Corsa flags are true (failure)
@@ -50,7 +50,7 @@ function parseFeatureFlags() {
 
   const content = fs.readFileSync(FEATURE_FLAGS_PATH, 'utf-8');
   const initialDataMatch = content.match(/export const initialFeatureData[^=]*=\s*\{([^}]+(?:\}[^}]*)*)\};/s);
-  
+
   if (!initialDataMatch) {
     console.error(`${colors.red}${colors.bold}ERROR:${colors.reset} Could not find initialFeatureData`);
     process.exit(1);
@@ -64,7 +64,7 @@ function parseFeatureFlags() {
   while ((match = flagRegex.exec(objectContent)) !== null) {
     const flagName = match[1];
     const flagValue = match[2] === 'true';
-    
+
     // Only include Corsa flags
     if (flagName.startsWith('Corsa_')) {
       flags.push({ name: flagName, value: flagValue });
@@ -75,8 +75,8 @@ function parseFeatureFlags() {
 }
 
 function validateFlags(flags) {
-  const trueFlags = flags.filter(flag => flag.value === true);
-  
+  const trueFlags = flags.filter((flag) => flag.value === true);
+
   console.log(`${colors.cyan}${colors.bold}FABUI: Corsa Feature Flags Validation${colors.reset}`);
   console.log('━'.repeat(60));
   console.log();
@@ -92,14 +92,16 @@ function validateFlags(flags) {
   console.log();
   console.log(`Found ${colors.red}${trueFlags.length}${colors.reset} Corsa flag(s) set to TRUE:`);
   console.log();
-  
+
   trueFlags.forEach((flag, index) => {
     console.log(`  ${index + 1}. ${colors.yellow}${flag.name}${colors.reset}`);
   });
 
   console.log();
   console.log(`${colors.bold}TO FIX:${colors.reset}`);
-  console.log(`  1. Open: ${colors.cyan}libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts${colors.reset}`);
+  console.log(
+    `  1. Open: ${colors.cyan}libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts${colors.reset}`
+  );
   console.log('  2. Find the Corsa flags in initialFeatureData');
   console.log('  3. Set all flags listed above to false');
   console.log('  4. Enable features via Statsig for testing/production');
@@ -112,12 +114,12 @@ function main() {
   try {
     console.log();
     const flags = parseFeatureFlags();
-    
+
     if (flags.length === 0) {
       console.log(`${colors.yellow}⚠️  No Corsa flags found${colors.reset}`);
       process.exit(0);
     }
-    
+
     const isValid = validateFlags(flags);
     process.exit(isValid ? 0 : 1);
   } catch (error) {
@@ -127,4 +129,3 @@ function main() {
 }
 
 main();
-

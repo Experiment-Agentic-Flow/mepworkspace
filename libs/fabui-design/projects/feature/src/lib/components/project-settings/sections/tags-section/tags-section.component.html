@@ -20,7 +20,8 @@
             (keydown.enter)="onTagInputEnter()"
             (keydown.escape)="onTagInputEscape()"
             (keydown.arrowdown)="onTagInputArrowDown()"
-            (keydown.arrowup)="onTagInputArrowUp()">
+            (keydown.arrowup)="onTagInputArrowUp()"
+          >
           </modus-wc-text-input>
         </div>
 
@@ -35,7 +36,8 @@
                     class="suggestion-item"
                     [class.highlighted]="highlightedSuggestionIndex() === i"
                     (click)="onTagSelect(tag)"
-                    (mouseenter)="tagHighlightIndex.emit(i)">
+                    (mouseenter)="tagHighlightIndex.emit(i)"
+                  >
                     <modus-wc-icon name="tag" size="sm"></modus-wc-icon>
                     <span>{{ tag }}</span>
                   </div>
@@ -48,9 +50,13 @@
                 <div
                   class="suggestion-item create-new"
                   [class.highlighted]="highlightedSuggestionIndex() === filteredAvailableTags().length"
-                  (click)="onTagCreate()">
+                  (click)="onTagCreate()"
+                >
                   <modus-wc-icon name="add" size="sm"></modus-wc-icon>
-                  <span>Create "<strong>{{ newTagInput().trim() }}</strong>"</span>
+                  <span
+                    >Create "<strong>{{ newTagInput().trim() }}</strong
+                    >"</span
+                  >
                 </div>
               </div>
             }
@@ -68,12 +74,7 @@
       <div class="tags-display">
         @if (projectTags() && projectTags().length > 0) {
           @for (tag of projectTags(); track tag) {
-            <modus-wc-chip
-              [label]="tag"
-              [showRemove]="true"
-              size="md"
-              (chipRemove)="onChipClose(tag)">
-            </modus-wc-chip>
+            <modus-wc-chip [label]="tag" [showRemove]="true" size="md" (chipRemove)="onChipClose(tag)"> </modus-wc-chip>
           }
         } @else {
           <p class="tags-empty-state">
