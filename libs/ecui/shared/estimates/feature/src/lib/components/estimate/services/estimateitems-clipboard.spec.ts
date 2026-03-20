@@ -130,7 +130,7 @@ describe('EstimateItemsClipboard', () => {
       return eiAssemblyItems;
     }
 
-    function createSimpleHierarchy(estimate: Estimate, nameAndCodeAndId: string, count = 1, estimateClientId = ""): WbsHierarchy {
+    function createSimpleHierarchy(estimate: Estimate, nameAndCodeAndId: string, numberOfLevels = 1, estimateClientId = ""): WbsHierarchy {
       const hier = new WbsHierarchy(estimate, nameAndCodeAndId, nameAndCodeAndId, nameAndCodeAndId, [])
 
       hier.id = nameAndCodeAndId;
@@ -149,7 +149,7 @@ describe('EstimateItemsClipboard', () => {
       }
 
       let wbsTypeParent: WbsType = undefined;
-      for (let index = 0; index < count; ++index) {
+      for (let index = 0; index < numberOfLevels; ++index) {
         let levelNameAndCodeAndId = nameAndCodeAndId + " Level " + (index+1);
         let wbsType = new WbsType(estimate, "", "", "");
         wbsType.order = index+1;
@@ -459,10 +459,5 @@ describe('EstimateItemsClipboard', () => {
         expect(estimateDest.wbsTypes.length).toBe(0);
         expect(estimateDest.wbsItems.length).toBe(0);            
       });
-
-      afterAll(() => {
-        TestBed.resetTestingModule();
-      });      
     });
-
   });
