@@ -1,10 +1,14 @@
 import { VersionCellTemplateComponent } from './version-cell-template.component';
+import { ModelActionsService } from '../../../../services/model-actions.service';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 
 describe('VersionCellTemplateComponent', () => {
   let component: VersionCellTemplateComponent;
+  let modelActionsService: jest.Mocked<ModelActionsService>;
 
   beforeEach(() => {
-    component = new VersionCellTemplateComponent();
+    modelActionsService = { triggerAddVersion: jest.fn() } as any;
+    component = new VersionCellTemplateComponent(modelActionsService);
   });
 
   describe('isThisRowHovered', () => {
@@ -41,6 +45,24 @@ describe('VersionCellTemplateComponent', () => {
       parent.appendChild(child);
       component.onRowHover(true, parent);
       expect(component.isThisRowHovered(child)).toBeTruthy();
+    });
+  });
+
+  describe('onAddVersionClick', () => {
+    it('should call triggerAddVersion with the provided model', () => {
+      const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+
+      component.onAddVersionClick(model);
+
+      expect(modelActionsService.triggerAddVersion).toHaveBeenCalledWith(model);
+    });
+
+    it('should call triggerAddVersion exactly once', () => {
+      const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+
+      component.onAddVersionClick(model);
+
+      expect(modelActionsService.triggerAddVersion).toHaveBeenCalledTimes(1);
     });
   });
 });

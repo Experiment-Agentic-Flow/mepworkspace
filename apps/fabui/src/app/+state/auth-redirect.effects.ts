@@ -14,11 +14,20 @@ export class AuthRedirectEffects {
 
   constructor() {}
 
+  private isDetachedBomRoute(): boolean {
+    return this.router.url?.includes('/detached-bom') || window.location.pathname.includes('/detached-bom');
+  }
+
   loginSuccessRedirect$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(MepAuthenticateActionTypes.SetToken, MepAuthenticateActionTypes.LoginIsValid),
         tap(() => {
+          // Detached BOM window must stay on its route; do not apply global auth redirects.
+          if (this.isDetachedBomRoute()) {
+            return;
+          }
+
           // Check for returnUrl in query params
           const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
           const storedReturnUrl = this.getStoredReturnUrl();
@@ -51,7 +60,8 @@ export class AuthRedirectEffects {
     if (
       storedReturnUrl.includes('/login') ||
       storedReturnUrl.includes('/logout') ||
-      storedReturnUrl.includes('/externalRedirect')
+      storedReturnUrl.includes('/externalRedirect') ||
+      storedReturnUrl.includes('/detached-bom')
     ) {
       return null;
     }
