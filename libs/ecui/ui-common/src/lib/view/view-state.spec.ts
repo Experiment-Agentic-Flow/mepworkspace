@@ -157,6 +157,24 @@ describe('ViewState', () => {
     expect(viewState.viewHasGrouping).toBeTruthy();
   });
 
+  describe('getFormattedGridText', () => {
+    const column = new ViewColumnInfo("#", "Row Number", DataType.Number);
+
+    it('getFormattedGridText should return row number (index + 1) with fieldname of "#"', () => {
+      const viewRow = { dataItem: { id: "1"}, index: 10} as ViewRow;
+      const column = new ViewColumnInfo("#", "Row Number", DataType.Number);
+      
+      const text = viewState.getFormattedGridText(viewRow, column);
+      expect(text).toBe('11');
+    });
+
+    it('getFormattedGridText with fieldname of "#" should return blank on bad row number', () => {
+      const viewRow = { dataItem: { id: "1"}, index: undefined } as ViewRow;
+      const text = viewState.getFormattedGridText(viewRow, column);
+      expect(text).toBe('');
+    });
+  });
+
   it('getFormattedText', () => {
     const vrm = new DefaultViewRecManager('dummy');
     vrm.getViewRecs = () => recs;

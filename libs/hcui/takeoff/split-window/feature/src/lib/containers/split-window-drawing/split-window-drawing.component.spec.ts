@@ -1,20 +1,22 @@
 import { Component, EventEmitter, Output, signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
-  CountTakeoffAnnotationGroup,
   CrudOperation,
   ManualCountTakeoffAnnotationGroup,
   TakeoffAnnotationGroup,
@@ -70,6 +72,8 @@ describe('SplitWindowDrawingComponent', () => {
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
   let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
+  let takeoffOrchestratorApi: TakeoffOrchestratorApi;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
@@ -166,6 +170,15 @@ describe('SplitWindowDrawingComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
 
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: new Subject<string>(),
+    });
+
+    takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
+      createTakeoffHubConnection: jest.fn(),
+      disconnectTakeoffHub: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -186,6 +199,8 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         provideZoneChangeDetection(),
       ],
     })
@@ -1593,6 +1608,37 @@ describe('SplitWindowDrawingComponent', () => {
       ).next({ isWindowDrawingLoaded: true });
 
       expect(component.isPrimaryDrawingDisabled).toBe(false);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should create takeoff hub connection when selected estimate id and user id are emitted', () => {
+      initComponent();
+      const transactionId = component['transactionId'];
+
+      (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+      (authenticateApi.userId$ as Subject<string>).next('user-id');
+
+      expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
+        'estimate-id',
+        'user-id',
+        transactionId
+      );
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should disconnect takeoff hub and combine split window drawing', () => {
+      initComponent();
+      const transactionId = component['transactionId'];
+
+      (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+      (authenticateApi.userId$ as Subject<string>).next('user-id');
+
+      component.ngOnDestroy();
+
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith('estimate-id', 'user-id', transactionId);
+      expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalled();
     });
   });
 
