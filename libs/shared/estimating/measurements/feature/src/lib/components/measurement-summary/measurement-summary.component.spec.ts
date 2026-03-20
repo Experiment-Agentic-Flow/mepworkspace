@@ -894,7 +894,7 @@ describe('MeasurementSummaryComponent', () => {
       jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
         const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
         capturedWorksheet = worksheet;
-        worksheet.addRow(['42', '0', 'text']);
+        worksheet.addRow(['42', '0']);
         return Promise.resolve(true);
       });
 
@@ -905,8 +905,58 @@ describe('MeasurementSummaryComponent', () => {
       expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(42);
       // '0' must NOT be skipped
       expect(capturedWorksheet.getRow(1).getCell(2).value).toBe(0);
-      // non-numeric strings stay as strings
-      expect(capturedWorksheet.getRow(1).getCell(3).value).toBe('text');
+    });
+
+    it('should not convert numeric string cell values to numbers when the string contains letters', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['1/2" EMT ON STL 2 #10']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe('1/2" EMT ON STL 2 #10');
+    });
+
+    it('should retain numbers as numbers', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow([6]);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(6);
+    });
+
+    it('should keep empty and whitespace-only strings as empty strings', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['', '   ']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe('');
+      expect(capturedWorksheet.getRow(1).getCell(2).value).toBe('');
     });
   });
 

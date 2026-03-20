@@ -17,7 +17,8 @@
   justify-content: space-between;
   padding: 0 0.5rem;
   flex-shrink: 0;
-  z-index: 10;
+  z-index: var(--fab-z-navbar);
+  position: relative;
 }
 
 .navbar-left {
@@ -462,7 +463,7 @@
   box-shadow:
     0 10px 15px -3px rgba(0, 0, 0, 0.1),
     0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  z-index: 1000;
+  z-index: var(--fab-z-popover);
   overflow: hidden;
 }
 
@@ -548,6 +549,6 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 999;
+  z-index: var(--fab-z-popover);
   background: transparent;
 }

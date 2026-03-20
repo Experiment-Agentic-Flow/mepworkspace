@@ -25,8 +25,8 @@
   margin: 0;
   padding: 1rem;
   border-radius: var(--rounded-box);
-  background-color: var(--modus-wc-color-base-100);
-  border: 0px solid var(--modus-wc-color-base-200);
+  background-color: var(--fab-color-surface-primary);
+  border: 0px solid var(--fab-color-surface-secondary);
   @media (max-width: 768px) {
     padding: 0.5rem;
   }
@@ -98,7 +98,7 @@
     max-width: 40%;
     gap: 0.5rem;
     padding: 1rem;
-    background-color: var(--modus-wc-color-base-200);
+    background-color: var(--fab-color-surface-secondary);
     border-radius: var(--rounded-box);
 
     @media (max-width: 768px) {
@@ -112,7 +112,7 @@
     display: flex;
     flex-direction: row;
     gap: 0.5rem;
-    background-color: var(--modus-wc-color-base-100);
+    background-color: var(--fab-color-surface-primary);
     border-radius: var(--rounded-box);
     & input[type="text"] {
       flex-grow: 1;
@@ -133,7 +133,7 @@
   width: 100%;
   height: 9rem;
   margin-bottom: 0rem;
-  background-color: var(--modus-wc-color-base-200);
+  background-color: var(--fab-color-surface-secondary);
   text-align: center;
   display: flex;
   align-items: center;
@@ -144,7 +144,7 @@
 }
 
 .wizard-step-form__photo-preview:hover {
-  background-color: var(--modus-wc-color-base-300);
+  background-color: var(--fab-color-border-default);
 }
 
 .wizard-step-form__photo-preview-image {
