@@ -13,5 +13,13 @@
     "termsOfUse": "Gebruiksvoorwaarden",
     "caNotice": "CA-kennisgeving bij inbeslagname",
     "privacyChoices": "Uw privacyvoorkeuren (VS)"
+  },
+  "links": {
+    "myProfile": "Mijn profiel",
+    "myProducts": "Mijn producten",
+    "network": "Het netwerk",
+    "supportCenter": "Ondersteuningscentrum",
+    "setMcaToken": "MCAA-token instellen",
+    "regionSetting": "Regio-instelling"
   }
 }

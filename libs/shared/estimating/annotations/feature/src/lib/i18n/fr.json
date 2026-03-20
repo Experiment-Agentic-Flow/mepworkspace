@@ -30,7 +30,6 @@
     "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"
   },
   "linkTakeoff": {
-    "cancel": "Annuler",
     "drawNewAnnotationAndCommit": "Dessinez une nouvelle annotation et engagez-vous à lier votre élément.",
     "linkToEstimatingToast": "Sélectionnez une annotation existante pour la lier à votre élément."
   },
@@ -179,7 +178,6 @@
     "toast": {
       "toastContent": "Sélectionnez le prochain dessin pour la mesure continue",
       "multiPageRunInprogress": "Multipage exécution en cours",
-      "cancelButton": "Annuler",
       "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle",
       "deleteWarning": "Vous ne pouvez pas supprimer un point lié à une exécution sur un autre dessin"
     }

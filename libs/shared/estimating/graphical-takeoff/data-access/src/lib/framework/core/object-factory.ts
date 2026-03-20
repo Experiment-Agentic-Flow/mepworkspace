@@ -165,15 +165,18 @@ export class ObjectFactory {
     return amorphousVertex;
   }
 
-  // vertex for polygon creation mostly deprecated
-  buildPolyVertex(options: any, left: number, top: number, radius: number) {
-    const properties = this.buildProperties(options);
-
-    properties.left = left;
-    properties.top = top;
-    properties.radius = radius;
-
-    var polyVertex = new fabric.PolyVertex(properties);
+  buildPolyVertex(left: number, top: number) {
+    const polyVertex = new fabric.PolyVertex({
+      radius: 5,
+      fill: 'green',
+      left,
+      top,
+      originX: 'center',
+      originY: 'center',
+      hasBorders: false,
+      hasControls: false,
+      objectCaching: false,
+    });
     return polyVertex;
   }
 

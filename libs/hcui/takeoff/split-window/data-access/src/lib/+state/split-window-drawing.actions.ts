@@ -1,7 +1,6 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 
 export const splitWindowDrawing = createAction('[Split Window Drawing] Split Window Drawing');
@@ -79,11 +78,6 @@ export const selectAnnotationByEstimateLineItemId = createAction(
   props<{ selectedLineItemId: string }>()
 );
 
-export const updateTakeoffByScaleChange = createAction(
-  '[Split Window Drawing] Update Takeoff By Scale Change',
-  props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
-);
-
 export const commitGraphicalTakeoff = createAction('[Split Window Drawing] Commit Graphical Takeoff');
 
 export const selectDrawing = createAction('[Split Window Drawing] Select Drawing', props<{ drawingId: string }>());
@@ -104,7 +98,6 @@ export const SplitWindowActions = {
   setIsWindowDrawingLoaded,
   setIsWindowDrawingDisabled,
   selectAnnotationByEstimateLineItemId,
-  updateTakeoffByScaleChange,
   commitGraphicalTakeoff,
   selectDrawing,
   updateTakeoffWithSaga,

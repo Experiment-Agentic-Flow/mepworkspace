@@ -156,35 +156,19 @@ describe('AiSchedulesListComponent', () => {
       tick();
       fixture.detectChanges();
 
-      // Create mock tree view component with selected nodes
-      const mockChildNode1 = {
-        selected: true,
-        itemData: {
-          data: mockSchedules[1] // A-Schedule (Cat A)
-        }
+      const mockCategoryNode = {
+        itemData: { id: 'category_A', text: 'Category A' } 
       };
-
-      const mockChildNode2 = {
-        selected: true,
-        itemData: {
-          data: mockSchedules[2] // B-Schedule (Cat A)
-        }
+      const mockLeafNode1 = {
+        itemData: { data: mockSchedules[1] } // A-Schedule
       };
-
-      const mockChildNode3 = {
-        selected: false, // Not selected
-        itemData: {
-          data: mockSchedules[0]
-        }
-      };
-
-      const mockParentNode = {
-        items: [mockChildNode1, mockChildNode2, mockChildNode3]
+      const mockLeafNode2 = {
+        itemData: { data: mockSchedules[2] } // B-Schedule
       };
 
       const mockEvent = {
         component: {
-          getSelectedNodes: jest.fn().mockReturnValue([mockParentNode])
+          getSelectedNodes: jest.fn().mockReturnValue([mockCategoryNode, mockLeafNode1, mockLeafNode2])
         }
       };
 
@@ -214,13 +198,13 @@ describe('AiSchedulesListComponent', () => {
     });
 
     it('should handle nodes without items gracefully', () => {
-      const mockParentNodeWithoutItems = {
-        items: undefined
-      };
+      const mockCategoryNode = { itemData: { id: 'category_A' } };
+      const mockEmptyItemDataNode = { itemData: {} };
+      const mockMalformedNode = {};
 
       const mockEvent = {
         component: {
-          getSelectedNodes: jest.fn().mockReturnValue([mockParentNodeWithoutItems])
+          getSelectedNodes: jest.fn().mockReturnValue([mockCategoryNode, mockEmptyItemDataNode, mockMalformedNode])
         }
       };
 
@@ -230,28 +214,22 @@ describe('AiSchedulesListComponent', () => {
 
       expect(emitSpy).toHaveBeenCalledWith([]);
     });
-
-    it('should only emit selected child nodes', fakeAsync(() => {
+    it('should properly extract schedule data from a flat mix of multiple categories and schedules', fakeAsync(() => {
       component.aiSchedules = mockSchedules;
       tick();
 
-      const mockSelectedChild = {
-        selected: true,
-        itemData: { data: mockSchedules[0] }
-      };
-
-      const mockUnselectedChild = {
-        selected: false,
-        itemData: { data: mockSchedules[1] }
-      };
-
-      const mockParentNode = {
-        items: [mockSelectedChild, mockUnselectedChild]
-      };
+      // Simulating a real DevExtreme payload where multiple categories and items are selected
+      const mockNodes = [
+        { itemData: { id: 'category_1' } },
+        { itemData: { data: mockSchedules[0] } },
+        { itemData: { data: mockSchedules[1] } },
+        { itemData: { id: 'category_2' } },
+        { itemData: { data: mockSchedules[3] } }
+      ];
 
       const mockEvent = {
         component: {
-          getSelectedNodes: jest.fn().mockReturnValue([mockParentNode])
+          getSelectedNodes: jest.fn().mockReturnValue(mockNodes)
         }
       };
 
@@ -259,41 +237,9 @@ describe('AiSchedulesListComponent', () => {
 
       component.onSelectionChanged(mockEvent);
 
-      expect(emitSpy).toHaveBeenCalledWith([mockSchedules[0]]);
-    }));
-
-    it('should handle multiple parent nodes with selected children', fakeAsync(() => {
-      component.aiSchedules = mockSchedules;
-      tick();
-
-      const mockParentNode1 = {
-        items: [
-          { selected: true, itemData: { data: mockSchedules[0] } },
-          { selected: false, itemData: { data: mockSchedules[1] } }
-        ]
-      };
-
-      const mockParentNode2 = {
-        items: [
-          { selected: true, itemData: { data: mockSchedules[2] } },
-          { selected: true, itemData: { data: mockSchedules[3] } }
-        ]
-      };
-
-      const mockEvent = {
-        component: {
-          getSelectedNodes: jest.fn().mockReturnValue([mockParentNode1, mockParentNode2])
-        }
-      };
-
-      const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
-
-      component.onSelectionChanged(mockEvent);
-
-      expect(emitSpy).toHaveBeenCalledWith([mockSchedules[0], mockSchedules[2], mockSchedules[3]]);
+      expect(emitSpy).toHaveBeenCalledWith([mockSchedules[0], mockSchedules[1], mockSchedules[3]]);
     }));
   });
-
   // =========================================================================
   // Test: checkedItemsChange output emission in setter
   // =========================================================================

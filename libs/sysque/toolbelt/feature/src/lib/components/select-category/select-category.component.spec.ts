@@ -49,7 +49,7 @@ describe('SelectCategoryComponent', () => {
     component.onValueChanged(null);
 
     // Assert
-    expect(spy).lastCalledWith(null);
+    expect(spy).toHaveBeenLastCalledWith(null);
   });
 
   it('should set default values for component properties', () => {

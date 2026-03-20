@@ -1,11 +1,9 @@
-@use '../../../../../../../../../trimbleThemes/core/colors.scss' as *;
-
 .side-panel-container {
   position: fixed;
   top: 60px;
   height: 100vh;
   overflow: visible;
-  z-index: 1000;
+  z-index: var(--fab-z-panel);
 
   // Resizable wrapper
   .resizable-wrapper {
@@ -33,16 +31,16 @@
     border-radius: 4px 0 0 4px;
     padding: 8px;
     cursor: pointer;
-    color: $col_neutral_gray_10;
-    background: $col_neutral_white;
+    color: var(--fab-color-text-secondary);
+    background: var(--fab-color-surface-primary);
     box-shadow: -2px 0 4px rgba(0, 0, 0, 0.1);
-    z-index: 1001;
+    z-index: var(--fab-z-panel);
     transition: background-color 0.2s;
 
     &:hover,
     &.active {
-      background: $col_blue_pale;
-      color: $col_blue_light;
+      background: var(--fab-color-surface-secondary);
+      color: var(--fab-color-interactive-primary);
     }
 
     i {
@@ -54,8 +52,8 @@
   .bom-panel {
     width: 100%;
     height: 100%;
-    background: $col_neutral_white;
-    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+    background: var(--fab-color-surface-primary);
+    box-shadow: var(--fab-shadow-lg);
     display: flex;
     flex-direction: column;
     right: 0;
@@ -66,8 +64,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 16px 20px;
-      border-bottom: 1px solid $col_neutral_gray_5;
-      background: $col_neutral_white;
+      border-bottom: 1px solid var(--fab-color-border-default);
+      background: var(--fab-color-surface-page);
       flex-shrink: 0;
       z-index: 10;
       position: sticky;
@@ -80,7 +78,7 @@
         margin: 0;
         font-size: 18px;
         font-weight: 600;
-        color: $col_neutral_gray_10;
+        color: var(--fab-color-text-primary);
         overflow: hidden;
         text-overflow: ellipsis;
       }
@@ -89,30 +87,6 @@
         display: flex;
         gap: 8px;
         flex-shrink: 0;
-      }
-
-      .close-button {
-        background: transparent;
-        border: none;
-        padding: 8px;
-        cursor: pointer;
-        color: $col_neutral_gray_10;
-        border-radius: 4px;
-        transition: background-color 0.2s;
-        flex-shrink: 0;
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        &:hover {
-          background: $col_neutral_gray_light;
-        }
-
-        i {
-          font-size: 20px;
-        }
       }
     }
 
@@ -136,7 +110,7 @@
         }
 
         p {
-          color: $col_neutral_gray_10;
+          color: var(--fab-color-text-secondary);
           font-size: 14px;
         }
       }
@@ -153,17 +127,17 @@
 
         .error-icon {
           font-size: 48px;
-          color: $col_red;
+          color: var(--fab-color-status-error);
         }
 
         p {
-          color: $col_neutral_gray_10;
+          color: var(--fab-color-text-secondary);
           font-size: 14px;
           text-align: center;
         }
 
         modus-wc-button {
-          color: $col_blue;
+          color: var(--fab-color-interactive-primary);
         }
       }
 
@@ -172,11 +146,6 @@
         flex: 1;
         min-height: 0;
         overflow: hidden;
-
-        .transparent-background {
-          background-color: transparent !important;
-          font-size: 12px;
-        }
       }
     }
   }

@@ -12,12 +12,14 @@ We attempted to move FAB UI-specific 3D viewer functionality OUT of shared platf
 ### ProjectFilesFacade (`libs/shared/platform/project-files/data-access/src/lib/+state/project-files.facade.ts`)
 
 Has these FAB UI-specific methods:
+
 - `getConnectFileDownloadUrl(fileId: string, format?: string)` - Line 62-64
 - `convertFileToTRB(project: any, file: any)` - Line 66-68
 
 ### ProjectFilesService (`libs/shared/platform/project-files/data-access/src/lib/services/project-files.service.ts`)
 
 Has these FAB UI-specific methods:
+
 - `triggerFileConversion(project, file)` - Lines 114-128
 - `pollConversionStatus(project, fileId, versionId, ...)` - Lines 139-173
 - `convertFileToTRB(project, file)` - Lines 181-184
@@ -106,4 +108,3 @@ git checkout HEAD -- libs/fabui-design/sandbox/data-access/src/lib/services/
 ## Contact
 
 If rollback issues persist, the shared library implementation was working correctly before this refactor attempt.
-

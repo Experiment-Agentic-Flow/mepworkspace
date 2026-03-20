@@ -3,6 +3,7 @@
 ## Overview
 
 A fully-featured **Bill of Materials (BOM) panel** for the 3D Viewer with the following capabilities:
+
 - ✅ **Resizable** - Drag the left edge to resize (300px - 1200px), **3D viewer automatically resizes** to fit
 - ✅ **Side-by-side layout** - BOM panel and 3D viewer share the screen space (no overlay)
 - ✅ **Detachable** - Pop out into a separate window for multi-screen workflows
@@ -49,6 +50,7 @@ Click the **BOM button** (📋 icon) in the top-left toolbar to open the BOM pan
 Click the **"Open in new window"** button (↗ icon) in the BOM panel header.
 
 A new window will open with the BOM content, allowing you to:
+
 - View BOM on a second monitor
 - Keep BOM visible while rotating/manipulating the 3D model
 - Work with both screens simultaneously
@@ -56,6 +58,7 @@ A new window will open with the BOM content, allowing you to:
 ### 4. Search & Filter
 
 Use the search bar to filter BOM items by:
+
 - Part number (e.g., "HSS-4X4")
 - Part name (e.g., "Column")
 - Family name (e.g., "Structural")
@@ -64,6 +67,7 @@ Use the search bar to filter BOM items by:
 ### 5. Select & Highlight
 
 Click any row in the BOM table to:
+
 - Highlight the corresponding elements in the 3D viewer
 - Select the row (blue background)
 - Sync selection with detached window if open
@@ -78,16 +82,16 @@ Click the **"Export"** button to download the BOM as a CSV file with all data.
 
 ```typescript
 interface BOMItem {
-  id: string;              // Unique identifier
-  partNumber: string;      // Part number (e.g., "HSS-4X4X1/4")
-  name: string;            // Part name
-  familyName: string;      // Category/family
-  dimensions?: string;     // Size specs
-  material?: string;       // Material type
-  quantity: number;        // Number of pieces
-  elementIds: string[];    // 3D element IDs for highlighting
-  weight?: number;         // Weight per piece
-  cost?: number;          // Cost per piece
+  id: string; // Unique identifier
+  partNumber: string; // Part number (e.g., "HSS-4X4X1/4")
+  name: string; // Part name
+  familyName: string; // Category/family
+  dimensions?: string; // Size specs
+  material?: string; // Material type
+  quantity: number; // Number of pieces
+  elementIds: string[]; // 3D element IDs for highlighting
+  weight?: number; // Weight per piece
+  cost?: number; // Cost per piece
 }
 ```
 
@@ -98,12 +102,12 @@ The BOM panel uses the **Window.postMessage API** for communication:
 ### Message Types
 
 ```typescript
-type MessageType = 
-  | 'BOM_SELECT'      // User selected a BOM item
-  | 'BOM_HIGHLIGHT'   // Request to highlight elements
-  | 'BOM_DATA'        // Send BOM data to detached window
-  | 'VIEWER_READY'    // Detached window is ready
-  | 'DETACH_REQUEST'  // Request to detach
+type MessageType =
+  | 'BOM_SELECT' // User selected a BOM item
+  | 'BOM_HIGHLIGHT' // Request to highlight elements
+  | 'BOM_DATA' // Send BOM data to detached window
+  | 'VIEWER_READY' // Detached window is ready
+  | 'DETACH_REQUEST' // Request to detach
   | 'ATTACH_REQUEST'; // Request to reattach
 ```
 
@@ -119,6 +123,7 @@ type MessageType =
 ### Current Setup (Mock Data)
 
 The BOM panel currently uses **mock data** to demonstrate functionality:
+
 - 5 sample parts (columns, beams, plates, bolts, channels)
 - Realistic structural steel data
 - Element IDs for highlight simulation
@@ -130,7 +135,7 @@ To connect with real 3D models, update `loadBOM()` in `bom-panel.component.ts`:
 ```typescript
 loadBOM(): void {
   this.bomLoading.set(true);
-  
+
   // Get data from 3D viewer's loaded models
   this.viewerIntegration.getBOMFromModels()
     .subscribe({
@@ -154,7 +159,7 @@ The `highlightElementsIn3D()` method is ready for integration:
 private highlightElementsIn3D(elementIds: string[]): void {
   // TODO: Call actual 3D viewer API
   this.viewerIntegration.highlightElements(elementIds);
-  
+
   // Or if using the fab-3d-viewer component directly:
   this.viewerInstance?.highlightElements(elementIds);
 }
@@ -163,6 +168,7 @@ private highlightElementsIn3D(elementIds: string[]): void {
 ## Styling & Theming
 
 The BOM panel follows **Modus Design System** conventions:
+
 - Colors use CSS custom properties (`var(--modus-primary)`)
 - Responsive design with mobile breakpoints
 - Consistent spacing and typography
@@ -177,6 +183,7 @@ The BOM panel follows **Modus Design System** conventions:
 ## Future Enhancements
 
 Potential improvements:
+
 - [ ] Column sorting (click headers to sort)
 - [ ] Column visibility toggle (show/hide columns)
 - [ ] Advanced filters (by family, material, weight range)
@@ -218,6 +225,7 @@ Add the following route to `apps/fabui-design/src/app/app.routes.ts`:
 #### For `fabui` App
 
 The route should already be configured in `apps/fabui/src/app/app.routes.ts` pointing to:
+
 - `libs/fabui/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component`
 
 #### Important Notes
@@ -232,9 +240,9 @@ The route should already be configured in `apps/fabui/src/app/app.routes.ts` poi
 The `app.component.ts` should also exclude `/bom-detached` from showing the main layout:
 
 ```typescript
-const initialShowLayout = 
-  !this.router.url.includes('/login') && 
-  !this.router.url.includes('/logout') && 
+const initialShowLayout =
+  !this.router.url.includes('/login') &&
+  !this.router.url.includes('/logout') &&
   !this.router.url.includes('/externalRedirect') &&
   !this.router.url.includes('/bom-detached'); // Important!
 ```
@@ -252,11 +260,13 @@ private readonly noRedirectRoutes = [
 ## Troubleshooting
 
 ### Panel won't open
+
 - Check feature flag is enabled: `Corsa_ProjectDetails_3DViewer`
 - Verify BOM button is visible in toolbar
 - Check browser console for errors
 
 ### Detached window redirects to home/login instead of opening BOM panel
+
 - **CRITICAL**: Verify the `/bom-detached` route is configured in `app.routes.ts`
 - Check that the route path matches exactly: `path: 'bom-detached'`
 - Verify the component import path is correct for your app (`fabui` vs `fabui-design`)
@@ -265,12 +275,14 @@ private readonly noRedirectRoutes = [
 - Verify `AuthRedirectEffects` includes `/bom-detached` in `noRedirectRoutes`
 
 ### Detached window blank
+
 - Ensure route is configured: `/bom-detached`
 - Check pop-up blocker settings
 - Verify authentication is valid
 - Check browser console for routing errors
 
 ### Highlight not working
+
 - Implementation required: Connect `highlightElementsIn3D()` to actual viewer API
 - Check element IDs match loaded models
 - Verify viewer instance is initialized
@@ -293,4 +305,3 @@ private readonly noRedirectRoutes = [
 **Built with:** Angular 19, Modus Web Components 2.0, TypeScript, RxJS
 
 **Status:** ✅ Ready for integration with real 3D viewer data
-

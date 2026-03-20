@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/annotation-layers/data-access/src",
   "prefix": "hcworkspace",
+  "tags": ["scope:estimating", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,15 +24,10 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/estimating/annotation-layers/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/estimating/annotation-layers/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotation-layers-data-access"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:data-access"]
+  }
 }

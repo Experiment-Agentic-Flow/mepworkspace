@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/content/unified-search/feature/jest.config.ts"
+        "jestConfig": "libs/shared/content/unified-search/feature/jest.config.ts",
+        "tsConfig": "libs/shared/content/unified-search/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-content-unified-search-feature"]
     }

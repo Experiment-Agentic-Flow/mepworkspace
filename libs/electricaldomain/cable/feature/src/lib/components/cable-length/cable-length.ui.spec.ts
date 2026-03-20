@@ -183,7 +183,7 @@ describe('CableLengthUi', () => {
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
         EVENT_ED_COMPONENT_CHANGE_CABLE,
-        { CableId: 'test-cable-id', PreviousValue: 10, CurrentValue: 20 }
+        { ComponentId: 'test-cable-id', PreviousValue: 10, CurrentValue: 20 }
       );
       expect(component.previousDesignAllowanceSignal()).toBe(20);
     });
@@ -235,7 +235,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is always called
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', ShouldOverride: overrideVal });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', IsDesignAllowanceManual: overrideVal });
       
     });
   });

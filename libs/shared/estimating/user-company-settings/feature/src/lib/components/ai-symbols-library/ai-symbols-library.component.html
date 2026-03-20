@@ -1,0 +1,31 @@
+<div class="ai-symbols-library-container">
+  <div class="ai-symbols-library">
+    @for (category of aiSymbolsByCategory; track $index) {
+      <div class="ai-symbol-category">
+        <h3 class="ai-symbol-category-header">{{ category.categoryLabel }}</h3>
+
+        <div class="ai-symbols-list">
+          @for (aiSymbolsByName of category.symbolsByName; track $index) {
+            <div class="ai-symbol-row" [class.is-checked]="aiSymbolsByName.checked">
+              <div class="ai-symbol-cell ai-symbol-cell-check">
+                <input
+                  type="checkbox"
+                  [checked]="aiSymbolsByName.checked"
+                  (change)="aiSymbolsByName.checked = !aiSymbolsByName.checked"
+                />
+              </div>
+
+              <div class="ai-symbol-cell ai-symbol-cell-icon">
+                <img [src]="aiSymbolsByName.symbols[0]?.iconUrl" alt="" class="ai-symbol-icon" />
+              </div>
+
+              <div class="ai-symbol-cell ai-symbol-cell-name">
+                <div class="ai-symbol-name">{{ aiSymbolsByName.name }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -70,8 +70,6 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   allWbsHierarchies: WbsHierarchy[] = [];
 
   showSpace = false;
-  showTitleInTitleBar = true;
-
   moreMenuItems: DropdownItem[] = [];  
 
   constructor(
@@ -236,11 +234,9 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   setupTitleBarItem() {
-    if (this.showTitleInTitleBar) {
       const title = this.translation.translate("wbsHierarchies.title");
       this.titleBarService.titleBarMode = TitleBarMode.Name;
       this.titleBarService.setTitleBarItem({name: title, id: ""});
-    }
   }
 
   languageChanged() {

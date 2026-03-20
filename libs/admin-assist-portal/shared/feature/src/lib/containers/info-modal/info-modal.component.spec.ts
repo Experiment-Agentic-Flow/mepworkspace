@@ -30,7 +30,7 @@ describe('InfoModalComponent', () => {
 
   it('should open the modal when openModalEvent is emitted', () => {
     const dialog = document.createElement('dialog');
-    dialog.id = 'info-modal';
+    dialog.id = 'infoModal';
     dialog.showModal = jest.fn();
     document.body.appendChild(dialog);
 
@@ -42,7 +42,7 @@ describe('InfoModalComponent', () => {
 
   it('should emit submitEvent and close modal when primaryBtnClick is clicked', () => {
     const dialog = document.createElement('dialog');
-    dialog.id = 'info-modal';
+    dialog.id = 'infoModal';
     dialog.close = jest.fn();
     document.body.appendChild(dialog);
 
@@ -56,7 +56,7 @@ describe('InfoModalComponent', () => {
 
   it('should emit cancelEvent and close modal when secondaryBtnClick is clicked', () => {
     const dialog = document.createElement('dialog');
-    dialog.id = 'info-modal';
+    dialog.id = 'infoModal';
     dialog.close = jest.fn();
     document.body.appendChild(dialog);
 

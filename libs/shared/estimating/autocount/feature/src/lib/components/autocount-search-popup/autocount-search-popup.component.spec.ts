@@ -1,5 +1,5 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -15,7 +15,6 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { NgSelectModule } from '@ng-select/ng-select';
 import {
   ProviderScope,
   TRANSLOCO_SCOPE,
@@ -23,6 +22,7 @@ import {
   TranslocoService,
   TranslocoTestingModule,
 } from '@jsverse/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
@@ -85,7 +85,7 @@ describe('AutocountSearchPopupComponent', () => {
           provide: AutocountImageService,
           useValue: autocountImageService,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -228,6 +228,8 @@ describe('AutocountSearchPopupComponent', () => {
         url: '_url_',
         name: '_name_',
         workspaceName: '_workspaceName_',
+        isAutomated: false,
+        isAutoScheduleDetection: false,
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
@@ -241,7 +243,6 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
-        isAutomated: false,
       };
 
       beforeEach(() => {
@@ -492,6 +493,8 @@ describe('AutocountSearchPopupComponent', () => {
         url: '_url_',
         name: '_name_',
         workspaceName: '_workspaceName_',
+        isAutomated: false,
+        isAutoScheduleDetection: false,
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
@@ -505,7 +508,6 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
-        isAutomated: false,
       };
 
       component.init(

@@ -27,7 +27,8 @@
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/shared/estimating/content/assembly-library/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-assembly-library-feature"]
     }

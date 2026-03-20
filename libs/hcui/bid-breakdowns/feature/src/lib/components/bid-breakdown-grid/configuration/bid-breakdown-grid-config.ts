@@ -1,0 +1,86 @@
+import { inject, Injectable, TemplateRef } from '@angular/core';
+import { Router } from '@angular/router';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
+import { TranslocoService } from '@jsverse/transloco';
+import { defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { featureScopeName } from '../../../transloco.scope';
+
+@Injectable()
+export class BidBreakdownGridConfig {
+  private readonly columnDefinitions = inject(BidBreakdownGridColumnDefinition);
+  private readonly regionService = inject(RegionService);
+  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly router = inject(Router);
+
+  getGridOptions(
+    messageTemplate?: TemplateRef<any>,
+    downloadBidBreakdownTemplate: TemplateRef<unknown> | null = null
+  ): MEPGridOptions {
+    const options = createGridOptions({
+      height: '100%',
+      columns: this.columnDefinitions.getColumns(),
+      editing: {
+        allowUpdating: false,
+      },
+      sorting: {
+        mode: 'multiple',
+      },
+      scrolling: {
+        mode: 'virtual',
+        showScrollbar: 'always',
+        rowRenderingMode: 'virtual',
+      },
+      stateStoring: {
+        enabled: true,
+        type: 'localStorage',
+      },
+      currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noDataTitle'),
+        message: '',
+        messageTemplate: messageTemplate,
+        showOnlyOnInitialLoad: false,
+      },
+    });
+
+    this.setupToolbarOptions(options, downloadBidBreakdownTemplate);
+    return options;
+  }
+
+  private setupToolbarOptions(
+    options: MEPGridOptions,
+    downloadBidBreakdownTemplate: TemplateRef<unknown> | null
+  ): void {
+    options.toolbarOptions.visible = true;
+    options.toolbarOptions.showColumnPicker = true;
+    options.toolbarOptions.columnPickerLocation = 'right';
+
+    options.toolbarOptions.items = [
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'downloadBidBreakdown',
+        dataProductId: 'downloadBidBreakdownButton',
+        htmlTemplateRef: downloadBidBreakdownTemplate,
+        tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
+        disabled: false,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        visible: true,
+        id: 'allocateCost',
+        text: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.allocateCost'),
+        tooltipText: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.allocateCostTooltip'),
+        templateCssClass: 'theme-button-primary-outline',
+        itemClicked: () => {
+          this.router.navigate(['/estimate-closeout/cost-allocation']);
+        },
+      },
+    ];
+  }
+}

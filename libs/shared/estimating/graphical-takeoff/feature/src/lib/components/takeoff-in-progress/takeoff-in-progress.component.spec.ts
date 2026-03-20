@@ -45,7 +45,7 @@ describe('TakeoffInProgressComponent', () => {
       providers: [
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -70,45 +70,6 @@ describe('TakeoffInProgressComponent', () => {
       } as TakeoffInProgress;
       jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
       expect(createComponent().takeoffInProgress()).toBe(sharedGraphicalTakeoffApi.takeoffInProgress());
-    });
-  });
-
-  describe('snackbarConfig', () => {
-    [false, true].forEach((isLinkToEstimatingStep) => {
-      it('should set the snackbar config if takeoff in progress and multi-page run is not', () => {
-        jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(
-          signal({
-            isLinkToEstimatingStep,
-            takeoffId: 'test-takeoffId',
-          } as TakeoffInProgress)
-        );
-        jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockImplementation(signal(false));
-
-        expect(createComponent().snackbarConfig()).toEqual({
-          id: 'takeoffInProgressSnackbar',
-          content: isLinkToEstimatingStep
-            ? 'sharedAnnotations.linkTakeoff.linkToEstimatingToast'
-            : 'sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit',
-          type: 'snack-info' as const,
-          cancelBtnText: 'sharedAnnotations.linkTakeoff.cancel',
-        });
-      });
-    });
-
-    it('should NOT set the snackbar config if multi-page run is in progress', () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal({} as TakeoffInProgress));
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockImplementation(signal(true));
-
-      expect(createComponent().snackbarConfig()).toEqual(undefined);
-    });
-
-    it('should NOT set the snackbar config if takeoff in NOT progress', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress')
-        .mockImplementation(signal(undefined as TakeoffInProgress));
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockImplementation(signal(false));
-
-      expect(createComponent().snackbarConfig()).toEqual(undefined);
     });
   });
 
@@ -181,14 +142,6 @@ describe('TakeoffInProgressComponent', () => {
           isLinkToEstimatingStep: value,
         });
       });
-    });
-  });
-
-  describe('cancelRun()', () => {
-    it('should cancel run with false', () => {
-      createComponent().cancelRun();
-
-      expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(false);
     });
   });
 });

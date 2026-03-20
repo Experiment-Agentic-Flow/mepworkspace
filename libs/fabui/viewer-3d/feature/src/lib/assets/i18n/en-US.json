@@ -1,18 +1,34 @@
 {
+  "attach": "Return to viewer",
+  "detach": "Open in new window",
   "title": "Bill of Materials",
   "close": "Close",
   "loading": "Loading BOM data...",
+  "error": {
+    "title": "Unable to load bill of materials"
+  },
+  "empty": {
+    "title": "No items available",
+    "message": "Try refreshing or adjust your filters."
+  },
   "retry": "Retry",
   "refresh": "Refresh",
-  "partNumber": "PART #",
-  "name": "NAME",
-  "category": "CATEGORY",
-  "quantity": "QTY",
-  "size": "SIZE",
-  "length": "LENGTH",
-  "unitWeight": "UNIT WT",
-  "totalWeight": "TOTAL WT",
-  "status": "STATUS",
+  "columns": {
+    "partNumber": "PART #",
+    "name": "NAME",
+    "category": "CATEGORY",
+    "quantity": "QTY",
+    "size": "SIZE",
+    "length": "LENGTH",
+    "unitWeight": "UNIT WT",
+    "totalWeight": "TOTAL WT",
+    "status": "STATUS",
+    "weight": "WEIGHT"
+  },
   "columnChooser": "Column Chooser",
-  "export": "Export to CSV"
+  "export": "Export to CSV",
+  "summary": {
+    "selected": "{{count}} selected",
+    "count": "Count: {{count}}"
+  }
 }

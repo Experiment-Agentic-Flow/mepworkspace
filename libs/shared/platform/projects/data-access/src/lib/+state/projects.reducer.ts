@@ -1,6 +1,6 @@
 import {
   AddressResponse,
-  ProjectResponse,
+  Project,
   ProjectStatus,
   UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
@@ -12,11 +12,10 @@ import * as ProjectsActions from './projects.actions';
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface ProjectsState {
-  projects: ProjectResponse[];
+  projects: Project[];
   loaded: boolean;
   projectStatus: ProjectStatus;
   selectedProjectId: string;
-  selectedProject: ProjectResponse;
   connectLicenseId: string;
   selectedProjectUsers: UserDetailsResponse[];
   /** Files and folders of the selected project. */
@@ -40,7 +39,6 @@ export const initialState: ProjectsState = {
   loaded: false,
   projectStatus: ProjectStatus.Undefined,
   selectedProjectId: undefined,
-  selectedProject: undefined,
   connectLicenseId: '',
   selectedProjectUsers: undefined,
   filesAndFolders: [],
@@ -78,7 +76,6 @@ export const reducer = createReducer(
     projects: [...(state.projects ?? []), action.payload],
     projectStatus: ProjectStatus.CreateProjectSuccess,
     selectedProjectId: action.payload.id,
-    selectedProject: { ...state.projects?.find((p) => p.id === action.payload.id), ...action.payload },
     filesAndFolders: [],
   })),
   on(ProjectsActions.createProject, (state) => ({
@@ -92,7 +89,6 @@ export const reducer = createReducer(
   on(ProjectsActions.editProjectSuccess, (state, action) => ({
     ...state,
     projects: [...state.projects.filter((p) => p.id !== action.payload.id), action.payload],
-    selectedProject: { ...state.projects.find((p) => p.id === action.payload.id), ...action.payload },
     projectStatus: ProjectStatus.EditProjectSuccess,
   })),
   on(ProjectsActions.editProject, (state) => ({
@@ -111,7 +107,6 @@ export const reducer = createReducer(
       projectStatus: ProjectStatus.DeleteProjectSuccess,
     };
     if (state.selectedProjectId === deletedProjectId) {
-      state.selectedProject = undefined;
       state.selectedProjectId = undefined;
       state.selectedProjectUsers = undefined;
     }
@@ -136,24 +131,18 @@ export const reducer = createReducer(
   on(ProjectsActions.selectProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
-    selectedProject: { ...state.projects.find((p) => p.id === action.projectId) },
     filesAndFolders: [],
   })),
-  on(ProjectsActions.setProjectWithoutAccess, (state, action) => ({
-    ...state,
-    selectedProjectId: action.projectId,
-    selectedProject: {
-      id: action.projectId,
-      name: undefined,
-      rootId: undefined,
-      access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS',
-    },
-    filesAndFolders: [],
-  })),
+  on(ProjectsActions.setProjectWithoutAccess, (state, action) => {
+    return {
+      ...state,
+      selectedProjectId: action.projectId,
+      filesAndFolders: [],
+    };
+  }),
   on(ProjectsActions.resetSelectedProject, (state) => ({
     ...state,
     selectedProjectId: undefined,
-    selectedProject: undefined,
     filesAndFolders: [],
   })),
   on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => {
@@ -203,26 +192,21 @@ export const reducer = createReducer(
     return {
       ...state,
       selectedProjectId: action.project.id,
-      selectedProject: project,
       projects,
       filesAndFolders: [],
     };
   }),
-  on(ProjectsActions.handleDeletedProject, (state, action) => ({
-    ...state,
-    selectedProjectId: action.projectId,
-    selectedProject: {
-      id: action.projectId,
-      name: undefined,
-      rootId: undefined,
-      access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS',
-    },
-    filesAndFolders: [],
-    projects: state.projects.filter((p) => p.id !== action.projectId),
-    deletedProjectsIds: state.deletedProjectsIds.includes(action.projectId)
-      ? state.deletedProjectsIds
-      : [...state.deletedProjectsIds, action.projectId],
-  })),
+  on(ProjectsActions.handleDeletedProject, (state, action) => {
+    return {
+      ...state,
+      selectedProjectId: action.projectId,
+      filesAndFolders: [],
+      projects: state.projects.filter((p) => p.id !== action.projectId),
+      deletedProjectsIds: state.deletedProjectsIds.includes(action.projectId)
+        ? state.deletedProjectsIds
+        : [...state.deletedProjectsIds, action.projectId],
+    };
+  }),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
     ...state,
     address: addressResponse,

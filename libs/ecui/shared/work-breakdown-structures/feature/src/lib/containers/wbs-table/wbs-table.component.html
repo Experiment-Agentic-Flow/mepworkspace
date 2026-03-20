@@ -1,48 +1,42 @@
-<div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'wbsHierarchies'">
-  <!--Title-->
-  @if (!showTitleInTitleBar) {
-    <div id="libraries-title" class="row w-100 m-0">
-      <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%"></combo-title>
-    </div>
-  }
-
-  <div id="div-wbshierarchy-table" class="box-system" style="background-color:white;">
-    <div class="container" [style.height]="'calc(100vh - 120px)'" style="overflow:auto;" >
-      <twineworkspace-table
-        id="wbshierarchy-table"
-        [isDisableButton]="disableCreateButton"
-        [emptyStateData]="emptyStateData"
-        tableTitle=""
-        buttonText="{{ tl('addButton') }}"
-        [columnInfos]="wbsHierarchyColumnInfos"
-        [rowCollection]="allWbsHierarchies"
-        [moreMenuItems]= "moreMenuItems"
-        (onMoreMenuItem)="invokeCommandOnRow($event)"
-        [moreMenuAsToolbarButtons]="false"
-        [getRowInfo]="tableGetRowInfo"
-        [border]="true"
-        [notDraggable]="true"
-        [selectedRow]="selectedWbsHierarchy"
-        [rowToggleColumnFieldName]="activateColumnFieldName"
-        dropdownWidth="154px"
-        buttonType="Primary"
-        (rowClick)="onRowClick($event)"
-        (nonRowClick)="onNonRowClick()"
-        (newEntryEvent)="createWbsHierarchy()"
-        [initialSortFieldName]="initialSortFieldName"
-        [findState]="findState"
-        [breadcrumbItems]="breadcrumbItems"
-        (isRowHasError)="disableTableCreateButton($event)"
-      ></twineworkspace-table>
-
-      <!-- <div *ngIf="showSpace" style="height: 70px;"></div> -->
-    </div>
-    <twineworkspace-spinner [loading]="!wbsHierarchiesLoaded && !wbsHierarchiesLoadFailed"></twineworkspace-spinner>
+<div *transloco="let tl; prefix: 'wbsHierarchies'" id="div-wbshierarchy-table" class="box-system">
+  <div class="container">
+    <twineworkspace-table
+      id="wbshierarchy-table"
+      [isDisableButton]="disableCreateButton"
+      [emptyStateData]="emptyStateData"
+      tableTitle=""
+      buttonText="{{ tl('addButton') }}"
+      [columnInfos]="wbsHierarchyColumnInfos"
+      [rowCollection]="allWbsHierarchies"
+      [moreMenuItems]="moreMenuItems"
+      (onMoreMenuItem)="invokeCommandOnRow($event)"
+      [moreMenuAsToolbarButtons]="false"
+      [getRowInfo]="tableGetRowInfo"
+      [border]="true"
+      [notDraggable]="true"
+      [selectedRow]="selectedWbsHierarchy"
+      [rowToggleColumnFieldName]="activateColumnFieldName"
+      dropdownWidth="154px"
+      buttonType="Primary"
+      (rowClick)="onRowClick($event)"
+      (nonRowClick)="onNonRowClick()"
+      (newEntryEvent)="createWbsHierarchy()"
+      [initialSortFieldName]="initialSortFieldName"
+      [findState]="findState"
+      [breadcrumbItems]="breadcrumbItems"
+      (isRowHasError)="disableTableCreateButton($event)"
+    ></twineworkspace-table>
   </div>
+  <twineworkspace-spinner [loading]="!wbsHierarchiesLoaded && !wbsHierarchiesLoadFailed"></twineworkspace-spinner>
 </div>
 
-<bs-confirm-modal #wbsTypeDeleteConfirmModal [id]="'wbsTypeDeleteConfirmModal'" (okClicked)="deleteWbsConfirmOk()"
-  (cancelClicked)="deleteWbsConfirmCancel()" [isBubbleErrorToolTip]="true">
+<bs-confirm-modal
+  #wbsTypeDeleteConfirmModal
+  [id]="'wbsTypeDeleteConfirmModal'"
+  (okClicked)="deleteWbsConfirmOk()"
+  (cancelClicked)="deleteWbsConfirmCancel()"
+  [isBubbleErrorToolTip]="true"
+>
 </bs-confirm-modal>
 <bs-simple-modal #wbsTypeCantDeleteModal [id]="'wbsTypeCantDeleteModal'"></bs-simple-modal>
 <bs-simple-modal #wbsTypeCantChangeOnlineModal [id]="'wbsTypeCantChangeOnlineModal'"></bs-simple-modal>

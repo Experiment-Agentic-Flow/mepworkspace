@@ -7,6 +7,7 @@ import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/
 import { StateRestoreService } from '../../services/state-restore.service';
 import { Action, Store } from '@ngrx/store';
 import { initialState, QUICK_LIST_FEATURE_KEY, SxmobileQuickListState } from './quick-list.reducer';
+import { getQuickListState } from './quick-list.selectors';
 
 @Injectable()
 export class SxmobileQuickListEffects {
@@ -44,7 +45,7 @@ export class SxmobileQuickListEffects {
   initStateUpdate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuickListActions.quickListStateUpdateInit),
-      withLatestFrom(this.store.select(QUICK_LIST_FEATURE_KEY)),
+      withLatestFrom(this.store.select(getQuickListState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
         return QuickListActions.updateQuickListState({ restoredState });
