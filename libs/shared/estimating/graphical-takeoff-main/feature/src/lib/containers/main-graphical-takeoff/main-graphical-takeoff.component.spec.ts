@@ -1598,4 +1598,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.searchTextPopupLeft()).toBe(0);
     });
   });
+
+  describe('getScaleMultiplier', () => {
+    it('should return null when scale is null', () => {
+      createComponent();
+      expect(component.getScaleMultiplier(null)).toBeNull();
+    });
+
+    it('should apply metric conversion factor when drawingUoM is metric', () => {
+      createComponent();
+      const metricScale = {
+        drawingLength: 100,
+        screenLength: 1,
+        drawingUoM: { isMetric: true },
+      } as Scale;
+      const result = component.getScaleMultiplier(metricScale);
+      const expectedMultiplier = (100 / 1 / 96) * 2.54;
+      expect(result).toBeCloseTo(expectedMultiplier);
+    });
+  });
 });
