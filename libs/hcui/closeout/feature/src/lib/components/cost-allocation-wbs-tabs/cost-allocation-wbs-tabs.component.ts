@@ -92,7 +92,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      this.selectedCostAllocations(); // track signal
+      const allocations = this.selectedCostAllocations();
       this.applyColumnVisibility();
       const costAmount = allocations.length === 1 ? (allocations[0].cost ?? 0) : 0;
       this.columnDefinition.setCostAmount(costAmount);
@@ -141,6 +141,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     const updatedWbsAllocation: WbsCostAllocation = {
       ...e.oldData,
+      ...e.newData,
+    };
 
     // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
     if ('allocatedCost' in e.newData) {
