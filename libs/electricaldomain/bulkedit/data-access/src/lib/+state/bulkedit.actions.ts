@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, BatchUpdateCableResult } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
@@ -34,12 +34,6 @@ export const getRowCableOptionsWithCurrentStateFailure = createAction(
 export const updateBulkCableRow = createAction(
   '[BulkEdit] Update Bulk Cable Row',
   props<{ cableId: string; changes: Partial<DisplayableViewCable> }>()
-);
-
-// Invalidate cached row options so the next dropdown open triggers a fresh API call
-export const invalidateRowOptions = createAction(
-  '[BulkEdit] Invalidate Row Options',
-  props<{ cableId: string }>()
 );
 
 // Batch update actions
