@@ -157,9 +157,8 @@ export class EstimateLineItemService {
         new Promise((resolve, reject) => {
           const loadPromise = store.load(loadOptions as any) as any;
           loadPromise
-            .done(async (data: any, extra: any) => {
+            .done((data: any, extra: any) => {
               resolve({ data, totalCount: extra?.totalCount });
-              return;
             })
             .fail(reject);
         }),
@@ -180,7 +179,6 @@ export class EstimateLineItemService {
   }
 
   getAuditTrailDataSource(estimateId: string) {
-    console.log("new")
     if (!estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
 
     let errorHandler: (error) => void;
@@ -229,9 +227,8 @@ export class EstimateLineItemService {
         new Promise((resolve, reject) => {
           const loadPromise = store.load(loadOptions as any) as any;
           loadPromise
-            .done(async (data: any, extra: any) => {
+            .done((data: any, extra: any) => {
               resolve({ data, totalCount: extra?.totalCount });
-              return;
             })
             .fail(reject);
         }),
