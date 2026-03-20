@@ -132,8 +132,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         setSettingByKeys(value, key1, key2) {},
     };
 
-
-    function createSimpleHierarchy(estimate: Estimate, nameAndCodeAndId: string, count = 1, estimateClientId = ""): WbsHierarchy {
+    function createSimpleHierarchy(estimate: Estimate, nameAndCodeAndId: string, numberOfLevels = 1, estimateClientId = ""): WbsHierarchy {
       const hier = new WbsHierarchy(estimate, nameAndCodeAndId, nameAndCodeAndId, nameAndCodeAndId, [])
 
       hier.id = nameAndCodeAndId;
@@ -152,7 +151,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       }
 
       let wbsTypeParent: WbsType = undefined;
-      for (let index = 0; index < count; ++index) {
+      for (let index = 0; index < numberOfLevels; ++index) {
         let levelNameAndCodeAndId = nameAndCodeAndId + " Level " + (index+1);
         let wbsType = new WbsType(estimate, "", "", "");
         wbsType.order = index+1;
@@ -744,10 +743,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(spyOnbatchAddWbsItems).toHaveBeenCalled();        
         expect(spyOnSnackBar).toHaveBeenCalled();
       });
-
-      afterAll(() => {
-        TestBed.resetTestingModule();
-      });      
     });
 
     it('should check And Paste Value To Cell', () => {
