@@ -194,6 +194,10 @@ $tb_button_text_primary_active_border_color: colors.$col_blue;
   }
 }
 
+button {
+  color: black;
+}
+
 //Theme button
 .theme-button {
   font-size: $tb_button_font_size;
