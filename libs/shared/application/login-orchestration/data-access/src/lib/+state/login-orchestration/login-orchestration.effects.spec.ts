@@ -15,8 +15,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
-import { loadUserProfile } from '@hcworkspace/shared/user-profile/data-access';
-import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
+import { UserProfileCommands, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -132,13 +131,17 @@ describe('LoginOrchestrationEffects', () => {
           } as SessionToken),
         });
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('a', { a: loadUserProfile() }));
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+          hot('a', { a: UserProfileCommands.loadUserProfile() })
+        );
       });
 
       it('should dispatch loadUserProfile action after SessionAcquired', () => {
         actions$ = hot('a', { a: { type: MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired } });
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('a', { a: loadUserProfile() }));
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+          hot('a', { a: UserProfileCommands.loadUserProfile() })
+        );
       });
 
       it('should dispatch loadUserProfile action after AuthenticatedLogin', () => {
@@ -157,7 +160,9 @@ describe('LoginOrchestrationEffects', () => {
           },
         });
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('a', { a: loadUserProfile() }));
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+          hot('a', { a: UserProfileCommands.loadUserProfile() })
+        );
       });
     });
 
@@ -254,7 +259,9 @@ describe('LoginOrchestrationEffects', () => {
           } as SessionToken),
         });
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-        expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('--b', { b: loadUserProfile() }));
+        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+          hot('--b', { b: UserProfileCommands.loadUserProfile() })
+        );
       });
 
       it('should not dispatch loadUserProfile when flagsByGroupLoaded$ emits true but shouldLoadUserProfile is false', () => {
