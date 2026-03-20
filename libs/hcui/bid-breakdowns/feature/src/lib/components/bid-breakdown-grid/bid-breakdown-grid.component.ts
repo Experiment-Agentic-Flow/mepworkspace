@@ -20,7 +20,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
 export class BidBreakdownGridComponent implements OnInit {
-  data = input<BidBreakdownView[]>([]);
+  bidBreakdowns = input<BidBreakdownView[]>([]);
 
   @ViewChild(MEPGridComponent) mepGrid!: MEPGridComponent;
   @ViewChild('noDataMessageTemplate', { static: true }) noDataMessageTemplate?: TemplateRef<any>;
@@ -42,7 +42,7 @@ export class BidBreakdownGridComponent implements OnInit {
   ngOnInit(): void {
     this.gridOptions = this.gridConfig.getGridOptions(this.noDataMessageTemplate, this.downloadBidBreakdownTemplate);
     this.gridOptions.stateStoring.storageKey = `bid-breakdown-grid-user-state-${this.authenticateApi.userId()}`;
-    this.gridOptions.dataSource = this.data();
+    this.gridOptions.dataSource = this.bidBreakdowns();
   }
 
   onExportClick(): void {

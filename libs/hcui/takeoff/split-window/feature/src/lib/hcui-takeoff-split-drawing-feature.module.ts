@@ -16,6 +16,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 export const splitRoutes: Route[] = [
   {
@@ -40,6 +41,7 @@ export const splitRoutes: Route[] = [
     SharedEstimatingDrawingCompareFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepSpinnerModule,
+    HcuiTakeoffOrchestratorDataAccessModule,
     RouterModule.forChild(splitRoutes),
     TranslocoModule,
     TranslocoLocaleModule,

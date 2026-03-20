@@ -351,9 +351,9 @@ export class CloseoutFacade {
     this.store.dispatch(CloseoutActions.loadCostAllocation({ estimateId }));
   }
 
-  updateCostAllocation(updates: UpdateWbsCostAllocation[]) {
+  updateCostAllocation(updates: UpdateWbsCostAllocation[], estimateId: string) {
     this.store.dispatch(
-      CloseoutActions.updateCostAllocation({ updates })
+      CloseoutActions.updateCostAllocation({ updates, estimateId })
     );
   }
 

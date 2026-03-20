@@ -201,10 +201,10 @@ export class CloseoutService {
     return this.httpClient.get<CostAllocation[]>(`${this.closeoutBaseUri}/costallocation/${estimateId}`);
   }
 
-  updateCostAllocation(update: UpdateWbsCostAllocation[]): Observable<CostAllocation[]> {
+  updateCostAllocation(update: UpdateWbsCostAllocation[], estimateId: string): Observable<CostAllocation[]> {
     return this.httpClient.post<CostAllocation[]>(
       `${this.closeoutBaseUri}/costallocation`,
-      update
+      { updateWbsCostAllocations: update, estimateId }
     );
   }
 
