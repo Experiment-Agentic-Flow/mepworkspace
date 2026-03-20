@@ -40,12 +40,7 @@ The mock database (`mock-database.data.ts`) serves as the single source of truth
 ### Usage
 
 ```typescript
-import { 
-  MOCK_PROJECTS, 
-  MOCK_WORKERS,
-  Project,
-  Worker 
-} from '@hcworkspace/fabui-design/shared/data-access';
+import { MOCK_PROJECTS, MOCK_WORKERS, Project, Worker } from '@hcworkspace/fabui-design/shared/data-access';
 
 // Use mock data directly
 const projects = MOCK_PROJECTS;
@@ -139,14 +134,14 @@ When adding new mock data to `mock-database.data.ts`:
 export const MOCK_PROJECTS: Project[] = [
   // ... existing projects
   {
-    id: 'PROJ-006',  // Increment ID
+    id: 'PROJ-006', // Increment ID
     name: 'New Facility F',
     description: 'Description here',
     status: 'Planning',
     startDate: '2025-01-01T00:00:00Z',
     endDate: '2025-12-31T00:00:00Z',
     location: 'Location here',
-    projectManager: 'WRK-008',  // Reference existing worker
+    projectManager: 'WRK-008', // Reference existing worker
     tags: ['Tag1', 'Tag2'],
     createdAt: '2024-11-11T10:00:00Z',
     updatedAt: '2024-11-11T10:00:00Z',

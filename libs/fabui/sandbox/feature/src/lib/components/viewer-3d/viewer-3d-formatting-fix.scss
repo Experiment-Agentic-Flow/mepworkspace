@@ -1,4 +1,4 @@
-/* 
+/*
  * Fix FormattingSettings styling when embedded in FAB UI (Corsa)
  * The FormattingSettings component uses Tailwind utility classes that are being
  * overridden by Corsa's global CSS. This file restores the intended layout.
@@ -101,4 +101,3 @@
     flex: 0 0 50% !important;
   }
 }
-

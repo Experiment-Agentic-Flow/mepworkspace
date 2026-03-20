@@ -1,11 +1,16 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AiScheduleItem, AutocountContextType, RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AiScheduleItem,
+  AutocountContextType,
+  RepeatSearchSource,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of } from 'rxjs';
 import { catchError, concatMap, filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { AISymbolService } from '../services/ai-symbol.service';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
@@ -14,6 +19,7 @@ import { AutocountFacade } from './autocount.facade';
 export class AutocountEffects {
   constructor(
     private actions$: Actions,
+    private AISymbolService: AISymbolService,
     private autoCountFacade: AutocountFacade,
     private autocountService: AutocountService,
     private toastService: ToastService,
@@ -423,14 +429,24 @@ export class AutocountEffects {
       ofType(AutocountActions.runAIForSelectedDrawingsV2),
       withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
       concatMap(([action, pendingAIDetection, doneAIDetections]) => {
-        const filteredDrawings: { drawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[] = [];
+        const filteredDrawings: {
+          drawingUrl: string;
+          pdfDrawingUrl: string;
+          categories: string[];
+          scheduleItems: AiScheduleItem[];
+        }[] = [];
 
-       action.drawingsUrls.forEach((drawingUrl) => {
+        action.drawingsUrls.forEach((drawingUrl) => {
           const existPendingAIDetection = pendingAIDetection.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
           const existDoneAIDetection = doneAIDetections.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
 
           if (!existPendingAIDetection && !existDoneAIDetection) {
-           filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: action.categories, scheduleItems: action.scheduleItems } );
+            filteredDrawings.push({
+              drawingUrl: drawingUrl.pngDrawingUrl,
+              pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
+              categories: action.categories,
+              scheduleItems: action.scheduleItems,
+            });
           } else {
             let added = false;
 
@@ -444,7 +460,12 @@ export class AutocountEffects {
               );
 
               if (differentCategories.length > 0 || differentSchedules.length > 0) {
-                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: differentSchedules } );
+                filteredDrawings.push({
+                  drawingUrl: drawingUrl.pngDrawingUrl,
+                  pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
+                  categories: differentCategories,
+                  scheduleItems: differentSchedules,
+                });
                 added = true;
               }
             }
@@ -459,7 +480,12 @@ export class AutocountEffects {
               );
 
               if (differentCategories.length > 0 || differentSchedules.length > 0) {
-                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: differentSchedules} );
+                filteredDrawings.push({
+                  drawingUrl: drawingUrl.pngDrawingUrl,
+                  pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
+                  categories: differentCategories,
+                  scheduleItems: differentSchedules,
+                });
               }
             }
           }
@@ -473,7 +499,7 @@ export class AutocountEffects {
           map((result) => {
             if (result.data) {
               return AutocountActions.runAIForSelectedDrawingsSuccess({
-                drawings: filteredDrawings.map(d => {
+                drawings: filteredDrawings.map((d) => {
                   return { drawingUrl: d.drawingUrl, categories: d.categories, scheduleItems: d.scheduleItems };
                 }),
               });
@@ -501,6 +527,40 @@ export class AutocountEffects {
           }),
           catchError((error) => {
             return of(AutocountActions.loadDoneAIDetectionsForEstimateFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  createAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.createAISymbols),
+      concatMap((action) => {
+        return this.AISymbolService.createAISymbols(action.createAISymbolsRequest).pipe(
+          map(() => {
+            return AutocountActions.createAISymbolsSuccess();
+          }),
+          catchError((error) => {
+            return of(AutocountActions.createAISymbolsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadAISymbols),
+      concatMap(() => {
+        return this.AISymbolService.loadAISymbols().pipe(
+          map((result) => {
+            return AutocountActions.loadAISymbolsSuccess({
+              aiSymbols: result,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadAISymbolsFailure({ error }));
           })
         );
       })

@@ -2,7 +2,7 @@
 name: Backend Service Discovery
 description: Discover and document backend service APIs, Swagger specs, DTOs, and authentication requirements
 tools: ['execute', 'read', 'search', 'web', 'agent']
-user-invokable: false
+user-invocable: false
 disable-model-invocation: false
 ---
 

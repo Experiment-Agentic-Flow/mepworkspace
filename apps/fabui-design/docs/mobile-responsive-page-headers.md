@@ -18,6 +18,7 @@ This guide defines the standardized pattern for creating page headers in FAB UI 
 ## When to Use This Pattern
 
 Use this pattern for:
+
 - Any new page in FAB UI
 - Pages with primary action buttons in the header
 - Pages that need to work well on mobile devices (≤768px)
@@ -34,15 +35,16 @@ Use this pattern for:
       <h1>{{ 'projects.title' | transloco }}</h1>
       <p class="subtitle">{{ 'projects.subtitle' | transloco }}</p>
     </div>
-    
+
     <!-- Action Buttons Container -->
     <div class="header-actions">
-      <modus-wc-button 
+      <modus-wc-button
         class="new-project-btn"
-        color="primary" 
+        color="primary"
         size="md"
         variant="fill"
-        (buttonClick)="openCreateModal()">
+        (buttonClick)="openCreateModal()"
+      >
         <i class="modus-icons button-icon">add</i>
         <span class="button-text">{{ 'projects.newProject' | transloco }}</span>
       </modus-wc-button>
@@ -52,6 +54,7 @@ Use this pattern for:
 ```
 
 **Critical HTML Requirements:**
+
 - Wrap button text in `<span class="button-text">` - Required for mobile text hiding
 - Include icon in `<i class="modus-icons button-icon">` before the text
 - Add a custom class to the button (e.g., `new-project-btn`) for specific styling
@@ -76,26 +79,26 @@ Add these styles to your component's `.scss` file:
 // Page Header Styles
 .page-header {
   margin-bottom: 1.5rem;
-  
+
   .header-content {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 1rem;
-    
+
     h1 {
       font-size: 1.5rem;
       font-weight: 600;
       color: var(--modus-wc-color-base-content, #252a2e);
       margin: 0 0 0.25rem 0;
     }
-    
+
     .subtitle {
       font-size: 0.875rem;
       color: var(--modus-wc-color-gray-7, #585c65);
       margin: 0;
     }
-    
+
     .header-actions {
       display: flex;
       gap: 0.5rem;
@@ -115,7 +118,7 @@ Add these styles to your component's `.scss` file:
   .button-icon {
     margin-right: 8px;
   }
-  
+
   .button-text {
     display: inline;
   }
@@ -128,40 +131,40 @@ Add these styles to your component's `.scss` file:
     .button-text {
       display: none;
     }
-    
+
     // Remove icon margin since there's no text
     .button-icon {
       margin-right: 0;
     }
   }
-  
+
   .page-header .header-content {
-    flex-direction: row;          // Keep inline on mobile
-    align-items: flex-start;      // Align to top
-    gap: 0.75rem;                 // Reduce gap on mobile
-    
+    flex-direction: row; // Keep inline on mobile
+    align-items: flex-start; // Align to top
+    gap: 0.75rem; // Reduce gap on mobile
+
     // Title and subtitle container
     > div:first-child {
-      flex: 1;                    // Take available space
-      min-width: 0;               // Allow text to wrap/truncate
+      flex: 1; // Take available space
+      min-width: 0; // Allow text to wrap/truncate
     }
-    
+
     h1 {
-      font-size: 1.125rem;        // Smaller title on mobile
-      margin: 0 0 0.125rem 0;     // Minimal bottom margin
+      font-size: 1.125rem; // Smaller title on mobile
+      margin: 0 0 0.125rem 0; // Minimal bottom margin
       line-height: 1.3;
     }
-    
+
     .subtitle {
-      font-size: 0.75rem;         // Smaller subtitle on mobile
+      font-size: 0.75rem; // Smaller subtitle on mobile
       line-height: 1.3;
       margin: 0;
     }
-    
+
     .header-actions {
-      flex-shrink: 0;             // Prevent button from shrinking
-      margin-left: auto;          // Push button to the right
-      align-self: flex-start;     // Align button to top
+      flex-shrink: 0; // Prevent button from shrinking
+      margin-left: auto; // Push button to the right
+      align-self: flex-start; // Align button to top
     }
   }
 }
@@ -170,6 +173,7 @@ Add these styles to your component's `.scss` file:
 ## Design Specifications
 
 ### Desktop (>768px)
+
 - **Title:** 1.5rem, 600 weight, `--modus-wc-color-primary` color
 - **Subtitle:** 0.875rem, `--modus-wc-color-gray-7` color
 - **Button:** Full text with icon
@@ -177,6 +181,7 @@ Add these styles to your component's `.scss` file:
 - **Gap:** 1rem between title/button sections
 
 ### Mobile (≤768px)
+
 - **Title:** 1.125rem, 600 weight, `--modus-wc-color-primary` color
 - **Subtitle:** 0.75rem, `--modus-wc-color-gray-7` color (remains visible)
 - **Button:** Icon only, text hidden
@@ -189,22 +194,24 @@ If you have multiple action buttons, wrap them in the `header-actions` container
 
 ```html
 <div class="header-actions">
-  <modus-wc-button 
+  <modus-wc-button
     class="secondary-action-btn"
-    color="secondary" 
+    color="secondary"
     size="md"
     variant="outlined"
-    (buttonClick)="onSecondaryAction()">
+    (buttonClick)="onSecondaryAction()"
+  >
     <i class="modus-icons button-icon">settings</i>
     <span class="button-text">Settings</span>
   </modus-wc-button>
-  
-  <modus-wc-button 
+
+  <modus-wc-button
     class="primary-action-btn"
-    color="primary" 
+    color="primary"
     size="md"
     variant="fill"
-    (buttonClick)="onPrimaryAction()">
+    (buttonClick)="onPrimaryAction()"
+  >
     <i class="modus-icons button-icon">add</i>
     <span class="button-text">Create New</span>
   </modus-wc-button>
@@ -230,72 +237,82 @@ Then add corresponding mobile styles for each button class:
 ## Common Mistakes to Avoid
 
 ### ❌ DON'T: Use `flex-direction: column` on Mobile
+
 ```scss
 // BAD - This makes the button wrap below the header
 @media (max-width: 768px) {
   .page-header .header-content {
-    flex-direction: column;  // ❌ Wrong!
+    flex-direction: column; // ❌ Wrong!
   }
 }
 ```
 
 ### ✅ DO: Use `flex-direction: row` on Mobile
+
 ```scss
 // GOOD - Button stays inline at top-right
 @media (max-width: 768px) {
   .page-header .header-content {
-    flex-direction: row;  // ✅ Correct!
+    flex-direction: row; // ✅ Correct!
   }
 }
 ```
 
 ### ❌ DON'T: Hide the Subtitle on Mobile
+
 ```scss
 // BAD - Users need context from the subtitle
 @media (max-width: 768px) {
   .subtitle {
-    display: none;  // ❌ Wrong!
+    display: none; // ❌ Wrong!
   }
 }
 ```
 
 ### ✅ DO: Scale Down the Subtitle
+
 ```scss
 // GOOD - Subtitle stays visible but smaller
 @media (max-width: 768px) {
   .subtitle {
-    font-size: 0.75rem;  // ✅ Correct!
+    font-size: 0.75rem; // ✅ Correct!
   }
 }
 ```
 
 ### ❌ DON'T: Forget to Wrap Button Text
+
 ```html
 <!-- BAD - Can't control text visibility on mobile -->
 <modus-wc-button>
   <i class="modus-icons">add</i>
-  New Project  <!-- ❌ No wrapper span -->
+  New Project
+  <!-- ❌ No wrapper span -->
 </modus-wc-button>
 ```
 
 ### ✅ DO: Wrap Text in Span with Class
+
 ```html
 <!-- GOOD - Text can be hidden on mobile -->
 <modus-wc-button>
   <i class="modus-icons button-icon">add</i>
-  <span class="button-text">New Project</span>  <!-- ✅ Wrapped -->
+  <span class="button-text">New Project</span>
+  <!-- ✅ Wrapped -->
 </modus-wc-button>
 ```
 
 ## Real-World Example
 
 See the Projects page implementation:
+
 - **HTML:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.html`
 - **SCSS:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.scss`
 
 ### How It Works
 
 1. **Desktop Experience (>768px)**
+
    - User sees: "Projects" title + subtitle + "New Project" button (with icon + text)
    - Button positioned at top-right
    - Full readability and context
@@ -348,6 +365,7 @@ When updating existing pages to this pattern:
 ## Questions or Issues?
 
 If you encounter issues with this pattern or have questions, please:
+
 1. Review this guide thoroughly
 2. Check the Projects page implementation as a reference
 3. Test at the specified breakpoints
@@ -358,4 +376,3 @@ If you encounter issues with this pattern or have questions, please:
 **Pattern Status:** ✅ Production Ready  
 **Used In:** Projects, Dashboard, Planner (reference implementations)  
 **Maintained By:** FAB UI Team
-

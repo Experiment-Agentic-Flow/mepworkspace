@@ -17,31 +17,18 @@
   align-items: center;
   justify-content: space-between;
   padding: 1rem;
+
+  & h1 { margin: 0; }
+
+  /*--- fix inconsistency between modus web component and angular component ---*/
+  & .modus-wc-btn-md {
+    height: var(--modus-wc-size-md);
+    min-height: var(--modus-wc-size-md);
+    border-radius: var(--fab-radius-lg);
+  }
+
   @media (max-width: 768px) {
     padding: 0.5rem;
-  }
-}
-
-.project-list__layout--header-top-create {
-  padding: 0.5rem 1rem;
-  background-color: transparent;
-  background-color: var(--modus-wc-color-base-100);
-  color: var(--modus-wc-color-primary);
-  font-weight: 600;
-  transition: background-color 0.2s, color 0.2s;
-  &:hover {
-    background-color: var(--modus-wc-color-blue-pale);
-    @media (prefers-color-scheme: dark) {
-      background-color: color-mix(in sRGB, var(--modus-wc-color-primary) 30%, transparent);
-    }
-  }
-  &:focus {
-    outline: 0px solid var(--modus-wc-color-primary);
-    outline-offset: 0px;
-    background-color: var(--modus-wc-color-blue-pale);
-    @media (prefers-color-scheme: dark) {
-      background-color: color-mix(in sRGB, var(--modus-wc-color-primary) 30%, transparent);
-    }
   }
 }
 
@@ -65,7 +52,7 @@
 
 .project-list__layout--content {
   flex-grow: 1;
-  background-color: var(--modus-wc-color-base-page);
+  background-color: var(--fab-color-surface-page);
 }
 .project-list__layout--content--grid {
   overflow: hidden;

@@ -21,6 +21,13 @@ describe('canCaptureReturnUrl', () => {
     expect(sessionStorage.getItem(returnUrlStorageKey)).toBeNull();
   });
 
+  it('should not store detached-bom route', () => {
+    const result = canCaptureReturnUrl(undefined, { url: '/detached-bom' } as any);
+
+    expect(result).toBe(true);
+    expect(sessionStorage.getItem(returnUrlStorageKey)).toBeNull();
+  });
+
   it('should store the return url for normal routes', () => {
     const result = canCaptureReturnUrl(undefined, { url: '/projects/123?tab=info' } as any);
 

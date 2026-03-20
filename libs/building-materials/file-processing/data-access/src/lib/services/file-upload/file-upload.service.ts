@@ -56,7 +56,7 @@ export class FileUploadService {
         message: 'Metadata Saved',
       };
 
-      return of(mockResponse).pipe(delay(2000));
+      return of(mockResponse).pipe(delay(1000));
     }
 
     return this.httpClient.post<any>(`${this.baseUri}/fileMetadata`, metadata);
