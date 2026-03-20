@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { MockService } from 'ng-mocks';
@@ -561,6 +561,42 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(result).toBe(true);
       });
 
+      it('should prefer resolved facade allocations for multi-cost validation', () => {
+        const selectedAlloc1 = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [],
+        } as CostAllocation;
+        const selectedAlloc2 = {
+          id: 'ca-2',
+          cost: 2000,
+          wbsCostAllocations: [],
+        } as CostAllocation;
+        const resolvedAlloc1 = {
+          ...selectedAlloc1,
+          wbsCostAllocations: [
+            baseWbsAlloc,
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 60, allocatedCost: 600 },
+          ],
+        } as CostAllocation;
+        const resolvedAlloc2 = {
+          ...selectedAlloc2,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Floor 1', categoryId: 'cat-1', allocatedPercentage: 10, allocatedCost: 200 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([selectedAlloc1, selectedAlloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([resolvedAlloc1, resolvedAlloc2]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedPercentage')!;
+        const customRule = col.validationRules![1] as any;
+
+        const result = customRule.validationCallback({ value: 50, data: baseWbsAlloc });
+
+        expect(result).toBe(false);
+        expect(mockCloseoutFacade.costAllocations).toHaveBeenCalledTimes(1);
+      });
+
       it('should accept when selectedCostAllocations is empty', () => {
         const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
         const customRule = col.validationRules![1] as any;
@@ -588,6 +624,34 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         });
 
         expect(result).toBe(true);
+      });
+
+      it('should fall back to the selected allocations when facade data does not contain matching ids', () => {
+        const selectedAlloc1 = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            baseWbsAlloc,
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 60, allocatedCost: 600 },
+          ],
+        } as CostAllocation;
+        const selectedAlloc2 = {
+          id: 'ca-2',
+          cost: 2000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Floor 1', categoryId: 'cat-1', allocatedPercentage: 10, allocatedCost: 200 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([selectedAlloc1, selectedAlloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedPercentage')!;
+        const customRule = col.validationRules![1] as any;
+
+        const result = customRule.validationCallback({ value: 50, data: baseWbsAlloc });
+
+        expect(result).toBe(false);
+        expect(mockCloseoutFacade.costAllocations).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -632,6 +696,31 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(result).toBe(true);
       });
 
+      it('should prefer the resolved facade allocation for single-cost validation', () => {
+        const selectedAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [],
+        } as CostAllocation;
+        const resolvedAllocation = {
+          ...selectedAllocation,
+          wbsCostAllocations: [
+            baseWbsAlloc,
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 60, allocatedCost: 600 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([resolvedAllocation]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
+        const customRule = col.validationRules![0] as any;
+
+        const result = customRule.validationCallback({ value: 500, data: baseWbsAlloc });
+
+        expect(result).toBe(false);
+        expect(mockCloseoutFacade.costAllocations).toHaveBeenCalledTimes(1);
+      });
+
       it('should reject when ca.cost === 0 and new $ value exceeds available cost', () => {
         const allocation = {
           id: 'ca-1',
@@ -647,6 +736,27 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         const result = customRule.validationCallback({ value: 500, data: baseWbsAlloc });
 
         expect(result).toBe(false);
+      });
+
+      it('should fall back to the selected allocation when facade data does not contain a matching id', () => {
+        const selectedAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            baseWbsAlloc,
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 60, allocatedCost: 600 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
+        const customRule = col.validationRules![0] as any;
+
+        const result = customRule.validationCallback({ value: 500, data: baseWbsAlloc });
+
+        expect(result).toBe(false);
+        expect(mockCloseoutFacade.costAllocations).toHaveBeenCalledTimes(1);
       });
 
       it('should skip validation when multiple costs are selected', () => {

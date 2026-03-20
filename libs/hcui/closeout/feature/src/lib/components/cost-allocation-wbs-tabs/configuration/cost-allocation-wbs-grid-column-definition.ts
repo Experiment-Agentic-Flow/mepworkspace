@@ -1,6 +1,7 @@
-import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslocoService } from '@jsverse/transloco';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import {
   createColumnOptions,
@@ -8,9 +9,8 @@ import {
   createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../../transloco.scope';
-import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable()
 export class CostAllocationWbsGridColumnDefinition {
@@ -162,12 +162,12 @@ export class CostAllocationWbsGridColumnDefinition {
     const tagId = options.data?.tagId;
     const categoryId = options.data?.categoryId;
 
-    const resolved = selected.map((sa) => this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa);
+    const resolved = this.resolveSelectedCostAllocations(selected);
 
     return !resolved.some((ca) => {
       const sumOthers = (ca.wbsCostAllocations ?? [])
-        .filter((wbs: any) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
-        .reduce((sum: number, wbs: any) => sum + (wbs.allocatedPercentage ?? 0), 0);
+        .filter((wbs: WbsCostAllocation) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
+        .reduce((sum: number, wbs: WbsCostAllocation) => sum + (wbs.allocatedPercentage ?? 0), 0);
       return sumOthers + newPercent > 100;
     });
   }
@@ -179,16 +179,24 @@ export class CostAllocationWbsGridColumnDefinition {
 
     const tagId = options.data?.tagId;
     const categoryId = options.data?.categoryId;
-    const ca = this.closeoutFacade.costAllocations().find((a) => a.id === selected[0].id) ?? selected[0];
+    const [ca] = this.resolveSelectedCostAllocations(selected);
 
     // Dollar-based validation: sum the other allocated dollars for the same category
     // and ensure the new dollar value doesn't exceed the allocation's total cost.
     const newValue = options.value ?? 0;
 
     const sumOthersCost = (ca.wbsCostAllocations ?? [])
-      .filter((wbs: any) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
-      .reduce((sum: number, wbs: any) => sum + (wbs.allocatedCost ?? 0), 0);
+      .filter((wbs: WbsCostAllocation) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
+      .reduce((sum: number, wbs: WbsCostAllocation) => sum + (wbs.allocatedCost ?? 0), 0);
 
     return sumOthersCost + newValue <= (ca.cost ?? 0);
+  }
+
+  private resolveSelectedCostAllocations(selected: CostAllocation[]): CostAllocation[] {
+    const costAllocationsById = new Map(
+      this.closeoutFacade.costAllocations().map((allocation) => [allocation.id, allocation])
+    );
+
+    return selected.map((allocation) => costAllocationsById.get(allocation.id) ?? allocation);
   }
 }
