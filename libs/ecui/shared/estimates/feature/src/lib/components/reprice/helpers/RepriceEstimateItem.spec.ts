@@ -92,7 +92,7 @@ describe('RepriceEstimateItem', () => {
     input.estimateItems = estimateItems;
     input.libraryId = subject.originalCLId;
     input.fieldNames = fieldNames;
-    subject.applyRepicing(input);
+    subject.applyRepricing(input);
     const results: any[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -100,7 +100,7 @@ describe('RepriceEstimateItem', () => {
     results.push(item);
 
     spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    expect(subject.applyRepicing).toHaveBeenCalled;
+    expect(subject.applyRepricing).toHaveBeenCalled;
   });
 
   it('should apply repricing for CostTypes Fields with cost centers', () => {
@@ -120,14 +120,14 @@ describe('RepriceEstimateItem', () => {
     input.libraryId = 'LibraryID';
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepicing(input);
+    subject.applyRepricing(input);
     const results: any[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
     item.costs = { Labor: new CostDto() };
     results.push(item);
     spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    expect(subject.applyRepicing).toHaveBeenCalled;
+    expect(subject.applyRepricing).toHaveBeenCalled;
   });
 
   it('should show popup for deleted cost centers', () => {
@@ -149,7 +149,7 @@ describe('RepriceEstimateItem', () => {
     const spy = spyOn(adapter, 'show');
     subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
     adapter.confirmClicked(estimateItem);
-    subject.applyRepicing(input);
+    subject.applyRepricing(input);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -168,7 +168,7 @@ describe('RepriceEstimateItem', () => {
     let input = new RepriceDetails();
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepicing(input);
+    subject.applyRepricing(input);
     const results: ItemDto[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -191,7 +191,7 @@ describe('RepriceEstimateItem', () => {
     let input = new RepriceDetails();
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepicing(input);
+    subject.applyRepricing(input);
     const results: ItemDto[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -199,7 +199,7 @@ describe('RepriceEstimateItem', () => {
     item.code = 'a'
     results.push(item);
     spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]) as any);
-    expect(subject.applyRepicing).toHaveBeenCalled;
+    expect(subject.applyRepricing).toHaveBeenCalled;
     expect(subject.itemRepriced).toBeTruthy();
   });
 
@@ -217,14 +217,14 @@ describe('RepriceEstimateItem', () => {
     let input = new RepriceDetails();
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepicing(input);
+    subject.applyRepricing(input);
     const results: ItemDto[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
     item.costs = { Labor: new CostDto() };
     results.push(item);
     spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]) as any);
-    expect(subject.applyRepicing).toHaveBeenCalled;
+    expect(subject.applyRepricing).toHaveBeenCalled;
   });
 
   it('should call costsRepricing function', () => {
