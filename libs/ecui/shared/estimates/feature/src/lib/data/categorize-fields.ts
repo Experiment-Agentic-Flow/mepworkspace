@@ -125,9 +125,6 @@ export class CategorizeFields {
       
       if (!estimate || !estimate.enableKeyQuantityTypes) {
         members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
-        console.log ("================== keyQuantityType field removed");        
-      } else {
-        console.log ("================== keyQuantityType field kept");        
       }
 
       // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
