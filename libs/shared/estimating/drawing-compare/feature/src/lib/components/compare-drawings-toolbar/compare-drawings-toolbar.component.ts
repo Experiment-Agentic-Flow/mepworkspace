@@ -69,7 +69,7 @@ export class CompareDrawingsToolbarComponent {
     }
   }
 
-   onManualAlignDoneClicked(): void {
+  onManualAlignDoneClicked(): void {
     this.manualAlignComplete.emit();
   }
 

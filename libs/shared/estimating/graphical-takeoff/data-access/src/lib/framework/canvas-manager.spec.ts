@@ -904,6 +904,7 @@ describe('CanvasManager', () => {
       jest.clearAllMocks();
       jest.spyOn(ActiveCanvas, 'removeImageColorFilters').mockImplementation();
       jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation();
+      jest.spyOn(ActiveCanvas, 'requestRenderAll').mockImplementation();
     });
 
     it('should load the overlay image', async () => {
@@ -1012,6 +1013,7 @@ describe('CanvasManager', () => {
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should load overlay with inverted matrix if requested', async () => {
@@ -3058,6 +3060,48 @@ describe('CanvasManager', () => {
       expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
       expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
       expect(stepSpy).toHaveBeenCalledWith(null);
+    });
+  });
+
+  describe('setBackgroundImageColor()', () => {
+    it('should emit the given color to the active overlay color subject', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+
+      canvasManager.setBackgroundImageColor('#ff0000');
+
+      expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBe('#ff0000');
+    });
+  });
+
+  describe('setCanvasTextureSize()', () => {
+    it('should call ActiveCanvas.setCanvasTextureSize with the background image', () => {
+      const backgroundImage = { width: 4032, height: 2880 } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.setCanvasTextureSize();
+
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage]);
+    });
+  });
+
+  describe('removeManualAlignImage()', () => {
+    it('should request a render on the canvas', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.removeManualAlignImage();
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('setCanvasBackgroundColor()', () => {
+    it('should delegate to ActiveCanvas.setCanvasBackgroundColor with the given color', async () => {
+      jest.spyOn(ActiveCanvas, 'setCanvasBackgroundColor').mockResolvedValue(true);
+      const canvasManager = TestBed.inject(CanvasManager);
+
+      await canvasManager.setCanvasBackgroundColor('#123456');
+
+      expect(ActiveCanvas.setCanvasBackgroundColor).toHaveBeenCalledWith('#123456');
     });
   });
 

@@ -38,8 +38,8 @@
     }
 
      @if (isInManualAlignMode && newManualDrawingAlignmentEnabled()) {
-       <div class="drawing-name-label">
-        Manual Align
+       <div id="manualAlignLabel" class="drawing-name-label">
+        {{ t('manualAlign') }}
       </div>
     }
 
@@ -83,7 +83,7 @@
 
     @if (isInManualAlignMode && newManualDrawingAlignmentEnabled()) {
       <button id="doneButton"  class="theme-button-primary" (click)="onManualAlignDoneClicked()">
-       Done
+         {{ t('doneButton') }} 
       </button>
     }
 
