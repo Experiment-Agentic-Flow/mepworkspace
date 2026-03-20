@@ -192,5 +192,26 @@ describe('FileProcessing Selectors', () => {
 
       expect(result).toEqual(manufacturers);
     });
+
+    it('selectFileProcessingJobs() should return null when no jobs are loaded', () => {
+      const stateWithNullJobs: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJobs: null },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJobs(stateWithNullJobs);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectFileProcessingJobs() should return the jobs array when loaded', () => {
+      const fileProcessingJobs = [{ id: '1' }, { id: '2' }] as any[];
+      const stateWithJobs: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJobs },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJobs(stateWithJobs);
+
+      expect(result).toEqual(fileProcessingJobs);
+    });
   });
 });

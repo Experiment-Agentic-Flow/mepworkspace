@@ -13,10 +13,10 @@ export class ProjectsFacade {
   public readonly totalActiveProjects$: Observable<number>;
   public readonly totalAvgCompletion$: Observable<number>;
   public readonly loading$: Observable<boolean>;
-  public readonly error$: Observable<any>;
+  public readonly error$: Observable<unknown>;
 
-  public readonly createProjectSuccess$: Observable<void>;
-  public readonly createProjectFailure$: Observable<void>;
+  public readonly createProjectSuccess$: Observable<ReturnType<typeof ProjectsActions.createProjectSuccess>>;
+  public readonly createProjectFailure$: Observable<ReturnType<typeof ProjectsActions.createProjectFailure>>;
 
   constructor(
     private store: Store,
