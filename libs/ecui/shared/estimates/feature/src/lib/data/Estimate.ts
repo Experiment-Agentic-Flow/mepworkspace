@@ -297,9 +297,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     public setupEstimateItemTakeoffIndexes(): void {
-      let sortedEstimateItems: EstimateItem[] = [];
-      
-      this.estimateItems.forEach((ei) => sortedEstimateItems.push(ei));
+      let sortedEstimateItems = [...this.estimateItems.getAll()]; // make a copy to sort
       sortedEstimateItems.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
       let index = 1;
