@@ -3,6 +3,7 @@ import {
   AIDetectionStatus,
   AiDrawing,
   AiScheduleItem,
+  AISymbol,
   AutocountContext,
   MatchSelection,
   PatternSearchArea,
@@ -36,6 +37,8 @@ export abstract class AutocountApi {
    * require canvas.
    */
   readonly activeContextRequiresCanvas$: Observable<boolean>;
+
+  readonly AISymbols: Signal<AISymbol[]>;
 
   readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
 
@@ -74,4 +77,6 @@ export abstract class AutocountApi {
   abstract definePrimarySearch(area: PatternSearchArea): void;
 
   abstract defineSecondarySearch(area: PatternSearchArea): void;
+
+  abstract loadAISymbols(): void;
 }
