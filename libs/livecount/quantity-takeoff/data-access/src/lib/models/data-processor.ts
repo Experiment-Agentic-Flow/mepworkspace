@@ -111,7 +111,7 @@ export interface AggregatedPropertyDetails {
  * Contains simplified aggregated values without full PropertyDetail objects
  */
 export interface RecomputedPropertyValues {
-  propertyValues: { [key: string]: string | number };
+  propertyValues: { [key: string]: string | number | string[] };
 }
 
 export interface PropertyValuesMap {

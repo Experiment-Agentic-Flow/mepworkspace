@@ -414,11 +414,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return document name for parent item using parentSourceFileId', () => {
+    it('should return document name for parent item using aggregatedDrawingIds', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
         origin: OriginType.manual,
-        parentSourceFileId: 'drawing-file-001',
+        aggregatedDrawingIds: ['drawing-file-001'],
         itemDescription: 'Parent Item with Drawing Source',
       };
 
@@ -430,14 +430,14 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(result).toEqual('Plumbing Plan');
     });
 
-    it('should return translated "Varies" when parentSourceFileId is "Varies"', () => {
+    it('should return translated "Varies" when aggregatedDrawingIds has multiple entries', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue('Varies');
 
       const rowData = {
         origin: OriginType.manual,
-        parentSourceFileId: 'Varies',
+        aggregatedDrawingIds: ['drawing-a', 'drawing-b'],
         itemDescription: 'Parent with Mixed Sources',
       };
 
@@ -448,11 +448,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
     });
 
-    it('should return undefined when parentSourceFileId does not match any document', () => {
+    it('should return undefined when aggregatedDrawingIds does not match any document', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
         origin: OriginType.manual,
-        parentSourceFileId: 'non-existent-drawing',
+        aggregatedDrawingIds: ['non-existent-drawing'],
         itemDescription: 'Parent with Unknown Source',
       };
 

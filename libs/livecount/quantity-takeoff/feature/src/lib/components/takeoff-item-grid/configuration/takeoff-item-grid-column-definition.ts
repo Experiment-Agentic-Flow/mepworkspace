@@ -198,13 +198,18 @@ export class TakeoffItemGridColumnDefinition {
   private getDocumentName = (rowData: ConnectFileItem) => {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
 
-    // For parent rows: use the pre-aggregated sourceFileId instead of recalculating from children
-    if (rowData.parentSourceFileId) {
-      if (rowData.parentSourceFileId === 'Varies') {
-        return this.translocoService.translate('quantityTakeoffFeature.varies');
-      }
-      return documentNames.find((doc) => doc.id === rowData.parentSourceFileId)?.name;
-    }
+    // For parent rows: use the pre-aggregated drawing IDs instead of recalculating from children
+   if (rowData.aggregatedDrawingIds !== undefined) {
+     const drawingIds = rowData.aggregatedDrawingIds;
+
+     if (rowData.jobModelId && drawingIds.length > 0) {
+       return this.translocoService.translate('quantityTakeoffFeature.varies');
+     }
+     if (drawingIds.length > 1) {
+       return this.translocoService.translate('quantityTakeoffFeature.varies');
+     }
+     return documentNames.find((doc) => doc.id === drawingIds[0])?.name;
+   }
 
     // For manual elements, skip jobModelId-based document names
     // but still check for drawing-based document names below
