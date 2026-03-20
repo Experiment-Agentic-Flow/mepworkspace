@@ -33,10 +33,24 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
   });
 
   describe('getColumns', () => {
-    it('should return exactly 4 columns', () => {
+    it('should return exactly 5 columns', () => {
       const columns = service.getColumns();
 
-      expect(columns).toHaveLength(4);
+      expect(columns).toHaveLength(5);
+    });
+
+    describe('selection column', () => {
+      it('should have type selection', () => {
+        const col = service.getColumns().find((c) => c.type === 'selection');
+
+        expect(col).toBeDefined();
+        expect(col!.type).toBe('selection');
+        expect(col!.width).toBe(40);
+        expect(col!.allowFiltering).toBe(false);
+        expect(col!.allowSorting).toBe(false);
+        expect(col!.allowResizing).toBe(false);
+        expect(col!.allowReordering).toBe(false);
+      });
     });
 
     describe('tagName column', () => {
@@ -182,6 +196,41 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
           const rule = col.validationRules![0] as any;
 
           expect(rule.type).toBe('range');
+        });
+      });
+
+      describe('customizeText', () => {
+        let translocoService: TranslocoService;
+
+        beforeEach(() => {
+          translocoService = TestBed.inject(TranslocoService);
+          jest.spyOn(translocoService, 'translate').mockReturnValue('Multiple Values');
+        });
+
+        [null, undefined].forEach((value) => {
+          it(`should return translated multipleValues message when value is ${value}`, () => {
+            const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+            const result = col.customizeText!({ value, valueText: '' });
+
+            expect(result).toBe('Multiple Values');
+          });
+        });
+
+        it('should return valueText when value is a number', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+          const result = col.customizeText!({ value: 50, valueText: '50.000' });
+
+          expect(result).toBe('50.000');
+        });
+
+        it('should return valueText when value is 0', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+          const result = col.customizeText!({ value: 0, valueText: '0.000' });
+
+          expect(result).toBe('0.000');
         });
       });
     });
@@ -359,11 +408,11 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
     });
 
     describe('column order', () => {
-      it('should return columns in order: tagName, allocatedPercentage, allocatedCost, containsTakeoffs', () => {
+      it('should return columns in order: selection, tagName, allocatedPercentage, allocatedCost, containsTakeoffs', () => {
         const columns = service.getColumns();
-        const dataFields = columns.map((c) => c.dataField);
+        const dataFields = columns.map((c) => c.dataField ?? c.type);
 
-        expect(dataFields).toEqual(['tagName', 'allocatedPercentage', 'allocatedCost', 'containsTakeoffs']);
+        expect(dataFields).toEqual(['selection', 'tagName', 'allocatedPercentage', 'allocatedCost', 'containsTakeoffs']);
       });
     });
   });

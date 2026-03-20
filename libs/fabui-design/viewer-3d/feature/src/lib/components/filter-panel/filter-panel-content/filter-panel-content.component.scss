@@ -30,7 +30,7 @@ modus-wc-input-label {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  
+
   modus-wc-checkbox::part(label) {
     font-size: 0.875rem;
     color: var(--fab-color-text-primary);

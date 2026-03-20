@@ -1,12 +1,14 @@
-import { AfterViewInit, Component, effect, HostListener, inject, Signal } from '@angular/core';
+import { AfterViewInit, Component, effect, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
@@ -22,7 +24,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
-import { BehaviorSubject, filter, withLatestFrom } from 'rxjs';
+import { Guid } from 'guid-typescript';
+import { BehaviorSubject, combineLatest, filter, take, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -32,7 +35,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   providers: [TakeoffAutomaticFittingService],
   standalone: false,
 })
-export class SplitWindowDrawingComponent implements AfterViewInit {
+export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, OnInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   private selectedLineItemId: string;
@@ -51,9 +54,15 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isPrimaryDrawingDisabled = false;
+
+  private selectedEstimateId: string;
+  private userId: string;
+  private transactionId: string = Guid.create().toString();
 
   constructor() {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
@@ -149,6 +158,16 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     });
   }
 
+  ngOnInit(): void {
+    combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])
+      .pipe(take(1))
+      .subscribe(([selectedEstimateId, userId]) => {
+        this.selectedEstimateId = selectedEstimateId;
+        this.userId = userId;
+        this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
+      });
+  }
+
   private handleCancelRunSuccess() {
     this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntilDestroyed()).subscribe((data) => {
       // Checking for if the user has:
@@ -165,11 +184,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
-    const updateTakeoffSagaRequest =
-      this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
-        allData,
-        this.estimatesApi.selectedEstimateId()
-      );
+    const updateTakeoffSagaRequest = this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
+      allData,
+      this.estimatesApi.selectedEstimateId()
+    );
     this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
   }
 
@@ -326,5 +344,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   ngAfterViewInit() {
     //After the view is initialized we broadcast true to stop the spinner in the primary application
     this.splitWindowDrawingFacade.setIsWindowDrawingLoaded(true);
+  }
+
+  ngOnDestroy(): void {
+    this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
+    this.splitWindowDrawingFacade.combineWindowDrawing();
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { ProjectViewDto } from '../models/dto/project-view';
 import { ProjectConfig } from '../config/project.config';
@@ -16,6 +16,10 @@ export class ProjectViewService extends CrudService {
   }
 
   getForProject(projectId: string): Observable<ProjectViewDto[]> {
-    return this.getRequest<ProjectViewDto[]>(`forproject/${projectId}`);
+    if (projectId) {
+      return this.getRequest<ProjectViewDto[]>(`forproject/${projectId}`);
+    } else {
+      return of([]);
+    }
   }
 }

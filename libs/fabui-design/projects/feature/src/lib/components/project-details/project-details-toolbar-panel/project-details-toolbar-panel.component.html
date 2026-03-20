@@ -1,18 +1,19 @@
 <!-- Mobile: Floating FAB toolbar (separate from panel) -->
 @if (isMobileViewport()) {
-  <modus-wc-floating-toolbar
+  <fabui-floating-toolbar
     class="mobile-fab-toolbar"
     [items]="toolbarItems()"
     [fabMode]="true"
     [fabPosition]="'bottom-right'"
     [fabOffset]="16"
     [variant]="'blue'"
-    (itemClick)="onToolbarItemClick($event)">
-  </modus-wc-floating-toolbar>
-  
+    (itemClick)="onToolbarItemClick($event)"
+  >
+  </fabui-floating-toolbar>
+
   <!-- Mobile: Side Panel (will auto-switch to sheet mode) -->
   @if (shouldShowPanel()) {
-    <modus-wc-side-panel
+    <fabui-side-panel
       [mode]="mode()"
       [position]="position()"
       [isOpen]="isOpen"
@@ -26,7 +27,8 @@
       [showSheetBackdrop]="false"
       [panelId]="'project-details-toolbar-panel-mobile'"
       (panelClose)="onPanelClosed()"
-      (resizeChanged)="onResizeChanged($event)">
+      (resizeChanged)="onResizeChanged($event)"
+    >
       @if (activeView() === 'info') {
         <fabui-project-details-sidebar
           [project]="project()"
@@ -41,36 +43,38 @@
           [priority]="priority()"
           [projectTags]="projectTags()"
           [createdDate]="createdDate()"
-          [lastModifiedDate]="lastModifiedDate()">
+          [lastModifiedDate]="lastModifiedDate()"
+        >
         </fabui-project-details-sidebar>
       }
-    </modus-wc-side-panel>
+    </fabui-side-panel>
   }
 } @else {
   <!-- Desktop: Fixed toolbar + sliding panel -->
-  <div class="fixed-toolbar-layout"
-       [class]="'position-' + position()"
-       [class.panel-open]="shouldShowPanel()">
+  <div class="fixed-toolbar-layout" [class]="'position-' + position()" [class.panel-open]="shouldShowPanel()">
     <div class="toolbar-wrapper">
-      <modus-wc-static-toolbar
+      <fabui-static-toolbar
         [items]="toolbarItems()"
         [dockPosition]="toolbarDockPosition()"
         [compact]="true"
         [spacious]="true"
         [showLabels]="false"
         [variant]="'blue'"
-        (itemClick)="onToolbarItemClick($event)">
-      </modus-wc-static-toolbar>
+        (itemClick)="onToolbarItemClick($event)"
+      >
+      </fabui-static-toolbar>
     </div>
 
-    <div class="panel-slider"
-         [class.animations-enabled]="animationsEnabled() || isClosing()"
-         [class.closing]="isClosing()"
-         [class.fully-open]="panelFullyOpen()"
-         [ngStyle]="panelSliderStyle()">
+    <div
+      class="panel-slider"
+      [class.animations-enabled]="animationsEnabled() || isClosing()"
+      [class.closing]="isClosing()"
+      [class.fully-open]="panelFullyOpen()"
+      [ngStyle]="panelSliderStyle()"
+    >
       <div class="panel-area" [style.width.px]="panelWidth()">
         @if (shouldShowPanel()) {
-          <modus-wc-side-panel
+          <fabui-side-panel
             [mode]="mode()"
             [position]="position()"
             [isOpen]="isOpen"
@@ -87,7 +91,8 @@
             [enableMobileSheet]="false"
             [panelId]="'project-details-toolbar-panel'"
             (panelClose)="onPanelClosed()"
-            (resizeChanged)="onResizeChanged($event)">
+            (resizeChanged)="onResizeChanged($event)"
+          >
             @if (activeView() === 'info') {
               <fabui-project-details-sidebar
                 [project]="project()"
@@ -102,10 +107,11 @@
                 [priority]="priority()"
                 [projectTags]="projectTags()"
                 [createdDate]="createdDate()"
-                [lastModifiedDate]="lastModifiedDate()">
+                [lastModifiedDate]="lastModifiedDate()"
+              >
               </fabui-project-details-sidebar>
             }
-          </modus-wc-side-panel>
+          </fabui-side-panel>
         }
       </div>
     </div>

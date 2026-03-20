@@ -3,7 +3,14 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as FileProcessingActions from './file-processing.actions';
 import {
+  Country,
+  Currency,
   FileProcessingEntity,
+  FileJob,
+  FileJobStatus,
+  FileJobStepName,
+  FileJobStepStatus,
+  FileJobPriority,
   Manufacturer,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -16,6 +23,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
   manufacturers: Manufacturer[];
+  fileProcessingJobs: FileJob[] | null;
 }
 
 export interface FileProcessingPartialState {
@@ -28,6 +36,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   loaded: false,
   uploadFileStatus: null,
   manufacturers: [],
+  fileProcessingJobs: null,
 });
 
 const reducer = createReducer(
@@ -64,12 +73,55 @@ const reducer = createReducer(
     manufacturers: [],
     error,
   })),
-  on(FileProcessingActions.saveFileMetadataSuccess, (state) => ({
-    ...state,
-    uploadFileStatus: null,
-  })),
+
+  on(FileProcessingActions.saveFileMetadataSuccess, (state, { response, metadata }) => {
+    // --- Mocked fileProcessingJob creation, will be removed after BE integration.
+    const manufacturerName =
+      state.manufacturers.find((m) => m.id === metadata.manufacturer)?.name ?? metadata.manufacturer;
+    const now = new Date().toISOString();
+    const newJob: FileJob = {
+      id: response.id,
+      fileNo: (state.fileProcessingJobs?.length ?? 0) + 1,
+      fileName: metadata.fileName,
+      manufacturerName,
+      status: FileJobStatus.InProgress,
+      activeStep: FileJobStepName.Ingestion,
+      steps: [
+        { name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress },
+        { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted },
+        { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.NotStarted },
+        { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.NotStarted },
+        { name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.NotStarted },
+      ],
+      priority: metadata.effectiveDate ? FileJobPriority.High : FileJobPriority.Medium,
+      priceEffectiveAt: metadata.effectiveDate,
+      updatedAt: now,
+      uploadedBy: 'Current User',
+      countries: metadata.countries as Country[],
+      currency: metadata.currency as Currency,
+      ucc: '2342',
+      assignedTo: 'Current User',
+      uploadedAt: now,
+    };
+    // ---
+    return {
+      ...state,
+      uploadFileStatus: null,
+      fileProcessingJobs: [...(state.fileProcessingJobs ?? []), newJob],
+    };
+  }),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getFilesSuccess, (state, { files }) => ({
+    ...state,
+    fileProcessingJobs: files,
+  })),
+  on(FileProcessingActions.getFilesFailure, (state, { error }) => ({
+    ...state,
+    fileProcessingJobs: [],
     error,
   }))
 );
