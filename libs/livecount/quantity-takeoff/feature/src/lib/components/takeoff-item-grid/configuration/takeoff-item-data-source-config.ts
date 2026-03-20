@@ -264,14 +264,15 @@ export class TakeoffItemDataSourceConfig {
     // Normalize element properties to include propertyType (element needs full property details)
     this.normalizeItemProperties(takeoffElement, true);
 
-    // Compute sourceFileId for the new parent from its first element's annotation data.
-    // recomputeItemProperties internally calls computeAggregatedSourceFileId, which picks up
+    // Compute drawingIds for the new parent from its first element's annotation data.
+    // recomputeItemProperties internally calls computeAggregatedDrawingIds, which picks up
     // drawingId from any PropertyDetail that has annotationId + drawingId set.
     const recomputedValues = await firstValueFrom(
       this.quantityTakeoffOPFSService.recomputeItemProperties([takeoffElement])
     );
-    if (recomputedValues?.propertyValues?.['parentSourceFileId']) {
-      baseItem.parentSourceFileId = recomputedValues.propertyValues['parentSourceFileId'] as string;
+    const recomputedDrawingIds = recomputedValues?.propertyValues?.['aggregatedDrawingIds'];
+    if (Array.isArray(recomputedDrawingIds) && recomputedDrawingIds.length) {
+      baseItem.aggregatedDrawingIds = recomputedDrawingIds;
     }
 
     // Return:
@@ -360,6 +361,10 @@ export class TakeoffItemDataSourceConfig {
 
       // Apply the recomputed values to the parent
       this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
+
+      // Apply aggregatedDrawingIds directly onto the parent item
+      const drawingIds = recomputedValues.propertyValues['aggregatedDrawingIds'];
+      parentItem.aggregatedDrawingIds = Array.isArray(drawingIds) ? drawingIds : [];
 
       // Return the updated parent item
       return parentItem;
@@ -717,13 +722,19 @@ export class TakeoffItemDataSourceConfig {
    */
   private updateParentPropertiesWithRecomputedValues(
     parentItem: ConnectFileItem,
-    recomputedValues: { [key: string]: string | number }
+    recomputedValues: { [key: string]: string | number | string[] }
   ): void {
     const keys = Object.keys(recomputedValues);
 
     // Handle properties that were recomputed
     for (const key of keys) {
       const recomputedValue = recomputedValues[key];
+
+      // Case 0: Array fields (e.g. aggregatedDrawingIds) — handled separately, skip here
+      if (Array.isArray(recomputedValue)) {
+        continue;
+      }
+
       const parentProp = parentItem[key];
 
       // Case 1: Property doesn't exist on parent - create it
@@ -761,7 +772,7 @@ export class TakeoffItemDataSourceConfig {
    */
   private resetPropertiesNotInRecomputedValues(
     parentItem: ConnectFileItem,
-    recomputedValues: { [key: string]: string | number }
+    recomputedValues: { [key: string]: string | number | string[] }
   ): void {
     // Get all non-primitive property keys from the parent item
     const parentPropertyKeys = Object.keys(parentItem).filter(

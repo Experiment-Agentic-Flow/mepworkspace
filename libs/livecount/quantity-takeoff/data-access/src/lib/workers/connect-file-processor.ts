@@ -24,7 +24,7 @@ import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
-import { computeAggregatedSourceFileId } from '../utils/connect-file-processor.utils';
+import { computeAggregatedDrawingIds } from '../utils/connect-file-processor.utils';
 
 @Injectable({
   providedIn: 'root',
@@ -370,6 +370,7 @@ export class ConnectFileProcessor {
     // Check if all child items have the same origin
     const hasMixedOrigins = childItems.some((item) => item.origin !== firstItem.origin);
     const origin = hasMixedOrigins ? OriginType.varies : firstItem.origin;
+    const aggregatedDrawingIds = computeAggregatedDrawingIds(childItems);
 
     // Create the base header record with aggregated properties
     const headerRecord: ConnectFileItem = {
@@ -381,8 +382,9 @@ export class ConnectFileProcessor {
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
-      parentSourceFileId: computeAggregatedSourceFileId(childItems) ?? undefined,
-      ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
+      aggregatedDrawingIds: computeAggregatedDrawingIds(childItems),
+      ...(aggregatedDrawingIds.length > 0 && { aggregatedDrawingIds }),
+      ...aggregatedResult.aggregatedProperties,
     };
 
     return headerRecord;
@@ -665,11 +667,10 @@ export class ConnectFileProcessor {
     // Step 2: Compute simplified property values for parent update
     const propertyValues = this.aggregatePropertyValues(propertyValuesMap, totalRowCount, false);
 
-    // Step 3: Recompute the aggregated source file ID from child elements
-    const aggregatedSourceFileId = computeAggregatedSourceFileId(elements);
-    if (aggregatedSourceFileId !== null) {
-      propertyValues['parentSourceFileId'] = aggregatedSourceFileId;
-    }
+    // Step 3: Recompute the aggregated drawing IDs from child elements
+    const aggregatedDrawingIds = computeAggregatedDrawingIds(elements);
+    if (aggregatedDrawingIds.length > 0)
+    propertyValues['aggregatedDrawingIds'] = aggregatedDrawingIds;
 
     return { propertyValues };
   }

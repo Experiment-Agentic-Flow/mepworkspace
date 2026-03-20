@@ -764,10 +764,10 @@ describe('ConnectFileProcessor', () => {
       // Verify properties only present in one item (missing from another) use 'Varies'
       // Changed: Previously expected 'Type 1', now expects 'Varies' because the field is missing from element-2
       expect(result.propertyValues.type).toBe('Varies');
-      expect(result.propertyValues['parentSourceFileId']).toBe('model-1');
+      expect(result.propertyValues['aggregatedDrawingIds']).toEqual([]);
     });
 
-    it('should set sourceFileId to Varies when elements come from multiple models', () => {
+    it('should set aggregatedDrawingIds to Varies when elements come from multiple models', () => {
       const elements: ConnectFileItem[] = [
         {
           id: 'element-1',
@@ -785,7 +785,7 @@ describe('ConnectFileProcessor', () => {
           origin: OriginType.manual,
           count: { value: 3, propertyType: null } as PropertyDetail,
           itemDescription: 'Element 2',
-          // Drawing annotation: computeAggregatedSourceFileId collects drawingId
+          // Drawing annotation: computeAggregatedDrawingIds collects drawingId
           // from any property that has both annotationId and drawingId set
           length: {
             value: 5,
@@ -802,10 +802,10 @@ describe('ConnectFileProcessor', () => {
 
       const result = processor.recomputeItemPropertiesFromElements(elements);
 
-      // element-1 contributes 'model-1' (via jobModelId)
+      // element-1 contributes no drawing IDs (model3D with jobModelId only)
       // element-2 contributes 'drawing-1' (via length.drawingId + annotationId)
-      // Two distinct source file IDs → computeAggregatedSourceFileId returns OriginType.varies
-      expect(result.propertyValues['parentSourceFileId']).toBe(OriginType.varies);
+      // Two distinct source file IDs → computeAggregatedDrawingIds returns ['drawing-1']
+      expect(result.propertyValues['aggregatedDrawingIds']).toEqual(['drawing-1']);
     });
 
     it('should handle empty elements array', () => {

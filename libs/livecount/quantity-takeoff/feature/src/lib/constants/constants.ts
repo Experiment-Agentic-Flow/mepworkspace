@@ -15,7 +15,7 @@ export const CORE_CONNECT_FILE_ITEM_ATTRIBUTES: (keyof ConnectFileItem)[] = [
   'parentId',
   'referenceId',
   'jobModelId',
-  'parentSourceFileId',
+  'aggregatedDrawingIds',
   'estimateId',
   'model3DItemIdIndex',
 ];
