@@ -1038,7 +1038,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
         const assemblyHeaderId = row1?.dataItem?.assemblyHeaderId;
         const pasteInsertParentItemId = row1?.dataItem?.parentItemId;
-        let estimateItems = this.estimateItemsClipboard.prepareItemsToPaste(estimate, clipboardEstimateItems, [], this.clipboard.isRowCut, pasteInsertParentItemId, this.insideAssembly(range.row1, assemblyHeaderId));
+        let estimateItems = this.estimateItemsClipboard.prepareItemsToPaste(estimate, estimate, clipboardEstimateItems, [], this.clipboard.isRowCut, pasteInsertParentItemId, this.insideAssembly(range.row1, assemblyHeaderId));
         estimateItems = estimateItems.sort((a, b) => a.order - b.order);
         const incrementOrder = diff / (estimateItems.length + 1);
         const newEstimateItems: EstimateItem[] = [];

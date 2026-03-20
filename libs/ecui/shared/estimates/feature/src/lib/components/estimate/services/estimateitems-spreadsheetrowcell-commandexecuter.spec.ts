@@ -63,10 +63,18 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         deleteWbsEstimateIntersects(id: string) { return of(true); },
         batchAddWbsHierarchies(hiers: any[]) { return of(hiers); },
         batchAddWbsItems(dtos: any[]) { return of(dtos); },
+        get wbsHierarchiesCreate$() {return of(undefined)},
+        get wbsItemsCreated$() {return of(undefined)},
+        get wbsHierarchiesCreateFailed$() {return of(undefined)},
+        get wbsItemsCreateFailed$() {return of(undefined)},
         get wbsItemIntersectsUpdated$() {return of(undefined)},
         get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
         get wbsItemIntersectsDeleted$() {return of(undefined)},
-        get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+        get wbsItemIntersectsDeleteFailed$() {return of(undefined)},
+        clearCreatedWbsHierarchies() {},
+        clearCreateWbsHierarchiesFailed() {},
+        clearCreatedWbsItems() {},
+        clearCreateWbsItemsFailed() {}        
     };
     const transition = <any>{
       loadNewWbsHierarchies(estimate: Estimate, wbsHierarchies: WbsHierarchyForService[], typeId: TypeId) { 
@@ -532,7 +540,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         subject.clipboard = new SpreadsheetClipboard();
         expect(subject.executeClipboardPaste()).toBeFalsy();
-
     });
 
     describe('execute Clipboard Paste between estimates', () => {

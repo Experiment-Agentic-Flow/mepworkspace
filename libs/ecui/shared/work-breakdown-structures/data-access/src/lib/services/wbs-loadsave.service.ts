@@ -4,7 +4,7 @@ import { WbsService } from "../services/wbs.service";
 import { BehaviorSubject, Observable, Subject, forkJoin, from, of } from "rxjs";
 import { WbsTypeDto } from "../models/dto/wbstype";
 import { WbsItemDto} from "../models/dto/wbsitem";
-import { catchError, map, mergeMap, tap, toArray } from "rxjs/operators";
+import { catchError, concatMap, map, mergeMap, tap, toArray } from "rxjs/operators";
 import { WbsType, WbsItem, WbsHierarchy } from "../models/viewmodel/wbs-hierarchy-type-item";
 import { FieldUtils, JsonPatch } from "@hcworkspace/ecui/utils-common";
 import { HttpErrorResponse } from "@angular/common/http";
@@ -54,7 +54,10 @@ export class WbsLoadSaveService  {
 
   public readonly wbsHierarchyCreated$ = new BehaviorSubject<WbsHierarchy>(null);
   public readonly wbsHierarchyCreateFailed$ = new BehaviorSubject<{wbsHierarchy: WbsHierarchy, error: HttpErrorResponse}>(null);
+
+  public readonly wbsHierarchiesCreated$ = new BehaviorSubject<WbsHierarchy[]>(null);
   public readonly wbsHierarchiesCreateFailed$ = new BehaviorSubject<{wbsHierarchies: WbsHierarchy[], error: HttpErrorResponse}>(null);
+  
   public readonly wbsHierarchyUpdated$ = new BehaviorSubject<{wbsHierarchy: WbsHierarchy; patch: JsonPatch}>(null);
   public readonly wbsHierarchyUpdateFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
   public readonly wbsHierarchyDeleted$ = new BehaviorSubject<string>(null);
@@ -423,7 +426,7 @@ export class WbsLoadSaveService  {
       }
     }    
 
-    public addWbsHierarchiesFromWbsHierarchyDtos(wbsHierarchyDtos: WbsHierarchyDto[]): WbsHierarchy[] {
+    private addWbsHierarchiesFromWbsHierarchyDtos(wbsHierarchyDtos: WbsHierarchyDto[]): WbsHierarchy[] {
       const wbsHierarchies = wbsHierarchyDtos.map((wbsHierarchyDto) => WbsHierarchy.fromDto(wbsHierarchyDto));
       for (const wbsHierarchy of wbsHierarchies) {
         this.allWbsHierarchies.push(wbsHierarchy);
@@ -559,6 +562,8 @@ export class WbsLoadSaveService  {
             if (failedItemsChunks.length == 0) {
               resultWbsHierarchyDtos = this.getItemsFromPostChunks<WbsHierarchyDto>(resultChunks);
               this.addWbsHierarchiesFromWbsHierarchyDtos(resultWbsHierarchyDtos);
+              const createdWbsHierarchies = resultWbsHierarchyDtos.map((dto) => WbsHierarchy.fromDto(dto));
+              this.wbsHierarchiesCreated$.next(createdWbsHierarchies);              
             } else {
               const wbsHierarchies = failedItemsChunks.map((dto) => { 
                 const wbsTypeDto = new WbsTypeDto();
@@ -619,10 +624,10 @@ export class WbsLoadSaveService  {
       // Process the batchRequest observables.  We will not allow concurrent posts because the service checks existing
       // records to catch collision errors on names
       // from() converts the array of Observables into a stream that emits each Observable.
-      // mergeMap() subscribes to these Observables.
+      // concatMap() subscribes to these Observables.
       // toArray() collects all results (PostChunk) once all inner Observables complete.
       return from(batchRequestWbsHierarchyObservables).pipe(
-        mergeMap(requestObservable => requestObservable, 1),
+        concatMap(requestObservable => requestObservable),
         toArray()
       );
     }
@@ -780,6 +785,14 @@ export class WbsLoadSaveService  {
       this.wbsHierarchyDeleteFailed$.next(null);
     }
 
+    clearCreatedWbsHierarchies() {
+      this.wbsHierarchiesCreated$.next(null);
+    }
+
+    clearCreateWbsHierarchiesFailed() {
+      this.wbsHierarchiesCreateFailed$.next(null);
+    }
+
     clearUpdatedWbsType() {
       this.wbsTypeUpdated$.next(null);
     }
@@ -790,6 +803,10 @@ export class WbsLoadSaveService  {
 
     clearCreatedWbsItem() {
       this.wbsItemCreated$.next(null);
+    }
+
+    clearCreatedWbsItems() {
+      this.wbsItemsCreated$.next(null);
     }
 
     clearCreateWbsItemFailed() {
@@ -858,28 +875,28 @@ export class WbsLoadSaveService  {
     get wbsItemDeleted$() {return of(undefined)};
     get wbsItemDeleteFailed$() {return of(undefined)};
   
-    //get wbsItemIntersectsCreated$() {return of(undefined)};
-    //get wbsItemIntersectsCreateFailed$() {return of(undefined)};
     get wbsItemIntersectsUpdated$() {return of(undefined)};
     get wbsItemIntersectsUpdateFailed$() {return of(undefined)};
     get wbsItemIntersectsDeleted$() {return of(undefined)};
     get wbsItemIntersectsDeleteFailed$() {return of(undefined)};
   
-    //get wbsTypeCreated$() {return of(undefined)};
-    //get wbsTypeCreateFailed$() {return of(undefined)};
     get wbsTypeUpdated$() {return of(undefined)};
     get wbsTypeUpdateFailed$() {return of(undefined)};
-    //get wbsTypeDeleteFailed$() {return of(undefined)};
-    //get wbsTypeDeleted$() {return of(undefined)};
   
+    get wbsItemsCreated$() {return of(undefined)};
+    get wbsItemsCreateFailed$() {return of(undefined)};
+
     get wbsHierarchyCreated$() {return of(undefined)};
     get wbsHierarchyCreateFailed$() {return of(undefined)};
+    
+    get wbsHierarchiesCreated$() {return of(undefined)};
+    get wbsHierarchiesCreateFailed$() {return of(undefined)};
+
     get wbsHierarchyUpdated$() {return of(undefined)};
     get wbsHierarchyUpdateFailed$() {return of(undefined)};
     get wbsHierarchyDeleted$() {return of(undefined)};
     get wbsHierarchyDeleteFailed$() {return of(undefined)};
-   
-    
+       
     get wbsItemsImportFailed$() {return of(undefined)};
     get wbsItemsImported$() {return of(undefined)};
     
@@ -893,8 +910,8 @@ export class WbsLoadSaveService  {
     getWbsHierarchy() { return of(WbsHierarchy.createSimpleHierarchy("1")); }
     createWbsItem() {}
     createWbsHierarchy() {}
-    batchAddWbsItems() {return of([])}
-    batchAddWbsHierarchies() {return of([])}
+    batchAddWbsItems(items: WbsItemDto[]) {return of(items)}
+    batchAddWbsHierarchies(items:WbsHierarchyDto[]) {return of(items)}
     updateWbsItem() {}
     updateWbsType() {}
     updateWbsHierarchy() {}
@@ -904,10 +921,12 @@ export class WbsLoadSaveService  {
     deleteWbsType() {}
     deleteWbsHierarchy() {}
   
+    clearCreatedWbsHierarchies() {}
     clearCreatedWbsHierarchy() {}
     clearUpdatedWbsHierarchy() {}
     clearDeletedWbsHierarchy() {}
     
+    clearCreateWbsHierarchiesFailed() {}
     clearCreateWbsHierarchyFailed() {}
     clearUpdateWbsHierarchyFailed() {}
     clearDeleteWbsHierarchyFailed() {}
@@ -915,11 +934,13 @@ export class WbsLoadSaveService  {
     clearUpdatedWbsType() {}
     clearUpdateWbsTypeFailed() {}
     
+    clearCreatedWbsItems() {}
     clearCreatedWbsItem() {}
     clearUpdatedWbsItem() {}
     clearDeletedWbsItem() {}
-  
+
     clearCreateWbsItemFailed() {}
+    clearCreateWbsItemsFailed() {}
     clearUpdateWbsItemFailed() {}
     clearDeleteWbsItemFailed() {}
   
