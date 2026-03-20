@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, debounceTime } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -23,6 +23,7 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   private readonly localStorageService = inject(LocalStorageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly closeoutFacade = inject(CloseoutFacade);
+  private readonly cdr = inject(ChangeDetectorRef);
   costAllocations = this.closeoutFacade.costAllocations;
 
   private readonly DEFAULT_BOTTOM_PANEL_RATIO = 0.5;
@@ -67,6 +68,7 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.applyLatestSplitSize();
+    this.cdr.detectChanges();
   }
 
   onDragEnd(event: IOutputData): void {
