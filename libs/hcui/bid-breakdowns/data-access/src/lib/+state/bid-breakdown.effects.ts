@@ -19,7 +19,6 @@ export class BidBreakdownEffects {
             BidBreakdownActions.bidBreakdownDefinitionsLoaded({ bidBreakdownDefinitions })
           ),
           catchError((error) => {
-            console.error('Error loading bid breakdown definitions', error);
             return of(BidBreakdownActions.bidBreakdownDefinitionsLoadError({ error }));
           })
         )
@@ -34,7 +33,6 @@ export class BidBreakdownEffects {
         this.bidBreakdownService.getBidBreakdowns(action.bidBreakdownDefinitionId).pipe(
           map((bidBreakdowns) => BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns })),
           catchError((error) => {
-            console.error('Error loading bid breakdowns', error);
             return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
           })
         )
