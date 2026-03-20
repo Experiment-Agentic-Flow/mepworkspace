@@ -9,16 +9,14 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/fabui/viewer-3d/feature/**/*.ts",
-          "libs/fabui/viewer-3d/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/fabui/viewer-3d/feature/**/*.ts", "libs/fabui/viewer-3d/feature/**/*.html"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/viewer-3d/feature/jest.config.ts"
+        "jestConfig": "libs/fabui/viewer-3d/feature/jest.config.ts",
+        "tsConfig": "libs/fabui/viewer-3d/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-viewer-3d-feature"]
     }

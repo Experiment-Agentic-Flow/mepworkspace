@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/application-settings/feature/jest.config.ts"
+        "jestConfig": "libs/shared/application-settings/feature/jest.config.ts",
+        "tsConfig": "libs/shared/application-settings/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-application-settings-feature"],
       "configurations": {

@@ -7,8 +7,8 @@ applyTo: '**'
 ## Version Information
 
 - Configuration version: 1
-- Angular version: ^20.0.0
-- Nx version: 21.2.1
+- Angular version: 21.1.6
+- Nx version: 22.3.3
 - RxJS version: 7.8+
 
 ## Project Overview

@@ -29,7 +29,9 @@
   color: var(--fab-color-text-primary);
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   border-left: 3px solid transparent;
   position: relative;
 
@@ -62,12 +64,12 @@
   padding-left: 2.75rem;
   font-weight: 400;
   font-size: var(--modus-wc-font-size-sm);
-  
+
   &.active {
     background-color: var(--fab-color-interactive-pale) !important;
     border-left-color: var(--fab-color-interactive-primary) !important;
     font-weight: 600;
-    
+
     .nav-label {
       color: var(--fab-color-interactive-primary) !important;
       font-weight: 600;
@@ -125,10 +127,10 @@
   margin: 0;
   padding: 0;
   background-color: var(--fab-color-surface-primary);
-  
+
   .mini-nav-item {
     border-top: 1px solid var(--fab-color-surface-secondary);
-    
+
     &:first-child {
       border-top: none;
     }

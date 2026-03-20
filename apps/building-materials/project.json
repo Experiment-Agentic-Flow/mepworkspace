@@ -52,6 +52,11 @@
             "glob": "pdf.worker.js",
             "input": "node_modules/ngx-extended-pdf-viewer/assets",
             "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/moduswebcomponents/styles/assets",
+            "output": "dist/styles/assets"
           }
         ],
         "styles": [
@@ -60,6 +65,8 @@
           "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-icons.css",
           "apps/building-materials/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
@@ -188,7 +195,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/building-materials/jest.config.ts",
-        "assets": ["apps/building-materials/src/favicon.ico", "apps/building-materials/src/assets"]
+        "assets": ["apps/building-materials/src/favicon.ico", "apps/building-materials/src/assets"],
+        "tsConfig": "apps/building-materials/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/building-materials"]
     },

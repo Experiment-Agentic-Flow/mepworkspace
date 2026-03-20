@@ -33,14 +33,14 @@ export class LoginOrchestrationEffects {
   static readonly tsoSkuEntitlement = 'TSO Entitlement';
 
   constructor(
-    private actions$: Actions,
-    private router: Router,
-    private customerFacade: CustomerFacade,
-    private licenseApiService: LicenseApiService,
+    private readonly actions$: Actions,
+    private readonly router: Router,
+    private readonly customerFacade: CustomerFacade,
+    private readonly licenseApiService: LicenseApiService,
     private readonly authenticateFacade: MepAuthenticateFacade,
-    private aptrinsicService: AptrinsicService,
-    private licenseFacade: LicenseFacade,
-    private tokenParserService: TokenParserService
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly licenseFacade: LicenseFacade,
+    private readonly tokenParserService: TokenParserService
   ) {}
 
   applicationSettingsError$ = createEffect(() =>

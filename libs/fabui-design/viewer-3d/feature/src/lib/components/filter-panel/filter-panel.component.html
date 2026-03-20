@@ -1,13 +1,15 @@
 <!-- Sliding unit containing panel + toolbar -->
-<div class="sliding-unit" 
-     [class.panel-open]="isOpen()"
-     [class.animations-enabled]="animationsEnabled() || isClosing()"
-     [class.closing]="isClosing()"
-     [style.transform]="slideTransform()">
+<div
+  class="sliding-unit"
+  [class.panel-open]="isOpen()"
+  [class.animations-enabled]="animationsEnabled() || isClosing()"
+  [class.closing]="isClosing()"
+  [style.transform]="slideTransform()"
+>
   <!-- Side Panel -->
   <div class="panel-area" [style.width.px]="panelWidth()">
     @if (shouldShowPanel()) {
-      <modus-wc-side-panel
+      <fabui-side-panel
         [mode]="mode()"
         [position]="position()"
         [isOpen]="isOpen"
@@ -24,12 +26,14 @@
         [panelId]="panelId()"
         (panelClose)="onPanelClosed()"
         (layoutChanged)="onLayoutChanged($event)"
-        (resizeChanged)="onResizeChanged($event)">
+        (resizeChanged)="onResizeChanged($event)"
+      >
         <fabui-filter-panel-content
           #content
           (closeRequested)="onCloseRequested()"
-          (filterChange)="filterChange.emit($event)" />
-      </modus-wc-side-panel>
+          (filterChange)="filterChange.emit($event)"
+        />
+      </fabui-side-panel>
     }
   </div>
 </div>

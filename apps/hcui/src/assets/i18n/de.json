@@ -558,6 +558,7 @@
     "assembliesTakeoff": "Baugruppe",
     "designationsTakeoff": "[Designations]",
     "estimateAssembliesTakeoff": "[Estimate Assemblies]",
+    "specializedTakeoff": "Specialized Takeoff",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel",
     "estimateItemText": "Benutzerdefinierte Artikel",
@@ -567,14 +568,6 @@
   "graphicalTakeoff": {
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
-    },
-    "annotationMergeToast": {
-      "toastContent": "Zusammenzuführende Anmerkung auswählen",
-      "cancelButton": "Abbrechen"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
-      "cancelButton": "Abbrechen"
     },
     "styles": {
       "companyStylesMigrationFailed": "Stile konnten nicht eingerichtet werden"

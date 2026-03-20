@@ -4,7 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -101,11 +101,11 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       // ARRANGE
       const selectedProject = {
         rootId: 'test-project-root-id',
-      } as ProjectResponse;
+      } as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [
-        { id: 'single-connect-file-id', pid: 'single-connect-folder-id' },
-        { id: 'multiple-connect-file-id', pid: 'multiple-connect-folder-id' },
+        { id: 'single-connect-file-id', tp: FILE_TYPE, pid: 'single-connect-folder-id' },
+        { id: 'multiple-connect-file-id', tp: FILE_TYPE, pid: 'multiple-connect-folder-id' },
       ] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
       const allActiveDrawings = [
@@ -191,9 +191,9 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
 
     it('should show success toast and return early if there are no drawings to sync', async () => {
       // ARRANGE
-      const selectedProject = {} as ProjectResponse;
+      const selectedProject = {} as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
-      const filesAndFolders = [{ id: 'connect-file-id_1' }] as FSObject[];
+      const filesAndFolders = [{ id: 'connect-file-id_1', tp: FILE_TYPE }] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
       const allActiveDrawings = [
         {
@@ -221,7 +221,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     it('should show error toast if some uploads fail, but still show progress for those that succeed', async () => {
       const selectedProject = {
         rootId: 'test-project-root-id',
-      } as ProjectResponse;
+      } as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
@@ -469,7 +469,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
 
   describe('syncDrawingsNameToTrimbleConnect', () => {
     it('should not sync drawing names to trimble connect if there are not differences', async () => {
-      const selectedProject = { rootId: 'root-id_1' } as ProjectResponse;
+      const selectedProject = { rootId: 'root-id_1' } as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [
         { id: 'connect-file-id_1', nm: 'drawing 1.pdf', tp: FILE_TYPE, pid: 'root-id_1' },
@@ -499,7 +499,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     });
 
     it('should sync drawing names to trimble connect if drawings have different names', async () => {
-      const selectedProject = {} as ProjectResponse;
+      const selectedProject = {} as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [
         { id: 'connect-file-id_1', nm: 'old drawing name.pdf', tp: FILE_TYPE, pid: 'root-id_1' },
@@ -528,7 +528,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     });
 
     it('should sync drawings names to trimble connect if drawings names are not in trimble connect', async () => {
-      const selectedProject = { rootId: 'root-id_1' } as ProjectResponse;
+      const selectedProject = { rootId: 'root-id_1' } as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [
         { id: 'different-connect-file-id_1', nm: 'different drawing name.pdf', tp: FILE_TYPE, pid: 'root-id_1' },
@@ -587,7 +587,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     });
 
     it('should sync drawings names to trimble connect with unique drawing name', async () => {
-      const selectedProject = { rootId: 'root-id_1' } as ProjectResponse;
+      const selectedProject = { rootId: 'root-id_1' } as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [
         { id: 'connect-file-id_1', nm: 'existing-drawing-name.pdf', tp: FILE_TYPE, pid: 'root-id_1' },

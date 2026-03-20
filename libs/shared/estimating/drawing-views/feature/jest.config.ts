@@ -1,13 +1,12 @@
-import jestConfigBuilder from '../../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('shared/estimating/drawing-views/feature', {
-    coverageThreshold: {
-      global: {
-        statements: 85,
-        branches: 85,
-        functions: 85,
-        lines: 85,
-      },
+  coverageThreshold: {
+    global: {
+      statements: 96,
+      branches: 93,
+      functions: 89,
+      lines: 98,
     },
-  });
-
+  },
+});

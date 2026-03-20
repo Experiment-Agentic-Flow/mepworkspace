@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcBadgeComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 export interface ContactsFormData {
   projectManager: string;
@@ -66,38 +67,40 @@ export class Step5ContactsComponent implements OnInit {
   // Computed
   readonly filteredPMContacts = computed(() => this.getFilteredContacts('pm', this.projectManager()));
   readonly filteredForemanContacts = computed(() => this.getFilteredContacts('foreman', this.shopForeman()));
-  readonly filteredSuperintendentContacts = computed(() => this.getFilteredContacts('superintendent', this.siteSuperintendent()));
+  readonly filteredSuperintendentContacts = computed(() =>
+    this.getFilteredContacts('superintendent', this.siteSuperintendent())
+  );
 
   // Methods
   getFilteredContacts(role: 'pm' | 'foreman' | 'superintendent', searchTerm: string): SavedContact[] {
     let filtered = this.savedContacts();
-    
+
     // Role-based filtering: prioritize contacts who have been used in this role before
     filtered = [...filtered].sort((a, b) => {
       const aHasRole = a.roles.includes(role);
       const bHasRole = b.roles.includes(role);
-      
+
       if (aHasRole && !bHasRole) return -1;
       if (!aHasRole && bHasRole) return 1;
-      
+
       return b.lastUsed - a.lastUsed;
     });
-    
+
     // Apply search filter if there's a search term
     if (searchTerm && searchTerm.trim().length > 0) {
       const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(contact =>
-        contact.name.toLowerCase().includes(term) ||
-        (contact.email && contact.email.toLowerCase().includes(term))
+      filtered = filtered.filter(
+        (contact) =>
+          contact.name.toLowerCase().includes(term) || (contact.email && contact.email.toLowerCase().includes(term))
       );
     }
-    
+
     return filtered.slice(0, 5);
   }
 
-  onContactInput(role: 'pm' | 'foreman' | 'superintendent', event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
-    
+  onContactInput(role: 'pm' | 'foreman' | 'superintendent', event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
+
     if (role === 'pm') {
       this.projectManager.set(value);
       this.showPMDropdown.set(true);
@@ -108,7 +111,7 @@ export class Step5ContactsComponent implements OnInit {
       this.siteSuperintendent.set(value);
       this.showSuperintendentDropdown.set(true);
     }
-    
+
     this.emitValueChange();
   }
 
@@ -145,7 +148,7 @@ export class Step5ContactsComponent implements OnInit {
       this.siteSuperintendent.set(name);
       this.showSuperintendentDropdown.set(false);
     }
-    
+
     this.emitValueChange();
   }
 

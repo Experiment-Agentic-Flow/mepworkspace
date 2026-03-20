@@ -3,10 +3,12 @@
   "compilerOptions": {
     "outDir": "../../../../dist/out-tsc",
     "strict": false,
-    "module": "commonjs",
+    "module": "preserve",
     "types": ["jest", "node"],
     "target": "ES2022",
-    "useDefineForClassFields": false
+    "useDefineForClassFields": false,
+    "moduleResolution": "bundler",
+    "isolatedModules": true
   },
   "include": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.d.ts", "jest.config.ts"],
   "files": ["src/test-setup.ts"]

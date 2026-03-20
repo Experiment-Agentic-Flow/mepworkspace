@@ -7,11 +7,12 @@ interface ISharedGraphicalTakeoffConfig {
   readonly feature_debugPanel?: Signal<boolean>;
   readonly feature_mergeSplit?: Signal<boolean>;
   readonly feature_multiPage?: Signal<boolean>;
+  readonly feature_touch?: Signal<boolean>;
   readonly feature_ai_takeoff_receptacles?: Signal<boolean>;
   readonly feature_ai_takeoff_schedules?: Signal<boolean>;
   readonly feature_ai_scales?: Signal<boolean>;
   readonly feature_ai_takeoff_all?: Signal<boolean>;
-  readonly feature_ai_symbol_suggestion?: Signal<boolean>;
+  readonly feature_ai_symbol_library?: Signal<boolean>;
   readonly feature_ai_rename?: Signal<boolean>;
   readonly feature_autoBranching?: Signal<boolean>;
   readonly customWorkflowToolbarButtons?: Signal<ToolbarButtonData[]>;
@@ -36,11 +37,12 @@ export class SharedGraphicalTakeoffFeatures {
   readonly debugPanel = this.config?.feature_debugPanel || signal(false);
   readonly mergeSplit = this.config?.feature_mergeSplit || signal(false);
   readonly multiPage = this.config?.feature_multiPage || signal(false);
+  readonly touch = this.config?.feature_touch || signal(false);
   readonly aiTakeoffReceptacles = this.config?.feature_ai_takeoff_receptacles || signal(false);
   readonly aiTakeoffSchedules = this.config?.feature_ai_takeoff_schedules || signal(false);
   readonly aiScales = this.config?.feature_ai_scales || signal(false);
   readonly aiTakeoffAll = this.config?.feature_ai_takeoff_all || signal(false);
-  readonly aiSymbolSuggestion = this.config?.feature_ai_symbol_suggestion || signal(false);
+  readonly aiSymbolLibrary = this.config?.feature_ai_symbol_library || signal(false);
   readonly aiRename = this.config?.feature_ai_rename || signal(false);
   readonly autoBranching = this.config?.feature_autoBranching || signal(false);
 }

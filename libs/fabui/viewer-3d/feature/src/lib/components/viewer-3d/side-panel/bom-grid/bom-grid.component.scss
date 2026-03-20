@@ -1,0 +1,30 @@
+.grid-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-primary);
+  overflow: hidden;
+
+  .transparent-background {
+    background-color: transparent !important;
+    font-size: 12px !important;
+  }
+
+  .bom-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--fab-color-surface-page);
+    border-bottom: 1px solid var(--fab-color-border-default);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+  }
+}

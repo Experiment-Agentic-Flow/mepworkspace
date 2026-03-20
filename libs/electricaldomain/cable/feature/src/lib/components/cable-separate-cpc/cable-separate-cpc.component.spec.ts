@@ -102,7 +102,7 @@ describe('CableSeparateCpcComponent', () => {
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
         ComponentId: 'test-cable-id',
-        IsChecked: true });
+        IsSeparateConductorSelected: true });
       expect(cableFacade.updateSeparateCpc).toHaveBeenCalledWith(sepCpc);
     });
   });

@@ -16,7 +16,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-shared-ui"],
       "options": {
-        "jestConfig": "libs/hcui/takeoff/shared/ui/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/shared/ui/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/shared/ui/tsconfig.spec.json"
       }
     }
   }

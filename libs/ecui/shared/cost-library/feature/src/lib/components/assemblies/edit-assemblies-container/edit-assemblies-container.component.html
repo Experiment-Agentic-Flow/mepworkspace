@@ -88,7 +88,7 @@
                         @for (wbsHierarchy of selectedWbsHierarchies; track wbsHierarchy.id) {
                           <wbs-row
                             [wbsHierarchy]="wbsHierarchy"
-                            [item]="assemblyData"
+                            [item]="assemblyToEdit"
                             (collapseLists)="collapseWbsLists()"
                             [collapseChildWbsLists]="collapseChildWbsLists"
                             [updateToAssemblyService]="true"
@@ -102,7 +102,7 @@
                         @for (wbsHierarchy of selectedFlatWbsTypes; track wbsHierarchy.id) {
                           <wbs-row
                             [wbsHierarchy]="wbsHierarchy"
-                            [item]="assemblyData"
+                            [item]="assemblyToEdit"
                             (collapseLists)="collapseWbsLists()"
                             [collapseChildWbsLists]="collapseChildWbsLists"
                             [updateToAssemblyService]="true"
@@ -177,7 +177,7 @@
     </div>
   </div>
   <!-- Side panel -->
-  <div #sidePanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 280px);">
+  <div #sidePanelContainer class="col right-panel" style="padding-top: 0;">
     <div class="card h-100 mw-100 sidePanelScroll hidescrollbar">
       @if (showEditMemberPanel && toggle.assemblyMember) {
         <div>
@@ -216,17 +216,11 @@
 
       @if (showCalculatorPanel && toggle.formula) {
         <div class="container">
-          <twineworkspace-takeoff-calculator
-            #takeoffCalculator
-            [isActive]="true"
-            [showAddSubButtons]="false"
-            [showPassControls]="false"
+          <twineworkspace-assemblies-formula-calculator
             [unitByCodeRepository]="unitByCodeRepository"
             [formula]="formulaForCalculator"
-            [containerHeight]="sidePanelHeight()"
-            [heightWithoutVariables]="160"
-            [titleHeight]="0"
-          ></twineworkspace-takeoff-calculator>
+            [isEditMember]="false"
+          ></twineworkspace-assemblies-formula-calculator>
         </div>
       }
 

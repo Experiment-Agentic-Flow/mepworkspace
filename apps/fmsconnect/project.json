@@ -159,7 +159,8 @@
       "outputs": ["{workspaceRoot}/testreports/fmsconnect"],
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/fmsconnect/jest.config.ts"
+        "jestConfig": "apps/fmsconnect/jest.config.ts",
+        "tsConfig": "apps/fmsconnect/tsconfig.spec.json"
       }
     },
     "lint": {

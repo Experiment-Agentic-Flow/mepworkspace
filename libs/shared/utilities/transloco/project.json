@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/utilities/transloco/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/transloco/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/transloco/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-transloco"]
     }

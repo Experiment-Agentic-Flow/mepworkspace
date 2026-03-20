@@ -1,0 +1,306 @@
+import { TestBed } from '@angular/core/testing';
+import { CostAllocationWbsGridConfig } from './cost-allocation-wbs-grid-config';
+import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
+import { TranslocoService } from '@jsverse/transloco';
+import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { signal } from '@angular/core';
+
+describe('CostAllocationWbsGridConfig', () => {
+  let service: CostAllocationWbsGridConfig;
+  let mockColumnDefinition: Partial<CostAllocationWbsGridColumnDefinition>;
+  let mockTranslocoService: Partial<TranslocoService>;
+  let onCreateNewTag: jest.Mock;
+  let onClearClick: jest.Mock;
+  let onSelectionChanged: jest.Mock;
+  let selectedItemKeys: any;
+
+  const translations: Record<string, string> = {
+    'closeoutFeature.wbsCostAllocation.noBreakdowns': 'No Breakdowns',
+    'closeoutFeature.wbsCostAllocation.noBreakdownsMessage': 'No breakdowns have been added.',
+    'closeoutFeature.wbsCostAllocation.newBreakdownTag': 'New Breakdown Tag',
+    'closeoutFeature.wbsCostAllocation.clear': 'Clear',
+    'closeoutFeature.wbsCostAllocation.clearValuesTooltip': 'Clear Values',
+    'closeoutFeature.wbsCostAllocation.clearValuesTooltipDisabled': 'No Values',
+  };
+
+  beforeEach(() => {
+    mockColumnDefinition = {
+      getColumns: jest.fn(() => [
+        { dataField: 'tagName', caption: 'Breakdown' },
+        { dataField: 'allocatedPercentage', caption: '%' },
+      ]),
+    };
+
+    mockTranslocoService = {
+      translate: jest.fn((key: string) => translations[key] ?? key),
+    };
+
+    onCreateNewTag = jest.fn();
+    onClearClick = jest.fn();
+    onSelectionChanged = jest.fn();
+    selectedItemKeys = signal<string[]>([]);
+
+    TestBed.configureTestingModule({
+      providers: [
+        CostAllocationWbsGridConfig,
+        { provide: CostAllocationWbsGridColumnDefinition, useValue: mockColumnDefinition },
+        { provide: TranslocoService, useValue: mockTranslocoService },
+      ],
+    });
+
+    service = TestBed.inject(CostAllocationWbsGridConfig);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('getGridOptions', () => {
+    it('should return defined grid options', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options).toBeDefined();
+    });
+
+    it('should set the provided dataSource', () => {
+      const dataSource: WbsCostAllocation[] = [
+        {
+          tagId: '1',
+          tagName: 'Tag A',
+          categoryId: 'c1',
+          allocatedPercentage: 0,
+          allocatedCost: 0,
+          containsTakeoffs: false,
+        },
+      ];
+
+      const options = service.getGridOptions(dataSource, onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options.dataSource).toBe(dataSource);
+    });
+
+    it('should set keyExpr to tagId', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options.keyExpr).toBe('tagId');
+    });
+
+    it('should set height to 100%', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options.height).toBe('100%');
+    });
+
+    it('should use columns from CostAllocationWbsGridColumnDefinition', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(mockColumnDefinition.getColumns).toHaveBeenCalled();
+      expect(options.columns).toBeDefined();
+      expect(options.columns.length).toBe(2);
+    });
+
+    it('should disable column auto width', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options.columnAutoWidth).toBe(false);
+    });
+
+    it('should disallow column resizing', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options.allowColumnResizing).toBe(false);
+    });
+
+    it('should disallow column reordering', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options.allowColumnReordering).toBe(false);
+    });
+
+    describe('editing', () => {
+      it('should enable cell editing', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.editing).toBeDefined();
+        expect(options.editing.allowUpdating).toBe(true);
+        expect(options.editing.mode).toBe('cell');
+      });
+    });
+
+    describe('selection', () => {
+      it('should use multiple selection mode', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.selection).toBeDefined();
+        expect(options.selection.mode).toBe('multiple');
+      });
+
+      it('should always show checkboxes', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.selection.showCheckBoxesMode).toBe('always');
+      });
+
+      it('should use page selectAllMode', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.selection.selectAllMode).toBe('page');
+      });
+    });
+
+    describe('sorting', () => {
+      it('should disable sorting', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.sorting).toBeDefined();
+        expect(options.sorting.mode).toBe('none');
+      });
+    });
+
+    describe('filterRow', () => {
+      it('should hide the filter row', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.filterRow).toBeDefined();
+        expect(options.filterRow.visible).toBe(false);
+      });
+    });
+
+    describe('scrolling', () => {
+      it('should use standard scrolling mode', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.scrolling).toBeDefined();
+        expect(options.scrolling.mode).toBe('standard');
+      });
+
+      it('should always show scrollbar', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.scrolling.showScrollbar).toBe('always');
+      });
+    });
+
+    describe('noDataInfoGraphic', () => {
+      it('should be defined', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.noDataInfoGraphic).toBeDefined();
+      });
+
+      it('should have empty imageSrc', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.noDataInfoGraphic.imageSrc).toBe('');
+      });
+
+      it('should translate the title', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.noDataInfoGraphic.title).toBe('No Breakdowns');
+        expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.wbsCostAllocation.noBreakdowns');
+      });
+
+      it('should translate the message', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.noDataInfoGraphic.message).toBe('No breakdowns have been added.');
+        expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+          'closeoutFeature.wbsCostAllocation.noBreakdownsMessage'
+        );
+      });
+
+      it('should translate the button text', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.noDataInfoGraphic.buttonText).toBe('New Breakdown Tag');
+        expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+          'closeoutFeature.wbsCostAllocation.newBreakdownTag'
+        );
+      });
+
+      it('should set showOnlyOnInitialLoad to false', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
+      });
+
+      it('should wire buttonAction to the provided onCreateNewTag callback', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(typeof options.noDataInfoGraphic.buttonAction).toBe('function');
+        options.noDataInfoGraphic.buttonAction!();
+        expect(onCreateNewTag).toHaveBeenCalledTimes(1);
+      });
+
+      it('should use the exact callback reference passed in', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.noDataInfoGraphic.buttonAction).toBe(onCreateNewTag);
+      });
+    });
+
+    it('should accept an empty data source', () => {
+      const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(options.dataSource).toEqual([]);
+    });
+
+    it('should return independent options objects for separate calls', () => {
+      const first = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+      const second = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+      expect(first).not.toBe(second);
+    });
+
+    describe('onRowUpdating', () => {
+      it('should not set onRowUpdating when the callback is not provided', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.onRowUpdating).toBeUndefined();
+      });
+
+      it('should set onRowUpdating when a callback is provided', () => {
+        const onRowUpdating = jest.fn();
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, onRowUpdating);
+
+        expect(options.onRowUpdating).toBe(onRowUpdating);
+      });
+    });
+
+    describe('toolbarOptions', () => {
+      it('should configure toolbarOptions with a clear button that reacts to selection', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys);
+
+        expect(options.toolbarOptions).toBeDefined();
+        expect(options.toolbarOptions.visible).toBe(true);
+        expect(options.toolbarOptions.showColumnGrouping).toBe(false);
+
+        const items = options.toolbarOptions.items ?? [];
+        expect(items.length).toBeGreaterThan(0);
+
+        const btn = items[0] as any;
+        expect(btn.templateCssClass).toBe('theme-btn-text-primary btn-clear-selection');
+        expect(typeof btn.itemClicked).toBe('function');
+        expect(btn.text).toBe('Clear');
+
+        // Initially disabled because selectedItemKeys is empty
+        expect(typeof btn.isDisabled).toBe('function');
+        expect(btn.isDisabled()).toBe(true);
+
+        // Tooltip should reflect disabled state
+        expect(typeof btn.tooltip).toBe('function');
+        expect(btn.tooltip()).toBe('No Values');
+
+        // Simulate selection and verify computed updates
+        selectedItemKeys.set(['tag-1']);
+        expect(btn.isDisabled()).toBe(false);
+        expect(btn.tooltip()).toBe('Clear Values');
+
+        // Trigger click and ensure the provided onClearClick is invoked
+        btn.itemClicked();
+        expect(onClearClick).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+});

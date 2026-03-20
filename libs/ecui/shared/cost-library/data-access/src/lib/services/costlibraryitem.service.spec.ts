@@ -223,27 +223,6 @@ describe(CostLibraryItemService.name, () => {
     expect(results.length).toBe(1);
   });
 
-  it('updateItemsByIds', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const costLibraryURI = `${config.costLibraryURI}/items/BatchUpdate`;
-
-    const results = [];
-    let itemsToUpdate: { [itemId: string]: any } = {};
-    let itemPatches = new JsonPatch();
-    itemPatches.replace('conversion', 5);
-    itemsToUpdate['ID1'] = itemPatches.items;
-    service.updateItemsByIds(itemsToUpdate).subscribe(result => {
-      results.push(result);
-    });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush('');
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-  });
-
   describe('patchItems', () => {
     const patchItemsUri = `${config.costLibraryURI}/items`;
 

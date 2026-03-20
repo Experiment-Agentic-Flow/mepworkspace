@@ -1,0 +1,34 @@
+<div class="file-generation-container">
+  <div class="file-generation-header">
+    <div class="file-generation-titles">
+      <h1 class="title">List of Files</h1>
+      @if (!isEmptyFilesList) {
+        <p class="subtitle">{{ mockFiles.totalItems }} files</p>
+      }
+    </div>
+    @if (!isEmptyFilesList) {
+      <div class="file-generation-actions">
+        <modus-wc-button class="generate-button" color="primary" size="md" (click)="openGenerateNewFileWizard()"
+          >Generate New File</modus-wc-button
+        >
+      </div>
+    }
+  </div>
+
+  @if (isEmptyFilesList) {
+    <div class="no-files-message">
+      <img class="no-files-message-image" src="assets/images/files.svg" alt="No Files" />
+      <div class="no-files-message-titles">
+        <p class="title">No files yet</p>
+        <p class="subtitle">Please generate new file</p>
+      </div>
+      <modus-wc-button class="generate-button" color="primary" size="md" (click)="openGenerateNewFileWizard()"
+        >Generate New File</modus-wc-button
+      >
+    </div>
+  } @else {
+    <div class="file-generation-content">
+      <mep-files-grid [files]="mockFiles.items"></mep-files-grid>
+    </div>
+  }
+</div>
