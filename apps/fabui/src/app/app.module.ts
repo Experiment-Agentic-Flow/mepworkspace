@@ -16,6 +16,7 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
@@ -29,9 +30,11 @@ import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { FabuiSessionPersistenceEffects } from './+state/fabui-session-persistence.effects';
+import { FabuiLoginLicenseOrchestrationEffects } from './+state/login-license-orchestration.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
 import { FabuiLayoutComponent } from './layout/fabui-layout.component';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { navigationConfig } from './module-configs/navigation.config';
@@ -64,6 +67,14 @@ import {
   FabuiViewer3DDataAccessModule,
   Viewer3DDataAccessConfig,
 } from '@hcworkspace/fabui/viewer3D/data-access';
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { SharedApplicationSettingsDataAccessModule } from 'libs/shared/application-settings/data-access/src/lib/shared-application-settings-data-access.module';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+
 
 @NgModule({
   declarations: [AppComponent],
@@ -72,16 +83,27 @@ import {
     HttpClientModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedUserInterfaceMepToastModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     RouterModule.forRoot(appRoutes),
     StoreModule.forRoot(reducers, { metaReducers }),
 
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     FabuiDataAccessModule,
 
-    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, FabuiSessionPersistenceEffects, ProjectsEffects]),
+    EffectsModule.forRoot([
+      MepAuthenticateEffects,
+      AuthRedirectEffects,
+      FabuiSessionPersistenceEffects,
+      FabuiLoginLicenseOrchestrationEffects,
+      ProjectsEffects,
+    ]),
+
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
@@ -127,6 +149,8 @@ import {
       );
     }),
 
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+
     { provide: ProjectsConfig, useValue: projectsConfig },
 
     provideTransloco({
@@ -149,7 +173,7 @@ import {
       provide: Viewer3DDataAccessConfig,
       useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
-    },
+    }
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent],

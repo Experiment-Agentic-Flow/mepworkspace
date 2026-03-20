@@ -7,6 +7,10 @@ import {
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
+import {
+  CustomerResolverService,
+  MepCustomerComponent,
+} from '@hcworkspace/shared/platform/mep-license/feature';
 
 //---
 import {
@@ -20,6 +24,7 @@ import {
   Viewer3DComponent,
   DetachedBOMPanelComponent
 } from '@hcworkspace/fabui/viewer3D/feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 //---
 
 export const appRoutes: Route[] = [
@@ -38,6 +43,22 @@ export const appRoutes: Route[] = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'customers',
+    component: MepCustomerComponent,
+    canActivate: [canActivateWithValidAuthentication],
+    resolve: { CustomerResolverService },
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -81,7 +102,6 @@ export const appRoutes: Route[] = [
         isUserSettingsHidden: false,
       },
       isSidebarShown: false,
-      redirectUrl: '/login',
     },
   },
   {
