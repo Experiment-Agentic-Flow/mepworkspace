@@ -2133,9 +2133,9 @@ describe('EstimateComponent', () => {
     //test init choose crew dialog
     component.gridCellDblClicked({"event": new MouseEvent("dblclick"), "rowIndex": 0, "columnIndex": laborColIndex});
     expect(item.costItemsByCode["Labor"].code).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableDatabaseId).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableName).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableColumnName).toBeFalsy();
 
     // TODO: Fix ChooseCrewComponent state set up
     //set up the selections in the ChooseCrew dialog
@@ -2146,9 +2146,9 @@ describe('EstimateComponent', () => {
 
     // component.assignChosenCrew();
     // expect(item.costItemsByCode["Labor"].code).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableDatabaseId).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableName).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableColumnName).toBeTruthy();
   });
   
   it('should display updated sorting chips when the selected wbs view name is updated', () => {
