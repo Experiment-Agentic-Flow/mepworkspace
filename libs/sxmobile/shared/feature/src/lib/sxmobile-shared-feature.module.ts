@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxToastModule } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkbox-dropdown.component';
 import { CounterButtonComponent } from './components/counter-button/counter-button.component';
@@ -15,7 +15,6 @@ import { SortButtonComponent } from './components/sort-button/sort-button.compon
 import { SubheaderComponent } from './components/subheader/subheader.component';
 import { ButtonComponent } from './components/button/button.component';
 import { CheckboxAccordionComponent } from './components/checkbox-accordion/checkbox-accordion.component';
-import { DxToastModule } from 'devextreme-angular';
 import { CustomToastComponent } from './components/custom-toast/custom-toast.component';
 import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 import { CheckmarkListItemComponent } from './components/checkmark-list-item/checkmark-list-item.component';

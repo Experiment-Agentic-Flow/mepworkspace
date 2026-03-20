@@ -13,5 +13,13 @@
     "termsOfUse": "Terms of Use",
     "caNotice": "CA Notice at Collection",
     "privacyChoices": "Your Privacy Choices (US)"
+  },
+  "links": {
+    "myProfile": "My profile",
+    "myProducts": "My products",
+    "network": "The Network",
+    "supportCenter": "Support center",
+    "setMcaToken": "Set MCAA Token",
+    "regionSetting": "Region Setting"
   }
 }

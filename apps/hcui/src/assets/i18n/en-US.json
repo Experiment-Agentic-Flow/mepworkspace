@@ -568,6 +568,7 @@
     "assembliesTakeoff": "Assemblies",
     "designationsTakeoff": "Designations",
     "estimateAssembliesTakeoff": "Estimate Assemblies",
+    "specializedTakeoff": "Specialized Takeoff",
     "library": "Items",
     "customItemText": "Custom Items",
     "estimateItemText": "Estimate Items",
@@ -577,14 +578,6 @@
   "graphicalTakeoff": {
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
-    },
-    "annotationMergeToast": {
-      "toastContent": "Select annotation to merge",
-      "cancelButton": "Cancel"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Select section to keep linked to estimating",
-      "cancelButton": "Cancel"
     },
     "styles": {
       "companyStylesMigrationFailed": "Failed to setup Styles"

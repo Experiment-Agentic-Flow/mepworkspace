@@ -1,17 +1,5 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
-import { pathsToModuleNameMapper } from 'ts-jest';
-const { compilerOptions } = require('../../../../tsconfig.base.json');
-
-const baseModuleNameMapper = pathsToModuleNameMapper(compilerOptions.paths, {
-  prefix: '<rootDir>/../../../../',
-});
-
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 export default jestConfigBuilder('fabui/projects/data-access', {
-  moduleNameMapper: {
-    ...baseModuleNameMapper,
-    '^apps/fabui/src/environments/environment$': '<rootDir>/../../../../apps/fabui/src/environments/environment.ts',
-  },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
   coverageThreshold: {
     global: {
       statements: 80,

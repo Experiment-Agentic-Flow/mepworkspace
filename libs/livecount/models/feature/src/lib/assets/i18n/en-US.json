@@ -6,7 +6,14 @@
   "newModelList": {
     "name": "Name",
     "version": "Version",
+    "addNewVersionTooltip": "Add new version",
     "status": "Status",
+    "selectNewVersion": {
+      "title": "Select new version",
+      "description": "Select a new version for the model",
+      "cancel": "Cancel",
+      "addVersionBtn": "Add version"
+    },
     "dateFormat": "MM/dd/yyyy",
     "uploaded": "Uploaded",
     "modelStatus": {

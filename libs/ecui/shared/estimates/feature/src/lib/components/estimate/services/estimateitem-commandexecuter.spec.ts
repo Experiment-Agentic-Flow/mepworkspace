@@ -74,7 +74,6 @@ describe('EstimateItemCommandExecuter', () => {
     uploadImage(formData: FormData) { },
     downloadImage(id: string) { },
     update(id: string, patch: JsonPatch) { return of(undefined) },
-    updateItemsByIds() { return of([new Item()]) },
     getItemsByIds() { return of([new ItemDto()]) }
   };
 
@@ -276,7 +275,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
-    let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepicing').and.returnValue(of(repriceDetails));
+    let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepricing').and.returnValue(of(repriceDetails));
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
     expect(hideSpy).toHaveBeenCalled();
 
@@ -412,7 +411,7 @@ describe('EstimateItemCommandExecuter', () => {
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       })
     );
-    const data = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: ["test"] }
+    const data = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: ["test"] }
     subject.getUserAppData(data);
 
     spy.and.returnValue(of(undefined));
@@ -420,6 +419,26 @@ describe('EstimateItemCommandExecuter', () => {
 
     expect(spy).toHaveBeenCalled();
   })
+
+  it('should save repricing fields without mutating readonly settings', () => {
+    const existingReprice = Object.freeze({ selectedEstimateItemFieldNames: ['existing'] });
+    const existingSettings = Object.freeze({
+      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+      application: { dontAskClipboardFireFox: false },
+      views: { pinnedViews: [], userViews: [], defaultViewId: '' },
+      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+      reprice: existingReprice,
+    });
+    const saveSpy = spyOn(stateServiceStub, 'saveUserSettings');
+
+    (subject as any).userAppData.value = existingSettings;
+
+    expect(() => subject.setUserAppData(['description', 'quantity'])).not.toThrow();
+    expect(saveSpy).toHaveBeenCalled();
+    expect((subject as any).userAppData.value.reprice.selectedEstimateItemFieldNames).toEqual(['description', 'quantity']);
+    expect(existingReprice.selectedEstimateItemFieldNames).toEqual(['existing']);
+  });
+
   it('should hide EstimateItemExplorer in totals view', () => {
       const viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;

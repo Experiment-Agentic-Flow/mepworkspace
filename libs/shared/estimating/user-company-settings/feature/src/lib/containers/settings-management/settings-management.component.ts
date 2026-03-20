@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
@@ -32,7 +33,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
   userSettings$ = this.sharedUserCompanySettingsFacade.userCompanySettings$;
-  popupVisible: boolean;
   private readonly isTruEst_DEV_Company_Details: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Company_Details
   );
@@ -43,7 +43,8 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     private location: Location,
     private readonly userSettingsApi: UserSettingsApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private userCompanySettingsFeatures: UserCompanySettingsFeatures
+    private userCompanySettingsFeatures: UserCompanySettingsFeatures,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {}
 
   ngOnInit() {
@@ -100,7 +101,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       dataProductId: 'companySettingsLayerTemplatesLink',
     });
 
-    if (this.userCompanySettingsFeatures.aiSymbolLibrary()) {
+    if (this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary()) {
       companySettingsSection.links.push({
         template: 'aiSymbolLibrary',
         name: 'aiSymbolLibrary',

@@ -12,6 +12,7 @@ Based on the test run, we need to address the following issues:
 ### 1. Test Suite Empty Warning
 
 This often happens when:
+
 - The test files aren't being properly compiled
 - There's an issue with the Jest configuration
 - The test environment setup is incomplete
@@ -21,6 +22,7 @@ This often happens when:
 1. **Global Setup File**: Make sure the `jest.setup.ts` file is correctly configured and imported.
 
 2. **Add Basic Test**: Add a simple test to verify Jest is working:
+
    ```typescript
    describe('Basic test', () => {
      it('should pass', () => {
@@ -30,6 +32,7 @@ This often happens when:
    ```
 
 3. **Check Jest Config**: Ensure the jest.config.ts file is properly set up with:
+
    - Correct moduleNameMapper for imports
    - Proper test environment
    - Correct transformations
@@ -53,14 +56,17 @@ Update the project.json file to remove the tsConfig option from the test target 
 // jest.config.ts
 export default jestConfigBuilder('fabui', {
   transform: {
-    '^.+\\.(ts|js|html)$': ['ts-jest', {
-      tsconfig: '<rootDir>/tsconfig.spec.json',
-    }],
+    '^.+\\.(ts|js|html)$': [
+      'ts-jest',
+      {
+        tsconfig: '<rootDir>/tsconfig.spec.json',
+      },
+    ],
   },
   coverageThreshold: {
     global: {
       statements: 80,
-      branches: 70,
+      branches: 19,
       functions: 80,
       lines: 80,
     },

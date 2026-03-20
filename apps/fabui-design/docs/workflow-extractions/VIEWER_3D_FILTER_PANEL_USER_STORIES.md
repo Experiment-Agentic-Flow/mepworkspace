@@ -6,10 +6,12 @@
 **User Stories:** 12
 
 **Note:** This document describes how filter panels are used in the **3D Viewer** context. The 3D Viewer has two filter implementations:
+
 1. **Model Element Filters Tab** - Uses the shared `FilterPanelComponent` for filtering model elements (discipline, category, status, work package, etc.) - covered by general Filter Panel user stories
 2. **Project Filter Panel** - Standalone filter panel for filtering projects in the 3D viewer context (covered in this document)
 
 For the general Filter Panel component capabilities, see:
+
 - `FILTER_PANEL_WORKFLOW_EXTRACTION.md` - General Filter Panel component workflows
 - `FILTER_PANEL_USER_STORIES.md` - General Filter Panel component user stories
 
@@ -58,21 +60,25 @@ AND a "Clear All Filters" button is displayed at the bottom
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Panel must slide in from left side with animation
 - Panel must display all filter sections when opened
 - Clear All button must be visible at bottom
 
 **Dependencies:**
+
 - FilterPanelComponent for 3D Viewer context
 - Animation system for panel slide-in
 - Modus Web Components for UI elements
 
 **Definition of Ready:**
+
 - Panel layout design is approved
 - Animation requirements are defined
 - Filter sections configuration is finalized
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Panel opens with correct animation
 - All sections display correctly
@@ -80,6 +86,7 @@ AND a "Clear All Filters" button is displayed at the bottom
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Panel positioning with Model Panel (covered in US-11)
 - Panel resizing (covered in US-10)
 - Filter logic implementation (handled by parent component)
@@ -115,6 +122,7 @@ AND all checkboxes are unchecked by default
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Status and Priority sections always visible (fixed options)
 - Project Type section always visible (14 fixed options)
 - Due Date section always visible (4 predefined ranges)
@@ -122,17 +130,20 @@ AND all checkboxes are unchecked by default
 - Options must be sorted alphabetically in dynamic sections
 
 **Dependencies:**
+
 - Project data must be available
 - ProjectStatus and ProjectPriority enums
 - Project type definitions
 - Data extraction logic for dynamic sections
 
 **Definition of Ready:**
+
 - Filter section configuration is finalized
 - Project data model is defined
 - Enum values are finalized
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - All sections display with correct options
 - Dynamic sections appear/hide correctly
@@ -140,6 +151,7 @@ AND all checkboxes are unchecked by default
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Custom section ordering
 - Custom option ordering (beyond alphabetical)
 - Option count display
@@ -193,20 +205,24 @@ AND a filter change event is emitted with all statuses selected
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Multiple status selections allowed
 - Events must emit immediately for real-time filtering
 - All four statuses can be selected simultaneously
 
 **Dependencies:**
+
 - ProjectStatus enum values
 - FilterPanelComponent with status section
 - Event emission system for filter change events
 
 **Definition of Ready:**
+
 - ProjectStatus enum is finalized
 - Filter change event interface is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Status selection/deselection works correctly
 - Events emit correctly with proper data
@@ -214,6 +230,7 @@ AND a filter change event is emitted with all statuses selected
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Status filtering logic (handled by parent component)
 - Status count display
 - Cascading filter behavior
@@ -262,25 +279,30 @@ AND a filter change event is emitted with the updated priority selection
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Multiple priority selections allowed
 - Events must emit immediately for real-time filtering
 
 **Dependencies:**
+
 - ProjectPriority enum values
 - FilterPanelComponent with priority section
 - Event emission system for filter change events
 
 **Definition of Ready:**
+
 - ProjectPriority enum is finalized
 - Filter change event interface is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Priority selection/deselection works correctly
 - Events emit correctly with proper data
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Priority filtering logic (handled by parent component)
 - Priority count display
 - Cascading filter behavior
@@ -330,20 +352,24 @@ AND a filter change event is emitted with the updated project type selection
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Multiple project type selections allowed
 - All 14 project type options must be available
 - Events must emit immediately for real-time filtering
 
 **Dependencies:**
+
 - Project type definitions (14 types)
 - FilterPanelComponent with project type section
 - Event emission system for filter change events
 
 **Definition of Ready:**
+
 - Project type definitions are finalized
 - Filter change event interface is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Project type selection/deselection works correctly
 - All 14 options are available
@@ -351,6 +377,7 @@ AND a filter change event is emitted with the updated project type selection
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Project type filtering logic (handled by parent component)
 - Project type count display
 - Cascading filter behavior
@@ -399,22 +426,26 @@ AND a filter change event is emitted with the updated due date selection
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Multiple due date range selections allowed
 - Predefined ranges: Overdue, Due This Week, Due This Month, Due This Quarter
 - Events must emit immediately for real-time filtering
 
 **Dependencies:**
+
 - Due date range definitions
 - Date calculation logic for ranges
 - FilterPanelComponent with due date section
 - Event emission system for filter change events
 
 **Definition of Ready:**
+
 - Due date range definitions are finalized
 - Date calculation logic is defined
 - Filter change event interface is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Due date selection/deselection works correctly
 - Date ranges are calculated correctly
@@ -422,6 +453,7 @@ AND a filter change event is emitted with the updated due date selection
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Custom date range selection
 - Date range filtering logic (handled by parent component)
 - Due date count display
@@ -485,23 +517,27 @@ AND when I uncheck a checkbox, it becomes unchecked while others remain checked
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Sections only appear when project data contains values for those fields
 - Values must be unique and sorted alphabetically
 - Multiple selections allowed per section
 - Events must emit immediately for real-time filtering
 
 **Dependencies:**
+
 - Project data model with team member fields
 - FilterPanelComponent with dynamic section configuration
 - Event emission system for filter change events
 - Data extraction logic to get unique values from projects
 
 **Definition of Ready:**
+
 - Project data model is finalized
 - Filter change event interfaces are defined for all section types
 - Section visibility rules are defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - All team member sections work correctly
 - Sections appear/hide based on data availability
@@ -510,6 +546,7 @@ AND when I uncheck a checkbox, it becomes unchecked while others remain checked
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Team member search or autocomplete
 - Team member details or profiles
 - Custom section ordering
@@ -554,19 +591,23 @@ AND no error occurs
 **Estimated Effort:** 2 Story Points
 
 **Constraints:**
+
 - Clear All button must be visible at bottom of panel
 - Must work safely even when no filters are active
 - Must clear all filter types across all sections
 
 **Dependencies:**
+
 - FilterPanelComponent with Clear All functionality
 - Event emission system for filter change events
 
 **Definition of Ready:**
+
 - Clear All behavior requirements are defined
 - Event interface for cleared state is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Clear All works correctly when filters are active
 - Clear All works correctly when no filters are active
@@ -575,6 +616,7 @@ AND no error occurs
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Undo functionality after clear
 - Confirmation dialog before clearing
 - Selective clearing (clear by section)
@@ -608,20 +650,24 @@ AND the panel can also be closed via external request from parent components
 **Estimated Effort:** 2 Story Points
 
 **Constraints:**
+
 - Panel must slide out to the left with 300ms animation
 - Closed event must be emitted
 - Panel must support external close requests
 
 **Dependencies:**
+
 - Panel close/open mechanism
 - Animation system for panel slide-out
 - Event emission system for closed events
 
 **Definition of Ready:**
+
 - Animation requirements are defined
 - Event interface for closed event is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Panel closes with correct animation
 - Closed event emits correctly
@@ -629,6 +675,7 @@ AND the panel can also be closed via external request from parent components
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Panel state persistence after close
 - Custom animation timing or easing
 - Close confirmation dialog
@@ -662,20 +709,24 @@ AND a resizeChanged event is emitted with the new width when resizing
 **Estimated Effort:** 3 Story Points
 
 **Constraints:**
+
 - Panel width must be between 280px (min) and 600px (max)
 - Default width is 374px
 - Resize must emit events
 
 **Dependencies:**
+
 - Resize handle component
 - Event emission system for resizeChanged events
 
 **Definition of Ready:**
+
 - Panel width constraints are defined
 - Resize behavior requirements are specified
 - Event interface for resizeChanged is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Resize functionality works correctly
 - Width constraints are enforced
@@ -683,6 +734,7 @@ AND a resizeChanged event is emitted with the new width when resizing
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Panel width persistence
 - Custom resize handle styling
 - Resize snap points
@@ -720,21 +772,25 @@ AND the 8-pixel gap is maintained
 **Estimated Effort:** 5 Story Points
 
 **Constraints:**
+
 - Filter Panel must position to the right of Model Panel when both are open
 - 8-pixel gap must be maintained between panels
 - Positioning must update dynamically when Model Panel width changes
 
 **Dependencies:**
+
 - Model Panel component and width tracking
 - Filter Panel positioning logic
 - Dynamic layout system
 
 **Definition of Ready:**
+
 - Panel positioning algorithm is designed
 - Gap requirements are defined
 - Model Panel width tracking mechanism is defined
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Filter Panel positions correctly when Model Panel is open
 - Gap is maintained correctly
@@ -742,6 +798,7 @@ AND the 8-pixel gap is maintained
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Panel stacking order customization
 - Custom gap sizes
 - Panel position persistence
@@ -784,21 +841,25 @@ AND the opening animation uses ease-in-out timing function
 **Estimated Effort:** 2 Story Points
 
 **Constraints:**
+
 - Animations must be disabled on initial render
 - Opening animation: 300ms, ease-in-out
 - Closing animation: 300ms, ease-in
 - Animations must be smooth and performant
 
 **Dependencies:**
+
 - Animation system (CSS transitions or JavaScript)
 - Panel state management for animation control
 
 **Definition of Ready:**
+
 - Animation requirements are defined
 - Timing functions are specified
 - Performance requirements are specified
 
 **Definition of Done:**
+
 - All acceptance criteria scenarios pass automated tests
 - Animations are disabled on initial render
 - Opening and closing animations work correctly
@@ -806,6 +867,7 @@ AND the opening animation uses ease-in-out timing function
 - Code review completed and approved
 
 **Out of Scope:**
+
 - Custom animation timing or easing
 - Animation direction customization
 - Animation pause/resume functionality
@@ -814,21 +876,21 @@ AND the opening animation uses ease-in-out timing function
 
 ## Summary
 
-| # | User Story | Persona | Priority | Scenarios |
-|---|------------|---------|----------|-----------|
-| US-1 | View Filter Panel in 3D Viewer | Project Manager | High | 1.1, 1.2 |
-| US-2 | View Filter Options in 3D Viewer Context | Project Manager | High | 1.3, 1.4, 1.5, 1.6, 1.7, 1.8 |
-| US-3 | Filter Projects by Status in 3D Viewer | Project Manager | High | 2.1, 2.2, 2.3, 2.4 |
-| US-4 | Filter Projects by Priority in 3D Viewer | Project Manager | High | 3.1, 3.2, 3.3 |
-| US-5 | Filter Projects by Type in 3D Viewer | Project Manager | Medium | 4.1, 4.2, 4.3 |
-| US-6 | Filter Projects by Due Date in 3D Viewer | Project Manager | High | 5.1, 5.2, 5.3 |
-| US-7 | Filter Projects by Team Members in 3D Viewer | Project Manager | Medium | 6.1-9.3 (12 scenarios) |
-| US-8 | Clear All Filters in 3D Viewer | Project Manager | Medium | 10.1, 10.2, 10.3 |
-| US-9 | Close Filter Panel in 3D Viewer | Project Manager | High | 11.1, 11.2 |
-| US-10 | Resize Filter Panel in 3D Viewer | Project Manager | Low | 11.3 |
-| US-11 | Filter Panel Positioning with Model Panel | Project Manager | Medium | 11.4 |
-| US-12 | Filter Panel Animation in 3D Viewer | Project Manager | Low | 11.5 |
-| **Total** | **12 stories** | | | **42 scenarios** |
+| #         | User Story                                   | Persona         | Priority | Scenarios                    |
+| --------- | -------------------------------------------- | --------------- | -------- | ---------------------------- |
+| US-1      | View Filter Panel in 3D Viewer               | Project Manager | High     | 1.1, 1.2                     |
+| US-2      | View Filter Options in 3D Viewer Context     | Project Manager | High     | 1.3, 1.4, 1.5, 1.6, 1.7, 1.8 |
+| US-3      | Filter Projects by Status in 3D Viewer       | Project Manager | High     | 2.1, 2.2, 2.3, 2.4           |
+| US-4      | Filter Projects by Priority in 3D Viewer     | Project Manager | High     | 3.1, 3.2, 3.3                |
+| US-5      | Filter Projects by Type in 3D Viewer         | Project Manager | Medium   | 4.1, 4.2, 4.3                |
+| US-6      | Filter Projects by Due Date in 3D Viewer     | Project Manager | High     | 5.1, 5.2, 5.3                |
+| US-7      | Filter Projects by Team Members in 3D Viewer | Project Manager | Medium   | 6.1-9.3 (12 scenarios)       |
+| US-8      | Clear All Filters in 3D Viewer               | Project Manager | Medium   | 10.1, 10.2, 10.3             |
+| US-9      | Close Filter Panel in 3D Viewer              | Project Manager | High     | 11.1, 11.2                   |
+| US-10     | Resize Filter Panel in 3D Viewer             | Project Manager | Low      | 11.3                         |
+| US-11     | Filter Panel Positioning with Model Panel    | Project Manager | Medium   | 11.4                         |
+| US-12     | Filter Panel Animation in 3D Viewer          | Project Manager | Low      | 11.5                         |
+| **Total** | **12 stories**                               |                 |          | **42 scenarios**             |
 
 ---
 
@@ -839,6 +901,7 @@ AND the opening animation uses ease-in-out timing function
 **Description:** Oversees project planning, tracks project status, manages resources, and reviews project data to make informed decisions. Uses the 3D Viewer to visualize projects and their relationships.
 
 **Typical Goals:**
+
 - Filter and view projects by various criteria (status, priority, type, team members) in the 3D Viewer
 - Quickly identify projects that need attention (overdue, high priority)
 - Review projects assigned to specific team members or contractors

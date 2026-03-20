@@ -61,7 +61,7 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     this.options.strokeDashArray = [0, 0];
 
     this.line = this.objectFactory.buildLine(this.options, points);
-    const vertex = this.objectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
+    const vertex = this.objectFactory.buildPolyVertex(startPoint.x, startPoint.y);
 
     this.canvas.add(vertex);
     this.objectsToRemove.push(vertex);

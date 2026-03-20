@@ -1,8 +1,7 @@
 import { ApiMessageHandlerRule, ApiMessagesDataAccessConfig } from '@hcworkspace/fabui/shared/api-messages/data-access';
 
-/*
 const projectListHandler: ApiMessageHandlerRule = {
-  match: (message) => message.context === 'projects.project-list',
+  match: (message) => message.kind === 'error' && message.context === 'projects.project-list',
   delivery: 'toast',
   toastDurationMs: 3000,
 };
@@ -19,10 +18,10 @@ const projectUpdateHandler: ApiMessageHandlerRule = {
 
 const projectDeleteHandler: ApiMessageHandlerRule = {
   match: (message) => message.context === 'projects.project-delete',
-  delivery: 'toast',
-  toastDurationMs: 3000,
+  delivery: 'modal',
 };
 
+/*
 const confirmModalHandler: ApiMessageHandlerRule = {
   match: (message) => message.context === 'confirm',
   delivery: 'modal',
@@ -32,7 +31,7 @@ const confirmModalHandler: ApiMessageHandlerRule = {
 };
 
 const errorModalHandler: ApiMessageHandlerRule = {
-  match: (message) => message.kind === 'error' && message.context !== 'project-list',
+  match: (message) => message.kind === 'error' && message.context !== 'projects.project-list',
   delivery: 'modal',
 };
 
@@ -53,12 +52,10 @@ export const apiMessagesConfig: ApiMessagesDataAccessConfig = {
   ignoreStatuses: [],
   ignoreUrls: [],
   handlers: [
-    /*
     projectListHandler,
     projectCreateHandler,
     projectUpdateHandler,
     projectDeleteHandler,
-    */
   ],
   defaultHandler: defaultHandler,
 };

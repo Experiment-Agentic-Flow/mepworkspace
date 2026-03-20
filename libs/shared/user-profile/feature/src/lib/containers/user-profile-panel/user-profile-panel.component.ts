@@ -1,16 +1,19 @@
-import { Component, ChangeDetectionStrategy, inject, OnInit, input, effect, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { UserProfileFacade, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/user-profile/data-access';
-import { UserProfileDetailsComponent } from '../../components/user-profile-details/user-profile-details.component';
-import { LegalDetailsComponent } from '../../components/legal-details/legal-details.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { featureScopeFactory } from '../../transloco.scope';
+import { Router } from '@angular/router';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { UserProfileFeatureConfigService } from '../../config/user-profile-feature.config';
-
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Discriminator } from '@hcworkspace/shared/application-settings/model';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MY_TRIMBLE_PROFILE_URL, UserProfileFacade } from '@hcworkspace/shared/user-profile/data-access';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { LegalDetailsComponent } from '../../components/legal-details/legal-details.component';
+import { UserProfileDetailsComponent } from '../../components/user-profile-details/user-profile-details.component';
+import { UserProfileLinksComponent } from '../../components/user-profile-links/user-profile-links.component';
+import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
+import { featureScopeFactory } from '../../transloco.scope';
 /**
  * Container component for the profile panel
  * Manages feature flag logic, state, and user interactions
@@ -18,7 +21,14 @@ import { UserProfileFeatureConfigService } from '../../config/user-profile-featu
 @Component({
   selector: 'mep-user-profile-panel',
   standalone: true,
-  imports: [CommonModule, UserProfileDetailsComponent, LegalDetailsComponent, TranslocoModule, TranslocoDirective],
+  imports: [
+    CommonModule,
+    UserProfileDetailsComponent,
+    UserProfileLinksComponent,
+    LegalDetailsComponent,
+    TranslocoModule,
+    TranslocoDirective,
+  ],
   templateUrl: './user-profile-panel.component.html',
   styleUrls: ['./user-profile-panel.component.scss'],
   providers: [
@@ -30,7 +40,7 @@ import { UserProfileFeatureConfigService } from '../../config/user-profile-featu
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UserProfilePanelComponent implements OnInit {
+export class UserProfilePanelComponent {
   private readonly profileFacade = inject(UserProfileFacade);
   private readonly toastService = inject(MepToastService);
   private readonly translocoService = inject(TranslocoService);
@@ -38,14 +48,19 @@ export class UserProfilePanelComponent implements OnInit {
   private readonly myTrimbleProfileUrl = inject(MY_TRIMBLE_PROFILE_URL);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly userProfileFeatureConfigService = inject(UserProfileFeatureConfigService);
+  private readonly userProfileConfigService = inject(UserProfileConfigService);
+  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly router = inject(Router);
 
   readonly isOpen = input.required<boolean>();
-
   readonly profile = this.profileFacade.profile;
   readonly error = this.profileFacade.error;
-  readonly canSignOut = this.userProfileFeatureConfigService.canSignOut;
+  readonly canSignOut = this.userProfileConfigService.canSignOut;
+  readonly showMCAATokenLink = this.userProfileConfigService.showMCAATokenLink;
+
   readonly currentYear = new Date().getFullYear();
+  readonly region = this.applicationSettingsApi.region;
+  readonly Discriminator = Discriminator;
 
   constructor() {
     effect(() => {
@@ -55,10 +70,6 @@ export class UserProfilePanelComponent implements OnInit {
         this.toastService.error(translatedError);
       }
     });
-  }
-
-  ngOnInit(): void {
-    this.profileFacade.loadUserProfile();
   }
 
   handleManageTrimbleIdClick(): void {
@@ -81,5 +92,12 @@ export class UserProfilePanelComponent implements OnInit {
           this.authenticationApi.logout();
         }
       });
+  }
+
+  setMcaToken(): void {
+    this.router.navigate(['/mcaaauthentication']);
+  }
+  regionSetting(): void {
+    this.router.navigate(['/companysettings']);
   }
 }

@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AutocountAICategory,
   Count,
+  CreateAISymbolsRequest,
   Match,
   MatchExtended,
   MatchSelection,
@@ -378,7 +380,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-   describe('runAIForSelectedDrawingsV2', () => {
+  describe('runAIForSelectedDrawingsV2', () => {
     it('should dispatch run AI for selected drawings v2 action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.runAIForSelectedDrawingsV2(
@@ -386,13 +388,11 @@ describe('AutocountFacade', () => {
         [
           {
             pngDrawingUrl: 'drawingUrl1',
-            pdfDrawingUrl: 'pdfDrawingUrl1'
-          }
+            pdfDrawingUrl: 'pdfDrawingUrl1',
+          },
         ],
         ['category1', 'category2'],
-        [
-          { key: 'scheduleItem1', category: 'categoryA' }
-        ]
+        [{ key: 'scheduleItem1', category: 'categoryA' }]
       );
       expect(store.dispatch).toHaveBeenCalledWith(
         AutocountActions.runAIForSelectedDrawingsV2({
@@ -400,16 +400,15 @@ describe('AutocountFacade', () => {
           drawingsUrls: [
             {
               pngDrawingUrl: 'drawingUrl1',
-              pdfDrawingUrl: 'pdfDrawingUrl1'
-            }
+              pdfDrawingUrl: 'pdfDrawingUrl1',
+            },
           ],
           categories: ['category1', 'category2'],
-          scheduleItems: [ { key: 'scheduleItem1', category: 'categoryA' } ],
+          scheduleItems: [{ key: 'scheduleItem1', category: 'categoryA' }],
         })
       );
     });
   });
-
 
   describe('loadDoneAIDetectionsForEstimate', () => {
     it('should dispatch load done AI detections for estimate action', () => {
@@ -513,30 +512,32 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('defineAISymbolRequest', () => {
-    it('should dispatch defineAISymbolRequest action', () => {
+  describe('createAISymbols', () => {
+    it('should dispatch createAISymbols action', () => {
+      const createAISymbolsRequest: CreateAISymbolsRequest = {
+        category: AutocountAICategory.SwitchesAndSensors,
+        bBoxes: [
+          { centerX: 1, centerY: 2, width: 3, height: 4 },
+          { centerX: 5, centerY: 6, width: 7, height: 8 },
+        ],
+        className: 'symbolClassName',
+        drawingUrl: 'symbolDrawingUrl',
+      };
+
       autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.createAISymbols(createAISymbolsRequest);
 
-      const area = {
-        patternHeight: 1,
-        patternWidth: 2,
-        patternX: 3,
-        patternY: 4,
-      } as PatternSearchArea;
-
-      autocountFacade.defineAISymbolRequest(area);
-
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.defineAISymbolRequest(area));
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.createAISymbols({ createAISymbolsRequest: createAISymbolsRequest })
+      );
     });
   });
 
-  describe('drawAISymbolRequest', () => {
-    it('should dispatch drawAISymbolRequest action', () => {
+  describe('loadAISymbols', () => {
+    it('should dispatch loadAISymbols action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
-
-      autocountFacade.drawAISymbolRequest();
-
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawAISymbolRequest());
+      autocountFacade.loadAISymbols();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbols());
     });
   });
 });
