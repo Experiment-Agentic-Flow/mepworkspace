@@ -5,6 +5,7 @@
       mepRowHoverInit
       ancestorSelector=".dx-data-row"
       (rowHoverChange)="onRowHover($event, addNewVersionBtn)"
+      (click)="onAddVersionClick(cell.data)"
       class="version-add-icon-button"
       [class.row-hovered]="isThisRowHovered(addNewVersionBtn)"
       type="button"

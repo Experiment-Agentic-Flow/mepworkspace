@@ -688,7 +688,7 @@ export const costAllocationLoadError = createAction('[Closeout] Cost Allocation 
 
 export const updateCostAllocation = createAction(
   '[Closeout] Update Cost Allocation',
-  props<{ updates: UpdateWbsCostAllocation[] }>()
+  props<{ updates: UpdateWbsCostAllocation[], estimateId: string }>()
 );
 
 export const updateCostAllocationSuccess = createAction(

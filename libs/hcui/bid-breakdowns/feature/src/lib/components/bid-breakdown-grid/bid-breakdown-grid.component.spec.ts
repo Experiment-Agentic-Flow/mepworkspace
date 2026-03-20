@@ -187,7 +187,7 @@ describe('BidBreakdownGridComponent', () => {
 
   describe('ngOnInit', () => {
     it('should initialize grid options with data, template, and user-specific storage', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
       component.ngOnInit();
 
       expect(component.gridOptions).toBeDefined();
@@ -201,7 +201,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should pass download template to grid config', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
       component.ngOnInit();
 
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
@@ -213,7 +213,7 @@ describe('BidBreakdownGridComponent', () => {
     [
       {
         description: 'empty data array',
-        setupInput: () => fixture.componentRef.setInput('data', []),
+        setupInput: () => fixture.componentRef.setInput('bidBreakdowns', []),
         expectedData: [],
       },
       {
@@ -236,7 +236,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should update grid options when data input changes', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
       component.ngOnInit();
 
       expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
@@ -277,7 +277,7 @@ describe('BidBreakdownGridComponent', () => {
         },
       ];
 
-      fixture.componentRef.setInput('data', newData);
+      fixture.componentRef.setInput('bidBreakdowns', newData);
       component.ngOnInit();
 
       expect(component.gridOptions.dataSource).toBe(newData);
@@ -286,7 +286,7 @@ describe('BidBreakdownGridComponent', () => {
 
   describe('grid options', () => {
     it('should configure all grid options correctly', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
       component.ngOnInit();
 
       expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
@@ -301,13 +301,13 @@ describe('BidBreakdownGridComponent', () => {
 
   describe('data input', () => {
     it('should accept BidBreakdownView array', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
-      expect(component.data()).toEqual(mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
+      expect(component.bidBreakdowns()).toEqual(mockBidBreakdownViewData);
     });
 
     it('should maintain data reference integrity', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
-      const retrievedData = component.data();
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
+      const retrievedData = component.bidBreakdowns();
 
       expect(retrievedData).toBe(mockBidBreakdownViewData);
     });
@@ -319,7 +319,7 @@ describe('BidBreakdownGridComponent', () => {
 
       userIds.forEach((userId) => {
         jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue(userId);
-        fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+        fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
         component.ngOnInit();
 
         expect(component.gridOptions.stateStoring.storageKey).toBe(`bid-breakdown-grid-user-state-${userId}`);
@@ -328,7 +328,7 @@ describe('BidBreakdownGridComponent', () => {
 
     it('should handle special characters in userId', () => {
       jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('user@example.com');
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
       component.ngOnInit();
 
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-user@example.com');
@@ -336,7 +336,7 @@ describe('BidBreakdownGridComponent', () => {
 
     it('should handle empty userId gracefully', () => {
       jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('');
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
       component.ngOnInit();
 
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
@@ -345,7 +345,7 @@ describe('BidBreakdownGridComponent', () => {
 
   describe('export functionality', () => {
     beforeEach(() => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownViewData);
       component.ngOnInit();
     });
 
@@ -478,7 +478,7 @@ describe('BidBreakdownGridComponent', () => {
       });
 
       it('should pass template to grid options', () => {
-        fixture.componentRef.setInput('data', []);
+        fixture.componentRef.setInput('bidBreakdowns', []);
         component.ngOnInit();
 
         expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(component.noDataMessageTemplate);

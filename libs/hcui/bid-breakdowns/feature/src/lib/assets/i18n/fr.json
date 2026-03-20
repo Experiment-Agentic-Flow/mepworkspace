@@ -9,11 +9,11 @@
       "autoAllocationMethod": "Méthode d'attribution automatique"
     },
     "noRounding": "Pas d'arrondi",
-    "MaterialAndLabor": "Matériel et main-d'œuvre",
-    "Material": "Matériel",
-    "Labor": "Main-d'œuvre",
-    "WorkBreakdown2": "Système",
-    "UnitPrice": "Prix unitaire"
+    "materialAndLabor": "Matériel et main-d'œuvre",
+    "material": "Matériel",
+    "labor": "Main-d'œuvre",
+    "workBreakdown2": "Système",
+    "unitPrice": "Prix unitaire"
   },
   "bidBreakdownGrid": {
     "noDataTitle": "Pas de données sur la répartition des offres",
@@ -68,7 +68,8 @@
       "overheadQty": "Frais généraux / Qté",
       "markupQty": "Supplément / Qté",
       "adjustmentsQty": "Ajustements / Qté"
-    }
+    },
+    "noSystem": "< Aucun système >"
   },
   "export": {
     "downloadTooltip": "Télécharger la répartition des offres",
