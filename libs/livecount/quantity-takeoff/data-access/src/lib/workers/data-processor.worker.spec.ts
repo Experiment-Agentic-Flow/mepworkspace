@@ -1255,7 +1255,7 @@ describe('Data Processor Worker', () => {
       const request: ProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
-        estimateId: 'test-estimate-id',
+        estimateId: 'process-error-id',
         estimateIndustry: Industry.Electrical,
       };
       await simulateWorkerMessage({

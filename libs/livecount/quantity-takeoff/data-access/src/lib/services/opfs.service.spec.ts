@@ -64,6 +64,7 @@ describe('OPFSService', () => {
   let psetDefinitionFile: jest.Mocked<File>;
   // Mock data
   const mockConnectFileId = 'test-connect-file-id';
+  const mockVersionId = 'test-version-id';
   const mockPsetDefinitions: PsetDefinition[] = [
     { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
     { propertyName: 'Property2', pSetName: 'PSet2', propertyType: PropertyType.IntValue, id: 'pset2' },
@@ -407,7 +408,7 @@ describe('OPFSService', () => {
       expect(result).toBe(false);
       // Updated expectation to match the actual implementation's error message format
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `Failed to save connect file data for test-connect-file-id/${mockVersionId}:`,
+        `Error saving connect file test-connect-file-id/${mockVersionId}:`,
         expect.any(Error)
       );
       consoleErrorSpy.mockRestore();

@@ -30,12 +30,12 @@ describe('ModelGridColumnDefinition', () => {
       },
       {
         propertyName: 'thumbnailPath',
-        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+        expected: { dataField: 'activeVersion.thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
       },
       {
         propertyName: 'name',
         expected: {
-          dataField: 'name',
+          dataField: 'activeVersion.name',
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
@@ -46,10 +46,10 @@ describe('ModelGridColumnDefinition', () => {
       {
         propertyName: 'version',
         expected: {
-          dataField: 'version',
+          dataField: 'activeVersion.versionText',
           alignment: 'left',
           allowSorting: true,
-          allowEditing: false,
+          allowEditing: true,
           width: '7%',
           cssClass: 'read-only-cell',
         },
@@ -67,7 +67,7 @@ describe('ModelGridColumnDefinition', () => {
       {
         propertyName: 'uploaded',
         expected: {
-          dataField: 'createdDate',
+          dataField: 'activeVersion.uploadedAt',
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',

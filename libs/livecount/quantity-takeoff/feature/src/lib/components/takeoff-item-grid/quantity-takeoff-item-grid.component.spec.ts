@@ -355,7 +355,10 @@ describe(TakeoffItemGridComponent.name, () => {
 
         it('should call processModelUpdates with models if groupingDefinitionsChanged is true', () => {
           component.groupingDefinitionsChanged = true;
-          const models = [{ id: 'model1' }, { id: 'model2' }];
+          const models = [
+            { id: 'model1', activeVersion: { connectFileId: 'cf1', connectVersionId: 'v1' } },
+            { id: 'model2', activeVersion: { connectFileId: 'cf2', connectVersionId: 'v2' } },
+          ];
 
           modelsSubject.next(models);
 
@@ -364,7 +367,10 @@ describe(TakeoffItemGridComponent.name, () => {
 
         it('should not call processModelUpdates if groupingDefinitionsChanged is false', () => {
           component.groupingDefinitionsChanged = false;
-          const models = [{ id: 'model1' }, { id: 'model2' }];
+          const models = [
+            { id: 'model1', activeVersion: { connectFileId: 'cf1', connectVersionId: 'v1' } },
+            { id: 'model2', activeVersion: { connectFileId: 'cf2', connectVersionId: 'v2' } },
+          ];
 
           modelsSubject.next(models);
 

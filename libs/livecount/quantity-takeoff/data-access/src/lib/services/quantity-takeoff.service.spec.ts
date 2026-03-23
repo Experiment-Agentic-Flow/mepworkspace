@@ -200,7 +200,7 @@ describe('QuantityTakeoffService', () => {
       });
 
       const req = httpTestingController.expectOne(
-        `${quantityTakeoffURI}/connect3DModel/Properties?connectFileIds=id1&versionIds=v1&connectFileIds=id2&versionIds=v2&connectFileIds=id3&versionIds=v3`
+        `${quantityTakeoffURI}/connect3DModel/Properties?connectFileIds=id1&connectFileIds=id2&connectFileIds=id3&versionIds=v1&versionIds=v2&versionIds=v3`
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse); // Respond with mock data
