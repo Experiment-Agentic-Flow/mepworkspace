@@ -38,16 +38,16 @@ export class GenerateFileWizardComponent {
   protected currentStepIndex: number = 0;
   protected stepperConfig = signal<IStepperItem[]>([
     {
-      label: FILE_GENERATION_WIZARD_STEPS[0],
+      label: FILE_GENERATION_WIZARD_STEPS.selectPublicationType,
       customClass: 'active',
       color: 'primary',
     },
     {
-      label: FILE_GENERATION_WIZARD_STEPS[1],
+      label: FILE_GENERATION_WIZARD_STEPS.selectManufacturer,
       color: 'primary',
     },
     {
-      label: FILE_GENERATION_WIZARD_STEPS[2],
+      label: FILE_GENERATION_WIZARD_STEPS.reviewExportParameters,
       color: 'primary',
     },
   ]);

@@ -26,7 +26,7 @@ export class SelectPublicationTypeComponent implements OnInit {
     name: 'ED + ES',
   };
 
-  protected title = FILE_GENERATION_WIZARD_STEPS[0];
+  protected title = FILE_GENERATION_WIZARD_STEPS.selectPublicationType;
   readonly publicationTypes = signal<PublicationType[]>([]);
 
   publicationTypeSelected = output<PublicationType[]>();
