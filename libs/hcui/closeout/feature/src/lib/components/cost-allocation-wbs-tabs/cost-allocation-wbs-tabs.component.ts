@@ -23,7 +23,12 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+  WbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -91,13 +96,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
-      if (this.mepGrid?.dxGrid?.instance) {
-        const instance = this.mepGrid.dxGrid.instance;
-        if (typeof instance.columnOption === 'function') {
-          instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
-        }
-      }
+      this.selectedCostAllocations(); // track signal
+      this.applyColumnVisibility();
     });
 
     effect(() => {
@@ -127,7 +127,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       () => this.onClearClick(),
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
-      (e) => this.onRowUpdating(e),
+      this.selectedCostAllocations,
+      (e) => this.onRowUpdating(e)
     );
   }
 
@@ -169,16 +170,12 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   }
 
   /**
-   * Map WBS node to WbsCostAllocationRow for display.
-   *
-   * - Single selection: uses that allocation's allocatedPercentage and allocatedCost.
-   * - Multi-selection: uses the shared percentage when all selected allocations carry
-   *   the same value for this tag; sets allocatedPercentage to null otherwise so the
-   *   grid can render "< Multiple values >".
+   * Map WBS node to WbsCostAllocation type
+   * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
    */
   private mapNodeToCostAllocation(node: WbsNode): WbsCostAllocation {
     const selectedAllocations = this.selectedCostAllocations();
-    let allocatedPercentage: number | null = 0;
+    let allocatedPercentage = 0;
     let allocatedCost = 0;
 
     if (selectedAllocations.length === 1) {
@@ -260,6 +257,14 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   /**
    * Refresh the grid with new data source
    */
+  private applyColumnVisibility(): void {
+    const instance = this.mepGrid?.dxGrid?.instance;
+    if (!instance || typeof instance.columnOption !== 'function') return;
+    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
+    instance.columnOption('allocatedPercentage', 'visible', true);
+    instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
+  }
+
   private refreshGrid(items: WbsCostAllocation[]): void {
     if (this.mepGrid?.dxGrid?.instance) {
       const instance = this.mepGrid.dxGrid.instance;
@@ -272,7 +277,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
         () => this.onClearClick(),
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
-        (e) => this.onRowUpdating(e),
+        this.selectedCostAllocations,
+        (e) => this.onRowUpdating(e)
       );
     }
   }
@@ -295,7 +301,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     this.isCreateWbsPopupVisible.set(false);
   }
 
-   onClearClick(): void {
+  onClearClick(): void {
     const tagIds = this.selectedItemKeys();
     if (!tagIds || tagIds.length === 0) return;
 
