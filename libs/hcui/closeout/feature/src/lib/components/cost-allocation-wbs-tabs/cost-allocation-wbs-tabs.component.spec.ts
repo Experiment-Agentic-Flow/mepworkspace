@@ -13,7 +13,12 @@ import { MockModule } from 'ng-mocks';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+  WbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('CostAllocationWbsTabsComponent', () => {
@@ -22,7 +27,11 @@ describe('CostAllocationWbsTabsComponent', () => {
   let mockHcuiEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
   let mockWbsApi: jest.Mocked<HcuiWbsApi>;
   let mockLocalStorageService: jest.Mocked<LocalStorageService>;
-  let mockCloseoutFacade: { costAllocations: jest.Mock; updateCostAllocation: jest.Mock; deleteWbsCostAllocation: jest.Mock };
+  let mockCloseoutFacade: {
+    costAllocations: jest.Mock;
+    updateCostAllocation: jest.Mock;
+    deleteWbsCostAllocation: jest.Mock;
+  };
   let mockEstimatesApi: { selectedEstimateId: jest.Mock };
 
   const mockWbsTrees = [
@@ -206,7 +215,9 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('WBS data field name mapping', () => {
     it('should map "Work Breakdown" tree name to "workBreakdown1"', () => {
-      mockHcuiEstimatesApi.estimateWbsTreeList = signal([{ name: 'Work Breakdown', id: 'wb1', color: '#000000' }]) as any;
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal([
+        { name: 'Work Breakdown', id: 'wb1', color: '#000000' },
+      ]) as any;
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
@@ -470,8 +481,10 @@ describe('CostAllocationWbsTabsComponent', () => {
         expect.any(Function),
         expect.any(Function),
         expect.any(Function),
-        expect.anything(),
-        expect.any(Function));
+        component.selectedItemKeys,
+        component.selectedCostAllocations,
+        expect.any(Function)
+      );
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -508,6 +521,14 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should have invoked gridConfig.getGridOptions during creation', () => {
       expect(mockGridConfig.getGridOptions).toHaveBeenCalled();
+    });
+
+    it('should pass selectedCostAllocations signal to gridConfig during creation', () => {
+      const call = mockGridConfig.getGridOptions.mock.calls[0];
+
+      expect(typeof call[5]).toBe('function');
+      expect(call[5]()).toEqual(component.selectedCostAllocations());
+      expect(typeof call[6]).toBe('function');
     });
   });
 
@@ -688,7 +709,14 @@ describe('CostAllocationWbsTabsComponent', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          { tagId: 'node-1', allocatedPercentage: 42, allocatedCost: 1500, tagName: '', categoryId: '', containsTakeoffs: false },
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 42,
+            allocatedCost: 1500,
+            tagName: '',
+            categoryId: '',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -704,7 +732,14 @@ describe('CostAllocationWbsTabsComponent', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          { tagId: 'other-tag', allocatedPercentage: 99, allocatedCost: 9000, tagName: '', categoryId: '', containsTakeoffs: false },
+          {
+            tagId: 'other-tag',
+            allocatedPercentage: 99,
+            allocatedCost: 9000,
+            tagName: '',
+            categoryId: '',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
@@ -720,7 +755,14 @@ describe('CostAllocationWbsTabsComponent', () => {
       const selectedAllocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          { tagId: 'node-1', allocatedPercentage: 33, allocatedCost: 330, tagName: '', categoryId: '', containsTakeoffs: false },
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 33,
+            allocatedCost: 330,
+            tagName: '',
+            categoryId: '',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
@@ -737,13 +779,27 @@ describe('CostAllocationWbsTabsComponent', () => {
         const alloc1: CostAllocation = {
           id: 'ca-1',
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 25, allocatedCost: 0, tagName: '', categoryId: '', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         const alloc2: CostAllocation = {
           id: 'ca-2',
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 25, allocatedCost: 0, tagName: '', categoryId: '', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
@@ -758,13 +814,27 @@ describe('CostAllocationWbsTabsComponent', () => {
         const alloc1: CostAllocation = {
           id: 'ca-1',
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 10, allocatedCost: 0, tagName: '', categoryId: '', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 10,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         const alloc2: CostAllocation = {
           id: 'ca-2',
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 50, allocatedCost: 0, tagName: '', categoryId: '', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 50,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
@@ -779,7 +849,14 @@ describe('CostAllocationWbsTabsComponent', () => {
         const alloc1: CostAllocation = {
           id: 'ca-1',
           wbsCostAllocations: [
-            { tagId: 'node-1', allocatedPercentage: 0, allocatedCost: 0, tagName: '', categoryId: '', containsTakeoffs: false },
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 0,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
           ],
         } as any;
         const alloc2: CostAllocation = {
