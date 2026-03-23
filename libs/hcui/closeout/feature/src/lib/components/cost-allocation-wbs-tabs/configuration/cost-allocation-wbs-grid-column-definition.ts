@@ -2,21 +2,24 @@ import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { featureScopeName } from '../../../transloco.scope';
+import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable()
 export class CostAllocationWbsGridColumnDefinition {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly closeoutFacade = inject(CloseoutFacade);
 
   private currencySymbol = '';
-  costAmount = 0;
-
-  setCostAmount(amount: number): void {
-    this.costAmount = amount;
-  }
 
   constructor() {
     this.setupSubscriptions();
@@ -28,12 +31,12 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  getColumns(): MEPColumnOptions[] {
+  getColumns(selectedCostAllocations: Signal<CostAllocation[]>): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
       this.getSelectionColumn(),
       this.getTagNameColumn(),
-      this.getAllocatedPercentageColumn(),
-      this.getAllocatedCostColumn(),
+      this.getAllocatedPercentageColumn(selectedCostAllocations),
+      this.getAllocatedCostColumn(selectedCostAllocations),
       this.getContainsTakeoffsColumn(),
     ];
 
@@ -64,7 +67,7 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getAllocatedPercentageColumn(): MEPColumnOptions {
+  private getAllocatedPercentageColumn(selectedCostAllocations: Signal<CostAllocation[]>): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'allocatedPercentage',
       caption: '%',
@@ -91,6 +94,10 @@ export class CostAllocationWbsGridColumnDefinition {
           max: 100.0,
           message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationPercent`),
         }),
+        createCustomRule({
+          message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationTotalExceeds100`),
+          validationCallback: (options: any) => this.validateTotalAllocationPercent(options, selectedCostAllocations),
+        }),
       ],
       customizeText: (cellInfo: any) => {
         if (cellInfo.value === null || cellInfo.value === undefined) {
@@ -101,7 +108,7 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getAllocatedCostColumn(): MEPColumnOptions {
+  private getAllocatedCostColumn(selectedCostAllocations: Signal<CostAllocation[]>): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'allocatedCost',
       caption: this.currencySymbol || '$',
@@ -129,13 +136,18 @@ export class CostAllocationWbsGridColumnDefinition {
           validationCallback: (options: any) => {
             const value = options.value;
             if (value === null || value === undefined) return true;
-            const max = this.costAmount;
+            const allocations = selectedCostAllocations();
+            const costAmount = allocations.length === 1 ? (allocations[0].cost ?? 0) : 0;
             options.rule.message = this.translocoService.translate(
               `${featureScopeName}.wbsCostAllocation.validationCostAmount`,
-              { max: max.toFixed(2) }
+              { max: costAmount.toFixed(2) }
             );
-            return value >= 0 && value <= max;
+            return value >= 0 && value <= costAmount;
           },
+        }),
+        createCustomRule({
+          message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationTotalExceeds100`),
+          validationCallback: (options: any) => this.validateTotalAllocationCost(options, selectedCostAllocations),
         }),
       ],
     });
@@ -158,5 +170,42 @@ export class CostAllocationWbsGridColumnDefinition {
       },
       cssClass: 'contains-takeoffs-column',
     });
+  }
+
+  private validateTotalAllocationPercent(options: any, selectedCostAllocations: Signal<CostAllocation[]>): boolean {
+    if (!selectedCostAllocations) return true;
+    const selected = selectedCostAllocations();
+    if (selected.length === 0) return true;
+
+    const newPercent = options.value ?? 0;
+    const tagId = options.data?.tagId;
+    const categoryId = options.data?.categoryId;
+
+    const resolved = selected.map((sa) => this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa);
+
+    return !resolved.some((ca) => {
+      const sumOthers = (ca.wbsCostAllocations ?? [])
+        .filter((wbs: any) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
+        .reduce((sum: number, wbs: any) => sum + (wbs.allocatedPercentage ?? 0), 0);
+      return sumOthers + newPercent > 100;
+    });
+  }
+
+  private validateTotalAllocationCost(options: any, selectedCostAllocations: Signal<CostAllocation[]>): boolean {
+    if (!selectedCostAllocations) return true;
+    const selected = selectedCostAllocations();
+    if (selected.length !== 1) return true;
+
+    const tagId = options.data?.tagId;
+    const categoryId = options.data?.categoryId;
+    const ca = this.closeoutFacade.costAllocations().find((a) => a.id === selected[0].id) ?? selected[0];
+
+    const newValue = options.value ?? 0;
+
+    const sumOthersCost = (ca.wbsCostAllocations ?? [])
+      .filter((wbs: any) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
+      .reduce((sum: number, wbs: any) => sum + (wbs.allocatedCost ?? 0), 0);
+
+    return sumOthersCost + newValue <= (ca.cost ?? 0);
   }
 }

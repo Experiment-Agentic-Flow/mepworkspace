@@ -23,10 +23,14 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+  WbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -55,7 +59,6 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   private readonly wbsApi = inject(HcuiWbsApi);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
-  private readonly columnDefinition = inject(CostAllocationWbsGridColumnDefinition);
   private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
   private readonly estimatesApi = inject(EstimatesApi);
 
@@ -93,10 +96,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const allocations = this.selectedCostAllocations();
+      this.selectedCostAllocations(); // track signal
       this.applyColumnVisibility();
-      const costAmount = allocations.length === 1 ? (allocations[0].cost ?? 0) : 0;
-      this.columnDefinition.setCostAmount(costAmount);
     });
 
     effect(() => {
@@ -126,6 +127,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       () => this.onClearClick(),
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
+      this.selectedCostAllocations,
       (e) => this.onRowUpdating(e),
     );
   }
@@ -133,7 +135,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   /**
    * Handle row updating event when user edits allocatedPercentage or allocatedCost
    */
-  private onRowUpdating(e: RowUpdatingEvent<WbsCostAllocation>): void {
+  private onRowUpdating(e: any): void {
     const selectedAllocations = this.selectedCostAllocations();
 
     if (selectedAllocations.length === 0) {
@@ -178,16 +180,12 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   }
 
   /**
-   * Map WBS node to WbsCostAllocationRow for display.
-   *
-   * - Single selection: uses that allocation's allocatedPercentage and allocatedCost.
-   * - Multi-selection: uses the shared percentage when all selected allocations carry
-   *   the same value for this tag; sets allocatedPercentage to null otherwise so the
-   *   grid can render "< Multiple values >".
+   * Map WBS node to WbsCostAllocation type
+   * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
    */
   private mapNodeToCostAllocation(node: WbsNode): WbsCostAllocation {
     const selectedAllocations = this.selectedCostAllocations();
-    let allocatedPercentage: number | null = 0;
+    let allocatedPercentage = 0;
     let allocatedCost = 0;
 
     if (selectedAllocations.length === 1) {
@@ -289,6 +287,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
         () => this.onClearClick(),
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
+        this.selectedCostAllocations,
         (e) => this.onRowUpdating(e),
       );
     }
