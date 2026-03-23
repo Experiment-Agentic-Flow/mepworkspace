@@ -8,7 +8,7 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { UserProfileApi } from '@hcworkspace/shared/user-profile/api';
+import { UserProfileApi, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -119,6 +119,10 @@ describe('SendQuoteComponent', () => {
     getFlagStatus: () => signal(false),
   });
 
+  const userProfileConfigServiceStub = MockService(UserProfileConfigService, {
+    isNewUserProfileEnabled: signal(false),
+  });
+
   beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
@@ -149,6 +153,7 @@ describe('SendQuoteComponent', () => {
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
         { provide: UserProfileApi, useValue: userProfileApiStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        { provide: UserProfileConfigService, useValue: userProfileConfigServiceStub },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -828,22 +833,67 @@ describe('SendQuoteComponent', () => {
   });
 
   describe('initializeNewQuoteModel behavior', () => {
-    it('should initialize quote model with user data from AuthenticateApi when feature flag is disabled', () => {
-      jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(false));
+    [
+      { ff: false, config: false, scenario: 'feature flag is disabled' },
+      { ff: true, config: false, scenario: 'config service is disabled' },
+    ].forEach(({ ff, config, scenario }) => {
+      it(`should initialize quote model with user data from AuthenticateApi when ${scenario}`, () => {
+        jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(ff));
+        jest.spyOn(userProfileConfigServiceStub, 'isNewUserProfileEnabled').mockReturnValue(config);
+
+        fixture = TestBed.createComponent(SendQuoteComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.sendQuoteModel.fromName).toBe('Test User');
+        expect(component.sendQuoteModel.fromAddress).toBe('test@example.com');
+      });
+    });
+
+    it('should initialize quote model with user data from UserProfileApi when both feature flag and config are enabled', () => {
+      jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(userProfileConfigServiceStub, 'isNewUserProfileEnabled').mockReturnValue(true);
+      jest.spyOn(userProfileApiStub, 'profile').mockReturnValue({
+        firstName: 'John',
+        lastName: 'Doe',
+        email: 'john.doe@example.com',
+        profilePictureUrl: null,
+        accountId: '123',
+      });
 
       fixture = TestBed.createComponent(SendQuoteComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.sendQuoteModel.fromName).toBe('Test User');
-      expect(component.sendQuoteModel.fromAddress).toBe('test@example.com');
+      expect(component.sendQuoteModel.fromName).toBe('John Doe');
+      expect(component.sendQuoteModel.fromAddress).toBe('john.doe@example.com');
     });
 
-    it('should initialize quote model with user data from UserProfileApi when feature flag is enabled', () => {
+    it('should handle null/undefined profile properties from UserProfileApi when both flags are enabled', () => {
       jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(userProfileConfigServiceStub, 'isNewUserProfileEnabled').mockReturnValue(true);
       jest.spyOn(userProfileApiStub, 'profile').mockReturnValue({
-        firstName: 'John',
-        lastName: 'Doe',
+        firstName: null,
+        lastName: undefined,
+        email: null,
+        profilePictureUrl: null,
+        accountId: '123',
+      });
+
+      fixture = TestBed.createComponent(SendQuoteComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.sendQuoteModel.fromName).toBe('');
+      expect(component.sendQuoteModel.fromAddress).toBe('');
+    });
+
+    it('should trim whitespace when building full name from firstName and lastName', () => {
+      jest.spyOn(featureFlagsApiStub, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(userProfileConfigServiceStub, 'isNewUserProfileEnabled').mockReturnValue(true);
+      jest.spyOn(userProfileApiStub, 'profile').mockReturnValue({
+        firstName: '  John  ',
+        lastName: '  Doe  ',
         email: 'john.doe@example.com',
         profilePictureUrl: null,
         accountId: '123',
