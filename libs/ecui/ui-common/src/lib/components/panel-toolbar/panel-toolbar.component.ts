@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Component, EventEmitter, Input, Output, input, signal } from "@angular/core";
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { IconButtonComponent } from "../buttons/icon-button/icon-button.component";
 import { NgClass } from "@angular/common";
+import { Position } from 'devextreme/common';
 
 export class PanelToolbarItem {
     translateKey: string;
@@ -10,6 +11,7 @@ export class PanelToolbarItem {
     panelTitle: string;
     icon: string;
     isSvgIcon: boolean = false;
+    readonly isSeparator = signal(false);
     disabled = false;
     selected = false;
     visible = true;
@@ -26,6 +28,8 @@ export class PanelToolbarItem {
 export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];
     @Input() expandCollapseTitles: string[] = ['Expand', 'Collapse'];
+    readonly useDxTooltip = input(false);
+    readonly tooltipPosition = input<Position>('bottom');
     @Output() itemClicked = new EventEmitter<string>();
 
     expanded = false;
@@ -37,7 +41,7 @@ export class PanelToolbarComponent {
             this.expanded = !this.expanded;
         } else {
             const item = this.items.mustFind(it => it.name === name);
-            if (item.disabled) return;
+            if (item.disabled || item.isSeparator()) return;
 
             const selected = this.items.find(it => it.selected);
             if (selected) selected.selected = false;
