@@ -86,20 +86,43 @@
   gap: 0.25rem;
 }
 
-.wizard-step-form__suggestions {
+.wizard-step-form__suggestions-container {
   position: absolute;
   top: calc(100% + 0.25rem);
   left: 0;
   right: 0;
   z-index: 10;
   max-height: 12rem;
-  overflow-y: auto;
-  list-style: none;
+  overflow: hidden;
   padding: 0.25rem 0;
   margin: 0;
   border-radius: var(--rounded-box);
-  background-color: var(--fab-color-surface-secondary);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  background-color: var(--fab-color-surface-primary);
+  box-shadow: var(--fab-shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.wizard-step-form__suggestions {
+  list-style: none;
+
+  &.suggestions-title {
+    flex-grow: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fab-color-text-secondary);
+  }
+
+  &.suggestions-list {
+    flex-grow: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  &.suggestions-controls {
+    flex-grow: 0;
+  }
 }
 
 .wizard-step-form__suggestion {
@@ -119,6 +142,14 @@
   &:focus-visible {
     background-color: var(--fab-color-interactive-pale);
     outline: none;
+  }
+
+  &.add-new {
+    color: var(--fab-color-interactive-primary);
+
+    & .wizard-step-form__tag-query {
+      font-weight: 600;
+    }
   }
 }
 

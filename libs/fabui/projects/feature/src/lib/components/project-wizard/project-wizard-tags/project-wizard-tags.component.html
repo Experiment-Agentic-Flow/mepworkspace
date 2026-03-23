@@ -34,7 +34,13 @@
             (keydown)="onTagInputKeydown($event)"
           />
           @if (suggestions().length > 0 || tagQuery()) {
-            <ul class="wizard-step-form__suggestions" role="listbox">
+          <div class="wizard-step-form__suggestions-container">
+            <ul class="wizard-step-form__suggestions suggestions-title">
+              <li class="wizard-step-form__suggestion" role="presentation">
+                AVAILABLE TAGS
+              </li>
+            </ul>
+            <ul class="wizard-step-form__suggestions suggestions-list" role="listbox">
               @for (suggestion of suggestions(); track suggestion) {
                 <li class="wizard-step-form__suggestion" role="option">
                   <button
@@ -45,20 +51,25 @@
                   </button>
                 </li>
               }
-              @if (tagQuery() && !suggestions().includes(tagQuery())) {
+            </ul>
+            @if (tagQuery() && !suggestions().includes(tagQuery())) {
+            <ul class="wizard-step-form__suggestions suggestions-controls" role="listbox">
               <li class="wizard-step-form__suggestion" role="option">
                 <button
                   type="button"
-                  class="wizard-step-form__suggestion-button"
+                  class="wizard-step-form__suggestion-button add-new"
                   (click)="addTag()">
-                  {{ t('wizard.steps.tags.add') }} &quot;{{ tagQuery() }}&quot;
+                  <span class="modus-icons">add</span>
+                  <span>{{ t('wizard.steps.tags.create') }}</span>
+                  <span class="wizard-step-form__tag-query">&quot;{{ tagQuery() }}&quot;</span>
                 </button>
               </li>
-              }
             </ul>
+            }
+          </div>
           }
         </div>
-        <button
+        <button [style.display]="'none'"
           type="button"
           class="modus-wc-btn modus-wc-btn-tertiary modus-wc-btn-md modus-wc-btn-borderless"
           (click)="addTag()">{{ t('wizard.steps.tags.add') }}</button>

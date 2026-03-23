@@ -303,6 +303,8 @@
       "tags": {
         "add": "Add",
         "addTag": "Add Tag",
+        "create": "Create",
+        "createTag": "Create Tag",
         "addTagPlaceholder": "Example: healthcare, prefabrication, east-region",
         "description": "Categorize the project for search and filtering.",
         "label": "Tags",
