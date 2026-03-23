@@ -1,9 +1,5 @@
 import { Injectable, Signal, computed, inject, signal } from '@angular/core';
-import {
-  createGridOptions,
-  createSelectionOptions,
-  MEPGridOptions
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { TranslocoService } from '@jsverse/transloco';
