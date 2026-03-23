@@ -30,10 +30,6 @@ export interface ActivePropertiesInfo {
   jobModelId: string;
   activeProperties: PsetDefinition[];
 }
-export interface QuantityMappingDetail {
-  quantityName: string;
-  mappingFields: string[];
-}
 
 export enum ReferenceObjectPsetProperties {
   FileFormat = 'File Format',
