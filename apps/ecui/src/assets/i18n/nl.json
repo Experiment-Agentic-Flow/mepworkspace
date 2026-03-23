@@ -1239,32 +1239,31 @@
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "expand": "nl - Expand Toolbar",
-        "collapse": "nl - Collapse Toolbar",
+        "expand": "nl - Expand toolbar",
+        "collapse": "nl - Collapse toolbar",
         "estimateInfo": {
-          "itemCaption": "nl - Estimate Info",
-          "panelTitle": "nl - Estimate Info"
+          "itemCaption": "nl - Estimate info",
+          "panelTitle": "nl - Estimate info"
         },
-
         "estimateWbs": {
-          "itemCaption": "nl - Estimate-Level WBS",
-          "panelTitle": "nl - Estimate-Level WBS"
+          "itemCaption": "nl - Define WBS",
+          "panelTitle": "nl - Define WBS"
         },
         "groupSort": {
-          "itemCaption": "nl - Sort/Group",
-          "panelTitle": "nl - Manage View Sorting/Grouping"
+          "itemCaption": "nl - Manage view sorting",
+          "panelTitle": "nl - Manage view sorting"
         },
         "filter": {
-          "itemCaption": "nl - Filter",
-          "panelTitle": "nl - Manage View Filters"
+          "itemCaption": "nl - Manage view filtering",
+          "panelTitle": "nl - Manage view filtering"
         },
         "takeoffCalculator": {
-          "itemCaption": "nl - Takeoff Calculator",
-          "panelTitle": "nl - Takeoff Calculator"
+          "itemCaption": "nl - Takeoff calculator",
+          "panelTitle": "nl - Takeoff calculator"
         },
         "changeHistory": {
-          "itemCaption": "nl - History of Changes",
-          "panelTitle": "nl - History of Changes"
+          "itemCaption": "nl - Change history",
+          "panelTitle": "nl - Change history"
         },
         "alternate": {
           "itemCaption": "nl - Alternate",
@@ -1468,6 +1467,7 @@
   },
 
   "fieldDisplayNames": {
+    "rowNumber": "nl - Row Number",
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
       "baseRate": "nl - Base Rate [[index]]",
@@ -1572,6 +1572,7 @@
       "assemblyHeaderId": "nl - Assembly Header Id",
       "assemblyMemberId": "nl - Assembly Member Id",
       "isActive": "nl - Active",
+      "takeoffIndex": "nl - Takeoff View Item Index",
       "order": "nl - Takeoff Order",
       "createdOn": "Aanmaakdatum",
       "createdBy": "nl - Created By",
@@ -1582,7 +1583,7 @@
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffUnit": "nl - Takeoff Unit",
       "numberOfPasses": "nl - Number of Passes",
-      "isLinkedToCanvas": "nl - Is Linked To 2DTO",
+      "isLinkedTo2DTO": "nl - Is Linked To 2DTO",
       "keyQuantityType": "nl - Key Quantity Type",
       "isTaxable": "nl - Taxable",
       "partNumber": "nl - Part Number",
@@ -1593,15 +1594,15 @@
       "grossUnitCost": "nl - Gross Unit Cost",
       "grossTotal": "nl - Gross Total",
       "costItem_labor_code": "nl - [[costTypeName]] [[displayNameCode]]",
-      "costItem_labor_labEqCrewName": "nl - [[costTypeName]] [[displayNameCode]] Name",
-      "costItem_labor_labEqDatabaseName": "nl - [[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_labor_labEqRateTableName": "nl - [[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_labor_labEqRateTableColumnName": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_labor_nameFromCode": "nl - [[costTypeName]] [[displayNameCode]] Name",
+      "costItem_labor_rateTableDatabaseName": "nl - [[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_labor_rateTableName": "nl - [[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_labor_rateTableColumnName": "nl - [[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",
-      "costItem_equipment_labEqCrewName": "nl - [[costTypeName]] [[displayNameCode]] Name",
-      "costItem_equipment_labEqDatabaseName": "nl - [[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_equipment_labEqRateTableName": "nl - [[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_equipment_labEqRateTableColumnName": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_equipment_nameFromCode": "nl - [[costTypeName]] [[displayNameCode]] Name",
+      "costItem_equipment_rateTableDatabaseName": "nl - [[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_equipment_rateTableName": "nl - [[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_equipment_rateTableColumnName": "nl - [[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_material_conversion": "nl - [[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "nl - [[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "nl - [[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1638,9 +1639,9 @@
     },
     "costType": {
       "laborCode": "nl - Crew",
-      "laborLabEqDatabaseName": "nl - Database",
-      "laborLabEqRateTableName": "nl - Rate Table",
-      "laborLabEqRateTableColumnName": "nl - Rate Table Column",
+      "laborRateTableDatabaseName": "nl - Rate Table Database Name",
+      "laborRateTableName": "nl - Rate Table Name",
+      "laborRateTableColumnName": "nl - Rate Table Column Name",
       "laborConversion": "nl - Productivity",
       "laborQuantity": "nl - Hours",
       "laborRate": "nl - Rate",
@@ -1678,9 +1679,9 @@
       "materialTotalAdjusted": "nl - Total - Adjusted",
 
       "equipmentCode": "nl - Fleet",
-      "equipmentLabEqDatabaseName": "nl - Database",
-      "equipmentLabEqRateTableName": "nl - Rate Table",
-      "equipmentLabEqRateTableColumnName": "nl - Rate Table Column",
+      "equipmentRateTableDatabaseName": "nl - Rate Table Database Name",
+      "equipmentRateTableName": "nl - Rate Table Name",
+      "equipmentRateTableColumnName": "nl - Rate Table Column Name",
       "equipmentConversion": "nl - Productivity",
       "equipmentQuantity": "nl - Hours",
       "equipmentRate": "nl - Rate",

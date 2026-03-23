@@ -9,15 +9,15 @@ import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ApplicationRef, provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UserProfileFeatureConfigService } from '@hcworkspace/shared/user-profile/feature';
+import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 
 describe('UserSettingsMenuComponent', () => {
   let component: UserSettingsMenuComponent;
   let fixture: ComponentFixture<UserSettingsMenuComponent>;
   let navigationFacade: NavigationFacade;
   let mockFeatureFlagsApi: FeatureFlagsApi;
-  let mockUserProfileFeatureConfigService: UserProfileFeatureConfigService;
-  let useNewUserProfilePanelSignal: WritableSignal<boolean>;
+  let mockUserProfileConfigService: UserProfileConfigService;
+  let isNewUserProfileEnabledSignal: WritableSignal<boolean>;
 
   beforeEach(() => {
     navigationFacade = MockService(NavigationFacade);
@@ -31,9 +31,9 @@ describe('UserSettingsMenuComponent', () => {
       getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     });
 
-    useNewUserProfilePanelSignal = signal(true);
-    mockUserProfileFeatureConfigService = MockService(UserProfileFeatureConfigService, {
-      useNewUserProfilePanel: useNewUserProfilePanelSignal,
+    isNewUserProfileEnabledSignal = signal(true);
+    mockUserProfileConfigService = MockService(UserProfileConfigService, {
+      isNewUserProfileEnabled: isNewUserProfileEnabledSignal,
     });
 
     TestBed.configureTestingModule({
@@ -62,7 +62,7 @@ describe('UserSettingsMenuComponent', () => {
         },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
-        { provide: UserProfileFeatureConfigService, useValue: mockUserProfileFeatureConfigService },
+        { provide: UserProfileConfigService, useValue: mockUserProfileConfigService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -123,13 +123,13 @@ describe('UserSettingsMenuComponent', () => {
     });
   });
 
-  [true, false].forEach((useNewUserProfilePanel) => {
-    it(`should set useNewUserProfilePanel with value from signal = "${useNewUserProfilePanel}"`, () => {
-      useNewUserProfilePanelSignal.set(useNewUserProfilePanel);
+  [true, false].forEach((isNewUserProfileEnabled) => {
+    it(`should set isNewUserProfileEnabled with value from signal = "${isNewUserProfileEnabled}"`, () => {
+      isNewUserProfileEnabledSignal.set(isNewUserProfileEnabled);
 
       initComponent();
 
-      expect(component.useNewUserProfilePanel()).toEqual(useNewUserProfilePanel);
+      expect(component.isNewUserProfileEnabled()).toEqual(isNewUserProfileEnabled);
     });
   });
 
@@ -354,8 +354,8 @@ describe('UserSettingsMenuComponent', () => {
         (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
       });
 
-      it('should use old panel when useNewUserProfilePanel signal is false', () => {
-        useNewUserProfilePanelSignal.set(false);
+      it('should use old panel when isNewUserProfileEnabled signal is false', () => {
+        isNewUserProfileEnabledSignal.set(false);
 
         initComponent();
         component.togglePopover();
@@ -365,8 +365,8 @@ describe('UserSettingsMenuComponent', () => {
         expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
       });
 
-      it('should open new profile panel when useNewUserProfilePanel signal is true', () => {
-        useNewUserProfilePanelSignal.set(true);
+      it('should open new profile panel when isNewUserProfileEnabled signal is true', () => {
+        isNewUserProfileEnabledSignal.set(true);
 
         initComponent();
         component.isProfilePanelOpen.set(false);
