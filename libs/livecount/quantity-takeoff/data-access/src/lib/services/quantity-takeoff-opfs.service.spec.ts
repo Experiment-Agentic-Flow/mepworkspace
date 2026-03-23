@@ -47,14 +47,14 @@ describe('QuantityTakeoffOPFSService', () => {
     {
       id: '1',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: mockConnectFileId,
+      connectFileId: mockConnectFileId,
       origin: OriginType.model3D,
       'Product Name,Product': 'M_RPC Beetle',
     },
     {
       id: '2',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: mockConnectFileId,
+      connectFileId: mockConnectFileId,
       origin: OriginType.model3D,
       'Product Name,Product': 'YinYin',
       parentId: 'parent-id -1',
@@ -495,7 +495,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
 
     it('should load estimate elements with projected fields successfully', (done) => {
-      var projectFields = ['id', 'itemType', 'referenceId', 'origin'];
+      var projectFields = ['id', 'itemType', 'connectFileId', 'origin'];
       // Setup mock response for parent-specific elements
       opfsServiceMock.loadEstimateElementsForParent.mockResolvedValueOnce([mockConnectFileItems[1]]);
 
@@ -1445,7 +1445,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '1',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1460,7 +1460,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '1',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1476,7 +1476,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '1',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1493,7 +1493,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '3',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1515,7 +1515,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '2',
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1544,7 +1544,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '2',
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1572,7 +1572,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '2',
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1595,7 +1595,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '4', // Non-existent ID
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1616,7 +1616,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const updatedItem: ConnectFileItem = {
         id: 'item-1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'ref1',
+        connectFileId: 'ref1',
         origin: OriginType.model3D,
         count: { value: 10 },
       };
@@ -1633,7 +1633,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const updatedItem: ConnectFileItem = {
         id: 'item-1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'ref1',
+        connectFileId: 'ref1',
         origin: OriginType.model3D,
       };
 
@@ -1654,7 +1654,7 @@ describe('QuantityTakeoffOPFSService', () => {
           id: 'element-1',
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: {
             value: 5,
@@ -1686,7 +1686,7 @@ describe('QuantityTakeoffOPFSService', () => {
           id: 'element-2',
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.manual,
           count: {
             value: 10,
@@ -2008,7 +2008,7 @@ describe('QuantityTakeoffOPFSService', () => {
       parentId: 'parent-1',
       itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.model3D,
-      referenceId: 'ref1',
+      connectFileId: 'ref1',
     };
 
     it('should successfully retrieve an element', () => {
@@ -2035,7 +2035,7 @@ describe('QuantityTakeoffOPFSService', () => {
       id: 'item-1',
       itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.model3D,
-      referenceId: 'ref1',
+      connectFileId: 'ref1',
     };
     it('should successfully retrieve an item', () => {
       jest.spyOn(opfsServiceMock, 'getEstimateItemById').mockResolvedValue(mockItem);
@@ -2088,14 +2088,14 @@ describe('QuantityTakeoffOPFSService', () => {
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         },
         {
           id: 'element-2',
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         },
       ];
 
@@ -2118,7 +2118,7 @@ describe('QuantityTakeoffOPFSService', () => {
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         },
       ]);
     });
@@ -2131,7 +2131,7 @@ describe('QuantityTakeoffOPFSService', () => {
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         } as ConnectFileItem,
       ];
 

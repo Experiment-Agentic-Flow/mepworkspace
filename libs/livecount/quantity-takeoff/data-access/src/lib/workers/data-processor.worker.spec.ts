@@ -475,7 +475,7 @@ describe('Data Processor Worker', () => {
         {
           id: '1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           length: { value: 5, propertyType: 0 },
           width: { value: 2, propertyType: 0 },
@@ -484,7 +484,7 @@ describe('Data Processor Worker', () => {
         {
           id: '2',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: 'origin1',
           length: { value: 5, propertyType: 0 },
           width: { value: 3, propertyType: 0 },
@@ -658,7 +658,7 @@ describe('Data Processor Worker', () => {
           parentId: null,
           itemDescription: 'A', // Using group key as description
           estimateId: undefined,
-          referenceId: undefined,
+          connectFileId: undefined,
           'Product Name,Product_model1': {
             value: 'A',
             propertyType: null,
@@ -685,7 +685,7 @@ describe('Data Processor Worker', () => {
           parentId: null,
           itemDescription: 'B', // Using group key as description
           estimateId: undefined,
-          referenceId: undefined,
+          connectFileId: undefined,
           'Product Name,Product_model1': {
             value: 'B',
             propertyType: null,
@@ -712,7 +712,7 @@ describe('Data Processor Worker', () => {
           parentId: null,
           itemDescription: 'C', // Using group key as description
           estimateId: undefined,
-          referenceId: undefined,
+          connectFileId: undefined,
           'Product Name,Product_model2': {
             value: 'C',
             propertyType: null,
