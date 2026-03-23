@@ -370,7 +370,7 @@ export class ConnectFileProcessor {
     // Check if all child items have the same origin
     const hasMixedOrigins = childItems.some((item) => item.origin !== firstItem.origin);
     const origin = hasMixedOrigins ? OriginType.varies : firstItem.origin;
-    const aggregatedDrawingIds = extractUniqueDrawingIdsFromChildren(childItems);
+    const consolidatedDrawingIds = extractUniqueDrawingIdsFromChildren(childItems);
 
     // Create the base header record with aggregated properties
     const headerRecord: ConnectFileItem = {
@@ -382,7 +382,7 @@ export class ConnectFileProcessor {
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
-      ...(aggregatedDrawingIds.length > 0 && { consolidatedDrawingIds: aggregatedDrawingIds }),
+      ...(consolidatedDrawingIds.length > 0 && { consolidatedDrawingIds: consolidatedDrawingIds }),
       ...aggregatedResult.aggregatedProperties,
     };
 
@@ -669,18 +669,7 @@ export class ConnectFileProcessor {
     // Step 3: Recompute the aggregated drawing IDs from child elements
     const consolidatedDrawingIds = extractUniqueDrawingIdsFromChildren(elements);
     if (consolidatedDrawingIds.length > 0) {
-      // If any child lacks a drawing annotation, prepend '' as a sentinel so the parent
-      // displays "Varies" (mixed sources: some children have drawings, some don't)
-      const hasUnannotatedElement = elements.some(
-        (el) =>
-          !Object.keys(el).some((key) => {
-            const v = el[key];
-            return v && typeof v === 'object' && v.annotationId && v.drawingId;
-          })
-      );
-      propertyValues[CONSOLIDATED_DRAWING_IDS_KEY] = hasUnannotatedElement
-        ? ['', ...consolidatedDrawingIds]
-        : consolidatedDrawingIds;
+      propertyValues[CONSOLIDATED_DRAWING_IDS_KEY] = consolidatedDrawingIds;
     }
 
     return { propertyValues };

@@ -764,7 +764,7 @@ describe('ConnectFileProcessor', () => {
       // Verify properties only present in one item (missing from another) use 'Varies'
       // Changed: Previously expected 'Type 1', now expects 'Varies' because the field is missing from element-2
       expect(result.propertyValues.type).toBe('Varies');
-      expect(result.propertyValues['consolidatedDrawingIds']).toBeUndefined();
+      expect(result.propertyValues['consolidatedDrawingIds']).toEqual(['']);
     });
 
     it('should set consolidatedDrawingIds when elements come from multiple models', () => {
@@ -805,7 +805,7 @@ describe('ConnectFileProcessor', () => {
       // element-1 contributes no drawing IDs (model3D with jobModelId only)
       // element-2 contributes 'drawing-1' (via length.drawingId + annotationId)
       // Two distinct source file IDs → computeAggregatedDrawingIds returns ['drawing-1']
-      expect(result.propertyValues['consolidatedDrawingIds']).toEqual(['', 'drawing-1']);
+      expect(result.propertyValues['consolidatedDrawingIds']).toEqual(['drawing-1']);
     });
 
     it('should handle empty elements array', () => {

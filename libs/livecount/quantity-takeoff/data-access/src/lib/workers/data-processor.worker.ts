@@ -237,13 +237,13 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
 }
 
 /**
- * Enriches manual-only parent items with aggregated drawing IDs from their child elements.
- * Reuses computeAggregatedDrawingIds from connect-file-utils for consistency with 3D items.
+ * Enriches manual-only parent items with consolidated drawing IDs from their child elements.
+ * Reuses computeconsolidatedDrawingIds from connect-file-utils.
  *
  * @param manualOnlyItems - Combined array of manual parent items and their child elements
- * @returns The same items array with aggregatedDrawingIds populated on parents that have children
+ * @returns The same items array with consolidatedDrawingIds populated on parents that have children
  */
-function assignAggregatedSourceFileIdToParents(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
+function assignConsolidatedDrawingIdsToParents(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
   const parents: ConnectFileItem[] = [];
   const children: ConnectFileItem[] = [];
 
@@ -261,15 +261,15 @@ function assignAggregatedSourceFileIdToParents(manualOnlyItems: ConnectFileItem[
     parentToChildrenMap.set(child.parentId!, group);
   }
 
-  const parentsWithAggregatedSourceFileId = parents.map((parent) => {
+  const parentsWithConsolidatedDrawingIds = parents.map((parent) => {
     const children = parentToChildrenMap.get(parent.id!) ?? [];
     if (children.length === 0) return parent;
 
-    const aggregatedDrawingIds = extractUniqueDrawingIdsFromChildren(children);
-    return aggregatedDrawingIds.length > 0 ? { ...parent, consolidatedDrawingIds: aggregatedDrawingIds } : parent;
+    const consolidatedDrawingIds = extractUniqueDrawingIdsFromChildren(children);
+    return consolidatedDrawingIds.length > 0 ? { ...parent, consolidatedDrawingIds: consolidatedDrawingIds } : parent;
   });
 
-  return [...parentsWithAggregatedSourceFileId, ...children];
+  return [...parentsWithConsolidatedDrawingIds, ...children];
 }
 
 /**
@@ -331,8 +331,8 @@ function processAllModels(
   });
   // Add manual-only hierarchy (manual items + their elements) at the end
   if (manualOnlyItems.length > 0) {
-    const enrichedManualItems = assignAggregatedSourceFileIdToParents(manualOnlyItems);
-    allItems = [...enrichedManualItems, ...allItems];
+    const parentsWithConsolidatedDrawingIds = assignConsolidatedDrawingIdsToParents(manualOnlyItems);
+    allItems = [...parentsWithConsolidatedDrawingIds, ...allItems];
   }
 
   return allItems;
@@ -422,8 +422,10 @@ async function loadAndProcessConnectFiles(
 ): Promise<boolean> {
   try {
     const { connectFileIds, modelsList, isMetricJob, estimateId, estimateIndustry } = request;
+
     // Step 1: Load all required data from OPFS in parallel
     const fileData = await loadRequiredFileData(connectFileIds, estimateId, opfsService);
+
     // Step 2: Process the data directly using the loaded file data
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
@@ -435,7 +437,9 @@ async function loadAndProcessConnectFiles(
       changeSetDetails: fileData.changeSetDetails,
       manualTakeoffData: fileData.manualTakeoffData,
     };
+
     const processedData = processConnectFileDataForModels(dataProcessingRequest);
+    
     // Step 3: Save processed data back to OPFS
     return await saveProcessedData(estimateId, processedData, opfsService);
   } catch (error) {

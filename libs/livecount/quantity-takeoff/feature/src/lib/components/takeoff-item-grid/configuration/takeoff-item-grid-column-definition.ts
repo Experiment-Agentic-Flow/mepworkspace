@@ -199,21 +199,22 @@ export class TakeoffItemGridColumnDefinition {
     const documentNames = this.stateService.getAllDocumentNames();
     const findByDocId = (id: string) => documentNames.find((doc) => doc.id === id)?.name;
 
-    // Parent rows: use pre-aggregated drawing IDs
+    // Parent rows: use consolidated drawing IDs
     if (rowData[CONSOLIDATED_DRAWING_IDS_KEY] !== undefined) {
       const drawingIds = rowData[CONSOLIDATED_DRAWING_IDS_KEY];
-      if ((rowData.jobModelId && drawingIds.length > 0) || drawingIds.length > 1) {
+      if (drawingIds.length > 1) {
         return this.translocoService.translate('quantityTakeoffFeature.varies');
       }
-      return findByDocId(drawingIds[0]);
+
+      if (!rowData.jobModelId) {
+        return findByDocId(drawingIds[0]);
+      }
     }
 
-    // 3D model elements: resolve by jobModelId
     if (rowData.origin !== OriginType.manual && rowData.jobModelId) {
       return findByDocId(rowData.jobModelId);
     }
 
-    // Drawing-annotated elements: collect unique drawing IDs from annotations
     const drawingIds = new Set(
       Object.keys(rowData)
         .filter((key) => rowData[key]?.annotationId && rowData[key]?.drawingId)

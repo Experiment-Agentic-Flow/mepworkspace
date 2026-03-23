@@ -756,10 +756,6 @@ export class TakeoffItemDataSourceConfig {
     // Handle properties that exist on parent but are NOT in recomputed values
     // This happens when all child elements are deleted or no child has a value for this property
     this.resetPropertiesNotInRecomputedValues(parentItem, recomputedValues);
-    // Reset consolidatedDrawingIds if no annotated elements remain
-    if (!(CONSOLIDATED_DRAWING_IDS_KEY in recomputedValues)) {
-      parentItem[CONSOLIDATED_DRAWING_IDS_KEY] = [];
-    }
   }
 
   /**
