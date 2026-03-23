@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   ElementRef,
   EventEmitter,
   inject,
@@ -16,7 +17,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { UserProfileApi } from '@hcworkspace/shared/user-profile/api';
+import { UserProfileApi, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -60,8 +61,13 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly userProfileApi = inject(UserProfileApi);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  private readonly useNewProfilePanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+  private readonly userProfileConfigService = inject(UserProfileConfigService);
+  private readonly isNewUserProfileFFEnabled = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_LC_ProfilePanelUpdate
+  );
+  private readonly isNewUserProfileEnabled = this.userProfileConfigService.isNewUserProfileEnabled;
+  private readonly useNewProfilePanel = computed(
+    () => this.isNewUserProfileFFEnabled() && this.isNewUserProfileEnabled()
   );
 
   constructor(
@@ -384,7 +390,11 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   private initializeNewQuoteModel() {
     if (this.useNewProfilePanel()) {
       const profile = this.userProfileApi.profile();
-      this.sendQuoteModel = this.createQuoteModel(`${profile.firstName} ${profile.lastName}`, profile.email);
+      const firstName = profile.firstName ?? '';
+      const lastName = profile.lastName ?? '';
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      const email = profile.email ?? '';
+      this.sendQuoteModel = this.createQuoteModel(fullName, email);
     } else {
       const user = this.authenticateApi.sessionToken();
       this.sendQuoteModel = this.createQuoteModel(user.name, user.email);
