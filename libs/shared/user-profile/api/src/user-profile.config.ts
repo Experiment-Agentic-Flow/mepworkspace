@@ -1,17 +1,17 @@
 import { Inject, Injectable, InjectionToken, Optional, Signal, signal } from '@angular/core';
 
-export interface UserProfileFeatureConfig {
+export interface UserProfileConfig {
   canSignOut?: Signal<boolean>;
-  useNewUserProfilePanel?: Signal<boolean>;
+  isNewUserProfileEnabled?: Signal<boolean>;
   networkUrl?: Signal<string>;
   showMCAATokenLink?: Signal<boolean>;
 }
 
-const USER_PROFILE_FEATURE_CONFIG = new InjectionToken<UserProfileFeatureConfig>('USER_PROFILE_FEATURE_CONFIG');
+const USER_PROFILE_CONFIG = new InjectionToken<UserProfileConfig>('USER_PROFILE_CONFIG');
 
-export function provideUserProfileFeatureConfig(configFactory: () => UserProfileFeatureConfig) {
+export function provideUserProfileConfig(configFactory: () => UserProfileConfig) {
   return {
-    provide: USER_PROFILE_FEATURE_CONFIG,
+    provide: USER_PROFILE_CONFIG,
     useFactory: configFactory,
   };
 }
@@ -19,20 +19,20 @@ export function provideUserProfileFeatureConfig(configFactory: () => UserProfile
 @Injectable({
   providedIn: 'root',
 })
-export class UserProfileFeatureConfigService {
+export class UserProfileConfigService {
   private readonly defaultCanSignOut = signal(true);
-  private readonly defaultUseNewUserProfilePanel = signal(true);
+  private readonly defaultIsNewUserProfileEnabled = signal(false);
   private readonly defaultNetworkUrl = signal('https://networkcommunity.trimble.com/estimation-mep-589');
   private readonly defaultShowMCAATokenLink = signal(false);
 
-  constructor(@Optional() @Inject(USER_PROFILE_FEATURE_CONFIG) private config?: UserProfileFeatureConfig) {}
+  constructor(@Optional() @Inject(USER_PROFILE_CONFIG) private config?: UserProfileConfig) {}
 
   get canSignOut(): Signal<boolean> {
     return this.config?.canSignOut ?? this.defaultCanSignOut;
   }
 
-  get useNewUserProfilePanel(): Signal<boolean> {
-    return this.config?.useNewUserProfilePanel ?? this.defaultUseNewUserProfilePanel;
+  get isNewUserProfileEnabled(): Signal<boolean> {
+    return this.config?.isNewUserProfileEnabled ?? this.defaultIsNewUserProfileEnabled;
   }
 
   get networkUrl(): Signal<string> {
