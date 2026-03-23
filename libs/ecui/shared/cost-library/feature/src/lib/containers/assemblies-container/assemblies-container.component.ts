@@ -97,8 +97,8 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   isLoading = true;
   assemblies: AssemblyDto[] = [];
-  assemblyRows: AssemblyDto[] = [];  
-  columnHeadersLogic: SortingColumnHeadersLogic<AssemblyDto>;
+  assemblyRows: Assembly[] = [];  
+  columnHeadersLogic: SortingColumnHeadersLogic<Assembly>;
   menuItems: DropdownItem[] = [];
   idRemoving: string;
   deleteAssemblyhasDetails: boolean;
@@ -120,7 +120,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
         
-    this.columnHeadersLogic = new SortingColumnHeadersLogic<AssemblyDto>();
+    this.columnHeadersLogic = new SortingColumnHeadersLogic<Assembly>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<AssemblyDto>('description'), DataType.String);
     this.languageChanged();
   }
@@ -133,6 +133,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
+    this.initializeEmptyState();
     this.assembliesFacade.loadAssembliesByLibraryId(this.costLibraryId);
     this.assembliesFacade.assembliesByLibraryId$.subscribe(allAssemblies => {
       if (allAssemblies) {
@@ -239,7 +240,11 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   }
 
   buildAssemblyRows(assemblies: AssemblyDto[]) {
-    this.assemblyRows = [...assemblies];
+    this.assemblyRows = assemblies.map((dto) => {
+      const assembly = new Assembly();
+      assembly.loadFromDto(dto, this.allWbsItems, []);
+      return assembly;
+    });
 
     this.columnHeadersLogic.rows = this.assemblyRows;  
     this.columnHeadersLogic.sortRows();

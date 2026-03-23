@@ -87,7 +87,7 @@
       <div class="col d-flex flex-row align-items-center toolbar-buttons toolbar-section">
         <!-- Left toolbar items -->
         @for (item of toolbarHelper.items; track item.id) {
-          @if (item.isSeparator) {
+          @if (item.isSeparator()) {
             <div class="toolbar-divider"></div>
           } @else {
             <icon-button
@@ -385,9 +385,12 @@
           </div>
           <div class="col-auto">
             <panel-toolbar
+              id="panelToolbar"
               [sidePanelVisible]="sidePanel.isVisible"
               [items]="panelToolbarHelper.items"
               [expandCollapseTitles]="expandCollapseTitles"
+              [useDxTooltip]="true"
+              [tooltipPosition]="'left'"
               (itemClicked)="onPanelTooblarItem($event)"
             ></panel-toolbar>
           </div>
