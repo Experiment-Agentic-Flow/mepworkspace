@@ -50,7 +50,10 @@ export class BidBreakdownGridColumnDefinition {
       allowSorting: true,
       sortOrder: 'asc',
       alignment: 'left',
-      sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2),
+      allowReordering: false,
+      allowHiding: false,
+      sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2)
+      
     });
   }
 
