@@ -1076,7 +1076,7 @@ describe('Data Processor Worker', () => {
         .calls[0][1] as ConnectFileItem[];
       const enrichedParent = savedParents.find((item: ConnectFileItem) => item.id === 'manual-only-parent');
       expect(enrichedParent).toBeDefined();
-      expect(enrichedParent.aggregatedDrawingIds).toEqual(['drawing-1']);
+      expect(enrichedParent.consolidatedDrawingIds).toEqual(['drawing-1']);
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1086,7 +1086,7 @@ describe('Data Processor Worker', () => {
       );
     });
 
-    it('should set aggregatedDrawingIds to Varies when children come from both a 3D model and a drawing', async () => {
+    it('should set consolidatedDrawingIds when children come from both a 3D model and a drawing', async () => {
       const requestId = 'process-data-varies-source';
 
       const mockModelsList: Model3D[] = [
@@ -1177,7 +1177,7 @@ describe('Data Processor Worker', () => {
         .calls[0][1] as ConnectFileItem[];
       const enrichedParent = savedParents.find((item: ConnectFileItem) => item.id === 'varies-parent');
       expect(enrichedParent).toBeDefined();
-      expect(enrichedParent.aggregatedDrawingIds).toEqual(['drawing-2', 'drawing-1']);
+      expect(enrichedParent.consolidatedDrawingIds).toEqual(['drawing-2', 'drawing-1']);
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({

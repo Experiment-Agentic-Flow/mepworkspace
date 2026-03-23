@@ -7,6 +7,9 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   DEFAULT_CONNECT_FILE_ITEM_FIELDS,
+  extractUniqueDrawingIdsFromChildren,
+  CONSOLIDATED_DRAWING_IDS_KEY,
+         
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
@@ -264,15 +267,9 @@ export class TakeoffItemDataSourceConfig {
     // Normalize element properties to include propertyType (element needs full property details)
     this.normalizeItemProperties(takeoffElement, true);
 
-    // Compute drawingIds for the new parent from its first element's annotation data.
-    // recomputeItemProperties internally calls computeAggregatedDrawingIds, which picks up
-    // drawingId from any PropertyDetail that has annotationId + drawingId set.
-    const recomputedValues = await firstValueFrom(
-      this.quantityTakeoffOPFSService.recomputeItemProperties([takeoffElement])
-    );
-    const recomputedDrawingIds = recomputedValues?.propertyValues?.['aggregatedDrawingIds'];
-    if (Array.isArray(recomputedDrawingIds) && recomputedDrawingIds.length) {
-      baseItem.aggregatedDrawingIds = recomputedDrawingIds;
+    const recomputedDrawingIds = extractUniqueDrawingIdsFromChildren([takeoffElement]);
+    if (recomputedDrawingIds.length) {
+      baseItem[CONSOLIDATED_DRAWING_IDS_KEY] = recomputedDrawingIds;
     }
 
     // Return:
@@ -361,10 +358,6 @@ export class TakeoffItemDataSourceConfig {
 
       // Apply the recomputed values to the parent
       this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
-
-      // Apply aggregatedDrawingIds directly onto the parent item
-      const drawingIds = recomputedValues.propertyValues['aggregatedDrawingIds'];
-      parentItem.aggregatedDrawingIds = Array.isArray(drawingIds) ? drawingIds : [];
 
       // Return the updated parent item
       return parentItem;
@@ -730,8 +723,9 @@ export class TakeoffItemDataSourceConfig {
     for (const key of keys) {
       const recomputedValue = recomputedValues[key];
 
-      // Case 0: Array fields (e.g. aggregatedDrawingIds) — handled separately, skip here
-      if (Array.isArray(recomputedValue)) {
+      // Case 0: consolidatedDrawingIds
+      if (key === CONSOLIDATED_DRAWING_IDS_KEY && Array.isArray(recomputedValue)) {
+        parentItem[key] = recomputedValue;
         continue;
       }
 
@@ -762,6 +756,10 @@ export class TakeoffItemDataSourceConfig {
     // Handle properties that exist on parent but are NOT in recomputed values
     // This happens when all child elements are deleted or no child has a value for this property
     this.resetPropertiesNotInRecomputedValues(parentItem, recomputedValues);
+    // Reset consolidatedDrawingIds if no annotated elements remain
+    if (!(CONSOLIDATED_DRAWING_IDS_KEY in recomputedValues)) {
+      parentItem[CONSOLIDATED_DRAWING_IDS_KEY] = [];
+    }
   }
 
   /**

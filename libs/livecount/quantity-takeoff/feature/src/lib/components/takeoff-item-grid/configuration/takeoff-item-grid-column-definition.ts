@@ -9,7 +9,7 @@ import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ConnectFileItem } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { ConnectFileItem, CONSOLIDATED_DRAWING_IDS_KEY } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -195,43 +195,34 @@ export class TakeoffItemGridColumnDefinition {
     return query;
   }
 
-  private getDocumentName = (rowData: ConnectFileItem) => {
-    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+  private getDocumentName = (rowData: ConnectFileItem): string | undefined => {
+    const documentNames = this.stateService.getAllDocumentNames();
+    const findByDocId = (id: string) => documentNames.find((doc) => doc.id === id)?.name;
 
-    // For parent rows: use the pre-aggregated drawing IDs instead of recalculating from children
-   if (rowData.aggregatedDrawingIds !== undefined) {
-     const drawingIds = rowData.aggregatedDrawingIds;
-
-     if (rowData.jobModelId && drawingIds.length > 0) {
-       return this.translocoService.translate('quantityTakeoffFeature.varies');
-     }
-     if (drawingIds.length > 1) {
-       return this.translocoService.translate('quantityTakeoffFeature.varies');
-     }
-     return documentNames.find((doc) => doc.id === drawingIds[0])?.name;
-   }
-
-    // For manual elements, skip jobModelId-based document names
-    // but still check for drawing-based document names below
-    if (rowData.origin !== OriginType.manual && !!rowData.jobModelId) {
-      const jobModelId = rowData.jobModelId;
-      const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
-
-      return jobModelDocument?.name;
+    // Parent rows: use pre-aggregated drawing IDs
+    if (rowData[CONSOLIDATED_DRAWING_IDS_KEY] !== undefined) {
+      const drawingIds = rowData[CONSOLIDATED_DRAWING_IDS_KEY];
+      if ((rowData.jobModelId && drawingIds.length > 0) || drawingIds.length > 1) {
+        return this.translocoService.translate('quantityTakeoffFeature.varies');
+      }
+      return findByDocId(drawingIds[0]);
     }
 
-    // Check for drawing annotations (applies to both manual and model-based elements)
-    const drawingIds = Object.keys(rowData)
-      .filter((key) => !!rowData[key]?.annotationId)
-      .map((key) => rowData[key].drawingId)
-      .filter((drawingId) => !!drawingId);
+    // 3D model elements: resolve by jobModelId
+    if (rowData.origin !== OriginType.manual && rowData.jobModelId) {
+      return findByDocId(rowData.jobModelId);
+    }
 
-    return [...new Set(drawingIds)]
-      .map((drawingId) => {
-        const document = documentNames.find((doc) => doc.id === drawingId);
-        return document?.name;
-      })
-      .filter((name) => !!name)
+    // Drawing-annotated elements: collect unique drawing IDs from annotations
+    const drawingIds = new Set(
+      Object.keys(rowData)
+        .filter((key) => rowData[key]?.annotationId && rowData[key]?.drawingId)
+        .map((key) => rowData[key].drawingId)
+    );
+
+    return [...drawingIds]
+      .map((id) => findByDocId(id))
+      .filter(Boolean)
       .join(', ');
   };
 }

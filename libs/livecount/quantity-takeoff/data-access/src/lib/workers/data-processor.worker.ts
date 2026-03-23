@@ -26,7 +26,7 @@ import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
-import { computeAggregatedDrawingIds } from '../utils/connect-file-processor.utils';
+import { extractUniqueDrawingIdsFromChildren } from '../utils/connect-file-processor.utils';
 
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
@@ -244,8 +244,12 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
  * @returns The same items array with aggregatedDrawingIds populated on parents that have children
  */
 function assignAggregatedSourceFileIdToParents(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
-  const parents = manualOnlyItems.filter((item) => !item.parentId);
-  const children = manualOnlyItems.filter((item) => !!item.parentId);
+  const parents: ConnectFileItem[] = [];
+  const children: ConnectFileItem[] = [];
+
+  for (const item of manualOnlyItems) {
+    (item.parentId ? children : parents).push(item);
+  }
 
   if (parents.length === 0) return manualOnlyItems;
 
@@ -258,11 +262,11 @@ function assignAggregatedSourceFileIdToParents(manualOnlyItems: ConnectFileItem[
   }
 
   const parentsWithAggregatedSourceFileId = parents.map((parent) => {
-    const parentChildren = parentToChildrenMap.get(parent.id!) ?? [];
-    if (parentChildren.length === 0) return parent;
+    const children = parentToChildrenMap.get(parent.id!) ?? [];
+    if (children.length === 0) return parent;
 
-    const aggregatedDrawingIds = computeAggregatedDrawingIds(parentChildren);
-    return aggregatedDrawingIds.length > 0 ? { ...parent, aggregatedDrawingIds } : parent;
+    const aggregatedDrawingIds = extractUniqueDrawingIdsFromChildren(children);
+    return aggregatedDrawingIds.length > 0 ? { ...parent, consolidatedDrawingIds: aggregatedDrawingIds } : parent;
   });
 
   return [...parentsWithAggregatedSourceFileId, ...children];

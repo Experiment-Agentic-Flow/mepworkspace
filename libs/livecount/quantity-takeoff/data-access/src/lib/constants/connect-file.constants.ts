@@ -15,7 +15,7 @@ export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   'itemType',
   'referenceId',
   'jobModelId',
-  'aggregatedDrawingIds',
+  'consolidatedDrawingIds',
   'origin',
   'count',
   'estimateId',
@@ -23,4 +23,4 @@ export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   'id',
 ];
 
-export const PRIMITIVE_FIELDS: string[] = ['itemDescription', 'itemType', 'origin', 'documentName', 'aggregatedDrawingIds'];
+export const PRIMITIVE_FIELDS: string[] = ['itemDescription', 'itemType', 'origin', 'documentName'];
