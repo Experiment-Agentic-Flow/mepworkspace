@@ -1,31 +1,22 @@
 <div class="panel-toolbar" [style.width]="expanded?'175px':'45px'">
   <div class="columnIcon">
     <icon-button [id]="'ptb-chevron'" [icon]="expanded? 'chevron_right':'chevron_left'" (onButton)="toolbarClick('toggle')"
-    [title]="expandCollapseTitles[0]" [pressedTitle]="expandCollapseTitles[1]"></icon-button>
+    [title]="expandCollapseTitles[0]" [pressedTitle]="expandCollapseTitles[1]" [useDxTooltip]="useDxTooltip()" [tooltipPosition]="tooltipPosition()"></icon-button>
   </div>
 
   @for (item of visibleItems; track item) {
-    <div id="toolbar-icons" class="centerVertical columnIcon" [ngClass]="[item.selected? 'selected': '']"
-      (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
-      @if (item.icon.indexOf(':') < 0) {
-        <icon-button [id]="'ptb-' + item.name" [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [title]="item.caption"></icon-button>
-      }
-      <!-- <div *ngIf="item.icon === 'takeoff-calculator.svg'" id="takeoffcalculator" class="takeoff-button"  [title]="item.caption" [ngStyle]="{'opacity': item.disabled===true ? '0.15':''}" [tabindex]="!item.disabled ? 0 : -1">
-      <img id="takeoff-calculator-img" src="assets/images/takeoff-calculator.svg" style="height: 26px; width: 26px; opacity: 0.50"/>
-    </div>
-    <div *ngIf="item.icon === 'grouping.svg'" id="grouping" [ngClass]="!item.disabled ? 'grouping-button' : ''"  [title]="item.caption" [ngStyle]="{'opacity': item.disabled ? '0.35':''}" [tabindex]="!item.disabled ? 0 : -1">
-      <img id="grouping-img" src="assets/images/grouping.svg" inline="true" style="height: 36px; width: 36px;"/>
-    </div>
-    <div *ngIf="item.icon === 'alternate.svg'" id="alternate" class="takeoff-button"  [title]="item.caption" [tabindex]="!item.disabled ? 0 : -1">
-      <img id="alternate-img" src="assets/images/alternate.svg" inline="true" style="height: 26px; width: 26px;"/>
-    </div> -->
-    @if (expanded) {
-      <div [ngClass]="item.disabled?'panel-toolbar-text-disabled':'panel-toolbar-text'">{{item.caption}}</div>
+    @if (item.isSeparator()) {
+      <div class="panel-toolbar-divider" aria-hidden="true"></div>
+    } @else {
+      <div id="toolbar-icons" class="centerVertical columnIcon" [ngClass]="[item.selected? 'selected': '']"
+        (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
+        @if (item.icon.indexOf(':') < 0) {
+          <icon-button [id]="'ptb-' + item.name" [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [title]="item.caption" [useDxTooltip]="useDxTooltip()" [tooltipPosition]="tooltipPosition()"></icon-button>
+        }
+        @if (expanded) {
+          <div [ngClass]="item.disabled?'panel-toolbar-text-disabled':'panel-toolbar-text'">{{item.caption}}</div>
+        }
+      </div>
     }
-  </div>
-}
+  }
 </div>
-
-<!-- <div *ngFor="let item of visibleItems" id="toolbar-icons" class="centerVertical columnIcon" [ngClass]="[item.selected? 'selected': '']"
->
-<icon-button [id]="'ptb-' + item.name" [isSvgIcon]="item.isSvgIcon" [onButton]="toolbarClick(item.name)" [icon]="item.icon" [disabled]="item.disabled" [title]="item.caption"></icon-button> -->
