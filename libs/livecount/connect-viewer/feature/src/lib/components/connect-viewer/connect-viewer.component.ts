@@ -108,7 +108,7 @@ export class ConnectViewerComponent implements OnInit {
       {
         modelObjectIds: [
           {
-            modelId: this.objects3DToHighlight?.referenceId || this.modelId,
+            modelId: this.objects3DToHighlight?.connectFileId || this.modelId,
             objectRuntimeIds: this.objects3DToHighlight?.modelIndices || [],
           },
         ],

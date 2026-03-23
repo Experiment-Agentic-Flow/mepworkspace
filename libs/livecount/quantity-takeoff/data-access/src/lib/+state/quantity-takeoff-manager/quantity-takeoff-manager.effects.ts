@@ -118,9 +118,8 @@ export class QuantityTakeoffManagerEffects {
             if (!modelIndices || modelIndices.length === 0) {
               return QuantityTakeoffManagerAction.clear3DObjectsToHighlight();
             }
-            const referenceId = row.referenceId;
             return QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-              value: { referenceId, modelIndices },
+              value: { connectFileId: row.connectFileId, modelIndices },
             });
           }),
           catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
@@ -141,10 +140,9 @@ export class QuantityTakeoffManagerEffects {
       switchMap((action) => {
         const row: QuantityTakeoffItem = action.value;
         const modelIndices = [row.model3DItemIdIndex?.idx];
-        const referenceId = row.referenceId;
         return of(
           QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-            value: { referenceId, modelIndices },
+            value: { connectFileId: row.connectFileId, modelIndices },
           })
         );
       })
