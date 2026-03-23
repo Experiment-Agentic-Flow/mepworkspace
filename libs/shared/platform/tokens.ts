@@ -124,8 +124,10 @@ export const TRIMBLE_CLOUD_API_URI_FACTORY = new InjectionToken<EnvironmentRegio
 });
 
 /**
-  URI factory for the Trimble Cloud Stage Default API
-**/
+ * URI factory for the Trimble Cloud Stage Default API.
+ *
+ * **⚠ NA (US) region only — not functional for EU or other regions.** 
+ **/
 export const TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT', {
   providedIn: 'root',
   factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
@@ -135,6 +137,38 @@ export const TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT = new InjectionToken<En
         return 'https://cloud.stage.api.trimblecloud.com';
       case 'prod':
         return region === 'EU' ? 'https://eu1.api.trimble.com' : 'https://cloud.api.trimble.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
+ * URI factory for the Trimble Cloud IAM API.
+ *
+ * **⚠ NA region only — EU, EU-GB support is not yet available.**
+ * IAM is currently deployed in the US (NA) region only. Upcoming releases
+ * will expand support to additional regions, at which point this factory
+ * will be updated to resolve region-specific endpoints.
+ **/
+export const TRIMBLE_CLOUD_IAM_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CLOUD_IAM_API_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+    if (region === 'EU') {
+      // TODO: Remove this warning once IAM EU deployment is available.
+      console.warn(
+        '[TRIMBLE_CLOUD_IAM_API_URI_FACTORY] IAM is not yet available in the EU region. ' +
+        'Falling back to the NA endpoint until EU support is released.'
+      );
+    }
+    switch (env) {
+      case 'dev':
+      case 'stg':
+        return 'https://cloud.stage.api.trimblecloud.com';
+      case 'prod':
+        // EU/EU-GB not yet supported — always resolves to the NA endpoint.
+        // TODO: Return `https://eu1.api.trimble.com` for EU and `https://eu-gb.api.trimble.com` for EU-GB once IAM is deployed there.
+        return 'https://cloud.api.trimble.com';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }
