@@ -1101,6 +1101,14 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Assemblies);
     });
 
+    it('should show designations takeoff component on bottom panel when Designations tab is clicked', () => {
+      component.setActiveContainer(TakeoffContainerType.Designations);
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Designations);
+    });
+
     it('should show specialized takeoff component on bottom panel when Specialized tab is clicked', () => {
       component.setActiveContainer(TakeoffContainerType.Specialized);
       fixture.detectChanges();
@@ -1142,8 +1150,10 @@ describe('GraphicalTakeoffComponent', () => {
       { containerType: TakeoffContainerType.Library, toolbarOption: ToolbarOptions.Search },
       { containerType: TakeoffContainerType.Favorites, toolbarOption: ToolbarOptions.Favorites },
       { containerType: TakeoffContainerType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
+      { containerType: TakeoffContainerType.Assemblies, toolbarOption: ToolbarOptions.Assemblies },
       { containerType: TakeoffContainerType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
       { containerType: TakeoffContainerType.Recommended, toolbarOption: ToolbarOptions.Recommended },
+      { containerType: TakeoffContainerType.Designations, toolbarOption: ToolbarOptions.Designations },
       { containerType: TakeoffContainerType.Specialized, toolbarOption: ToolbarOptions.Specialized },
     ].forEach(({ containerType, toolbarOption }) => {
       it('should set the activeContainer correctly when calling openAndEnableBottomPanel', () => {
@@ -2299,6 +2309,7 @@ describe('GraphicalTakeoffComponent', () => {
         TakeoffContainerType.Assemblies,
         TakeoffContainerType.AuditTrail,
         TakeoffContainerType.CustomItem,
+        TakeoffContainerType.Designations,
         TakeoffContainerType.EstimateAssemblies,
         TakeoffContainerType.Favorites,
         TakeoffContainerType.HVAC,

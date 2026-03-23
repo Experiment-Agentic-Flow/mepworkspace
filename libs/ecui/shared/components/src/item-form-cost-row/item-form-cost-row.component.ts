@@ -219,9 +219,9 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                 const isJcc = FieldPath.nameof<CLCostItem>("jobCostCategory") === entry.fieldName;
                 let addThisColumn = isJcc ? this.includeJcc : true; // we won't show JCC  combos if the user has no jcc defined
                 const isCode = entry.fieldName === FieldPath.nameof<EstimateCostItem>("code");
-                const isLabEqDatabaseName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("labEqDatabaseName");
-                const isLabEqRateTableName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName");
-                const isLabEqRateTableColumnName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName");
+                const isLabEqDatabaseName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("rateTableDatabaseName");
+                const isLabEqRateTableName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("rateTableName");
+                const isLabEqRateTableColumnName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("rateTableColumnName");
                 const isLabEqField = isCode || isLabEqDatabaseName || isLabEqRateTableName || isLabEqRateTableColumnName;
 
                 if (isLabEqField) {
@@ -305,11 +305,11 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         }
 
         const estimateCostItem = this.costItem as unknown as EstimateCostItem;
-        const labEqDatabaseId = estimateCostItem.labEqDatabaseId;
-        const labEqRateTableName = estimateCostItem.labEqRateTableName;
+        const labEqDatabaseId = estimateCostItem.rateTableDatabaseId;
+        const labEqRateTableName = estimateCostItem.rateTableName;
 
-        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqDatabaseName")) {
-          const databaseLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqDatabaseName"));
+        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("rateTableDatabaseName")) {
+          const databaseLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("rateTableDatabaseName"));
           const labEqDatabases = this.itemRow.collections.labEqDbs.filter(db => db.type === LabEqType.Labor);
           databaseLogic.setUpLabEqDatabases(labEqDatabases);
         }
@@ -330,13 +330,13 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             ? this.itemRow.collections.labEqLaborRateTables.filter(rt => rt.databaseId === labEqDatabaseId)
             : [];
 
-        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName")) {
-            const labEqRateTableNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableName"));
+        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("rateTableName")) {
+            const labEqRateTableNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("rateTableName"));
             labEqRateTableNameLogic.setUpLabEqRateTables(rateTablesThisDb);
         }
 
-        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName")) {
-            const labEqRateTableColumnNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableColumnName"));
+        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("rateTableColumnName")) {
+            const labEqRateTableColumnNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("rateTableColumnName"));
             const rateTable = rateTablesThisDb.find(rt => rt.name == labEqRateTableName);
 
             labEqRateTableColumnNameLogic.setUpLabEqRateTableColumns(rateTable ? rateTable.baseRateColumns : []);
@@ -344,9 +344,9 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     }
 
     private isLabEqFieldName(fieldName: string) {
-      return fieldName === FieldPath.nameof<EstimateCostItem>("labEqDatabaseName") ||
-          fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName") ||
-          fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName") ||
+      return fieldName === FieldPath.nameof<EstimateCostItem>("rateTableDatabaseName") ||
+          fieldName === FieldPath.nameof<EstimateCostItem>("rateTableName") ||
+          fieldName === FieldPath.nameof<EstimateCostItem>("rateTableColumnName") ||
           fieldName === FieldPath.nameof<EstimateCostItem>("code");
     }
 
@@ -365,9 +365,9 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                newValue = parseInt(newValue);
           }
         } else {
-          const isLabEqDatabaseName = fieldName === FieldPath.nameof<EstimateCostItem>("labEqDatabaseName");
-          const isLabEqRateTableName = fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName");
-          const isLabEqRateTableColumnName = fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName");
+          const isLabEqDatabaseName = fieldName === FieldPath.nameof<EstimateCostItem>("rateTableDatabaseName");
+          const isLabEqRateTableName = fieldName === FieldPath.nameof<EstimateCostItem>("rateTableName");
+          const isLabEqRateTableColumnName = fieldName === FieldPath.nameof<EstimateCostItem>("rateTableColumnName");
           const isLabEqField = isLabEqDatabaseName || isLabEqRateTableName || isLabEqRateTableColumnName;
           if (isLabEqField && typeof(newValue) === "object")
             newValue = newValue["name"];
@@ -683,9 +683,9 @@ export class ItemFormCostRowColumns {
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjusted"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqDatabaseName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableColumnName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateTableDatabaseName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateTableName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateTableColumnName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustmentMethod"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.ComboBox, valueToTextMap: ItemFormCostRowColumns.adjustmentMethodValueToTextMaps },
@@ -732,9 +732,9 @@ export class ItemFormCostRowColumns {
 
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqDatabaseName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableColumnName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateTableDatabaseName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateTableName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateTableColumnName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
 
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -752,9 +752,9 @@ export class ItemFormCostRowColumns {
 
   static cloneForNoRateTables(origColInfos: { fieldName: string; dataEntryMode: DataEntryMode }[]) {
         const labeqFieldNames: string[] = [
-            EstimateCostItem.nameof("labEqDatabaseName"),
-            EstimateCostItem.nameof("labEqRateTableName"),
-            EstimateCostItem.nameof("labEqRateTableColumnName")
+            EstimateCostItem.nameof("rateTableDatabaseName"),
+            EstimateCostItem.nameof("rateTableName"),
+            EstimateCostItem.nameof("rateTableColumnName")
         ];
 
         const filtered = origColInfos
