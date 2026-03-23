@@ -5,6 +5,7 @@ export * from './lib/models/index';
 
 export * from './lib/services/closeout.service';
 export * from './lib/services/custom-store-provider.service';
+export * from './lib/services/quotation-report-setup.service';
 
 export * from './lib/+state/closeout.actions';
 export * from './lib/+state/closeout.effects';
@@ -18,5 +19,3 @@ export * from './lib/+state/closeout-quotes/closeout-quotes.facade';
 export * from './lib/services/closeout-quotes.service';
 
 export * from './lib/utils/signed-decimal.pipe';
-
-export * from './lib/reports/quotation-report-setup.service';
