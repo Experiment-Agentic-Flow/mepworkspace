@@ -1,3 +1,25 @@
 <div class="mapping-step-container">
-  <h3>Mapping Step</h3>
+  <div class="mapping-step-grid">
+    <dx-data-grid [dataSource]="gridStore" [showBorders]="false" [showRowLines]="true" [showColumnLines]="false">
+      <dxi-column dataField="sourceField" caption="Source File Field"></dxi-column>
+
+      <dxi-column dataField="targetFields" caption="EDMS Target Field" cellTemplate="targetFieldsCellTemplate">
+      </dxi-column>
+
+      <dxi-column caption="Status" [calculateCellValue]="getStatus"></dxi-column>
+
+      <dxi-column dataField="source" caption="Mapped by"></dxi-column>
+
+      <div *dxTemplate="let cellData of 'targetFieldsCellTemplate'">
+        <dx-tag-box
+          [value]="cellData.data.targetFields"
+          [items]="cellData.data.suggestedTargetFields"
+          displayExpr="name"
+          valueExpr="name"
+          [showSelectionControls]="true"
+        >
+        </dx-tag-box>
+      </div>
+    </dx-data-grid>
+  </div>
 </div>
