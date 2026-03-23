@@ -49,7 +49,7 @@ describe('Profile API Tokens', () => {
       expect(token).toBe('https://cloud.api.trimble.com/platform/iam/1.0');
     });
 
-    it('should resolve prod EU environment URL', () => {
+    it('should resolve prod EU environment URL (falls back to NA until EU IAM is deployed)', () => {
       TestBed.configureTestingModule({
         providers: [
           { provide: ENVIRONMENT_TYPE, useValue: 'prod' },
@@ -58,7 +58,7 @@ describe('Profile API Tokens', () => {
       });
       const token = TestBed.inject(PROFILE_API_URL);
 
-      expect(token).toBe('https://eu1.api.trimble.com/platform/iam-eu/1.0');
+      expect(token).toBe('https://cloud.api.trimble.com/platform/iam/1.0');
     });
   });
 
