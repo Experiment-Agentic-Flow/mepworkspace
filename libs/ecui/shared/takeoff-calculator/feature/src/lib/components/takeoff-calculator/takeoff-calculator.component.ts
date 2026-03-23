@@ -476,11 +476,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
-    this.unitRepository.getUnits().subscribe(results => {
+    this.unitRepository.getUnits().pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       this.allUnits = results ?? [];
     });
 
-    formulaRepository.getFormulas().subscribe((formulas: Formula[]) => {
+    formulaRepository.getFormulas().pipe(takeUntil(this.unsubscribe)).subscribe((formulas: Formula[]) => {
       this.allFormulas = formulas;
     });
 
@@ -683,6 +683,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.translationLanguageChanged.destroy();
     if (this.formulaCalculationCompleteSubscription)
       this.formulaCalculationCompleteSubscription.unsubscribe();
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   updateLinkButtons() {
@@ -1191,7 +1193,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (estimateItem) {
       this.takeoffCalculatorState.prepareForLoad(estimateItem.description, estimateItem.takeoffUnit);
-      this.getFormulaFromEstItem(estimateItem).subscribe({ 
+      this.getFormulaFromEstItem(estimateItem).pipe(takeUntil(this.unsubscribe)).subscribe({ 
         next: (formula) => {
           try {
             if ( ! formula) {
@@ -1272,7 +1274,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       
       if (this.takeoffCalculatorEstimateItem) {
         this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
-        this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe({
+        this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).pipe(takeUntil(this.unsubscribe)).subscribe({
           next:
             (formulas) => {
               this.checkAndCalculateQuantityResult(formulas, values);
@@ -1537,7 +1539,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else if (!pass.formulaId || this.formula?.id === pass.formulaId) {
       this.changedCurrentPass();
     } else {
-      this.getFormulaById(pass.formulaId).subscribe((formula) => {
+      this.getFormulaById(pass.formulaId).pipe(takeUntil(this.unsubscribe)).subscribe((formula) => {
         if (formula) {
           this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
           this.initializeFromFormula(formula);
