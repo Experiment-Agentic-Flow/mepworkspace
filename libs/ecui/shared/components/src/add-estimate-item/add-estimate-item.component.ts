@@ -1732,14 +1732,16 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           matchedItems.push(item);
       });
 
-      const wbsTypeCode = this.browsingByWbsHierarchy.wbsTypes.last().code;
-      matchedItems.sort((elem1: BrowserListItem, elem2: BrowserListItem) =>
-        this.compareBrowserListItems(elem1, elem2, wbsTypeCode)
-      );
+      if (this.browsingByWbsHierarchy) {
+        const wbsTypeCode = this.browsingByWbsHierarchy.wbsTypes.last().code;
+        matchedItems.sort((elem1: BrowserListItem, elem2: BrowserListItem) =>
+          this.compareBrowserListItems(elem1, elem2, wbsTypeCode)
+        );
+      }
 
       if (this.isBrowseByWbsNone)
         this.displayedItemsOrAssemblies = matchedItems;
-      else
+      else if (this.browsingByWbsHierarchy)
         this.displayedItemsOrAssemblies = this.insertWbsHeaderListItems(matchedItems, this.flatWbsItems, this.browsingByWbsHierarchy.wbsTypes.last());
 
       this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
