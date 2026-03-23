@@ -4,5 +4,13 @@
   "sourceRoot": "libs/shared/user-profile/api/src",
   "prefix": "mep",
   "projectType": "library",
-  "tags": ["scope:shared", "type:api"]
+  "tags": ["domain:shared", "type:api", "scope:shared"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/user-profile/api/**/*.ts"]
+      }
+    }
+  }
 }

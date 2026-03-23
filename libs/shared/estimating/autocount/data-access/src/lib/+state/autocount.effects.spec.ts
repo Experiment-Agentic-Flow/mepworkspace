@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import {
   AIDetectionStatus,
+  AISymbol,
+  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   Count,
+  CreateAISymbolsRequest,
   Match,
   MatchSelection,
   PendingMissedSymbolsData,
@@ -19,6 +22,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
+import { AISymbolService } from '../services/ai-symbol.service';
 import { AddMatchesRequest, AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountEffects } from './autocount.effects';
@@ -30,8 +34,12 @@ describe('AutocountEffects', () => {
   let autocountService: AutocountService;
   let autocountFacade: AutocountFacade;
   let toastService: ToastService;
+  let aiSymbolService: AISymbolService;
 
   beforeEach(() => {
+    aiSymbolService = MockService(AISymbolService);
+    spyOnAllFunctions(aiSymbolService);
+
     autocountService = MockService(AutocountService);
     spyOnAllFunctions(autocountService);
 
@@ -55,6 +63,7 @@ describe('AutocountEffects', () => {
       providers: [
         AutocountEffects,
         provideMockActions(() => actions$),
+        { provide: AISymbolService, useValue: aiSymbolService },
         { provide: AutocountService, useValue: autocountService },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: ToastService, useValue: toastService },
@@ -1063,8 +1072,18 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category1', 'category2'], scheduleItems },
-          { drawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category1', 'category2'], scheduleItems },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category1', 'category2'],
+            scheduleItems,
+          },
+          {
+            drawingUrl: 'drawingUrl2.png',
+            pdfDrawingUrl: 'drawingUrl2.pdf',
+            categories: ['category1', 'category2'],
+            scheduleItems,
+          },
         ]);
       });
     });
@@ -1079,9 +1098,7 @@ describe('AutocountEffects', () => {
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
-          drawingsUrls: [
-            { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf' },
-          ],
+          drawingsUrls: [{ pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf' }],
           categories: ['category1', 'category2'],
           scheduleItems,
         }),
@@ -1133,7 +1150,9 @@ describe('AutocountEffects', () => {
         return of(true);
       });
       autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl.png', categories: ['category1', 'category2', 'A1'] }]);
+      autocountFacade.doneAIDetections$ = of([
+        { drawingUrl: 'drawingUrl.png', categories: ['category1', 'category2', 'A1'] },
+      ]);
       const scheduleItems = [{ key: 'A1', category: 'Category1' }] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
@@ -1208,7 +1227,12 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category3', 'category4'],
+            scheduleItems,
+          },
         ]);
       });
     });
@@ -1254,7 +1278,9 @@ describe('AutocountEffects', () => {
         return of({ data: true });
       });
       autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl1.png', categories: ['category1', 'category2'] }]);
+      autocountFacade.doneAIDetections$ = of([
+        { drawingUrl: 'drawingUrl1.png', categories: ['category1', 'category2'] },
+      ]);
       const scheduleItems = [] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
@@ -1275,7 +1301,12 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category3', 'category4'],
+            scheduleItems,
+          },
         ]);
       });
     });
@@ -1285,8 +1316,10 @@ describe('AutocountEffects', () => {
         return of({ data: true });
       });
       autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl1.png', categories: ['category1', 'category2', 'A1', 'A2'] }]);
-      const scheduleItems = [{ key: 'A3', category: 'category1' } ] as any[];
+      autocountFacade.doneAIDetections$ = of([
+        { drawingUrl: 'drawingUrl1.png', categories: ['category1', 'category2', 'A1', 'A2'] },
+      ]);
+      const scheduleItems = [{ key: 'A3', category: 'category1' }] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1300,13 +1333,24 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
         hot('-a-|', {
           a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [{ drawingUrl: 'drawingUrl1.png', categories: ['category3', 'category4'], scheduleItems: [{ key: 'A3', category: 'category1' }] }],
+            drawings: [
+              {
+                drawingUrl: 'drawingUrl1.png',
+                categories: ['category3', 'category4'],
+                scheduleItems: [{ key: 'A3', category: 'category1' }],
+              },
+            ],
           }),
         })
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems: [{ key: 'A3', category: 'category1' }] },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category3', 'category4'],
+            scheduleItems: [{ key: 'A3', category: 'category1' }],
+          },
         ]);
       });
     });
@@ -1322,7 +1366,7 @@ describe('AutocountEffects', () => {
         },
       ]);
       autocountFacade.doneAIDetections$ = of([]);
-      const scheduleItems = [{ key: 'A1', category: 'category1' } ] as any[];
+      const scheduleItems = [{ key: 'A1', category: 'category1' }] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1342,7 +1386,12 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category2', 'category3'],
+            scheduleItems,
+          },
         ]);
       });
     });
@@ -1360,7 +1409,7 @@ describe('AutocountEffects', () => {
       autocountFacade.doneAIDetections$ = of([]);
       const scheduleItems = [
         { key: 'A1', category: 'category1' },
-        { key: 'A2', category: 'category1' } 
+        { key: 'A2', category: 'category1' },
       ] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
@@ -1375,13 +1424,24 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
         hot('-a-|', {
           a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [{ drawingUrl: 'drawingUrl1.png', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] }],
+            drawings: [
+              {
+                drawingUrl: 'drawingUrl1.png',
+                categories: ['category2', 'category3'],
+                scheduleItems: [{ key: 'A2', category: 'category1' }],
+              },
+            ],
           }),
         })
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category2', 'category3'],
+            scheduleItems: [{ key: 'A2', category: 'category1' }],
+          },
         ]);
       });
     });
@@ -1417,7 +1477,12 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category2', 'category3'],
+            scheduleItems,
+          },
         ]);
       });
     });
@@ -1435,7 +1500,7 @@ describe('AutocountEffects', () => {
       ]);
       const scheduleItems = [
         { key: 'A1', category: 'category1' },
-        { key: 'A2', category: 'category1' } 
+        { key: 'A2', category: 'category1' },
       ] as any[];
 
       actions$ = hot('-a-|', {
@@ -1451,13 +1516,24 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
         hot('-a-|', {
           a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [{ drawingUrl: 'drawingUrl1.png', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] }],
+            drawings: [
+              {
+                drawingUrl: 'drawingUrl1.png',
+                categories: ['category2', 'category3'],
+                scheduleItems: [{ key: 'A2', category: 'category1' }],
+              },
+            ],
           }),
         })
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category2', 'category3'],
+            scheduleItems: [{ key: 'A2', category: 'category1' }],
+          },
         ]);
       });
     });
@@ -1498,7 +1574,12 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category2', 'category3'],
+            scheduleItems,
+          },
         ]);
       });
     });
@@ -1521,8 +1602,8 @@ describe('AutocountEffects', () => {
       ]);
       const scheduleItems = [
         { key: 'A1', category: 'category1' },
-        { key: 'A2', category: 'category1' }, 
-        { key: 'A3', category: 'category1' } 
+        { key: 'A2', category: 'category1' },
+        { key: 'A3', category: 'category1' },
       ] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
@@ -1537,25 +1618,29 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
         hot('-a-|', {
           a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [{ drawingUrl: 'drawingUrl1.png', 
-              categories: ['category2', 'category3'], 
-              scheduleItems: [ 
-                { key: 'A2', category: 'category1' }, 
-                { key: 'A3', category: 'category1' } 
-              ] }],
+            drawings: [
+              {
+                drawingUrl: 'drawingUrl1.png',
+                categories: ['category2', 'category3'],
+                scheduleItems: [
+                  { key: 'A2', category: 'category1' },
+                  { key: 'A3', category: 'category1' },
+                ],
+              },
+            ],
           }),
         })
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { 
-            drawingUrl: 'drawingUrl1.png', 
-            pdfDrawingUrl: 'drawingUrl1.pdf', 
-            categories: ['category2', 'category3'], 
-            scheduleItems:  [ 
-                { key: 'A2', category: 'category1' }, 
-                { key: 'A3', category: 'category1' } 
-              ]
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category2', 'category3'],
+            scheduleItems: [
+              { key: 'A2', category: 'category1' },
+              { key: 'A3', category: 'category1' },
+            ],
           },
         ]);
       });
@@ -1577,7 +1662,7 @@ describe('AutocountEffects', () => {
           categories: ['category1', 'A1'],
         },
       ]);
-     
+
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1587,10 +1672,10 @@ describe('AutocountEffects', () => {
             { pngDrawingUrl: 'drawingUrl3.png', pdfDrawingUrl: 'drawingUrl3.pdf' },
           ],
           categories: ['category1', 'category2'],
-          scheduleItems:  [ 
-            { key: 'A2', category: 'category1' }, 
-            { key: 'A1', category: 'category1' } 
-          ]
+          scheduleItems: [
+            { key: 'A2', category: 'category1' },
+            { key: 'A1', category: 'category1' },
+          ],
         }),
       });
 
@@ -1599,28 +1684,50 @@ describe('AutocountEffects', () => {
         hot('-a-|', {
           a: AutocountActions.runAIForSelectedDrawingsSuccess({
             drawings: [
-              { drawingUrl: 'drawingUrl1.png', categories: ['category2'], scheduleItems: [{ key: 'A2', category: 'category1' } ] },
-              { drawingUrl: 'drawingUrl2.png', categories: ['category2'], scheduleItems: [{ key: 'A2', category: 'category1' } ] },
-              { drawingUrl: 'drawingUrl3.png', categories: ['category1', 'category2'], 
+              {
+                drawingUrl: 'drawingUrl1.png',
+                categories: ['category2'],
+                scheduleItems: [{ key: 'A2', category: 'category1' }],
+              },
+              {
+                drawingUrl: 'drawingUrl2.png',
+                categories: ['category2'],
+                scheduleItems: [{ key: 'A2', category: 'category1' }],
+              },
+              {
+                drawingUrl: 'drawingUrl3.png',
+                categories: ['category1', 'category2'],
                 scheduleItems: [
                   { key: 'A2', category: 'category1' },
-                  { key: 'A1', category: 'category1' }
-                ] },
+                  { key: 'A1', category: 'category1' },
+                ],
+              },
             ],
           }),
         })
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2'], 
-            scheduleItems: [{ key: 'A2', category: 'category1' } ] },
-          { drawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category2'], 
-            scheduleItems: [{ key: 'A2', category: 'category1' } ] },
-          { drawingUrl: 'drawingUrl3.png', pdfDrawingUrl: 'drawingUrl3.pdf', categories: ['category1', 'category2'], 
-            scheduleItems:[
+          {
+            drawingUrl: 'drawingUrl1.png',
+            pdfDrawingUrl: 'drawingUrl1.pdf',
+            categories: ['category2'],
+            scheduleItems: [{ key: 'A2', category: 'category1' }],
+          },
+          {
+            drawingUrl: 'drawingUrl2.png',
+            pdfDrawingUrl: 'drawingUrl2.pdf',
+            categories: ['category2'],
+            scheduleItems: [{ key: 'A2', category: 'category1' }],
+          },
+          {
+            drawingUrl: 'drawingUrl3.png',
+            pdfDrawingUrl: 'drawingUrl3.pdf',
+            categories: ['category1', 'category2'],
+            scheduleItems: [
               { key: 'A2', category: 'category1' },
-              { key: 'A1', category: 'category1' }
-            ]
+              { key: 'A1', category: 'category1' },
+            ],
           },
         ]);
       });
@@ -1692,6 +1799,122 @@ describe('AutocountEffects', () => {
       autocountEffects = TestBed.inject(AutocountEffects);
 
       expect(autocountFacade.commitPendingMissedSymbols).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createAISymbols$', () => {
+    it('should dispatch createAISymbolsSuccess on success', () => {
+      const createAISymbolsRequest: CreateAISymbolsRequest = {
+        bBoxes: [
+          { centerX: 10, centerY: 10, width: 5, height: 5 },
+          { centerX: 20, centerY: 20, width: 5, height: 5 },
+        ],
+        drawingUrl: 'drawingUrl',
+        category: AutocountAICategory.Communications,
+        className: 'className',
+      };
+
+      (aiSymbolService.createAISymbols as jest.Mock).mockReturnValue(of(undefined));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.createAISymbols({ createAISymbolsRequest }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.createAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.createAISymbolsSuccess(),
+        })
+      );
+
+      expect(autocountEffects.createAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.createAISymbols).toHaveBeenCalledWith(createAISymbolsRequest);
+      });
+    });
+
+    it('should dispatch createAISymbolsFailure on error', () => {
+      const createAISymbolsRequest: CreateAISymbolsRequest = {
+        bBoxes: [{ centerX: 10, centerY: 10, width: 5, height: 5 }],
+        drawingUrl: 'drawingUrl',
+        category: AutocountAICategory.Communications,
+        className: 'className',
+      };
+
+      (aiSymbolService.createAISymbols as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.createAISymbols({ createAISymbolsRequest }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.createAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.createAISymbolsFailure({ error: { error: 'error' } }),
+        })
+      );
+
+      expect(autocountEffects.createAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.createAISymbols).toHaveBeenCalledWith(createAISymbolsRequest);
+      });
+    });
+  });
+
+  describe('loadAISymbols$', () => {
+    it('should dispatch loadAISymbolsSuccess on success', () => {
+      const aiSymbols: AISymbol[] = [
+        {
+          id: 'symbol1',
+          category: AutocountAICategory.Communications,
+          iconUrl: 'iconUrl1',
+          name: 'symbolName1',
+        },
+        {
+          id: 'symbol2',
+          category: AutocountAICategory.FireAlarm,
+          iconUrl: 'iconUrl2',
+          name: 'symbolName2',
+        },
+      ];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadAISymbols(),
+      });
+
+      (aiSymbolService.loadAISymbols as jest.Mock).mockReturnValue(of(aiSymbols));
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadAISymbolsSuccess({ aiSymbols }),
+        })
+      );
+
+      expect(autocountEffects.loadAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.loadAISymbols).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch loadAISymbolsFailure on error', () => {
+      (aiSymbolService.loadAISymbols as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadAISymbols(),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadAISymbolsFailure({ error: { error: 'error' } }),
+        })
+      );
+
+      expect(autocountEffects.loadAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.loadAISymbols).toHaveBeenCalled();
+      });
     });
   });
 });
