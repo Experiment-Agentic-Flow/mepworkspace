@@ -79,6 +79,16 @@ describe('AssemblyDetailsComponent', () => {
     });
   });
 
+  describe('onChangeKey', () => {
+    it('should emit changeAssemblyDetails with the key value', () => {
+      const spy = jest.spyOn(component.changeAssemblyDetails, 'emit');
+
+      component.onChangeKey('test-key');
+
+      expect(spy).toHaveBeenCalledWith('test-key');
+    });
+  });
+
   describe('ngOnChanges', () => {
     it('should set the take off input values if the assembly is a designation and the takeoff Type has changed', () => {
       const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
@@ -151,6 +161,25 @@ describe('AssemblyDetailsComponent', () => {
       expect(component.assemblyDetailsForm.controls['assemblyName'].value).toEqual('Test Assembly');
       expect(component.assemblyDetailsForm.controls['takeoffTypeCount']).toBeUndefined();
       expect(component.assemblyDetailsForm.controls['takeoffTypeLength']).toBeUndefined();
+    });
+
+    it('should set the key control when the assembly is a Designation', () => {
+      component.assemblyName = 'Test Assembly';
+      component.key = 'designation-key';
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      component.ngOnInit();
+
+      expect(component.assemblyDetailsForm.controls['key'].value).toEqual('designation-key');
+    });
+
+    it('should not include a key control when the assembly is not a Designation', () => {
+      component.assemblyName = 'Test Assembly';
+      component.key = 'some-key';
+
+      component.ngOnInit();
+
+      expect(component.assemblyDetailsForm.controls['key']).toBeUndefined();
     });
 
     it('should also set the takeoffTypeCount to true and takeoffTypeLength to false when the assembly is a Designation and has no assembly type', () => {
@@ -281,5 +310,14 @@ describe('AssemblyDetailsComponent', () => {
     component.assemblyDetailsForm.controls['assemblyName'].setValue('test value');
 
     expect(spy).toHaveBeenCalledWith({ assemblyName: 'test value' });
+  });
+
+  it('should emit changeAssemblyDetails when the key is changed on a Designation assembly', () => {
+    component.assemblyCategory = AssemblyCategory.Designation;
+    component.ngOnInit();
+    const spy = jest.spyOn(component.changeAssemblyDetails, 'emit');
+    component.assemblyDetailsForm.controls['key'].setValue('test-key');
+
+    expect(spy).toHaveBeenCalledWith({ assemblyName: null, key: 'test-key', takeoffTypeCount: true, takeoffTypeLength: false });
   });
 });

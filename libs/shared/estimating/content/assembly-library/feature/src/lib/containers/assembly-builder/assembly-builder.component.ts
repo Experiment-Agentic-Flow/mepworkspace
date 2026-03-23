@@ -74,6 +74,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   trackingAssemblyName: string;
   assemblyName: string = null;
   assemblyItems: AssemblyItemUi[];
+  key: string = undefined;
   saveButtonTooltipEntries: { key: string; value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
   leaveDialog: {
@@ -133,6 +134,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
           this.assemblyName !== undefined && this.assemblyName !== null ? this.assemblyName : assembly?.description;
+        this.key = this.key !== undefined ? this.key : assembly?.key;
         this.isAssemblyValid = this.isValidAssembly();
       });
 
@@ -194,6 +196,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   onChangeAssemblyDetails(e) {
     if (e.assemblyName !== undefined && e.assemblyName !== null) {
       this.assemblyName = e.assemblyName;
+    }
+    if (e.key !== undefined) {
+      this.key = e.key;
     }
     if (e.takeoffTypeCount !== undefined && e.takeoffTypeLength !== undefined) {
       this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
@@ -344,6 +349,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         this.assembliesFacade.createAssemblyUsingOrchestration({
           transactionId: Guid.create().toString(),
           name: this.assemblyName,
+          key: this.key,
           assemblyItems: this.assemblyItems,
           assemblyCategory: this.assemblyCategory,
           assemblyType: this.assemblyType,
@@ -353,6 +359,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           transactionId: Guid.create().toString(),
           assemblyId: this.selectedAssemblyId,
           name: this.assemblyName,
+          key: this.key,
           assemblyItems: this.assemblyItems,
           assemblyCategory: this.assemblyCategory,
           assemblyType: this.assemblyType,

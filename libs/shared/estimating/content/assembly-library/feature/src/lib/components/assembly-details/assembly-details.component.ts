@@ -24,6 +24,7 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @Output() changeAssemblyDetails = new EventEmitter<string>();
   @Input() assemblyName: string;
+  @Input() key: string;
   @Input() takeoffType: AssemblyType;
   @Input() takeOffTypeValidationError: string;
   @Input() hasItems: boolean;
@@ -41,6 +42,7 @@ export class AssemblyDetailsComponent implements OnInit {
       this.assemblyDetailsForm = this.formBuilder.group(
         {
           assemblyName: this.assemblyName,
+          key: this.key,
           takeoffTypeCount: false,
           takeoffTypeLength: false,
         },
@@ -110,5 +112,9 @@ export class AssemblyDetailsComponent implements OnInit {
 
   onChangeAssemblyName(assemblyName: string) {
     this.changeAssemblyDetails.emit(assemblyName);
+  }
+
+  onChangeKey(key: string) {
+    this.changeAssemblyDetails.emit(key);
   }
 }
