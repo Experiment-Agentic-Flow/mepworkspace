@@ -24,7 +24,7 @@ import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
-import { computeAggregatedDrawingIds } from '../utils/connect-file-processor.utils';
+import { extractUniqueDrawingIdsFromChildren, CONSOLIDATED_DRAWING_IDS_KEY } from '../utils/connect-file-processor.utils';
 
 @Injectable({
   providedIn: 'root',
@@ -370,7 +370,7 @@ export class ConnectFileProcessor {
     // Check if all child items have the same origin
     const hasMixedOrigins = childItems.some((item) => item.origin !== firstItem.origin);
     const origin = hasMixedOrigins ? OriginType.varies : firstItem.origin;
-    const aggregatedDrawingIds = computeAggregatedDrawingIds(childItems);
+    const aggregatedDrawingIds = extractUniqueDrawingIdsFromChildren(childItems);
 
     // Create the base header record with aggregated properties
     const headerRecord: ConnectFileItem = {
@@ -382,8 +382,7 @@ export class ConnectFileProcessor {
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
-      aggregatedDrawingIds: computeAggregatedDrawingIds(childItems),
-      ...(aggregatedDrawingIds.length > 0 && { aggregatedDrawingIds }),
+      ...(aggregatedDrawingIds.length > 0 && { consolidatedDrawingIds: aggregatedDrawingIds }),
       ...aggregatedResult.aggregatedProperties,
     };
 
@@ -668,9 +667,21 @@ export class ConnectFileProcessor {
     const propertyValues = this.aggregatePropertyValues(propertyValuesMap, totalRowCount, false);
 
     // Step 3: Recompute the aggregated drawing IDs from child elements
-    const aggregatedDrawingIds = computeAggregatedDrawingIds(elements);
-    if (aggregatedDrawingIds.length > 0)
-    propertyValues['aggregatedDrawingIds'] = aggregatedDrawingIds;
+    const consolidatedDrawingIds = extractUniqueDrawingIdsFromChildren(elements);
+    if (consolidatedDrawingIds.length > 0) {
+      // If any child lacks a drawing annotation, prepend '' as a sentinel so the parent
+      // displays "Varies" (mixed sources: some children have drawings, some don't)
+      const hasUnannotatedElement = elements.some(
+        (el) =>
+          !Object.keys(el).some((key) => {
+            const v = el[key];
+            return v && typeof v === 'object' && v.annotationId && v.drawingId;
+          })
+      );
+      propertyValues[CONSOLIDATED_DRAWING_IDS_KEY] = hasUnannotatedElement
+        ? ['', ...consolidatedDrawingIds]
+        : consolidatedDrawingIds;
+    }
 
     return { propertyValues };
   }

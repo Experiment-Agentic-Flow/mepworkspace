@@ -414,11 +414,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return document name for parent item using aggregatedDrawingIds', () => {
+    it('should return document name for parent item using consolidatedDrawingIds', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
         origin: OriginType.manual,
-        aggregatedDrawingIds: ['drawing-file-001'],
+        consolidatedDrawingIds: ['drawing-file-001'],
         itemDescription: 'Parent Item with Drawing Source',
       };
 
@@ -430,14 +430,14 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(result).toEqual('Plumbing Plan');
     });
 
-    it('should return translated "Varies" when aggregatedDrawingIds has multiple entries', () => {
+    it('should return translated "Varies" when consolidatedDrawingIds has multiple entries', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue('Varies');
 
       const rowData = {
         origin: OriginType.manual,
-        aggregatedDrawingIds: ['drawing-a', 'drawing-b'],
+        consolidatedDrawingIds: ['drawing-a', 'drawing-b'],
         itemDescription: 'Parent with Mixed Sources',
       };
 
@@ -448,11 +448,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
     });
 
-    it('should return undefined when aggregatedDrawingIds does not match any document', () => {
+    it('should return undefined when consolidatedDrawingIds does not match any document', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
         origin: OriginType.manual,
-        aggregatedDrawingIds: ['non-existent-drawing'],
+        consolidatedDrawingIds: ['non-existent-drawing'],
         itemDescription: 'Parent with Unknown Source',
       };
 

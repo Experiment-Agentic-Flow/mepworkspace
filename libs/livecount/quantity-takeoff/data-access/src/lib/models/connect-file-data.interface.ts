@@ -8,7 +8,7 @@ export interface ConnectFileItem {
   ifcClassName?: string;
   referenceId?: string; // connectFileId
   jobModelId?: string; // modelId
-  aggregatedDrawingIds?: string[]; // aggregated source file ID for parent rows
+  consolidatedDrawingIds?: string[]; // aggregated source file ID for parent rows
   origin: string;
   count?: PropertyDetail;
   estimateId?: string;

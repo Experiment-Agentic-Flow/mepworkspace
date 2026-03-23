@@ -706,33 +706,29 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(parentItem.length.pendingAnnotation).toBeUndefined();
       });
 
-      it('should set aggregatedDrawingIds on parent item when recomputeItemProperties returns it', async () => {
-        // Arrange
+      it('should set consolidatedDrawingIds on parent item when element has drawing annotation', async () => {
+        // Arrange - element has an annotation property (annotationId + drawingId)
         const rowData = {
           estimateId,
           itemDescription: 'Drawing-linked Item',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.manual,
-          count: { value: 1 },
+          count: { value: 1, annotationId: 'ann-1', drawingId: 'drawing-file-123' },
         };
-
-        jest
-          .spyOn(opfsService, 'recomputeItemProperties')
-          .mockReturnValue(of({ propertyValues: { aggregatedDrawingIds: ['drawing-file-123'] } }));
 
         const ds = config.getDataSourceConfiguration();
 
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - aggregatedDrawingIds should be copied from recomputed values onto parent
+        // Assert - consolidatedDrawingIds is set directly from extractUniqueDrawingIdsFromChildren
         const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const [parentItem] = entriesToCreate;
-        expect(parentItem.aggregatedDrawingIds).toEqual(['drawing-file-123']);
+        expect(parentItem.consolidatedDrawingIds).toEqual(['drawing-file-123']);
       });
 
-      it('should not set aggregatedDrawingIds on parent item when recomputeItemProperties returns no value for it', async () => {
-        // Arrange - element with no drawing annotation → worker returns empty propertyValues
+      it('should not set consolidatedDrawingIds on parent item when element has no drawing annotation', async () => {
+        // Arrange - element with no drawing annotation
         const rowData = {
           estimateId,
           itemDescription: 'item without drawing',
@@ -741,21 +737,19 @@ describe('TakeoffItemDataSourceConfig', () => {
           count: { value: 1 },
         };
 
-        jest.spyOn(opfsService, 'recomputeItemProperties').mockReturnValue(of({ propertyValues: {} }));
-
         const ds = config.getDataSourceConfiguration();
 
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - aggregatedDrawingIds guard prevents undefined assignment
+        // Assert - consolidatedDrawingIds is not set when no annotation exists
         const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const [parentItem] = entriesToCreate;
-        expect(parentItem.aggregatedDrawingIds).toBeUndefined();
+        expect(parentItem.consolidatedDrawingIds).toBeUndefined();
       });
 
-      it('should not set aggregatedDrawingIds on parent item when recomputeItemProperties returns null', async () => {
-        // Arrange - covers the recomputedValues?.propertyValues optional chain
+      it('should not set consolidatedDrawingIds on parent item when element has no annotation properties', async () => {
+        // Arrange - covers the case where element has no annotationId/drawingId properties
         const rowData = {
           estimateId,
           itemDescription: 'Null result item',
@@ -764,17 +758,15 @@ describe('TakeoffItemDataSourceConfig', () => {
           count: { value: 1 },
         };
 
-        jest.spyOn(opfsService, 'recomputeItemProperties').mockReturnValue(of(null));
-
         const ds = config.getDataSourceConfiguration();
 
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - optional chaining prevents crash and property is not set
+        // Assert - consolidatedDrawingIds is not set when element has no annotation
         const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const [parentItem] = entriesToCreate;
-        expect(parentItem.aggregatedDrawingIds).toBeUndefined();
+        expect(parentItem.consolidatedDrawingIds).toBeUndefined();
       });
     });
 
