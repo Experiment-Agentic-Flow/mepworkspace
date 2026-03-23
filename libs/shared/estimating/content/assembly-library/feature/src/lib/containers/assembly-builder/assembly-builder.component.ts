@@ -26,7 +26,7 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
-import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { AssemblyDetailsComponent, IAssemblyDetailsChange } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
@@ -193,7 +193,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.isAssemblyValid = e && this.isValidAssembly();
   }
 
-  onChangeAssemblyDetails(e) {
+  onChangeAssemblyDetails(e: IAssemblyDetailsChange) {
     if (e.assemblyName !== undefined && e.assemblyName !== null) {
       this.assemblyName = e.assemblyName;
     }

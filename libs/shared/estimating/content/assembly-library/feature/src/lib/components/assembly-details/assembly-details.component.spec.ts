@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 
-import { AssemblyDetailsComponent } from './assembly-details.component';
+import { AssemblyDetailsComponent, IAssemblyDetailsChange } from './assembly-details.component';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
@@ -75,7 +75,7 @@ describe('AssemblyDetailsComponent', () => {
 
       component.onChangeAssemblyName('test');
 
-      expect(spy).toHaveBeenCalledWith('test');
+      expect(spy).toHaveBeenCalledWith({ assemblyName: 'test' } as IAssemblyDetailsChange);
     });
   });
 
@@ -85,7 +85,7 @@ describe('AssemblyDetailsComponent', () => {
 
       component.onChangeKey('test-key');
 
-      expect(spy).toHaveBeenCalledWith('test-key');
+      expect(spy).toHaveBeenCalledWith({ key: 'test-key' } as IAssemblyDetailsChange);
     });
   });
 
