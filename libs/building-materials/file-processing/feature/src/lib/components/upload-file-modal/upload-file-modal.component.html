@@ -45,7 +45,10 @@
     }
 
     @if (showMetadata()) {
-      <mep-uploaded-file-metadata [manufacturers]="manufacturers()"></mep-uploaded-file-metadata>
+      <mep-uploaded-file-metadata
+        [manufacturers]="manufacturers()"
+        (manufacturerSearch)="onManufacturerSearch($event)"
+      ></mep-uploaded-file-metadata>
     }
   </span>
   <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (click)="closeModal()">Cancel</modus-wc-button>
