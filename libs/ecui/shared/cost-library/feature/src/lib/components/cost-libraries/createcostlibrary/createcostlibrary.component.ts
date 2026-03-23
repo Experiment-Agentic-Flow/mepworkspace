@@ -25,6 +25,7 @@ import {
 import { FocusHelper, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 //
 export const CostLibraryCreationComponentConsts = {
@@ -74,6 +75,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   private Id: number;
   placeholder: string;
   private unsubscribe = new Subject<void>();
+  enableCostCenters = false;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -96,6 +98,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     private costLibraryService: CostLibraryService,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
@@ -106,6 +109,14 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
       const ln = FieldUtils.toLocaleLowerCase(chipItem.text);
       return this.costCenters.some(item => item.id !== chipItem.id && FieldUtils.toLocaleLowerCase(item.name) === ln);
     };
+
+    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
+      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+        if (flagLoaded && data != undefined) {
+          this.enableCostCenters = data.Twine_CostCenters ?? false;
+        }
+      });
+    });
   }
 
   ngOnInit() {
