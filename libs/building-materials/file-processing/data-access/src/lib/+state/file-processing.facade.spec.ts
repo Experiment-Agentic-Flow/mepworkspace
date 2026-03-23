@@ -5,7 +5,12 @@ import { firstValueFrom } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import { FileProcessingFacade } from './file-processing.facade';
-import { FileProcessingEntity, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileProcessingEntity,
+  FileJob,
+  FileMetadata,
+  UploadFileStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingReducer } from './file-processing.reducer';
 
 interface TestSchema {
@@ -115,6 +120,7 @@ describe('FileProcessingFacade', () => {
             loaded: true,
             selectedId: 'AAA',
             uploadFileStatus: null,
+            uploadedFileId: null,
             manufacturers: [],
             fileProcessingJobs: [],
           },
@@ -176,7 +182,7 @@ describe('FileProcessingFacade', () => {
     });
 
     it('should emit Done after uploadFileSuccess action', async () => {
-      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { id: '1', status: 'Done' } }));
+      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: '1', status: 'Done' } }));
 
       const status = await firstValueFrom(facade.uploadFileStatus$);
       expect(status).toBe(UploadFileStatus.Done);
@@ -198,6 +204,28 @@ describe('FileProcessingFacade', () => {
     });
   });
 
+  describe('uploadedFileId$', () => {
+    it('should emit null initially', async () => {
+      const fileId = await firstValueFrom(facade.uploadedFileId$);
+      expect(fileId).toBeNull();
+    });
+
+    it('should emit the fileId after uploadFileSuccess', async () => {
+      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } }));
+
+      const fileId = await firstValueFrom(facade.uploadedFileId$);
+      expect(fileId).toBe('abc-123');
+    });
+
+    it('should emit null after cancelUpload', async () => {
+      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } }));
+      store.dispatch(FileProcessingActions.cancelUpload());
+
+      const fileId = await firstValueFrom(facade.uploadedFileId$);
+      expect(fileId).toBeNull();
+    });
+  });
+
   describe('uploadFile()', () => {
     it('should dispatch uploadFile action with the provided file', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -209,34 +237,71 @@ describe('FileProcessingFacade', () => {
     });
   });
 
-  describe('deleteFile()', () => {
-    it('should dispatch deleteFile action with the provided id', () => {
+  describe('cancelUpload()', () => {
+    it('should dispatch cancelUpload action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.deleteFile('abc-123');
+      facade.cancelUpload();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.cancelUpload());
+    });
+  });
+
+  describe('deleteFile()', () => {
+    it('should dispatch deleteFile action with the id from the store', () => {
+      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } }));
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.deleteFile();
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.deleteFile({ id: 'abc-123' }));
+    });
+
+    it('should not dispatch deleteFile when uploadedFileId is null', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.deleteFile();
+
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: FileProcessingActions.deleteFile.type })
+      );
     });
   });
 
   describe('getManufacturers()', () => {
-    it('should dispatch loadManufacturers action', () => {
+    it('should dispatch loadManufacturers action with empty searchText by default', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       facade.getManufacturers();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers());
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers({ searchText: '' }));
+    });
+
+    it('should dispatch loadManufacturers action with the provided searchText', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getManufacturers('acme');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadManufacturers({ searchText: 'acme' }));
     });
   });
 
   describe('saveFileMetadata()', () => {
-    it('should dispatch saveFileMetadata action with the provided metadata', () => {
+    it('should dispatch saveFileMetadata action with fileId from store and provided metadata', () => {
+      store.dispatch(FileProcessingActions.uploadFileSuccess({ response: { fileId: 'file-123', status: 'Done' } }));
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const metadata = { manufacturer: 'Acme', fileName: 'report.xlsx' };
+      const metadata: FileMetadata = {
+        manufacturerId: '1',
+        priceEffectiveAt: '2026-01-01',
+        countries: ['US'],
+        currency: 'USD',
+      };
 
       facade.saveFileMetadata(metadata);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.saveFileMetadata({ metadata }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveFileMetadata({ fileId: 'file-123', metadata })
+      );
     });
   });
 
@@ -263,8 +328,7 @@ describe('FileProcessingFacade', () => {
 
       store.dispatch(
         FileProcessingActions.saveFileMetadataSuccess({
-          response: { id: '1', status: 'Done' },
-          metadata: { manufacturer: '1', fileName: 'report.xlsx' },
+          response: { fileId: '1', fileName: 'report.xlsx' } as FileJob,
         })
       );
       const result = await emitPromise;
