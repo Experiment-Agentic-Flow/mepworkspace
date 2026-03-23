@@ -31,11 +31,10 @@ export class RepriceEstimateItem {
     this._modalAdapters = modalAdapters;
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();}
 
-  applyRepicing(data: RepriceDetails): Observable<RepriceDetails> {
+  applyRepricing(data: RepriceDetails): Observable<RepriceDetails> {
     this.getToRepriceEstimateItemDetails(data);
-    // let result = {} as RepriceDetails;
-     const getRepricedEstItemsSubject = new Subject<RepriceDetails>();
-     const getRepricedEstItemsObservable$ = getRepricedEstItemsSubject.asObservable();
+    const getRepricedEstItemsSubject = new Subject<RepriceDetails>();
+    const getRepricedEstItemsObservable$ = getRepricedEstItemsSubject.asObservable();
 
     this.selectedItemIds = this.estimateItems.map((x) => {
       return x.id;
@@ -143,7 +142,7 @@ export class RepriceEstimateItem {
                this.repriceComplete = true;
             }
           } else {
-            //// to update other than costs and wbs fields
+            // to update other than costs and wbs fields
             fieldName = fieldName === 'formulaName' ? 'formulaId' : fieldName;
             const oldValue = estimateItem.getFieldValue(fieldName);
             const newValue = item[fieldName];
@@ -191,7 +190,6 @@ export class RepriceEstimateItem {
   wbsRepricing(estimateItem: EstimateItem, fieldName: string, item: any) {
     const wbsFieldNameParts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
     if (wbsFieldNameParts) {
-      //this.itemRepriced = true; to do
       const wbsTypes = estimateItem.estimate.wbsTypes.getAll();
       const wbsType = wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
       if (wbsType) {

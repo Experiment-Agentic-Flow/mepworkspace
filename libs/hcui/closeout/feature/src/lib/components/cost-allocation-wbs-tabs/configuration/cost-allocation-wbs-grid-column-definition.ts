@@ -1,8 +1,15 @@
-import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslocoService } from '@jsverse/transloco';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 
 @Injectable()
@@ -10,6 +17,7 @@ export class CostAllocationWbsGridColumnDefinition {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly closeoutFacade = inject(CloseoutFacade);
 
   private currencySymbol = '';
 
@@ -23,15 +31,27 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  getColumns(): MEPColumnOptions[] {
+  getColumns(selectedCostAllocations: Signal<CostAllocation[]>): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
+      this.getSelectionColumn(),
       this.getTagNameColumn(),
-      this.getAllocatedPercentageColumn(),
-      this.getAllocatedCostColumn(),
+      this.getAllocatedPercentageColumn(selectedCostAllocations),
+      this.getAllocatedCostColumn(selectedCostAllocations),
       this.getContainsTakeoffsColumn(),
     ];
 
     return columns;
+  }
+
+  private getSelectionColumn(): MEPColumnOptions {
+    return {
+      type: 'selection',
+      width: 40,
+      allowFiltering: false,
+      allowSorting: false,
+      allowResizing: false,
+      allowReordering: false,
+    } as MEPColumnOptions;
   }
 
   private getTagNameColumn(): MEPColumnOptions {
@@ -47,7 +67,7 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getAllocatedPercentageColumn(): MEPColumnOptions {
+  private getAllocatedPercentageColumn(selectedCostAllocations: Signal<CostAllocation[]>): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'allocatedPercentage',
       caption: '%',
@@ -74,6 +94,10 @@ export class CostAllocationWbsGridColumnDefinition {
           max: 100.0,
           message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationPercent`),
         }),
+        createCustomRule({
+          message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationTotalExceeds100`),
+          validationCallback: (options: any) => this.validateTotalAllocationPercent(options, selectedCostAllocations),
+        }),
       ],
       customizeText: (cellInfo: any) => {
         if (cellInfo.value === null || cellInfo.value === undefined) {
@@ -84,7 +108,7 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getAllocatedCostColumn(): MEPColumnOptions {
+  private getAllocatedCostColumn(selectedCostAllocations: Signal<CostAllocation[]>): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'allocatedCost',
       caption: this.currencySymbol || '$',
@@ -101,6 +125,12 @@ export class CostAllocationWbsGridColumnDefinition {
       allowReordering: false,
       visible: true,
       width: 140,
+      validationRules: [
+        createCustomRule({
+          message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationTotalExceeds100`),
+          validationCallback: (options: any) => this.validateTotalAllocationCost(options, selectedCostAllocations),
+        }),
+      ],
     });
   }
 
@@ -121,5 +151,52 @@ export class CostAllocationWbsGridColumnDefinition {
       },
       cssClass: 'contains-takeoffs-column',
     });
+  }
+
+  private validateTotalAllocationPercent(options: any, selectedCostAllocations: Signal<CostAllocation[]>): boolean {
+    if (!selectedCostAllocations) return true;
+    const selected = selectedCostAllocations();
+    if (selected.length === 0) return true;
+
+    const newPercent = options.value ?? 0;
+    const tagId = options.data?.tagId;
+    const categoryId = options.data?.categoryId;
+
+    const resolved = this.resolveSelectedCostAllocations(selected);
+
+    return !resolved.some((ca) => {
+      const sumOthers = (ca.wbsCostAllocations ?? [])
+        .filter((wbs: WbsCostAllocation) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
+        .reduce((sum: number, wbs: WbsCostAllocation) => sum + (wbs.allocatedPercentage ?? 0), 0);
+      return sumOthers + newPercent > 100;
+    });
+  }
+
+  private validateTotalAllocationCost(options: any, selectedCostAllocations: Signal<CostAllocation[]>): boolean {
+    if (!selectedCostAllocations) return true;
+    const selected = selectedCostAllocations();
+    if (selected.length !== 1) return true;
+
+    const tagId = options.data?.tagId;
+    const categoryId = options.data?.categoryId;
+    const [ca] = this.resolveSelectedCostAllocations(selected);
+
+    // Dollar-based validation: sum the other allocated dollars for the same category
+    // and ensure the new dollar value doesn't exceed the allocation's total cost.
+    const newValue = options.value ?? 0;
+
+    const sumOthersCost = (ca.wbsCostAllocations ?? [])
+      .filter((wbs: WbsCostAllocation) => wbs.categoryId === categoryId && wbs.tagId !== tagId)
+      .reduce((sum: number, wbs: WbsCostAllocation) => sum + (wbs.allocatedCost ?? 0), 0);
+
+    return sumOthersCost + newValue <= (ca.cost ?? 0);
+  }
+
+  private resolveSelectedCostAllocations(selected: CostAllocation[]): CostAllocation[] {
+    const costAllocationsById = new Map(
+      this.closeoutFacade.costAllocations().map((allocation) => [allocation.id, allocation])
+    );
+
+    return selected.map((allocation) => costAllocationsById.get(allocation.id) ?? allocation);
   }
 }
