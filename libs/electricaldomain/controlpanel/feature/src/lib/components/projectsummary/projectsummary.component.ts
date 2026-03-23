@@ -100,6 +100,10 @@ export class ProjectSummaryComponent implements OnInit, OnDestroy {
   add(type: string): void{
     this.store.dispatch(ProjectActions.addComponent({projectId: this.projectId, componentType: type}));
   }
+
+  navigateToBulkEdit(entityDiscriminator: string): void {
+  this.router.navigate(['/bulkedit', this.projectId, entityDiscriminator]);
+}
 }
 
 export class NetworkSummary{

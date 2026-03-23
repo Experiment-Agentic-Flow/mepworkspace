@@ -4,4 +4,5 @@ export const FeatureFlags = {
   TruEst_SupplierPricing_CustomItems: 'TruEst_SupplierPricing_CustomItems',
   TruEst_Designations_EditPriceLabor: 'TruEst_Designations_EditPriceLabor',
   TruEst_DxLoaderReplacement: 'TruEst_DxLoaderReplacement',
+  TruEst_LC_ProfilePanelUpdate: 'TruEst_LC_ProfilePanelUpdate',
 };

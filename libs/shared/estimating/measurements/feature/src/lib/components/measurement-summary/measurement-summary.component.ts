@@ -431,18 +431,27 @@ export class MeasurementSummaryComponent {
       worksheet.views = [{ state: 'frozen', ySplit: headerRowCount }];
       worksheet.getRow(headerRowCount).alignment = { vertical: 'bottom' };
 
-      // fit column widths to data
       worksheet.columns.forEach((column) => {
         let maxLength = 0;
-        column.eachCell({ includeEmpty: false }, (cell) => {
+        column.eachCell((cell) => {
           const text = String(cell.value);
           maxLength = Math.max(maxLength, text.length);
-          // ensure numeric strings are stored as numbers in Excel for proper sorting and filtering
-          const asNumber = parseFloat(cell.value);
-          if (!isNaN(asNumber)) {
-            cell.value = asNumber;
+
+          // keep empty values empty, ensure numeric strings are stored as numbers in Excel for proper sorting and filtering
+          if (typeof cell.value === 'string') {
+            const trimmedValue = cell.value.trim();
+            if (trimmedValue === '') {
+              cell.value = '';
+              return;
+            }
+
+            const asNumber = Number(trimmedValue);
+            if (!isNaN(asNumber)) {
+              cell.value = asNumber;
+            }
           }
         });
+        // fit column widths to data
         column.width = Math.max(maxLength + 2, 8);
       });
 
