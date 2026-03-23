@@ -7,7 +7,7 @@ import {
   MY_TRIMBLE_PRODUCTS_URL,
   TRIMBLE_CONTACT_SUPPORT_URL,
 } from '@hcworkspace/shared/user-profile/data-access';
-import { UserProfileFeatureConfigService } from '../../config/user-profile-feature.config';
+import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 
 @Component({
   selector: 'mep-user-profile-links',
@@ -28,9 +28,9 @@ export class UserProfileLinksComponent {
   private readonly myTrimbleProductsUrl = inject(MY_TRIMBLE_PRODUCTS_URL);
   private readonly contactSupportUrl = inject(TRIMBLE_CONTACT_SUPPORT_URL);
 
-  private readonly userProfileFeatureConfigService = inject(UserProfileFeatureConfigService);
+  private readonly userProfileConfigService = inject(UserProfileConfigService);
 
-  readonly networkUrl = this.userProfileFeatureConfigService.networkUrl;
+  readonly networkUrl = this.userProfileConfigService.networkUrl;
 
   myProfile(): void {
     window.open(this.myTrimbleProfileUrl, '_blank');

@@ -1078,17 +1078,10 @@ describe('CostItem', () => {
       subject.costType = costType;
       subject.costCategory = costType.costCategory;
 
-      let name = subject.labEqDatabaseName;
+      let name = subject.rateTableDatabaseName;
       expect(name).toBe("");
-      name = subject.labEqTradeName;
+      name = subject.nameFromCode;
       expect(name).toBe("");
-      name = subject.labEqPieceName;
-      expect(name).toBe("");
-      name = subject.labEqCrewName;
-      expect(name).toBe("");
-      name = subject.labEqFleetName;
-      expect(name).toBe("");
-
 
       let result = subject.recalcOnLabEqChange("hello", "");
       expect(result).toBe(false);
@@ -1122,28 +1115,28 @@ describe('CostItem', () => {
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqRateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
 
-      subject.labEqDatabaseId = "db1";
-      subject.labEqRateTableName = "Seattle";
-      subject.labEqRateTableColumnName = "Base Rates";
+      subject.rateTableDatabaseId = "db1";
+      subject.rateTableName = "Seattle";
+      subject.rateTableColumnName = "Base Rates";
       subject.code = "CARP";
       
-      name = subject.labEqDatabaseName;
+      name = subject.rateTableDatabaseName;
       expect(name).toBeTruthy();
-      name = subject.labEqCrewName;
+      name = subject.nameFromCode;
       expect(name).toBeTruthy();
  
-      subject.labEqDatabaseName = laborDatabases.find(db => db.id == "db2").name;
-      expect(subject.labEqDatabaseId).toBe("db2");
+      subject.rateTableDatabaseName = laborDatabases.find(db => db.id == "db2").name;
+      expect(subject.rateTableDatabaseId).toBe("db2");
 
       subject.rate = 88;
       done = subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
@@ -1151,19 +1144,19 @@ describe('CostItem', () => {
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqRateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
 
       costType.costCategory = CostCategory.Equipment;
-      subject.labEqDatabaseName = undefined;
-      expect(subject.labEqDatabaseId).toBeFalsy();
+      subject.rateTableDatabaseName = undefined;
+      expect(subject.rateTableDatabaseId).toBeFalsy();
 
     });
 
