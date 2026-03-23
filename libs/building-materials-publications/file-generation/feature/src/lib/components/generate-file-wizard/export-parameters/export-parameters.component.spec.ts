@@ -21,12 +21,12 @@ describe('ExportParametersComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS[2]);
+    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.reviewExportParameters);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.export-parameters-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS[2]);
+    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.reviewExportParameters);
   });
 });
