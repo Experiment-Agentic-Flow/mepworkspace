@@ -95,8 +95,7 @@
       "containsTakeoffs": "Contient des saisies"
     },
     "validationPercent": "La valeur doit être comprise entre 0.000 et 100.000",
-    "validationCostAmount": "La valeur doit être comprise entre 0,00 et {{max}}",
-    "clear": "Supprimer",
+    "validationCostAmount": "La valeur doit être comprise entre 0,00 et {{max}}",    "validationTotalExceeds100": "L'allocation totale dépasserait 100%",    "clear": "Supprimer",
     "clearValuesTooltip": "Effacer les valeurs des ventilations sélectionnées",
     "clearValuesTooltipDisabled": "Pour effacer les valeurs, sélectionnez une ou plusieurs ventilations",
     "multipleValues": "< Valeurs multiples >"

@@ -56,7 +56,6 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   const mockColumnDef = {
     getColumns: jest.fn().mockReturnValue([]),
-    setCostAmount: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -440,41 +439,6 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
   });
 
-  describe('selectedCostAllocations effect (setCostAmount on columnDefinition)', () => {
-    it('should call setCostAmount with cost from single selection', () => {
-      const allocation: CostAllocation = { id: 'ca-1', cost: 1200, wbsCostAllocations: [] } as any;
-
-      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
-      fixture.detectChanges();
-
-      expect(mockColumnDef.setCostAmount).toHaveBeenCalledWith(1200);
-    });
-
-    it('should call setCostAmount with 0 when no allocations are selected', () => {
-      fixture.componentRef.setInput('selectedCostAllocations', []);
-      fixture.detectChanges();
-
-      expect(mockColumnDef.setCostAmount).toHaveBeenCalledWith(0);
-    });
-
-    it('should call setCostAmount with 0 when multiple allocations are selected', () => {
-      fixture.componentRef.setInput('selectedCostAllocations', [
-        { id: 'ca-1', cost: 500 } as any,
-        { id: 'ca-2', cost: 300 } as any,
-      ]);
-      fixture.detectChanges();
-
-      expect(mockColumnDef.setCostAmount).toHaveBeenCalledWith(0);
-    });
-
-    it('should call setCostAmount with 0 when allocation cost is undefined', () => {
-      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as any]);
-      fixture.detectChanges();
-
-      expect(mockColumnDef.setCostAmount).toHaveBeenCalledWith(0);
-    });
-  });
-
   describe('ngAfterViewInit / refreshGrid', () => {
     it('should not throw when mepGrid is undefined', () => {
       component.mepGrid = undefined as any;
@@ -506,8 +470,10 @@ describe('CostAllocationWbsTabsComponent', () => {
         expect.any(Function),
         expect.any(Function),
         expect.any(Function),
-        expect.anything(),
-        expect.any(Function));
+        component.selectedItemKeys,
+        component.selectedCostAllocations,
+        expect.any(Function)
+      );
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -544,6 +510,14 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should have invoked gridConfig.getGridOptions during creation', () => {
       expect(mockGridConfig.getGridOptions).toHaveBeenCalled();
+    });
+
+    it('should pass selectedCostAllocations signal to gridConfig during creation', () => {
+      const call = mockGridConfig.getGridOptions.mock.calls[0];
+
+      expect(typeof call[5]).toBe('function');
+      expect(call[5]()).toEqual(component.selectedCostAllocations());
+      expect(typeof call[6]).toBe('function');
     });
   });
 
