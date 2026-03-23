@@ -134,7 +134,7 @@ export class UploadFileModalComponent implements OnInit {
     form.markAllAsTouched();
     if (form.valid) {
       const rawValue = form.getRawValue() as FileMetadata;
-      const isoDate = moment.utc(rawValue.priceEffectiveAt, 'MM/DD/YYYY').format('YYYY-MM-DD[T]HH:mm:ss[Z]');
+      const isoDate = moment.utc(rawValue.priceEffectiveAt, 'MM/DD/YYYY').format('YYYY-MM-DD HH:mm:ss[Z]');
       const metadata: FileMetadata = { ...rawValue, priceEffectiveAt: isoDate };
       this.fileProcessingFacade.saveFileMetadata(metadata);
     }

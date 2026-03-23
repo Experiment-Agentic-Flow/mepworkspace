@@ -407,7 +407,7 @@ describe('UploadFileModalComponent', () => {
       expect(mockForm.markAllAsTouched).toHaveBeenCalled();
       expect(facade.saveFileMetadata).toHaveBeenCalledWith({
         ...formValue,
-        priceEffectiveAt: '2026-01-15T00:00:00Z',
+        priceEffectiveAt: '2026-01-15 00:00:00Z',
       });
     });
   });
