@@ -1,13 +1,16 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 
+import {
+  FileGenerationEntity,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
 import { FileGenerationFacade } from './file-generation.facade';
-import { FileGenerationEntity } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { FILE_GENERATION_FEATURE_KEY, FileGenerationState, fileGenerationReducer } from './file-generation.reducer';
 
 interface TestSchema {
@@ -21,6 +24,18 @@ describe('FileGenerationFacade', () => {
     id,
     name: name || `name-${id}`,
   });
+  const publicationTypes: PublicationType[] = [
+    {
+      publicationKey: 1,
+      shortName: 'ED',
+      name: 'Electrical Distributor Price Directory',
+    },
+    {
+      publicationKey: 2,
+      shortName: 'ES',
+      name: 'Electrical Supplies Price Directory',
+    },
+  ];
 
   describe('used in NgModule', () => {
     beforeEach(() => {
@@ -111,6 +126,14 @@ describe('FileGenerationFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.fileGenerationInit());
     });
 
+    it('should dispatch loadPublicationTypes action when getPublicationTypes() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getPublicationTypes();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadPublicationTypes());
+    });
+
     it('should handle loadFileGenerationFailure action', async () => {
       store.dispatch(FileGenerationActions.loadFileGenerationFailure({ error: 'Test error' }));
 
@@ -162,6 +185,28 @@ describe('FileGenerationFacade', () => {
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
       expect(selected?.id).toBe('AAA');
+    });
+
+    it('publicationTypes$ should return publication types after loadPublicationTypesSuccess', async () => {
+      let result = await firstValueFrom(facade.publicationTypes$);
+      expect(result).toEqual([]);
+
+      store.dispatch(FileGenerationActions.loadPublicationTypesSuccess({ publicationTypes }));
+
+      result = await firstValueFrom(facade.publicationTypes$);
+      expect(result).toEqual(publicationTypes);
+    });
+
+    it('publicationTypes$ should return empty list after loadPublicationTypesFailure', async () => {
+      store.dispatch(FileGenerationActions.loadPublicationTypesSuccess({ publicationTypes }));
+
+      let result = await firstValueFrom(facade.publicationTypes$);
+      expect(result).toEqual(publicationTypes);
+
+      store.dispatch(FileGenerationActions.loadPublicationTypesFailure({ error: 'Publication type error' }));
+
+      result = await firstValueFrom(facade.publicationTypes$);
+      expect(result).toEqual([]);
     });
   });
 });

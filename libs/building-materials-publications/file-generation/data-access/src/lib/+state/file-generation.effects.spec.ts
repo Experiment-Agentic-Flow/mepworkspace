@@ -2,19 +2,47 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Observable } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
+import { FileGenerationService } from '../services/file-generation/file-generation.service';
+import { PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
 
 describe('FileGenerationEffects', () => {
   let actions$: Observable<Action>;
   let effects: FileGenerationEffects;
+  let fileGenerationService: { getPublicationTypes: jest.Mock };
+
+  const publicationTypes: PublicationType[] = [
+    {
+      publicationKey: 1,
+      shortName: 'ED',
+      name: 'Electrical Distributor Price Directory',
+    },
+    {
+      publicationKey: 2,
+      shortName: 'ES',
+      name: 'Electrical Supplies Price Directory',
+    },
+  ];
 
   beforeEach(() => {
+    fileGenerationService = {
+      getPublicationTypes: jest.fn(),
+    };
+
     TestBed.configureTestingModule({
       imports: [],
-      providers: [FileGenerationEffects, provideMockActions(() => actions$), provideMockStore()],
+      providers: [
+        FileGenerationEffects,
+        provideMockActions(() => actions$),
+        provideMockStore(),
+        {
+          provide: FileGenerationService,
+          useValue: fileGenerationService,
+        },
+      ],
     });
 
     effects = TestBed.inject(FileGenerationEffects);
@@ -52,6 +80,48 @@ describe('FileGenerationEffects', () => {
           consoleErrorSpy.mockRestore();
           done.fail('Should not error, should catch and dispatch failure action');
         },
+      });
+    });
+  });
+
+  describe('loadPublicationTypes$', () => {
+    it('should dispatch loadPublicationTypesSuccess when service call succeeds', (done) => {
+      fileGenerationService.getPublicationTypes.mockReturnValue(of(publicationTypes));
+
+      actions$ = of(FileGenerationActions.loadPublicationTypes());
+
+      effects.loadPublicationTypes$.subscribe((action) => {
+        expect(fileGenerationService.getPublicationTypes).toHaveBeenCalledTimes(1);
+        expect(action).toEqual(FileGenerationActions.loadPublicationTypesSuccess({ publicationTypes }));
+        done();
+      });
+    });
+
+    it('should dispatch loadPublicationTypesFailure with service error message', (done) => {
+      fileGenerationService.getPublicationTypes.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to load publication types' }))
+      );
+
+      actions$ = of(FileGenerationActions.loadPublicationTypes());
+
+      effects.loadPublicationTypes$.subscribe((action) => {
+        expect(action).toEqual(
+          FileGenerationActions.loadPublicationTypesFailure({ error: 'Service failed to load publication types' })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch loadPublicationTypesFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.getPublicationTypes.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.loadPublicationTypes());
+
+      effects.loadPublicationTypes$.subscribe((action) => {
+        expect(action).toEqual(
+          FileGenerationActions.loadPublicationTypesFailure({ error: 'Failed to load publication types' })
+        );
+        done();
       });
     });
   });
