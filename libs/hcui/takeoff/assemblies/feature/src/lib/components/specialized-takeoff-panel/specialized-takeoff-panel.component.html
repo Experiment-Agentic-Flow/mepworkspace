@@ -53,7 +53,11 @@
                     ></mep-takeoff-pricing-and-labor>
                     <div class="panel-bottom-spacing"></div>
                     <div class="add-assembly-button-container">
-                      <button id="addAssemblyButton" class="theme-button-primary btn-primary">
+                      <button
+                        id="addAssemblyButton"
+                        class="theme-button-primary btn-primary"
+                        [disabled]="form.controls.takeoffMeasure?.errors?.invalid"
+                      >
                         {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
                       </button>
                     </div>
