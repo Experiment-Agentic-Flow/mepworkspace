@@ -1,14 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import {
+  FILE_GENERATION_WIZARD_STEPS,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { IStepperItem } from '@trimble-oss/moduswebcomponents';
 import { DxMultiViewModule } from 'devextreme-angular';
-import { FILE_GENERATION_WIZARD_STEPS } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
-import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
 import { ExportParametersComponent } from './export-parameters/export-parameters.component';
+import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
+import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
 
 @Component({
   selector: 'mep-generate-file-wizard',
@@ -27,6 +30,10 @@ import { ExportParametersComponent } from './export-parameters/export-parameters
 })
 export class GenerateFileWizardComponent {
   private router = inject(Router);
+
+  private wizardModel: { publicationTypes: PublicationType[] } = {
+    publicationTypes: [],
+  };
   protected currentStepIndex: number = 0;
   protected stepperConfig = signal<IStepperItem[]>([
     {
@@ -67,6 +74,10 @@ export class GenerateFileWizardComponent {
 
   cancelWizard(): void {
     this.router.navigate(['/file-generation/dashboard']);
+  }
+
+  handlePublicationTypeSelected(publicationTypes: PublicationType[]): void {
+    this.wizardModel.publicationTypes = publicationTypes;
   }
 
   private markStepAsCompleted(stepIndex: number, completed: boolean): void {

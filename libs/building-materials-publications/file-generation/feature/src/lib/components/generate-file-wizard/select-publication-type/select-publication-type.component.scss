@@ -10,5 +10,14 @@
   .select-publication-type-title {
     font-size: $font-size-18;
     font-weight: $font-weight-bold;
+    margin: 0;
+  }
+
+  .select-publication-type-content {
+    .publication-types-radio-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
   }
 }

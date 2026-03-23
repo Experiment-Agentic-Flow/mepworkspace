@@ -83,3 +83,18 @@ modus-wc-stepper {
     }
   }
 }
+
+modus-wc-radio {
+  input:focus {
+    outline: none !important;
+  }
+
+  .modus-wc-input-label {
+    color: $col_neutral_gray_10;
+    margin: 0;
+  }
+
+  .modus-wc-radio:checked {
+    background-color: $col_blue;
+  }
+}
