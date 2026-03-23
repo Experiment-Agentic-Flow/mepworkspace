@@ -89,7 +89,9 @@
   "aiSymbol": {
     "LightingFixtures": "[Emergency and Exit Sign Fixtures]",
     "OutletsAndReceptacles": "[Outlets and Receptacles]",
+    "ReceptacleRecognition": "[Outlets and Receptacles]",
     "SwitchesAndSensors": "[Switches and Sensors]",
+    "SwitchRecognition": "[Switches and Sensors]",
     "MotorsAndControls": "[Motors and Controls]",
     "MotorizedAndHVACEquipment": "[Motorized and HVAC Equipment]",
     "FireAlarm": "[Fire Alarm]",

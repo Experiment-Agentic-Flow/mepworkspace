@@ -85,18 +85,18 @@ describe('transition', () => {
       };
 
       const expectedLaborRateTableFieldInfos: [ fieldDisplayName: string, fieldName: string, dataType: DataType ][] = [
-        [ "Labor Crew Name" , "costItemsByCode.Labor.labEqCrewName" , DataType.String ], 
-        [ "Labor Rate Table Database" , "costItemsByCode.Labor.labEqDatabaseName" , DataType.String ], 
-        [ "Labor Rate Table Name" , "costItemsByCode.Labor.labEqRateTableName" , DataType.String ], 
-        [ "Labor Rate Table Column" , "costItemsByCode.Labor.labEqRateTableColumnName" , DataType.String ], 
+        [ "Labor Crew Name" , "costItemsByCode.Labor.nameFromCode" , DataType.String ], 
+        [ "Labor Rate Table Database" , "costItemsByCode.Labor.rateTableDatabaseName" , DataType.String ], 
+        [ "Labor Rate Table Name" , "costItemsByCode.Labor.rateTableName" , DataType.String ], 
+        [ "Labor Rate Table Column" , "costItemsByCode.Labor.rateTableColumnName" , DataType.String ], 
       ];
 
       const expectedEquipmentRateTableFieldInfos: [ fieldDisplayName: string, fieldName: string, dataType: DataType ][] = [
         // We don't support Equip Rate Tables at all yet
-        // [ "Equipment Fleet Name" , "costItemsByCode.Equipment.labEqCrewName" , DataType.String ], 
-        // [ "Equipment Rate Table Database" , "costItemsByCode.Equipment.labEqDatabaseName" , DataType.String ], 
-        // [ "Equipment Rate Table Name" , "costItemsByCode.Equipment.labEqRateTableName" , DataType.String ], 
-        // [ "Equipment Rate Table Column" , "costItemsByCode.Equipment.labEqRateTableColumnName" , DataType.String ], 
+        // [ "Equipment Fleet Name" , "costItemsByCode.Equipment.nameFromCode" , DataType.String ], 
+        // [ "Equipment Rate Table Database" , "costItemsByCode.Equipment.rateTableDatabaseName" , DataType.String ], 
+        // [ "Equipment Rate Table Name" , "costItemsByCode.Equipment.rateTableName" , DataType.String ], 
+        // [ "Equipment Rate Table Column" , "costItemsByCode.Equipment.rateTableColumnName" , DataType.String ], 
       ];      
 
       const expectedFieldInfos: [ fieldDisplayName: string, fieldName: string, dataType: DataType ][] = [
@@ -110,7 +110,7 @@ describe('transition', () => {
         [ "Grand Unit Cost" , "totalUnitCost" , DataType.Number ], 
         [ "Gross Total" , "grossTotal" , DataType.Number ], 
         [ "Gross Unit Cost" , "grossUnitCost" , DataType.Number ], 
-        [ "Is Linked To 2DTO" , "isLinkedToCanvas" , DataType.Boolean ], 
+        [ "Is Linked To 2DTO" , "isLinkedTo2DTO" , DataType.Boolean ], 
         [ "Key Quantity Type" , "keyQuantityType" , DataType.String ], 
         [ "Last Modified On" , "lastModifiedOn" , DataType.Date ], 
         [ "Number of Passes" , "numberOfPasses" , DataType.Number ], 
@@ -391,8 +391,8 @@ describe('transition', () => {
       transition.setupFieldInfos(localEstimate);
 
       const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
-      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableName"));
-      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableColumnName"));
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableColumnName"));
 
       expect(fieldNames).toContain(rateTableNameField);
       expect(fieldNames).toContain(rateTableColumnField);
@@ -404,8 +404,8 @@ describe('transition', () => {
       transition.setupFieldInfos(localEstimate);
 
       const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
-      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableName"));
-      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableColumnName"));
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableColumnName"));
       const costCodeField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("code"));
 
       expect(fieldNames).not.toContain(rateTableNameField);
@@ -441,8 +441,8 @@ describe('transition', () => {
       transition.setupFieldInfos(localEstimate);
 
       const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
-      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableName"));
-      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("labEqRateTableColumnName"));
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableColumnName"));
       const costCodeField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("code"));
 
       expect(fieldNames).not.toContain(rateTableNameField);

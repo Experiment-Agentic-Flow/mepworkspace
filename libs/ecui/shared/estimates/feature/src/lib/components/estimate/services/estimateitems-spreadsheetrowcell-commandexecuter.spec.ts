@@ -608,7 +608,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.allowPasteToCell('codeABC', entity, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeTruthy();
 
         copied.fieldName = "costItemsByCode.labor.code";
-        expect(subject.allowPasteToCell('codeABC', entity, 'costItemsByCode.labor.labEqRateTableName', DataType.String, estimate, copied)).toBeFalsy();
+        expect(subject.allowPasteToCell('codeABC', entity, 'costItemsByCode.labor.rateTableName', DataType.String, estimate, copied)).toBeFalsy();
     });
 
 
@@ -704,10 +704,10 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         let ci = new CostItem(estimate, "123");
         let match = false;
         
-        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqDatabaseId"), "");
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("rateTableDatabaseId"), "");
         expect(match).toBeFalsy();
 
-        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqDatabaseName"), "");
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("rateTableDatabaseName"), "");
         expect(match).toBeFalsy();
 
         match = subject.allowableLabEqValue(estimate, undefined, "", "");
@@ -717,20 +717,20 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("code"), "");
         expect(match).toBeFalsy();
         
-        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableName"), "");
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("rateTableName"), "");
         expect(match).toBeFalsy();
 
-        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableColumnName"), "");
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("rateTableColumnName"), "");
         expect(match).toBeFalsy();
 
         ci.costCategory = CostCategory.Equipment;
         match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("code"), "");
         expect(match).toBeFalsy();
         
-        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableName"), "");
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("rateTableName"), "");
         expect(match).toBeFalsy();
 
-        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableColumnName"), "");
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("rateTableColumnName"), "");
         expect(match).toBeFalsy();
 
     });

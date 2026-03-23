@@ -1,5 +1,6 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -11,7 +12,7 @@ import {
   TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -40,18 +41,17 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class TakeoffOrchestratorEffects {
-  constructor(
-    private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
-    private actionsHub$: Actions<HubAction>,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
-    private takeoffOrchestratorService: TakeoffOrchestratorService,
-    private automaticFittingsFacade: AutomaticFittingsFacade,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private authenticateApi: AuthenticateApi,
-    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub: { url: string; hubName: string },
-    private store: Store<TakeoffOrchestratorPartialState>
-  ) {}
+  private actions$ = inject<Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>>(Actions as any);
+  private actionsHub$ = inject<Actions<HubAction>>(Actions as any);
+  private toastService = inject(MepToastService);
+  private translocoService = inject(TranslocoService);
+  private takeoffOrchestratorService = inject(TakeoffOrchestratorService);
+  private automaticFittingsFacade = inject(AutomaticFittingsFacade);
+  private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private authenticateApi = inject(AuthenticateApi);
+  private takeoffSagaHub = inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) as { url: string; hubName: string };
+  private store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
+  private notifyService = inject(EstimateItemUpdateNotificationsService);
 
   private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
     string,
@@ -565,10 +565,21 @@ export class TakeoffOrchestratorEffects {
 
   updateTakeoffByScaleChange$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChange),
+      ofType(DrawingsEvents.externalScaleChangeRequested),
+      tap((action) => {
+        this.store.dispatch(TakeoffOrchestratorEvents.scaleChangeInProgress(action));
+      }),
       switchMap((action) =>
         this.takeoffOrchestratorService
-          .updateTakeoffByScaleChange(action.updateByScaleChange, this.takeoffOrchestratorApi.transactionIdSignal())
+          .updateTakeoffByScaleChange(
+            {
+              estimateId: action.drawing.estimateId,
+              newScale: action.newScale,
+              drawingId: action.drawing.id,
+              scaleMultiplierRatio: action.scaleMultiplierRatio,
+            },
+            this.takeoffOrchestratorApi.transactionIdSignal()
+          )
           .pipe(
             switchMap(() => {
               return EMPTY;
@@ -577,7 +588,7 @@ export class TakeoffOrchestratorEffects {
               return of(
                 TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
                   errorMessage: error,
-                  drawingId: action.updateByScaleChange.drawingId,
+                  drawingId: action.drawing.id,
                 })
               );
             })
@@ -674,9 +685,16 @@ export class TakeoffOrchestratorEffects {
   updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
+      tap(() => {
+        this.notifyService.notifyEstimateItemUpdate();
+      }),
       mergeMap((action) => {
         return [
           AnnotationCommands.reloadAnnotationGroups(),
+          DrawingCommands.syncScaleChange({
+            drawingId: action.updateInformation.drawingId,
+            newScale: action.updateInformation.newScale,
+          }),
           TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
             drawingId: action.updateInformation.drawingId,
             newScale: action.updateInformation.newScale,
@@ -689,8 +707,11 @@ export class TakeoffOrchestratorEffects {
   updateTakeoffByScaleChangeFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed),
-      map((action) => {
-        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId: action.drawingId });
+      mergeMap((action) => {
+        return [
+          DrawingCommands.revertScaleChange({ drawingId: action.drawingId }),
+          TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId: action.drawingId }),
+        ];
       })
     )
   );

@@ -1,0 +1,103 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { AISymbol, AutocountAICategory, CreateAISymbolsRequest } from '@hcworkspace/shared/estimating/autocount/model';
+import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
+import { AISymbolService } from '../services/ai-symbol.service';
+
+describe('AISymbolService', () => {
+  let aiSymbolService: AISymbolService;
+  let httpTestingController: HttpTestingController;
+
+  const patternBaseUri = 'http://pattern.service/patternservice';
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [provideHttpClientTesting(), AISymbolService, { provide: PATTERN_BASE_URI, useValue: patternBaseUri }],
+    });
+
+    aiSymbolService = TestBed.inject(AISymbolService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+  });
+
+  describe('createAISymbols', () => {
+    it('should send a POST request to create AI symbols', () => {
+      const requestPayload: CreateAISymbolsRequest = {
+        className: 'TestSymbol',
+        category: AutocountAICategory.Communications,
+        drawingUrl: 'http://example.com/drawing',
+        bBoxes: [
+          { centerX: 10, centerY: 20, width: 30, height: 40 },
+          { centerX: 50, centerY: 60, width: 70, height: 80 },
+        ],
+      };
+
+      aiSymbolService.createAISymbols(requestPayload).subscribe((response) => {
+        expect(response).toBeUndefined();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(requestPayload);
+      req.flush(null);
+    });
+
+    it('should handle errors when creating AI symbols', () => {
+      const requestPayload: CreateAISymbolsRequest = {
+        className: 'TestSymbol',
+        category: AutocountAICategory.Communications,
+        drawingUrl: 'http://example.com/drawing',
+        bBoxes: [
+          { centerX: 10, centerY: 20, width: 30, height: 40 },
+          { centerX: 50, centerY: 60, width: 70, height: 80 },
+        ],
+      };
+
+      aiSymbolService.createAISymbols(requestPayload).subscribe(
+        () => fail('Expected an error, but got a success response'),
+        (error) => expect(error.status).toBe(500)
+      );
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('POST');
+      req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+
+  describe('loadAISymbols', () => {
+    it('should send a GET request to load AI symbols', () => {
+      const mockResponse: AISymbol[] = [
+        {
+          id: '1',
+          name: 'Symbol 1',
+          category: AutocountAICategory.Communications,
+          iconUrl: 'http://example.com/icon1',
+        },
+        { id: '2', name: 'Symbol 2', category: AutocountAICategory.FireAlarm, iconUrl: 'http://example.com/icon2' },
+      ];
+
+      aiSymbolService.loadAISymbols().subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary/list`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
+    });
+
+    it('should handle errors when loading AI symbols', () => {
+      aiSymbolService.loadAISymbols().subscribe(
+        () => fail('Expected an error, but got a success response'),
+        (error) => expect(error.status).toBe(500)
+      );
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary/list`);
+      expect(req.request.method).toBe('GET');
+      req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+});

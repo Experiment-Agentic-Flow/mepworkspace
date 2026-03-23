@@ -120,7 +120,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       }      
 
 
-      fieldName = EstimateItem.composeCostItemFieldName(ct, CostItem.nameof("labEqDatabaseName"))
+      fieldName = EstimateItem.composeCostItemFieldName(ct, CostItem.nameof("rateTableDatabaseName"))
       transLocoKey = "costItems.placeHolders.labEqDatabase";      
       if (isLaborCostType) {
         this.textLogics[fieldName] = this.laborDatabasesLogic;
@@ -138,7 +138,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       }      
 
 
-      fieldName = EstimateItem.composeCostItemFieldName(ct, CostItem.nameof("labEqRateTableName"))
+      fieldName = EstimateItem.composeCostItemFieldName(ct, CostItem.nameof("rateTableName"))
       transLocoKey = "costItems.placeHolders.labEqRateTable";      
       if (isLaborCostType) {
         this.textLogics[fieldName] = this.laborRateTablesLogic;
@@ -156,7 +156,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       }      
 
 
-      fieldName = EstimateItem.composeCostItemFieldName(ct, CostItem.nameof("labEqRateTableColumnName"))
+      fieldName = EstimateItem.composeCostItemFieldName(ct, CostItem.nameof("rateTableColumnName"))
       transLocoKey = "costItems.placeHolders.labEqRateTableColumn";      
       if (isLaborCostType) {
         this.textLogics[fieldName] = this.laborRateTableColumnsLogic;
@@ -197,11 +197,11 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     }
   }
 
-  getLabEqRateTableColumns(labEqDatabaseId: string, rateTableName: string | undefined, type: LabEqType): BaseRateColumn[] {
+  getLabEqRateTableColumns(rateTableDatabaseId: string, rateTableName: string | undefined, type: LabEqType): BaseRateColumn[] {
     const baseRateColumns: BaseRateColumn[] = [];
 
     if (type === LabEqType.Labor) {
-      const rateTables = this.laborRateTables.filter(rt => ( ! labEqDatabaseId || rt.databaseId == labEqDatabaseId) && ( ! rateTableName || rt.name === rateTableName));
+      const rateTables = this.laborRateTables.filter(rt => ( ! rateTableDatabaseId || rt.databaseId == rateTableDatabaseId) && ( ! rateTableName || rt.name === rateTableName));
 
       rateTables.forEach(rt => { 
         rt.baseRateColumns.forEach(baseRateColumn => { 
@@ -211,7 +211,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
         });
       });
     } else {
-      const rateTables = this.equipmentRateTables.filter(rt => ( ! labEqDatabaseId || rt.databaseId == labEqDatabaseId) && ( ! rateTableName || rt.name === rateTableName));
+      const rateTables = this.equipmentRateTables.filter(rt => ( ! rateTableDatabaseId || rt.databaseId == rateTableDatabaseId) && ( ! rateTableName || rt.name === rateTableName));
 
       const baseRateColumns = [];
       rateTables.forEach(rt => { 
@@ -226,13 +226,13 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     return baseRateColumns;
   }
 
-  filterByLabEqRateTableName(labEqDatabaseId: string, rateTableName: string | undefined, type: LabEqType) {
+  filterByLabEqRateTableName(rateTableDatabaseId: string, rateTableName: string | undefined, type: LabEqType) {
     if (type === LabEqType.Labor) {
-      this.laborRateTableColumns = this.getLabEqRateTableColumns(labEqDatabaseId, rateTableName, type);
+      this.laborRateTableColumns = this.getLabEqRateTableColumns(rateTableDatabaseId, rateTableName, type);
 
       this.laborRateTableColumnsSearchProvider.setItems(this.laborRateTableColumns);
     } else {
-      this.equipmentRateTableColumns = this.getLabEqRateTableColumns(labEqDatabaseId, rateTableName, type);
+      this.equipmentRateTableColumns = this.getLabEqRateTableColumns(rateTableDatabaseId, rateTableName, type);
 
       this.equipmentRateTableColumnsSearchProvider.setItems(this.equipmentRateTableColumns);
     }
@@ -432,14 +432,14 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
           const isEquipmentCostType = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
           const labEqType = isEquipmentCostType ? LabEqType.Equipment : LabEqType.Labor;          
           const isCode = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code"));
-          //const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqDatabaseName"));
-          const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableName"));
-          const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableColumnName"));
+          //const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableDatabaseName"));
+          const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableName"));
+          const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableColumnName"));
           if (isRateTable || isCode) {
-            this.filterByLabEqDatabaseId(cit.costItem.labEqDatabaseId, labEqType);
+            this.filterByLabEqDatabaseId(cit.costItem.rateTableDatabaseId, labEqType);
             searchProvider.reloadSuggestions();
           } else if (isRateTableColumn) {
-            this.filterByLabEqRateTableName (cit.costItem.labEqDatabaseId, cit.costItem.labEqRateTableName, labEqType);
+            this.filterByLabEqRateTableName (cit.costItem.rateTableDatabaseId, cit.costItem.rateTableName, labEqType);
             searchProvider.reloadSuggestions();
           }
         }
@@ -528,9 +528,9 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       const isEquipmentCostType = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
       const labEqType = isEquipmentCostType ? LabEqType.Equipment : LabEqType.Labor;          
       const isCode = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code"));
-      const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqDatabaseName"));
-      const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableName"));
-      const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableColumnName"));
+      const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableDatabaseName"));
+      const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableName"));
+      const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableColumnName"));
   
       if (isDatabase) {
         const databasesSearchProvider = isEquipmentCostType ? this.equipmentDatabasesSearchProvider : this.laborDatabasesSearchProvider;
@@ -588,9 +588,9 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     const value = searchProvider.getSelectedValue(selected);
     const isEquipmentCostType = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
     const isCode = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code"));          
-    const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqDatabaseName"));
-    const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableName"));
-    const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableColumnName"));
+    const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableDatabaseName"));
+    const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableName"));
+    const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("rateTableColumnName"));
 
     let newValue = "";
 

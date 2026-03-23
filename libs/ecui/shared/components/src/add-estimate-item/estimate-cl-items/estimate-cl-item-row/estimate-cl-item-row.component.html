@@ -6,7 +6,7 @@
   #estimateCLItem
   [ngClass]="{ highlight: isSelected }"
   >
-  @for (icon of iconNames; track icon) {
+  @for (icon of iconNames; track $index) {
     <div class="col-auto" style="height: 16px;">
       @if (showCostTypeIcons) {
         <div>
