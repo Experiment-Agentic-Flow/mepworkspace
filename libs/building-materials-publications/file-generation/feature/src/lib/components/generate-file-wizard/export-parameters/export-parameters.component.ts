@@ -12,5 +12,5 @@ import { FILE_GENERATION_WIZARD_STEPS } from '@hcworkspace/building-materials-pu
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ExportParametersComponent {
-  protected title = FILE_GENERATION_WIZARD_STEPS.reviewExportParameters.label;
+  protected title = FILE_GENERATION_WIZARD_STEPS[2];
 }
