@@ -457,6 +457,44 @@ describe('AddEstimateItemComponent', () => {
 
   });
 
+  it('should check refreshWbsItemsForCurrentOrganizeBy', () => {
+    component.costLibraries = [];
+
+    const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
+    component.costLibraries.push(costLibrary);
+    component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
+    component.selectedCostLibraryId = '1';
+    
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('code test');
+    const lowestWbsType = wbsHierarchy.wbsTypes.last();
+    const wbs = new WbsItem();
+    wbs.id = '1';
+    wbs.wbsType = lowestWbsType;
+    wbs.name = 'my name';
+    wbs.code = 'my code';
+
+    lowestWbsType.wbsItems = [wbs];
+
+    component.wbsHierarchies = [wbsHierarchy];
+    component.browsingByWbsHierarchy = wbsHierarchy;
+    
+    let itemDto = new ItemDto();
+    itemDto.libraryId = '1';
+    itemDto.id = '1';
+    itemDto.code = '0010';
+    itemDto.description = 'my description';
+    itemDto.workBreakDownIds = { [lowestWbsType.code]: '1' };
+    let bli = BrowserListItem.createFromItemDto(itemDto, '');
+
+    component.costLibraryItems = [bli];
+    component.loadedItems = true;
+
+    spyOn(component as any, 'refreshWbsItemsForCurrentOrganizeBy').and.callThrough();
+    component.organizeByWbsChanged('code test');
+    expect((component as any).refreshWbsItemsForCurrentOrganizeBy).toHaveBeenCalled();
+    expect(component.displayedItemsOrAssemblies.length).toBe(1);
+  });
+
   xit('should check else part of estimateCostLibraryChanged', () => {
 
     component.selectedCostLibraryId = '1';
