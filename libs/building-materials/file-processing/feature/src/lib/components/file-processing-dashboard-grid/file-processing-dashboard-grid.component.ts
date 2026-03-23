@@ -125,7 +125,9 @@ export class FileProcessingDashboardGridComponent {
 
     for (const status of Object.values(FileJobStatus)) {
       const count = statusCounts[status];
-      if (!count) continue;
+      if (!count) {
+        continue;
+      }
       list.append(this.buildTooltipRow(status, count));
     }
 
