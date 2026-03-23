@@ -7,7 +7,7 @@ This document provides specific guidance for working with unit tests in the MEP 
 Coverage requirements vary by project, but for the `fabui` app specifically:
 
 - **Statements**: 80%
-- **Branches**: 70% 
+- **Branches**: 70%
 - **Functions**: 80% (currently at 75%, needs to be 80%)
 - **Lines**: 80%
 
@@ -20,6 +20,7 @@ npx nx test fabui --code-coverage
 ```
 
 Coverage reports are generated in:
+
 - HTML: `testreports/fabui/coverage/index.html` (open in browser for interactive report)
 - LCOV: `testreports/fabui/coverage/lcov.info` (for integration with tools)
 - Console: Summary output in the terminal
@@ -34,6 +35,7 @@ To identify functions that are not covered by tests:
 4. Create tests for the uncovered functions
 
 Common areas that might need coverage:
+
 - Utility functions
 - Edge case handling in components
 - Error handling paths
@@ -44,12 +46,14 @@ Common areas that might need coverage:
 1. **Simple Utility Functions**: For simple utility functions like those in `basic.spec.ts`, create targeted tests that verify functionality with various inputs.
 
 2. **Component Methods**: For component methods:
+
    - Test initialization logic
    - Test event handlers
    - Test UI state changes
    - Test component interactions
 
 3. **Service Methods**: For service methods:
+
    - Test API calls (using HttpTestingController)
    - Test data transformations
    - Test error handling
@@ -76,7 +80,7 @@ describe('Utility Functions', () => {
       expect(additionalHelpers.isValidEmail('invalid')).toBe(false);
     });
   });
-  
+
   // Add tests for each utility function
 });
 ```
@@ -91,18 +95,18 @@ describe('MyComponent', () => {
     it('should load data on initialization', () => {
       const testData = [...];
       mockDataService.getData.mockReturnValue(of(testData));
-      
+
       component.initializeData();
-      
+
       expect(mockDataService.getData).toHaveBeenCalled();
       expect(component.items).toEqual(testData);
     });
-    
+
     it('should handle errors when loading data', () => {
       mockDataService.getData.mockReturnValue(throwError(() => new Error('Test error')));
-      
+
       component.initializeData();
-      
+
       expect(mockToastService.showError).toHaveBeenCalled();
       expect(component.items).toEqual([]);
     });
@@ -116,7 +120,7 @@ describe('MyComponent', () => {
 it('should update selection when item is clicked', () => {
   const item = { id: 1, name: 'Test' };
   component.onItemClick(item);
-  
+
   expect(component.selectedItem).toEqual(item);
   expect(mockSelectionService.select).toHaveBeenCalledWith(item.id);
 });
@@ -132,7 +136,7 @@ For asynchronous operations, use:
 it('should handle async operations', fakeAsync(() => {
   component.loadDataAsync();
   tick(); // Simulates passage of time
-  
+
   expect(component.isLoaded).toBeTrue();
   expect(component.data).toBeDefined();
 }));
@@ -147,7 +151,7 @@ it('should update UI when data stream emits', () => {
   const testData = { value: 'test' };
   mockDataStream.next(testData);
   fixture.detectChanges();
-  
+
   const element = fixture.nativeElement.querySelector('.data-value');
   expect(element.textContent).toContain('test');
 });
@@ -160,9 +164,9 @@ When needing to test console output:
 ```typescript
 it('should log authentication session', () => {
   const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-  
+
   component.initializeAuthSession();
-  
+
   expect(consoleSpy).toHaveBeenCalledWith('Authentication session initialized');
   consoleSpy.mockRestore();
 });
@@ -176,11 +180,11 @@ To test DOM event handling:
 it('should respond to window storage events', () => {
   const storageEvent = new StorageEvent('storage', {
     key: 'testKey',
-    newValue: 'testValue'
+    newValue: 'testValue',
   });
-  
+
   window.dispatchEvent(storageEvent);
-  
+
   expect(component.handleStorageChange).toHaveBeenCalled();
 });
 ```

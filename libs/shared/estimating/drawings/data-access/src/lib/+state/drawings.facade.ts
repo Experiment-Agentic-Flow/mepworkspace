@@ -1,7 +1,7 @@
-import { computed, Injectable, Signal, signal } from '@angular/core';
+import { computed, Injectable, Signal, signal, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -57,8 +57,6 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -79,28 +77,27 @@ import { drawingsQuery } from './drawings.selectors';
 export class DrawingsFacade {
   private readonly _isScaleChangeInProgress = signal(false);
   readonly isScaleChangeInProgress: Signal<boolean> = this._isScaleChangeInProgress.asReadonly();
+  private readonly store = inject(Store) as Store<any>;
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly trimbleConversionService = inject(TrimbleConversionService);
+  private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
+  private readonly actions$ = inject(Actions);
+  private readonly drawingsConfigService = inject(DrawingsConfigService);
 
-  constructor(
-    private readonly store: Store<any>,
-    private readonly estimatesApi: EstimatesApi,
-    private readonly featureFlagsApi: FeatureFlagsApi,
-    private readonly trimbleConversionService: TrimbleConversionService,
-    private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private readonly actions$: Actions,
-    private readonly drawingsConfigService: DrawingsConfigService
-  ) {
+  private readonly _init = (() => {
     this.actions$
       .pipe(ofType(scaleChange), delay(200), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(true));
 
     this.actions$
-      .pipe(ofType(scaleChangeSuccess), takeUntilDestroyed())
+      .pipe(ofType(DrawingCommands.syncScaleChange), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(false));
 
     this.actions$
-      .pipe(ofType(scaleChangeFailed), takeUntilDestroyed())
+      .pipe(ofType(DrawingCommands.revertScaleChange), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(false));
-  }
+  })();
 
   private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
   private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus(

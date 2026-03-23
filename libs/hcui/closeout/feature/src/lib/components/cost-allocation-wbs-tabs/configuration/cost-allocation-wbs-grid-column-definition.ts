@@ -25,6 +25,7 @@ export class CostAllocationWbsGridColumnDefinition {
 
   getColumns(): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
+      this.getSelectionColumn(),
       this.getTagNameColumn(),
       this.getAllocatedPercentageColumn(),
       this.getAllocatedCostColumn(),
@@ -32,6 +33,17 @@ export class CostAllocationWbsGridColumnDefinition {
     ];
 
     return columns;
+  }
+
+  private getSelectionColumn(): MEPColumnOptions {
+    return {
+      type: 'selection',
+      width: 40,
+      allowFiltering: false,
+      allowSorting: false,
+      allowResizing: false,
+      allowReordering: false,
+    } as MEPColumnOptions;
   }
 
   private getTagNameColumn(): MEPColumnOptions {
@@ -66,7 +78,7 @@ export class CostAllocationWbsGridColumnDefinition {
       editorOptions: {
         format: '#0.000',
         step: 0,
-        validationMessageMode: 'auto'
+        validationMessageMode: 'auto',
       },
       validationRules: [
         createRangeRule({
@@ -75,6 +87,12 @@ export class CostAllocationWbsGridColumnDefinition {
           message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationPercent`),
         }),
       ],
+      customizeText: (cellInfo: any) => {
+        if (cellInfo.value === null || cellInfo.value === undefined) {
+          return this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
+        }
+        return cellInfo.valueText;
+      },
     });
   }
 

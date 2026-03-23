@@ -19,30 +19,49 @@
   }
 
   &.active {
-    background: var(--modus-wc-color-primary-pale, #e8f4fd);
-    border-color: var(--modus-primary, #0063a3);
-
     .assembly-name {
       color: var(--modus-primary, #0063a3);
     }
   }
 
-  &.focused:not(.active) {
-    border-color: var(--modus-primary, #0063a3);
-    box-shadow: 0 0 0 1px var(--modus-primary, #0063a3);
+  &.focused {
+    border-color: transparent;
   }
 
   &.colorized {
     .color-indicator {
-      box-shadow: 0 0 0 2px var(--fab-color-surface-primary), 
-                  0 0 0 4px var(--modus-primary, #0063a3);
+      box-shadow:
+        0 0 0 2px var(--fab-color-surface-primary),
+        0 0 0 4px var(--modus-primary, #0063a3);
     }
+  }
+
+  &.highlighted {
+    animation: highlight-pulse 2s ease-out;
   }
 
   &.disabled {
     opacity: 0.5;
     cursor: default;
     pointer-events: none;
+  }
+}
+
+@keyframes highlight-pulse {
+  0% {
+    background: var(--modus-wc-color-success-pale, #e0f2e9);
+    border-color: var(--modus-wc-color-success, #1e8a44);
+    box-shadow: 0 0 0 2px rgba(30, 138, 68, 0.25);
+  }
+  60% {
+    background: var(--modus-wc-color-success-pale, #e0f2e9);
+    border-color: var(--modus-wc-color-success, #1e8a44);
+    box-shadow: 0 0 0 2px rgba(30, 138, 68, 0.15);
+  }
+  100% {
+    background: var(--fab-color-surface-primary);
+    border-color: var(--fab-color-border-default);
+    box-shadow: none;
   }
 }
 

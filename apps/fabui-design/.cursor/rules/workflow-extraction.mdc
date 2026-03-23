@@ -265,7 +265,9 @@ apps/[app-name]/docs/
 
 ---
 
-## Quality Checklist
+## Quality Checklists
+
+### Workflow Extraction Quality
 
 Before finalizing the extraction document, verify:
 
@@ -279,6 +281,18 @@ Before finalizing the extraction document, verify:
 - [ ] **Formatting:** All scenarios use gherkin code blocks
 - [ ] **Naming:** Scenario titles follow X.Y format
 - [ ] **Links:** Table of contents links work correctly
+
+### User Stories Quality
+
+- [ ] **Format:** Priority & Effort at top, Functional Summary included
+- [ ] **Grouping:** Each story = ONE distinct, shippable feature
+- [ ] **No Combining:** Related but different features are separate stories
+- [ ] **Layered:** Stories organized by implementation layer
+- [ ] **Acceptance Criteria:** Bullet format with named scenarios (not code blocks)
+- [ ] **Constraints:** Technical limitations documented
+- [ ] **Dependencies:** Prerequisites clearly stated
+- [ ] **Out of Scope:** Explicit exclusions to prevent scope creep
+- [ ] **Scannability:** Key info (priority, effort) visible at a glance
 
 ---
 
@@ -638,9 +652,16 @@ The full workflow extraction process:
 
 ---
 
+## Integration with PRD Workflow
+
+```
+Prototype → Implementation → Code Cleanup → Workflow Extraction → Gemini Gem → User Stories → PRD
+```
+
 ## References
 
 - Example extraction: `apps/fabui-design/docs/workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`
 - Example user stories: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
-- Template: `docs/templates/WORKFLOW_EXTRACTION_TEMPLATE.md`
-- Process guide: `docs/guides/WORKFLOW_EXTRACTION_PROCESS.md`
+- Workflow template: `apps/fabui-design/docs/templates/WORKFLOW_EXTRACTION_TEMPLATE.md`
+- User stories template: `apps/fabui-design/docs/templates/USER_STORIES_TEMPLATE.md`
+- Gherkin syntax guide: `apps/fabui-design/docs/guides/GHERKIN_SYNTAX_GUIDE.md`

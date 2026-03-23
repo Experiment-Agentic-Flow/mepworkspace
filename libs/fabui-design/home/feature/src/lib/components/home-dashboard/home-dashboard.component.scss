@@ -1,0 +1,128 @@
+@use 'page-header' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.page-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 1.5rem 2rem 2rem 2rem;
+  box-sizing: border-box;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.page-header {
+  @include page-header;
+}
+
+.dashboard-content {
+  margin-top: 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sections-grid {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 1.5rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 0;
+}
+
+// Loading skeleton styles
+.loading-state {
+  .metrics-skeleton {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .skeleton-card {
+    height: 4.5rem;
+    background: var(--modus-wc-color-base-100, #fff);
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    border-radius: var(--fab-radius-lg, 8px);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .sections-skeleton {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    gap: 1.5rem;
+  }
+
+  .skeleton-section {
+    height: 20rem;
+    background: var(--modus-wc-color-base-100, #fff);
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    border-radius: var(--fab-radius-lg, 8px);
+    animation: pulse 1.5s ease-in-out infinite;
+
+    &.short {
+      height: 12rem;
+    }
+  }
+
+  .skeleton-right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 1024px) {
+  .loading-state {
+    .metrics-skeleton {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+    padding-bottom: 3rem;
+  }
+
+  .sections-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .loading-state {
+    .sections-skeleton {
+      grid-template-columns: 1fr;
+    }
+
+    .metrics-skeleton {
+      grid-template-columns: 1fr;
+    }
+  }
+}
