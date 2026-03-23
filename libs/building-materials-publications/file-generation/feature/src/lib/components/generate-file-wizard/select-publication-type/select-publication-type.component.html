@@ -1,4 +1,16 @@
 <div class="select-publication-type-container">
   <h2 class="select-publication-type-title">{{ title }}</h2>
-  <div class="select-publication-type-content"></div>
+  <div class="select-publication-type-content">
+    <div class="publication-types-radio-buttons">
+      @for (publicationType of publicationTypes(); track publicationType.publicationKey) {
+        <modus-wc-radio
+          size="md"
+          name="publication-types-radio-group"
+          [aria-label]="`${publicationType.name} radio button`"
+          [label]="buildRadioButtonLabel(publicationType)"
+          (inputChange)="publicationTypeChanged(publicationType)"
+        ></modus-wc-radio>
+      }
+    </div>
+  </div>
 </div>

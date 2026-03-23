@@ -34,7 +34,9 @@
       [(selectedIndex)]="currentStepIndex"
     >
       <dxi-item>
-        <mep-select-publication-type></mep-select-publication-type>
+        <mep-select-publication-type
+          (publicationTypeSelected)="handlePublicationTypeSelected($event)"
+        ></mep-select-publication-type>
       </dxi-item>
 
       <dxi-item>
