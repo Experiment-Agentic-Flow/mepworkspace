@@ -74,15 +74,16 @@ export class BidBreakdownGridConfig {
     const labelItem = {
       column: 'description',
       showInColumn: 'description',
-      summaryType: 'custom' as const,
+      summaryType: 'sum' as const,
       name: `${summaryRowKey}Label`,
+      cssClass: 'summary-row-label',
       customizeText: () => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownGrid.totals.${summaryRowKey}`),
     };
 
     const valueItems = numericColumns.map((column) => ({
       column: column.dataField,
       showInColumn: column.dataField,
-      summaryType: 'custom' as const,
+      summaryType: 'sum' as const,
       name: `${summaryRowKey}_${column.dataField}`,
       customizeText: () => '0',
     }));
