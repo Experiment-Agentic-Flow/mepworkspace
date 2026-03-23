@@ -54,7 +54,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   unsubscribe = new Subject<void>();
   customTypeString = 'custom';
   showSpace = false;
-  showTitleInTitleBar = true;
   public searchState = new SearchState();
   public columnHeadersLogic: SortingColumnHeadersLogic<EditingUnitRow>;  
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -73,11 +72,9 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   setupTitleBarItem() {
-    if (this.showTitleInTitleBar) {
-      const title = this.translation.translate("units.title");
-      this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({name: title, id: ""});
-    }
+    const title = this.translation.translate("units.title");
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({name: title, id: ""});
   }
 
 
