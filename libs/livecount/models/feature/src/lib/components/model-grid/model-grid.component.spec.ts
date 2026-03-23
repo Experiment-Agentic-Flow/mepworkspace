@@ -485,12 +485,12 @@ describe('ModelGridComponent', () => {
       const event = <any>{
         rowType: 'data',
         key: 'test123',
-        column: { dataField: 'thumbnailPath' },
+        column: { dataField: 'activeVersion.thumbnailPath' },
         row: { data: {} },
-        data: { connectFileId: 'test123' },
+        data: { activeVersion: { connectFileId: 'test123' } },
       };
       component.onCellClick(event);
-      expect(event.column.dataField).toBe('thumbnailPath');
+      expect(event.column.dataField).toBe('activeVersion.thumbnailPath');
       expect(spy.mock.calls[0][0]).toEqual(['/quantity-takeoff']);
     });
 
@@ -507,6 +507,7 @@ describe('ModelGridComponent', () => {
       component.onCellClick(event);
       expect(event.column.dataField).toBe('name');
     });
+  });
 
   it('should trigger the Add Models modal when click button', () => {
     createComponent();
