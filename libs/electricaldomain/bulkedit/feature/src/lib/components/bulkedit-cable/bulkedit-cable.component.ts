@@ -6,7 +6,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access'
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { RowClickEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -27,9 +27,6 @@ export class BulkEditCableComponent implements OnInit {
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
-
-  // Currently selected row's cable ID
-  selectedCableId = signal<string | null>(null);
 
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
@@ -177,7 +174,9 @@ export class BulkEditCableComponent implements OnInit {
       showScrollbar: 'onHover',
     },
     width: '90%',
+    onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
+    onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
@@ -192,25 +191,52 @@ export class BulkEditCableComponent implements OnInit {
   onSelectionChanged(event: any): void {
     const keys = (event.selectedRowKeys ?? []) as string[];
     this.selectedRowKeys.set(keys);
-  }
 
-  onRowClicked(event: RowClickEvent): void {
-    if (!event.data) return;
+    // Fetch options for any newly selected rows so they're ready
+    // when the user multi-edits via another row
+    const newlySelected: string[] = (event.currentSelectedRowKeys ?? []) as string[];
 
-    const cableId = event.data.id as string;
-    const stateHash = this.computeRowStateHash(event.data);
-    const currentState = this.buildViewCableFromRow(event.data);
-
-    this.selectedCableId.set(cableId);
-
-    // Only dispatches an API call if the stateHash differs from the cached one
-    this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
+    for (const cableId of newlySelected) {
+      const rowData = this.gridDataSource().find((r) => r.id === cableId);
+      if (rowData) {
+        this.ensureRowOptionsLoaded(cableId, rowData);
+      }
+    }
   }
 
   /**
-   * Dynamically sets the dropdown dataSource for the cableTypeId column
+   * Fires on every row click.
+   * In cell-edit mode, DevExtreme suppresses onRowClick when clicking editable cells
+   * (the click is consumed by editor activation), so this only fires for non-editable cells.
+   * Editable cells are covered by onEditingStart instead.
+   */
+  onRowClick(event: any): void {
+    if (event.rowType !== 'data') return;
+
+    const cableId = event.data?.id as string;
+    if (!cableId) return;
+
+    this.ensureRowOptionsLoaded(cableId, event.data);
+  }
+
+  /**
+   * Fires whenever a cell enters edit mode — covers all editable columns
+   * (text, number, lookup).
+   */
+  onEditingStart(event: any): void {
+    const cableId = event.data?.id as string;
+    if (!cableId) return;
+
+    this.ensureRowOptionsLoaded(cableId, event.data);
+  }
+
+  /**
+   * Dynamically sets the dropdown dataSource for the cableTypeId/installationMethodId columns
    * when the editor is about to open. This ensures the lookup reflects
    * the options fetched for the specific row being edited.
+   *
+   * Note: ensureRowOptionsLoaded is already called by onEditingStart,
+   * so we don't need to call it again here.
    */
   onEditorPreparing(event: EditorPreparingEvent): void {
     if (event.parentType !== 'dataRow') return;
@@ -219,8 +245,6 @@ export class BulkEditCableComponent implements OnInit {
     if (!cableId) return;
 
     if (event.dataField === 'cableTypeId') {
-      this.ensureRowOptionsLoaded(cableId, event.row?.data);
-
       const currentCableTypeId = event.row?.data?.cableTypeId as number | null;
       const currentDisplayText = this.resolveCableTypeDisplayText(event.row?.data);
 
@@ -234,8 +258,6 @@ export class BulkEditCableComponent implements OnInit {
     }
 
     if (event.dataField === 'installationMethodId') {
-      this.ensureRowOptionsLoaded(cableId, event.row?.data);
-
       const currentInstMethodId = event.row?.data?.installationMethodId as number | null;
       const currentDisplayText = this.resolveInstallationMethodDisplayText(event.row?.data);
 
