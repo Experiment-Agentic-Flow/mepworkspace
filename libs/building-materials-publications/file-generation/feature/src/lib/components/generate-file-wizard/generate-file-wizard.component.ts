@@ -76,6 +76,14 @@ export class GenerateFileWizardComponent {
     this.router.navigate(['/file-generation/dashboard']);
   }
 
+  isNextButtonDisabled(): boolean {
+    if (this.currentStepIndex === 0) {
+      return this.wizardModel.publicationTypes.length === 0;
+    }
+
+    return true;
+  }
+
   handlePublicationTypeSelected(publicationTypes: PublicationType[]): void {
     this.wizardModel.publicationTypes = publicationTypes;
   }

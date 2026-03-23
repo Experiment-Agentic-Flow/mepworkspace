@@ -67,6 +67,24 @@ describe('GenerateFileWizardComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/file-generation/dashboard']);
   });
 
+  it('should disable next button on first step when no publication types are selected', () => {
+    expect(component.isNextButtonDisabled()).toBe(true);
+  });
+
+  it('should enable next button on first step when publication types are selected', () => {
+    component.handlePublicationTypeSelected([
+      { publicationKey: 1, shortName: 'ED', name: 'Electrical Distributor Price Directory' },
+    ]);
+
+    expect(component.isNextButtonDisabled()).toBe(false);
+  });
+
+  it('should disable next button for non-first steps', () => {
+    component.goToNextStep();
+
+    expect(component.isNextButtonDisabled()).toBe(true);
+  });
+
   it('should store selected publication types in wizard model', () => {
     const publicationTypes = [{ publicationKey: 1, shortName: 'ED', name: 'Electrical Distributor Price Directory' }];
 

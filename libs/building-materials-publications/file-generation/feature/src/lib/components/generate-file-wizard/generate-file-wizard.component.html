@@ -5,7 +5,12 @@
       <modus-wc-stepper orientation="horizontal" [steps]="stepperConfig()"></modus-wc-stepper>
     </div>
     <div class="generate-file-wizard-actions">
-      <modus-wc-button class="generate-button" variant="borderless" color="tertiary" size="md" (click)="cancelWizard()"
+      <modus-wc-button
+        class="generate-button"
+        variant="borderless"
+        color="tertiary"
+        size="md"
+        (buttonClick)="cancelWizard()"
         >Cancel</modus-wc-button
       >
       <modus-wc-button
@@ -13,11 +18,17 @@
         color="tertiary"
         variant="outlined"
         size="md"
-        (click)="goToPreviousStep()"
+        [disabled]="currentStepIndex === 0"
+        (buttonClick)="goToPreviousStep()"
       >
         <modus-wc-icon name="chevron_left" size="xs"></modus-wc-icon>Back
       </modus-wc-button>
-      <modus-wc-button class="generate-button" color="primary" size="md" (click)="goToNextStep()"
+      <modus-wc-button
+        class="generate-button"
+        color="primary"
+        size="md"
+        [disabled]="isNextButtonDisabled()"
+        (buttonClick)="goToNextStep()"
         >Next
         <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
       </modus-wc-button>
