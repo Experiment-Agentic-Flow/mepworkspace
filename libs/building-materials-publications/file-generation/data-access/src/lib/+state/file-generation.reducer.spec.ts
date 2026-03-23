@@ -1,7 +1,10 @@
 import { Action } from '@ngrx/store';
 
 import * as FileGenerationActions from './file-generation.actions';
-import { FileGenerationEntity } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  FileGenerationEntity,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 import { FileGenerationState, initialFileGenerationState, fileGenerationReducer } from './file-generation.reducer';
 
 describe('FileGeneration Reducer', () => {
@@ -9,6 +12,18 @@ describe('FileGeneration Reducer', () => {
     id,
     name: name || `name-${id}`,
   });
+  const publicationTypes: PublicationType[] = [
+    {
+      publicationKey: 1,
+      shortName: 'ED',
+      name: 'Electrical Distributor Price Directory',
+    },
+    {
+      publicationKey: 2,
+      shortName: 'ES',
+      name: 'Electrical Supplies Price Directory',
+    },
+  ];
 
   describe('valid FileGeneration actions', () => {
     it('loadFileGenerationSuccess should return the list of known FileGeneration', () => {
@@ -58,6 +73,7 @@ describe('FileGeneration Reducer', () => {
         },
         loaded: true,
         selectedId: 'PRODUCT-AAA',
+        publicationTypes,
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -77,6 +93,7 @@ describe('FileGeneration Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         error: 'Some error',
+        publicationTypes,
       };
       const action = FileGenerationActions.resetState();
 
@@ -87,6 +104,28 @@ describe('FileGeneration Reducer', () => {
       expect(result.ids.length).toBe(0);
       expect(result.selectedId).toBeUndefined();
       expect(result.error).toBeUndefined();
+    });
+
+    it('loadPublicationTypesSuccess should set publication types', () => {
+      const action = FileGenerationActions.loadPublicationTypesSuccess({ publicationTypes });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.publicationTypes).toEqual(publicationTypes);
+      expect(result.error).toBeUndefined();
+    });
+
+    it('loadPublicationTypesFailure should clear publication types and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        publicationTypes,
+      };
+      const action = FileGenerationActions.loadPublicationTypesFailure({ error: 'Unable to load publication types' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.publicationTypes).toEqual([]);
+      expect(result.error).toBe('Unable to load publication types');
     });
   });
 
