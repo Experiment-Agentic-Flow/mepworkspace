@@ -19,9 +19,23 @@
           iconColor="#8C8B96"
           itemFontSize="12px"
           iconSize="24px"
-          isCssNoBorder="true"
+          [isCssNoBorder]="true"
           >
         </bs-combo-box>
+      </div>
+    </div>
+
+    <div id="wbsCLRowLabels" class="row mb-2">
+      <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 pr-3'">
+        <div class="row justify-content-between">
+            <div class="col-auto pl-1 pr-1">{{wbsListResultsLabel}}</div>
+        </div>
+      </div>
+      <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
+        <div class="row">
+          <div class="col-3 pl-1">{{assemblyListCountLabel}}</div>
+          <div class="col-9 pr-1" style="text-align: right; text-overflow: ellipsis;">{{assemblyListResultsLabel}}</div>
+        </div>
       </div>
     </div>
 
@@ -38,7 +52,7 @@
               </twineworkspace-estimate-wbs-item-container>
             } @else {
               <twineworkspace-empty-state
-                [id]="id + '-noWbses'"
+                [id]="'assembliescontainer-noWbses'"
                 [icon]="emptyStateDataForWbsItems.icon"
                 iconWidth="154px"
                 [isHorizontal]="false"
@@ -160,7 +174,7 @@
               }
             } @else {
               <twineworkspace-empty-state
-                [id]="id + '-noassemblies'"
+                [id]="'assembliescontainer-noassemblies'"
                 [icon]="emptyStateData.icon"
                 iconWidth="154px"
                 [isHorizontal]="false"

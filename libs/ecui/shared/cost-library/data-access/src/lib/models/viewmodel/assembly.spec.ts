@@ -22,6 +22,8 @@ describe('Assembly', () => {
     expect(subject.members.length).toBe(0);
 
     let wbsItem = new WbsItem();
+    wbsItem.id = "123";
+    dto.workBreakDownIds = { wbsTypeCode: wbsItem.id };
     subject.loadFromDto(dto, [wbsItem], [ {id: "1", description: "desc1", code: "code1"}]);
     
     expect(Object.keys(dto.workBreakDownIds).length).toBe(Object.keys(subject.wbsItemsByCode).length);

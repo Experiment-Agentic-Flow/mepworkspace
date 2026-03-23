@@ -24,10 +24,6 @@ export class EstimateItemService {
     return this.client.post<string[]>(`${this.apiUriItem}/History`, value, { headers: this.getHeaders });
   }
 
-  canUnlinkAnnotation(estimateId: string, annotationId: string):Observable<boolean>{
-    return this.client.get<boolean>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}/${annotationId}`, { headers: this.getHeaders })
-  }
-
   private get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
     this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');

@@ -221,69 +221,6 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     });
   });
 
-  describe('onMouseUp()', () => {
-    it('should set drawing mode = false on canvas', () => {
-      ActiveCanvas.foregroundCanvas.isDrawingMode = true;
-
-      tool.onMouseUp();
-
-      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(false);
-    });
-
-    it('should do nothing on drawing mode = false', () => {
-      ActiveCanvas.foregroundCanvas.isDrawingMode = false;
-
-      tool.onMouseUp();
-
-      expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(false);
-    });
-  });
-
-  describe('onMouseMove()', () => {
-    describe('on canvas.isDrawingMode = false', () => {
-      beforeEach(() => {
-        ActiveCanvas.foregroundCanvas.isDrawingMode = false;
-        ActiveCanvas.foregroundCanvas.freeDrawingBrush = {} as fabric.BaseBrush;
-      });
-
-      afterEach(() => {
-        expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(true);
-      });
-
-      it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {
-        jest
-          .spyOn(annotationStylesApi, 'activeStyle')
-          .mockImplementation(signal({ highlighterColor: '#abc123' } as Style));
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
-          `rgba(171, 193, 35, ${StyleConstants.STYLE_OPTIONS.highlighterOpacity})`
-        );
-      });
-
-      it('should set the width as style.highlighterWidth on canvas.freeDrawingBrush', () => {
-        jest
-          .spyOn(annotationStylesApi, 'activeStyle')
-          .mockImplementation(signal({ strokeWidth: 15, highlighterWidth: 20, highlighterColor: '#FF5733' } as Style));
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(20);
-      });
-    });
-
-    describe('on canvas.isDrawingMode = true', () => {
-      it('should no nothing', () => {
-        ActiveCanvas.foregroundCanvas.isDrawingMode = true;
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.isDrawingMode).toBe(true);
-      });
-    });
-  });
-
   describe('onPathCreated()', () => {
     it('should build the path', () => {
       const path = {

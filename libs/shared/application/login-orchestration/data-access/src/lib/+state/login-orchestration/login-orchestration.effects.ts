@@ -50,20 +50,11 @@ export class LoginOrchestrationEffects {
         MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired,
         MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin
       ),
-      tap(
-        (
-          action: { type: string } //TODO: should be removed the console.logs
-        ) => console.log(`Authentication successful [${action.type}], checking if we should load user profile...`)
-      ),
       switchMap(() =>
         this.featureFlagsApi.flagsByGroupLoaded$.pipe(
-          filter((loaded) => {
-            console.log(`flagsByGroupLoaded: ${loaded}`);
-            return loaded;
-          }),
+          filter((loaded) => loaded),
           take(1),
           filter(() => {
-            console.log(`shouldLoadUserProfile: ${this.shouldLoadUserProfile()}`);
             return this.shouldLoadUserProfile();
           }),
           map(() => UserProfileCommands.loadUserProfile())

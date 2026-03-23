@@ -51,18 +51,18 @@
     overflow: hidden;
     min-width: 12rem;
     border-radius: var(--rounded-box);
-    background-color: var(--modus-wc-color-base-100);
+    background-color: var(--fab-color-surface-primary);
 
     & .project-details__body--menu-top {
       padding: 1rem 0.5rem;
       overflow-y: auto;
       border-radius: var(--rounded-box);
-      background: var(--modus-wc-color-base-page);
+      background: var(--fab-color-surface-page);
     }
     & .project-details__body--menu-bottom {
       padding: 0.5rem;
       border-radius: var(--rounded-box);
-      background: var(--modus-wc-color-base-page);
+      background: var(--fab-color-surface-page);
     }
   }
 
@@ -71,7 +71,7 @@
     padding: 1rem;
     overflow-y: auto;
     border-radius: var(--rounded-box);
-    background: var(--modus-wc-color-base-page);
+    background: var(--fab-color-surface-page);
   }
 
 }
