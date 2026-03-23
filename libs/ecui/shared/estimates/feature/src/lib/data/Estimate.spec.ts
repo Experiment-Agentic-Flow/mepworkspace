@@ -220,6 +220,42 @@ describe('Estimate', () => {
     expect(wbsItemsArray[0].total).toEqual(0);
   });
 
+  describe('setupEstimateItemTakeoffIndexes', () => {
+    let estimateItem1 = new EstimateItem(estimate, '1');
+    let estimateItem2 = new EstimateItem(estimate, '2');
+    let estimateItem3 = new EstimateItem(estimate, '3');
+  
+    estimateItem1.isNormalItem = true;
+    estimateItem2.isNormalItem = false;
+    estimateItem3.isNormalItem = true;
+
+    beforeEach(() => {
+      estimateItem1.takeoffIndex = 0;
+      estimateItem2.takeoffIndex = 0;
+      estimateItem3.takeoffIndex = 0;
+    });
+
+    it('update takeoffIndex when items added to estimate', () => {
+      estimate.estimateItems.clear();
+      EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem1, estimateItem2, estimateItem3]);
+      estimate.setupEstimateItemTakeoffIndexes();
+      expect(estimateItem1.takeoffIndex).toBe(1);
+      expect(estimateItem2.takeoffIndex).toBe(0);
+      expect(estimateItem3.takeoffIndex).toBe(2);
+    });
+
+    it('update takeoffIndex when items added to estimate', () => {
+      const parts = new EstimateDataSourceParts();
+      parts.estimateItems = [estimateItem1, estimateItem2, estimateItem3];
+
+      EstimateDataSource.connectEstimatePartsMongo(estimate, parts);
+      estimate.setupEstimateItemTakeoffIndexes();
+      expect(estimateItem1.takeoffIndex).toBe(1);
+      expect(estimateItem2.takeoffIndex).toBe(0);
+      expect(estimateItem3.takeoffIndex).toBe(2);
+    });    
+  });
+
   it('get/Remove Estimate Record By Type And Id', () => {
     estimate.getEstRecByTypeAndId('1', '1');
     estimate.getEstRecByTypeAndId(TypeId.TotalsPageRowItem, '1');

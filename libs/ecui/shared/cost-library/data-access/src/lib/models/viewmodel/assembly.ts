@@ -19,6 +19,8 @@ export class Assembly {
   formulaMetaData: FormulaMetaData;    
   wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
 
+  focused = false;
+
   constructor() {
     this.members = [];
     this.variables = [];
@@ -59,12 +61,13 @@ export class Assembly {
 
     this.wbsItemsByCode = {};
     let workBreakDownIds = dto.workBreakDownIds;
-    if (workBreakDownIds) {
+    if (workBreakDownIds && systemWbsItems.length) {
       Object.keys(workBreakDownIds).forEach(key => {
         const wbsid = workBreakDownIds[key];
         if (wbsid) {
           const wbsItem = systemWbsItems.find(w => w.id === wbsid);
-          this.wbsItemsByCode[key] = wbsItem;
+          if (wbsItem)
+            this.wbsItemsByCode[key] = wbsItem;
         }
       });
     }

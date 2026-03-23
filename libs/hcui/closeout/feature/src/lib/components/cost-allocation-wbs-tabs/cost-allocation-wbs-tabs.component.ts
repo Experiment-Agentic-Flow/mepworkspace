@@ -23,7 +23,12 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+  WbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -122,7 +127,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       () => this.onClearClick(),
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
-      (e) => this.onRowUpdating(e),
+      this.selectedCostAllocations,
+      (e) => this.onRowUpdating(e)
     );
   }
 
@@ -271,7 +277,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
         () => this.onClearClick(),
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
-        (e) => this.onRowUpdating(e),
+        this.selectedCostAllocations,
+        (e) => this.onRowUpdating(e)
       );
     }
   }
@@ -294,7 +301,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     this.isCreateWbsPopupVisible.set(false);
   }
 
-   onClearClick(): void {
+  onClearClick(): void {
     const tagIds = this.selectedItemKeys();
     if (!tagIds || tagIds.length === 0) return;
 

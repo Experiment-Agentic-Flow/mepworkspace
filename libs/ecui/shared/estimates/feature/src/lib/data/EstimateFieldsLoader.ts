@@ -52,6 +52,13 @@ export class EstimateFieldsLoader {
         }
     }
 
+    // this can be used for any type that can be displayed on a grid
+    static getRowNumberFieldInfo(translocoService: TranslocoService): FieldInfo {
+      const fieldInfo = FieldInfo.clone(EstimateFieldInfoTemplates.templateFieldRowNumber.fieldInfo);
+      fieldInfo.fieldDisplayName = translocoService.translate("fieldDisplayNames.rowNumber");      
+      return fieldInfo;
+    }
+
     // Build an array of fieldinfos that represent all available estimateItem fieldInfos for this estimate.  This means
     // we will iterate through all the WbsTypes and all the CostTypes and expand out from the templates.  So there will be a
     // template for the WsbItem "name" field.  We will generate fields called Minor Section Name, Major Section Name, Division Name,
@@ -61,6 +68,8 @@ export class EstimateFieldsLoader {
 
         if (templates === undefined)
             return fieldInfos;
+        
+        fieldInfos.push(EstimateFieldsLoader.getRowNumberFieldInfo(translocoService));
 
         for (const fieldTemplate of templates) {
 
@@ -114,6 +123,8 @@ export class EstimateFieldsLoader {
     static getTotalsPageRowItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[], costTypes?: object[]): FieldInfo[] {
         const fieldInfos: FieldInfo[] = [];
         const ifields = templates;
+
+        fieldInfos.push(EstimateFieldsLoader.getRowNumberFieldInfo(translocoService));
 
         if (ifields) {
             for (const ifield of ifields) {
@@ -182,6 +193,8 @@ export class EstimateFieldsLoader {
             { value: true, key: 'estimates.estimate.manageTotalsPage.compounding' },
             { value: false, key: 'estimates.estimate.manageTotalsPage.simple' }
           ];
+
+      fieldInfos.push(EstimateFieldsLoader.getRowNumberFieldInfo(translocoService));
 
       if (ifields) {
           for (const ifield of ifields) {
