@@ -37,7 +37,11 @@
           <div class="wizard-step-form__suggestions-container">
             <ul class="wizard-step-form__suggestions suggestions-title">
               <li class="wizard-step-form__suggestion" role="presentation">
-                AVAILABLE TAGS
+                @if (tagsLoading()) {
+                  <i>{{ t('wizard.steps.tags.loadingTags').toUpperCase() }}</i>
+                } @else {
+                  {{ suggestions().length > 0 ? t('wizard.steps.tags.availableTags').toUpperCase() : t('wizard.steps.tags.noAvailableTags').toUpperCase() }}
+                }
               </li>
             </ul>
             <ul class="wizard-step-form__suggestions suggestions-list" role="listbox">
@@ -52,7 +56,7 @@
                 </li>
               }
             </ul>
-            @if (tagQuery() && !suggestions().includes(tagQuery())) {
+            @if (tagQuery() && !tags().includes(tagQuery()) && !suggestions().includes(tagQuery())) {
             <ul class="wizard-step-form__suggestions suggestions-controls" role="listbox">
               <li class="wizard-step-form__suggestion" role="option">
                 <button
