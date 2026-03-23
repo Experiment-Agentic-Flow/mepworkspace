@@ -45,6 +45,8 @@ export class ProjectWizardTagsComponent {
 	});
 
 	readonly tags: WritableSignal<string[]> = signal<string[]>([]);
+  readonly tagsLoading = toSignal(this.tagsFacade.loading$, { initialValue: false });
+
 	readonly tagQuery = signal('');
 	private readonly apiTags = toSignal(this.tagsFacade.tags$, { initialValue: [] });
 	readonly suggestions = computed(() => {
