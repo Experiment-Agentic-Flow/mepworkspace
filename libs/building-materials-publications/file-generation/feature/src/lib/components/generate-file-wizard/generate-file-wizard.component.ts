@@ -3,6 +3,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core
 import { Router } from '@angular/router';
 import {
   FILE_GENERATION_WIZARD_STEPS,
+  GenerateFileWizardModel,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -31,7 +32,7 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
 export class GenerateFileWizardComponent {
   private router = inject(Router);
 
-  private wizardModel: { publicationTypes: PublicationType[] } = {
+  private wizardModel: GenerateFileWizardModel = {
     publicationTypes: [],
   };
   protected currentStepIndex: number = 0;
