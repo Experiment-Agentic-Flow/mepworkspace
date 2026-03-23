@@ -33,7 +33,7 @@
             [placeholder]="t('wizard.steps.tags.addTagPlaceholder')"
             (keydown)="onTagInputKeydown($event)"
           />
-          @if (suggestions().length > 0) {
+          @if (suggestions().length > 0 || tagQuery()) {
             <ul class="wizard-step-form__suggestions" role="listbox">
               @for (suggestion of suggestions(); track suggestion) {
                 <li class="wizard-step-form__suggestion" role="option">
@@ -44,6 +44,16 @@
                     {{ suggestion }}
                   </button>
                 </li>
+              }
+              @if (tagQuery() && !suggestions().includes(tagQuery())) {
+              <li class="wizard-step-form__suggestion" role="option">
+                <button
+                  type="button"
+                  class="wizard-step-form__suggestion-button"
+                  (click)="addTag()">
+                  {{ t('wizard.steps.tags.add') }} &quot;{{ tagQuery() }}&quot;
+                </button>
+              </li>
               }
             </ul>
           }
