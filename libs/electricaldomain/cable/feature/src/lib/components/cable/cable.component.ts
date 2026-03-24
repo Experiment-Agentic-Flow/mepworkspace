@@ -111,6 +111,7 @@ export class CableComponent {
           console.log('ProjectId:', params['projectId'], 'CableId:', params['cableId']);
           this.projectId = params['projectId'] ?? '';
           this.cableId = params['cableId'] ?? '';
+          this.store.dispatch(getCableOptions({ projectId: this.projectId, cableId: this.cableId }));
           return this.cableFacade.fetchedCable$;
         }
       ))
@@ -119,7 +120,6 @@ export class CableComponent {
           if (this.uiConfigReaderService.getUiConfig('cable.navigation.protection')?.visible && !this.noExternalNavRequired) {
             this.protectivedDeviceFacade.getCombinationOptionsForConductor(this.projectId, this.cableId);
           }
-          this.store.dispatch(getCableOptions({ projectId: this.projectId, cableId: this.cableId }));
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });
