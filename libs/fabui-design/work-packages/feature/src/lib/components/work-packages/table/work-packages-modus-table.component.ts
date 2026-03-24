@@ -24,7 +24,7 @@ import {
   MATERIAL_COLORS,
   Material,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project, Workshop, WorkArea, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
   selector: 'fabui-work-packages-modus-table',
@@ -36,6 +36,7 @@ import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fa
 })
 export class WorkPackagesModusTableComponent {
   private elementRef = inject(ElementRef);
+  private shopStructure = inject(ShopStructureService);
 
   /** Whether the table is in loading state (shows skeleton rows) */
   readonly loading = input<boolean>(false);
@@ -65,6 +66,8 @@ export class WorkPackagesModusTableComponent {
   pageSizeChange = output<number>();
   rowClick = output<WorkPackage>();
   loadMore = output<void>();
+  editClick = output<WorkPackage>();
+  deleteClick = output<WorkPackage>();
 
   // Maps for quick lookup
   projectsMap = signal<Map<string, Project>>(new Map());
@@ -225,6 +228,14 @@ export class WorkPackagesModusTableComponent {
     this.rowClick.emit(wp);
   }
 
+  onEditClick(wp: WorkPackage): void {
+    this.editClick.emit(wp);
+  }
+
+  onDeleteClick(wp: WorkPackage): void {
+    this.deleteClick.emit(wp);
+  }
+
   // Status dropdown
   toggleStatusDropdown(wpId: string, event: Event): void {
     event.stopPropagation();
@@ -258,7 +269,7 @@ export class WorkPackagesModusTableComponent {
   }
 
   getWorkArea(slug: string): WorkArea | undefined {
-    return DEFAULT_WORK_AREAS.find((wa) => wa.slug === slug);
+    return this.shopStructure.getWorkAreaBySlug(slug);
   }
 
   getStatusConfig(status: WorkPackageStatus) {

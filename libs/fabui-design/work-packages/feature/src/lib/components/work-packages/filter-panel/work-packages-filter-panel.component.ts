@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, effect, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -13,8 +13,9 @@ import {
   Material,
   STATUS_CONFIG,
   AVAILABLE_TAGS,
+  ShopStructureService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
   selector: 'fabui-work-packages-filter-panel',
@@ -32,6 +33,8 @@ import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fa
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesFilterPanelComponent {
+  private shopStructure = inject(ShopStructureService);
+
   filter = input<WorkPackageFilter>({});
   projects = input<Project[]>([]);
   workshops = input<Workshop[]>([]);
@@ -51,7 +54,9 @@ export class WorkPackagesFilterPanelComponent {
 
   materialOptions: Material[] = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
   tagOptions = AVAILABLE_TAGS;
-  workAreaOptions: WorkArea[] = DEFAULT_WORK_AREAS;
+  get workAreaOptions(): WorkArea[] {
+    return this.shopStructure.allWorkAreas();
+  }
 
   // Local state for checkboxes
   selectedStatuses = signal<Set<WorkPackageStatus>>(new Set());

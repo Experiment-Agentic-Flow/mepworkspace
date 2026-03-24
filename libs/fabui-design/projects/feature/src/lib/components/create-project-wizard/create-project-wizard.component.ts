@@ -313,6 +313,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
     // Subscribe to project update success -- navigate to projects list
     this.dataAccessFacade.updateProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
+      this.isDiscardingChanges = true;
       this.router.navigate(['/projects'], {
         state: { scrollToProjectId: project.id },
       });

@@ -9,6 +9,7 @@ import {
   input,
   DestroyRef,
   ViewChild,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -23,7 +24,7 @@ import { WorkPackage, WorkPackageStatus, Material } from '@hcworkspace/fabui-des
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
-import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
+import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';
@@ -52,6 +53,7 @@ const TOOLBAR_WIDTH = 48;
     ReleaseToShopModalComponent,
     WorkPackagesToolbarPanelComponent,
     WorkPackageCreateDropdownComponent,
+    ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
   ],
@@ -61,6 +63,10 @@ const TOOLBAR_WIDTH = 48;
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
   @ViewChild(WorkPackagesModusTableComponent) private wpTable?: WorkPackagesModusTableComponent;
+  private boardRef = viewChild(WorkPackagesBoardComponent);
+
+  readonly canScrollBoardLeft = computed(() => this.boardRef()?.canScrollLeft() ?? false);
+  readonly canScrollBoardRight = computed(() => this.boardRef()?.canScrollRight() ?? false);
 
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
@@ -122,8 +128,13 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   selectedCount = computed(() => this.selectedIds().size);
   hasSelection = computed(() => this.selectedIds().size > 0);
 
-  // Create dropdown state
+  // Create/edit dropdown state
   showCreateDropdown = signal(false);
+  editingWorkPackage = signal<WorkPackage | null>(null);
+
+  // Delete confirmation
+  showDeleteModal = signal(false);
+  deleteTarget = signal<WorkPackage | null>(null);
 
   // Bulk action modals
   showReleaseModal = signal(false);
@@ -244,10 +255,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
-  // Computed: Work packages filtered for board/Prioritize view (only released to shop)
-  boardWorkPackages = computed(() => {
-    return this.workPackages().filter((wp) => wp.isReleasedToShop);
-  });
+  /** Board uses ALL released WPs from the service signal — always in sync, no pagination */
+  boardWorkPackages = computed(() =>
+    this.workPackagesService.workPackages().filter((wp) => wp.isReleasedToShop)
+  );
 
   // ============================================
   // VIEW MODE
@@ -261,6 +272,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   toggleFilterPanel(): void {
     this.isFilterPanelOpen.update((open) => !open);
+  }
+
+  scrollBoard(direction: 'left' | 'right'): void {
+    this.boardRef()?.scrollBoard(direction);
   }
 
   // ============================================
@@ -509,11 +524,74 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   onCreateWorkPackage(): void {
+    this.editingWorkPackage.set(null);
     this.showCreateDropdown.update((v) => !v);
   }
 
   onCreateDropdownCancelled(): void {
     this.showCreateDropdown.set(false);
+    this.editingWorkPackage.set(null);
+  }
+
+  // ============================================
+  // EDIT / DELETE
+  // ============================================
+
+  onEditWorkPackage(wp: WorkPackage): void {
+    this.showCreateDropdown.set(false);
+    this.editingWorkPackage.set(wp);
+    this.showCreateDropdown.set(true);
+  }
+
+  onWorkPackageUpdated(event: { id: string; data: CreateWorkPackageFormData }): void {
+    this.workPackagesService
+      .updateWorkPackage(event.id, {
+        name: event.data.name,
+        status: event.data.status,
+        dueDate: event.data.dueDate,
+        description: event.data.description,
+        tags: event.data.tags,
+        workshopSlug: event.data.workshopSlug,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        this.showCreateDropdown.set(false);
+        this.editingWorkPackage.set(null);
+        this.loadWorkPackages();
+
+        if (updated) {
+          this.toastService.success(`Work package "${updated.name}" updated`);
+        }
+      });
+  }
+
+  onDeleteWorkPackage(wp: WorkPackage): void {
+    this.deleteTarget.set(wp);
+    this.showDeleteModal.set(true);
+  }
+
+  onConfirmDelete(): void {
+    const wp = this.deleteTarget();
+    if (!wp) return;
+
+    this.workPackagesService
+      .deleteWorkPackage(wp.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((success) => {
+        this.showDeleteModal.set(false);
+        this.deleteTarget.set(null);
+
+        if (success) {
+          this.workPackages.update((existing) => existing.filter((p) => p.id !== wp.id));
+          this.totalCount.update((n) => n - 1);
+          this.toastService.success(`Work package "${wp.name}" deleted`);
+        }
+      });
+  }
+
+  onCancelDelete(): void {
+    this.showDeleteModal.set(false);
+    this.deleteTarget.set(null);
   }
 
   onWorkPackageCreated(formData: CreateWorkPackageFormData): void {

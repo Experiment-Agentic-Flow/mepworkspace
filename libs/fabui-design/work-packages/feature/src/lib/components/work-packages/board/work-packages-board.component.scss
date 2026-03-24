@@ -1,16 +1,133 @@
 // Work Packages Board styles - uses CSS custom properties from Modus theme
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   overflow: hidden;
+}
+
+.workshop-selector {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem 0;
+  border-bottom: 1px solid var(--fab-color-border-default);
+  background-color: var(--fab-color-surface-primary);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.workshop-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: var(--modus-wc-font-size-sm);
+  font-weight: 500;
+  color: var(--fab-color-text-secondary);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 150ms ease-out;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--fab-color-text-primary);
+    background-color: var(--fab-color-surface-secondary);
+  }
+
+  &.active {
+    color: var(--modus-wc-color-primary);
+    border-bottom-color: var(--modus-wc-color-primary);
+    font-weight: 600;
+  }
+}
+
+.workshop-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.workshop-area-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.375rem;
+  border-radius: var(--fab-radius-full);
+  font-size: var(--modus-wc-font-size-xs);
+  font-weight: 600;
+  background-color: var(--fab-color-surface-secondary);
+  color: var(--fab-color-text-secondary);
+
+  .active & {
+    background-color: var(--modus-wc-color-primary-pale);
+    color: var(--modus-wc-color-primary);
+  }
+}
+
+.board-scroll-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.board-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-full);
+  background-color: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-secondary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    opacity 200ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:hover {
+    background-color: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-primary);
+  }
+
+  &:active {
+    transform: translateY(-50%) scale(0.94);
+  }
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.board-scroll-left {
+    left: 0.25rem;
+  }
+
+  &.board-scroll-right {
+    right: 0.25rem;
+  }
 }
 
 .board-container {
   display: flex;
   gap: 1rem;
   padding: 1rem;
-  height: 100%;
+  flex: 1;
   overflow-x: auto;
   overflow-y: hidden;
   color: var(--fab-color-text-primary);
@@ -25,6 +142,15 @@
   background-color: var(--fab-color-surface-secondary);
   border-radius: var(--fab-radius-lg);
   overflow: hidden;
+  transition:
+    min-width 200ms ease-out,
+    max-width 200ms ease-out;
+
+  &.collapsed {
+    min-width: 48px;
+    max-width: 48px;
+    cursor: pointer;
+  }
 
   &.unassigned-column {
     background-color: var(--modus-wc-color-danger-pale, #fdecea);
@@ -35,6 +161,10 @@
       h3 {
         color: var(--modus-wc-color-error);
       }
+    }
+
+    &.collapsed .collapsed-strip-name {
+      color: var(--modus-wc-color-error);
     }
   }
 }
@@ -58,6 +188,71 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.column-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+.column-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--fab-radius-sm);
+  background: none;
+  color: var(--fab-color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:hover {
+    background-color: var(--fab-color-surface-primary);
+    color: var(--fab-color-text-primary);
+  }
+}
+
+.collapsed-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.25rem;
+  height: 100%;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--fab-color-surface-tertiary);
+  }
+}
+
+.collapsed-strip-color {
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.collapsed-strip-name {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: var(--modus-wc-font-size-xs);
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-height: 0;
 }
 
 .auto-assign-btn {
@@ -154,6 +349,35 @@
 .cdk-drop-list-dragging fabui-work-package-card:not(.cdk-drag-placeholder) {
   transition: transform var(--fab-motion-duration-slow, 300ms)
     var(--fab-motion-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.column-color-bar {
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.empty-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 3rem;
+  text-align: center;
+  color: var(--fab-color-text-secondary);
+
+  p {
+    margin: 0.75rem 0 0.25rem;
+    font-size: var(--modus-wc-font-size-sm);
+    font-weight: 500;
+  }
+
+  span {
+    font-size: var(--modus-wc-font-size-xs);
+    opacity: 0.8;
+  }
 }
 
 // Dark mode handled automatically via --fab-* global variables

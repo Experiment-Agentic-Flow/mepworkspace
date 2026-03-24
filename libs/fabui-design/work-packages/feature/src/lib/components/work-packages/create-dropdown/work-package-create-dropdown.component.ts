@@ -24,6 +24,7 @@ import {
   ModusWcSelectComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
+  WorkPackage,
   WorkPackageStatus,
   AVAILABLE_TAGS,
   STATUS_CONFIG,
@@ -87,9 +88,18 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
   readonly trimbleConnectProjectId = input<string | undefined>();
 
+  /** 'create' for new WP, 'edit' to pre-populate with existing data */
+  readonly mode = input<'create' | 'edit'>('create');
+
+  /** Existing work package to edit (required when mode is 'edit') */
+  readonly workPackage = input<WorkPackage | null>(null);
+
   readonly created = output<CreateWorkPackageFormData>();
   readonly createdFor3D = output<CreatedFor3DEvent>();
+  readonly updated = output<{ id: string; data: CreateWorkPackageFormData }>();
   readonly cancelled = output<void>();
+
+  readonly isEditMode = computed(() => this.mode() === 'edit');
 
   // Two-step view: form -> modelSelect
   readonly viewStep = signal<'form' | 'modelSelect'>('form');
@@ -104,7 +114,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     { label: 'Select a project', value: '', disabled: true },
     ...this.tcProjects().map((p) => ({ label: p.name, value: p.id })),
   ]);
-  readonly showProjectSelector = computed(() => !this.projectId());
+  readonly showProjectSelector = computed(() => !this.projectId() && !this.isEditMode());
 
   // Prefix + Number
   readonly prefix = signal('WP');
@@ -236,9 +246,13 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
       this.selectedProjectId.set(this.projectId()!);
     }
 
-    // Auto-increment: scan existing WPs for the next available number
-    const { next, padding } = this.wpService.getNextPackageNumber(this.prefix());
-    this.numberSuffix.set(String(next).padStart(padding, '0'));
+    if (this.isEditMode() && this.workPackage()) {
+      this.initFromWorkPackage(this.workPackage()!);
+    } else {
+      // Auto-increment: scan existing WPs for the next available number
+      const { next, padding } = this.wpService.getNextPackageNumber(this.prefix());
+      this.numberSuffix.set(String(next).padStart(padding, '0'));
+    }
 
     // Load Trimble Connect projects
     this.loadingProjects.set(true);
@@ -459,7 +473,14 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
 
   onCreate(): void {
     if (!this.isValid()) return;
-    this.created.emit(this.buildFormData());
+
+    if (this.isEditMode()) {
+      const wp = this.workPackage();
+      if (!wp) return;
+      this.updated.emit({ id: wp.id, data: this.buildFormData() });
+    } else {
+      this.created.emit(this.buildFormData());
+    }
   }
 
   onCreateIn3DViewer(): void {
@@ -478,6 +499,33 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
       modelId: model.id,
       modelName: model.nm || 'Unknown',
     });
+  }
+
+  private initFromWorkPackage(wp: WorkPackage): void {
+    // Parse prefix and number from the WP name (e.g. "WP-001" -> prefix "WP", number "001")
+    const dashIdx = wp.name.lastIndexOf('-');
+    if (dashIdx > 0) {
+      this.prefix.set(wp.name.substring(0, dashIdx));
+      this.numberSuffix.set(wp.name.substring(dashIdx + 1));
+    } else {
+      this.prefix.set(wp.name);
+      this.numberSuffix.set('');
+    }
+
+    this.selectedProjectId.set(wp.projectId);
+    this.status.set(wp.status);
+    this.description.set(wp.description || '');
+    this.tags.set([...(wp.tags || [])]);
+
+    if (wp.dueDate) {
+      const d = new Date(wp.dueDate);
+      this.dueDate.set(d.toISOString().split('T')[0]);
+    }
+
+    const primaryWorkshop = wp.workshopAssignments?.[0]?.workshopSlug;
+    if (primaryWorkshop) {
+      this.workshopSlug.set(primaryWorkshop);
+    }
   }
 
   onCancel(): void {
