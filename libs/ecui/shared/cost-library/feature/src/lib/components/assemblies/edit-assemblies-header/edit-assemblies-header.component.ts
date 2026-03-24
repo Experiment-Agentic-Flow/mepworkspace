@@ -57,7 +57,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   imageId: string;
 
   @Output() assemblyNameError = new EventEmitter<boolean>();
-  @Output() assemblyData = new EventEmitter<Assembly>();
+  @Output() assemblyChanged = new EventEmitter<Assembly>();
   @Output() assemblyToggle = new EventEmitter<AssemblyToggleItem>();
   @Output() itemsLoaded = new EventEmitter<{ showLoader: boolean; isImageUploaded: boolean }>();
 
@@ -98,7 +98,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(createdAssembly => {
       if (createdAssembly) {
         this.assembly.id = createdAssembly.id;
-        this.assemblyData.emit(this.assembly);
+        this.assemblyChanged.emit(this.assembly);
       }
     });
 
@@ -251,7 +251,10 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     if (this.assembly.isNewAssembly && this.assemblyNameLogic.hasValue) {
       this.assembly.description = this.assemblyNameLogic.value;
       this.assembly.libraryId = this.library.id;
-      this.assembly.wbsItemsByCode = {};
+      if (!this.assembly.wbsItemsByCode) {
+        this.assembly.wbsItemsByCode = {};
+      }
+
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     } else {
       this.updateAssembly();
@@ -298,7 +301,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
     if (patch.items.length > 0) {
       this.assembliesFacade.updateAssembly(this.assembly.id, patch);
-      this.assemblyData.emit(this.assembly);
+      this.assemblyChanged.emit(this.assembly);
     }
   }
 
