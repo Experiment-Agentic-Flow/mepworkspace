@@ -2016,10 +2016,53 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
+  it('should leave separator text and tooltips unchanged for both estimate toolbars', () => {
+    component.updateToolbarButtonTooltips(undefined);
+
+    const spreadsheetSeparators = component.toolbarItems.filter((item) => item.isSeparator());
+    expect(spreadsheetSeparators.every((item) => item.toolTip === '')).toBeTrue();
+
+    component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
+
+    const panelSeparator = component.panelToolbarHelper.items.find((item) => item.isSeparator());
+    expect(panelSeparator).toBeDefined();
+    expect(panelSeparator.caption).toBeUndefined();
+    expect(panelSeparator.panelTitle).toBeUndefined();
+  });
+
+  it('createPanelToolbarItems should return expected panel toolbar items', () => {
+    const items = component.createPanelToolbarItems();
+
+    expect(items.length).toBe(8);
+    expect(items[0].name).toBe('main-separator');
+    expect(items[0].isSeparator()).toBeTrue();
+
+    const actionableItems = items.slice(1);
+    expect(actionableItems.map((item) => item.name)).toEqual([
+      PtbItemNames.estimateInfo,
+      PtbItemNames.estimateWbs,
+      PtbItemNames.groupSort,
+      PtbItemNames.filter,
+      PtbItemNames.takeoffCalculator,
+      PtbItemNames.changeHistory,
+      PtbItemNames.alternate,
+    ]);
+    expect(actionableItems.map((item) => item.caption)).toEqual([
+      'Estimate Info',
+      'Estimate WBS',
+      'Group / Sort',
+      'Filter',
+      'Takeoff Calculator',
+      'History of Changes',
+      'Alternate',
+    ]);
+    expect(actionableItems.every((item) => item.isSvgIcon)).toBeTrue();
+  });
+
   it('toolbarItems should contain expected items and separators', () => {
     const items = component.toolbarItems;
-    const separators = items.filter(i => i.isSeparator);
-    const nonSeparators = items.filter(i => !i.isSeparator);
+    const separators = items.filter(i => i.isSeparator());
+    const nonSeparators = items.filter(i => !i.isSeparator());
 
     expect(separators.length).toBe(4);
 
@@ -2090,9 +2133,9 @@ describe('EstimateComponent', () => {
     //test init choose crew dialog
     component.gridCellDblClicked({"event": new MouseEvent("dblclick"), "rowIndex": 0, "columnIndex": laborColIndex});
     expect(item.costItemsByCode["Labor"].code).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableDatabaseId).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableName).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableColumnName).toBeFalsy();
 
     // TODO: Fix ChooseCrewComponent state set up
     //set up the selections in the ChooseCrew dialog
@@ -2103,9 +2146,9 @@ describe('EstimateComponent', () => {
 
     // component.assignChosenCrew();
     // expect(item.costItemsByCode["Labor"].code).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableDatabaseId).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableName).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableColumnName).toBeTruthy();
   });
   
   it('should display updated sorting chips when the selected wbs view name is updated', () => {

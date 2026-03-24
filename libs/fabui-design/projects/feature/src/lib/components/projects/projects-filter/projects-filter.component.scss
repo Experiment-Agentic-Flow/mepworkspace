@@ -23,11 +23,11 @@
   .view-toggle-group {
     display: flex;
     align-items: center;
-    
+
     // Hide completely until ready to prevent any visual flicker
     opacity: 0;
     visibility: hidden;
-    
+
     // Show once ready with smooth fade-in
     &.transitions-enabled {
       opacity: 1;
@@ -70,7 +70,7 @@
   padding: 1.5rem 2rem;
   margin: 0;
   animation: slideDown 0.2s ease-out;
-  
+
   @keyframes slideDown {
     from {
       opacity: 0;

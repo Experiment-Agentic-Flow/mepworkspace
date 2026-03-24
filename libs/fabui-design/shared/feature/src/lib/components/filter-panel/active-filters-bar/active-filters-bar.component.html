@@ -8,21 +8,28 @@
         <span class="filter-section-indicator">●</span>
       }
     </div>
-    
+
     <div class="header-actions" [class.has-actions]="activeChips().length > 0">
       <modus-wc-button
         variant="text"
         color="primary"
         size="sm"
         [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'"
-        (buttonClick)="onClearAll(); $event.stopPropagation()">
+        (buttonClick)="onClearAll(); $event.stopPropagation()"
+      >
         Clear All
       </modus-wc-button>
-      
-      <modus-wc-icon [name]="isExpanded() ? 'expand_less' : 'expand_more'" decorative size="sm" class="expand-icon" [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'"></modus-wc-icon>
+
+      <modus-wc-icon
+        [name]="isExpanded() ? 'expand_less' : 'expand_more'"
+        decorative
+        size="sm"
+        class="expand-icon"
+        [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'"
+      ></modus-wc-icon>
     </div>
   </div>
-  
+
   <!-- Accordion Content - Expandable -->
   @if (isExpanded() && activeChips().length > 0) {
     <div class="accordion-content">
@@ -33,7 +40,8 @@
             [showRemove]="true"
             size="sm"
             variant="filled"
-            (chipRemove)="onChipRemove(chip)">
+            (chipRemove)="onChipRemove(chip)"
+          >
           </modus-wc-chip>
         }
       </div>

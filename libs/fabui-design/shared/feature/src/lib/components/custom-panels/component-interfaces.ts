@@ -51,9 +51,16 @@ export interface FloatingToolbarItem {
   badge?: number; // Optional badge count indicator
 }
 
-export type ToolbarPosition = 'top-left' | 'top-center' | 'top-right' | 
-                               'bottom-left' | 'bottom-center' | 'bottom-right' |
-                               'left-center' | 'right-center' | 'custom';
+export type ToolbarPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right'
+  | 'left-center'
+  | 'right-center'
+  | 'custom';
 
 export type ToolbarOrientation = 'horizontal' | 'vertical';
 

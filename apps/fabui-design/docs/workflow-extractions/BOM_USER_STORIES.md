@@ -30,6 +30,7 @@
 **So that** I can review the bill of materials for the project
 
 **Acceptance Criteria:**
+
 - [ ] When I click the "BOM" button in the toolbar, the BOM panel opens on the right side of the screen
 - [ ] The panel displays a data grid with BOM items
 - [ ] The panel shows a summary bar with total items, quantity, and weight
@@ -46,6 +47,7 @@
 **So that** I can understand what materials are included in the project
 
 **Acceptance Criteria:**
+
 - [ ] Each row displays: Part Number, Name, Category, Quantity, Size, Length, Weight, Total Weight, Work Package, Status
 - [ ] All values are clearly readable and properly formatted
 - [ ] Missing values display as "-" or appropriate placeholder
@@ -61,6 +63,7 @@
 **So that** I can quickly understand quantities, weights, and other totals without manual calculation
 
 **Acceptance Criteria:**
+
 - [ ] Column headers display sum totals for: Quantity, Weight, Total Weight, Length
 - [ ] Summary values are formatted with appropriate units (kg, m, etc.)
 - [ ] Summary values update automatically when data is filtered (via search or Filter Panel)
@@ -81,6 +84,7 @@
 **So that** I can quickly find items by part number, name, or other attributes
 
 **Acceptance Criteria:**
+
 - [ ] Search input field is available in the toolbar
 - [ ] When I type text, the grid filters to show only matching items
 - [ ] Search matches: Part Number, Name, Family Name, Work Package Name, Spool Name, Material
@@ -100,6 +104,7 @@
 **So that** I can organize and review items in logical groupings
 
 **Acceptance Criteria:**
+
 - [ ] I can drag a column header to the group panel area to create grouping
 - [ ] When I drag a column, items are grouped by that column
 - [ ] A group chip appears in the group panel showing the grouped column name
@@ -119,6 +124,7 @@
 **So that** I can organize items in the order most useful for my review
 
 **Acceptance Criteria:**
+
 - [ ] Clicking a column header sorts by that column in ascending order
 - [ ] Clicking again sorts in descending order
 - [ ] Clicking a third time removes the sort
@@ -138,6 +144,7 @@
 **So that** I can perform actions on specific items (create assemblies, export, etc.)
 
 **Acceptance Criteria:**
+
 - [ ] I can select a single item by clicking its row or checkbox
 - [ ] I can select multiple items by clicking individual checkboxes
 - [ ] I can select all visible items using the header checkbox
@@ -159,6 +166,7 @@
 **So that** I can focus on the information most relevant to my workflow
 
 **Acceptance Criteria:**
+
 - [ ] Column Chooser button opens a modal with all available columns
 - [ ] I can hide columns by dragging them from visible to hidden section
 - [ ] I can show hidden columns by dragging them from hidden to visible section
@@ -179,6 +187,7 @@
 **So that** I can visually verify which items in the BOM correspond to elements in the 3D model
 
 **Acceptance Criteria:**
+
 - [ ] When Link to 3D is enabled and I select BOM items, corresponding elements highlight in the 3D viewer
 - [ ] When Link to 3D is enabled and I select elements in the 3D viewer, corresponding BOM items are selected
 - [ ] Viewer selection count badge updates when items are selected
@@ -198,6 +207,7 @@
 **So that** I can adjust the balance between viewing the BOM and the 3D model
 
 **Acceptance Criteria:**
+
 - [ ] Resize handle is visible on the left edge of the panel
 - [ ] Cursor changes to resize indicator when hovering over the handle
 - [ ] I can drag to resize the panel width
@@ -216,6 +226,7 @@
 **So that** I can view the BOM on a second monitor while working with the 3D model
 
 **Acceptance Criteria:**
+
 - [ ] Detach button opens the BOM panel in a new browser window
 - [ ] New window displays BOM panel in full-page mode
 - [ ] Original panel closes in the main viewer
@@ -236,6 +247,7 @@
 **So that** I can share BOM information with stakeholders or use it in external tools
 
 **Acceptance Criteria:**
+
 - [ ] Export button is available in the toolbar
 - [ ] When clicked, a CSV file is generated with currently displayed (filtered) BOM data
 - [ ] File downloads to the user's device
@@ -256,6 +268,7 @@
 **So that** I can maximize the grid viewing area when additional options aren't needed
 
 **Acceptance Criteria:**
+
 - [ ] Toolbar uses an accordion pattern with search input always visible
 - [ ] When collapsed, only the search input is visible
 - [ ] When expanded, I can see: Data Load Size selector, Sync Select toggle, Column Chooser button, and Export button
@@ -272,6 +285,7 @@
 **So that** I don't have to reconfigure filters, grouping, and column settings each time
 
 **Acceptance Criteria:**
+
 - [ ] Applied filters (from Filter Panel) are restored when I reopen the panel after page refresh
 - [ ] Search term is restored
 - [ ] Grouping configuration is restored
@@ -291,6 +305,7 @@
 **So that** I understand the current state of the data and can take action if something goes wrong
 
 **Acceptance Criteria:**
+
 - [ ] Loading indicator with "Loading BOM data..." message is displayed while data is being fetched
 - [ ] Error state with error icon and message is displayed if data fails to load
 - [ ] "Retry" button is available in error state to attempt reloading
@@ -303,34 +318,36 @@
 
 ## Summary
 
-| # | User Story | Persona | Priority | Scenarios |
-|---|------------|---------|----------|-----------|
-| US-1 | View BOM Panel | Project Manager | High | 1 |
-| US-2 | View BOM Item Details | Project Manager | High | 1 |
-| US-3 | View Column Summary Statistics | Project Manager | High | 2 |
-| US-4 | Search BOM Items | Project Manager | High | 2 |
-| US-5 | Group BOM Items | Project Manager | Medium | 4 |
-| US-6 | Sort BOM Items | Project Manager | Medium | 3 |
-| US-7 | Select BOM Items | Project Manager | High | 7 |
-| US-8 | Configure Columns | Project Manager | Medium | 6 |
-| US-9 | Sync with 3D Viewer | VDC Designer | High | 4 |
-| US-10 | Resize Panel | Project Manager | Medium | 1 |
-| US-11 | Detach Panel | Project Manager | Low | 5 |
-| US-12 | Export BOM Data | Project Manager | High | 1 |
-| US-13 | Toolbar Accordion | Project Manager | Low | 2 |
-| US-14 | Persist Panel State | Project Manager | Medium | 2 |
-| US-15 | Handle Loading States | Project Manager | High | 4 |
-| **Total** | | | | **45** |
+| #         | User Story                     | Persona         | Priority | Scenarios |
+| --------- | ------------------------------ | --------------- | -------- | --------- |
+| US-1      | View BOM Panel                 | Project Manager | High     | 1         |
+| US-2      | View BOM Item Details          | Project Manager | High     | 1         |
+| US-3      | View Column Summary Statistics | Project Manager | High     | 2         |
+| US-4      | Search BOM Items               | Project Manager | High     | 2         |
+| US-5      | Group BOM Items                | Project Manager | Medium   | 4         |
+| US-6      | Sort BOM Items                 | Project Manager | Medium   | 3         |
+| US-7      | Select BOM Items               | Project Manager | High     | 7         |
+| US-8      | Configure Columns              | Project Manager | Medium   | 6         |
+| US-9      | Sync with 3D Viewer            | VDC Designer    | High     | 4         |
+| US-10     | Resize Panel                   | Project Manager | Medium   | 1         |
+| US-11     | Detach Panel                   | Project Manager | Low      | 5         |
+| US-12     | Export BOM Data                | Project Manager | High     | 1         |
+| US-13     | Toolbar Accordion              | Project Manager | Low      | 2         |
+| US-14     | Persist Panel State            | Project Manager | Medium   | 2         |
+| US-15     | Handle Loading States          | Project Manager | High     | 4         |
+| **Total** |                                |                 |          | **45**    |
 
 ---
 
 ## Personas
 
 ### Project Manager
+
 - **Primary Goals:** Review BOM, organize materials, export data
 - **Key Features:** Viewing, summary statistics, searching, grouping, selection, export
 
 ### VDC Designer
+
 - **Primary Goals:** Verify BOM against 3D model, understand spatial relationships
 - **Key Features:** 3D viewer synchronization, bidirectional selection
 

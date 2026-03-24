@@ -1,5 +1,7 @@
 import {
   AIDetectionStatus,
+  AISymbol,
+  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   Match,
@@ -31,6 +33,7 @@ import {
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadAISymbolsSuccess,
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
@@ -1856,6 +1859,25 @@ describe('Autocount Reducer', () => {
       ]);
       expect(result.activeDrawingSearches).toEqual([]);
       expect(result.pendingMissedSymbolsData).toBeUndefined();
+    });
+  });
+
+  describe('on loadAISymbolsSuccess', () => {
+    it('should update AI symbols', () => {
+      const state = {
+        AISymbols: [],
+      } as AutocountState;
+
+      const symbols: AISymbol[] = [
+        { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+        { id: '3', name: 'symbol3', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
+        { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+      ];
+
+      const result = autocountReducer(state, loadAISymbolsSuccess({ aiSymbols: symbols }));
+
+      expect(result.AISymbols).toEqual(symbols);
     });
   });
 });

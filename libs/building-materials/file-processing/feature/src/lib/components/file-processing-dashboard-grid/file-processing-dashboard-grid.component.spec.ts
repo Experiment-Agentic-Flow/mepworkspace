@@ -1,0 +1,368 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import {
+  FILE_JOB_STATUS_ICON,
+  FILE_JOB_STATUS_LABEL,
+  FileJob,
+  FileJobPriority,
+  FileJobStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
+import dxTooltip from 'devextreme/ui/tooltip';
+import { FileProcessingDashboardGridComponent } from './file-processing-dashboard-grid.component';
+
+jest.mock('devextreme/ui/tooltip', () => {
+  const mock = jest.fn();
+  (mock as any).inherit = () => mock;
+  return { __esModule: true, default: mock };
+});
+
+const makeJob = (status: FileJobStatus, overrides: Partial<FileJob> = {}): FileJob =>
+  ({
+    fileId: 'job-1',
+    fileNo: 1,
+    fileName: 'file.xlsx',
+    manufacturerName: 'Acme',
+    status,
+    steps: [],
+    priority: FileJobPriority.Medium,
+    updatedAt: '2026-01-01',
+    uploadedBy: 'user@test.com',
+    countries: [],
+    manufacturerUccNumber: null,
+    uploadedAt: '2026-01-01',
+    assignedTo: 'user@test.com',
+    ...overrides,
+  }) as FileJob;
+
+describe('FileProcessingDashboardGridComponent', () => {
+  let component: FileProcessingDashboardGridComponent;
+  let fixture: ComponentFixture<FileProcessingDashboardGridComponent>;
+  let router: { navigate: jest.Mock };
+
+  beforeEach(async () => {
+    router = { navigate: jest.fn() };
+
+    await TestBed.configureTestingModule({
+      imports: [FileProcessingDashboardGridComponent],
+      providers: [{ provide: Router, useValue: router }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(FileProcessingDashboardGridComponent);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('openMapping()', () => {
+    it('should navigate to /mapping', () => {
+      component.openMapping();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/mapping']);
+    });
+  });
+
+  describe('expandAll()', () => {
+    it('should call instance.expandAll(0) on the data grid', () => {
+      const mockInstance = { expandAll: jest.fn() };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+
+      component.expandAll();
+
+      expect(mockInstance.expandAll).toHaveBeenCalledWith(0);
+    });
+
+    it('should not throw when dataGrid is undefined', () => {
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue(undefined);
+
+      expect(() => component.expandAll()).not.toThrow();
+    });
+  });
+
+  describe('openStep()', () => {
+    it('should navigate to /file-processing/:fileId/mapping with the given fileId', () => {
+      component.openStep('abc-123');
+
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'abc-123', 'mapping']);
+    });
+
+    it('should default to fileId "1" when no argument is provided', () => {
+      component.openStep();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', '1', 'mapping']);
+    });
+  });
+
+  describe('resolveManufacturerStatus()', () => {
+    const resolve = (jobs: FileJob[], comp: FileProcessingDashboardGridComponent) =>
+      (comp as any).resolveManufacturerStatus(jobs);
+
+    it('returns InProgress when any job has InProgress status', () => {
+      const jobs = [makeJob(FileJobStatus.InProgress), makeJob(FileJobStatus.Completed)];
+
+      expect(resolve(jobs, component)).toBe(FileJobStatus.InProgress);
+    });
+
+    it('returns InProgress even when a Failed job is also present', () => {
+      const jobs = [makeJob(FileJobStatus.InProgress), makeJob(FileJobStatus.Failed)];
+
+      expect(resolve(jobs, component)).toBe(FileJobStatus.InProgress);
+    });
+
+    it('returns Completed when every job is Completed', () => {
+      const jobs = [makeJob(FileJobStatus.Completed), makeJob(FileJobStatus.Completed)];
+
+      expect(resolve(jobs, component)).toBe(FileJobStatus.Completed);
+    });
+
+    it('returns Failed when no job is InProgress and at least one is Failed', () => {
+      const jobs = [makeJob(FileJobStatus.Failed), makeJob(FileJobStatus.Completed)];
+
+      expect(resolve(jobs, component)).toBe(FileJobStatus.Failed);
+    });
+
+    it('returns Terminated as fallback when no other condition matches', () => {
+      const jobs = [makeJob(FileJobStatus.Terminated)];
+
+      expect(resolve(jobs, component)).toBe(FileJobStatus.Terminated);
+    });
+  });
+
+  describe('countByStatus()', () => {
+    const count = (jobs: FileJob[], comp: FileProcessingDashboardGridComponent) => (comp as any).countByStatus(jobs);
+
+    it('returns an empty object for an empty array', () => {
+      expect(count([], component)).toEqual({});
+    });
+
+    it('counts a single job correctly', () => {
+      expect(count([makeJob(FileJobStatus.Completed)], component)).toEqual({
+        [FileJobStatus.Completed]: 1,
+      });
+    });
+
+    it('counts multiple jobs with the same status', () => {
+      const jobs = [makeJob(FileJobStatus.Completed), makeJob(FileJobStatus.Completed)];
+
+      expect(count(jobs, component)).toEqual({ [FileJobStatus.Completed]: 2 });
+    });
+
+    it('counts mixed statuses independently', () => {
+      const jobs = [makeJob(FileJobStatus.Completed), makeJob(FileJobStatus.Failed)];
+
+      expect(count(jobs, component)).toEqual({
+        [FileJobStatus.Completed]: 1,
+        [FileJobStatus.Failed]: 1,
+      });
+    });
+  });
+
+  describe('onGroupCellPrepared()', () => {
+    const buildEvent = (rowType: string, dataField: string, items: FileJob[] = [], collapsedItems: FileJob[] = []) => {
+      const cellElement = document.createElement('div');
+      return { rowType, column: { dataField }, data: { items, collapsedItems }, cellElement } as any;
+    };
+
+    it('returns early when rowType is not group', () => {
+      const spy = jest.spyOn(component as any, 'buildStatusBadge');
+
+      component.onGroupCellPrepared(buildEvent('data', 'status'));
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('returns early when column.dataField is not status', () => {
+      const spy = jest.spyOn(component as any, 'buildStatusBadge');
+
+      component.onGroupCellPrepared(buildEvent('group', 'priority'));
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('calls replaceChildren on the .dx-datagrid-summary-item when present', () => {
+      const cellElement = document.createElement('div');
+      const summaryItem = document.createElement('div');
+      summaryItem.className = 'dx-datagrid-summary-item';
+      cellElement.appendChild(summaryItem);
+      const replaceChildrenSpy = jest.spyOn(summaryItem, 'replaceChildren');
+
+      const event = {
+        rowType: 'group',
+        column: { dataField: 'status' },
+        data: { items: [makeJob(FileJobStatus.Completed)] },
+        cellElement,
+      } as any;
+
+      component.onGroupCellPrepared(event);
+
+      expect(replaceChildrenSpy).toHaveBeenCalled();
+    });
+
+    it('falls back to cellElement when .dx-datagrid-summary-item is absent', () => {
+      const cellElement = document.createElement('div');
+      const replaceChildrenSpy = jest.spyOn(cellElement, 'replaceChildren');
+
+      const event = {
+        rowType: 'group',
+        column: { dataField: 'status' },
+        data: { items: [makeJob(FileJobStatus.Completed)], collapsedItems: [] },
+        cellElement,
+      } as any;
+
+      component.onGroupCellPrepared(event);
+
+      expect(replaceChildrenSpy).toHaveBeenCalled();
+    });
+
+    it('uses collapsedItems when items is empty (group is collapsed)', () => {
+      const spy = jest.spyOn(component as any, 'resolveManufacturerStatus');
+      const collapsedJob = makeJob(FileJobStatus.Failed);
+
+      component.onGroupCellPrepared(buildEvent('group', 'status', [], [collapsedJob]));
+
+      expect(spy).toHaveBeenCalledWith([collapsedJob]);
+    });
+  });
+
+  describe('createStatusIcon()', () => {
+    const create = (status: FileJobStatus, customClass: string, variant?: 'outlined' | 'solid') =>
+      (component as any).createStatusIcon(status, customClass, variant);
+
+    it('creates a modus-wc-icon with all correct attributes', () => {
+      const icon = create(FileJobStatus.Completed, 'my-class', 'solid');
+
+      expect(icon.tagName.toLowerCase()).toBe('modus-wc-icon');
+      expect(icon.getAttribute('size')).toBe('xs');
+      expect(icon.getAttribute('name')).toBe(FILE_JOB_STATUS_ICON[FileJobStatus.Completed]);
+      expect(icon.getAttribute('custom-class')).toBe('my-class');
+      expect(icon.getAttribute('variant')).toBe('solid');
+    });
+
+    it('defaults variant to solid when not provided', () => {
+      const icon = create(FileJobStatus.Completed, 'my-class');
+
+      expect(icon.getAttribute('variant')).toBe('solid');
+    });
+  });
+
+  describe('buildStatusBadge()', () => {
+    const build = (status: FileJobStatus) => (component as any).buildStatusBadge(status);
+
+    it('applies the correct status CSS class', () => {
+      const badge = build(FileJobStatus.Completed);
+
+      expect(badge.className).toContain('completed');
+    });
+
+    it('sets the correct label text', () => {
+      const badge = build(FileJobStatus.Completed);
+
+      expect(badge.querySelector('.status-label')?.textContent).toBe(FILE_JOB_STATUS_LABEL[FileJobStatus.Completed]);
+    });
+
+    it('uses outlined variant for InProgress', () => {
+      const badge = build(FileJobStatus.InProgress);
+
+      expect(badge.querySelector('modus-wc-icon')?.getAttribute('variant')).toBe('outlined');
+    });
+
+    it('uses solid variant for non-InProgress statuses', () => {
+      const badge = build(FileJobStatus.Failed);
+
+      expect(badge.querySelector('modus-wc-icon')?.getAttribute('variant')).toBe('solid');
+    });
+  });
+
+  describe('buildTooltipRow()', () => {
+    const build = (status: FileJobStatus, count: number) => (component as any).buildTooltipRow(status, count);
+
+    it('applies the correct status CSS class to the row', () => {
+      const row = build(FileJobStatus.Failed, 1);
+
+      expect(row.className).toContain('failed');
+    });
+
+    it('displays the correct label text', () => {
+      const row = build(FileJobStatus.Failed, 1);
+
+      expect(row.querySelector('.d-flex.align-items-center span')?.textContent).toBe(
+        FILE_JOB_STATUS_LABEL[FileJobStatus.Failed]
+      );
+    });
+
+    it('displays the count', () => {
+      const row = build(FileJobStatus.Completed, 3);
+
+      expect(row.querySelector('.text-body')?.textContent).toBe('3');
+    });
+
+    it('uses outlined variant for InProgress', () => {
+      const row = build(FileJobStatus.InProgress, 1);
+
+      expect(row.querySelector('modus-wc-icon')?.getAttribute('variant')).toBe('outlined');
+    });
+
+    it('uses solid variant for non-InProgress statuses', () => {
+      const row = build(FileJobStatus.Failed, 1);
+
+      expect(row.querySelector('modus-wc-icon')?.getAttribute('variant')).toBe('solid');
+    });
+  });
+
+  describe('buildTooltipContent()', () => {
+    const build = (counts: Partial<Record<FileJobStatus, number>>) => (component as any).buildTooltipContent(counts);
+
+    it('renders a row for each status that has a count', () => {
+      const counts = { [FileJobStatus.Completed]: 2, [FileJobStatus.Failed]: 1 };
+
+      expect(build(counts).querySelectorAll('.step-row').length).toBe(2);
+    });
+
+    it('skips statuses with no count', () => {
+      const counts = { [FileJobStatus.Completed]: 2 };
+
+      expect(build(counts).querySelectorAll('.step-row').length).toBe(1);
+    });
+
+    it('returns an empty list when no statuses have counts', () => {
+      expect(build({}).querySelectorAll('.step-row').length).toBe(0);
+    });
+  });
+
+  describe('attachGroupStatusTooltip()', () => {
+    const tooltipMock = dxTooltip as unknown as jest.Mock;
+
+    beforeEach(() => tooltipMock.mockClear());
+
+    it('instantiates dxTooltip with correct configuration', () => {
+      const target = document.createElement('div');
+      const jobs = [makeJob(FileJobStatus.Completed)];
+
+      (component as any).attachGroupStatusTooltip(target, jobs);
+
+      const [, opts] = tooltipMock.mock.calls[0];
+      expect(opts.target).toBe(target);
+      expect(opts.showEvent).toBe('mouseenter');
+      expect(opts.hideEvent).toBe('mouseleave');
+      expect(opts.hideOnOutsideClick).toBe(false);
+      expect(opts.width).toBe(180);
+    });
+
+    it('contentTemplate appends tooltip content into the content element', () => {
+      const target = document.createElement('div');
+      const jobs = [makeJob(FileJobStatus.Completed)];
+
+      (component as any).attachGroupStatusTooltip(target, jobs);
+
+      const [, opts] = tooltipMock.mock.calls[0];
+      const contentElement = document.createElement('div');
+      opts.contentTemplate(contentElement);
+
+      expect(contentElement.children.length).toBeGreaterThan(0);
+    });
+  });
+});

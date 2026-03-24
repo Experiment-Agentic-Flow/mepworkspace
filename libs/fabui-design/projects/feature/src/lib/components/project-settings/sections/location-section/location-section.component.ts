@@ -1,8 +1,9 @@
-import { Component, DestroyRef, effect, inject, input, OnInit, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, OnInit, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 interface LocationFormData {
   addressLine1: string;
@@ -18,6 +19,7 @@ interface LocationFormData {
   imports: [CommonModule, ReactiveFormsModule, ModusWcTextInputComponent],
   templateUrl: './location-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LocationSectionComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -80,28 +82,28 @@ export class LocationSectionComponent implements OnInit {
   }
 
   // Modus Bridge Pattern handlers
-  onAddressLine1Change(event: any): void {
-    const value = event.detail ?? '';
+  onAddressLine1Change(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('addressLine1')?.setValue(value);
   }
 
-  onAddressLine2Change(event: any): void {
-    const value = event.detail ?? '';
+  onAddressLine2Change(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('addressLine2')?.setValue(value);
   }
 
-  onCityChange(event: any): void {
-    const value = event.detail ?? '';
+  onCityChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('city')?.setValue(value);
   }
 
-  onStateChange(event: any): void {
-    const value = event.detail ?? '';
+  onStateChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('state')?.setValue(value);
   }
 
-  onPostalCodeChange(event: any): void {
-    const value = event.detail ?? '';
+  onPostalCodeChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.form.get('postalCode')?.setValue(value);
   }
 }

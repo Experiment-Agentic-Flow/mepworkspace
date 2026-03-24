@@ -5,4 +5,41 @@
 @import 'trimbleThemes/core/buttons.scss';
 @import 'trimbleThemes/core/inputs.scss';
 
+@import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
+
 @import './styles/theme.scss';
+
+button:focus {
+  outline: none !important;
+}
+
+modus-wc-card .modus-wc-card {
+  background-color: $col_neutral_white;
+  border-color: transparent;
+  box-shadow: 0px 4px 20px 0px #0000001a;
+
+  .modus-wc-card-body {
+    padding: 24px;
+  }
+}
+
+.modus-wc-navbar {
+  z-index: 100;
+  border-bottom: 1px solid $col_neutral_gray_0;
+}
+
+.modus-wc-text-input,
+.modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
+.modus-wc-date-input {
+  border-color: $col_neutral_gray_6;
+  border-radius: 8px;
+
+  input::placeholder {
+    color: $col_neutral_gray_6;
+  }
+
+  &:focus-within {
+    border-color: $col_blue_light;
+    outline: none;
+  }
+}

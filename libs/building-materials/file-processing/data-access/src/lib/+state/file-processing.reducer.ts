@@ -4,6 +4,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
+  FileJob,
   Manufacturer,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -15,7 +16,9 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   loaded: boolean;
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
+  uploadedFileId: string | null;
   manufacturers: Manufacturer[];
+  fileProcessingJobs: FileJob[] | null;
 }
 
 export interface FileProcessingPartialState {
@@ -27,7 +30,9 @@ export const fileProcessingAdapter: EntityAdapter<FileProcessingEntity> = create
 export const initialFileProcessingState: FileProcessingState = fileProcessingAdapter.getInitialState({
   loaded: false,
   uploadFileStatus: null,
+  uploadedFileId: null,
   manufacturers: [],
+  fileProcessingJobs: null,
 });
 
 const reducer = createReducer(
@@ -45,14 +50,22 @@ const reducer = createReducer(
   on(FileProcessingActions.uploadFile, (state) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Uploading,
+    uploadedFileId: null,
   })),
-  on(FileProcessingActions.uploadFileSuccess, (state) => ({
+  on(FileProcessingActions.uploadFileSuccess, (state, { response }) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Done,
+    uploadedFileId: response.fileId,
   })),
   on(FileProcessingActions.uploadFileFailure, (state) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Failed,
+    uploadedFileId: null,
+  })),
+  on(FileProcessingActions.cancelUpload, (state) => ({
+    ...state,
+    uploadFileStatus: null,
+    uploadedFileId: null,
   })),
 
   on(FileProcessingActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
@@ -64,12 +77,24 @@ const reducer = createReducer(
     manufacturers: [],
     error,
   })),
-  on(FileProcessingActions.saveFileMetadataSuccess, (state) => ({
+
+  on(FileProcessingActions.saveFileMetadataSuccess, (state, { response }) => ({
     ...state,
     uploadFileStatus: null,
+    fileProcessingJobs: [...(state.fileProcessingJobs ?? []), response],
   })),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getFilesSuccess, (state, { files }) => ({
+    ...state,
+    fileProcessingJobs: files,
+  })),
+  on(FileProcessingActions.getFilesFailure, (state, { error }) => ({
+    ...state,
+    fileProcessingJobs: [],
     error,
   }))
 );
