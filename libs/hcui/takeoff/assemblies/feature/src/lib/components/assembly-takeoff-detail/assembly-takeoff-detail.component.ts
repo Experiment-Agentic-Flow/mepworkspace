@@ -1,25 +1,42 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TranslocoModule } from '@jsverse/transloco';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, switchMap, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { DxNumberBoxModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
   providers: [AssemblyFacade],
-  standalone: false,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    DxNumberBoxModule,
+    HcuiTakeoffCoreFeatureModule,
+    SharedEstimatingUserInterfaceContentModule,
+  ],
+  standalone: true,
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() assemblyCategory: AssemblyCategory;
+  @Input() showDescription = true;
+  @Input() showParallelRuns = false;
   private isDestroyed$ = new Subject<void>();
   private initialItemId: string;
-  private initialCatalog: string ;
+  private initialCatalog: string;
   private initialDescription: string;
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
@@ -29,6 +46,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   isLengthDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
+
+  private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
 
   constructor(
     private assemblyFacade: AssemblyFacade,
@@ -41,14 +60,19 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.initialCatalog = this.assemblyFacade.assemblyCatalog();
 
     this.setupTakeoffForm();
-    this.handleAsemblyDefinitionChange();
     this.handleAssemblyTypeChange();
     this.handleAllAbsoluteChange();
-    this.handleDescriptionChange();
     this.handleTakeoffCountChange();
     this.handleTakeoffLengthChange();
-    this.updateTakeoffOnFormEdit();
+    this.handleAssemblyParallelRunsChange();
+    this.handleParallelRunsInputChange();
     this.handleCatalogChange();
+
+    if (this.showDescription) {
+      this.handleAssemblyDefinitionChange();
+      this.handleDescriptionChange();
+      this.updateTakeoffOnFormEdit();
+    }
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
@@ -125,6 +149,31 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
   }
 
+  private handleAssemblyParallelRunsChange() {
+    this.assemblyParallelRuns$
+      .pipe(
+        filter((parallelRuns) => parallelRuns !== null && parallelRuns !== undefined),
+        distinctUntilChanged(),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((parallelRuns) => {
+        this.takeoffForm.controls.parallelRuns?.setValue(parallelRuns, { emitEvent: false });
+      });
+  }
+
+  private handleParallelRunsInputChange() {
+    this.takeoffForm.controls.parallelRuns?.valueChanges
+      .pipe(
+        filter((parallelRuns) => Number.isInteger(parallelRuns) && parallelRuns >= 1 && parallelRuns <= 100),
+        distinctUntilChanged(),
+        filter((parallelRuns) => parallelRuns !== this.assemblyFacade.assemblyParallelRuns()),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((parallelRuns) => {
+        this.assemblyFacade.parallelRunsChanged(parallelRuns);
+      });
+  }
+
   private handleAssemblyTypeChange() {
     // We're only interested in changing the core measure when the assembly has been changed
     // it should not change when the assembly is first loaded or when it is unloaded.
@@ -145,7 +194,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
   }
 
-  private handleAsemblyDefinitionChange() {
+  private handleAssemblyDefinitionChange() {
     this.assemblyFacade.isAssemblyDefinitionChanged$
       .pipe(
         filter((isDefinitionChanged) => !!isDefinitionChanged),
@@ -162,11 +211,18 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl(
-      'description',
-      new FormControl('', [], [this.customAssemblyDescriptionUnique.bind(this)])
-    );
+    if (this.showDescription) {
+      this.takeoffForm.addControl(
+        'description',
+        new FormControl('', [], [this.customAssemblyDescriptionUnique.bind(this)])
+      );
+    }
+
     this.takeoffForm.addControl('allAbsolute', new FormControl('', [], [this.allAbsoluteAssembly.bind(this)]));
+
+    if (this.assemblyCategory === AssemblyCategory.Specialized) {
+      this.takeoffForm.addControl('parallelRuns', new FormControl<number>(1));
+    }
   }
 
   private updateTakeoffOnFormEdit() {
@@ -191,14 +247,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     // Rule 2: Check uniqueness for custom assemblies or modified catalog assemblies that are being updated to custom
     return this.assemblyTakeoffService
-      .assemblyItemExists(
-        this.estimatesApi.selectedEstimateId(), 
-        currentDescription, 
-        this.initialItemId
-      )
-      .pipe(
-        map((exists: boolean) => exists ? { notUniqueDescription: true } : null)
-      );
+      .assemblyItemExists(this.estimatesApi.selectedEstimateId(), currentDescription, this.initialItemId)
+      .pipe(map((exists: boolean) => (exists ? { notUniqueDescription: true } : null)));
   }
 
   private allAbsoluteAssembly(control: AbstractControl) {
@@ -213,7 +263,14 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.isDestroyed$.next();
     // Removing control to prevent previously registered async validators from being re-used
     // HON-22897 will address the root cause, at which point this code can be removed
-    this.takeoffForm.removeControl('description');
+    if (this.takeoffForm.contains('description')) {
+      this.takeoffForm.removeControl('description');
+    }
+
+    if (this.takeoffForm.contains('parallelRuns')) {
+      this.takeoffForm.removeControl('parallelRuns');
+    }
+
     this.takeoffForm.removeControl('allAbsolute');
   }
 }

@@ -5,17 +5,20 @@ describe('PanelToolbarHelper', () => {
     it('should work', () => {
         let item1 = new PanelToolbarItem();
         let item2 = new PanelToolbarItem();
+        let separator = new PanelToolbarItem();
         item1.name = "hello";
-        item1.name = "goodbye";
+        item2.name = "goodbye";
+        separator.name = "separator";
+        separator.isSeparator.set(true);
 
-        const subject = new PanelToolbarHelper([item1]);
+        const subject = new PanelToolbarHelper([separator, item1, item2]);
         expect(subject).toBeDefined();
 
         subject.updateItemTexts('prefix.', <any>{translate: (key: string) => key});
         
-        subject.selectItem("hello");
-        subject.selectItem("goodbye");
+        expect(subject.selectItem("hello")).toBeTruthy();
+        expect(subject.selectItem("goodbye")).toBeTruthy();
         subject.deselectSelected();
-        subject.findAndEnableItem();
+        expect(subject.findAndEnableItem()).toBe("hello");
     })
 })

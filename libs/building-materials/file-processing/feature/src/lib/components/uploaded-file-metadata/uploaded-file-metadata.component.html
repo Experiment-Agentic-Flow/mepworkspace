@@ -1,6 +1,7 @@
 <form [formGroup]="uploadFileMetadataForm" autocomplete="off">
   <div class="uploaded-file-metadata mt-4">
     <modus-wc-autocomplete
+      custom-class="manufacturer-autocomplete"
       include-clear="true"
       include-search="true"
       label="Manufacturer"
@@ -9,8 +10,10 @@
       placeholder="Search for manufacturer"
       required="true"
       size="sm"
+      [showSpinner]="manufacturersLoading()"
       [items]="manufacturerItems()"
       (clearClick)="onManufacturerClear()"
+      (inputChange)="onManufacturerSearch($event)"
       (itemSelect)="onManufacturerSelect($event)"
     ></modus-wc-autocomplete>
 
@@ -65,7 +68,7 @@
         required="true"
         size="sm"
         week-start-day="sunday"
-        (inputChange)="onEffectiveDateChange($event)"
+        (inputChange)="onPriceEffectiveAtChange($event)"
       ></modus-wc-date>
 
       <modus-wc-autocomplete
