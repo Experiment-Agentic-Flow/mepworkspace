@@ -10,6 +10,7 @@
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 
 @import './styles/buttons.scss';
+@import './styles/grids.scss';
 
 modus-wc-side-navigation .modus-wc-side-navigation {
   background: var(--fab-color-surface-primary) !important;
@@ -79,6 +80,6 @@ button:focus {
   }
 }
 
-modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot=start-icon] {
+modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot='start-icon'] {
   padding-inline-end: 0;
 }
