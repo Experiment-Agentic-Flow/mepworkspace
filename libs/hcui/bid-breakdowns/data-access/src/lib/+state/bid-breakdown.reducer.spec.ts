@@ -1,4 +1,4 @@
-import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition} from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { bidBreakdownReducer, BidBreakdownState, initialBidBreakdownState } from './bid-breakdown.reducer';
 
@@ -20,74 +20,16 @@ describe('BidBreakdown Reducer', () => {
     },
   ];
 
-  const mockBidBreakdownViews = [
+  const mockBidBreakdown= [
     {
       description: 'Test Breakdown',
-      total: 1000,
-      totalPerQty: 100,
-      quantity: 10,
-      totalMaterialAndLabor: 800,
-      material: 400,
-      totalLaborHrs: 20,
-      totalLabor: 400,
-      labor: 300,
-      laborHrs: 15,
-      laborFact: 50,
-      laborFactHrs: 3,
-      indLabor: 50,
-      indLaborHrs: 2,
-      equipment: 50,
-      genExp: 30,
-      subcontractors: 20,
-      quotes: 10,
-      adjustments: 5,
-      overhead: 40,
-      markup: 45,
-      materialPerQty: 40,
-      totalLaborPerQty: 40,
-      totalMaterialAndLaborPerQty: 80,
-      equipmentPerQty: 5,
-      genExpPerQty: 3,
-      subcontractorsPerQty: 2,
-      quotesPerQty: 1,
-      overheadPerQty: 4,
-      markupPerQty: 4.5,
-      adjustmentsPerQty: 0.5,
+
     },
     {
       description: 'Test Breakdown2',
-      total: 1000,
-      totalPerQty: 100,
-      quantity: 10,
-      totalMaterialAndLabor: 800,
-      material: 400,
-      totalLaborHrs: 20,
-      totalLabor: 400,
-      labor: 300,
-      laborHrs: 15,
-      laborFact: 50,
-      laborFactHrs: 3,
-      indLabor: 50,
-      indLaborHrs: 2,
-      equipment: 50,
-      genExp: 30,
-      subcontractors: 20,
-      quotes: 10,
-      adjustments: 5,
-      overhead: 40,
-      markup: 45,
-      materialPerQty: 40,
-      totalLaborPerQty: 40,
-      totalMaterialAndLaborPerQty: 80,
-      equipmentPerQty: 5,
-      genExpPerQty: 3,
-      subcontractorsPerQty: 2,
-      quotesPerQty: 1,
-      overheadPerQty: 4,
-      markupPerQty: 4.5,
-      adjustmentsPerQty: 0.5,
+
     },
-  ] as BidBreakdownView[];
+  ] as BidBreakdown[];
 
   describe('loadBidBreakdownDefinitions action', () => {
     it('should set loaded to false and reset the selected bid breakdown definition', () => {
@@ -164,7 +106,7 @@ describe('BidBreakdown Reducer', () => {
     it('should set bidBreakdownsLoaded to false and reset bidBreakdowns', () => {
       const state = {
         ...initialBidBreakdownState,
-        bidBreakdowns: mockBidBreakdownViews,
+        bidBreakdowns: mockBidBreakdown,
         bidBreakdownsLoaded: true,
       };
       const action = BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: '1' });
@@ -185,10 +127,10 @@ describe('BidBreakdown Reducer', () => {
 
       state = bidBreakdownReducer(
         state,
-        BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdownViews })
+        BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdown })
       );
       expect(state.bidBreakdownsLoaded).toBe(true);
-      expect(state.bidBreakdowns).toEqual(mockBidBreakdownViews);
+      expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
     });
   });
 
