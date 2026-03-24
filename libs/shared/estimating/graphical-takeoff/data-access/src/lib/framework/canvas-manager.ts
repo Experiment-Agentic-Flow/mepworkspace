@@ -509,80 +509,46 @@ export class CanvasManager {
     ActiveCanvas.setCanvasTextureSize([activeImage]);
   }
 
-  addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string, ): Promise<fabric.Image> {
-    return new Promise((resolve, reject) => {
-      // 1. Use fromURL instead of new Image(undefined)
-      fabric.Image.fromURL(imagePath, (img) => {
-        if (!img) {
-          return reject(new Error("Image failed to load"));
-        }
+  async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string, ) {
+    const overlayImage =  await this.drawingCompareProcessor.getManualAlignImage(imagePath);
+   
+    ActiveCanvas.canvas.add(overlayImage);
+    ActiveCanvas.canvas.controlsAboveOverlay = true;
 
-        // 2. Set all your options on the valid image object.
-        // Use the same origin point (DEFAULT_CENTER_LEFT, DEFAULT_CENTER_TOP) that
-        // applyImageOptions uses for background images so the two images line up by default.
-        img.set({
-          opacity: 0.6,
-          top: Config.DEFAULT_CENTER_TOP,
-          left: Config.DEFAULT_CENTER_LEFT,
-          originX: 'center',
-          originY: 'center',
-          globalCompositeOperation: 'multiply',
-          
-          // Ensure interactivity is explicit
-          selectable: true,
-          hasControls: true,
-          hasBorders: true,
-          
-          // Unlock everything
-          lockRotation: false,
-          lockScalingX: false,
-          lockScalingY: false,
-          lockMovementX: false,
-          lockMovementY: false,
-          hasRotatingPoint: true,
-        });
+    // Set the texture size BEFORE applying any colour filters so that WebGL
+    // can accommodate the full image dimensions.  Applying a filter before
+    // this call uses the old (potentially too-small) fabric.textureSize and
+    // causes the image to be visually cropped even though its frame is correct.
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
 
-        // 3. Add to canvas
-        ActiveCanvas.canvas.add(img);
-        ActiveCanvas.canvas.controlsAboveOverlay = true;
+    // Apply color filters and trigger overlay color change before activating the object,
+    // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
+    // activeOverlayColorSubject$) do not clear the active selection.
+    ActiveCanvas.applyColorToImage(overlayImage, revisedImageBackgroundColor);
+    this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
 
-        // Set the texture size BEFORE applying any colour filters so that WebGL
-        // can accommodate the full image dimensions.  Applying a filter before
-        // this call uses the old (potentially too-small) fabric.textureSize and
-        // causes the image to be visually cropped even though its frame is correct.
-        const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-        ActiveCanvas.setCanvasTextureSize([activeImage, img]);
+    // bringToFront, then setActiveObject + setCoords last so the active state
+    // is set after all side-effecting calls that might discard it.
+    overlayImage.bringToFront();
+    overlayImage.setCoords();
+    
+    // Snapshot the initial transform so computeManualAlignTransformMatrix can
+    // later return the delta (move / rotate / scale) relative to this placement.
+    this.manualAlignInitialTransform = overlayImage.calcTransformMatrix();
+    this.manualAlignImage = overlayImage;
+    ActiveCanvas.canvas.setActiveObject(overlayImage);
 
-        // Apply color filters and trigger overlay color change before activating the object,
-        // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
-        // activeOverlayColorSubject$) do not clear the active selection.
-        ActiveCanvas.applyColorToImage(img, revisedImageBackgroundColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
-        this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
-        // 4. bringToFront, then setActiveObject + setCoords last so the active state
-        // is set after all side-effecting calls that might discard it.
-        img.bringToFront();
-        img.setCoords();
-        // Snapshot the initial transform so computeManualAlignTransformMatrix can
-        // later return the delta (move / rotate / scale) relative to this placement.
-        this.manualAlignInitialTransform = img.calcTransformMatrix();
-        this.manualAlignImage = img;
-        ActiveCanvas.canvas.setActiveObject(img);
+    //Set the viewport to fit the larger of the two images
+    if (overlayImage.width > activeImage.width) {
+      ActiveCanvas.fitImageToViewport(overlayImage);
+    } else {
+      ActiveCanvas.fitImageToViewport(activeImage);
+    }
 
-        this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
-
-        //Set the viewport to fit the larger of the two images
-        if (img.width > activeImage.width) {
-          ActiveCanvas.fitImageToViewport(img);
-        } else {
-          ActiveCanvas.fitImageToViewport(activeImage);
-        }
-
-        ActiveCanvas.canvas.requestRenderAll();
-
-        resolve(img);
-      }, { crossOrigin: 'anonymous' });
-    });
+    ActiveCanvas.canvas.requestRenderAll();       
   }
 
   removeManualAlignImage() {

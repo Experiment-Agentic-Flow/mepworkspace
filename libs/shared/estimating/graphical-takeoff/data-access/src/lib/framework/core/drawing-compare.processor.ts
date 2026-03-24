@@ -10,6 +10,9 @@ import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { cloneDeep } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
+import Config from '../config/config';
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ConnectImage } from 'fabric/fabric-impl';
 
 @Injectable({
   providedIn: 'root',
@@ -155,4 +158,33 @@ export class DrawingCompareProcessor {
   getCanvasCenter() {
     return ActiveCanvas.backgroundCanvas.getCenter();
   }
+
+ getManualAlignImage(imagePath: string): Promise<fabric.Image> {
+    return new Promise((resolve, reject) => {
+      fabric.Image.fromURL(imagePath, (img) => {
+        if (!img) {
+          return reject(new Error("Image failed to load"));
+        }
+        const connectImage = img as ConnectImage
+       
+        connectImage.set({
+          opacity: 0.6,
+          top: Config.DEFAULT_CENTER_TOP,
+          left: Config.DEFAULT_CENTER_LEFT,
+          originX: 'center',
+          originY: 'center',
+          globalCompositeOperation: 'multiply',
+          selectable: true,
+          hasBorders: true,
+          lockRotation: false,
+          hasRotatingPoint: true,
+          type: AnnotationType.connectImage,
+        });
+
+       
+
+        resolve(img);
+      }, { crossOrigin: 'anonymous' });
+    });
+  }  
 }
