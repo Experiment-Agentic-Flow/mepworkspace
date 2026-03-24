@@ -764,7 +764,7 @@ describe('ConnectFileProcessor', () => {
       // Verify properties only present in one item (missing from another) use 'Varies'
       // Changed: Previously expected 'Type 1', now expects 'Varies' because the field is missing from element-2
       expect(result.propertyValues.type).toBe('Varies');
-      expect(result.propertyValues['sourceFileId']).toEqual('varies');
+      expect(result.propertyValues['sourceFileId']).toEqual(OriginType.varies);
     });
 
     it('should return varies when elements come from both a 3D model and a drawing', () => {
@@ -804,8 +804,8 @@ describe('ConnectFileProcessor', () => {
 
       // element-1 contributes no drawing IDs (model3D with jobModelId only)
       // element-2 contributes 'drawing-1' (via length.drawingId + annotationId)
-      // Mixed 3D + drawing sources → resolveParentSourceFileId returns 'varies'
-      expect(result.propertyValues['sourceFileId']).toEqual('varies');
+      // Mixed 3D + drawing sources → resolveParentSourceFileId returns OriginType.varies
+      expect(result.propertyValues['sourceFileId']).toEqual(OriginType.varies);
     });
 
     it('should handle empty elements array', () => {

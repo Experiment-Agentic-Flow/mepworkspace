@@ -241,35 +241,41 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
  * Reuses resolveParentSourceFileId from connect-file-utils.
  *
  * @param manualOnlyItems - Combined array of manual parent items and their child elements
- * @returns The same items array with sourceFileId populated on parents that have children
+ * @returns A new array with sourceFileId populated on parents that have children
  */
 function assignSourceIdToParent(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
-  const parents: ConnectFileItem[] = [];
-  const children: ConnectFileItem[] = [];
+  const childrenMap = new Map<string, ConnectFileItem[]>();
 
+  // Single pass to group children by parentId
   for (const item of manualOnlyItems) {
-    (item.parentId ? children : parents).push(item);
+    if (item.parentId) {
+      const group = childrenMap.get(item.parentId) ?? [];
+      group.push(item);
+      childrenMap.set(item.parentId, group);
+    }
   }
 
-  if (parents.length === 0) return manualOnlyItems;
+  // If no children exist, no parents can be enriched; return original array
+  if (childrenMap.size === 0) return manualOnlyItems;
 
-  // Build a lookup map of children by parentId
-  const parentToChildrenMap = new Map<string, ConnectFileItem[]>();
-  for (const child of children) {
-    const group = parentToChildrenMap.get(child.parentId!) ?? [];
-    group.push(child);
-    parentToChildrenMap.set(child.parentId!, group);
-  }
+  // Map over the original items to maintain the original order
+  return manualOnlyItems.map((item) => {
+    // Only process items that are parents (no parentId) and have children in our map
+    const children = childrenMap.get(item.id!);
 
-  const parentsWithSourceId = parents.map((parent) => {
-    const children = parentToChildrenMap.get(parent.id!) ?? [];
-    if (children.length === 0) return parent;
+    if (!item.parentId && children?.length) {
+      const sourceId = resolveParentSourceFileId(children);
+      
+      // Return a new object only if the parent needs the sourceId
+      return { 
+        ...item, 
+        sourceFileId: sourceId 
+      };
+    }
 
-    const sourceId = resolveParentSourceFileId(children);
-    return { ...parent, sourceFileId: sourceId };
+    // Return the original reference if no changes are needed (preserves memory)
+    return item;
   });
-
-  return [...parentsWithSourceId, ...children];
 }
 
 /**

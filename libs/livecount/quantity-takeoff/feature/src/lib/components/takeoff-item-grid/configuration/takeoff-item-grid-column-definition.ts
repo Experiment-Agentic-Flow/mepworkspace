@@ -9,7 +9,7 @@ import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ConnectFileItem, SOURCE_FILE_ID_KEY, VARIES } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { ConnectFileItem, SOURCE_FILE_ID_KEY } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -202,16 +202,19 @@ export class TakeoffItemGridColumnDefinition {
     // Parent rows: use consolidated drawing IDs
     if (rowData[SOURCE_FILE_ID_KEY] !== undefined) {
       const sourceId = rowData[SOURCE_FILE_ID_KEY];
-      if (sourceId === VARIES) {
+      if (sourceId === OriginType.varies) {
         return this.translocoService.translate('quantityTakeoffFeature.varies');
       }
       return findByDocId(sourceId);
     }
 
+    // Child rows (3D model elements): resolve document name directly from jobModelId
     if (rowData.origin !== OriginType.manual && rowData.jobModelId) {
       return findByDocId(rowData.jobModelId);
     }
 
+    // Child rows (manual elements): collect unique drawing IDs from annotation properties,
+    // then resolve and join their document names (e.g. "Floor Plan, Elevation")
     const drawingIds = new Set(
       Object.keys(rowData)
         .filter((key) => rowData[key]?.annotationId && rowData[key]?.drawingId)

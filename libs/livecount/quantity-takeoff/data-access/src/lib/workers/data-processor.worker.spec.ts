@@ -502,6 +502,7 @@ describe('Data Processor Worker', () => {
           width: 5,
           material: 'Steel',
           origin: 'origin1',
+          sourceFileId: '',
         },
       });
 
@@ -523,6 +524,7 @@ describe('Data Processor Worker', () => {
               width: 5,
               material: 'Steel',
               origin: 'origin1',
+              sourceFileId: '',
             },
           },
         },
@@ -1172,12 +1174,12 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      // Verify the enriched parent has consolidatedSourceId set to 'varies'
+      // Verify the enriched parent has sourceFileId set to OriginType.varies
       const savedParents = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
         .calls[0][1] as ConnectFileItem[];
       const enrichedParent = savedParents.find((item: ConnectFileItem) => item.id === 'varies-parent');
       expect(enrichedParent).toBeDefined();
-      expect(enrichedParent.sourceFileId).toEqual('varies');
+      expect(enrichedParent.sourceFileId).toEqual(OriginType.varies);
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1429,7 +1431,7 @@ describe('Data Processor Worker', () => {
         .calls[0][1] as ConnectFileItem[];
       const savedParent = savedParents.find((item: ConnectFileItem) => item.id === 'parent-no-drawing-ids');
       expect(savedParent).toBeDefined();
-      expect(savedParent?.sourceFileId).toBeUndefined();
+      expect(savedParent?.sourceFileId).toEqual('');
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
