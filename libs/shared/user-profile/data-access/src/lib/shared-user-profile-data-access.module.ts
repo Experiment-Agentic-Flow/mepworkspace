@@ -5,7 +5,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { ConsumeUserProfileCommandsEffects } from './+state/consume-user-profile-commands.effects';
 import { StoreModule } from '@ngrx/store';
 import { UserProfileEffects } from './+state/user-profile.effects';
-import { UserProfileFacade } from './+state/user-profile.facade';
 import { USER_PROFILE_FEATURE_KEY, reducer } from './+state/user-profile.reducer';
 import { UserProfileApiService } from './api-services/user-profile-api.service';
 
@@ -16,7 +15,6 @@ import { UserProfileApiService } from './api-services/user-profile-api.service';
     EffectsModule.forFeature([UserProfileEffects, ConsumeUserProfileCommandsEffects]),
   ],
   providers: [
-    UserProfileFacade,
     {
       provide: UserProfileApi,
       useExisting: UserProfileApiService,

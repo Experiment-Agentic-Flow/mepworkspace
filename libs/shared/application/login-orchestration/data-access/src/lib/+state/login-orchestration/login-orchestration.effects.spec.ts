@@ -118,32 +118,6 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('loadProfileAfterAuthentication$', () => {
     describe('when both feature flag and config are enabled', () => {
-      it('should dispatch loadUserProfile action after SetToken', () => {
-        actions$ = hot('a', {
-          a: new SetToken({
-            uuid: '',
-            expires: '',
-            accessToken: '',
-            name: '',
-            email: '',
-            roles: [],
-            jwt: '',
-          } as SessionToken),
-        });
-        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
-          hot('a', { a: UserProfileCommands.loadUserProfile() })
-        );
-      });
-
-      it('should dispatch loadUserProfile action after SessionAcquired', () => {
-        actions$ = hot('a', { a: { type: MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired } });
-        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-        expect(subject.loadProfileAfterAuthentication$).toBeObservable(
-          hot('a', { a: UserProfileCommands.loadUserProfile() })
-        );
-      });
-
       it('should dispatch loadUserProfile action after AuthenticatedLogin', () => {
         actions$ = hot('a', {
           a: {
@@ -168,23 +142,6 @@ describe('LoginOrchestrationEffects', () => {
 
     describe('when shouldLoadUserProfile is false', () => {
       const authActions = [
-        {
-          label: 'SetToken',
-          action: () =>
-            new SetToken({
-              uuid: '',
-              expires: '',
-              accessToken: '',
-              name: '',
-              email: '',
-              roles: [],
-              jwt: '',
-            } as SessionToken),
-        },
-        {
-          label: 'SessionAcquired',
-          action: () => ({ type: MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired }),
-        },
         {
           label: 'AuthenticatedLogin',
           action: () => ({
@@ -231,15 +188,18 @@ describe('LoginOrchestrationEffects', () => {
       it('should not dispatch loadUserProfile when flagsByGroupLoaded$ emits only false', () => {
         featureFlagsApi.flagsByGroupLoaded$ = hot('a', { a: false });
         actions$ = hot('a', {
-          a: new SetToken({
-            uuid: '',
-            expires: '',
-            accessToken: '',
-            name: '',
-            email: '',
-            roles: [],
-            jwt: '',
-          } as SessionToken),
+          a: {
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          },
         });
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
         expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
@@ -248,15 +208,18 @@ describe('LoginOrchestrationEffects', () => {
       it('should dispatch loadUserProfile once flagsByGroupLoaded$ emits true', () => {
         featureFlagsApi.flagsByGroupLoaded$ = hot('--b', { b: true });
         actions$ = hot('a', {
-          a: new SetToken({
-            uuid: '',
-            expires: '',
-            accessToken: '',
-            name: '',
-            email: '',
-            roles: [],
-            jwt: '',
-          } as SessionToken),
+          a: {
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          },
         });
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
         expect(subject.loadProfileAfterAuthentication$).toBeObservable(
@@ -268,15 +231,18 @@ describe('LoginOrchestrationEffects', () => {
         isNewUserProfileFFEnabledSignal.set(false);
         featureFlagsApi.flagsByGroupLoaded$ = hot('--b', { b: true });
         actions$ = hot('a', {
-          a: new SetToken({
-            uuid: '',
-            expires: '',
-            accessToken: '',
-            name: '',
-            email: '',
-            roles: [],
-            jwt: '',
-          } as SessionToken),
+          a: {
+            type: MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin,
+            payload: {
+              uuid: '',
+              expires: '',
+              accessToken: '',
+              name: '',
+              email: '',
+              roles: [],
+              jwt: '',
+            } as SessionToken,
+          },
         });
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
         expect(subject.loadProfileAfterAuthentication$).toBeObservable(hot('-'));
