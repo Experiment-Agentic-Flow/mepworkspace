@@ -4,18 +4,26 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import { DeleteWbsCostAllocationRequest } from '@hcworkspace/hcui/closeout/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
 
 describe('CloseoutService', () => {
   let httpTestingController: HttpTestingController;
   let closeoutService: any;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimateId = signal('estimate1');
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         CloseoutService,
         { provide: CLOSEOUT_CONFIG_BASE_URI, useFactory: () => 'http://service/closeouts' },
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
 
@@ -383,12 +391,12 @@ describe('CloseoutService', () => {
   describe('updateCostAllocation()', () => {
     it('should post cost allocation updates for the given estimate id', () => {
       const updates = [{ wbsId: 'wbs-1', amount: 500 }];
-      const estimateId = 'est1';
-      closeoutService.updateCostAllocation(updates, estimateId).subscribe();
+
+      closeoutService.updateCostAllocation(updates).subscribe();
 
       const req = httpTestingController.expectOne('http://service/closeouts/costallocation');
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({ updateWbsCostAllocations: updates, estimateId });
+      expect(req.request.body).toEqual({ updateWbsCostAllocations: updates, estimateId: 'estimate1' });
     });
   });
 

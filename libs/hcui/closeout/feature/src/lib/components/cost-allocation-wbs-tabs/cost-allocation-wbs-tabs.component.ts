@@ -152,8 +152,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       costAllocationId: costAllocation.id,
       wbsCostAllocations: [updatedWbsAllocation],
     }));
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    this.closeoutFacade.updateCostAllocation(updates, estimateId);
+    this.closeoutFacade.updateCostAllocation(updates);
   }
 
   ngAfterViewInit(): void {
