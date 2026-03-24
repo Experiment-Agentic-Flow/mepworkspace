@@ -304,5 +304,134 @@ describe('CostAllocationWbsGridConfig', () => {
         expect(onClearClick).toHaveBeenCalledTimes(1);
       });
     });
+
+    describe('onEditorPreparing', () => {
+      it('should define onEditorPreparing on the grid options', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+
+        expect(typeof options.onEditorPreparing).toBe('function');
+      });
+
+      it('should not modify editorOptions when parentType is not dataRow', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+        const originalOnInitialized = jest.fn();
+        const event = {
+          parentType: 'headerRow',
+          dataField: 'allocatedPercentage',
+          editorOptions: { onInitialized: originalOnInitialized },
+        };
+
+        options.onEditorPreparing!(event);
+
+        expect(event.editorOptions.onInitialized).toBe(originalOnInitialized);
+      });
+
+      it('should not modify editorOptions when dataField is unrelated', () => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+        const originalOnInitialized = jest.fn();
+        const event = {
+          parentType: 'dataRow',
+          dataField: 'tagName',
+          editorOptions: { onInitialized: originalOnInitialized },
+        };
+
+        options.onEditorPreparing!(event);
+
+        expect(event.editorOptions.onInitialized).toBe(originalOnInitialized);
+      });
+
+      it.each(['allocatedPercentage', 'allocatedCost'])('should replace onInitialized for %s field', (dataField) => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+        const originalOnInitialized = jest.fn();
+        const event = {
+          parentType: 'dataRow',
+          dataField,
+          editorOptions: { onInitialized: originalOnInitialized },
+        };
+
+        options.onEditorPreparing!(event);
+
+        expect(event.editorOptions.onInitialized).not.toBe(originalOnInitialized);
+        expect(typeof event.editorOptions.onInitialized).toBe('function');
+      });
+
+      it.each(['allocatedPercentage', 'allocatedCost'])('should still call the original onInitialized for %s when one was set', (dataField) => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+        const originalOnInitialized = jest.fn();
+        const event = {
+          parentType: 'dataRow',
+          dataField,
+          editorOptions: { onInitialized: originalOnInitialized },
+        };
+
+        options.onEditorPreparing!(event);
+
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+
+        const args = { component: null };
+        event.editorOptions.onInitialized(args);
+
+        expect(originalOnInitialized).toHaveBeenCalledWith(args);
+      });
+
+      it.each(['allocatedPercentage', 'allocatedCost'])('should select the input element when editor initialises for %s', (dataField) => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+        const event: any = {
+          parentType: 'dataRow',
+          dataField,
+          editorOptions: {},
+        };
+
+        options.onEditorPreparing!(event);
+
+        const mockInputElement = { select: jest.fn() };
+        const mockElement = { querySelector: jest.fn().mockReturnValue(mockInputElement) };
+        const mockComponent = { element: jest.fn().mockReturnValue(mockElement) };
+
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+
+        event.editorOptions.onInitialized({ component: mockComponent });
+
+        expect(mockElement.querySelector).toHaveBeenCalledWith('.dx-texteditor-input');
+        expect(mockInputElement.select).toHaveBeenCalledTimes(1);
+      });
+
+      it.each(['allocatedPercentage', 'allocatedCost'])('should not throw when the component is null for %s', (dataField) => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+        const event: any = {
+          parentType: 'dataRow',
+          dataField,
+          editorOptions: {},
+        };
+
+        options.onEditorPreparing!(event);
+
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+
+        expect(() => event.editorOptions.onInitialized({ component: null })).not.toThrow();
+      });
+
+      it.each(['allocatedPercentage', 'allocatedCost'])('should not throw when the input element is not found for %s', (dataField) => {
+        const options = service.getGridOptions([], onCreateNewTag, onClearClick, onSelectionChanged, selectedItemKeys, selectedCostAllocations);
+        const event: any = {
+          parentType: 'dataRow',
+          dataField,
+          editorOptions: {},
+        };
+
+        options.onEditorPreparing!(event);
+
+        const mockElement = { querySelector: jest.fn().mockReturnValue(null) };
+        const mockComponent = { element: jest.fn().mockReturnValue(mockElement) };
+
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+
+        expect(() => event.editorOptions.onInitialized({ component: mockComponent })).not.toThrow();
+      });
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+    });
   });
 });
