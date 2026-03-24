@@ -7,7 +7,7 @@ import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { CreateLineItemRequest, EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -441,7 +441,7 @@ describe('EstimateLineItemService', () => {
 
   it('should create component line item', () => {
     const estimateId = 'testEstimateId';
-    const estimateLineItem: EstimateLineItem = {
+    const createLineItemRequest: CreateLineItemRequest = {
       id: null,
       catalog: Catalog.Luckins,
       catalogNumber: '12345',
@@ -451,12 +451,10 @@ describe('EstimateLineItemService', () => {
       itemDescription: 'Test description',
       itemType: 'itemType',
       labor: 0,
-      laborTotal: 0,
       manufacturer: 'test manufacturer',
       material: ' ',
       netPrice: 0,
       origin: Origin.Manual,
-      priceTotal: 0,
       priceQuantity: 1,
       laborQuantity: 1,
       sizeString: 'No Size',
@@ -464,7 +462,6 @@ describe('EstimateLineItemService', () => {
       unitPrice: 123.89,
       quantity: 0,
       wbsMetadata: {},
-      isAssembly: false,
       laborValues: {},
     };
 
@@ -472,7 +469,7 @@ describe('EstimateLineItemService', () => {
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
     const results = [];
-    subject.createComponentLineItem(estimateLineItem).subscribe((eli) => {
+    subject.createComponentLineItem(createLineItemRequest).subscribe((eli) => {
       results.push(eli);
     });
 
@@ -480,10 +477,10 @@ describe('EstimateLineItemService', () => {
     const request = httpTestingController.expectOne(
       `${estimateLineItemURI}/v1/${estimateId}/components/create`
     );
-    request.flush(estimateLineItem);
+    request.flush(createLineItemRequest);
 
     expect(results.length).toEqual(1);
-    expect(results[0]).toEqual(estimateLineItem);
+    expect(results[0]).toEqual(createLineItemRequest);
     expect(request.request.method).toEqual('POST');
   });
 
