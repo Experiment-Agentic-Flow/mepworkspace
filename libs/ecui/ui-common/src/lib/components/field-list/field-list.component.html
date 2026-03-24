@@ -11,7 +11,7 @@
             </div>
           }
           @if (category === 'unknown' || headerMode == 1 || searchText?.length >= searchTextMinLength || categorisedData[category].header.isExpanded) {
-            @for (field of categorisedData[category]?.result; track field) {
+            @for (field of categorisedData[category]?.result; track $index) {
               <div class="row">
                 <div class="col">
                   <ng-container *ngTemplateOutlet="fieldTemplate;context:{data: field, category: category}">
