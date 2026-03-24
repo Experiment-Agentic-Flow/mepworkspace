@@ -56,6 +56,12 @@
   border-bottom: 1px solid #e2e2e7;
 }
 
+.contanier {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
 .cdk-drag-preview {
   box-sizing: border-box;
   border-radius: 4px;
