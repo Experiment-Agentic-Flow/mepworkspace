@@ -772,9 +772,9 @@
           "grossTotal": 0,
           "grossUnitCost": 21.4999668,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         },
         "Material": {
           "code": "",
@@ -800,9 +800,9 @@
           "grossTotal": 0,
           "grossUnitCost": 67.5,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         }
       },
       "workBreakDownIds": {
@@ -878,9 +878,9 @@
           "grossTotal": 0,
           "grossUnitCost": 628.63,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         }
       },
       "workBreakDownIds": {
@@ -944,9 +944,9 @@
           "grossTotal": 0,
           "grossUnitCost": 1850,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         }
       },
       "workBreakDownIds": {
@@ -1010,9 +1010,9 @@
           "grossTotal": 0,
           "grossUnitCost": 1259.05,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         }
       },
       "workBreakDownIds": {
@@ -1076,9 +1076,9 @@
           "grossTotal": 0,
           "grossUnitCost": 20.49997895,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         },
         "Material": {
           "code": "",
@@ -1104,9 +1104,9 @@
           "grossTotal": 0,
           "grossUnitCost": 34.5,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         }
       },
       "workBreakDownIds": {
@@ -1191,9 +1191,9 @@
           "grossTotal": 0,
           "grossUnitCost": 7.385977059372,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         },
         "Material": {
           "code": "",
@@ -1219,9 +1219,9 @@
           "grossTotal": 0,
           "grossUnitCost": 10.5,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         },
         "Equipment": {
           "code": "E2",
@@ -1247,9 +1247,9 @@
           "grossTotal": 0,
           "grossUnitCost": 4.1139554346,
           "flags": 0,
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": ""
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": ""
         }
       },
       "workBreakDownIds": {

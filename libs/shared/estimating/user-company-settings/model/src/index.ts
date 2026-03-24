@@ -1,4 +1,3 @@
-export * from './lib/ai-symbol.model';
 export * from './lib/canvas-settings.model';
 export * from './lib/default-settings.config';
 export * from './lib/keyboard-shortcuts.model';

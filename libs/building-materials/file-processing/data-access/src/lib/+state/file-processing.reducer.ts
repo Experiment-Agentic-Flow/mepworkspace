@@ -3,14 +3,8 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as FileProcessingActions from './file-processing.actions';
 import {
-  Country,
-  Currency,
   FileProcessingEntity,
   FileJob,
-  FileJobStatus,
-  FileJobStepName,
-  FileJobStepStatus,
-  FileJobPriority,
   Manufacturer,
   UploadFileStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -22,6 +16,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   loaded: boolean;
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
+  uploadedFileId: string | null;
   manufacturers: Manufacturer[];
   fileProcessingJobs: FileJob[] | null;
 }
@@ -35,6 +30,7 @@ export const fileProcessingAdapter: EntityAdapter<FileProcessingEntity> = create
 export const initialFileProcessingState: FileProcessingState = fileProcessingAdapter.getInitialState({
   loaded: false,
   uploadFileStatus: null,
+  uploadedFileId: null,
   manufacturers: [],
   fileProcessingJobs: null,
 });
@@ -54,14 +50,22 @@ const reducer = createReducer(
   on(FileProcessingActions.uploadFile, (state) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Uploading,
+    uploadedFileId: null,
   })),
-  on(FileProcessingActions.uploadFileSuccess, (state) => ({
+  on(FileProcessingActions.uploadFileSuccess, (state, { response }) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Done,
+    uploadedFileId: response.fileId,
   })),
   on(FileProcessingActions.uploadFileFailure, (state) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Failed,
+    uploadedFileId: null,
+  })),
+  on(FileProcessingActions.cancelUpload, (state) => ({
+    ...state,
+    uploadFileStatus: null,
+    uploadedFileId: null,
   })),
 
   on(FileProcessingActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
@@ -74,42 +78,11 @@ const reducer = createReducer(
     error,
   })),
 
-  on(FileProcessingActions.saveFileMetadataSuccess, (state, { response, metadata }) => {
-    // --- Mocked fileProcessingJob creation, will be removed after BE integration.
-    const manufacturerName =
-      state.manufacturers.find((m) => m.id === metadata.manufacturer)?.name ?? metadata.manufacturer;
-    const now = new Date().toISOString();
-    const newJob: FileJob = {
-      id: response.id,
-      fileNo: (state.fileProcessingJobs?.length ?? 0) + 1,
-      fileName: metadata.fileName,
-      manufacturerName,
-      status: FileJobStatus.InProgress,
-      activeStep: FileJobStepName.Ingestion,
-      steps: [
-        { name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress },
-        { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted },
-        { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.NotStarted },
-        { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.NotStarted },
-        { name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.NotStarted },
-      ],
-      priority: metadata.effectiveDate ? FileJobPriority.High : FileJobPriority.Medium,
-      priceEffectiveAt: metadata.effectiveDate,
-      updatedAt: now,
-      uploadedBy: 'Current User',
-      countries: metadata.countries as Country[],
-      currency: metadata.currency as Currency,
-      ucc: '2342',
-      assignedTo: 'Current User',
-      uploadedAt: now,
-    };
-    // ---
-    return {
-      ...state,
-      uploadFileStatus: null,
-      fileProcessingJobs: [...(state.fileProcessingJobs ?? []), newJob],
-    };
-  }),
+  on(FileProcessingActions.saveFileMetadataSuccess, (state, { response }) => ({
+    ...state,
+    uploadFileStatus: null,
+    fileProcessingJobs: [...(state.fileProcessingJobs ?? []), response],
+  })),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
     error,
