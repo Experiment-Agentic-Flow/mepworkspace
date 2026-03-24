@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { setTidAccessToken } from '../utils/access';
+import { setMepSessionToken, setTidAccessToken, setTidIdToken } from '../utils/access';
 import {
   livecountInternalScopeName,
   mepAuthenticationUrl,
@@ -55,9 +55,12 @@ export class LoginComponent {
     url.searchParams.set('redirect_uri', this.redirectUri);
 
     const response = await fetch(url, { method: 'POST' });
-    const { accessToken } = await response.json();
+    const { accessToken, jwt, idToken } = await response.json();
 
     setTidAccessToken(accessToken);
+    setTidIdToken(idToken);
+    setMepSessionToken(jwt);
+
     window.location.href = '/';
   }
 

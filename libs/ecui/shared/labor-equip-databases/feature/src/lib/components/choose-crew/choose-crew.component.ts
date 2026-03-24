@@ -73,8 +73,8 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
   ngOnInit() {
   }
 
-  init(costItem: { code: string, labEqDatabaseId: string, labEqRateTableName: string, labEqRateTableColumnName: string}) {
-    this.select(costItem?.code, costItem?.labEqDatabaseId, costItem?.labEqRateTableName, costItem?.labEqRateTableColumnName);
+  init(costItem: { code: string, rateTableDatabaseId: string, rateTableName: string, rateTableColumnName: string}) {
+    this.select(costItem?.code, costItem?.rateTableDatabaseId, costItem?.rateTableName, costItem?.rateTableColumnName);
   }
 
   set isCostLibraryAssignment(value: boolean) {

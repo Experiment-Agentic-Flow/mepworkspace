@@ -11,7 +11,7 @@
   padding: 0.5rem;
 
   background-color: var(--fab-color-surface-primary);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border: 1px solid var(--fab-color-border-default, #b7b9c3);
   border-radius: var(--fab-radius-lg);
   box-shadow: var(--fab-shadow-sm);
   transition: box-shadow 0.2s ease;
@@ -58,7 +58,7 @@
 
     & .pagination-details {
       font-weight: 500;
-      color: var(--modus-wc-color-gray-7, #585c65);
+      color: var(--fab-color-text-secondary, #585c65);
       font-size: 0.875rem;
       white-space: nowrap;
       text-overflow: ellipsis;

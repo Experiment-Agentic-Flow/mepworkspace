@@ -17,24 +17,7 @@ export class AnnotationUpdateHelper {
       (group as AnnotationGroupWith<'customDescription'>).customDescription = props.customDescription;
     }
 
-    const annotationToUpdateIds = props.selectedAnnotationIds && [...props.selectedAnnotationIds];
-    if (annotationToUpdateIds && annotationToUpdateIds.length > 1) {
-      // if 2 or more annotations are selected, look to include lines previous to those points
-      group.annotations.forEach((annotation) => {
-        if (
-          'connectionIds' in annotation &&
-          Array.isArray(annotation.connectionIds) &&
-          annotationToUpdateIds.includes(annotation.id)
-        ) {
-          const previousLineId = annotation.connectionIds.find((c) => c.attach === 'end')?.lineId;
-          if (previousLineId) {
-            annotationToUpdateIds.push(previousLineId);
-          }
-        } else if (annotation.type === AnnotationType.line && annotation.groupType === AnnotationGroupType.dimension) {
-          annotationToUpdateIds.push(annotation.id);
-        }
-      });
-    }
+    const annotationToUpdateIds = props.selectedAnnotationIds;
 
     group.annotations.forEach((annotation) => {
       if (annotationToUpdateIds && !annotationToUpdateIds.includes(annotation.id)) {

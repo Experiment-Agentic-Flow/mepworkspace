@@ -1,20 +1,19 @@
-.title-bar {
-  padding-top: 16px;
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .box-system {
+  background-color:white;
   border-radius: 2px;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-  margin-left: 19px;
-  margin-right: 17px;
-  width: 97%;  
-}
-
-.text-title {
-  color: #6a6976;
-  font-size: 16px;
-  font-weight: 300;
-  margin-top: 19px;
+  margin: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .header-row {
@@ -30,8 +29,9 @@
   overflow-y: auto;
   overflow-x: hidden;
   max-width: 100%;
-  display: inline-block;
   padding: 0px 0px 0px 0px;
+  flex: 1;
+  min-height: 0;
 }
 ::-webkit-scrollbar {
   width: 8px;
@@ -60,8 +60,6 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
-
-
 
 .online-indicator {
   height: 15px;

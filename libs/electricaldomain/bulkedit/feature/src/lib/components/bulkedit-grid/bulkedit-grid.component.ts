@@ -11,6 +11,7 @@ import {
   OptionChangedEvent,
   RowUpdatedEvent,
   RowUpdatingEvent,
+  RowClickEvent,
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
@@ -36,7 +37,9 @@ export class BulkEditGridComponent {
   onSaved = output<SavedEvent>();
   onCellValueChanged = output<any>();
   onEditingStart = output<EditingStartEvent>();
+  onEditorPreparing = output<EditorPreparingEvent>();
   onRowUpdating = output<RowUpdatingEvent>();
+  onRowClick = output<RowClickEvent>();
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
@@ -76,9 +79,18 @@ export class BulkEditGridComponent {
     this.onEditingStart.emit(event);
   }
 
+  handleEditorPreparing(event: EditorPreparingEvent): void {
+    this.gridOptions()?.onEditorPreparing?.(event);
+    this.onEditorPreparing.emit(event);
+  }
+
   handleRowUpdating(event: RowUpdatingEvent): void {
     this.gridOptions()?.onRowUpdating?.(event);
     this.onRowUpdating.emit(event);
+  }
+
+  handleRowClick(event: RowClickEvent): void {
+    this.onRowClick.emit(event);
   }
 
   handleSelectionChanged(event: SelectionChangedEvent): void {
