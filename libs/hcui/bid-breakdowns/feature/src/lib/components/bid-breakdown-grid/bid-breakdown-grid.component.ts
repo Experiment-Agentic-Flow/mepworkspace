@@ -65,10 +65,9 @@ export class BidBreakdownGridComponent implements OnInit {
 
   private toDefinitionView(item: BidBreakdown): BidBreakdownView {
     const bidBreakdownView: BidBreakdownView = {
-      description:
-        !item.description || item.description.trim() === ''
-          ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
-          : item.description,
+      description: !item.description?.trim()
+        ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
+        : item.description,
       total: 0,
       totalPerQty: 0,
       quantity: 0,

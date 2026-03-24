@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownComponent } from './bid-breakdown.component';
-import { AllocationMethod, BidBreakdown, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { AllocationMethod, BidBreakdown } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('BidBreakdownComponent', () => {
@@ -52,7 +52,7 @@ describe('BidBreakdownComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call loadBidBreakdowns from BidBreakdownFacadefacade', () => {
+    it('should call loadBidBreakdowns from BidBreakdownFacade', () => {
       fixture.detectChanges();
 
       expect(bidBreakdownFacade.loadBidBreakdowns).toHaveBeenCalledTimes(1);
@@ -61,12 +61,13 @@ describe('BidBreakdownComponent', () => {
   });
 
   describe('bidBreakdownsLoaded', () => {
-    it('should reflect bidBreakdownsLoaded signal from BidBreakdownFacadefacade', () => {
+    it('should reflect bidBreakdownsLoaded signal from BidBreakdownFacade', () => {
       expect(component.bidBreakdownsLoaded()).toBe(true);
     });
   });
+
   describe('bidBreakdowns', () => {
-    it('should return bid breakdowns from BidBreakdownFacadefacade', () => {
+    it('should return bid breakdowns from BidBreakdownFacade', () => {
       const data = component.bidBreakdowns();
 
       expect(data).toBeDefined();

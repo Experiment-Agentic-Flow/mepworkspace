@@ -1,10 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
-import { map, Observable } from 'rxjs';
+import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { Observable } from 'rxjs';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import { HttpClient } from '@angular/common/http';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root',

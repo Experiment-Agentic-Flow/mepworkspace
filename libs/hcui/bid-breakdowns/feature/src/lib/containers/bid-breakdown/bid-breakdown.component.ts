@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { BidBreakdownGridComponent } from '../../components/bid-breakdown-grid/bid-breakdown-grid.component';
 
@@ -18,8 +17,7 @@ export class BidBreakdownComponent implements OnInit, CanComponentDeactivate {
   readonly bidBreakdownsLoaded = this.bidBreakdownFacade.bidBreakdownsLoaded;
   readonly bidBreakdowns = this.bidBreakdownFacade.bidBreakdowns;
 
-  ngOnInit(): void {
-    
+  ngOnInit(): void {    
     this.bidBreakdownFacade.loadBidBreakdowns(this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.id);
   }
 
