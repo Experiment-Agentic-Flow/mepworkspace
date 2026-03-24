@@ -34,8 +34,9 @@ export class EstimateTakeoffEffects {
   createEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItem),
-      concatMap((action) =>
-        this.estimateItemService.createComponentLineItem(action.item).pipe(
+      concatMap((action) => {
+        const createLineItemRequest = this.estimateLineItemMapper.mapEstimateLineItemToCreateLineItemRequest(action.item);
+        return this.estimateItemService.createComponentLineItem(createLineItemRequest).pipe(
           map((item) => {
             const itemDescription = item.itemDescription;
             this.toastService.success(
@@ -50,8 +51,8 @@ export class EstimateTakeoffEffects {
               ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
               : of(EstimateTakeoffActions.estimateTakeoffError());
           })
-        )
-      )
+        );
+      })
     )
   );
 

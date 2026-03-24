@@ -6,7 +6,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CreateLineItemRequest, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -47,10 +47,10 @@ export class EstimateLineItemService {
     );
   }
 
-  createComponentLineItem(estimateLineItem: EstimateLineItem) {
+  createComponentLineItem(createLineItemRequest: CreateLineItemRequest) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v1/${estimateLineItem.estimateId}/components/create`,
-      estimateLineItem
+      `${this.estimateLineItemBaseURI}/v1/${createLineItemRequest.estimateId}/components/create`,
+      createLineItemRequest
     );
   }
 
