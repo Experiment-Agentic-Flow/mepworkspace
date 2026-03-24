@@ -267,7 +267,7 @@ describe('AssembliesContainerComponent', () => {
   });
 
   it('should initializeEmptyState', () => {
-    const assembly = new AssemblyDto();
+    const assemblyDto = new AssemblyDto();
     component.isLoading = true;
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBe("loadingProgressText");
@@ -281,7 +281,7 @@ describe('AssembliesContainerComponent', () => {
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBe("costLibrary.assembliesContainer.emptyStateNoRowsTitle");
 
-    component.assemblies = [ assembly];
+    component.assemblies = [ assemblyDto ];
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesSelected");
 
@@ -293,13 +293,15 @@ describe('AssembliesContainerComponent', () => {
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesMatchSearch");
 
+    const assembly = new Assembly()
+    assembly.loadFromDto(assemblyDto, [], []);
     component.assemblyRows = [ assembly];
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBe("");
   });
 
   it('should formatListLabels', () => {
-    const assembly = new AssemblyDto();    
+    const assemblyDto = new AssemblyDto();    
     component.assemblies  = [ ];
     component.assemblyRows = [ ];
 
@@ -307,12 +309,14 @@ describe('AssembliesContainerComponent', () => {
     expect(component.assemblyListResultsLabel ).toBe("");
     expect(component.wbsListResultsLabel  ).toBe("");
 
-    component.assemblies  = [ assembly ];
+    component.assemblies  = [ assemblyDto ];
+    const assembly = new Assembly();
+    assembly.loadFromDto(assemblyDto, [], []);
     component.assemblyRows = [ assembly ];
     component.formatListLabels();
     expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountAllOfLabel");
 
-    component.assemblies  = [ assembly];
+    component.assemblies  = [ assemblyDto];
     component.assemblyRows = [];
     component.formatListLabels();
     expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountOfLabel");

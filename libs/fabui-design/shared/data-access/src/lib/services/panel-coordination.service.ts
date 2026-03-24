@@ -1,25 +1,26 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
+
+type PanelPosition = 'top' | 'bottom' | 'left' | 'right';
 
 /**
  * Panel Coordination Service
- * 
+ *
  * Manages coordination between multiple docked panels to ensure proper layout.
  * The BOM panel has priority - when docked at bottom, other panels adapt to remaining space.
  */
 @Injectable({ providedIn: 'root' })
 export class PanelCoordinationService {
   // Track BOM state (priority panel)
-  bomState = signal<{ 
-    isOpen: boolean; 
-    position: PanelPosition; 
+  bomState = signal<{
+    isOpen: boolean;
+    position: PanelPosition;
     height: number;
   }>({
-    isOpen: false, 
-    position: 'right', 
-    height: 0
+    isOpen: false,
+    position: 'right',
+    height: 0,
   });
-  
+
   /**
    * Computed available height for secondary panels (like Model Panel)
    * When BOM is docked at bottom, returns calc(100% - BOM height)
@@ -37,9 +38,9 @@ export class PanelCoordinationService {
    * Update BOM panel state
    */
   updateBomState(updates: Partial<{ isOpen: boolean; position: PanelPosition; height: number }>): void {
-    this.bomState.update(current => ({
+    this.bomState.update((current) => ({
       ...current,
-      ...updates
+      ...updates,
     }));
   }
 }

@@ -7,6 +7,7 @@ import {
   inject,
   OnInit,
   Output,
+  signal,
   Signal,
   TemplateRef,
   ViewChild,
@@ -111,7 +112,9 @@ export class SummaryGridComponent implements OnInit {
   private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations_EditPriceLabor
   );
-  private readonly isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DxLoaderReplacement);
+  private readonly isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DxLoaderReplacement
+  );
 
   gridOptions: MEPGridOptions;
   groupByColumns$;
@@ -166,6 +169,7 @@ export class SummaryGridComponent implements OnInit {
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
 
   private contentViewType: string;
+  private activeGroupKeys = signal<string[]>([]);
 
   constructor(
     private stateService: StateService,
@@ -220,8 +224,10 @@ export class SummaryGridComponent implements OnInit {
       .subscribe(([selectedEstimateId, sessionToken]) => {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = this.isDxLoaderReplacementEnabled() ? this.estimateLineItemSummaryService.getSummaryDataSource(selectedEstimateId) : dataSourceConfig.dataSource;
+
+        this.gridOptions.dataSource = this.isDxLoaderReplacementEnabled()
+            ? this.estimateLineItemSummaryService.getSummaryDataSource(selectedEstimateId, this.activeGroupKeys)
+            : this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions).dataSource;
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
@@ -439,7 +445,8 @@ export class SummaryGridComponent implements OnInit {
       event.column.allowEditing &&
       event.data.isDesignation &&
       event.column.dataField !== 'supplier' &&
-      ((event.column.dataField !== 'netPrice' && event.column.dataField !== 'labor') || !this.isEditableDesignation(event.data))
+      ((event.column.dataField !== 'netPrice' && event.column.dataField !== 'labor') ||
+        !this.isEditableDesignation(event.data))
     ) {
       event.cellElement.classList.add('read-only-cell');
     }
@@ -610,7 +617,7 @@ export class SummaryGridComponent implements OnInit {
       }
     });
 
-    // Strip groupIndex from columns — column settings are shared across estimates
+    // Strip groupIndex from columns settings are shared across estimates
     const columns = state.columns?.map(({ groupIndex, ...rest }) => rest);
 
     // Preserve per-estimate groupings from other estimates
@@ -794,13 +801,9 @@ export class SummaryGridComponent implements OnInit {
 
     const items = <PricingItem[]>(
       this.filterSupplierPricingItems(this.selectedRows$.value).map(this.mapDistributorPricingItem.bind(this))
-    )
+    );
 
-    this.stateService.publishItemsForDistributorPricing(
-      this.applicationId,
-      this.estimate?.id,
-       items
-      );
+    this.stateService.publishItemsForDistributorPricing(this.applicationId, this.estimate?.id, items);
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
       this.router.navigate(['/summary/pricing']);
@@ -938,6 +941,7 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.activeGroupKeys.set([...groupKeys]);
     this.requestOptions.groupKeys = [...groupKeys];
   }
 
@@ -981,9 +985,10 @@ export class SummaryGridComponent implements OnInit {
 
   private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-
-      return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
-        (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
+      return (
+        this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+        (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item))
+      );
     } else {
       const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
         (catalog) => catalog !== Catalog.ItemLibrary

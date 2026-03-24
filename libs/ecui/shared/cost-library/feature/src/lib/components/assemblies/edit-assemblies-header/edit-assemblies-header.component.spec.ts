@@ -202,10 +202,11 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyNameLogic.value = 'Description';
     component.library = new LibraryData();
     component.library.id = '123';
-    component.assembly.wbsItemsByCode = {};
+    component.assembly.wbsItemsByCode = undefined;
     component.assemblyNameEditingComplete();
     expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
-
+    expect(component.assembly.wbsItemsByCode).toBeDefined();
+    
     component.assembly.description = "Description";
     component.assemblyNameLogic.value = 'Description';
     component.assemblyNameEditingComplete();
@@ -324,9 +325,9 @@ describe('AddAssembliesHeaderComponent', () => {
     assemblies.push(assembly);
     component.assemblies = assemblies;
 
-    const assemblyData = new Assembly();
-    assemblyData.code = '1';
-    component.assembly = assemblyData;
+    const assembly2 = new Assembly();
+    assembly2.code = '1';
+    component.assembly = assembly2;
 
     component.assemblyNameLogic.value = 'Duplicate 1';
     component.validateAssemblyNameBlur();
