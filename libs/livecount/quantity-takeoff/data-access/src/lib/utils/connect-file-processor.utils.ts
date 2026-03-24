@@ -3,8 +3,6 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 
 export const SOURCE_FILE_ID_KEY: keyof ConnectFileItem = 'sourceFileId';
 
-export const VARIES = 'varies';
-
 /**
  * Resolves a single consolidated source ID from child items' origin and annotation properties.
  * Handles both drawing-based (manual) and 3D model sources.
@@ -17,45 +15,42 @@ export const VARIES = 'varies';
  * - `''` if no source can be determined (manual elements without any linked annotations)
  */
 export function resolveParentSourceFileId(items: ConnectFileItem[]): string {
-  const drawingIds = new Set<string>();
-  const threeDModelCollection = new Set<string>();
-  let hasUnannotatedElement = false;
+  const sources = new Set<string>();
+  let hasUnannotatedManual = false;
 
   for (const item of items) {
     if (item.origin !== OriginType.manual) {
-      threeDModelCollection.add(item.jobModelId);
+      if (item.jobModelId) sources.add(item.jobModelId);
       continue;
     }
 
-    let itemHasDrawingAnnotation = false;
+    let hasAnnotation = false;
+    // Note: Iterating Object.values is O(n) on properties; 
+    // ensure ConnectFileItem isn't massive.
     for (const value of Object.values(item)) {
-      if (value && typeof value === 'object' && value.annotationId && value.drawingId) {
-        drawingIds.add(value.drawingId);
-        itemHasDrawingAnnotation = true;
+      if (value?.annotationId && value?.drawingId) {
+        sources.add(value.drawingId);
+        hasAnnotation = true;
       }
     }
 
-    if (!itemHasDrawingAnnotation) {
-      hasUnannotatedElement = true;
+    if (!hasAnnotation) {
+      hasUnannotatedManual = true;
     }
   }
 
-  // Multiple drawing sources → cannot determine a single source
-  if (drawingIds.size > 1) {
-    return VARIES;
-    // Unannotated manual element mixed with any sourced elements → ambiguous source
-  } else if (hasUnannotatedElement && (threeDModelCollection.size > 0 || drawingIds.size > 0)) {
-    return VARIES;
-    // Drawing and 3D model sources both present → mixed source types
-  } else if (drawingIds.size > 0 && threeDModelCollection.size > 0) {
-    return VARIES;
-    // Single drawing source → return its ID
-  } else if (drawingIds.size === 1) {
-    return [...drawingIds][0];
-    // Single 3D model source → return its jobModelId
-  } else if (threeDModelCollection.size === 1) {
-    return [...threeDModelCollection][0];
-  } else {
-    return '';
+  // Logic Tree Optimization:
+  // 1. If we have more than one source (mixed drawings, mixed models, or drawing + model)
+  // 2. Or if we have a valid source mixed with an unannotated element
+  if (sources.size > 1 || (hasUnannotatedManual && sources.size > 0)) {
+    return OriginType.varies;
   }
+
+  // 3. If there is exactly one source (Drawing OR Model)
+  if (sources.size === 1) {
+    return sources.values().next().value;
+  }
+
+  // 4. No sources found at all
+  return '';
 }

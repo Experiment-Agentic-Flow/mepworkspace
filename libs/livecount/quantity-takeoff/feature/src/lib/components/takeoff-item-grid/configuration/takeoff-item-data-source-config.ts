@@ -267,8 +267,8 @@ export class TakeoffItemDataSourceConfig {
     // Normalize element properties to include propertyType (element needs full property details)
     this.normalizeItemProperties(takeoffElement, true);
 
-    const recomputedSourceId = resolveParentSourceFileId([takeoffElement]);
-    baseItem[SOURCE_FILE_ID_KEY] = recomputedSourceId;
+    const resolvedSourceFileId = resolveParentSourceFileId([takeoffElement]);
+    baseItem[SOURCE_FILE_ID_KEY] = resolvedSourceFileId;
 
     // Return:
     // - Both parent and element to send to API

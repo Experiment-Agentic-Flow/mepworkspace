@@ -1468,7 +1468,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         length: 15,
         'area_model-1': 20, // Property keys in recomputed values include jobModelId suffix (matches model-1)
         origin: OriginType.varies, // Special case property
-        sourceFileId: 'varies', // case 0: mixed sources → varies
+        sourceFileId: OriginType.varies, // case 0: mixed sources → varies
       };
 
       (config as any).updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues);
@@ -1490,7 +1490,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       expect(parentItem['area_model-1'].propertyType).toBe(PropertyType.AreaMeasure); // Resolved from key suffix
 
       expect(parentItem.origin).toBe(OriginType.varies); // origin should update directly
-      expect(parentItem.sourceFileId).toEqual('varies');
+      expect(parentItem.sourceFileId).toEqual(OriginType.varies);
     });
 
     it('should reset properties that exist on parent but not in recomputed values', () => {

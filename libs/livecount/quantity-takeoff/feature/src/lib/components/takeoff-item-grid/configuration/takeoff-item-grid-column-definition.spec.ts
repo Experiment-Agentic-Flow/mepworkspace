@@ -437,7 +437,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
       const rowData = {
         origin: OriginType.manual,
-        sourceFileId: 'varies',
+        sourceFileId: OriginType.varies,
         itemDescription: 'Parent with Mixed Sources',
       };
 
