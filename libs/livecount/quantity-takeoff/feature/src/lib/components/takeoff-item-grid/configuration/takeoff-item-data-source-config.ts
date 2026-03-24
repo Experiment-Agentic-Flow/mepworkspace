@@ -713,7 +713,7 @@ export class TakeoffItemDataSourceConfig {
    */
   private updateParentPropertiesWithRecomputedValues(
     parentItem: ConnectFileItem,
-    recomputedValues: { [key: string]: string | number | string[] }
+    recomputedValues: { [key: string]: string | number }
   ): void {
     const keys = Object.keys(recomputedValues);
 
@@ -721,7 +721,7 @@ export class TakeoffItemDataSourceConfig {
     for (const key of keys) {
       const recomputedValue = recomputedValues[key];
 
-      // Case 0: consolidatedSourceId
+      // Case 0: sourceFileId
       if (key === SOURCE_FILE_ID_KEY && typeof recomputedValue === 'string') {
         parentItem[key] = recomputedValue;
         continue;
@@ -764,7 +764,7 @@ export class TakeoffItemDataSourceConfig {
    */
   private resetPropertiesNotInRecomputedValues(
     parentItem: ConnectFileItem,
-    recomputedValues: { [key: string]: string | number | string[] }
+    recomputedValues: { [key: string]: string | number }
   ): void {
     // Get all non-primitive property keys from the parent item
     const parentPropertyKeys = Object.keys(parentItem).filter(
