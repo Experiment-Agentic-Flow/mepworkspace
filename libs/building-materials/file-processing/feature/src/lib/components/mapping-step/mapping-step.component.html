@@ -1,6 +1,12 @@
 <div class="mapping-step-container">
   <div class="mapping-step-grid">
-    <dx-data-grid [dataSource]="gridStore" [showBorders]="false" [showRowLines]="true" [showColumnLines]="false">
+    <dx-data-grid
+      class="bm-grid file-processing-step-grid"
+      [dataSource]="gridStore"
+      [showBorders]="false"
+      [showRowLines]="true"
+      [showColumnLines]="false"
+    >
       <dxi-column dataField="sourceField" caption="Source File Field"></dxi-column>
 
       <dxi-column dataField="targetFields" caption="EDMS Target Field" cellTemplate="targetFieldsCellTemplate">

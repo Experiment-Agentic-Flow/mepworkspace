@@ -52,8 +52,8 @@ export class FileProcessingDashboardGridComponent {
   onGroupCellPrepared(event: CellPreparedEvent<FileJob>): void {
     if (event.rowType !== 'group' || event.column.dataField !== 'status') return;
 
-    const groupData = event.data as unknown as { items: FileJob[]; collapsedItems: FileJob[] };
-    const jobs = groupData.items?.length ? groupData.items : groupData.collapsedItems;
+    const groupData = event.data as unknown as { items: FileJob[]; collapsedItems: FileJob[]; key: string };
+    const jobs = this.files().filter((file) => file.manufacturerName === groupData.key);
     const status = this.resolveManufacturerStatus(jobs);
 
     const container = (event.cellElement.querySelector('.dx-datagrid-summary-item') ??
