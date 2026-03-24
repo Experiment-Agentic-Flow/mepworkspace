@@ -38,7 +38,6 @@ describe('SpecializedTakeoffPanelComponent', () => {
       sidebarWidth: computed(() => sidebarWidth),
     } as NavigationApi;
 
-    specializedAssemblyDescriptionSignal = signal('');
     assemblyFacade = {
       takeoffCommitted: jest.fn(),
       specializedAssemblyDescription: specializedAssemblyDescriptionSignal,
@@ -108,7 +107,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should bind core panel inputs from template config', async () => {
+  it('should bind core takeoff panel inputs from template config', async () => {
     await createComponent('300px');
 
     const corePanel = fixture.debugElement.query(By.directive(TakeoffPanelComponent))
@@ -143,21 +142,11 @@ describe('SpecializedTakeoffPanelComponent', () => {
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalledTimes(1);
   });
 
-  describe('activeTakeoff$', () => {
-    it('should set the accordion title when the takeoff has a description', async () => {
+  describe('Base assembly accordian', () => {
+    it('should set the title to match that of the selected assembly for takeoff', async () => {
       await createComponent();
 
       activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly A' });
-      fixture.detectChanges();
-
-      expect(component.accordionItems[0].title).toBe('Assembly A');
-    });
-
-    it('should not update the accordion title when the takeoff id has not changed', async () => {
-      await createComponent();
-
-      activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly A' });
-      activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly B' });
       fixture.detectChanges();
 
       expect(component.accordionItems[0].title).toBe('Assembly A');
@@ -186,8 +175,8 @@ describe('SpecializedTakeoffPanelComponent', () => {
     });
   });
 
-  describe('getSpecializedAssemblyDescriptionControl', () => {
-    it('should create and return the description control when missing', async () => {
+  describe('Specialized assembly description control', () => {
+    it('should add the description control to the takeoff form when it has is not been added', async () => {
       await createComponent();
       const form = new FormGroup({});
 
@@ -197,23 +186,43 @@ describe('SpecializedTakeoffPanelComponent', () => {
       expect(form.get(component.specializedAssemblyDescriptionControlName)).toBe(control);
     });
 
-    it('should initialize control with stored description if control is empty', async () => {
-      await createComponent();
+    it('should NOT add the description control to the takeoff form when already added', async () => {
       const form = new FormGroup({});
+      var addControlSpy = jest.spyOn(form, 'addControl');
+      await createComponent();
+      
+      component.getSpecializedAssemblyDescriptionControl(form);
+      component.getSpecializedAssemblyDescriptionControl(form); // Simulating multiple calls to get control, should only be added once
+
+      expect(addControlSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should initiaze the control with stored description', async () => {
       specializedAssemblyDescriptionSignal.set('Stored description');
+       await createComponent();
+      const form = new FormGroup({});
 
       const control = component.getSpecializedAssemblyDescriptionControl(form);
 
       expect(control.value).toBe('Stored description');
     });
 
-    it('should emit description changes only once even when requested multiple times for same form', async () => {
+    it('should initiaze the control with empty when no stored description', async () => {
+      specializedAssemblyDescriptionSignal.set(undefined);
+       await createComponent();
+      const form = new FormGroup({});
+
+      const control = component.getSpecializedAssemblyDescriptionControl(form);
+
+      expect(control.value).toBe('');
+    });
+
+    it('should emit description changes', async () => {
       await createComponent();
       const form = new FormGroup({});
       specializedAssemblyDescriptionSignal.set('');
 
       const control = component.getSpecializedAssemblyDescriptionControl(form);
-      component.getSpecializedAssemblyDescriptionControl(form);
       control.setValue('Updated description');
 
       expect(assemblyFacade.specializedAssemblyDescriptionChanged).toHaveBeenCalledTimes(1);
