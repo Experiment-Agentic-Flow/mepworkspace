@@ -296,6 +296,20 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         });
     }
 
+    public setupEstimateItemTakeoffIndexes(): void {
+      let sortedEstimateItems = [...this.estimateItems.getAll()]; // make a copy to sort
+      sortedEstimateItems.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+      let index = 1;
+      for (let estimateItem of sortedEstimateItems) {
+        if (estimateItem.isNormalItem) {
+          estimateItem.takeoffIndex = index++;
+        } else {
+          estimateItem.takeoffIndex = 0;          
+        }
+      }
+    }    
+
   //OTM
 /*
     get messageService(): MessageService {
