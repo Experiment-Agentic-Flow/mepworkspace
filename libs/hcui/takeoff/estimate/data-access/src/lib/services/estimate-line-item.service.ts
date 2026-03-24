@@ -10,9 +10,10 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { Observable } from 'rxjs';
 import { take, tap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { FilterOptions } from '../models/filter-options';
@@ -144,13 +145,29 @@ export class EstimateLineItemService {
     };
 
     options.loadParams = {
+      requireTotalCount: true,
       distinctBy: requestOptions.distinctBy,
       estimateId: requestOptions.filterOptions.estimateId,
     };
     const store = AspNetData.createStore(options);
 
+    const wrappedStore = new CustomStore({
+      key: 'id',
+      load: (loadOptions) =>
+        new Promise((resolve, reject) => {
+          const loadPromise = store.load(loadOptions as any) as any;
+          loadPromise
+            .done((data: any, extra: any) => {
+              resolve({ data, totalCount: extra?.totalCount });
+            })
+            .fail(reject);
+        }),
+      byKey: (key) => store.byKey(key),
+      update: (key, values) => store.update(key, values),
+    });
+
     datasource = new DataSource({
-      store: store,
+      store: wrappedStore,
       filter: this.buildFilter(requestOptions.filterOptions),
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
@@ -162,10 +179,10 @@ export class EstimateLineItemService {
   }
 
   getAuditTrailDataSource(estimateId: string) {
-    if (!estimateId)
-      throw new Error('Invalid options provided: estimate id was not provided!');
+    if (!estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
 
     let errorHandler: (error) => void;
+    let datasource: DataSource;
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
@@ -203,9 +220,24 @@ export class EstimateLineItemService {
       estimateId: estimateId,
     };
     const store = AspNetData.createStore(options);
-    
-    var datasource = new DataSource({
-      store: store,
+
+    const wrappedStore = new CustomStore({
+      key: 'id',
+      load: (loadOptions) =>
+        new Promise((resolve, reject) => {
+          const loadPromise = store.load(loadOptions as any) as any;
+          loadPromise
+            .done((data: any, extra: any) => {
+              resolve({ data, totalCount: extra?.totalCount });
+            })
+            .fail(reject);
+        }),
+      byKey: (key) => store.byKey(key),
+      update: (key, values) => store.update(key, values),
+    });
+
+    datasource = new DataSource({
+      store: wrappedStore,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
     });
@@ -293,8 +325,8 @@ export class EstimateLineItemService {
     } else {
       this.toastService.error(error.message);
     }
-    }
-    
+  }
+
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {

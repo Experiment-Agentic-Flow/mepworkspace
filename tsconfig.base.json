@@ -25,6 +25,7 @@
       "@hcworkspace/building-materials/file-processing/model": [
         "libs/building-materials/file-processing/model/src/index.ts"
       ],
+      "@hcworkspace/building-materials/file-processing/tokens": ["libs/building-materials/file-processing/tokens.ts"],
       "@hcworkspace/building-materials-publications/file-generation/data-access": [
         "libs/building-materials-publications/file-generation/data-access/src/index.ts"
       ],
