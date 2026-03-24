@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownComponent } from './bid-breakdown.component';
-import { AllocationMethod, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { AllocationMethod, BidBreakdown, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('BidBreakdownComponent', () => {
@@ -13,38 +13,8 @@ describe('BidBreakdownComponent', () => {
   const mockBreakdowns = [
     {
       description: 'Test Breakdown',
-      total: 1000,
-      totalPerQty: 100,
-      quantity: 10,
-      totalMaterialAndLabor: 800,
-      material: 400,
-      totalLaborHrs: 20,
-      totalLabor: 400,
-      labor: 300,
-      laborHrs: 15,
-      laborFact: 50,
-      laborFactHrs: 3,
-      indLabor: 50,
-      indLaborHrs: 2,
-      equipment: 50,
-      genExp: 30,
-      subcontractors: 20,
-      quotes: 10,
-      adjustments: 5,
-      overhead: 40,
-      markup: 45,
-      materialPerQty: 40,
-      totalLaborPerQty: 40,
-      totalMaterialAndLaborPerQty: 80,
-      equipmentPerQty: 5,
-      genExpPerQty: 3,
-      subcontractorsPerQty: 2,
-      quotesPerQty: 1,
-      overheadPerQty: 4,
-      markupPerQty: 4.5,
-      adjustmentsPerQty: 0.5,
     },
-  ] as BidBreakdownView[];
+  ] as BidBreakdown[];
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       clearSelectedBidBreakdownDefinition: jest.fn(),
