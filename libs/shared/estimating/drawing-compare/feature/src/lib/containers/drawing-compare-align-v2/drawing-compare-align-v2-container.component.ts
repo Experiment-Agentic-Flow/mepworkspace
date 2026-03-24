@@ -173,7 +173,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     setTimeout(async () => {
       await this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR);
       this.canvasManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-      this.canvasManager.setCanvasTextureSize()
+      await this.canvasManager.addManualAlignImageToCanvas(this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,'#012394');
       this.toggleSpinner.emit(false);    
     }, 1000);
   }

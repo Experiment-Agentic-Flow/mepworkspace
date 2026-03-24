@@ -139,6 +139,8 @@ export class CanvasManager {
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
+  private manualAlignInitialTransform: number[] | null = null;
+  private manualAlignImage: fabric.Image | null = null;
 
   constructor() {
     inject(FabricExtensionsService).initialize();
@@ -368,6 +370,9 @@ export class CanvasManager {
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
 
+    this.manualAlignInitialTransform = null;
+    this.manualAlignImage = null;
+
     this.cancelRun(false);
     ActiveCanvas.canvas?.discardActiveObject();
 
@@ -503,11 +508,119 @@ export class CanvasManager {
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage]);
   }
- 
+
+  addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string, ): Promise<fabric.Image> {
+    return new Promise((resolve, reject) => {
+      // 1. Use fromURL instead of new Image(undefined)
+      fabric.Image.fromURL(imagePath, (img) => {
+        if (!img) {
+          return reject(new Error("Image failed to load"));
+        }
+
+        // 2. Set all your options on the valid image object.
+        // Use the same origin point (DEFAULT_CENTER_LEFT, DEFAULT_CENTER_TOP) that
+        // applyImageOptions uses for background images so the two images line up by default.
+        img.set({
+          opacity: 0.6,
+          top: Config.DEFAULT_CENTER_TOP,
+          left: Config.DEFAULT_CENTER_LEFT,
+          originX: 'center',
+          originY: 'center',
+          globalCompositeOperation: 'multiply',
+          
+          // Ensure interactivity is explicit
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          
+          // Unlock everything
+          lockRotation: false,
+          lockScalingX: false,
+          lockScalingY: false,
+          lockMovementX: false,
+          lockMovementY: false,
+          hasRotatingPoint: true,
+        });
+
+        // 3. Add to canvas
+        ActiveCanvas.canvas.add(img);
+        ActiveCanvas.canvas.controlsAboveOverlay = true;
+
+        // Set the texture size BEFORE applying any colour filters so that WebGL
+        // can accommodate the full image dimensions.  Applying a filter before
+        // this call uses the old (potentially too-small) fabric.textureSize and
+        // causes the image to be visually cropped even though its frame is correct.
+        const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+        ActiveCanvas.setCanvasTextureSize([activeImage, img]);
+
+        // Apply color filters and trigger overlay color change before activating the object,
+        // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
+        // activeOverlayColorSubject$) do not clear the active selection.
+        ActiveCanvas.applyColorToImage(img, revisedImageBackgroundColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
+        this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+
+        // 4. bringToFront, then setActiveObject + setCoords last so the active state
+        // is set after all side-effecting calls that might discard it.
+        img.bringToFront();
+        img.setCoords();
+        // Snapshot the initial transform so computeManualAlignTransformMatrix can
+        // later return the delta (move / rotate / scale) relative to this placement.
+        this.manualAlignInitialTransform = img.calcTransformMatrix();
+        this.manualAlignImage = img;
+        ActiveCanvas.canvas.setActiveObject(img);
+
+        this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
+
+        //Set the viewport to fit the larger of the two images
+        if (img.width > activeImage.width) {
+          ActiveCanvas.fitImageToViewport(img);
+        } else {
+          ActiveCanvas.fitImageToViewport(activeImage);
+        }
+
+        ActiveCanvas.canvas.requestRenderAll();
+
+        resolve(img);
+      }, { crossOrigin: 'anonymous' });
+    });
+  }
 
   removeManualAlignImage() {
-   //more code to add, but at the moment just need to trigger renderAll
+   if (this.manualAlignImage) {
+      ActiveCanvas.canvas.remove(this.manualAlignImage);
+      this.manualAlignImage.dispose();
+      this.manualAlignImage = null;
+    }
+
+    this.manualAlignInitialTransform = null;
+    this.activeOverlayColorSubject$.next(null);
     ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  /**
+   * Returns a {@link TransformMatrix} describing the net transform (translation,
+   * rotation, scale) applied to {@link img} since it was added via
+   * {@link addManualAlignImageToCanvas}.
+   *
+   * The matrix satisfies:  T_current = result * T_initial
+   *
+   * Returns the identity matrix when no initial snapshot is available.
+   */
+  computeManualAlignTransformMatrix(img?: fabric.Image): TransformMatrix {
+    const identity: TransformMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+    const target = img ?? this.manualAlignImage;
+    if (!this.manualAlignInitialTransform || !target) {
+      return identity;
+    }
+
+    const currentMatrix = target.calcTransformMatrix();
+    const invertedInitial = fabric.util.invertTransform(this.manualAlignInitialTransform as [number, number, number, number, number, number]);
+    const delta = fabric.util.multiplyTransformMatrices(
+      currentMatrix as [number, number, number, number, number, number],
+      invertedInitial
+    );
+    const [a, b, c, d, tx, ty] = delta;
+    return { a, b, c, d, tx, ty };
   }
 
   async setCanvasBackgroundColor(color: string) {
