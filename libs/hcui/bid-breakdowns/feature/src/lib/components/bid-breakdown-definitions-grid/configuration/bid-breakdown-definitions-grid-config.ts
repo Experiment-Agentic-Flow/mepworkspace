@@ -34,8 +34,8 @@ export class BidBreakdownDefinitionsGridConfig {
       currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
       noDataInfoGraphic: {
         imageSrc: '',
-        title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.title'),
-        message: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.body'),
+        title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.noDataTitle'),
+        message: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.noDataMessage'),
         showOnlyOnInitialLoad: false,
       },
     });

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -42,9 +41,7 @@ describe('BidBreakdownDefinitionsGridConfig', () => {
     });
     spyOnAllFunctions(mockApplicationSettingsApi);
 
-    mockTranslocoService = MockService(TranslocoService, {
-      translate: jest.fn((key: string) => key),
-    });
+    mockTranslocoService = MockService(TranslocoService);
     spyOnAllFunctions(mockTranslocoService);
 
     TestBed.configureTestingModule({
@@ -72,7 +69,6 @@ describe('BidBreakdownDefinitionsGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-
     it('should set height to 100%', () => {
       const options = service.getGridOptions();
 
@@ -117,7 +113,6 @@ describe('BidBreakdownDefinitionsGridConfig', () => {
       expect(mockRegionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith('US');
     });
 
-
     it('should get columns from column definition service', () => {
       service.getGridOptions();
 
@@ -132,18 +127,24 @@ describe('BidBreakdownDefinitionsGridConfig', () => {
     });
 
     it('should configure noDataInfoGraphic with translated empty-state title and body', () => {
+      jest
+        .spyOn(mockTranslocoService, 'translate')
+        .mockReturnValueOnce('No Bid Breakdowns')
+        .mockReturnValueOnce('Bid breakdowns are currently not supported within this estimate.');
       const options = service.getGridOptions();
 
       expect(options.noDataInfoGraphic).toBeDefined();
       expect(options.noDataInfoGraphic.imageSrc).toBe('');
-      expect(options.noDataInfoGraphic.title).toBe('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.title');
-      expect(options.noDataInfoGraphic.message).toBe('bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.body');
+      expect(options.noDataInfoGraphic.title).toBe('No Bid Breakdowns');
+      expect(options.noDataInfoGraphic.message).toBe(
+        'Bid breakdowns are currently not supported within this estimate.'
+      );
       expect(options.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
       expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.title'
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.noDataTitle'
       );
       expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownDefinitionsEmptyState.body'
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.noDataMessage'
       );
     });
   });
