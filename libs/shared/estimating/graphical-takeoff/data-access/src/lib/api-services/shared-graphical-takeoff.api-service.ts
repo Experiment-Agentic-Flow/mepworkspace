@@ -117,6 +117,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly isCreatingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing;
 
+  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -244,5 +246,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   cancelCreateEndpointOnDrawing() {
     this.sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing();
+  }
+
+  toggleSearchText(): void {
+    this.sharedGraphicalTakeoffFacade.toggleSearchText();
   }
 }

@@ -13,7 +13,7 @@
 .toolbar-divider {
   width: 1px;
   height: 16px;
-  background-color: #E2E2E7;
+  background-color: #B7B9C3;
   margin: 0 6px;
   align-self: center;
   flex-shrink: 0;
@@ -51,6 +51,14 @@
 
 .toolbar-buttons ::ng-deep #combineLikeItemsButton.is-pressed .highlight-square {
   background-color: #DCEDF9 !important;
+}
+
+.panel-toolbar ::ng-deep .ptb-chevron {
+  color: #6A6976;
+}
+
+#panelToolbar ::ng-deep .highlight-square {
+  border-radius: 4px;
 }
 
 .showComponent {
