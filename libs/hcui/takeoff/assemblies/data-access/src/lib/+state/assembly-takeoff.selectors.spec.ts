@@ -260,4 +260,14 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toBe(true);
     });
   });
+
+  describe('getParallelRuns', () => {
+    it('should return the assembly parallel runs', () => {
+      featureState.assemblyParallelRuns = 4;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyParallelRuns(storeState);
+
+      expect(result).toEqual(4);
+    });
+  });
 });
