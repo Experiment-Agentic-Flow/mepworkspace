@@ -145,7 +145,6 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 
-import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
@@ -154,7 +153,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { UserProfileFeatureConfig, provideUserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
@@ -164,7 +162,7 @@ import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { Action, Store, StoreModule } from '@ngrx/store';
+import { Action, StoreModule } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
@@ -233,6 +231,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -434,27 +433,18 @@ const providers: EnvironmentProviders | Provider = [
   },
   { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   provideDrawingsConfig(() => {
-    const store = inject(Store);
-
+    // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.
+    // Provide a no-op to indicate delegation is configured without dispatching actions.
     return {
-      get handleScaleChange() {
-        return (scale, drawingId, estimateId, multiplier) => {
-          store.dispatch(
-            handleScaleChangeRequested({
-              newScale: scale,
-              drawingId: drawingId,
-              estimateId: estimateId,
-              scaleMultiplier: multiplier,
-            })
-          );
-        };
-      },
+      delegateScaleChangeHandling: true,
+      showSpinnerDuringScaleChange: true,
     };
   }),
-  provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
+  provideUserProfileConfig((): UserProfileConfig => {
     return {
       networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
       showMCAATokenLink: signal(true),
+      isNewUserProfileEnabled: signal(true),
     };
   }),
   provideAssembliesListDeletionHandler(),
@@ -522,7 +512,6 @@ if (env.environment.type === 'dev') {
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       ProjectsEffects,
-      DrawingsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),

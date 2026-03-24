@@ -15,6 +15,7 @@ describe('AuthRedirectEffects', () => {
   beforeEach(() => {
     sessionStorage.clear();
     mockRouter = {
+      url: '/',
       navigate: jest.fn().mockResolvedValue(true),
       navigateByUrl: jest.fn().mockResolvedValue(true),
     } as any;
@@ -46,6 +47,21 @@ describe('AuthRedirectEffects', () => {
   });
 
   describe('loginSuccessRedirect$', () => {
+    it('should not redirect when current path is detached-bom', (done) => {
+      mockRouter.url = '/detached-bom';
+      sessionStorage.setItem('fabui.returnUrl', '/3Dviewer');
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe({
+        complete: () => {
+          expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+          done();
+        },
+      });
+    });
+
     it('should navigate to home when SetToken is dispatched with no returnUrl', (done) => {
       const action = { type: MepAuthenticateActionTypes.SetToken };
       mockActivatedRoute.snapshot.queryParams = {};
@@ -65,6 +81,18 @@ describe('AuthRedirectEffects', () => {
 
       effects.loginSuccessRedirect$.subscribe(() => {
         expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/projects/123');
+        done();
+      });
+    });
+
+    it('should ignore stored detached-bom returnUrl and navigate home', (done) => {
+      sessionStorage.setItem('fabui.returnUrl', '/detached-bom');
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
         done();
       });
     });

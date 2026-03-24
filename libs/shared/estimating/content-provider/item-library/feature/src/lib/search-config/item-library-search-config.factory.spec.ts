@@ -434,5 +434,130 @@ describe('ItemLibrarySearchConfigFactory', () => {
       expect(loadedState.selectedRowKeys).toBeDefined();
       expect(loadedState.pageIndex).toBeUndefined();
     });
+
+    describe('deleteFilterValues', () => {
+      describe('customSave', () => {
+        it('should strip top-level filterValues and filterPanel from state before saving', () => {
+          const spy = jest.spyOn(localStorage, 'setItem');
+          const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+
+          subject.getSearchConfig().subscribe((config) => (searchConfig = config));
+
+          const gridState = {
+            columns: [{ dataField: 'column1' }],
+            selectedRowKeys: [],
+            filterValues: [['column1', '=', 'test']],
+            filterPanel: { filterEnabled: true },
+          };
+
+          searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave(gridState);
+
+          const saved = JSON.parse(spy.mock.calls[0][1] as string);
+          expect(saved.filterValues).toBeUndefined();
+          expect(saved.filterPanel).toBeUndefined();
+        });
+
+        it('should strip filterValue, filterValues, and selectedFilterOperation from columns before saving', () => {
+          const spy = jest.spyOn(localStorage, 'setItem');
+          const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+
+          subject.getSearchConfig().subscribe((config) => (searchConfig = config));
+
+          const gridState = {
+            columns: [
+              {
+                dataField: 'column1',
+                visibleIndex: 0,
+                visible: true,
+                filterValue: 'test',
+                filterValues: ['a', 'b'],
+                selectedFilterOperation: 'contains',
+              },
+            ],
+            selectedRowKeys: [],
+          };
+
+          searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave(gridState);
+
+          const saved = JSON.parse(spy.mock.calls[0][1] as string);
+          expect(saved.columns[0].filterValue).toBeUndefined();
+          expect(saved.columns[0].filterValues).toBeUndefined();
+          expect(saved.columns[0].selectedFilterOperation).toBeUndefined();
+          expect(saved.columns[0].dataField).toEqual('column1');
+          expect(saved.columns[0].visibleIndex).toEqual(0);
+        });
+      });
+
+      describe('customLoad', () => {
+        it('should strip top-level filterValues and filterPanel from loaded state', () => {
+          localStorage.getItem.mockImplementation(() =>
+            JSON.stringify({
+              columns: [{ dataField: 'column1' }],
+              filterValues: [['column1', '=', 'test']],
+              filterPanel: { filterEnabled: true },
+            })
+          );
+
+          const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+
+          subject.getSearchConfig().subscribe((config) => (searchConfig = config));
+
+          const loadedState = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
+
+          expect(loadedState.filterValues).toBeUndefined();
+          expect(loadedState.filterPanel).toBeUndefined();
+        });
+
+        it('should strip filterValue, filterValues, and selectedFilterOperation from columns in loaded state', () => {
+          localStorage.getItem.mockImplementation(() =>
+            JSON.stringify({
+              columns: [
+                {
+                  dataField: 'column1',
+                  visibleIndex: 0,
+                  filterValue: 'foo',
+                  filterValues: ['a'],
+                  selectedFilterOperation: 'contains',
+                },
+              ],
+            })
+          );
+
+          const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+
+          subject.getSearchConfig().subscribe((config) => (searchConfig = config));
+
+          const loadedState = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
+
+          expect(loadedState.columns[0].filterValue).toBeUndefined();
+          expect(loadedState.columns[0].filterValues).toBeUndefined();
+          expect(loadedState.columns[0].selectedFilterOperation).toBeUndefined();
+          expect(loadedState.columns[0].dataField).toEqual('column1');
+          expect(loadedState.columns[0].visibleIndex).toEqual(0);
+        });
+
+        it('should remove pageSize from loaded state', () => {
+          localStorage.getItem.mockImplementation(() =>
+            JSON.stringify({
+              columns: [{ dataField: 'column1' }],
+              pageSize: 50,
+            })
+          );
+
+          const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+
+          subject.getSearchConfig().subscribe((config) => (searchConfig = config));
+
+          const loadedState = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
+
+          expect(loadedState.pageSize).toBeUndefined();
+        });
+      });
+    });
   });
 });

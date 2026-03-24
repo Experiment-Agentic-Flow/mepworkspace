@@ -2,7 +2,9 @@ import {
   AIDetectionStatus,
   AiDrawing,
   AiScheduleItem,
+  AISymbol,
   Count,
+  CreateAISymbolsRequest,
   MatchSelection,
   PatternSearchArea,
   PendingMissedSymbolsData,
@@ -15,7 +17,6 @@ import {
   SearchTemplate,
   SecondarySearchArea,
   SubSearchPatch,
-  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 import { AddMatchesRequest } from '../services/autocount.service';
@@ -255,5 +256,26 @@ export const loadDoneAIDetectionsForEstimateSuccess = createAction(
 
 export const loadDoneAIDetectionsForEstimateFailure = createAction(
   '[AutoCount] Load Done AI Detections For Estimate Failure',
+  (payload: { error: any }) => payload
+);
+
+export const createAISymbols = createAction(
+  '[AutoCount] Create AI Symbols',
+  (payload: { createAISymbolsRequest: CreateAISymbolsRequest }) => payload
+);
+export const createAISymbolsSuccess = createAction('[AutoCount] Create AI Symbols Success');
+
+export const createAISymbolsFailure = createAction(
+  '[AutoCount] Create AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const loadAISymbols = createAction('[AutoCount] Load AI Symbols');
+export const loadAISymbolsSuccess = createAction(
+  '[AutoCount] Load AI Symbols Success',
+  (payload: { aiSymbols: AISymbol[] }) => payload
+);
+export const loadAISymbolsFailure = createAction(
+  '[AutoCount] Load AI Symbols Failure',
   (payload: { error: any }) => payload
 );
