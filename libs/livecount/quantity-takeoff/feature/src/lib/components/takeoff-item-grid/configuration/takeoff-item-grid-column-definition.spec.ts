@@ -414,11 +414,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return document name for parent item using consolidatedDrawingIds', () => {
+    it('should return document name for parent item using sourceFileId', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
         origin: OriginType.manual,
-        consolidatedDrawingIds: ['drawing-file-001'],
+        sourceFileId: 'drawing-file-001',
         itemDescription: 'Parent Item with Drawing Source',
       };
 
@@ -430,14 +430,14 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(result).toEqual('Plumbing Plan');
     });
 
-    it('should return translated "Varies" when consolidatedDrawingIds has multiple entries', () => {
+    it('should return translated "Varies" when sourceFileId is varies', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue('Varies');
 
       const rowData = {
         origin: OriginType.manual,
-        consolidatedDrawingIds: ['drawing-a', 'drawing-b'],
+        sourceFileId: 'varies',
         itemDescription: 'Parent with Mixed Sources',
       };
 
@@ -448,11 +448,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
     });
 
-    it('should return undefined when consolidatedDrawingIds does not match any document', () => {
+    it('should return undefined when sourceFileId does not match any document', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const rowData = {
         origin: OriginType.manual,
-        consolidatedDrawingIds: ['non-existent-drawing'],
+        sourceFileId: 'non-existent-drawing',
         itemDescription: 'Parent with Unknown Source',
       };
 

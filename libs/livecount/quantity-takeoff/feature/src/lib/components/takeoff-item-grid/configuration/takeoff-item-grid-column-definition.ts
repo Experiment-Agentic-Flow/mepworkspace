@@ -9,7 +9,7 @@ import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ConnectFileItem, CONSOLIDATED_DRAWING_IDS_KEY } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { ConnectFileItem, SOURCE_FILE_ID_KEY, VARIES } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -200,15 +200,12 @@ export class TakeoffItemGridColumnDefinition {
     const findByDocId = (id: string) => documentNames.find((doc) => doc.id === id)?.name;
 
     // Parent rows: use consolidated drawing IDs
-    if (rowData[CONSOLIDATED_DRAWING_IDS_KEY] !== undefined) {
-      const drawingIds = rowData[CONSOLIDATED_DRAWING_IDS_KEY];
-      if (drawingIds.length > 1) {
+    if (rowData[SOURCE_FILE_ID_KEY] !== undefined) {
+      const sourceId = rowData[SOURCE_FILE_ID_KEY];
+      if (sourceId === VARIES) {
         return this.translocoService.translate('quantityTakeoffFeature.varies');
       }
-
-      if (!rowData.jobModelId) {
-        return findByDocId(drawingIds[0]);
-      }
+      return findByDocId(sourceId);
     }
 
     if (rowData.origin !== OriginType.manual && rowData.jobModelId) {

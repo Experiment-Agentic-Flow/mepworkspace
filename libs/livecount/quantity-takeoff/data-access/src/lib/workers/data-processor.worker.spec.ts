@@ -1009,8 +1009,8 @@ describe('Data Processor Worker', () => {
           estimateId: 'test-estimate-id',
           count: { value: 3 },
         },
-        // Parent: no parentId, no jobModelId — assignConsolidatedDrawingIdsToParents
-        // will set consolidatedDrawingIds by aggregating its children's drawingIds
+        // Parent: no parentId, no jobModelId — assignConsolidatedSourceIdToParents
+        // will set consolidatedSourceId by aggregating its children's drawingIds
         {
           id: 'manual-only-parent',
           itemDescription: 'Manual Only Parent',
@@ -1019,7 +1019,7 @@ describe('Data Processor Worker', () => {
           estimateId: 'test-estimate-id',
           count: { value: 1 },
         },
-        // Child: has a drawing annotation — computeConsolidatedDrawingIds picks up drawingId
+        // Child: has a drawing annotation — resolveConsolidatedSourceId picks up drawingId
         {
           id: 'manual-only-child',
           parentId: 'manual-only-parent',
@@ -1032,7 +1032,7 @@ describe('Data Processor Worker', () => {
             value: 5,
             propertyType: 0,
             annotationId: 'annotation-1', // triggers drawing source detection
-            drawingId: 'drawing-1', // this becomes consolidatedDrawingIds on the parent
+            drawingId: 'drawing-1', // this becomes consolidatedSourceId on the parent
             hasAnnotation: true,
             isManuallyEdited: false,
             originalValue: null,
@@ -1076,7 +1076,7 @@ describe('Data Processor Worker', () => {
         .calls[0][1] as ConnectFileItem[];
       const enrichedParent = savedParents.find((item: ConnectFileItem) => item.id === 'manual-only-parent');
       expect(enrichedParent).toBeDefined();
-      expect(enrichedParent.consolidatedDrawingIds).toEqual(['drawing-1']);
+      expect(enrichedParent.sourceFileId).toEqual('drawing-1');
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1086,7 +1086,7 @@ describe('Data Processor Worker', () => {
       );
     });
 
-    it('should set consolidatedDrawingIds when children come from both a 3D model and a drawing', async () => {
+    it('should set consolidatedSourceId to varies when children come from both a 3D model and a drawing', async () => {
       const requestId = 'process-data-varies-source';
 
       const mockModelsList: Model3D[] = [
@@ -1108,7 +1108,7 @@ describe('Data Processor Worker', () => {
       // Parent: manual-only, no parentId, no jobModelId
       // Child 1: has jobModelId → source = 'model1'
       // Child 2: has drawing annotation → source = 'drawing-1'
-      // → two distinct drawing IDs → computeConsolidatedDrawingIds returns ['drawing-2', 'drawing-1']
+      // → children from 3D model and drawing → resolveConsolidatedSourceId returns 'varies'
       mockManualTakeoffData = [
         {
           id: 'varies-parent',
@@ -1172,12 +1172,12 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      // Verify the enriched parent has consolidatedDrawingIds with both drawing IDs
+      // Verify the enriched parent has consolidatedSourceId set to 'varies'
       const savedParents = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
         .calls[0][1] as ConnectFileItem[];
       const enrichedParent = savedParents.find((item: ConnectFileItem) => item.id === 'varies-parent');
       expect(enrichedParent).toBeDefined();
-      expect(enrichedParent.consolidatedDrawingIds).toEqual(['drawing-2', 'drawing-1']);
+      expect(enrichedParent.sourceFileId).toEqual('varies');
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1324,13 +1324,13 @@ describe('Data Processor Worker', () => {
 
       // orphan-child-1 has a parentId so segregateItemsByParentId places it in childItems.
       // It is saved via saveEstimateElementsForParent, not saveEstimateItems.
-      // The important assertion is that it was returned unchanged — no consolidatedDrawingIds added.
+      // The important assertion is that it was returned unchanged — no consolidatedSourceId added.
       const allSavedElements = (
         mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance
       ).mock.calls.flatMap((call) => call[2] as ConnectFileItem[]);
       const savedChild = allSavedElements.find((i: ConnectFileItem) => i.id === 'orphan-child-1');
       expect(savedChild).toBeDefined();
-      expect(savedChild?.consolidatedDrawingIds).toBeUndefined();
+      expect(savedChild?.sourceFileId).toBeUndefined();
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1369,12 +1369,12 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      // Parent saved without consolidatedDrawingIds since it has no children
+      // Parent saved without consolidatedSourceId since it has no children
       const savedItems = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
         .calls[0][1] as ConnectFileItem[];
       const savedParent = savedItems.find((item: ConnectFileItem) => item.id === 'lonely-parent');
       expect(savedParent).toBeDefined();
-      expect(savedParent?.consolidatedDrawingIds).toBeUndefined();
+      expect(savedParent?.sourceFileId).toBeUndefined();
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1389,7 +1389,7 @@ describe('Data Processor Worker', () => {
 
       // Parent is manual-only. Children have origin = model3D, so
       // extractUniqueDrawingIdsFromChildren skips them entirely → returns []
-      // → consolidatedDrawingIds.length === 0 → `: parent` branch taken
+      // → consolidatedSourceId.length === 0 → `: parent` branch taken
       mockManualTakeoffData = [
         {
           id: 'parent-no-drawing-ids',
@@ -1424,12 +1424,12 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      // Parent returned as-is — no consolidatedDrawingIds assigned
+      // Parent returned as-is — no consolidatedSourceId assigned
       const savedParents = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
         .calls[0][1] as ConnectFileItem[];
       const savedParent = savedParents.find((item: ConnectFileItem) => item.id === 'parent-no-drawing-ids');
       expect(savedParent).toBeDefined();
-      expect(savedParent?.consolidatedDrawingIds).toBeUndefined();
+      expect(savedParent?.sourceFileId).toBeUndefined();
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({

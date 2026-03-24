@@ -15,7 +15,7 @@ export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   'itemType',
   'referenceId',
   'jobModelId',
-  'consolidatedDrawingIds',
+  'sourceFileId',
   'origin',
   'count',
   'estimateId',
