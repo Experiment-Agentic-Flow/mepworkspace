@@ -128,7 +128,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
       this.selectedCostAllocations,
-      (e) => this.onRowUpdating(e)
+      (e) => this.onRowUpdating(e),
     );
   }
 
@@ -146,6 +146,16 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       ...e.oldData,
       ...e.newData,
     };
+
+    // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
+    if ('allocatedCost' in e.newData) {
+      const selectedAllocation = selectedAllocations[0];
+      const resolvedAllocation =
+        this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocation.id) ?? selectedAllocation;
+      const costAmount = resolvedAllocation.cost ?? 0;
+      const allocatedCost = e.newData.allocatedCost ?? 0;
+      updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
+    }
 
     // Create a list of UpdateWbsCostAllocation with the selected cost allocation IDs
     const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((costAllocation) => ({
@@ -278,7 +288,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
         this.selectedCostAllocations,
-        (e) => this.onRowUpdating(e)
+        (e) => this.onRowUpdating(e),
       );
     }
   }
@@ -301,7 +311,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     this.isCreateWbsPopupVisible.set(false);
   }
 
-  onClearClick(): void {
+   onClearClick(): void {
     const tagIds = this.selectedItemKeys();
     if (!tagIds || tagIds.length === 0) return;
 
