@@ -509,7 +509,7 @@ export class CanvasManager {
     ActiveCanvas.setCanvasTextureSize([activeImage]);
   }
 
-  async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string, ) {
+  async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string) {
     const overlayImage =  await this.drawingCompareProcessor.getManualAlignImage(imagePath);
    
     ActiveCanvas.canvas.add(overlayImage);
@@ -532,7 +532,7 @@ export class CanvasManager {
     // is set after all side-effecting calls that might discard it.
     overlayImage.bringToFront();
     overlayImage.setCoords();
-    
+
     // Snapshot the initial transform so computeManualAlignTransformMatrix can
     // later return the delta (move / rotate / scale) relative to this placement.
     this.manualAlignInitialTransform = overlayImage.calcTransformMatrix();
@@ -561,32 +561,6 @@ export class CanvasManager {
     this.manualAlignInitialTransform = null;
     this.activeOverlayColorSubject$.next(null);
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  /**
-   * Returns a {@link TransformMatrix} describing the net transform (translation,
-   * rotation, scale) applied to {@link img} since it was added via
-   * {@link addManualAlignImageToCanvas}.
-   *
-   * The matrix satisfies:  T_current = result * T_initial
-   *
-   * Returns the identity matrix when no initial snapshot is available.
-   */
-  computeManualAlignTransformMatrix(img?: fabric.Image): TransformMatrix {
-    const identity: TransformMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-    const target = img ?? this.manualAlignImage;
-    if (!this.manualAlignInitialTransform || !target) {
-      return identity;
-    }
-
-    const currentMatrix = target.calcTransformMatrix();
-    const invertedInitial = fabric.util.invertTransform(this.manualAlignInitialTransform as [number, number, number, number, number, number]);
-    const delta = fabric.util.multiplyTransformMatrices(
-      currentMatrix as [number, number, number, number, number, number],
-      invertedInitial
-    );
-    const [a, b, c, d, tx, ty] = delta;
-    return { a, b, c, d, tx, ty };
   }
 
   async setCanvasBackgroundColor(color: string) {

@@ -165,12 +165,17 @@ export class DrawingCompareProcessor {
         if (!img) {
           return reject(new Error("Image failed to load"));
         }
-        const connectImage = img as ConnectImage
-       
+        const connectImage = img as ConnectImage;
+
+        //Set manual images center to the background images center or default center if background image doesn't exist
+        const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+        const centerTop = backgroundImage?.top ?? Config.DEFAULT_CENTER_TOP;
+        const centerLeft = backgroundImage?.left ?? Config.DEFAULT_CENTER_LEFT;
+
         connectImage.set({
           opacity: 0.6,
-          top: Config.DEFAULT_CENTER_TOP,
-          left: Config.DEFAULT_CENTER_LEFT,
+          top: centerTop,
+          left: centerLeft,
           originX: 'center',
           originY: 'center',
           globalCompositeOperation: 'multiply',
