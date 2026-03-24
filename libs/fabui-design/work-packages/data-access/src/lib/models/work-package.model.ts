@@ -37,7 +37,13 @@ export const AVAILABLE_TAGS = [
 export type Tag = (typeof AVAILABLE_TAGS)[number];
 
 /**
- * Workshop assignment - tracks which workshop a package is assigned to
+ * Workshop assignment - tracks which workshop a package is assigned to.
+ *
+ * @deprecated Prefer using `workAreaSlugs` on WorkPackage instead.
+ * Since work areas are strictly nested under workshops, the workshop
+ * is derivable from the work area via ShopStructureService.
+ * This field is maintained for backward compatibility and will be
+ * auto-populated when assigning to work areas.
  */
 export interface WorkshopAssignment {
   workshopSlug: string;

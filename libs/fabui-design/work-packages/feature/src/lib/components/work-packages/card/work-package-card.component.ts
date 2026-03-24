@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -18,8 +18,7 @@ import {
   MATERIAL_COLORS,
   Material,
   Project,
-  WorkArea,
-  DEFAULT_WORK_AREAS,
+  ShopStructureService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
@@ -38,6 +37,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageCardComponent {
+  private shopStructure = inject(ShopStructureService);
+
   workPackage = input.required<WorkPackage>();
   project = input<Project | undefined>(undefined);
   isSelected = input(false);
@@ -47,6 +48,10 @@ export class WorkPackageCardComponent {
   instanceIndex = input(0); // 0-based index of this instance
   totalInstances = input(1); // Total number of instances across workshops
   isSiblingHighlighted = input(false); // True when a sibling card is being highlighted
+
+  // Split sibling support: e.g. "Split 1/2"
+  splitIndex = input(0); // 0-based index among split siblings
+  totalSplitSiblings = input(0); // Total count of siblings sharing the same splitFromId
 
   // Unassigned column support for split/merge
   isInUnassignedColumn = input(false); // True when in unassigned column
@@ -86,7 +91,7 @@ export class WorkPackageCardComponent {
   get workAreaNames(): string[] {
     const wp = this.workPackage();
     return (wp?.workAreaSlugs ?? []).map(
-      (slug) => DEFAULT_WORK_AREAS.find((wa: WorkArea) => wa.slug === slug)?.name ?? slug
+      (slug) => this.shopStructure.getWorkAreaName(slug)
     );
   }
 
@@ -131,6 +136,11 @@ export class WorkPackageCardComponent {
     this.highlightSiblings.emit(this.workPackage().id);
   }
 
+  onSplitBadgeClick(event: Event): void {
+    event.stopPropagation();
+    this.highlightSiblings.emit(this.workPackage().splitFromId!);
+  }
+
   /** Check if this WP can be split (only unassigned, non-split WPs) */
   get canSplit(): boolean {
     return this.isInUnassignedColumn() && !this.workPackage().isSplit;
@@ -139,6 +149,11 @@ export class WorkPackageCardComponent {
   /** Check if this WP is a split portion */
   get isSplitWP(): boolean {
     return !!this.workPackage().isSplit;
+  }
+
+  /** Badge text for split WPs, e.g. "Split 1/2" */
+  get splitBadgeText(): string {
+    return `Split ${this.splitIndex() + 1}/${this.totalSplitSiblings()}`;
   }
 
   onSplitClick(event: Event): void {

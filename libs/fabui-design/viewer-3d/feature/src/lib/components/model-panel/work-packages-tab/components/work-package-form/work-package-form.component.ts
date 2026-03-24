@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  inject,
   input,
   output,
   signal,
@@ -26,7 +27,7 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { WorkPackageStatus, AVAILABLE_TAGS, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackageStatus, AVAILABLE_TAGS, Workshop, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   EditableWorkPackage,
   WorkPackageFormData,
@@ -64,6 +65,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackageFormComponent implements OnInit {
+  private shopStructure = inject(ShopStructureService);
+
   // Inputs
   readonly nextColor = input<string>('#aa1818');
   readonly loading = input<boolean>(false);
@@ -167,7 +170,7 @@ export class WorkPackageFormComponent implements OnInit {
   readonly workAreaSlug = signal('');
   readonly workAreaOptions = computed(() => [
     { label: 'None', value: '' },
-    ...DEFAULT_WORK_AREAS.map((wa: WorkArea) => ({ label: wa.name, value: wa.slug })),
+    ...this.shopStructure.allWorkAreas().map((wa) => ({ label: wa.name, value: wa.slug })),
   ]);
 
   readonly availableTags = AVAILABLE_TAGS;

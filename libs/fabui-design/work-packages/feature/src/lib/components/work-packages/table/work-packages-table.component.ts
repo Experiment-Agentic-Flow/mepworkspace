@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output, ViewChild, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, ViewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import { WorkPackage, WorkPackageStatus, STATUS_CONFIG } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { Project, Workshop, WorkArea, DEFAULT_WORK_AREAS } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, STATUS_CONFIG, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageStatusCellComponent } from './cells/work-package-status-cell.component';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
 import { WorkPackageProgressCellComponent } from './cells/work-package-progress-cell.component';
@@ -30,12 +30,14 @@ import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-are
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesTableComponent {
+  private shopStructure = inject(ShopStructureService);
+
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
 
   workPackages = input<WorkPackage[]>([]);
   projects = input<Project[]>([]);
   workshops = input<Workshop[]>([]);
-  workAreas = input<WorkArea[]>(DEFAULT_WORK_AREAS);
+  workAreas = input<WorkArea[]>(this.shopStructure.allWorkAreas());
   selectedIds = input<Set<string>>(new Set());
   currentPage = input(1);
   pageSize = input(25);

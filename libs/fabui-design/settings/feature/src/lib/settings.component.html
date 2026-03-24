@@ -342,6 +342,11 @@
         <fabui-settings-shop-structure [isMobileViewport]="isMobileViewport()" />
       }
 
+      <!-- Routing Rules Section -->
+      @if (activeSection() === 'routing-rules') {
+        <fabui-settings-routing-rules />
+      }
+
       <!-- Team Members Section -->
       @if (activeSection() === 'team-members') {
         <fabui-settings-team-members [workshops]="workshopsForFilter()" />

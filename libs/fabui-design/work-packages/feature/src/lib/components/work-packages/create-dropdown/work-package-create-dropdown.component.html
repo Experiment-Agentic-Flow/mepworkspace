@@ -3,8 +3,8 @@
 
 <div class="dropdown-panel">
   <div class="dropdown-header">
-    <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-    <span class="dropdown-title">New Work Package</span>
+    <modus-wc-icon [name]="isEditMode() ? 'pencil' : 'add'" decorative size="sm"></modus-wc-icon>
+    <span class="dropdown-title">{{ isEditMode() ? 'Edit Work Package' : 'New Work Package' }}</span>
     <modus-wc-button variant="borderless" color="secondary" size="xs" ariaLabel="Close" (buttonClick)="onCancel()">
       <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
     </modus-wc-button>
@@ -245,13 +245,13 @@
       </modus-wc-collapse>
     </div>
 
-    <!-- Bottom Actions: Cancel | Create + Add 3D | Create -->
+    <!-- Bottom Actions: Cancel | Create + Add 3D | Create/Save -->
     <div class="dropdown-actions">
       <modus-wc-button variant="borderless" color="secondary" size="md" (buttonClick)="onCancel()"
         >Cancel</modus-wc-button
       >
       <div class="action-buttons">
-        @if (hasTcLink()) {
+        @if (!isEditMode() && hasTcLink()) {
           <modus-wc-button
             variant="outlined"
             color="primary"
@@ -264,7 +264,7 @@
           </modus-wc-button>
         }
         <modus-wc-button variant="filled" color="primary" size="md" [disabled]="!isValid()" (buttonClick)="onCreate()">
-          Create
+          {{ isEditMode() ? 'Save' : 'Create' }}
         </modus-wc-button>
       </div>
     </div>

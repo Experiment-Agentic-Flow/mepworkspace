@@ -340,13 +340,13 @@ function generateWorkPackage(index: number): WorkPackage {
   const location = randomFrom(LOCATIONS);
   const name = `${namePrefix} ${nameSuffix} - ${location}`;
 
-  // Determine if released to shop - In Progress, Complete, At Risk are typically released
-  // Ready has 70% chance of being released
+  // Determine if released to shop — In Progress and At Risk are always released,
+  // Complete stays released, Ready has a small (~30%) chance of being released.
   const isReleasedToShop =
     status === 'In Progress' ||
     status === 'Complete' ||
     status === 'At Risk' ||
-    (status === 'Ready' && Math.random() > 0.3);
+    (status === 'Ready' && Math.random() > 0.7);
   const releasedAt = isReleasedToShop ? daysAgo(Math.floor(Math.random() * 15)) : undefined;
 
   return {
@@ -381,33 +381,34 @@ function generateWorkPackage(index: number): WorkPackage {
 }
 
 /**
- * Generate 200 mock work packages + a few split examples
+ * Generate mock work packages + a few split examples.
+ * Kept at 60 so per-work-area released counts land in the 2-10 range.
  */
 function generateMockWorkPackages(): WorkPackage[] {
   const packages: WorkPackage[] = [];
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 60; i++) {
     packages.push(generateWorkPackage(i));
   }
 
-  // Add a few split work package examples for the Prioritize view
-  // These are unassigned but released to shop, so they appear in the Unassigned column
+  // Split work package examples — siblings share the same packageId & name
+  // but have unique internal ids. Each sibling targets a different work area.
   const splitExamples: WorkPackage[] = [
     {
-      id: 'WP-SPLIT-1A',
-      name: 'Level 3 Mechanical Room - Split A',
-      description: 'First split portion of mechanical room work package',
-      priority: 201,
-      packageId: 'WP-SPLIT-1A',
+      id: 'WP-1089-S1',
+      name: 'Welded Pipe Assembly - Level 3 Mechanical Room',
+      description: 'Welded pipe work package for level 3 mechanical room',
+      priority: 61,
+      packageId: 'WP-1089',
       projectId: 'PROJ-007',
       status: 'Ready',
-      workshopAssignments: [], // Unassigned
+      workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(2), isPrimary: true }],
       needByDate: daysFromNow(14),
       dueDate: daysFromNow(14),
       progress: 0,
       completedItems: 0,
       totalItems: 25,
-      tags: ['Threaded', 'Welded'],
-      workAreaSlugs: ['threaded', 'welded'],
+      tags: ['Welded', 'Critical Path'],
+      workAreaSlugs: ['threaded'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),
@@ -415,24 +416,24 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedAt: daysAgo(2),
       releasedBy: 'Manager',
       isSplit: true,
-      splitFromId: 'WP-SPLIT-ORIG-1',
+      splitFromId: 'WP-1089',
     },
     {
-      id: 'WP-SPLIT-1B',
-      name: 'Level 3 Mechanical Room - Split B',
-      description: 'Second split portion of mechanical room work package',
-      priority: 202,
-      packageId: 'WP-SPLIT-1B',
+      id: 'WP-1089-S2',
+      name: 'Welded Pipe Assembly - Level 3 Mechanical Room',
+      description: 'Welded pipe work package for level 3 mechanical room',
+      priority: 62,
+      packageId: 'WP-1089',
       projectId: 'PROJ-007',
       status: 'Ready',
-      workshopAssignments: [], // Unassigned
+      workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(2), isPrimary: true }],
       needByDate: daysFromNow(14),
       dueDate: daysFromNow(14),
       progress: 0,
       completedItems: 0,
       totalItems: 20,
-      tags: ['Threaded', 'Welded'],
-      workAreaSlugs: ['threaded', 'welded'],
+      tags: ['Welded', 'Critical Path'],
+      workAreaSlugs: ['welded'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),
@@ -440,17 +441,17 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedAt: daysAgo(2),
       releasedBy: 'Manager',
       isSplit: true,
-      splitFromId: 'WP-SPLIT-ORIG-1',
+      splitFromId: 'WP-1089',
     },
     {
-      id: 'WP-SPLIT-2A',
-      name: 'Rooftop HVAC Connection - Part 1',
-      description: 'First split portion of rooftop HVAC work',
-      priority: 203,
-      packageId: 'WP-SPLIT-2A',
+      id: 'WP-1088-S1',
+      name: 'Copper Piping System - Rooftop HVAC',
+      description: 'Copper piping work package for rooftop HVAC connection',
+      priority: 63,
+      packageId: 'WP-1088',
       projectId: 'PROJ-008',
       status: 'Ready',
-      workshopAssignments: [], // Unassigned
+      workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(1), isPrimary: true }],
       needByDate: daysFromNow(21),
       dueDate: daysFromNow(21),
       progress: 0,
@@ -465,24 +466,24 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedAt: daysAgo(1),
       releasedBy: 'Supervisor',
       isSplit: true,
-      splitFromId: 'WP-SPLIT-ORIG-2',
+      splitFromId: 'WP-1088',
     },
     {
-      id: 'WP-SPLIT-2B',
-      name: 'Rooftop HVAC Connection - Part 2',
-      description: 'Second split portion of rooftop HVAC work',
-      priority: 204,
-      packageId: 'WP-SPLIT-2B',
+      id: 'WP-1088-S2',
+      name: 'Copper Piping System - Rooftop HVAC',
+      description: 'Copper piping work package for rooftop HVAC connection',
+      priority: 64,
+      packageId: 'WP-1088',
       projectId: 'PROJ-008',
-      status: 'Ready',
-      workshopAssignments: [], // Unassigned
+      status: 'In Progress',
+      workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(1), isPrimary: true }],
       needByDate: daysFromNow(21),
       dueDate: daysFromNow(21),
-      progress: 0,
-      completedItems: 0,
+      progress: 20,
+      completedItems: 4,
       totalItems: 18,
       tags: ['Soldered', 'Pro Press'],
-      workAreaSlugs: ['copper'],
+      workAreaSlugs: ['hangers'],
       materials: ['Copper'],
       createdAt: daysAgo(3),
       updatedAt: daysAgo(1),
@@ -490,7 +491,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedAt: daysAgo(1),
       releasedBy: 'Supervisor',
       isSplit: true,
-      splitFromId: 'WP-SPLIT-ORIG-2',
+      splitFromId: 'WP-1088',
     },
   ];
 
@@ -498,7 +499,7 @@ function generateMockWorkPackages(): WorkPackage[] {
 }
 
 /**
- * Mock Work Packages - 200 items starting from WP-1021
+ * Mock Work Packages - 60 items starting from WP-1021 + 4 split examples
  */
 export const MOCK_WORK_PACKAGES: WorkPackage[] = generateMockWorkPackages();
 
