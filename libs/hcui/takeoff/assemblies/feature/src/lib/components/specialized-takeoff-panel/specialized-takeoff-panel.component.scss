@@ -27,3 +27,40 @@
     }
   }
 }
+
+:host ::ng-deep .assembly-takeoff-detail .theme-form-group,
+:host ::ng-deep .takeoff-pricing-and-labor .form-group {
+  margin: 0px;
+}
+
+:host ::ng-deep #wizardStagesAccordion {
+  .dx-accordion-item {
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .dx-accordion-item-body {
+    padding: 0px 18px 0px 12px;
+    margin-top: 10px;
+  }
+
+  .dx-state-focused.dx-accordion-item,
+  .dx-accordion-item-opened {
+    border-color: $col_neutral_white;
+  }
+
+  #assemblyItemsHeading,
+  .details-section-title {
+    font-family: $primary-font;
+    font-weight: 600;
+    font-size: 14px;
+    color: $col_neutral_gray_10;
+  }
+
+  .add-assembly-button-container {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+  }
+}
