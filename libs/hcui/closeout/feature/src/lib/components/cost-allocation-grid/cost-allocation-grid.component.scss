@@ -11,13 +11,12 @@ mep-grid {
 }
 
 :host ::ng-deep #costAllocationGrid {
-  .dx-datagrid-headers {
-    border-top: 0 !important;
-    border-bottom: 0 !important;
+  .dx-datagrid-header-panel {
+    border-left: transparent!important;
+    border-right: transparent!important;
   }
 
-  .dx-menu-item-content,
-  .dx-texteditor-input {
+  .dx-texteditor-input, .dx-menu-item-content {
     padding: 6px 10px 7px;
   }
 
@@ -28,7 +27,16 @@ mep-grid {
     }
   }
 
-  .dx-datagrid-content .dx-data-row td {
+  // .dx-gridbase-container>.dx-datagrid-rowsview.dx-scrollable {
+  //   border-left: transparent!important;
+  //   border-right: transparent!important;
+  // }
+
+  .dx-datagrid-headers .dx-header-row {
+    height: 40px;
+  }
+
+ .dx-datagrid-content .dx-data-row td {
     height: 32px;
     padding: 0 $spacing-03;
 
