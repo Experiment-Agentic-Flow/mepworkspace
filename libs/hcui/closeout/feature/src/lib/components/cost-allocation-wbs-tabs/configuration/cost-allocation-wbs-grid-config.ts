@@ -88,6 +88,29 @@ export class CostAllocationWbsGridConfig {
       options.onRowUpdating = onRowUpdating;
     }
 
+    options.onEditorPreparing = (e: any) => {
+      if (
+        e.parentType === 'dataRow' &&
+        (e.dataField === 'allocatedPercentage' || e.dataField === 'allocatedCost')
+      ) {
+        const originalOnInitialized = e.editorOptions.onInitialized;
+        e.editorOptions.onInitialized = (args: any) => {
+          if (originalOnInitialized) {
+            originalOnInitialized(args);
+          }
+          const component = args.component;
+          if (component) {
+            requestAnimationFrame(() => {
+              const inputElement = component.element()?.querySelector('.dx-texteditor-input');
+              if (inputElement) {
+                inputElement.select();
+              }
+            });
+          }
+        };
+      }
+    };
+
     return options;
   }
 }
