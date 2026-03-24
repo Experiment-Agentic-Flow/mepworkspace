@@ -607,9 +607,8 @@ describe('CloseoutFacade', () => {
    it('updateCostAllocation() should dispatch updateCostAllocation action', () => {
     const spy = jest.spyOn(store, 'dispatch');
     const updates = <any>[{ wbsId: 'wbs-1', amount: 500 }];
-    const estimateId = '123';
-    facade.updateCostAllocation(updates, estimateId);
-    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateCostAllocation({ updates, estimateId }));
+    facade.updateCostAllocation(updates);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateCostAllocation({ updates }));
   });
 
   it('deleteWbsCostAllocation() should dispatch deleteWbsCostAllocation action', () => {
