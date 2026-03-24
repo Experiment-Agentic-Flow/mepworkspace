@@ -13,11 +13,9 @@
     "Material": "Material",
     "Labor": "Labour",
     "WorkBreakdown2": "System",
-    "UnitPrice": "Unit Price"
-  },
-  "bidBreakdownDefinitionsEmptyState": {
-    "title": "No Bid Breakdowns",
-    "body": "Bid breakdowns are currently not supported within this estimate."
+    "UnitPrice": "Unit Price",
+    "noDataTitle": "No Bid Breakdowns",
+    "noDataMessage": "Bid breakdowns are currently not supported within this estimate."
   },
   "bidBreakdownGrid": {
     "noDataTitle": "No Bid Breakdown Data",
