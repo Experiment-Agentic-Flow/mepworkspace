@@ -134,6 +134,17 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
+      case MiscFabricType.image: {
+        object.hasControls = true;
+        object.hasBorders = true;
+        object.hasRotatingPoint = true;
+        object.lockRotation = false;
+        object.lockScalingX = false;
+        object.lockScalingY = false;
+        object.lockMovementX = false;
+        object.lockMovementY = false;
+        break;
+      }
       case MiscFabricType.group: {
         object.hasControls = object.hasBorders = true;
         object.perPixelTargetFind = false;
