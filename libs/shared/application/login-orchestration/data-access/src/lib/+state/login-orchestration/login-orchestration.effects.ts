@@ -46,8 +46,6 @@ export class LoginOrchestrationEffects {
   loadProfileAfterAuthentication$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        MepAuthenticateActions.MepAuthenticateActionTypes.SetToken,
-        MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired,
         MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin
       ),
       switchMap(() =>
