@@ -26,7 +26,7 @@ import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
-import { extractUniqueDrawingIdsFromChildren } from '../utils/connect-file-processor.utils';
+import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
 
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
@@ -237,13 +237,13 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
 }
 
 /**
- * Enriches manual-only parent items with consolidated drawing IDs from their child elements.
- * Reuses computeconsolidatedDrawingIds from connect-file-utils.
+ * Enriches manual-only parent items with source file ID from their child elements.
+ * Reuses resolveParentSourceFileId from connect-file-utils.
  *
  * @param manualOnlyItems - Combined array of manual parent items and their child elements
- * @returns The same items array with consolidatedDrawingIds populated on parents that have children
+ * @returns The same items array with sourceFileId populated on parents that have children
  */
-function assignConsolidatedDrawingIdsToParents(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
+function assignSourceIdToParent(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
   const parents: ConnectFileItem[] = [];
   const children: ConnectFileItem[] = [];
 
@@ -261,15 +261,15 @@ function assignConsolidatedDrawingIdsToParents(manualOnlyItems: ConnectFileItem[
     parentToChildrenMap.set(child.parentId!, group);
   }
 
-  const parentsWithConsolidatedDrawingIds = parents.map((parent) => {
+  const parentsWithSourceId = parents.map((parent) => {
     const children = parentToChildrenMap.get(parent.id!) ?? [];
     if (children.length === 0) return parent;
 
-    const consolidatedDrawingIds = extractUniqueDrawingIdsFromChildren(children);
-    return consolidatedDrawingIds.length > 0 ? { ...parent, consolidatedDrawingIds: consolidatedDrawingIds } : parent;
+    const sourceId = resolveParentSourceFileId(children);
+    return { ...parent, sourceFileId: sourceId };
   });
 
-  return [...parentsWithConsolidatedDrawingIds, ...children];
+  return [...parentsWithSourceId, ...children];
 }
 
 /**
@@ -331,8 +331,8 @@ function processAllModels(
   });
   // Add manual-only hierarchy (manual items + their elements) at the end
   if (manualOnlyItems.length > 0) {
-    const parentsWithConsolidatedDrawingIds = assignConsolidatedDrawingIdsToParents(manualOnlyItems);
-    allItems = [...parentsWithConsolidatedDrawingIds, ...allItems];
+    const enrichedManualItems = assignSourceIdToParent(manualOnlyItems);
+    allItems = [...enrichedManualItems, ...allItems];
   }
 
   return allItems;

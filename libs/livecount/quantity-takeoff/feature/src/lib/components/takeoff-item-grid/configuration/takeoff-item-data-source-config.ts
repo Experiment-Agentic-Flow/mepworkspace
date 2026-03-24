@@ -7,8 +7,8 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   DEFAULT_CONNECT_FILE_ITEM_FIELDS,
-  extractUniqueDrawingIdsFromChildren,
-  CONSOLIDATED_DRAWING_IDS_KEY,
+  resolveParentSourceFileId,
+  SOURCE_FILE_ID_KEY,
          
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -267,10 +267,8 @@ export class TakeoffItemDataSourceConfig {
     // Normalize element properties to include propertyType (element needs full property details)
     this.normalizeItemProperties(takeoffElement, true);
 
-    const recomputedDrawingIds = extractUniqueDrawingIdsFromChildren([takeoffElement]);
-    if (recomputedDrawingIds.length) {
-      baseItem[CONSOLIDATED_DRAWING_IDS_KEY] = recomputedDrawingIds;
-    }
+    const recomputedSourceId = resolveParentSourceFileId([takeoffElement]);
+    baseItem[SOURCE_FILE_ID_KEY] = recomputedSourceId;
 
     // Return:
     // - Both parent and element to send to API
@@ -723,8 +721,8 @@ export class TakeoffItemDataSourceConfig {
     for (const key of keys) {
       const recomputedValue = recomputedValues[key];
 
-      // Case 0: consolidatedDrawingIds
-      if (key === CONSOLIDATED_DRAWING_IDS_KEY && Array.isArray(recomputedValue)) {
+      // Case 0: consolidatedSourceId
+      if (key === SOURCE_FILE_ID_KEY && typeof recomputedValue === 'string') {
         parentItem[key] = recomputedValue;
         continue;
       }

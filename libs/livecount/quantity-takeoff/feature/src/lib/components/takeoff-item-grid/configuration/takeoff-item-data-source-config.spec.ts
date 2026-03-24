@@ -706,7 +706,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         expect(parentItem.length.pendingAnnotation).toBeUndefined();
       });
 
-      it('should set consolidatedDrawingIds on parent item when element has drawing annotation', async () => {
+      it('should set sourceFileId on parent item when element has drawing annotation', async () => {
         // Arrange - element has an annotation property (annotationId + drawingId)
         const rowData = {
           estimateId,
@@ -721,13 +721,13 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - consolidatedDrawingIds is set directly from extractUniqueDrawingIdsFromChildren
+        // Assert - sourceFileId is set directly from resolveParentSourceFileId
         const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const [parentItem] = entriesToCreate;
-        expect(parentItem.consolidatedDrawingIds).toEqual(['drawing-file-123']);
+        expect(parentItem.sourceFileId).toEqual('drawing-file-123');
       });
 
-      it('should not set consolidatedDrawingIds on parent item when element has no drawing annotation', async () => {
+      it('should not set sourceFileId on parent item when element has no drawing annotation', async () => {
         // Arrange - element with no drawing annotation
         const rowData = {
           estimateId,
@@ -742,10 +742,10 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Act
         await (ds as any).store().insert(rowData);
 
-        // Assert - consolidatedDrawingIds is not set when no annotation exists
+        // Assert - sourceFileId is not set when no annotation exists
         const entriesToCreate = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
         const [parentItem] = entriesToCreate;
-        expect(parentItem.consolidatedDrawingIds).toEqual(['']);
+        expect(parentItem.sourceFileId).toEqual('');
       });
     });
 
@@ -1468,7 +1468,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         length: 15,
         'area_model-1': 20, // Property keys in recomputed values include jobModelId suffix (matches model-1)
         origin: OriginType.varies, // Special case property
-        consolidatedDrawingIds: ['', 'draw-1'], // case 0: sentinel + drawing id
+        sourceFileId: 'varies', // case 0: mixed sources → varies
       };
 
       (config as any).updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues);
@@ -1490,7 +1490,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       expect(parentItem['area_model-1'].propertyType).toBe(PropertyType.AreaMeasure); // Resolved from key suffix
 
       expect(parentItem.origin).toBe(OriginType.varies); // origin should update directly
-      expect(parentItem.consolidatedDrawingIds).toEqual(['', 'draw-1']);
+      expect(parentItem.sourceFileId).toEqual('varies');
     });
 
     it('should reset properties that exist on parent but not in recomputed values', () => {
