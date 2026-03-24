@@ -15,6 +15,55 @@
         <as-split-area [size]="30" [minSize]="30">
           <as-split direction="vertical">
             <as-split-area>
+              <dx-accordion
+                id="wizardStagesAccordion"
+                [collapsible]="true"
+                [dataSource]="accordionItems"
+                [selectedItems]="accordionSelectedItems"
+              >
+                <div id="assemblyItemsHeading" *dxTemplate="let item of 'title'">{{ item.title }}</div>
+                <div *dxTemplate="let item of 'item'">
+                  @if (item === accordionItems[0]) {
+                    <mep-assembly-takeoff-detail
+                      class="assembly-takeoff-detail"
+                      [takeoffForm]="form"
+                      [assemblyCategory]="specializedAssemblyCategory"
+                      [showDescription]="false"
+                      [showParallelRuns]="true"
+                    ></mep-assembly-takeoff-detail>
+                    <div class="panel-bottom-spacing"></div>
+                    <div class="details-section-title">
+                      {{ 'assembliesTakeoffFeature.assemblyItems.header' | transloco }}
+                    </div>
+                    <div class="panel-bottom-spacing"></div>
+                    <div class="assembly-items-container">
+                      <mep-assembly-items
+                        (addItemClicked)="onAddAssemblyItemClicked()"
+                        [assemblyCategory]="specializedAssemblyCategory"
+                      ></mep-assembly-items>
+                    </div>
+                    <div class="panel-bottom-spacing"></div>
+                    <mep-takeoff-pricing-and-labor
+                      class="takeoff-pricing-and-labor"
+                      [currency]="currency()"
+                      [showPriceQuantity]="false"
+                      [showLaborQuantity]="false"
+                      [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
+                      [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
+                    ></mep-takeoff-pricing-and-labor>
+                    <div class="panel-bottom-spacing"></div>
+                    <div class="add-assembly-button-container">
+                      <button
+                        id="addAssemblyButton"
+                        class="theme-button-primary btn-primary"
+                        [disabled]="form.controls.takeoffMeasure?.errors?.invalid"
+                      >
+                        {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              </dx-accordion>
               <div class="left-panel">
                 <dx-accordion
                   id="wizardStagesAccordion"

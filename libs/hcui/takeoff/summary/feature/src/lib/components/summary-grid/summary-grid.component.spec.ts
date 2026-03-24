@@ -318,7 +318,7 @@ describe('SummaryGridComponent', () => {
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
     });
 
-    it('should use selectedEstimateId to create the summary data source', () => {
+    it('should use selectedEstimateId and current group keys to create the summary data source', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
@@ -329,13 +329,16 @@ describe('SummaryGridComponent', () => {
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(estimateLineItemSummaryService, 'getSummaryDataSource').mockReturnValue(<any>['item 1', 'item 2']);
+      const getSummaryDataSourceSpy = jest
+        .spyOn(estimateLineItemSummaryService, 'getSummaryDataSource')
+        .mockReturnValue(<any>['item 1', 'item 2']);
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
+      expect(getSummaryDataSourceSpy).toHaveBeenCalledWith('estimate-id', (component as any).activeGroupKeys);
     });
 
     it('should defined extension methods for other grid activities', () => {
@@ -3111,6 +3114,7 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
       expect(component.requestOptions.groupKeys).toEqual(['itemType']);
+      expect((component as any).activeGroupKeys()).toEqual(['itemType']);
     });
   });
 
@@ -3255,12 +3259,12 @@ describe('SummaryGridComponent', () => {
         ],
         filterPanel: [],
         filterValues: [],
+        estimateGroupings: undefined,
       });
-      // customSave should NOT save per-estimate grouping (handled by onGroupingSelectionChanged)
       expect(userSettingsApiSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should strip groupIndex from columns in customSave (grouping is saved separately via onGroupingSelectionChanged)', () => {
+    it('should save per-estimate grouping inside global settings when columns have groupIndex', () => {
       const mockState = {
         columns: [
           { dataField: 'col1', width: 100, groupIndex: 0 },
@@ -3275,7 +3279,6 @@ describe('SummaryGridComponent', () => {
       const savingFunc = mepGrid.gridOptions.stateStoring?.customSave as (state: any) => void;
       savingFunc(mockState);
 
-      // Global settings should NOT contain groupIndex
       expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid', {
         columns: [
           { dataField: 'col1', width: 100 },
@@ -3284,35 +3287,71 @@ describe('SummaryGridComponent', () => {
         ],
         filterPanel: [],
         filterValues: [],
+        estimateGroupings: {
+          'test-estimate-123': { col1: 0, col3: 1 },
+        },
       });
-      // Only one call — no per-estimate grouping save from customSave
       expect(userSettingsApiSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should save grouping per estimate when onGroupingSelectionChanged is called', () => {
+    it('should clear per-estimate grouping on customSave when no columns are grouped', () => {
+      // Simulate existing grouping that should be removed
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+        summaryGrid: {
+          columns: [{ dataField: 'col1' }],
+          estimateGroupings: { 'test-estimate-123': { col1: 0 } },
+        },
+      });
+      const mockState = {
+        columns: [{ dataField: 'col1', width: 100 }],
+        filterPanel: [],
+        filterValues: [],
+      };
       const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
 
-      (component as any).onGroupingSelectionChanged(['drawingId', 'itemType']);
+      const savingFunc = mepGrid.gridOptions.stateStoring?.customSave as (state: any) => void;
+      savingFunc(mockState);
 
-      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid_grouping_test-estimate-123', {
-        drawingId: 0,
-        itemType: 1,
+      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid', {
+        columns: [{ dataField: 'col1', width: 100 }],
+        filterPanel: [],
+        filterValues: [],
+        estimateGroupings: undefined,
       });
     });
 
-    it('should clear per-estimate grouping when all groups are removed', () => {
+    it('should preserve other estimates groupings when saving', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+        summaryGrid: {
+          columns: [{ dataField: 'col1' }],
+          estimateGroupings: { 'other-estimate': { col1: 0 } },
+        },
+      });
+      const mockState = {
+        columns: [{ dataField: 'col1', width: 100, groupIndex: 0 }],
+        filterPanel: [],
+        filterValues: [],
+      };
       const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
 
-      (component as any).onGroupingSelectionChanged([]);
+      const savingFunc = mepGrid.gridOptions.stateStoring?.customSave as (state: any) => void;
+      savingFunc(mockState);
 
-      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid_grouping_test-estimate-123', undefined);
+      expect(userSettingsApiSpy).toHaveBeenCalledWith('summaryGrid', {
+        columns: [{ dataField: 'col1', width: 100 }],
+        filterPanel: [],
+        filterValues: [],
+        estimateGroupings: {
+          'other-estimate': { col1: 0 },
+          'test-estimate-123': { col1: 0 },
+        },
+      });
     });
 
-    it('should not save per-estimate grouping when estimate is not set', () => {
-      (component as any).estimate = undefined;
+    it('should not call updateUserSettings from onGroupingSelectionChanged', () => {
       const userSettingsApiSpy = jest.spyOn(userSettingsApi, 'updateUserSettings');
 
-      (component as any).onGroupingSelectionChanged(['drawingId']);
+      (component as any).onGroupingSelectionChanged(['drawingId', 'itemType']);
 
       expect(userSettingsApiSpy).not.toHaveBeenCalled();
     });
@@ -3325,9 +3364,9 @@ describe('SummaryGridComponent', () => {
             { dataField: 'col2', width: 200 },
           ],
           filterValues: [],
-        },
-        'summaryGrid_grouping_test-estimate-123': {
-          col1: 0,
+          estimateGroupings: {
+            'test-estimate-123': { col1: 0 },
+          },
         },
       });
 

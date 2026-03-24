@@ -49,11 +49,11 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject = new EstimateAutoCompleteCustomEditor(() => { return true; }, translocoService);
         subject.setCostTypes(costTypes);
 
-        expect(subject.getPlaceholder("costItemsByCode.labor.labEqRateTableColumnName")).toEqual('test');
-        expect(subject.getDisabled("costItemsByCode.labor.labEqRateTableColumnName")).toBeFalsy();
-        expect(subject.getSearchProvider("costItemsByCode.labor.labEqRateTableColumnName")).toEqual(new NameSearchProvider());
-        expect(subject.getTextLogic("costItemsByCode.labor.labEqRateTableColumnName")).toBeDefined();
-        expect(subject.getShowingDropdown("costItemsByCode.labor.labEqRateTableColumnName")).toBeFalsy();
+        expect(subject.getPlaceholder("costItemsByCode.labor.rateTableColumnName")).toEqual('test');
+        expect(subject.getDisabled("costItemsByCode.labor.rateTableColumnName")).toBeFalsy();
+        expect(subject.getSearchProvider("costItemsByCode.labor.rateTableColumnName")).toEqual(new NameSearchProvider());
+        expect(subject.getTextLogic("costItemsByCode.labor.rateTableColumnName")).toBeDefined();
+        expect(subject.getShowingDropdown("costItemsByCode.labor.rateTableColumnName")).toBeFalsy();
     });
 
     it("should filter By Labor Equipment Database Id", () => {
@@ -167,9 +167,9 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         let spy = spyOn(subject, 'applyUserChange');
 
         subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.code");
-        subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.labEqRateTableColumnName");
-        subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.labEqRateTableName");
-        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.labor.labEqDatabaseName");
+        subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.rateTableColumnName");
+        subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.rateTableName");
+        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.labor.rateTableDatabaseName");
         expect(spy).toHaveBeenCalledTimes(4);
     });
 
@@ -215,9 +215,9 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         let spy = spyOn(subject, 'applyUserChange');
 
         subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.code");
-        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.labEqRateTableColumnName");
-        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.labEqRateTableName");
-        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.labEqDatabaseName");
+        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.rateTableColumnName");
+        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.rateTableName");
+        subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.rateTableDatabaseName");
         expect(spy).toHaveBeenCalledTimes(4);
     });
 
@@ -228,7 +228,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         let formulas = [formula];
 
         subject.setFormulas(formulas);
-        let item = { id: '1', formulaId: '1', keyQuantityType: 'KQT 1', costItemsByCode: { labor: { code: '001', labEqRateTableColumnName: 'Rate Table Column Name', labEqRateTableName: 'Rate Table Name' , labEqDatabaseName: 'Database Name' } }, };
+        let item = { id: '1', formulaId: '1', keyQuantityType: 'KQT 1', costItemsByCode: { labor: { code: '001', rateTableColumnName: 'Rate Table Column Name', rateTableName: 'Rate Table Name' , rateTableDatabaseName: 'Database Name' } }, };
         subject.setInitialValue(item, "formulaId");
         subject.onAutoCompleteEntered(item, "formulaId");
 
@@ -268,19 +268,19 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         expect(equipmentSetItemsSpy).toHaveBeenCalledTimes(1);
         let spy = spyOn(subject, 'applyUserChange');
 
-        subject.setInitialValue(item, "costItemsByCode.labor.labEqRateTableColumnName");
-        subject.setInitialValue(item, "costItemsByCode.labor.labEqRateTableName");
-        subject.setInitialValue(item, "costItemsByCode.labor.labEqDatabaseName");
+        subject.setInitialValue(item, "costItemsByCode.labor.rateTableColumnName");
+        subject.setInitialValue(item, "costItemsByCode.labor.rateTableName");
+        subject.setInitialValue(item, "costItemsByCode.labor.rateTableDatabaseName");
 
         subject.onAutoCompleteEntered(item, "costItemsByCode.labor.code");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.labor.labEqRateTableColumnName");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.labor.labEqRateTableName");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.labor.labEqDatabaseName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.labor.rateTableColumnName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.labor.rateTableName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.labor.rateTableDatabaseName");
 
         subject.onAutoCompleteEntered(item, "costItemsByCode.equip.code");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqRateTableColumnName");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqRateTableName");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqDatabaseName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.rateTableColumnName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.rateTableName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.rateTableDatabaseName");
         subject.onAutoCompleteEntered(item, "name");
 
         expect(spy).toHaveBeenCalledTimes(4);
@@ -292,7 +292,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         let formulas = [formula];
 
         subject.setFormulas(formulas);
-        let item = { id: '1', formulaId: '1', keyQuantityType: 'KQT 1', costItemsByCode: { equip: { code: '001', labEqRateTableColumnName: 'Rate Table Column Name', labEqRateTableName: 'Rate Table Name' , labEqDatabaseName: 'Database Name' } }, };
+        let item = { id: '1', formulaId: '1', keyQuantityType: 'KQT 1', costItemsByCode: { equip: { code: '001', rateTableColumnName: 'Rate Table Column Name', rateTableName: 'Rate Table Name' , rateTableDatabaseName: 'Database Name' } }, };
         subject.setInitialValue(item, "formulaId");
         subject.onAutoCompleteEntered(item, "formulaId");
 
@@ -332,14 +332,14 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         expect(equipmentSetItemsSpy).toHaveBeenCalledTimes(1);
         let spy = spyOn(subject, 'applyUserChange');
 
-        subject.setInitialValue(item, "costItemsByCode.equip.labEqRateTableColumnName");
-        subject.setInitialValue(item, "costItemsByCode.equip.labEqRateTableName");
-        subject.setInitialValue(item, "costItemsByCode.equip.labEqDatabaseName");
+        subject.setInitialValue(item, "costItemsByCode.equip.rateTableColumnName");
+        subject.setInitialValue(item, "costItemsByCode.equip.rateTableName");
+        subject.setInitialValue(item, "costItemsByCode.equip.rateTableDatabaseName");
 
         subject.onAutoCompleteEntered(item, "costItemsByCode.equip.code");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqRateTableColumnName");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqRateTableName");
-        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqDatabaseName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.rateTableColumnName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.rateTableName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.rateTableDatabaseName");
         subject.onAutoCompleteEntered(item, "name");
 
         expect(spy).toHaveBeenCalledTimes(0);
@@ -359,7 +359,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.code");
         expect(spy).toHaveBeenCalled();
 
-        subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.labEqRateTableColumnName");
+        subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.rateTableColumnName");
         expect(spy).toHaveBeenCalled();
 
         let spyFormulas = spyOn(subject, "reloadFormulaSuggestions");
@@ -381,7 +381,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.code");
         expect(spy).toHaveBeenCalled();
 
-        subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.labEqRateTableColumnName");
+        subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.rateTableColumnName");
         expect(spy).toHaveBeenCalled();
 
         let spyFormulas = spyOn(subject, "reloadFormulaSuggestions");

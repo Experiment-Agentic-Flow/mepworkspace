@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FileUploadService } from '../services/file-upload/file-upload.service';
 import { FileProcessingJobService } from '../services/file-processing-job/file-processing-job.service';
@@ -15,7 +15,10 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.uploadFile),
       switchMap(({ file }) => {
-        return this.fileUploadService.fileUpload(file).pipe(
+        const formData = new FormData();
+        formData.append('Attachment', file);
+        return this.fileUploadService.fileUpload(formData).pipe(
+          takeUntil(this.actions$.pipe(ofType(FileProcessingActions.cancelUpload))),
           map((response) => FileProcessingActions.uploadFileSuccess({ response })),
           catchError((error) =>
             of(FileProcessingActions.uploadFileFailure({ error: error?.message ?? 'Upload failed' }))
@@ -42,9 +45,9 @@ export class FileProcessingEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.loadManufacturers),
-      switchMap(() =>
-        this.fileUploadService.getManufacturers().pipe(
-          map((manufacturers) => FileProcessingActions.loadManufacturersSuccess({ manufacturers })),
+      switchMap(({ searchText }) =>
+        this.fileUploadService.getManufacturers(searchText).pipe(
+          map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response.items })),
           catchError((error) =>
             of(
               FileProcessingActions.loadManufacturersFailure({
@@ -60,9 +63,9 @@ export class FileProcessingEffects {
   saveFileMetadata$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.saveFileMetadata),
-      switchMap(({ metadata }) =>
-        this.fileUploadService.saveFileMetadata(metadata).pipe(
-          map((response) => FileProcessingActions.saveFileMetadataSuccess({ response, metadata })),
+      switchMap(({ fileId, metadata }) =>
+        this.fileUploadService.saveFileMetadata(fileId, metadata).pipe(
+          map((response) => FileProcessingActions.saveFileMetadataSuccess({ response })),
           catchError((error) =>
             of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
           )

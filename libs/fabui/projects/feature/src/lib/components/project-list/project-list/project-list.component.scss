@@ -24,7 +24,7 @@
   flex-grow: 0;
   flex-shrink: 0;
   position: relative;
-  background-color: var(--modus-wc-color-base-100);
+  background-color: var(--fab-color-surface-primary);
   @media (max-width: 768px) {
     flex-basis: 6rem;
   }
@@ -52,10 +52,10 @@
   & .project-color {
     border: none;
     box-shadow: none;
-    background-color: #0063a3; /* default color if item.color is not provided */
-    color: #fff; /* always white text, project color should always be a solid color */
+    background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
+    color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
     @media (prefers-color-scheme: dark) {
-      background-color: #0e416c; /* default color if item.color is not provided */
+      background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
     }
   }
   @media (max-width: 768px) {
@@ -219,7 +219,7 @@
   justify-content: center;
   width: 100%;
   position: relative;
-  background-color: var(--modus-wc-color-base-100);
+  background-color: var(--fab-color-surface-primary);
 }
 .project-list__card-picture img {
   width: 100%;
@@ -245,10 +245,10 @@
   & .project-color {
     border: none;
     box-shadow: none;
-    background-color: #0063a3; /* default color if item.color is not provided */
-    color: #fff; /* always white text, project color should always be a solid color */
+    background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
+    color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
     @media (prefers-color-scheme: dark) {
-      background-color: #0e416c; /* default color if item.color is not provided */
+      background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
     }
   }
   @media (max-width: 768px) {
@@ -403,7 +403,7 @@
     & .project-list__card-progress {
       max-width: 100%;
       overflow: hidden;
-      color: var(--modus-wc-color-base-content);
+      color: var(--fab-color-text-primary);
       & .progress-bar-details {
         display: flex;
         flex-direction: row;
@@ -438,7 +438,7 @@
 
   & .project-list__card-main--bottom {
     border-radius: var(--rounded-box);
-    background-color: var(--modus-wc-color-base-100);
+    background-color: var(--fab-color-surface-primary);
     display: flex;
     flex-direction: row;
     justify-content: space-between;

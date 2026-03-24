@@ -57,8 +57,6 @@ import {
   saveDrawingOverlaySuccess,
   saveLegend,
   scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -73,6 +71,7 @@ import {
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
@@ -1684,8 +1683,8 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('DrawingCommands.updateTakeoffByScaleChangeSuccess', () => {
-    it('should update both scale and scaleId properties via scaleChangeSuccess', () => {
+  describe('DrawingCommands.syncScaleChange', () => {
+    it('should update both scale and scaleId properties via DrawingCommands.syncScaleChange', () => {
       const drawings = [
         { id: 'drawing-1', scale: { id: 'oldScaleId', name: 'Old Scale' }, scaleId: 'oldScaleId' },
         { id: 'drawing-2', scale: { id: 'otherScaleId', name: 'Other Scale' }, scaleId: 'otherScaleId' },
@@ -1694,7 +1693,7 @@ describe('Drawings Reducer', () => {
       const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
       const state = { drawingsList: drawings } as DrawingsState;
 
-      const result = drawingsReducer(state, scaleChangeSuccess({ drawingId: 'drawing-1', newScale }));
+      const result = drawingsReducer(state, DrawingCommands.syncScaleChange({ drawingId: 'drawing-1', newScale }));
 
       expect(result.drawingsList[0].scaleId).toBe('newScaleId');
       expect(result.drawingsList[0].scale).toEqual(newScale);
@@ -1727,7 +1726,7 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('scaleChangeFailed', () => {
+  describe('DrawingCommands.revertScaleChange', () => {
     it('should update scale, scaleId with the values from previous scale from state', () => {
       const previousScale = { id: 'oldScaleId', name: 'Old Scale' } as Scale;
       const activeDrawing = { id: 'drawing-1', scale: previousScale, scaleId: 'oldScaleId' } as Drawing;
@@ -1738,7 +1737,7 @@ describe('Drawings Reducer', () => {
 
       const state = { drawingsList: drawings, previousScale: previousScale } as DrawingsState;
 
-      const result = drawingsReducer(state, scaleChangeFailed({ drawingId: activeDrawing.id }));
+      const result = drawingsReducer(state, DrawingCommands.revertScaleChange({ drawingId: activeDrawing.id }));
 
       expect(result.drawingsList[0].scaleId).toBe(previousScale.id);
       expect(result.drawingsList[0].scale).toEqual(previousScale);
@@ -1758,7 +1757,7 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('scaleChangeSuccess', () => {
+  describe('DrawingCommands.syncScaleChange (direct command)', () => {
     it('should update both scale and scaleId properties directly', () => {
       const drawings = [
         { id: 'drawing-1', scale: { id: 'oldScaleId', name: 'Old Scale' }, scaleId: 'oldScaleId' },
@@ -1768,7 +1767,7 @@ describe('Drawings Reducer', () => {
       const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
       const state = { drawingsList: drawings } as DrawingsState;
 
-      const result = drawingsReducer(state, scaleChangeSuccess({ drawingId: 'drawing-1', newScale }));
+      const result = drawingsReducer(state, DrawingCommands.syncScaleChange({ drawingId: 'drawing-1', newScale }));
 
       expect(result.drawingsList[0].scaleId).toBe('newScaleId');
       expect(result.drawingsList[0].scale).toEqual(newScale);
