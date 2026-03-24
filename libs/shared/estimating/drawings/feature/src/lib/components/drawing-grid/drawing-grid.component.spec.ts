@@ -2767,6 +2767,15 @@ describe('DrawingGridComponent', () => {
       expect(component.isBusy()).toBe(false);
     });
 
+    it('should be false when scale change is in progress but spinner during scale change is disabled', () => {
+      jest.replaceProperty(drawingsFacade, 'showSpinnerDuringScaleChange', false);
+      jest.spyOn(drawingsFacade, 'isScaleChangeInProgress').mockImplementation(signal(true));
+
+      createComponent();
+
+      expect(component.isBusy()).toBe(false);
+    });
+
     it('should be true when drawingsFacade.busy$ is true ', () => {
       drawingsFacade.busy$ = of(true);
 
