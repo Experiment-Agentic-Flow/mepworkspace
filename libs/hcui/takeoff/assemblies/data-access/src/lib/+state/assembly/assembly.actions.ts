@@ -14,6 +14,11 @@ export const assemblyLengthChanged = createAction(
   props<{ length: number }>()
 );
 
+export const assemblyParallelRunsChanged = createAction(
+  '[Assembly Takeoff] Assembly Parallel Runs Changed',
+  props<{ parallelRuns: number }>()
+);
+
 export const assemblySelected = createAction(
   '[Assembly Takeoff] Assembly Selected',
   props<{ catalog: string; itemId: string; assemblyName: string; assemblyCategory: AssemblyCategory }>()

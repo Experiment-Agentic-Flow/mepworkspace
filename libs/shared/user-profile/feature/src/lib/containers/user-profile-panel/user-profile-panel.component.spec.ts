@@ -1,26 +1,26 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UserProfilePanelComponent } from './user-profile-panel.component';
+import { Router } from '@angular/router';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
-  UserProfileFacade,
   MY_TRIMBLE_PROFILE_URL,
-  TRIMBLE_PRIVACY_NOTICE_URL,
-  TRIMBLE_TERMS_OF_USE_URL,
   TRIMBLE_CA_NOTICE_URL,
   TRIMBLE_PRIVACY_CHOICES_URL,
+  TRIMBLE_PRIVACY_NOTICE_URL,
+  TRIMBLE_TERMS_OF_USE_URL,
+  UserProfileFacade,
 } from '@hcworkspace/shared/user-profile/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
-import { signal, WritableSignal } from '@angular/core';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
-import { of } from 'rxjs';
-import { featureScopeFactory } from '../../transloco.scope';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Region } from '@hcworkspace/data-models/estimate-models';
+import { of } from 'rxjs';
 import { UserProfileLinksComponent } from '../../components/user-profile-links/user-profile-links.component';
-import { Router } from '@angular/router';
+import { featureScopeFactory } from '../../transloco.scope';
+import { UserProfilePanelComponent } from './user-profile-panel.component';
 
 describe('UserProfilePanelComponent', () => {
   let component: UserProfilePanelComponent;
@@ -47,7 +47,6 @@ describe('UserProfilePanelComponent', () => {
     mockProfileFacade = MockService(UserProfileFacade, {
       profile: signal<UserProfile | null>(null),
       error: signal<string | null>(null),
-      loadUserProfile: jest.fn(),
     });
 
     mockToastService = MockService(MepToastService, {
@@ -110,14 +109,6 @@ describe('UserProfilePanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('ngOnInit', () => {
-    it('should call loadUserProfile on init', () => {
-      fixture.detectChanges();
-
-      expect(mockProfileFacade.loadUserProfile).toHaveBeenCalled();
-    });
   });
 
   describe('error handling', () => {

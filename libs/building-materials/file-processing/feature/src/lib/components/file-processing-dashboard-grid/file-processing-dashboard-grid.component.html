@@ -1,27 +1,28 @@
 <div class="file-processing-dashboard-grid-container">
   <p class="file-number">{{ files().length }} files</p>
   <dx-data-grid
-    class="file-processing-dashboard-grid"
-    [dataSource]="files()"
     #dataGrid
+    class="file-processing-dashboard-grid"
     id="product-grid-container"
     noDataText="No results found"
     [columnAutoWidth]="true"
-    [height]="'calc(100vh - 160px)'"
-    [showBorders]="false"
     [columnMinWidth]="120"
+    [dataSource]="files()"
+    [height]="'calc(100vh - 160px)'"
     [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+    [showBorders]="false"
+    (onCellPrepared)="onGroupCellPrepared($event)"
   >
     <dxo-paging [pageSize]="20" />
-    <dxo-pager [visible]="true" [showNavigationButtons]="true" />
-    <dxo-grouping expandMode="rowClick" [autoExpandAll]="false" [allowCollapsing]="true"></dxo-grouping>
+    <dxo-pager [showNavigationButtons]="true" [visible]="true" />
+    <dxo-grouping expandMode="rowClick" [allowCollapsing]="true" [autoExpandAll]="false"></dxo-grouping>
 
     <dxi-column
       dataField="manufacturerName"
-      name="manufacturerGroup"
       groupCellTemplate="manufacturerGroupTemplate"
-      [groupIndex]="0"
+      name="manufacturerGroup"
       [autoExpandGroup]="true"
+      [groupIndex]="0"
     />
     <div *dxTemplate="let data of 'manufacturerGroupTemplate'" class="manufacturer-group-template ml-3">
       <div class="w-100 h-100 d-flex flex-row justify-content-between align-items-center">
@@ -31,55 +32,58 @@
 
     <dxo-summary>
       <dxi-group-item
-        column="ucc"
-        summaryType="min"
-        displayFormat="{0}"
-        [showInGroupFooter]="false"
-        [alignByColumn]="true"
+        column="manufacturerUccNumber"
         cssClass="ucc-summary"
+        displayFormat="{0}"
+        summaryType="min"
+        [alignByColumn]="true"
+        [showInGroupFooter]="false"
       />
       <dxi-group-item
         column="updatedAt"
-        summaryType="max"
         displayFormat="{0}"
+        summaryType="max"
         valueFormat="MM/dd/yyyy"
-        [showInGroupFooter]="false"
         [alignByColumn]="true"
+        [showInGroupFooter]="false"
       />
     </dxo-summary>
 
-    <dxi-column dataField="fileNo" caption="Job No" [minWidth]="80" />
-    <dxi-column dataField="fileName" caption="File Name" />
-    <dxi-column dataField="manufacturerName" caption="Manufacturer" />
-    <dxi-column dataField="ucc" caption="UCC" />
-    <!-- Status column is temporarily removed as the API is not yet providing the status and steps data. Will be added back once the API is ready. -->
-    <!-- <dxi-column dataField="status" caption="Status" cellTemplate="statusTemplate" />
+    <dxi-column caption="Job No" dataField="fileNo" [minWidth]="80" />
+    <dxi-column caption="File Name" dataField="fileName" />
+    <dxi-column caption="Manufacturer" dataField="manufacturerName" />
+    <dxi-column caption="UCC" dataField="manufacturerUccNumber" />
+    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" />
     <div *dxTemplate="let cell of 'statusTemplate'">
-      <div [id]="'file-name-' + cell.data.id" [class]="'status-cell ' + (cell.value?.toLowerCase() || '')">
+      <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')" [id]="'file-name-' + cell.data.fileId">
         <modus-wc-icon
-          size="xs"
           custom-class="status-icon mr-1"
+          size="xs"
           [name]="fileJobStatusIcon[cell.value]"
           [variant]="cell.value === FileJobStatus.InProgress ? 'outlined' : 'solid'"
         ></modus-wc-icon>
-        <span class="status-label">{{ fileJobStatusLabel[cell.value] }}</span>
+        <span class="status-label">{{
+          cell.value === FileJobStatus.InProgress
+            ? fileJobStepNameLabel[cell.data.activeStep]
+            : fileJobStatusLabel[cell.value]
+        }}</span>
       </div>
       <dx-tooltip
         class="active-step-tooltip"
-        [target]="'#file-name-' + cell.data.id"
-        showEvent="mouseenter"
         hideEvent="mouseleave"
+        showEvent="mouseenter"
         [hideOnOutsideClick]="false"
+        [target]="'#file-name-' + cell.data.fileId"
       >
         <div *dxTemplate="let data = data of 'content'">
           <div class="d-flex flex-column">
             @for (step of cell.data.steps; track step.name) {
               <div [class]="'step-row d-flex p-1 ' + (step.status?.toLowerCase() || '')">
                 <modus-wc-icon
-                  [name]="fileJobStepStatusIcon[step.status]"
-                  size="xs"
                   custom-class="mr-2"
-                  variant="solid"
+                  size="xs"
+                  [name]="fileJobStepStatusIcon[step.status]"
+                  [variant]="step.status === FileJobStepStatus.InProgress ? 'outlined' : 'solid'"
                 ></modus-wc-icon>
                 <span>{{ fileJobStepNameLabel[step.name] }}</span>
               </div>
@@ -87,14 +91,14 @@
           </div>
         </div>
       </dx-tooltip>
-    </div> -->
-    <dxi-column dataField="priority" caption="Priority" cellTemplate="priorityTemplate" />
+    </div>
+    <dxi-column caption="Priority" cellTemplate="priorityTemplate" dataField="priority" />
     <div *dxTemplate="let cell of 'priorityTemplate'">
       @if (cell.value) {
         <div [class]="'priority-cell ' + (cell.value.toLowerCase() || '')">
           <modus-wc-icon
-            size="xs"
             custom-class="priority-icon mr-1"
+            size="xs"
             [name]="fileJobPriorityIcon[cell.value]"
           ></modus-wc-icon>
           <span class="priority-label">{{ cell.value }}</span>
@@ -102,36 +106,36 @@
       }
     </div>
     <dxi-column
-      dataField="priceEffectiveAt"
       caption="Price Effective Date"
+      dataField="priceEffectiveAt"
       dataType="date"
       format="MM/dd/yyyy"
       [minWidth]="200"
     />
-    <dxi-column dataField="assignedTo" caption="Assign to" />
+    <dxi-column caption="Assign to" dataField="assignedTo" />
     <dxi-column
-      dataField="updatedAt"
       caption="Last Modified Date"
+      dataField="updatedAt"
       dataType="date"
       format="MM/dd/yyyy"
       [minWidth]="200"
     />
-    <dxi-column dataField="uploadedBy" caption="Uploaded By" />
-    <dxi-column dataField="uploadedAt" caption="Uploaded Date" dataType="date" format="MM/dd/yyyy" />
-    <dxi-column dataField="countries" caption="Country" [minWidth]="80" />
-    <dxi-column dataField="currency" caption="Currency" [minWidth]="80" />
+    <dxi-column caption="Uploaded By" dataField="uploadedBy" />
+    <dxi-column caption="Uploaded Date" dataField="uploadedAt" dataType="date" format="MM/dd/yyyy" />
+    <dxi-column caption="Country" dataField="countries" [minWidth]="80" />
+    <dxi-column caption="Currency" dataField="currency" [minWidth]="80" />
     <dxi-column
-      type="buttons"
       caption=""
-      [fixed]="true"
-      fixedPosition="right"
-      [allowSorting]="false"
-      [allowResizing]="false"
-      [width]="120"
       cellTemplate="actionsTemplate"
+      fixedPosition="right"
+      type="buttons"
+      [allowResizing]="false"
+      [allowSorting]="false"
+      [fixed]="true"
+      [width]="120"
     />
     <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center">
-      <modus-wc-button size="sm" color="tertiary" custom-class="open-btn" (click)="openStep()">
+      <modus-wc-button color="tertiary" custom-class="open-btn" size="sm" (click)="openStep()">
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >
     </div>

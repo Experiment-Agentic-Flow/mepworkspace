@@ -5,6 +5,7 @@ import {
   FileJob,
   FileUploadResponse,
   Manufacturer,
+  FileMetadata,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -28,12 +29,16 @@ export const uploadFileSuccess = createAction(
   props<{ response: FileUploadResponse }>()
 );
 export const uploadFileFailure = createAction('[FileProcessing Page] Upload File Failure', props<{ error: string }>());
+export const cancelUpload = createAction('[FileProcessing Page] Cancel Upload');
 
 export const deleteFile = createAction('[FileProcessing Page] Delete File', props<{ id: string }>());
 export const deleteFileSuccess = createAction('[FileProcessing Page] Delete File Success');
 export const deleteFileFailure = createAction('[FileProcessing Page] Delete File Failure', props<{ error: string }>());
 
-export const loadManufacturers = createAction('[FileProcessing Page] Load Manufacturers');
+export const loadManufacturers = createAction(
+  '[FileProcessing Page] Load Manufacturers',
+  props<{ searchText: string }>()
+);
 export const loadManufacturersSuccess = createAction(
   '[FileProcessing Page] Load Manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()
@@ -43,10 +48,13 @@ export const loadManufacturersFailure = createAction(
   props<{ error: string }>()
 );
 
-export const saveFileMetadata = createAction('[FileProcessing Page] Save File Metadata', props<{ metadata: any }>());
+export const saveFileMetadata = createAction(
+  '[FileProcessing Page] Save File Metadata',
+  props<{ fileId: string; metadata: FileMetadata }>()
+);
 export const saveFileMetadataSuccess = createAction(
   '[FileProcessing Page] Save File Metadata Success',
-  props<{ response: FileUploadResponse; metadata: any }>()
+  props<{ response: FileJob }>()
 );
 export const saveFileMetadataFailure = createAction(
   '[FileProcessing Page] Save File Metadata Failure',
