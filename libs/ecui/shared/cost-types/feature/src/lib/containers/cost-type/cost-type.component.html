@@ -29,21 +29,19 @@
     <div class="col-1"></div>
   </div>
   @if (costTypesLoaded) {
-    @if (costTypesLoaded) {
-      <div class="contanier" style="overflow:auto;" cdkDropList (cdkDropListDropped)="dropRow($event)">
-        @for (costType of allCostTypes | nonDeleted:'costType.isDeleted'; track costType) {
-          <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0" (cdkDragStarted)="cdkDragStarted($event)"
-            cdkDrag cdkDragBoundary=".contanier" cdkDragLockAxis="y">
-            <twineworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
-              [divCostTypeRow]="divCostTypeRow" (newRowDelete)="onNewRowDelete($event)" (hasError)="showSpaceOnNewRowError($event)" (duplicate)="onDuplicate($event)">
-            </twineworkspace-cost-type-row>
-          </div>
-        }
-        @if (showSpace) {
-          <div style="height: 70px;"></div>
-        }
-      </div>
-    }
+    <div class="contanier" cdkDropList (cdkDropListDropped)="dropRow($event)">
+      @for (costType of allCostTypes | nonDeleted:'costType.isDeleted'; track costType) {
+        <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0" (cdkDragStarted)="cdkDragStarted($event)"
+          cdkDrag cdkDragBoundary=".contanier" cdkDragLockAxis="y">
+          <twineworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
+            [divCostTypeRow]="divCostTypeRow" (newRowDelete)="onNewRowDelete($event)" (hasError)="showSpaceOnNewRowError($event)" (duplicate)="onDuplicate($event)">
+          </twineworkspace-cost-type-row>
+        </div>
+      }
+      @if (showSpace) {
+        <div style="height: 70px;"></div>
+      }
+    </div>
   } @else {
     <twineworkspace-empty-state
       [id]="id + '-nocosttypes'"
