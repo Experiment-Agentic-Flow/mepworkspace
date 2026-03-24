@@ -137,18 +137,21 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
+    const getAuditTrailDataSourceSpy = jest.spyOn(estimateLineItemService, 'getAuditTrailDataSource');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const testComponent = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
+    expect(getAuditTrailDataSourceSpy).not.toHaveBeenCalled();
 
     const expectedRequestOptions = {
       filterOptions: {
         estimateId: estimateId,
       },
     };
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(testComponent.auditTrail, expectedRequestOptions);
   });
 
   describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
