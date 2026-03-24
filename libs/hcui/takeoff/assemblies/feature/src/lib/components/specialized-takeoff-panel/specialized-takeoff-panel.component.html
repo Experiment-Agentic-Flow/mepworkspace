@@ -22,7 +22,7 @@
                   [dataSource]="accordionItems"
                   [selectedItems]="accordionSelectedItems"
                 >
-                  <div id="assemblyItemsHeading" *dxTemplate="let item of 'title'">{{item.title}}</div>
+                  <div id="assemblyItemsHeading" *dxTemplate="let item of 'title'">{{ item.title }}</div>
                   <div *dxTemplate="let item of 'item'">
                     @if (item === accordionItems[0]) {
                       <mep-assembly-takeoff-detail
@@ -33,12 +33,10 @@
                         [showParallelRuns]="true"
                       ></mep-assembly-takeoff-detail>
                       <div class="panel-bottom-spacing"></div>
-
                       <div class="details-section-title">
                         {{ 'assembliesTakeoffFeature.assemblyItems.header' | transloco }}
                       </div>
                       <div class="panel-bottom-spacing"></div>
-
                       <div class="assembly-items-container">
                         <mep-assembly-items
                           (addItemClicked)="onAddAssemblyItemClicked()"
@@ -46,7 +44,6 @@
                         ></mep-assembly-items>
                       </div>
                       <div class="panel-bottom-spacing"></div>
-
                       <mep-takeoff-pricing-and-labor
                         class="takeoff-pricing-and-labor"
                         [currency]="currency()"
@@ -56,13 +53,15 @@
                         [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
                       ></mep-takeoff-pricing-and-labor>
                       <div class="panel-bottom-spacing"></div>
-
                       <div class="add-assembly-button-container">
-                        <button id="addAssemblyButton" class="theme-button-primary btn-primary" type="button">
+                        <button
+                          id="addAssemblyButton"
+                          class="theme-button-primary btn-primary"
+                          [disabled]="form.controls.takeoffMeasure?.errors?.invalid"
+                        >
                           {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
                         </button>
                       </div>
-                      <div class="panel-bottom-spacing"></div>
                     }
                   </div>
                 </dx-accordion>
@@ -82,7 +81,7 @@
                   [isRequired]="true"
                 ></mep-item-description>
                 <div class="panel-bottom-spacing"></div>
-                
+
                 <dx-accordion
                   id="wbsAccordion"
                   [collapsible]="true"
@@ -95,12 +94,12 @@
                   </div>
                 </dx-accordion>
                 <div class="panel-bottom-spacing"></div>
-                
+
                 <div class="details-section-title">
                   {{ 'assembliesTakeoffFeature.takeoffPanel.includedItems' | transloco }}
                 </div>
                 <div class="panel-bottom-spacing"></div>
-                
+
                 <mep-item-preview-grid></mep-item-preview-grid>
                 <div class="panel-bottom-spacing"></div>
               </div>

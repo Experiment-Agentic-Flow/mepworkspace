@@ -73,6 +73,7 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
 import { RenameDrawingPopupComponent } from './components/rename-drawing-popup/rename-drawing-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
+import { SearchTextPopupComponent } from './components/search-text-popup/search-text-popup.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { VersionDrawingsFailuresDialogComponent } from './components/version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
@@ -144,6 +145,7 @@ export const drawingRoutes: Route[] = [
     DrawingFullNameCellTemplateComponent,
     DrawingFullNamePipe,
     ScaleSelectComponent,
+    SearchTextPopupComponent,
   ],
   declarations: [
     AddDrawingsComponent,
@@ -189,6 +191,7 @@ export const drawingRoutes: Route[] = [
     NewVersionDrawingsGridComponent,
     RenameDrawingComponent,
     RenameDrawingPopupComponent,
+    SearchTextPopupComponent,
     TakeoffOptionsComponent,
     VersionDrawingsComponent,
     VersionDrawingsLinkComponent,

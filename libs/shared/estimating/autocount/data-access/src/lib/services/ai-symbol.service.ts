@@ -1,0 +1,23 @@
+import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable } from '@angular/core';
+import { AISymbol, CreateAISymbolsRequest } from '@hcworkspace/shared/estimating/autocount/model';
+import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AISymbolService {
+  constructor(
+    @Inject(PATTERN_BASE_URI) private patternBaseUri: string,
+    private httpClient: HttpClient
+  ) {}
+
+  createAISymbols(aiSymbol: CreateAISymbolsRequest): Observable<void> {
+    return this.httpClient.post<void>(`${this.patternBaseUri}/symbolLibrary`, aiSymbol);
+  }
+
+  loadAISymbols(): Observable<AISymbol[]> {
+    return this.httpClient.get<AISymbol[]>(`${this.patternBaseUri}/symbolLibrary/list`);
+  }
+}

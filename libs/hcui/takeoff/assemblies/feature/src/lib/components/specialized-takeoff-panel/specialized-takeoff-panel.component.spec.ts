@@ -4,15 +4,15 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { HcuiTakeoffCoreFeatureModule, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiTakeoffCoreFeatureModule, MEPFormTemplateDirective, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule, TranslocoPipe } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
-import { DxAccordionModule } from 'devextreme-angular';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { MockComponent, MockModule, MockPipe, MockService } from 'ng-mocks';
+import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
+import { MockComponent, MockModule, MockPipe, MockService, ngMocks } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-item-search.component';
 import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
@@ -229,4 +229,47 @@ describe('SpecializedTakeoffPanelComponent', () => {
       expect(assemblyFacade.specializedAssemblyDescriptionChanged).toHaveBeenCalledWith('Updated description');
     });
   });
+  
+  describe('Add assembly button', () => {
+    const renderFormAndAccordionItem = (form: FormGroup) => {
+      const mockFormDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      ngMocks.render(mockFormDirective, mockFormDirective, form);
+      fixture.detectChanges();
+
+      const itemTemplate = ngMocks
+        .findInstances(DxTemplateDirective)
+        .find((t) => t.dxTemplateOf === 'item');
+      ngMocks.render(itemTemplate, itemTemplate, component.accordionItems[0]);
+      fixture.detectChanges();
+    };
+
+    it('should be disabled when takeoffMeasure count and length inputs has invalid error', async () => {
+      await createComponent();
+
+      const form = new FormGroup({
+        takeoffMeasure: new FormGroup({}),
+      });
+      form.controls.takeoffMeasure.setErrors({ invalid: true });
+
+      renderFormAndAccordionItem(form);
+
+      const button = fixture.debugElement.query(By.css('#addAssemblyButton'));
+      expect(button.nativeElement.disabled).toBe(true);
+    });
+
+    it('should be enabled when takeoffMeasure count and length inputs have no errors', async () => {
+      await createComponent();
+
+      const form = new FormGroup({
+        takeoffMeasure: new FormGroup({}),
+      });
+      form.controls.takeoffMeasure.setErrors(null);
+
+      renderFormAndAccordionItem(form);
+
+      const button = fixture.debugElement.query(By.css('#addAssemblyButton'));
+      expect(button.nativeElement.disabled).toBe(false);
+    });
+  });
+
 });

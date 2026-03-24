@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
+import { take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
+import { FileMetadata } from '@hcworkspace/building-materials/file-processing/model';
 
 @Injectable()
 export class FileProcessingFacade {
@@ -14,6 +16,7 @@ export class FileProcessingFacade {
   allFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectAllFileProcessing));
   selectedFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectEntity));
   uploadFileStatus$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileStatus));
+  uploadedFileId$ = this.store.pipe(select(FileProcessingSelectors.selectUploadedFileId));
   manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
   fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
 
@@ -23,16 +26,26 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.uploadFile({ file }));
   }
 
-  deleteFile(id: string): void {
-    this.store.dispatch(FileProcessingActions.deleteFile({ id }));
+  cancelUpload(): void {
+    this.store.dispatch(FileProcessingActions.cancelUpload());
   }
 
-  getManufacturers(): void {
-    this.store.dispatch(FileProcessingActions.loadManufacturers());
+  deleteFile(): void {
+    this.uploadedFileId$.pipe(take(1)).subscribe((id) => {
+      if (id) {
+        this.store.dispatch(FileProcessingActions.deleteFile({ id }));
+      }
+    });
   }
 
-  saveFileMetadata(metadata: any): void {
-    this.store.dispatch(FileProcessingActions.saveFileMetadata({ metadata }));
+  getManufacturers(searchText = ''): void {
+    this.store.dispatch(FileProcessingActions.loadManufacturers({ searchText }));
+  }
+
+  saveFileMetadata(metadata: FileMetadata): void {
+    this.uploadedFileId$.pipe(take(1)).subscribe((fileId) => {
+      this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+    });
   }
 
   getFiles(): void {
