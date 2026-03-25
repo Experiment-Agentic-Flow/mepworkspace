@@ -9,7 +9,7 @@
   [panelWidth]="panelWidth()"
   [(visible)]="visible"
 >
-  <div *mepFormTemplate="let form of 'details'" [formGroup]="form">
+  <div *mepFormTemplate="let form of 'details'">
     <div class="specialized-takeoff-container">
       <as-split direction="horizontal" class="horizontal-splitter-container">
         <as-split-area [size]="30" [minSize]="30">
@@ -63,7 +63,6 @@
                           {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
                         </button>
                       </div>
-                      <div class="panel-bottom-spacing"></div>
                     }
                   </div>
                 </dx-accordion>
@@ -77,13 +76,13 @@
             <as-split-area>
               <div class="right-panel">
                 <mep-item-description
-                  [formControlName]="specializedAssemblyDescriptionControlName"
                   [formControl]="getSpecializedAssemblyDescriptionControl(form)"
                   [isEditable]="true"
                   [isMultiLine]="false"
                   [isRequired]="true"
                 ></mep-item-description>
                 <div class="panel-bottom-spacing"></div>
+
                 <dx-accordion
                   id="wbsAccordion"
                   [collapsible]="true"
@@ -96,10 +95,12 @@
                   </div>
                 </dx-accordion>
                 <div class="panel-bottom-spacing"></div>
+
                 <div class="details-section-title">
                   {{ 'assembliesTakeoffFeature.takeoffPanel.includedItems' | transloco }}
                 </div>
                 <div class="panel-bottom-spacing"></div>
+
                 <mep-item-preview-grid></mep-item-preview-grid>
                 <div class="panel-bottom-spacing"></div>
               </div>
