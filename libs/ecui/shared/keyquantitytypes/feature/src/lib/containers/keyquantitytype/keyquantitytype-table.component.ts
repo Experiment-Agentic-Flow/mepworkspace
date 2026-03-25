@@ -50,7 +50,6 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
   showSpace = false;
-  showTitleInTitleBar = true;
 
   moreMenuItems: DropdownItem[] = [];  
   validateInputField: TableValidateInputField;
@@ -162,11 +161,9 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
 
   setupTitleBarItem() {
-    if (this.showTitleInTitleBar) {
-      const title = this.translation.translate("keyQuantityTypes.title");
-      this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({name: title, id: ""});
-    }
+    const title = this.translation.translate("keyQuantityTypes.title");
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({name: title, id: ""});
   }
 
   languageChanged() {
