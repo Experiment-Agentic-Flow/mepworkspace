@@ -93,3 +93,11 @@
     border-top: 0;
   }
 }
+
+.manufacturers-grid {
+  .dx-datagrid {
+    .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table tr.dx-data-row:hover > td {
+      cursor: pointer;
+    }
+  }
+}
