@@ -1,0 +1,102 @@
+.source-field-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  .source-field-name {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 24px;
+  }
+
+  .sample-values {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    align-items: center;
+    overflow: hidden;
+
+    line-height: 20px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #6a6e79;
+  }
+}
+
+.target-field-cell {
+  display: flex;
+  flex-direction: column;
+
+  ::ng-deep {
+    .target-multiselect {
+      height: 48px;
+      border: 1px solid #6a6e79;
+      border-radius: 4px;
+      color: #171c1e;
+
+      .dx-texteditor-container {
+        .dx-tag {
+          align-self: center;
+
+          .dx-tag-content {
+            background-color: #f1f1f6;
+            height: 32px;
+            border-radius: 8px;
+
+            display: flex;
+            align-items: center;
+
+            line-height: 14px;
+            font-size: 14px;
+            font-weight: 600;
+
+            .dx-tag-remove-button {
+              display: none;
+            }
+
+            > div {
+              display: flex;
+              align-items: center;
+              width: 100%;
+              height: 100%;
+            }
+
+            .tag-close-icon {
+              display: inline-flex;
+              cursor: pointer;
+              margin-left: 4px;
+              flex-shrink: 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.source-cell {
+  display: flex;
+  align-items: center;
+
+  .source-label {
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .source-icon {
+    font-size: 12px;
+  }
+
+  &.ai {
+    color: #004f83;
+  }
+
+  &.dictionary {
+    color: #6a6e79;
+  }
+
+  &.manual {
+    color: #e49325;
+  }
+}

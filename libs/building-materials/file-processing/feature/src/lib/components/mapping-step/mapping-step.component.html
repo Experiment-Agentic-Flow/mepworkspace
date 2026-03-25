@@ -7,24 +7,65 @@
       [showRowLines]="true"
       [showColumnLines]="false"
     >
-      <dxi-column dataField="sourceField" caption="Source File Field"></dxi-column>
+      <dxi-column
+        dataField="sourceField"
+        caption="Source File Field"
+        cellTemplate="sourceFieldCellTemplate"
+        [minWidth]="280"
+      ></dxi-column>
 
       <dxi-column dataField="targetFields" caption="EDMS Target Field" cellTemplate="targetFieldsCellTemplate">
       </dxi-column>
 
       <dxi-column caption="Status" [calculateCellValue]="getStatus"></dxi-column>
 
-      <dxi-column dataField="source" caption="Mapped by"></dxi-column>
+      <dxi-column dataField="source" caption="Mapped by" cellTemplate="sourceCellTemplate"></dxi-column>
+
+      <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'">
+        <div class="source-field-cell">
+          <div class="source-field-name">{{ cellData.data.sourceField }}</div>
+          <div class="sample-values">
+            @for (val of cellData.data.sampleValues; track val) {
+              <span class="sample-chip">{{ val }},</span>
+            }
+          </div>
+        </div>
+      </div>
 
       <div *dxTemplate="let cellData of 'targetFieldsCellTemplate'">
-        <dx-tag-box
-          [value]="cellData.data.targetFields"
-          [items]="cellData.data.suggestedTargetFields"
-          displayExpr="name"
-          valueExpr="name"
-          [showSelectionControls]="true"
-        >
-        </dx-tag-box>
+        <div class="target-field-cell">
+          <dx-tag-box
+            class="target-multiselect"
+            [value]="cellData.data.targetFields"
+            [items]="cellData.data.suggestedTargetFields"
+            displayExpr="name"
+            valueExpr="name"
+            [showSelectionControls]="true"
+            tagTemplate="customTagTemplate"
+          >
+            <div *dxTemplate="let tag of 'customTagTemplate'" class="d-flex flex-row">
+              <span>{{ tag?.name ?? tag }}</span>
+              <modus-wc-icon
+                class="tag-close-icon"
+                name="close"
+                size="xs"
+                (click)="removeTag(cellData.data, tag?.name ?? tag, $event)"
+              ></modus-wc-icon>
+            </div>
+          </dx-tag-box>
+        </div>
+      </div>
+
+      <div *dxTemplate="let cell of 'sourceCellTemplate'">
+        <div [class]="'source-cell ' + (cell.value?.toLowerCase() || '')">
+          <modus-wc-icon
+            custom-class="source-icon mr-1"
+            size="xs"
+            [name]="MAPPING_STEP_SOURCE_ICON[cell.value]"
+            [variant]="cell.value === mappingSource.Manual ? 'solid' : 'outlined'"
+          ></modus-wc-icon>
+          <span class="source-label">{{ cell.value }}</span>
+        </div>
       </div>
     </dx-data-grid>
   </div>
