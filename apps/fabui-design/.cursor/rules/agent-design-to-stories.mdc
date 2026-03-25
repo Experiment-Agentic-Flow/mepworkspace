@@ -38,7 +38,14 @@ When an FRD is provided alongside a workflow extraction, the FRD supplies the ep
 
 6. **Map REQ-XX references** from the FRD to each user story. A story's `Requirements` field lists which FRD requirements it satisfies.
 
-7. **Generate `[FEATURE]_USER_STORIES.md`** in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`.
+7. **Map video timestamps.** If the workflow extraction contains a **Source Reference Mapping** table (timestamp ranges mapped to workflow categories), derive a consolidated video timestamp range for each story:
+   - From the story's `Related Scenarios` (e.g., 4.3, 4.4), identify the workflow category numbers (the integer before the dot — e.g., category 4).
+   - Look up all timestamp rows in the Source Reference Mapping that include those categories.
+   - Consolidate into a single range: earliest start to latest end.
+   - Add a `**Video Reference:**` field after `**Requirements:**` in each story's metadata block: `**Video Reference:** \`[recording filename]\` [start] - [end]`
+   - If the extraction has no Source Reference Mapping (e.g., code-based extractions), omit this field.
+
+8. **Generate `[FEATURE]_USER_STORIES.md`** in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`.
 
 ## Story Format
 
@@ -46,6 +53,7 @@ Each story includes:
 - **Epic** — the FRD epic this story belongs to
 - **Priority** and **Estimated Effort** at top
 - **Requirements** — REQ-XX references from the FRD (when available)
+- **Video Reference** — consolidated timestamp range from the source recording (when a Source Reference Mapping exists in the extraction)
 - **User Goal** (As a / I want / So that)
 - **Functional Summary** (2-4 sentences)
 - **Acceptance Criteria** (named scenarios, bullet format)
@@ -103,4 +111,4 @@ Output: `docs/workflow-extractions/WORK_PACKAGE_CREATION_USER_STORIES.md`
 
 **Next step:** Use `/jira` to format these stories into Jira-ready tickets.
 
-<!-- v2.0 | 2026-03-25 -->
+<!-- v2.1 | 2026-03-25 -->

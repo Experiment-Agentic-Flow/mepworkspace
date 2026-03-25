@@ -50,7 +50,8 @@
 **Epic:** Advanced 3D Selection Mechanics  
 **Priority:** High  
 **Estimated Effort:** L  
-**Requirements:** REQ-01
+**Requirements:** REQ-01  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:12:29 - 00:14:53
 
 **As a** VDC Coordinator  
 **I want to** select a first and last part using Shift+click and have the system auto-select all connected parts between them  
@@ -81,7 +82,8 @@ When in Assembly creation mode, the user selects one part, then holds Shift and 
 **Epic:** Advanced 3D Selection Mechanics  
 **Priority:** High  
 **Estimated Effort:** L  
-**Requirements:** REQ-02
+**Requirements:** REQ-02  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:14:53 - 00:18:21
 
 **As a** VDC Coordinator  
 **I want to** press Tab to sequentially add the next adjoining part to my selection and Shift+Tab to reverse-deselect  
@@ -113,7 +115,8 @@ After selecting an initial part, pressing Tab adds the next adjoining part along
 **Epic:** Advanced 3D Selection Mechanics  
 **Priority:** High  
 **Estimated Effort:** M  
-**Requirements:** REQ-01
+**Requirements:** REQ-01  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:13:50
 
 **As a** VDC Coordinator  
 **I want to** select parts using single click, Ctrl+click multi-select, and window selection in Assembly creation mode  
@@ -150,7 +153,8 @@ In Assembly creation mode, standard selection methods are available: single clic
 **Epic:** Assembly CRUD & State Management UI  
 **Priority:** High  
 **Estimated Effort:** M  
-**Requirements:** REQ-09
+**Requirements:** REQ-09  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:00:00 - 00:02:58
 
 **As a** VDC Coordinator  
 **I want to** open the Assemblies side panel and see all existing Assemblies as cards showing name, part count, status, material groups, and color  
@@ -182,7 +186,8 @@ Clicking the "Assemblies" icon on the right-hand menu opens a side panel display
 **Epic:** Assembly CRUD & State Management UI  
 **Priority:** Medium  
 **Estimated Effort:** S  
-**Requirements:** REQ-09
+**Requirements:** REQ-09  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:01:39 - 00:02:58
 
 **As a** VDC Coordinator  
 **I want to** search for Assemblies by text in the side panel  
@@ -213,7 +218,8 @@ A search bar at the top of the Assemblies side panel allows generic text search 
 **Epic:** Assembly CRUD & State Management UI  
 **Priority:** High  
 **Estimated Effort:** L  
-**Requirements:** REQ-03, REQ-04, REQ-05
+**Requirements:** REQ-03, REQ-04, REQ-05  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:12:29
 
 **As a** VDC Coordinator  
 **I want to** enter Assembly creation mode, select parts, assign a unique prefix and auto-incremented number, and create the Assembly using "Create and Continue"  
@@ -248,7 +254,8 @@ Clicking "New Assembly" enters creation mode where parts already in Assemblies a
 **Epic:** Assembly CRUD & State Management UI  
 **Priority:** High  
 **Estimated Effort:** M  
-**Requirements:** REQ-06, REQ-07
+**Requirements:** REQ-06, REQ-07  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:23:53 - 00:25:04
 
 **As a** VDC Coordinator  
 **I want to** edit an existing Assembly by clicking the pencil icon, then add or remove parts and save or cancel my changes  
@@ -281,7 +288,8 @@ Hovering over an Assembly card reveals a pencil (edit) icon. Clicking it enters 
 **Epic:** Assembly CRUD & State Management UI  
 **Priority:** High  
 **Estimated Effort:** S  
-**Requirements:** REQ-08
+**Requirements:** REQ-08  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:25:04 - 00:26:15
 
 **As a** VDC Coordinator  
 **I want to** delete an Assembly via the trash icon with a confirmation dialog  
@@ -315,7 +323,8 @@ Hovering over an Assembly card reveals a trash can (delete) icon alongside the p
 **Epic:** Assembly CRUD & State Management UI  
 **Priority:** High  
 **Estimated Effort:** S  
-**Requirements:** REQ-07
+**Requirements:** REQ-07  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:00:00 - 00:04:36
 
 **As a** Workshop Superintendent  
 **I want to** click an Assembly card in the side panel and have the 3D Viewer select and zoom to that Assembly  
@@ -351,7 +360,8 @@ Clicking an Assembly card in the side panel selects all parts of that Assembly i
 **Epic:** Bidirectional Revit Sync  
 **Priority:** High  
 **Estimated Effort:** XL  
-**Requirements:** REQ-12
+**Requirements:** REQ-12  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:26:15 - 00:29:40
 
 **As a** VDC Coordinator  
 **I want to** have Assemblies defined in Revit automatically created in Corsa when the model is ingested  
@@ -382,7 +392,8 @@ When a Revit model containing Assembly (spool) assignments is published to Corsa
 **Epic:** Bidirectional Revit Sync  
 **Priority:** High  
 **Estimated Effort:** XL  
-**Requirements:** REQ-12, REQ-13
+**Requirements:** REQ-12, REQ-13  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:27:46 - 00:29:40
 
 **As a** VDC Coordinator  
 **I want to** have all Assembly assignments, edits, and deletions made in Corsa automatically synced back to the Revit model  
@@ -420,7 +431,8 @@ The system maintains bidirectional sync between Corsa and Revit. When Assemblies
 **Epic:** Assembly Display & Visualization [Proposed]  
 **Priority:** Medium  
 **Estimated Effort:** M  
-**Requirements:** REQ-07
+**Requirements:** REQ-07  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:02:58 - 00:07:29
 
 **As a** VDC Coordinator  
 **I want to** toggle colorize mode, Assembly tags, and switch between Assembly/Parts selection modes via the settings cog  
@@ -454,7 +466,8 @@ The settings cog on the Assemblies side panel provides mode settings. "Colorize"
 **Epic:** Assembly Display & Visualization [Proposed]  
 **Priority:** Medium  
 **Estimated Effort:** M  
-**Requirements:** N/A — proposed epic
+**Requirements:** N/A — proposed epic  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:08:49 - 00:20:55
 
 **As a** VDC Coordinator  
 **I want to** see the part count, estimated weight, and bounding box dimensions of my selection during Assembly creation, with an optional visual bounding box in the 3D Viewer  
@@ -486,7 +499,8 @@ During Assembly creation mode, the side panel displays the number of selected pa
 **Epic:** Assembly Display & Visualization [Proposed]  
 **Priority:** High  
 **Estimated Effort:** S  
-**Requirements:** REQ-05
+**Requirements:** REQ-05  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:20:55 - 00:22:18
 
 **As a** VDC Coordinator  
 **I want to** have each new Assembly automatically assigned a distinguishable color from a predefined palette  
@@ -517,7 +531,8 @@ When an Assembly is created, the system assigns the next color from the predefin
 **Epic:** Assembly Display & Visualization [Proposed]  
 **Priority:** Low  
 **Estimated Effort:** S  
-**Requirements:** N/A — proposed epic
+**Requirements:** N/A — proposed epic  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:22:18 - 00:23:53
 
 **As a** Workshop Superintendent  
 **I want to** see material group chips on each Assembly card  
@@ -547,7 +562,8 @@ When Assemblies contain parts imported from Revit with material data, the system
 **Epic:** Assembly Display & Visualization [Proposed]  
 **Priority:** High  
 **Estimated Effort:** S  
-**Requirements:** REQ-03
+**Requirements:** REQ-03  
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:08:49
 
 **As a** VDC Coordinator  
 **I want to** have parts already belonging to Assemblies lowlighted and made unselectable when I enter creation mode  
