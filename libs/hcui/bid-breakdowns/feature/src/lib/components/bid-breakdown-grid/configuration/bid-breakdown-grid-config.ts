@@ -50,6 +50,8 @@ export class BidBreakdownGridConfig {
       summary: {
         totalItems: this.getTotalSummaryItems(),
       },
+      showContextMenu: true,
+      showSortMenuItems: true,
     });
 
     this.setupToolbarOptions(options, downloadBidBreakdownTemplate);

@@ -62,7 +62,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   showSettingsPanel = false;
   showSpace = false;
   costTypeIndex: number;
-  showTitleInTitleBar = true;
   costCategoryMenuItems: DropdownItem[] = [];
   duplicatedCostTypeId: string;
   loadDataOnlyForTheFirstTime: Subscription;
@@ -91,11 +90,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   setupTitleBarItem() {
-    if (this.showTitleInTitleBar) {
-      const title = this.translation.translate("costTypes.title");
-      this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({name: title, id: ""});
-    }
+    const title = this.translation.translate("costTypes.title");
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({name: title, id: ""});
   }
 
   ngOnInit() {
@@ -151,28 +148,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       }
       this.costtypefacade.clearCreatedCostType();
     });
-    /* MEPTW-4230: Use consistent logic of "Copy of" and do it on client side
-    this.costtypefacade.getDuplicatedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
-      if (result) {
-        this.duplicatedCostTypeId = result.id;
-        const duplicatedRecord = this.setUpCostTypeItem(result);
-        this.allCostTypes = [...this.allCostTypes, duplicatedRecord];
-        const costType = this.allCostTypes.find((ct) => ct.costType.id === this.duplicatedCostTypeId);
-        if (costType) {
-          const localizationMessage = this.translation.translate('costTypes.duplicateSuccess');
-          this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
-          setTimeout(() => {
-            if (costType.nameInput && costType.nameInput.input) {
-              const element = costType.nameInput.input.nativeElement;
-              if (element) {
-                element.focus();
-              }
-            }
-          }, 0);
-        }
-        this.costtypefacade.clearDuplicatedCostType();
-      }
-    });*/
 
     this.costtypefacade.deletedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
@@ -228,17 +203,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
-
-    // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-    //   this.setBreadcrumbs();
-    // });
-
-    // this.translation.events$
-    //   .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-    //   .pipe(takeUntil(this.unsubscribe))
-    //   .subscribe(() => {
-    //     this.setBreadcrumbs();
-    //   });
   }
 
   onDuplicate(id: string) {
@@ -357,10 +321,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
             // do another one
             this.processCostTypeQueue();
-
-            //refresh
-            // this.allCostTypes.sort((a, b) => {return a.costType.order - b.costType.order;});
-            // this.allCostTypes = [...this.allCostTypes];
           }
         },
         (error) => {
@@ -389,7 +349,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         if (row.costType.order != order) {
           // Save the change
           if (this.saveCostTypeOrder) {
-            // this.saveCostTypeOrder(row, order);
             this.costTypeQueue.push(new CostTypeQueueElement(row, order));
           }
           row.costType.order = order;
@@ -555,11 +514,4 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       preview?.nativeElement?.classList?.add('side-panel-collapse');
     }
   }
-
-  // get snackBarIsOpen(): boolean {
-  //   return (
-  //     this._snackbarService.entry !== undefined &&
-  //     this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo
-  //   );
-  // }
 }

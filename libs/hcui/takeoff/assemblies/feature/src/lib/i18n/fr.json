@@ -5,6 +5,7 @@
     "takeoffSpecialized": "Takeoff Specialized Assembly",
     "priceColumnCaption": "Prix par unité",
     "laborColumnCaption": "Main d'œuvre par unité",
+    "parallelRuns": "Runs parallèles",
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
   },
   "editAssemblyPanel": {

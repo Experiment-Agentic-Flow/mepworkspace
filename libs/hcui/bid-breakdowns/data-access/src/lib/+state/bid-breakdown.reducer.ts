@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 
 export const BID_BREAKDOWN_FEATURE_KEY = 'bidBreakdown';
@@ -8,7 +8,7 @@ export interface BidBreakdownState {
   bidBreakdownDefinitions: BidBreakdownDefinition[];
   selectedBidBreakdownDefinition: BidBreakdownDefinition | null;
   bidBreakdownDefinitionsLoaded: boolean;
-  bidBreakdowns: BidBreakdownView[];
+  bidBreakdowns: BidBreakdown[];
   bidBreakdownsLoaded: boolean;
 }
 
