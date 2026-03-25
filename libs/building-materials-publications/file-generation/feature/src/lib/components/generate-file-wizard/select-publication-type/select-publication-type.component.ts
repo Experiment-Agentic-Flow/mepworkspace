@@ -6,12 +6,13 @@ import {
   FILE_GENERATION_WIZARD_STEPS,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 @Component({
   selector: 'mep-select-publication-type',
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './select-publication-type.component.html',
   styleUrls: ['./select-publication-type.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -28,8 +29,7 @@ export class SelectPublicationTypeComponent implements OnInit {
 
   protected title = FILE_GENERATION_WIZARD_STEPS.selectPublicationType;
   readonly publicationTypes = signal<PublicationType[]>([]);
-
-  publicationTypeSelected = output<PublicationType[]>();
+  readonly publicationTypeSelected = output<PublicationType[]>();
 
   ngOnInit(): void {
     this.fileGenerationFacade.getPublicationTypes();

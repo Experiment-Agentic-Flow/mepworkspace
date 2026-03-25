@@ -36,3 +36,8 @@ export const selectPublicationTypes = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.publicationTypes
 );
+
+export const selectManufacturers = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.manufacturers
+);

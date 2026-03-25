@@ -1,14 +1,45 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FILE_GENERATION_WIZARD_STEPS } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
+import {
+  FILE_GENERATION_WIZARD_STEPS,
+  Manufacturer,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Subject } from 'rxjs';
 import { SelectManufacturerComponent } from './select-manufacturer.component';
 
 describe('SelectManufacturerComponent', () => {
   let fixture: ComponentFixture<SelectManufacturerComponent>;
   let component: SelectManufacturerComponent;
+  let manufacturersSubject: Subject<Manufacturer[]>;
+  let fileGenerationFacadeMock: {
+    getManufacturers: jest.Mock;
+    manufacturers$: Subject<Manufacturer[]>;
+  };
+
+  const manufacturer: Manufacturer = {
+    id: '0',
+    publicationType: 'ED',
+    formatName: 'Format A',
+    fieldSetName: 'Field Set A',
+    section: 'A',
+    page: 1,
+    manufacturerName: 'Test Manufacturer',
+    manufacturerUCC: '12345',
+    tscZone: 'T1',
+    manufacturerZone: 'M1',
+    issueDate: '2026-03-24',
+  };
 
   beforeEach(async () => {
+    manufacturersSubject = new Subject<Manufacturer[]>();
+    fileGenerationFacadeMock = {
+      getManufacturers: jest.fn(),
+      manufacturers$: manufacturersSubject,
+    };
+
     await TestBed.configureTestingModule({
       imports: [SelectManufacturerComponent],
+      providers: [{ provide: FileGenerationFacade, useValue: fileGenerationFacadeMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SelectManufacturerComponent);
@@ -28,5 +59,23 @@ describe('SelectManufacturerComponent', () => {
     const titleElement = fixture.nativeElement.querySelector('.select-manufacturer-title');
 
     expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.selectManufacturer);
+  });
+
+  it('should request manufacturers on init', () => {
+    expect(fileGenerationFacadeMock.getManufacturers).toHaveBeenCalled();
+  });
+
+  it('should expose manufacturers from facade stream', () => {
+    manufacturersSubject.next([manufacturer]);
+
+    expect(component.manufacturers()).toEqual([manufacturer]);
+  });
+
+  it('should emit selected manufacturer on grid selection change', () => {
+    const emitSpy = jest.spyOn(component.manufacturerSelected, 'emit');
+
+    component.manufacturerChanged({ selectedRowsData: [manufacturer] } as any);
+
+    expect(emitSpy).toHaveBeenCalledWith(manufacturer);
   });
 });

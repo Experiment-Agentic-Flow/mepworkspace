@@ -4,6 +4,7 @@
 .generate-file-wizard-container {
   display: flex;
   flex-direction: column;
+  height: 100%;
 
   .generate-file-wizard-header {
     display: flex;
@@ -40,5 +41,9 @@
     border: none;
     height: 1px;
     background-color: $col_neutral_gray_0;
+  }
+
+  .generate-file-wizard-content {
+    height: 100%;
   }
 }

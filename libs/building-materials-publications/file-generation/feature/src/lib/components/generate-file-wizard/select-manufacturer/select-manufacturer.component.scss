@@ -10,5 +10,16 @@
   .select-manufacturer-title {
     font-size: $font-size-18;
     font-weight: $font-weight-bold;
+    margin: 0;
+  }
+}
+
+::ng-deep {
+  .manufacturers-grid {
+    .dx-datagrid {
+      .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table tr.dx-data-row:hover > td {
+        cursor: pointer;
+      }
+    }
   }
 }
