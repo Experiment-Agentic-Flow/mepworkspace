@@ -81,7 +81,11 @@
 // Accordion styling
 :host ::ng-deep #wizardStagesAccordion,
 :host ::ng-deep #wbsAccordion {
+  position: relative;
+
   .dx-accordion-item {
+    overflow: visible;
+
     &:last-child {
       border-bottom: none;
     }
@@ -89,12 +93,18 @@
 
   .dx-accordion-item-body {
     margin-top: 10px;
+    overflow: visible;
   }
 
   .dx-state-focused.dx-accordion-item,
   .dx-accordion-item-opened {
     border-color: $col_neutral_white;
   }
+}
+
+// Keep WBS above the content that follows the accordion in the right panel
+:host ::ng-deep #wbsAccordion {
+  z-index: 1050;
 }
 
 // Left panel accordion body padding
