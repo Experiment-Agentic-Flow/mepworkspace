@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, SimpleChanges, computed } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, SimpleChanges, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -120,4 +120,23 @@ export class BulkEditGridComponent {
     this.gridOptions()?.onFocusedCellChanged?.(event);
     this.onFocusedCellChanged.emit(event);
   }
+
+  //
+  // loadingEffect
+  //
+
+  loading = input<string | false>(false);
+  
+  private loadingEffect = effect(() => {
+    const loadingMessage = this.loading();
+  
+    const instance = this.dataGrid?.instance;
+    if (!instance) return;
+  
+    if (loadingMessage) {
+      instance.beginCustomLoading(loadingMessage);
+    } else {
+      instance.endCustomLoading();
+    }
+  });
 }
