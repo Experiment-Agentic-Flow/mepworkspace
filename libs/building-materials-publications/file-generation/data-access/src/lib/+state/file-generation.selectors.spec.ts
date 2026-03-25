@@ -8,6 +8,18 @@ import * as FileGenerationSelectors from './file-generation.selectors';
 
 describe('FileGeneration Selectors', () => {
   const ERROR_MSG = 'No Error Available';
+  const PUBLICATION_TYPES = [
+    {
+      publicationKey: 1,
+      shortName: 'ED',
+      name: 'Electrical Distributor Price Directory',
+    },
+    {
+      publicationKey: 2,
+      shortName: 'ES',
+      name: 'Electrical Supplies Price Directory',
+    },
+  ];
   const getFileGenerationId = (it: FileGenerationEntity) => it.id;
   const createFileGenerationEntity = (id: string, name = '') =>
     ({
@@ -30,6 +42,7 @@ describe('FileGeneration Selectors', () => {
           selectedId: 'PRODUCT-BBB',
           error: ERROR_MSG,
           loaded: true,
+          publicationTypes: PUBLICATION_TYPES,
         }
       ),
     };
@@ -115,6 +128,25 @@ describe('FileGeneration Selectors', () => {
       const result = FileGenerationSelectors.selectFileGenerationError(stateWithoutError);
 
       expect(result).toBeNull();
+    });
+
+    it('selectPublicationTypes() should return the publication types list', () => {
+      const result = FileGenerationSelectors.selectPublicationTypes(state);
+
+      expect(result).toEqual(PUBLICATION_TYPES);
+    });
+
+    it('selectPublicationTypes() should return an empty list when none exist', () => {
+      const stateWithoutPublicationTypes: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          publicationTypes: [],
+        },
+      };
+
+      const result = FileGenerationSelectors.selectPublicationTypes(stateWithoutPublicationTypes);
+
+      expect(result).toEqual([]);
     });
   });
 });
