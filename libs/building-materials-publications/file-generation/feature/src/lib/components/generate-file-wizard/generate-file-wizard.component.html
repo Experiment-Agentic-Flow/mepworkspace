@@ -39,23 +39,33 @@
 
   <div class="generate-file-wizard-content">
     <dx-multi-view
+      height="100%"
       [animationEnabled]="true"
       [focusStateEnabled]="false"
       [swipeEnabled]="false"
+      [deferRendering]="true"
       [(selectedIndex)]="currentStepIndex"
     >
       <dxi-item>
-        <mep-select-publication-type
-          (publicationTypeSelected)="handlePublicationTypeSelected($event)"
-        ></mep-select-publication-type>
+        <div *dxTemplate>
+          <mep-select-publication-type
+            (publicationTypeSelected)="handlePublicationTypeSelected($event)"
+          ></mep-select-publication-type>
+        </div>
       </dxi-item>
 
       <dxi-item>
-        <mep-select-manufacturer></mep-select-manufacturer>
+        <div *dxTemplate>
+          <mep-select-manufacturer
+            (manufacturerSelected)="handleManufacturerSelected($event)"
+          ></mep-select-manufacturer>
+        </div>
       </dxi-item>
 
       <dxi-item>
-        <mep-export-parameters></mep-export-parameters>
+        <div *dxTemplate>
+          <mep-export-parameters></mep-export-parameters>
+        </div>
       </dxi-item>
     </dx-multi-view>
   </div>

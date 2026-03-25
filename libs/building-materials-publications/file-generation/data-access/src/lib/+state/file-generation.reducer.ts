@@ -4,6 +4,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as FileGenerationActions from './file-generation.actions';
 import {
   FileGenerationEntity,
+  Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 
@@ -14,6 +15,7 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   loaded: boolean;
   error?: string | null;
   publicationTypes: PublicationType[];
+  manufacturers: Manufacturer[];
 }
 
 export interface FileGenerationPartialState {
@@ -25,6 +27,7 @@ export const fileGenerationAdapter: EntityAdapter<FileGenerationEntity> = create
 export const initialFileGenerationState: FileGenerationState = fileGenerationAdapter.getInitialState({
   loaded: false,
   publicationTypes: [],
+  manufacturers: [],
 });
 
 const reducer = createReducer(
@@ -48,6 +51,16 @@ const reducer = createReducer(
   on(FileGenerationActions.loadPublicationTypesFailure, (state, { error }) => ({
     ...state,
     publicationTypes: [],
+    error,
+  })),
+
+  on(FileGenerationActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
+    ...state,
+    manufacturers,
+  })),
+  on(FileGenerationActions.loadManufacturersFailure, (state, { error }) => ({
+    ...state,
+    manufacturers: [],
     error,
   }))
 );
