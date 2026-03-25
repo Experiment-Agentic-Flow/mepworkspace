@@ -90,6 +90,7 @@ export class BulkEditGridComponent {
   }
 
   handleRowClick(event: RowClickEvent): void {
+    this.gridOptions()?.onRowClick?.(event);
     this.onRowClick.emit(event);
   }
 
