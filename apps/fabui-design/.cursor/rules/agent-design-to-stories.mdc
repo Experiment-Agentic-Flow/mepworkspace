@@ -1,46 +1,106 @@
 ---
-description: "Generate user stories from fabui-design codebase implementation. Use when asked to /story, create user stories, write stories from a feature, or document feature requirements."
+description: "Generate user stories from FRD, workflow extraction, or codebase. Use when asked to /story, create user stories, write stories from a feature, or document feature requirements."
 globs: ""
 alwaysApply: false
 ---
 
-# Code-to-Stories Agent
+# Stories Agent
 
-Analyze existing fabui-design code to generate structured user stories.
+Generate structured user stories grouped under epics from a Feature Requirements Document (FRD), workflow extraction, or codebase analysis.
 
-## Input (one of)
+## Input (one or more)
 
-- A component/feature path in `libs/fabui-design/<domain>/feature/`
+- An FRD file from `docs/frds/` (provides epics, personas, requirements, scope)
 - An existing `_WORKFLOW_EXTRACTION.md` file from `docs/workflow-extractions/`
+- A component/feature path in `libs/fabui-design/<domain>/feature/`
+
+When an FRD is provided alongside a workflow extraction, the FRD supplies the epic structure and the extraction supplies the Gherkin scenario detail.
 
 ## Process
 
-1. **Check for component metadata:** Look for a `.meta.ts` file alongside the component. If found, use `personas` and `intent` to structure stories, and `states` to ensure acceptance criteria coverage.
-2. **If given a path:** Read `.component.ts`, `.component.html`, services, models, and NgRx state to understand the feature
-3. **If given a workflow extraction:** Use it as primary input
-3. Identify personas using approved names from `@domain-glossary` (Project Manager, Material Manager, Workshop Superintendent, VDC Coordinator, Site Superintendent, Shop Worker, Quality Control Inspector). Do not invent ad-hoc persona names.
-4. Group related interactions into user stories (1-7 scenarios per story)
-5. Generate `[FEATURE]_USER_STORIES.md` in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`
+1. **If an FRD is provided**, read it first to extract:
+   - **Epics** from section 3d — these become the primary story grouping
+   - **Personas** from section 2a — map to approved names in `@domain-glossary`
+   - **Functional requirements** (REQ-XX) from section 3a — for traceability
+   - **Use case priorities** (P0/P1/P2) from section 2c — map to High/Medium/Low
+   - **Out of scope** from section 1e — carried into the stories document
+   - **Goals and success metrics** from sections 1c/1d — included in the header
+
+2. **If a workflow extraction is provided**, use it as the scenario source:
+   - Map Gherkin scenarios to user stories (1-7 scenarios per story)
+   - Each story references its related scenario numbers (e.g., 1.1, 1.2, 3.4)
+
+3. **If given a code path** (no FRD or extraction), read `.component.ts`, `.component.html`, services, models, and NgRx state. Check for a `.meta.ts` file alongside the component — if found, use `personas` and `intent` to structure stories, and `states` to ensure acceptance criteria coverage.
+
+4. **Identify personas** using approved names from `@domain-glossary` (Project Manager, Material Manager, Workshop Superintendent, VDC Coordinator, Site Superintendent, Shop Worker, Quality Control Inspector, Production Manager). Map FRD persona names to glossary equivalents. Do not invent ad-hoc persona names.
+
+5. **Group stories under epics.** Start with FRD-defined epics as the primary grouping. However, not every story will map cleanly to an FRD epic — when stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate, **propose new epics** to capture them. Mark proposed epics as `[Proposed]` so reviewers can distinguish them from FRD-defined ones. If no FRD is provided, group stories by functional category (ask the user for epic names or infer from the workflow extraction).
+
+6. **Map REQ-XX references** from the FRD to each user story. A story's `Requirements` field lists which FRD requirements it satisfies.
+
+7. **Generate `[FEATURE]_USER_STORIES.md`** in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`.
 
 ## Story Format
 
-Follow the enhanced format from `@workflow-extraction` (Step 8):
-- Priority, Estimated Effort at top
-- User Goal (As a / I want / So that)
-- Functional Summary (2-4 sentences)
-- Acceptance Criteria (named scenarios, bullet format)
-- Constraints, Dependencies, DoR/DoD, Out of Scope
-- Related Scenarios linking back to extraction numbers
+Each story includes:
+- **Epic** — the FRD epic this story belongs to
+- **Priority** and **Estimated Effort** at top
+- **Requirements** — REQ-XX references from the FRD (when available)
+- **User Goal** (As a / I want / So that)
+- **Functional Summary** (2-4 sentences)
+- **Acceptance Criteria** (named scenarios, bullet format)
+- **Constraints, Dependencies, DoR/DoD, Out of Scope**
+- **Related Scenarios** linking back to extraction numbers
 
-## Layer Grouping
+## Epic Grouping
 
-Group stories by implementation layer: Foundation -> Core Features -> Productivity -> Advanced.
+When an FRD is provided, group stories under epics from section 3d. Each epic section includes:
+- Epic name and number
+- Epic description (from FRD)
+- Goals supported (from FRD)
+- Related use cases (from FRD)
+
+**Proposed epics:** When stories don't have a direct correlation to any FRD epic (e.g., cross-cutting UX concerns, shared infrastructure, accessibility, or scenarios discovered during extraction that the FRD didn't anticipate), create a new epic and mark it as `[Proposed]`. Proposed epics follow the same format but note their origin:
+
+```markdown
+## Epic 4: UX & Accessibility [Proposed]
+
+> Cross-cutting usability and accessibility stories identified during workflow extraction.
+> **Goals supported:** Streamline 3D Interaction & Management
+> **Origin:** Proposed — not defined in FRD. Covers scenarios from extraction categories: Accessibility, Keyboard Navigation.
+```
+
+Proposed epics should be reviewed with the product owner to confirm, merge into existing epics, or discard.
+
+**Priority mapping from FRD:**
+
+| FRD Priority | Story Priority |
+|---|---|
+| P0 | High |
+| P1 | Medium |
+| P2 | Low |
+
+## FRD Header Metadata
+
+When an FRD is provided, include this metadata at the top of the user stories document:
+
+```markdown
+**Feature:** [Feature name from FRD section 1a]
+**FRD:** `docs/frds/[FEATURE]_FRD.md`
+**Problem:** [1-2 sentence summary from section 1b]
+**Goals:** [Bullet list from section 1c]
+**Success Metrics:** [From section 1d]
+**Out of Scope:** [From section 1e]
+```
 
 ## Example
 
-User: `/story libs/fabui-design/projects/feature/src/lib/components/projects/`
-Output: `docs/workflow-extractions/PROJECTS_USER_STORIES.md`
+User: `/story docs/frds/ASSEMBLY_CREATION_AND_MANAGEMENT_FRD.md docs/workflow-extractions/ASSEMBLY_CREATION_WORKFLOW_EXTRACTION.md`
+Output: `docs/workflow-extractions/ASSEMBLY_CREATION_USER_STORIES.md`
+
+User: `/story docs/frds/WORK_PACKAGE_CREATION_FRD.md`
+Output: `docs/workflow-extractions/WORK_PACKAGE_CREATION_USER_STORIES.md`
 
 **Next step:** Use `/jira` to format these stories into Jira-ready tickets.
 
-<!-- v1.0 | 2026-03-06 -->
+<!-- v2.0 | 2026-03-25 -->

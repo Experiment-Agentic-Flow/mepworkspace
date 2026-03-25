@@ -1,0 +1,165 @@
+---
+description: "Extract workflows from any source material (video, transcript, meeting notes, Figma, verbal description) into Gherkin scenarios and user stories. Use when asked to /requirements, extract from recording, extract from transcript, document from demo, capture requirements from notes, or generate workflows from a description."
+globs: ""
+alwaysApply: false
+---
+
+# Requirements-to-Workflow Agent
+
+Extract granular Gherkin-style scenarios from source material that describes a feature **before code exists**. This agent handles the same output as `/workflow` but works from requirements artifacts instead of code.
+
+## Input
+
+**Structural context (recommended):**
+- **FRD** — Feature Requirements Document from `docs/frds/` (provides epics, scope, personas, requirements)
+
+**UI-level source material (at least one required):**
+- Video recording (`.mp4`, `.mov`, `.webm`)
+- Transcript (`.docx`, `.txt`, `.pdf`)
+- Meeting notes (inline text, `.md`, or pasted content)
+- Figma prototype URL (analyzed via Figma MCP)
+- Verbal or written feature description
+
+If the user provides a structured request using the template at `docs/templates/REQUIREMENTS_EXTRACTION_PROMPT.md`, use those fields directly. Otherwise, ask for missing critical context before starting.
+
+**When an FRD is provided:** Use it to pre-populate scope boundaries (section 1e), personas (section 2a), use cases (section 2c), and out-of-scope items instead of asking the user. Reference FRD functional requirements (REQ-XX from section 3a) in scenario notes where scenarios map to specific requirements.
+
+**IMPORTANT:** An FRD alone is not sufficient to generate a workflow extraction. The FRD provides structural context (epics, scope, personas, requirements), but Gherkin scenarios require UI-level detail that comes from a recording, transcript, demo notes, Figma prototype, or verbal description. If only an FRD is provided, always ask the user for additional source material before proceeding.
+
+## Required Context (ask if not provided)
+
+1. **Feature name** and Corsa domain (e.g., work-packages, projects, viewer-3d)
+2. **FRD** (recommended) — Feature Requirements Document from `docs/frds/` for structural context (epics, requirements, scope, personas). The FRD provides the framework but does not replace UI-level source material.
+3. **UI-level source material** (at least one) — recording, transcript, meeting notes, Figma prototype, or verbal/written description of the intended UI interactions. This is where granular Gherkin detail comes from (button labels, panel behavior, step-by-step flows). **Always ask for this even when an FRD is provided.**
+4. **Stakeholder** — who described the requirements and when
+5. **Scope boundaries** — what is explicitly in scope vs out of scope (auto-populated from FRD section 1e when available)
+
+If personas are not specified, infer them from the FRD (section 2a) or source material using approved names from `@domain-glossary`.
+
+## Process
+
+1. **If an FRD is provided**, read it first to extract:
+   - Epics (section 3d) — note these for category alignment
+   - Functional requirements (REQ-XX from section 3a) — use as a requirement checklist
+   - Personas (section 2a) — map to `@domain-glossary` names
+   - Scope boundaries (section 1e) — in scope / out of scope
+   - Use cases and priorities (section 2c) — P0/P1/P2
+
+2. **Catalog input sources:** List every source provided with type and reference path. If a video is provided, note that the transcript is the primary extraction input. If an FRD is listed, note its path and epic count.
+
+3. **First pass — extract raw requirements:** Read/watch the source material end-to-end. Capture every stated requirement, business rule, UI behavior, and constraint. Note timestamp ranges or section references for traceability. When an FRD is available, cross-reference against REQ-XX items to ensure coverage.
+
+4. **Map domain terminology:** Cross-reference all terms against `@domain-glossary`. Flag any new terms that are not in the glossary — document them in the output Notes section for future glossary updates.
+
+5. **Identify workflow categories:** Group the raw requirements into logical workflow categories. When an FRD is provided, align categories to FRD epics (section 3d) where possible. Common patterns:
+   - Creation flows (from different entry points)
+   - Viewing / display flows
+   - Search, sort, filter
+   - Editing / updating
+   - Bulk actions
+   - Configuration / customization
+   - Integration with other features
+
+6. **Write Gherkin scenarios:** One action per scenario, GIVEN/WHEN/THEN format, numbered X.Y. Follow the rules in the [Gherkin Syntax Guide](docs/guides/GHERKIN_SYNTAX_GUIDE.md):
+   - GIVEN describes observable preconditions
+   - WHEN describes one specific user action with actual UI element names
+   - THEN describes observable outcomes
+   - Use approved domain terms from `@domain-glossary`
+   - When an FRD is available, add `<!-- REQ-XX -->` comments to scenarios that satisfy specific requirements
+
+7. **Generate flow diagrams:** Mermaid flowchart per workflow category, plus a cross-category overview diagram showing how the categories relate to each other.
+
+8. **Extract data model:** From the source material, identify:
+   - Entity fields (name, type, constraints, optionality)
+   - Enum/status values with definitions
+   - Relationships between entities
+   - Validation rules and business constraints
+   - If existing code models are referenced, check the codebase for the current interface definitions and reconcile
+   - If FRD section 3c defines data requirements, use those as the baseline
+
+9. **Map source references:** For recordings/transcripts, create a timestamp-to-topic mapping table. For meeting notes or documents, reference section headers or page numbers. For FRDs, reference section numbers (e.g., "FRD 3a: REQ-01").
+
+10. **Evaluate scenario coverage:** Score against the 11 standard state categories:
+    - Happy path, Loading states, Empty states, Error states, Validation
+    - Permissions/auth, Offline/degraded, Mobile behavior
+    - Dark mode (N/A — handled by design system), Accessibility, Edge cases
+    - For categories not covered in the source material, note "Not described in source; implement per standard patterns"
+
+11. **Document scope boundaries:** Explicitly capture:
+    - **In scope** items with scenario references
+    - **Out of scope** items mentioned in the source but deferred (pre-populated from FRD section 1e when available)
+    - **Future scope** items noted for awareness
+
+12. **Generate summary table:** Category names, scenario counts, and totals. When an FRD is available, include a REQ-XX coverage column showing which requirements are addressed per category.
+
+## Output
+
+Generate `[FEATURE]_WORKFLOW_EXTRACTION.md` in `docs/workflow-extractions/` using the template at `@WORKFLOW_EXTRACTION_TEMPLATE.md`.
+
+The header metadata must reflect the source type:
+
+```markdown
+**Purpose:** Source document for user story generation
+**Detail Level:** Granular (step-by-step UI interactions)
+**Format:** Gherkin-style scenarios
+**Source:** Derived from [source type] by [stakeholder] ([date])
+**Recording/Document:** `[filename or reference]`
+```
+
+## Quality Gates
+
+Before considering the extraction complete, verify:
+
+- [ ] Every workflow category has a Mermaid flow diagram
+- [ ] A cross-category overview diagram exists
+- [ ] Data model reference section is populated with fields, types, and constraints
+- [ ] Scenario coverage matrix is filled for all 11 categories
+- [ ] Source reference mapping exists (timestamps or section references)
+- [ ] Out of scope section captures all deferred items
+- [ ] All domain terms match `@domain-glossary` (new terms flagged in Notes)
+- [ ] Summary table scenario counts are accurate
+- [ ] If an FRD was provided: all REQ-XX items have at least one corresponding scenario (or are noted as "deferred")
+
+## Key Differences from `/workflow` (code-based)
+
+| Aspect | `/workflow` (from code) | `/requirements` (from source) |
+|---|---|---|
+| Input | Component/feature path in codebase | Video, transcript, notes, Figma, description |
+| Verification | Must verify in running app | No running app — source material is the truth |
+| Data model | Extracted from TypeScript interfaces | Inferred from source, reconciled with existing code if available |
+| Scope | Documents what IS implemented | Documents what SHOULD BE implemented |
+| Attribution | References code paths | References stakeholder, date, timestamps |
+
+## Example
+
+User:
+
+```
+/requirements
+
+## Feature: Assembly Batch Creation
+- **Domain:** viewer-3d
+- **Sources:** @assembly-batch-demo.mp4 @assembly-batch-transcript.docx
+- **Stakeholder:** Ian Struthers (2026-04-01)
+- **Personas:** VDC Coordinator, Site Superintendent
+- **In scope:** Batch selection from BOM, batch creation modal, naming rules, status assignment
+- **Out of scope:** CNC export, material reservation
+- **Goal:** Generate workflow extraction + user stories
+```
+
+Output: `docs/workflow-extractions/ASSEMBLY_BATCH_CREATION_WORKFLOW_EXTRACTION.md`
+
+## After Extraction
+
+Once the workflow extraction is complete:
+
+1. **Review with the user** — walk through the scenarios to confirm accuracy against the source material
+2. **Suggest next step:** Use `/story` to generate user stories from the extraction, passing the FRD for epic grouping:
+   ```
+   /story docs/frds/[FEATURE]_FRD.md docs/workflow-extractions/[FEATURE]_WORKFLOW_EXTRACTION.md
+   ```
+3. **If code exists** for part of the feature, suggest running `/workflow` on the implemented portions to cross-reference
+
+**Next step:** Use `/story` to generate user stories from these scenarios, grouped under FRD epics.
+
+<!-- v1.2 | 2026-03-25 -->
