@@ -103,13 +103,21 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     effect(() => {
       const currentTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
       const allNodes = this.wbsApi.wbsNodesList();
+      const selectedAllocations = this.selectedCostAllocations();
+      const costAllocations = this.closeoutFacade.costAllocations();
       if (!currentTrees.length || !allNodes.length) return;
+
+      const resolvedAllocations = selectedAllocations.map((sa) => costAllocations.find((a) => a.id === sa.id) ?? sa);
 
       const map = new Map<string, WbsCostAllocation[]>();
       currentTrees.forEach((tree) => {
         const treeNodes = allNodes.filter((node) => node.treeId === tree.id);
-        const costAllocations = treeNodes.map((node) => this.mapNodeToCostAllocation(node));
-        map.set(this.getWbsDataFieldName(tree.name), costAllocations);
+        const wbsCostAllocations = treeNodes.map((node) => this.mapNodeToCostAllocation(node, resolvedAllocations));
+
+        const activeTagIds = new Set(treeNodes.map((node) => node.id));
+        const orphanedWbsCostAllocations = this.getOrphanedWbsAllocations(resolvedAllocations, tree.id, activeTagIds);
+
+        map.set(this.getWbsDataFieldName(tree.name), [...wbsCostAllocations, ...orphanedWbsCostAllocations]);
       });
       this.allWbsTagsByTree.set(map);
     });
@@ -128,7 +136,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
       this.selectedCostAllocations,
-      (e) => this.onRowUpdating(e),
+      (e) => this.onRowUpdating(e)
     );
   }
 
@@ -183,26 +191,16 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    * Map WBS node to WbsCostAllocation type
    * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
    */
-  private mapNodeToCostAllocation(node: WbsNode): WbsCostAllocation {
-    const selectedAllocations = this.selectedCostAllocations();
+  private mapNodeToCostAllocation(node: WbsNode, selectedAllocations: CostAllocation[]): WbsCostAllocation {
     let allocatedPercentage = 0;
     let allocatedCost = 0;
 
     if (selectedAllocations.length === 1) {
-      // Use the store's costAllocations to get the latest data after updates
-      const costAllocation =
-        this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) ?? selectedAllocations[0];
-
-      const wbsAllocation = costAllocation.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id);
+      const wbsAllocation = selectedAllocations[0].wbsCostAllocations?.find((wbs) => wbs.tagId === node.id);
       allocatedPercentage = wbsAllocation?.allocatedPercentage ?? 0;
       allocatedCost = wbsAllocation?.allocatedCost ?? 0;
     } else if (selectedAllocations.length > 1) {
-      // Resolve each allocation against the store for the latest data
-      const resolvedAllocations = selectedAllocations.map(
-        (sa) => this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa
-      );
-
-      const percentages = resolvedAllocations.map(
+      const percentages = selectedAllocations.map(
         (ca) => ca.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id)?.allocatedPercentage ?? 0
       );
 
@@ -218,6 +216,70 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       allocatedCost,
       containsTakeoffs: false,
     };
+  }
+
+  /**
+   * Extract and return orphaned (soft-deleted) WBS tag allocations from the selected costs.
+   *
+   * An "orphaned" allocation is a WBS cost allocation for a deleted WBS tag that still has
+   * non-zero allocation on one or more of the currently selected costs. These allocations
+   * must be displayed in the grid to preserve historical allocation data (Audit Trail pattern).
+   *
+   * @param resolvedAllocations - The currently selected cost allocations, resolved against the store
+   * @param treeId - The WBS tree ID to filter orphaned allocations by (only return tags for this tree)
+   * @param activeTagIds - Set of non-deleted WBS tag IDs; any tag NOT in this set is considered deleted
+   * @returns Array of WbsCostAllocation entries for deleted tags with non-zero allocations on selected costs.
+   *          Tags with zero % and zero $ are excluded (automatically cleaned up).
+   */
+  private getOrphanedWbsAllocations(
+    resolvedAllocations: CostAllocation[],
+    treeId: string,
+    activeTagIds: Set<string>
+  ): WbsCostAllocation[] {
+    if (resolvedAllocations.length === 0) return [];
+
+    const orphanedTagMap = new Map<string, WbsCostAllocation>();
+
+    for (const allocation of resolvedAllocations) {
+      for (const wbs of allocation.wbsCostAllocations ?? []) {
+        if (wbs.categoryId !== treeId || activeTagIds.has(wbs.tagId) || orphanedTagMap.has(wbs.tagId)) {
+          continue;
+        }
+
+        const hasNonZeroAllocation = resolvedAllocations.some((a) =>
+          a.wbsCostAllocations?.some(
+            (w) => w.tagId === wbs.tagId && (w.allocatedPercentage !== 0 || w.allocatedCost !== 0)
+          )
+        );
+
+        if (!hasNonZeroAllocation) continue;
+
+        let allocatedPercentage: number | null = 0;
+        let allocatedCost = 0;
+
+        if (resolvedAllocations.length === 1) {
+          allocatedPercentage = wbs.allocatedPercentage ?? 0;
+          allocatedCost = wbs.allocatedCost ?? 0;
+        } else {
+          const percentages = resolvedAllocations.map(
+            (a) => a.wbsCostAllocations?.find((w) => w.tagId === wbs.tagId)?.allocatedPercentage ?? 0
+          );
+          const allSame = percentages.every((p) => p === percentages[0]);
+          allocatedPercentage = allSame ? percentages[0] : null;
+        }
+
+        orphanedTagMap.set(wbs.tagId, {
+          tagId: wbs.tagId,
+          tagName: wbs.tagName,
+          categoryId: wbs.categoryId,
+          allocatedPercentage,
+          allocatedCost,
+          containsTakeoffs: false,
+        });
+      }
+    }
+
+    return Array.from(orphanedTagMap.values());
   }
 
   /**
@@ -288,7 +350,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
         this.selectedCostAllocations,
-        (e) => this.onRowUpdating(e),
+        (e) => this.onRowUpdating(e)
       );
     }
   }
@@ -311,7 +373,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     this.isCreateWbsPopupVisible.set(false);
   }
 
-   onClearClick(): void {
+  onClearClick(): void {
     const tagIds = this.selectedItemKeys();
     if (!tagIds || tagIds.length === 0) return;
 
