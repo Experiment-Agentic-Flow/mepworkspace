@@ -104,10 +104,9 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       const currentTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
       const allNodes = this.wbsApi.wbsNodesList();
       const selectedAllocations = this.selectedCostAllocations();
-      const costAllocations = this.closeoutFacade.costAllocations();
       if (!currentTrees.length || !allNodes.length) return;
 
-      const resolvedAllocations = selectedAllocations.map((sa) => costAllocations.find((a) => a.id === sa.id) ?? sa);
+      const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
 
       const map = new Map<string, WbsCostAllocation[]>();
       currentTrees.forEach((tree) => {
@@ -157,9 +156,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
     if ('allocatedCost' in e.newData) {
-      const selectedAllocation = selectedAllocations[0];
-      const resolvedAllocation =
-        this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocation.id) ?? selectedAllocation;
+      const resolvedAllocation = this.resolveSelectedAllocations(selectedAllocations)[0];
       const costAmount = resolvedAllocation.cost ?? 0;
       const allocatedCost = e.newData.allocatedCost ?? 0;
       updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
@@ -172,6 +169,15 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     }));
 
     this.closeoutFacade.updateCostAllocation(updates);
+  }
+
+  private resolveSelectedAllocations(selectedAllocations: CostAllocation[]): CostAllocation[] {
+    if (selectedAllocations.length === 0) return [];
+
+    const costAllocationsById = new Map(this.closeoutFacade.costAllocations().map((a) => [a.id, a] as const));
+    return selectedAllocations.map(
+      (selectedAllocation) => costAllocationsById.get(selectedAllocation.id) ?? selectedAllocation
+    );
   }
 
   ngAfterViewInit(): void {
