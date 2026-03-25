@@ -5,6 +5,8 @@ import {
   FILE_JOB_STATUS_LABEL,
   FileJob,
   FileJobPriority,
+  FileJobStepName,
+  FileJobStepStatus,
   FileJobStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import dxTooltip from 'devextreme/ui/tooltip';
@@ -58,14 +60,6 @@ describe('FileProcessingDashboardGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('openMapping()', () => {
-    it('should navigate to /mapping', () => {
-      component.openMapping();
-
-      expect(router.navigate).toHaveBeenCalledWith(['/mapping']);
-    });
-  });
-
   describe('expandAll()', () => {
     it('should call instance.expandAll(0) on the data grid', () => {
       const mockInstance = { expandAll: jest.fn() };
@@ -84,16 +78,57 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('openStep()', () => {
-    it('should navigate to /file-processing/:fileId/mapping with the given fileId', () => {
+    it('should navigate to /file-processing/:fileId with the given fileId', () => {
       component.openStep('abc-123');
 
-      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'abc-123', 'mapping']);
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'abc-123']);
+    });
+  });
+
+  describe('isOpenDisabled()', () => {
+    it('returns true when active step status is NotStarted', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('should default to fileId "1" when no argument is provided', () => {
-      component.openStep();
+    it('returns true when active step status is Processing', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
+      });
 
-      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', '1', 'mapping']);
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns false when active step status is not NotStarted/Processing', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when file has no activeStep', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: null,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when activeStep is not found in steps', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
     });
   });
 

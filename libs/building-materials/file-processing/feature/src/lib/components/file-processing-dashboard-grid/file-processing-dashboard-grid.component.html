@@ -59,7 +59,7 @@
         <modus-wc-icon
           custom-class="status-icon mr-1"
           size="xs"
-          [name]="fileJobStatusIcon[cell.value]"
+          [name]="cell.data | fileJobStatusIcon"
           [variant]="cell.value === FileJobStatus.InProgress ? 'outlined' : 'solid'"
         ></modus-wc-icon>
         <span class="status-label">{{
@@ -135,7 +135,13 @@
       [width]="120"
     />
     <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center">
-      <modus-wc-button color="tertiary" custom-class="open-btn" size="sm" (click)="openStep()">
+      <modus-wc-button
+        color="tertiary"
+        custom-class="open-btn"
+        size="sm"
+        [attr.disabled]="isOpenDisabled(cell.data) ? '' : null"
+        (click)="openStep(cell.data.fileId)"
+      >
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >
     </div>
