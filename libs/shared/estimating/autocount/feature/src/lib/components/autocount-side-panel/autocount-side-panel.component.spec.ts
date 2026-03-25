@@ -1158,7 +1158,7 @@ describe('AutoCountSidePanelComponent', () => {
       } as SearchResult;
 
       const outlets_Autocount = {
-        searchId: '1',
+        searchId: '3',
         userId: '_userId_',
         url: '_url_',
         name: 'SwitchesAndSensors',
@@ -1168,7 +1168,7 @@ describe('AutoCountSidePanelComponent', () => {
       } as SearchResult;
 
       const outlets_Schedule = {
-        searchId: '2',
+        searchId: '4',
         userId: '_userId_',
         url: '_url_',
         name: 'SwitchesAndSensorsSchedule',
@@ -1281,7 +1281,7 @@ describe('AutoCountSidePanelComponent', () => {
       } as SearchResult;
 
       const search_undefined = {
-        searchId: '4',
+        searchId: '5',
         userId: '_userId_',
         url: '_url_',
         name: undefined,
@@ -1291,7 +1291,7 @@ describe('AutoCountSidePanelComponent', () => {
       } as SearchResult;
 
       const search_empty = {
-        searchId: '4',
+        searchId: '6',
         userId: '_userId_',
         url: '_url_',
         name: '',
@@ -1562,7 +1562,10 @@ describe('AutoCountSidePanelComponent', () => {
     });
 
     it('should restore collapsed state from sessionStorage when a new component instance is created (panel reopen)', () => {
-      sessionStorage.setItem(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY, JSON.stringify([AutocountAICategory.FireAlarm]));
+      sessionStorage.setItem(
+        AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY,
+        JSON.stringify([AutocountAICategory.FireAlarm])
+      );
 
       const automatedSearch = {
         searchId: 'search-1',
