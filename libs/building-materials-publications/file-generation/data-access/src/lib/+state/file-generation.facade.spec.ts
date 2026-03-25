@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 
 import {
   FileGenerationEntity,
+  Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import * as FileGenerationActions from './file-generation.actions';
@@ -34,6 +35,35 @@ describe('FileGenerationFacade', () => {
       publicationKey: 2,
       shortName: 'ES',
       name: 'Electrical Supplies Price Directory',
+    },
+  ];
+  const manufacturers: Manufacturer[] = [
+    {
+      id: '0',
+      publicationType: 'ED',
+      formatName: 'Format A',
+      fieldSetName: 'Field Set A',
+      section: 'Section A',
+      page: 1,
+      manufacturerName: 'Manufacturer A',
+      subtitle: 'Subtitle A',
+      manufacturerUCC: 'UCC-A',
+      tscZone: 'TSC-A',
+      manufacturerZone: 'MFG-A',
+      issueDate: '2026-03-24',
+    },
+    {
+      id: '1',
+      publicationType: 'ES',
+      formatName: 'Format B',
+      fieldSetName: 'Field Set B',
+      section: 'Section B',
+      page: 2,
+      manufacturerName: 'Manufacturer B',
+      manufacturerUCC: 'UCC-B',
+      tscZone: 'TSC-B',
+      manufacturerZone: 'MFG-B',
+      issueDate: '2026-03-24',
     },
   ];
 
@@ -134,6 +164,14 @@ describe('FileGenerationFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadPublicationTypes());
     });
 
+    it('should dispatch loadManufacturers action when getManufacturers() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getManufacturers();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadManufacturers());
+    });
+
     it('should handle loadFileGenerationFailure action', async () => {
       store.dispatch(FileGenerationActions.loadFileGenerationFailure({ error: 'Test error' }));
 
@@ -206,6 +244,28 @@ describe('FileGenerationFacade', () => {
       store.dispatch(FileGenerationActions.loadPublicationTypesFailure({ error: 'Publication type error' }));
 
       result = await firstValueFrom(facade.publicationTypes$);
+      expect(result).toEqual([]);
+    });
+
+    it('manufacturers$ should return manufacturers after loadManufacturersSuccess', async () => {
+      let result = await firstValueFrom(facade.manufacturers$);
+      expect(result).toEqual([]);
+
+      store.dispatch(FileGenerationActions.loadManufacturersSuccess({ manufacturers }));
+
+      result = await firstValueFrom(facade.manufacturers$);
+      expect(result).toEqual(manufacturers);
+    });
+
+    it('manufacturers$ should return empty list after loadManufacturersFailure', async () => {
+      store.dispatch(FileGenerationActions.loadManufacturersSuccess({ manufacturers }));
+
+      let result = await firstValueFrom(facade.manufacturers$);
+      expect(result).toEqual(manufacturers);
+
+      store.dispatch(FileGenerationActions.loadManufacturersFailure({ error: 'Manufacturers error' }));
+
+      result = await firstValueFrom(facade.manufacturers$);
       expect(result).toEqual([]);
     });
   });

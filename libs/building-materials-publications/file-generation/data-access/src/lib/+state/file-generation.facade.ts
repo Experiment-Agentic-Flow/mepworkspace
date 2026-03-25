@@ -12,6 +12,7 @@ export class FileGenerationFacade {
   allFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectAllFileGeneration));
   selectedFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectEntity));
   publicationTypes$ = this.store.pipe(select(FileGenerationSelectors.selectPublicationTypes));
+  manufacturers$ = this.store.pipe(select(FileGenerationSelectors.selectManufacturers));
 
   init() {
     this.store.dispatch(FileGenerationActions.fileGenerationInit());
@@ -19,5 +20,9 @@ export class FileGenerationFacade {
 
   getPublicationTypes(): void {
     this.store.dispatch(FileGenerationActions.loadPublicationTypes());
+  }
+
+  getManufacturers(): void {
+    this.store.dispatch(FileGenerationActions.loadManufacturers());
   }
 }

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import {
   FILE_GENERATION_WIZARD_STEPS,
   GenerateFileWizardModel,
+  Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -34,6 +35,7 @@ export class GenerateFileWizardComponent {
 
   private wizardModel: GenerateFileWizardModel = {
     publicationTypes: [],
+    manufacturer: null,
   };
   protected currentStepIndex: number = 0;
   protected stepperConfig = signal<IStepperItem[]>([
@@ -82,11 +84,19 @@ export class GenerateFileWizardComponent {
       return this.wizardModel.publicationTypes.length === 0;
     }
 
+    if (this.currentStepIndex === 1) {
+      return !this.wizardModel.manufacturer;
+    }
+
     return true;
   }
 
   handlePublicationTypeSelected(publicationTypes: PublicationType[]): void {
     this.wizardModel.publicationTypes = publicationTypes;
+  }
+
+  handleManufacturerSelected(manufacturer: Manufacturer): void {
+    this.wizardModel.manufacturer = manufacturer;
   }
 
   private markStepAsCompleted(stepIndex: number, completed: boolean): void {
