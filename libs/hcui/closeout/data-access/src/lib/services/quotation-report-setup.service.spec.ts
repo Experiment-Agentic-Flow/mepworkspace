@@ -52,7 +52,7 @@ describe('QuotationReportSetupService', () => {
     });
     closeoutFacade = MockService(CloseoutFacade, {
       quotationReportFinalPricingTotal: finalPricingTotal,
-      resetQuotationReport: jest.fn(),
+      discardQuotationSnapshot: jest.fn(),
     });
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: selectedEstimate$.asObservable(),
@@ -91,9 +91,9 @@ describe('QuotationReportSetupService', () => {
     expect(reportsFacade.getReportEmbedConfig).toHaveBeenCalledWith('/quotation/quotationEmbedConfig');
   });
 
-  it('cleanup() should call closeoutFacade.resetQuotationReport', () => {
+  it('cleanup() should call closeoutFacade.discardQuotationSnapshot', () => {
     service.cleanup();
-    expect(closeoutFacade.resetQuotationReport).toHaveBeenCalled();
+    expect(closeoutFacade.discardQuotationSnapshot).toHaveBeenCalled();
   });
 
   it('embedConfig$ should emit configuration when reportConfiguration, estimate, and finalPricingTotal are present', (done) => {

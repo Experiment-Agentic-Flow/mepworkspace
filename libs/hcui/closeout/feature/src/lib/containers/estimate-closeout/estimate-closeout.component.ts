@@ -86,8 +86,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   generateQuotation(wbsCategory: string) {
-    // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
-    this.closeoutFacade.prepareQuotationReport();
+    this.closeoutFacade.captureQuotationSnapshot();
     this.router.navigate(['/quotation'], { queryParams: { type: wbsCategory } });
   }
 
