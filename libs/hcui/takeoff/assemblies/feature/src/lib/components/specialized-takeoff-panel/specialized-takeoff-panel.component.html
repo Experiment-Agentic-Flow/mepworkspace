@@ -125,7 +125,7 @@
         <span class="footer-summary-label">
           {{ 'assembliesTakeoffFeature.takeoffPanel.footerMaterial' | transloco }}({{ currencySymbol() }})
         </span>
-        <span class="footer-summary-value">{{ footerMaterialValue() | currency: currency() }}</span>
+        <span class="footer-summary-value">{{ footerMaterialValue() | number: '1.2-2' }}</span>
       </div>
     </div>
   </ng-template>
