@@ -34,6 +34,7 @@ export class HcuiEstimateDataService extends EstimateDataService {
         name: estimate.name,
         region: estimate.region,
         industry: estimate.industry,
+        estimatorName: estimate.estimatorName,
       } as HcuiEstimate,
       workBreakdownTreeList: estimate.workBreakdownTreeList,
       physicalDrawings: estimate.physicalDrawings,
