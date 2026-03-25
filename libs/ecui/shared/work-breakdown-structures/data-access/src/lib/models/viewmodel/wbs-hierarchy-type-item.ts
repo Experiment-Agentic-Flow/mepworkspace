@@ -335,6 +335,7 @@ export class WbsHierarchy {
     wbsHierarchy.lastModified = dto.lastModified;    
     wbsHierarchy.wbsTypes = [];
     
+    let parentWbsType: WbsType = undefined;
     dto.wbsTypes.forEach((wbsTypeMin) => {
       const wbsTypeDto = new WbsTypeDto();
       wbsTypeDto.id = wbsTypeMin.id; 
@@ -345,8 +346,13 @@ export class WbsHierarchy {
       wbsTypeDto.isJobCostCategory = dto.isJobCostCategory;
       wbsTypeDto.createdBy = dto.createdBy;
       wbsTypeDto.lastModified = dto.lastModified;           
+      
       const wbsType = new WbsType(wbsTypeDto);
+      wbsType.wbsHierarchy = wbsHierarchy
+      wbsType.parentWbsType = parentWbsType;
       wbsHierarchy.wbsTypes.push(wbsType);
+
+      parentWbsType = wbsType;
     });
 
     return wbsHierarchy;

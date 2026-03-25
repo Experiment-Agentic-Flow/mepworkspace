@@ -577,7 +577,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
 
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update) {
+      if (update && this.estimate) {
         const patchName = update.patch.getReplacePatchItemByFieldName(WbsHierarchy.nameof("name"));
         if (patchName)
           this.wbsTypeOrHierarchyNameChanged(update.wbsHierarchy.id, patchName.value);
@@ -588,21 +588,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
-      if (wbsHierarchy) {
+      if (wbsHierarchy && this.estimate) {
         this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
       }
     });
 
     this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleteId => {
-      if (deleteId) {
+      if (deleteId && this.estimate) {
         this.wbsHierarchyDeleted(deleteId);
         this.setupWbsTypesForWbsItemGrid();
       }
     });
 
     this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update) {
+      if (update && this.estimate) {
         const patchName = update.patch.getReplacePatchItemByFieldName(WbsType.nameof("name"));
         if (patchName)
           this.wbsTypeOrHierarchyNameChanged(update.wbsType.id, patchName.value);
@@ -610,7 +610,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update) {
+      if (update && this.estimate) {
         this.estimateWbsItemsChange.updateWbsItemInEstimate(this.estimate, update.wbsItem);
 
         this.refreshOnWbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
@@ -618,7 +618,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
-      if (deleted) {
+      if (deleted && this.estimate) {
         if ( ! this.estimateWbsItemsChange.deleteWbsItemFromEstimate(this.estimate, deleted.wbsItemId)) {
           this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
         }
@@ -628,14 +628,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsItemCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(createdWbsItem => {
-      if (createdWbsItem) {
+      if (createdWbsItem && this.estimate) {
         this.estimateWbsItemsChange.addWbsItemToEstimate(this.estimate, createdWbsItem);
         this.refreshOnWbsItemAddedUpdatedDeleted(createdWbsItem.wbsType.id, createdWbsItem.id, ChangeType.Add);
       }
     });    
 
     this.wbsLoadSave.wbsItemsCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      if (result) {
+      if (result && this.estimate) {
         const translocoParams = { count: result.wbsItems?.length };        
         this.showServiceFailureSnackBar(this.translation, "creatingWbsItems", translocoParams, result.error);
         this.wbsLoadSave.clearCreateWbsItemsFailed();      
@@ -643,7 +643,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });    
 
     this.wbsLoadSave.wbsHierarchiesCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      if (result) {
+      if (result && this.estimate) {
         const translocoParams = { count: result.wbsHierarchies?.length };
         this.showServiceFailureSnackBar(this.translation, "creatingWbsHierarchies", translocoParams, result.error);
         this.wbsLoadSave.clearCreateWbsHierarchiesFailed();        
