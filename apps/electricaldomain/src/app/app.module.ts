@@ -11,6 +11,7 @@ import { loadConfig } from './module-configs/load-data-access.config';
 import { singlelinediagramConfig } from './module-configs/singlelinediagram-data-access.config';
 import { dbConfig } from './module-configs/db-data-access.config';
 import { protectivedeviceConfig } from './module-configs/protectivedevice-data-access.config';
+import { bulkEditConfig } from './module-configs/bulkedit-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
   ElectricalDomainAuthInterceptor,
@@ -37,6 +38,7 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { TranslocoRootModule } from './transloco-root.module';
 import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { ElectricaldomainProtectivedeviceDataAccessModule } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { ElectricaldomainBulkEditDataAccessModule } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { WebViewService } from '../../../../libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -57,6 +59,7 @@ import { StoreRouterConnectingModule, routerReducer } from '@ngrx/router-store';
     ElectricaldomainSinglelinediagramDataAccessModule.forRoot(singlelinediagramConfig),
     ElectricaldomainDistributionBoardDataAccessModule.forRoot(dbConfig),
     ElectricaldomainProtectivedeviceDataAccessModule.forRoot(protectivedeviceConfig),
+    ElectricaldomainBulkEditDataAccessModule.forRoot(bulkEditConfig),
     StoreModule.forRoot(
       {
         ...reducers,

@@ -1,5 +1,9 @@
-import { ConnectFileItem } from "@hcworkspace/livecount/quantity-takeoff/data-access";
-import { InvisibleUnicode, invisibleUnicodeText, stripInvisibleUnicodeCharacters } from "@hcworkspace/livecount/quantity-takeoff/model";
+import { ConnectFileItem } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  InvisibleUnicode,
+  invisibleUnicodeText,
+  stripInvisibleUnicodeCharacters,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 // Re-export invisible unicode constants from model layer
 export { InvisibleUnicode, invisibleUnicodeText, stripInvisibleUnicodeCharacters };
@@ -11,6 +15,7 @@ export const CORE_CONNECT_FILE_ITEM_ATTRIBUTES: (keyof ConnectFileItem)[] = [
   'parentId',
   'referenceId',
   'jobModelId',
+  'sourceFileId',
   'estimateId',
-  'model3DItemIdIndex'
+  'model3DItemIdIndex',
 ];

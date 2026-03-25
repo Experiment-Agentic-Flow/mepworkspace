@@ -1,20 +1,29 @@
-import { computed } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { HcuiTakeoffCoreFeatureModule, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
-import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { HcuiTakeoffCoreFeatureModule, MEPFormTemplateDirective, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
 import { TranslocoModule, TranslocoPipe } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
-import { MockModule, MockPipe, MockService } from 'ng-mocks';
+import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
+import { MockComponent, MockModule, MockPipe, MockService, ngMocks } from 'ng-mocks';
+import { Subject } from 'rxjs';
+import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-item-search.component';
+import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
+import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 
 describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
   let fixture: ComponentFixture<SpecializedTakeoffPanelComponent>;
   let assemblyFacade: AssemblyFacade;
+  let activeTakeoffSubject$: Subject<any>;
 
-  const createComponent = async (sidebarWidth = '250px') => {
+  const createComponent = async (sidebarWidth = '250px', currency = 'USD') => {
     const navigationApi = {
       sidebarWidth: computed(() => sidebarWidth),
     } as NavigationApi;
@@ -23,21 +32,46 @@ describe('SpecializedTakeoffPanelComponent', () => {
       takeoffCommitted: jest.fn(),
     });
 
+    const estimatesApi = MockService(EstimatesApi, {
+      get currency() {
+        return signal(currency);
+      },
+    });
+
+    activeTakeoffSubject$ = new Subject<any>();
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+      activeTakeoff$: activeTakeoffSubject$.asObservable(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [SpecializedTakeoffPanelComponent],
       providers: [
         { provide: NavigationApi, useValue: navigationApi },
         { provide: AssemblyFacade, useValue: assemblyFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
       ],
     })
       .overrideComponent(SpecializedTakeoffPanelComponent, {
         remove: {
-          imports: [HcuiTakeoffCoreFeatureModule, AngularSplitModule, TranslocoModule],
+          imports: [
+            HcuiTakeoffCoreFeatureModule,
+            AngularSplitModule,
+            DxAccordionModule,
+            AssemblyItemSearchComponent,
+            AssemblyItemsGridComponent,
+            AssemblyTakeoffDetailComponent,
+            TranslocoModule,
+          ],
         },
         add: {
           imports: [
             MockModule(HcuiTakeoffCoreFeatureModule),
             MockModule(AngularSplitModule),
+            MockModule(DxAccordionModule),
+            MockComponent(AssemblyItemSearchComponent),
+            MockComponent(AssemblyItemsGridComponent),
+            MockComponent(AssemblyTakeoffDetailComponent),
             MockPipe(TranslocoPipe, (value: string) => value),
           ],
         },
@@ -68,6 +102,12 @@ describe('SpecializedTakeoffPanelComponent', () => {
     expect(corePanel.visible).toBe(true);
   });
 
+  it('should expose the estimate currency signal', async () => {
+    await createComponent('250px', 'USD');
+
+    expect(component.currency()).toBe('USD');
+  });
+
   it('should call takeoffCommitted when core panel emits committed', async () => {
     await createComponent();
 
@@ -77,4 +117,90 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalledTimes(1);
   });
+
+  describe('activeTakeoff$', () => {
+    it('should set the accordion title when the takeoff has a description', async () => {
+      await createComponent();
+
+      activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly A' });
+      fixture.detectChanges();
+
+      expect(component.accordionItems[0].title).toBe('Assembly A');
+    });
+
+    it('should not update the accordion title when the takeoff id has not changed', async () => {
+      await createComponent();
+
+      activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly A' });
+      activeTakeoffSubject$.next({ id: 'takeoff-1', description: 'Assembly B' });
+      fixture.detectChanges();
+
+      expect(component.accordionItems[0].title).toBe('Assembly A');
+    });
+  });
+
+  describe('onAddAssemblyItemClicked', () => {
+    it('should set isAssemblyItemSearchVisible to true', async () => {
+      await createComponent();
+      component.isAssemblyItemSearchVisible = false;
+
+      component.onAddAssemblyItemClicked();
+
+      expect(component.isAssemblyItemSearchVisible).toEqual(true);
+    });
+  });
+
+  describe('onAssemblyItemSearchClosed', () => {
+    it('should set isAssemblyItemSearchVisible to false', async () => {
+      await createComponent();
+      component.isAssemblyItemSearchVisible = true;
+
+      component.onAssemblyItemSearchClosed();
+
+      expect(component.isAssemblyItemSearchVisible).toEqual(false);
+    });
+  });
+
+  describe('Add assembly button', () => {
+    const renderFormAndAccordionItem = (form: FormGroup) => {
+      const mockFormDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      ngMocks.render(mockFormDirective, mockFormDirective, form);
+      fixture.detectChanges();
+
+      const itemTemplate = ngMocks
+        .findInstances(DxTemplateDirective)
+        .find((t) => t.dxTemplateOf === 'item');
+      ngMocks.render(itemTemplate, itemTemplate, component.accordionItems[0]);
+      fixture.detectChanges();
+    };
+
+    it('should be disabled when takeoffMeasure count and length inputs has invalid error', async () => {
+      await createComponent();
+
+      const form = new FormGroup({
+        takeoffMeasure: new FormGroup({}),
+      });
+      form.controls.takeoffMeasure.setErrors({ invalid: true });
+
+      renderFormAndAccordionItem(form);
+
+      const button = fixture.debugElement.query(By.css('#addAssemblyButton'));
+      expect(button.nativeElement.disabled).toBe(true);
+    });
+
+    it('should be enabled when takeoffMeasure count and length inputs have no errors', async () => {
+      await createComponent();
+
+      const form = new FormGroup({
+        takeoffMeasure: new FormGroup({}),
+      });
+      form.controls.takeoffMeasure.setErrors(null);
+
+      renderFormAndAccordionItem(form);
+
+      const button = fixture.debugElement.query(By.css('#addAssemblyButton'));
+      expect(button.nativeElement.disabled).toBe(false);
+    });
+  });
+
 });
