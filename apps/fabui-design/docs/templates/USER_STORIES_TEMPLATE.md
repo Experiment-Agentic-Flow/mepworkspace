@@ -57,6 +57,7 @@
 **Priority:** [High/Medium/Low]
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX, REQ-YY from FRD section 3a]
+**Video Reference:** `[recording filename]` [start] - [end]
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -86,6 +87,7 @@
 **Priority:** [High/Medium/Low]
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX]
+**Video Reference:** `[recording filename]` [start] - [end]
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -115,6 +117,7 @@
 **Priority:** [High/Medium/Low]
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX, REQ-YY]
+**Video Reference:** `[recording filename]` [start] - [end]
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -144,6 +147,7 @@
 **Priority:** [High/Medium/Low]
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX]
+**Video Reference:** `[recording filename]` [start] - [end]
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -173,6 +177,7 @@
 **Priority:** [High/Medium/Low]
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX if applicable, or "N/A — proposed epic"]
+**Video Reference:** `[recording filename]` [start] - [end]
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -267,7 +272,18 @@
 - `[Persona]` - User persona from domain glossary or FRD
 - `[Epic Name]` - Epic names from FRD section 3d
 
-### 2. Use FRD Epics for Grouping (with flexibility)
+### 2. Map Video Timestamps (when source recording exists)
+
+If the workflow extraction has a **Source Reference Mapping** table, populate the `**Video Reference:**` field for each story:
+
+1. Look at the story's `Related Scenarios` (e.g., 4.3, 4.4) — the first digit is the workflow category number
+2. Find all timestamp rows in the Source Reference Mapping whose `Categories` column includes those category numbers
+3. Consolidate into one range: earliest start time to latest end time
+4. Format: `**Video Reference:** \`[recording filename]\` [start] - [end]`
+
+If no source recording or Source Reference Mapping exists (e.g., code-based extractions), omit the `**Video Reference:**` field entirely.
+
+### 3. Use FRD Epics for Grouping (with flexibility)
 
 When an FRD is provided:
 - Each **Epic** from section 3d becomes a top-level section
@@ -290,7 +306,7 @@ When no FRD is provided:
 - Group stories by functional category
 - Ask the user for epic names or infer from the workflow extraction
 
-### 3. Group Scenarios into Stories
+### 4. Group Scenarios into Stories
 
 - Combine 1-7 related scenarios per user story
 - Scenarios supporting the same user goal go together
@@ -306,7 +322,7 @@ When no FRD is provided:
   - US-8: Apply Multiple Filters (scenario 3.5)
   - US-9: Clear All Filters (scenario 3.6)
 
-### 4. Write Clear User Stories
+### 5. Write Clear User Stories
 
 **As a** - Identify the persona performing the action
 **I want to** - Describe the specific action or capability
@@ -328,7 +344,7 @@ I want to select stuff
 So that it's selected
 ```
 
-### 5. Map REQ-XX References
+### 6. Map REQ-XX References
 
 Each story should list the FRD functional requirements it satisfies:
 
@@ -338,7 +354,7 @@ Each story should list the FRD functional requirements it satisfies:
 
 The Requirements Traceability table at the bottom ensures every REQ-XX is covered by at least one story.
 
-### 6. Extract Acceptance Criteria
+### 7. Extract Acceptance Criteria
 
 Convert Gherkin scenarios to testable criteria:
 
@@ -356,7 +372,7 @@ THEN all connected elements between the two clicks are highlighted
 - [ ] The selection visually distinguishes selected elements from non-selected
 - [ ] The Create Assembly button becomes enabled when elements are selected
 
-### 7. Create Summary Table
+### 8. Create Summary Table
 
 - List all stories with epic, persona, priority, and requirements
 - Calculate total scenario count covered
@@ -364,7 +380,7 @@ THEN all connected elements between the two clicks are highlighted
 - Include the Epic Coverage table showing story distribution across epics
 - Include the Requirements Traceability table showing REQ-XX coverage
 
-### 8. Define Personas
+### 9. Define Personas
 
 When an FRD is provided, use personas from section 2a mapped to `@domain-glossary` names.
 
