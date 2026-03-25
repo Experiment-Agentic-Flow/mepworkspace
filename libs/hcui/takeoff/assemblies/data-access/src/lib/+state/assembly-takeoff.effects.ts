@@ -50,21 +50,19 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
       withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
-      switchMap(([action, providers]) =>
-        providers
-          .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId)
-          .pipe(
-            map((assemblyContent) => {
-              let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
-              if (action.assemblyName) assembly.description = action.assemblyName;
-              return AssemblyAction.assemblyLoaded({ assembly: assembly });
-            }),
-            catchError((error) => {
-              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
-            })
-          )
-      )
+      switchMap(([action, providers]) => {
+        const provider = providers.find((p) => p.providerKey === action.catalog);
+        return provider.getContentDetails(action.itemId).pipe(
+          map((assemblyContent) => {
+            let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
+            if (action.assemblyName) assembly.description = action.assemblyName;
+            return AssemblyAction.assemblyLoaded({ assembly: assembly });
+          }),
+          catchError((error) => {
+            return of(CoreTakeoffAction.contentLoadingFailure({ error }));
+          })
+        );
+      })
     )
   );
 
@@ -218,6 +216,7 @@ export class AssemblyTakeoffEffects {
       ofType(
         AssemblyAction.assemblyCountChanged,
         AssemblyAction.assemblyLengthChanged,
+        AssemblyAction.assemblyParallelRunsChanged,
         AssemblyAction.assemblyLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,
         AssemblyItemAction.assemblyItemHowOftenChanged,

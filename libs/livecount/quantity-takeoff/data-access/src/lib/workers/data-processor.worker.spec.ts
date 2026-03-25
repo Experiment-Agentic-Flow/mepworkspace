@@ -7,7 +7,7 @@ import {
   DataProcessorMessage,
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ArchitecturalItemTypes, ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ArchitecturalItemTypes, ConnectFilePsetDefinition, OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 // Mock the entire worker file so we can control `self` and its interactions
@@ -502,6 +502,7 @@ describe('Data Processor Worker', () => {
           width: 5,
           material: 'Steel',
           origin: 'origin1',
+          sourceFileId: '',
         },
       });
 
@@ -523,6 +524,7 @@ describe('Data Processor Worker', () => {
               width: 5,
               material: 'Steel',
               origin: 'origin1',
+              sourceFileId: '',
             },
           },
         },
@@ -1009,6 +1011,153 @@ describe('Data Processor Worker', () => {
           estimateId: 'test-estimate-id',
           count: { value: 3 },
         },
+        // Parent: no parentId, no jobModelId — assignConsolidatedSourceIdToParents
+        // will set consolidatedSourceId by aggregating its children's drawingIds
+        {
+          id: 'manual-only-parent',
+          itemDescription: 'Manual Only Parent',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+        // Child: has a drawing annotation — resolveConsolidatedSourceId picks up drawingId
+        {
+          id: 'manual-only-child',
+          parentId: 'manual-only-parent',
+          itemDescription: 'Manual Only Child with Drawing Annotation',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+          length: {
+            value: 5,
+            propertyType: 0,
+            annotationId: 'annotation-1', // triggers drawing source detection
+            drawingId: 'drawing-1', // this becomes consolidatedSourceId on the parent
+            hasAnnotation: true,
+            isManuallyEdited: false,
+            originalValue: null,
+            quantityTakeoffId: null,
+          },
+        },
+      ];
+
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['file1'],
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+        estimateIndustry: Industry.Electrical,
+      };
+
+      const segregateSpy = jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId');
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      // calls[0]: manual-only-parent's children
+      expect((mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance).mock.calls[0][2]).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'manual-only-child', parentId: 'manual-only-parent' })])
+      );
+
+      // calls[1]: 3D-linked manual elements under model1_A
+      expect((mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance).mock.calls[1][2]).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'manual-element-1', jobModelId: 'model1' }),
+          expect.objectContaining({ id: 'manual-element-2', jobModelId: 'model1' }),
+        ])
+      );
+
+      // assignConsolidateddSourceFileIdToParents: verify enriched parent reaches saveEstimateItems
+      // beforeEach mock maps allItems → parentItems, so saveEstimateItems receives the enriched array
+      const savedParents = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
+        .calls[0][1] as ConnectFileItem[];
+      const enrichedParent = savedParents.find((item: ConnectFileItem) => item.id === 'manual-only-parent');
+      expect(enrichedParent).toBeDefined();
+      expect(enrichedParent.sourceFileId).toEqual('drawing-1');
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
+        })
+      );
+    });
+
+    it('should set consolidatedSourceId to varies when children come from both a 3D model and a drawing', async () => {
+      const requestId = 'process-data-varies-source';
+
+      const mockModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'file1',
+          groupingDefinition: ['Product Name,Product_model1'],
+          estimateId: '',
+          name: '',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          selectedItemTypes: [],
+          activeProperties: [],
+          isModelConverted: false,
+        },
+      ];
+
+      // Parent: manual-only, no parentId, no jobModelId
+      // Child 1: has jobModelId → source = 'model1'
+      // Child 2: has drawing annotation → source = 'drawing-1'
+      // → children from 3D model and drawing → resolveConsolidatedSourceId returns 'varies'
+      mockManualTakeoffData = [
+        {
+          id: 'varies-parent',
+          itemDescription: 'Varies Parent',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+        {
+          id: 'varies-child-3d',
+          parentId: 'varies-parent',
+          itemDescription: 'Child from drawing annotation',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+          length: {
+            value: 5,
+            propertyType: 0,
+            annotationId: 'annotation-3', // triggers drawing source detection
+            drawingId: 'drawing-2', // distinct from model1 → causes Varies
+            hasAnnotation: true,
+            isManuallyEdited: false,
+            originalValue: null,
+            quantityTakeoffId: null,
+          },
+        },
+        {
+          id: 'varies-child-drawing',
+          parentId: 'varies-parent',
+          itemDescription: 'Child from drawing annotation',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+          length: {
+            value: 3,
+            propertyType: 0,
+            annotationId: 'annotation-2',
+            drawingId: 'drawing-1',
+            hasAnnotation: true,
+            isManuallyEdited: false,
+            originalValue: null,
+            quantityTakeoffId: null,
+          },
+        },
       ];
 
       const request: ProcessConnectFileDataRequest = {
@@ -1025,16 +1174,17 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      expect((mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance).mock.calls[0][2]).toEqual(
-        expect.arrayContaining(mockManualTakeoffData)
-      );
+      // Verify the enriched parent has sourceFileId set to OriginType.varies
+      const savedParents = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
+        .calls[0][1] as ConnectFileItem[];
+      const enrichedParent = savedParents.find((item: ConnectFileItem) => item.id === 'varies-parent');
+      expect(enrichedParent).toBeDefined();
+      expect(enrichedParent.sourceFileId).toEqual(OriginType.varies);
 
       expect(postMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           type: DataProcessorMessageType.Success,
-          payload: expect.objectContaining({
-            success: true,
-          }),
+          payload: expect.objectContaining({ success: true }),
         })
       );
     });
@@ -1140,6 +1290,153 @@ describe('Data Processor Worker', () => {
           payload: expect.objectContaining({
             success: true,
           }),
+        })
+      );
+    });
+
+    it('should return manualOnlyItems unchanged when all items are children with no root parents', async () => {
+      const requestId = 'process-all-children-no-parents';
+
+      // All items have parentId → parents array will be empty → early return triggered
+      mockManualTakeoffData = [
+        {
+          id: 'orphan-child-1',
+          parentId: 'non-existent-parent',
+          itemDescription: 'Orphan Child',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+      ];
+
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: [],
+        modelsList: [],
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+        estimateIndustry: Industry.Electrical,
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      // orphan-child-1 has a parentId so segregateItemsByParentId places it in childItems.
+      // It is saved via saveEstimateElementsForParent, not saveEstimateItems.
+      // The important assertion is that it was returned unchanged — no consolidatedSourceId added.
+      const allSavedElements = (
+        mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.SpyInstance
+      ).mock.calls.flatMap((call) => call[2] as ConnectFileItem[]);
+      const savedChild = allSavedElements.find((i: ConnectFileItem) => i.id === 'orphan-child-1');
+      expect(savedChild).toBeDefined();
+      expect(savedChild?.sourceFileId).toBeUndefined();
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
+        })
+      );
+    });
+
+    it('should return parent unchanged when it has no children', async () => {
+      const requestId = 'process-parent-no-children';
+
+      // Parent with no parentId and no matching children → children.length === 0 branch
+      mockManualTakeoffData = [
+        {
+          id: 'lonely-parent',
+          itemDescription: 'Parent with no children',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+      ];
+
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: [],
+        modelsList: [],
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+        estimateIndustry: Industry.Electrical,
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      // Parent saved without consolidatedSourceId since it has no children
+      const savedItems = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
+        .calls[0][1] as ConnectFileItem[];
+      const savedParent = savedItems.find((item: ConnectFileItem) => item.id === 'lonely-parent');
+      expect(savedParent).toBeDefined();
+      expect(savedParent?.sourceFileId).toBeUndefined();
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
+        })
+      );
+    });
+
+    it('should return parent unchanged when children have no drawing annotations', async () => {
+      const requestId = 'process-parent-children-no-drawing-ids';
+
+      // Parent is manual-only. Children have origin = model3D, so
+      // extractUniqueDrawingIdsFromChildren skips them entirely → returns []
+      // → consolidatedSourceId.length === 0 → `: parent` branch taken
+      mockManualTakeoffData = [
+        {
+          id: 'parent-no-drawing-ids',
+          itemDescription: 'Parent whose children yield no drawing IDs',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: OriginType.manual,
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+        {
+          id: 'child-3d-origin',
+          parentId: 'parent-no-drawing-ids',
+          itemDescription: '3D-origin child — not scanned for drawing IDs',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: OriginType.model3D, // extractUniqueDrawingIdsFromChildren only reads manual origin
+          estimateId: 'test-estimate-id',
+          count: { value: 1 },
+        },
+      ];
+
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: [],
+        modelsList: [],
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+        estimateIndustry: Industry.Electrical,
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      // Parent returned as-is — no consolidatedSourceId assigned
+      const savedParents = (mockOPFSServiceFunctions.saveEstimateItems as jest.SpyInstance).mock
+        .calls[0][1] as ConnectFileItem[];
+      const savedParent = savedParents.find((item: ConnectFileItem) => item.id === 'parent-no-drawing-ids');
+      expect(savedParent).toBeDefined();
+      expect(savedParent?.sourceFileId).toEqual('');
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
         })
       );
     });

@@ -18,7 +18,7 @@ import {
   ConnectFileProcessingRequest,
   RecomputeItemPropertiesRequest,
   RecomputeItemPropertiesResponse,
-  ConnectFileDataProcessingRequest
+  ConnectFileDataProcessingRequest,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
@@ -26,6 +26,7 @@ import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
 
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
@@ -132,23 +133,19 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
         try {
           await opfsService.initialize();
           const success = await loadAndProcessConnectFiles(request, opfsService);
-          
+
           // Send success response
-          sendResponse<ProcessConnectFileDataResponse>(
-            DataProcessorMessageType.Success,
-            { success },
-            requestId
-          );
+          sendResponse<ProcessConnectFileDataResponse>(DataProcessorMessageType.Success, { success }, requestId);
         } catch (error) {
           // Handle errors and send failure response
           const errorMessage = error instanceof Error ? error.message : String(error);
           console.error('Error processing connect file data:', errorMessage);
-          
+
           sendResponse<ProcessConnectFileDataResponse>(
             DataProcessorMessageType.Error,
             {
               success: false,
-              errorMessage
+              errorMessage,
             },
             requestId
           );
@@ -240,6 +237,48 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
 }
 
 /**
+ * Enriches manual-only parent items with source file ID from their child elements.
+ * Reuses resolveParentSourceFileId from connect-file-utils.
+ *
+ * @param manualOnlyItems - Combined array of manual parent items and their child elements
+ * @returns A new array with sourceFileId populated on parents that have children
+ */
+function assignSourceIdToParent(manualOnlyItems: ConnectFileItem[]): ConnectFileItem[] {
+  const childrenMap = new Map<string, ConnectFileItem[]>();
+
+  // Single pass to group children by parentId
+  for (const item of manualOnlyItems) {
+    if (item.parentId) {
+      const group = childrenMap.get(item.parentId) ?? [];
+      group.push(item);
+      childrenMap.set(item.parentId, group);
+    }
+  }
+
+  // If no children exist, no parents can be enriched; return original array
+  if (childrenMap.size === 0) return manualOnlyItems;
+
+  // Map over the original items to maintain the original order
+  return manualOnlyItems.map((item) => {
+    // Only process items that are parents (no parentId) and have children in our map
+    const children = childrenMap.get(item.id!);
+
+    if (!item.parentId && children?.length) {
+      const sourceId = resolveParentSourceFileId(children);
+      
+      // Return a new object only if the parent needs the sourceId
+      return { 
+        ...item, 
+        sourceFileId: sourceId 
+      };
+    }
+
+    // Return the original reference if no changes are needed (preserves memory)
+    return item;
+  });
+}
+
+/**
  * Process all models and collect grouped items
  * @param request - The request containing connect file data and model configurations
  * @param modelProcessingConfigMap - Map of model processing configurations
@@ -250,7 +289,7 @@ function processAllModels(
   modelProcessingConfigMap: ModelProcessingConfigMap
 ): ConnectFileItem[] {
   let allItems: ConnectFileItem[] = [];
-  
+
   // Separate manual-only hierarchy from 3D-linked manual elements
   const { manualOnlyItems, threeDLinkedManualElements } = separateManualTakeoffData(request.manualTakeoffData);
 
@@ -259,16 +298,19 @@ function processAllModels(
     const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = request.connectFilesData ? request.connectFilesData[connectFileId] : [];
     const psetDefinitions =
-      (request.psetDefinitionsForConnectFileIds?.find((def) => def.connectFileId === connectFileId)?.pSetDefinitions) ||
+      request.psetDefinitionsForConnectFileIds?.find((def) => def.connectFileId === connectFileId)?.pSetDefinitions ||
       [];
 
     if (!items?.length) return;
 
-    const filteredItems = connectFileProcessor.filterAndClassifyItemsByIfcClass(items, request.estimateIndustry, selectedItemTypes);
+    const filteredItems = connectFileProcessor.filterAndClassifyItemsByIfcClass(
+      items,
+      request.estimateIndustry,
+      selectedItemTypes
+    );
 
     // Process each item to replace keys containing commas with new keys that include modelId
     let processedItems = processItemKeys(filteredItems, modelId);
-    
     // Merge manual elements that belong to this 3D model (before conversion & aggregation)
     const manualElementsForModel = threeDLinkedManualElements.get(modelId) || [];
     if (manualElementsForModel.length > 0) {
@@ -293,10 +335,10 @@ function processAllModels(
 
     allItems = allItems.concat(groupedItems);
   });
-  
   // Add manual-only hierarchy (manual items + their elements) at the end
   if (manualOnlyItems.length > 0) {
-    allItems = [...manualOnlyItems, ...allItems];
+    const enrichedManualItems = assignSourceIdToParent(manualOnlyItems);
+    allItems = [...enrichedManualItems, ...allItems];
   }
 
   return allItems;
@@ -306,7 +348,7 @@ function processAllModels(
  * Separates manual takeoff data into pure manual hierarchy and 3D-linked manual elements
  * Manual elements with jobModelId belong to 3D items and need to participate in aggregation
  * Manual items and manual elements without jobModelId form the manual-only hierarchy
- * 
+ *
  * @param manualTakeoffData - Combined manual items and elements
  * @returns Object containing separated manual-only hierarchy and 3D-linked manual elements grouped by jobModelId
  */
@@ -375,7 +417,7 @@ function processItemKeys(items: ConnectFileItem[], modelId: string): ConnectFile
 /**
  * Main orchestration function for connect file processing
  * Coordinates loading data, processing it, and saving results back to OPFS
- * 
+ *
  * @param request The data processing request with minimal information
  * @param opfsService The OPFS service to use for file access
  * @returns Promise resolving to a boolean indicating success or failure
@@ -386,10 +428,10 @@ async function loadAndProcessConnectFiles(
 ): Promise<boolean> {
   try {
     const { connectFileIds, modelsList, isMetricJob, estimateId, estimateIndustry } = request;
-    
+
     // Step 1: Load all required data from OPFS in parallel
     const fileData = await loadRequiredFileData(connectFileIds, estimateId, opfsService);
-    
+
     // Step 2: Process the data directly using the loaded file data
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
@@ -399,9 +441,9 @@ async function loadAndProcessConnectFiles(
       connectFilesData: fileData.connectFilesData,
       psetDefinitionsForConnectFileIds: fileData.psetDefinitionsForConnectFileIds,
       changeSetDetails: fileData.changeSetDetails,
-      manualTakeoffData: fileData.manualTakeoffData
+      manualTakeoffData: fileData.manualTakeoffData,
     };
-    
+
     const processedData = processConnectFileDataForModels(dataProcessingRequest);
     
     // Step 3: Save processed data back to OPFS
@@ -414,7 +456,7 @@ async function loadAndProcessConnectFiles(
 
 /**
  * Loads all required file data from OPFS storage
- * 
+ *
  * @param connectFileIds Array of connect file IDs to load data for
  * @param estimateId The estimate ID to load data for
  * @param opfsService The OPFS service to use for file access
@@ -431,38 +473,30 @@ async function loadRequiredFileData(
   manualTakeoffData: ConnectFileItem[];
 }> {
   // Load all data in parallel for maximum efficiency
-  const [
-    connectFilesEntries,
-    pSetDefinitions,
-    changeSetDetails = [],
-    manualTakeoffData = []
-  ] = await Promise.all([
+  const [connectFilesEntries, pSetDefinitions, changeSetDetails = [], manualTakeoffData = []] = await Promise.all([
     // Load connect files data
-    Promise.all(connectFileIds.map(async id => {
-      const data = await opfsService.loadConnectFileData(id);
-      return [id, data] as [string, ConnectFileItem[]];
-    })),
-    
+    Promise.all(
+      connectFileIds.map(async (id) => {
+        const data = await opfsService.loadConnectFileData(id);
+        return [id, data] as [string, ConnectFileItem[]];
+      })
+    ),
     // Load PSet definitions
     opfsService.loadPSetDefinitions(connectFileIds),
-    
     // Load change sets
     opfsService.loadChangesets(estimateId),
-    
     // Load manual takeoff data
-    opfsService.loadManualTakeoffData(estimateId)
+    opfsService.loadManualTakeoffData(estimateId),
   ]);
-  
   // Convert connect files entries to a record manually instead of using Object.fromEntries
   // which is not available in older TypeScript target libraries
   const connectFilesData: Record<string, ConnectFileItem[]> = connectFilesEntries.reduce(
     (acc, [id, data]) => {
       acc[id] = data;
       return acc;
-    }, 
+    },
     {} as Record<string, ConnectFileItem[]>
   );
-  
   return {
     connectFilesData,
     psetDefinitionsForConnectFileIds: pSetDefinitions,
@@ -473,7 +507,7 @@ async function loadRequiredFileData(
 
 /**
  * Saves processed data back to OPFS storage
- * 
+ *
  * @param estimateId The estimate ID to save data for
  * @param processedData The processed data to save
  * @param opfsService The OPFS service to use for file access
@@ -487,47 +521,33 @@ async function saveProcessedData(
   try {
     // Save parent items normally
     const itemsSaved = await opfsService.saveEstimateItems(estimateId, processedData.parentItems);
-    
     if (!itemsSaved) {
       console.error('Failed to save parent items to OPFS');
       return false;
     }
-    
     // Group child items by parentId
     const childItemsByParentId = groupChildItemsByParentId(processedData.childItems);
-    
     // Track success of all element saves
     const elementSaveResults: boolean[] = [];
-    
     // Save each group of elements to a separate file
     for (const parentId of Object.keys(childItemsByParentId)) {
       const childItems = childItemsByParentId[parentId];
-      
       // Skip if there are no child items for this parentId
       if (!childItems || childItems.length === 0) continue;
-      
       // Save elements for this parentId
-      const elementsSaved = await opfsService.saveEstimateElementsForParent(
-        estimateId, 
-        parentId, 
-        childItems
-      );
-      
+      const elementsSaved = await opfsService.saveEstimateElementsForParent(estimateId, parentId, childItems);
       elementSaveResults.push(elementsSaved);
-      
       if (!elementsSaved) {
         console.error(`Failed to save elements for parentId ${parentId}`);
       }
     }
-    
     // If there are no child items to save, consider it successful (nothing to fail)
     // Otherwise, all saves must have succeeded
     const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
-    
+
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');
     }
-    
     return itemsSaved && allElementsSaved;
   } catch (error) {
     console.error('Error saving processed data to OPFS:', error);
@@ -537,26 +557,21 @@ async function saveProcessedData(
 
 /**
  * Groups child items by their parentId
- * 
+ *
  * @param childItems Array of child items to group
  * @returns Record mapping parentId to arrays of child items
  */
 function groupChildItemsByParentId(childItems: ConnectFileItem[]): Record<string, ConnectFileItem[]> {
   const groupedItems: Record<string, ConnectFileItem[]> = {};
-  
   for (const item of childItems) {
     // Skip items without a parentId
     if (!item.parentId) continue;
-    
     // Initialize array for this parentId if it doesn't exist
     if (!groupedItems[item.parentId]) {
       groupedItems[item.parentId] = [];
     }
-    
     // Add the item to its parent's group
     groupedItems[item.parentId].push(item);
   }
-  
   return groupedItems;
 }
-

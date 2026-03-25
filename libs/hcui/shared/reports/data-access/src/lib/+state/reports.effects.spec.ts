@@ -49,31 +49,33 @@ describe('ReportsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('getQuotationEmbedConfig$', () => {
-    it('should dispatch getQuotationEmbedConfigSuccess when getQuotationEmbedConfig is successful', (done) => {
-      const action = ReportsActions.getQuotationEmbedConfig();
-      const output = ReportsActions.getQuotationEmbedConfigSuccess({
+  describe('getReportEmbedConfig$', () => {
+    it('should dispatch getReportEmbedConfigSuccess when getReportEmbedConfig is successful', (done) => {
+      const endpoint = '/quotation/quotationEmbedConfig';
+      const action = ReportsActions.getReportEmbedConfig({ endpoint });
+      const output = ReportsActions.getReportEmbedConfigSuccess({
         reportConfiguration: { id: '456' } as ReportConfiguration,
       });
 
       actions$ = of(action);
 
-      jest.spyOn(reportsService, 'getQuotationEmbedConfig').mockReturnValue(of({ id: '456' } as ReportConfiguration));
+      jest.spyOn(reportsService, 'getEmbedConfig').mockReturnValue(of({ id: '456' } as ReportConfiguration));
 
-      effects.getQuotationEmbedConfig$.subscribe((result) => {
+      effects.getReportEmbedConfig$.subscribe((result) => {
         expect(result).toEqual(output);
         done();
       });
     });
 
-    it('should dispatch getQuotationEmbedConfigFailure when getQuotationEmbedConfig fails', (done) => {
-      const action = ReportsActions.getQuotationEmbedConfig();
-      const output = ReportsActions.getQuotationEmbedConfigFailure({ error: new Error('error') });
+    it('should dispatch getReportEmbedConfigFailure when getReportEmbedConfig fails', (done) => {
+      const endpoint = '/quotation/quotationEmbedConfig';
+      const action = ReportsActions.getReportEmbedConfig({ endpoint });
+      const output = ReportsActions.getReportEmbedConfigFailure({ error: new Error('error') });
 
       actions$ = of(action);
 
-      jest.spyOn(reportsService, 'getQuotationEmbedConfig').mockReturnValue(throwError(() => new Error('error')));
-      effects.getQuotationEmbedConfig$.subscribe((result) => {
+      jest.spyOn(reportsService, 'getEmbedConfig').mockReturnValue(throwError(() => new Error('error')));
+      effects.getReportEmbedConfig$.subscribe((result) => {
         expect(result).toEqual(output);
         done();
       });
@@ -93,7 +95,7 @@ describe('ReportsEffects', () => {
 
     [
       {
-        action: ReportsActions.getQuotationEmbedConfigSuccess({
+        action: ReportsActions.getReportEmbedConfigSuccess({
           reportConfiguration: {
             embedToken: { tokenId: 'tokenId' },
           } as ReportConfiguration,
@@ -130,7 +132,7 @@ describe('ReportsEffects', () => {
     });
 
     it('should not refresh if embedToken is not valid', (done) => {
-      const action = ReportsActions.getQuotationEmbedConfigSuccess({
+      const action = ReportsActions.getReportEmbedConfigSuccess({
         reportConfiguration: {
           embedToken: { tokenId: undefined } as EmbedToken,
         } as ReportConfiguration,
@@ -161,7 +163,7 @@ describe('ReportsEffects', () => {
         .mockReturnValueOnce(throwError(() => 'error'))
         .mockReturnValueOnce(of({ tokenId: 'tokenId' } as EmbedToken));
 
-      const action = ReportsActions.getQuotationEmbedConfigSuccess({
+      const action = ReportsActions.getReportEmbedConfigSuccess({
         reportConfiguration: {
           embedToken: { tokenId: 'tokenId', expiration: expiration.toISOString() } as EmbedToken,
         } as ReportConfiguration,
@@ -190,7 +192,7 @@ describe('ReportsEffects', () => {
         return throwError(() => 'error');
       });
 
-      const action = ReportsActions.getQuotationEmbedConfigSuccess({
+      const action = ReportsActions.getReportEmbedConfigSuccess({
         reportConfiguration: {
           embedToken: { tokenId: 'tokenId', expiration: expiration.toISOString() } as EmbedToken,
         } as ReportConfiguration,

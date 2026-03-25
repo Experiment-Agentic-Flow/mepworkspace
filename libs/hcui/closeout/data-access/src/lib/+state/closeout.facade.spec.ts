@@ -550,9 +550,7 @@ describe('CloseoutFacade', () => {
     const spy = jest.spyOn(store, 'dispatch');
     const quotesPayload = <any>{};
     facade.updateQuotesPricingModelUsingLineItemData(quotesPayload);
-    expect(spy).toHaveBeenCalledWith(
-      CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: quotesPayload })
-    );
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: quotesPayload }));
   });
 
   it('updateTotalsUsingLineItemData() should dispatch updateTotalsUsingLineItem', () => {
@@ -560,6 +558,18 @@ describe('CloseoutFacade', () => {
     const finalPricingPayload = <any>{};
     facade.updateTotalsUsingLineItemData(finalPricingPayload);
     expect(spy).toHaveBeenCalledWith(CloseoutActions.updateTotalsUsingLineItem({ data: finalPricingPayload }));
+  });
+
+  it('resetQuotationReport() should dispatch ResetQuotationReport', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.resetQuotationReport();
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.ResetQuotationReport());
+  });
+
+  it('prepareQuotationReport() should dispatch PrepareQuotationReport', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.prepareQuotationReport();
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.PrepareQuotationReport());
   });
 
   it('sectionStartedUsingLineItemData() should dispatch startLaborUsingLineItem', () => {
@@ -604,7 +614,7 @@ describe('CloseoutFacade', () => {
     expect(facade.costAllocations).toBeDefined();
   });
 
-   it('updateCostAllocation() should dispatch updateCostAllocation action', () => {
+  it('updateCostAllocation() should dispatch updateCostAllocation action', () => {
     const spy = jest.spyOn(store, 'dispatch');
     const updates = <any>[{ wbsId: 'wbs-1', amount: 500 }];
     facade.updateCostAllocation(updates);
