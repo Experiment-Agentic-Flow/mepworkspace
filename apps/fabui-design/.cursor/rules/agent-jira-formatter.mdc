@@ -1,21 +1,34 @@
 ---
-description: "Format user stories into Jira-ready tickets. Use when asked to /jira, format for Jira, create Jira tickets, export to Jira, or prepare stories for import."
+description: "Format user stories into Jira-ready tickets with epic support. Use when asked to /jira, format for Jira, create Jira tickets, export to Jira, or prepare stories for import."
 globs: ""
 alwaysApply: false
 ---
 
 # Jira Formatter Agent
 
-Convert user stories into Jira-importable tickets.
+Convert user stories into Jira-importable tickets, generating individual Epic tickets from the FRD and linking each Story ticket to its specific epic.
 
 ## Input
 
-An existing `_USER_STORIES.md` file from `docs/workflow-extractions/`
+- An existing `_USER_STORIES.md` file from `docs/workflow-extractions/`
+- Optionally, an FRD file from `docs/frds/` (if not already referenced in the stories document header)
 
 ## Process
 
-1. Parse each user story (US-1, US-2, etc.) from the stories document
-2. For each story, generate a Jira ticket with these fields:
+1. **Extract epics** from the user stories document. Each `## Epic N:` section becomes a Jira Epic ticket. If the stories document references an FRD, use the FRD epic descriptions for richer Epic ticket content.
+
+2. **Generate Epic tickets** — one per epic defined in the stories document:
+
+| Field | Source |
+|---|---|
+| Summary | Epic name from FRD section 3d (e.g., "Advanced 3D Selection Mechanics") |
+| Issue Type | Epic |
+| Description | Epic description + goals supported + related use cases (from FRD section 3d) |
+| Priority | Derived from the highest-priority use case in the epic (P0 -> Highest, P1 -> High, P2 -> Medium) |
+| Labels | Feature name |
+| Components | Domain name from fabui-design (projects, viewer-3d, settings, etc.) |
+
+3. **Parse each user story** (US-1, US-2, etc.) and generate a Story ticket:
 
 | Field | Source |
 |---|---|
@@ -25,32 +38,72 @@ An existing `_USER_STORIES.md` file from `docs/workflow-extractions/`
 | Acceptance Criteria | Acceptance Criteria section (checklist format) |
 | Priority | Priority field (High/Medium/Low -> Highest/High/Medium) |
 | Story Points | Estimated Effort value |
-| Labels | Feature name, layer (foundation/core/productivity/advanced) |
+| Labels | Feature name, epic name (slugified) |
 | Components | Domain name from fabui-design (projects, viewer-3d, settings, etc.) |
-| Epic Link | `[FEATURE]` name — create or reference existing epic |
+| Epic Link | The specific epic name this story belongs to (from the `**Epic:**` field) |
+| Requirements | REQ-XX references (from the `**Requirements:**` field, for traceability) |
 
-3. Generate two output formats:
+4. **Generate three output sections:**
 
-**Markdown table** — for quick copy-paste into Jira:
+### Epic Tickets (Markdown)
+
 ```
-| Summary | Type | Priority | Points | Labels |
+| Summary | Type | Priority | Labels | Components |
 |---|---|---|---|---|
-| US-1: Filter Panel Shell | Story | High | 3 | filter-panel, foundation |
+| Advanced 3D Selection Mechanics | Epic | Highest | assembly-management | viewer-3d |
+| Assembly CRUD & State Management UI | Epic | Highest | assembly-management | viewer-3d |
+| Bidirectional Revit Sync | Epic | Highest | assembly-management | viewer-3d |
 ```
 
-**CSV** — for Jira bulk import:
+### Story Tickets (Markdown)
+
 ```
-Summary,Issue Type,Priority,Story Points,Labels,Description
-"US-1: Filter Panel Shell",Story,High,3,"filter-panel,foundation","As a..."
+| Summary | Type | Priority | Points | Epic Link | Requirements | Labels |
+|---|---|---|---|---|---|---|
+| US-1: Select Pipe Run via First/Last Click | Story | Highest | 5 | Advanced 3D Selection Mechanics | REQ-01 | assembly-management |
+| US-2: Expand Selection with Hover/Tab | Story | Highest | 3 | Advanced 3D Selection Mechanics | REQ-02 | assembly-management |
 ```
+
+### CSV (for Jira bulk import)
+
+```csv
+Summary,Issue Type,Priority,Story Points,Labels,Components,Epic Link,Requirements,Description
+"Advanced 3D Selection Mechanics",Epic,Highest,,"assembly-management","viewer-3d",,"","Overhaul 3D interaction..."
+"US-1: Select Pipe Run via First/Last Click",Story,Highest,5,"assembly-management","viewer-3d","Advanced 3D Selection Mechanics","REQ-01","As a VDC Team Member..."
+```
+
+## Requirements Traceability Section
+
+At the end of the output, include a traceability matrix mapping every REQ-XX to its Jira ticket(s):
+
+```
+| Requirement | Description | Jira Tickets |
+|---|---|---|
+| REQ-01 | Connected-routing selection | US-1 |
+| REQ-02 | Hover and tab mechanics | US-2 |
+| REQ-03 | Disable Create when no selection | US-3 |
+```
+
+This ensures no FRD requirement is left untracked.
 
 ## Output
 
-Generate `[FEATURE]_JIRA_TICKETS.md` in `docs/workflow-extractions/` containing both formats.
+Generate `[FEATURE]_JIRA_TICKETS.md` in `docs/workflow-extractions/` containing all three sections (Epic tickets, Story tickets, CSV) plus the requirements traceability matrix.
+
+## Priority Mapping
+
+| FRD / Story Priority | Jira Priority |
+|---|---|
+| P0 / High | Highest |
+| P1 / Medium | High |
+| P2 / Low | Medium |
 
 ## Example
 
-User: `/jira docs/workflow-extractions/FILTER_PANEL_USER_STORIES.md`
-Output: `docs/workflow-extractions/FILTER_PANEL_JIRA_TICKETS.md`
+User: `/jira docs/workflow-extractions/ASSEMBLY_CREATION_USER_STORIES.md`
+Output: `docs/workflow-extractions/ASSEMBLY_CREATION_JIRA_TICKETS.md`
 
-<!-- v1.0 | 2026-03-06 -->
+User: `/jira docs/workflow-extractions/ASSEMBLY_CREATION_USER_STORIES.md docs/frds/ASSEMBLY_CREATION_AND_MANAGEMENT_FRD.md`
+Output: `docs/workflow-extractions/ASSEMBLY_CREATION_JIRA_TICKETS.md` (with enriched epic descriptions from FRD)
+
+<!-- v2.0 | 2026-03-25 -->
