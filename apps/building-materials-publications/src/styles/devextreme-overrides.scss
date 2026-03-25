@@ -66,29 +66,38 @@
     border-top: none;
   }
 
-  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row {
-    border-left: 1px solid $col_neutral_gray_0;
-    border-right: 1px solid $col_neutral_gray_0;
-  }
-
   .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row.dx-data-row {
     color: $col_neutral_gray_10;
     border-bottom: 1px solid $col_neutral_gray_0;
   }
 
-  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row.dx-data-row .dx-command-edit {
-    border-left: 1px solid $col_neutral_gray_0;
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row.dx-data-row .dx-command-edit,
+  .dx-datagrid-headers .dx-datagrid-content .dx-datagrid-table .dx-header-row.dx-row > td.dx-command-edit {
+    border-left: 1px solid $col_neutral_gray_0 !important;
   }
 
-  .dx-datagrid-content tr.dx-data-row:hover td {
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-selection.dx-row > td {
+    background-color: $col_blue_pale !important;
+    color: $col_neutral_gray_10 !important;
+  }
+
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table tr.dx-data-row:hover > td {
     div.dx-template-wrapper {
-      background-color: $col_neutral_gray_0 !important;
+      background-color: $col_neutral_gray_0;
     }
 
-    background-color: $col_neutral_gray_0 !important;
+    background-color: $col_neutral_gray_0;
   }
 
   .dx-datagrid-pager {
     border-top: 0;
+  }
+}
+
+.manufacturers-grid {
+  .dx-datagrid {
+    .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table tr.dx-data-row:hover > td {
+      cursor: pointer;
+    }
   }
 }

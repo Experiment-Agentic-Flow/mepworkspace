@@ -1,5 +1,5 @@
 export interface FileUploadResponse {
-  id: string;
+  fileId: string;
   status: string;
   statusDetail?: string;
 }

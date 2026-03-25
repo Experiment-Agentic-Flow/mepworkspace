@@ -9,7 +9,7 @@ import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ConnectFileItem } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { ConnectFileItem, SOURCE_FILE_ID_KEY } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -195,30 +195,35 @@ export class TakeoffItemGridColumnDefinition {
     return query;
   }
 
-  private getDocumentName = (rowData: ConnectFileItem) => {
-    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+  private getDocumentName = (rowData: ConnectFileItem): string | undefined => {
+    const documentNames = this.stateService.getAllDocumentNames();
+    const findByDocId = (id: string) => documentNames.find((doc) => doc.id === id)?.name;
 
-    // For manual elements, skip jobModelId-based document names
-    // but still check for drawing-based document names below
-    if (rowData.origin !== OriginType.manual && !!rowData.jobModelId) {
-      const jobModelId = rowData.jobModelId;
-      const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
-
-      return jobModelDocument?.name;
+    // Parent rows: use consolidated drawing IDs
+    if (rowData[SOURCE_FILE_ID_KEY] !== undefined) {
+      const sourceId = rowData[SOURCE_FILE_ID_KEY];
+      if (sourceId === OriginType.varies) {
+        return this.translocoService.translate('quantityTakeoffFeature.varies');
+      }
+      return findByDocId(sourceId);
     }
 
-    // Check for drawing annotations (applies to both manual and model-based elements)
-    const drawingIds = Object.keys(rowData)
-      .filter((key) => !!rowData[key]?.annotationId)
-      .map((key) => rowData[key].drawingId)
-      .filter((drawingId) => !!drawingId);
+    // Child rows (3D model elements): resolve document name directly from jobModelId
+    if (rowData.origin !== OriginType.manual && rowData.jobModelId) {
+      return findByDocId(rowData.jobModelId);
+    }
 
-    return [...new Set(drawingIds)]
-      .map((drawingId) => {
-        const document = documentNames.find((doc) => doc.id === drawingId);
-        return document?.name;
-      })
-      .filter((name) => !!name)
+    // Child rows (manual elements): collect unique drawing IDs from annotation properties,
+    // then resolve and join their document names (e.g. "Floor Plan, Elevation")
+    const drawingIds = new Set(
+      Object.keys(rowData)
+        .filter((key) => rowData[key]?.annotationId && rowData[key]?.drawingId)
+        .map((key) => rowData[key].drawingId)
+    );
+
+    return [...drawingIds]
+      .map((id) => findByDocId(id))
+      .filter(Boolean)
       .join(', ');
   };
 }
