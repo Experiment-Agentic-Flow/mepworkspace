@@ -1,1 +1,3 @@
 export * from './file-generation.model';
+export * from './publication-type.model';
+export * from './generate-file-wizard.model';
