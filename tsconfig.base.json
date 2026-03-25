@@ -25,6 +25,7 @@
       "@hcworkspace/building-materials/file-processing/model": [
         "libs/building-materials/file-processing/model/src/index.ts"
       ],
+      "@hcworkspace/building-materials/file-processing/tokens": ["libs/building-materials/file-processing/tokens.ts"],
       "@hcworkspace/building-materials-publications/file-generation/data-access": [
         "libs/building-materials-publications/file-generation/data-access/src/index.ts"
       ],
@@ -778,6 +779,7 @@
       "@hcworkspace/shared/testing/utilities/jest-extensions": ["libs/shared/testing/utilities/jest-extensions"],
       "@hcworkspace/shared/testing/utilities/test-helper": ["libs/shared/testing/utilities/test-helper.ts"],
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
+      "@hcworkspace/shared/user-interface/breadcrumb-data": ["libs/shared/user-interface/breadcrumb-data/src/index.ts"],
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/error-templates": ["libs/shared/user-interface/error-templates/src/index.ts"],
       "@hcworkspace/shared/user-interface/icons": ["libs/shared/user-interface/icons/index.ts"],

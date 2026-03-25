@@ -78,8 +78,7 @@ export class AssemblyDetailsGridColumnDefinition {
     allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
-    minWidth: 130,
-    width: '40%',
+    width: 130,
     allowHiding: false,
   });
 
