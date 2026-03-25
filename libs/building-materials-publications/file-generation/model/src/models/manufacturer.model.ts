@@ -10,5 +10,5 @@ export interface Manufacturer {
   manufacturerUCC: string;
   tscZone: string;
   manufacturerZone: string;
-  issueDate: string;
+  issueDate?: string;
 }
