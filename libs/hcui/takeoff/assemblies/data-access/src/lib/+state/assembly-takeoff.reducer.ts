@@ -28,6 +28,9 @@ export interface AssemblyTakeoffState {
   assemblyCategory: AssemblyCategory | undefined;
   specializedAssemblyDescription: string | undefined;
   assemblyItems: AssemblyItem[] | undefined;
+  previewItems: AssemblyItem[];
+  previewTotalPrice: number;
+  previewTotalLabor: number;
   assemblyCount: number;
   assemblyLength: number;
   assemblyParallelRuns: number;
@@ -44,6 +47,9 @@ export const initialState: AssemblyTakeoffState = {
   assemblyCategory: undefined,
   specializedAssemblyDescription: undefined,
   assemblyItems: undefined,
+  previewItems: [],
+  previewTotalPrice: undefined,
+  previewTotalLabor: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
   assemblyParallelRuns: 1,
@@ -64,6 +70,9 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,
+    previewItems: [],
+    previewTotalPrice: 0,
+    previewTotalLabor: 0,
   })),
   on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => {
     return {
@@ -189,10 +198,7 @@ export const assemblyTakeoffReducer = createReducer(
     item.frequency = action.frequency;
     item.frequencyManuallyChanged = true;
 
-    if (
-      item.calculationBase === CalculationBaseType.Count ||
-      item.calculationBase === CalculationBaseType.Length
-    ) {
+    if (item.calculationBase === CalculationBaseType.Count || item.calculationBase === CalculationBaseType.Length) {
       item.totalQuantity = calculateAssemblyItemTotalQuantity(
         item,
         state.assemblyCount,
@@ -321,6 +327,15 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.specializedAssemblyDescriptionChanged, (state, action) => ({
     ...state,
     specializedAssemblyDescription: action.description,
+  })),
+  on(AssemblyAction.assemblyItemsAddedToPreview, (state) => ({
+    ...state,
+    previewItems: cloneDeep(state.previewItems.concat(state.assemblyItems)),
+  })),
+  on(AssemblyAction.previewPriceAndLaborCalculated, (state, action) => ({
+    ...state,
+    previewTotalPrice: action.totalPrice,
+    previewTotalLabor: action.totalLabor,
   })),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => {
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { description: action.description });

@@ -2,20 +2,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemPreviewGridComponent } from './item-preview-grid.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ItemPreviewGridConfig } from './configuration/item-preview-grid.config';
-import DataSource from 'devextreme/data/data_source';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockModule } from 'ng-mocks';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { signal } from '@angular/core';
 
 describe('ItemPreviewGridComponent', () => {
   let component: ItemPreviewGridComponent;
   let fixture: ComponentFixture<ItemPreviewGridComponent>;
   let getGridOptions: jest.Mock;
   let gridOptionsStub: any;
+  let assemblyFacadeStub: { previewAssemblyItems: ReturnType<typeof signal> };
 
   beforeEach(async () => {
     gridOptionsStub = {
-      columns: [{ dataField: 'description' }],
+      columns: [{ dataField: 'itemDescription' }],
       editing: {},
       scrolling: {},
       selection: {},
@@ -25,6 +27,7 @@ describe('ItemPreviewGridComponent', () => {
     };
 
     getGridOptions = jest.fn(() => gridOptionsStub);
+    assemblyFacadeStub = { previewAssemblyItems: signal([]) };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -37,6 +40,7 @@ describe('ItemPreviewGridComponent', () => {
           },
         }),
       ],
+      providers: [{ provide: AssemblyFacade, useValue: assemblyFacadeStub }],
     })
       .overrideComponent(ItemPreviewGridComponent, {
         remove: {
@@ -65,12 +69,20 @@ describe('ItemPreviewGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize grid options from config and assign a DataSource', () => {
+  it('should initialize grid options from config', () => {
     fixture.detectChanges();
 
     expect(getGridOptions).toHaveBeenCalled();
     expect(component.gridOptions).toBe(gridOptionsStub);
-    expect(component.gridOptions.dataSource).toBeInstanceOf(DataSource);
+  });
+
+  it('should bind dataSource from previewAssemblyItems signal', () => {
+    const previewItems = [{ assemblyItemId: 'item-1' } as any];
+    assemblyFacadeStub.previewAssemblyItems.set(previewItems);
+
+    fixture.detectChanges();
+
+    expect(component.gridOptions.dataSource).toEqual(previewItems);
   });
 
   it('should configure grid behavior and toolbar options on init', () => {
