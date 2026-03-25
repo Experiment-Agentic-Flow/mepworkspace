@@ -99,7 +99,6 @@ export class EstimateItemsClipboard {
                 }
                 
                 this.connectUnassignedItemsToExistingDestEstItems(estimateDest, copySourceWbsHierarchies);
-
                 this.loadDestWbsItemConnections(copySourceWbsHierarchies);
               }
 
@@ -328,8 +327,6 @@ export class EstimateItemsClipboard {
   private getWbsItemsAsDtos(wbsItems: WbsItem[]): WbsItemDto[] {
     const wbsItemDtos : WbsItemDto[] = [];
     wbsItems.forEach(wbsItem => {
-      //estimateDest.wbsItems.add(wbsItem);
-
       const wbsItemDto = new WbsItemDto();
       wbsItemDto.id = wbsItem.id;
       wbsItemDto.code = wbsItem.code;
@@ -379,13 +376,23 @@ export class EstimateItemsClipboard {
         destWh.wbsTypeClient = WbsTypeClients.estimate;
         destWh.isOnline = sourceWh.isOnline;
 
-        destWh.wbsTypes = sourceWh.wbsTypes.map((wt) => { return {id: wt.id, name: wt.name, code: wt.code}});
+        destWh.wbsTypes = sourceWh.wbsTypes.map((wt) => { return { id: Guid.create().toString(), name: wt.name, code: wt.code}});
 
         createWbsHierarchyDtos.push(destWh);
       }
     }
 
     return createWbsHierarchyDtos;
+  }
+
+  private matchSourceAndDestWbsItems(wbsItemSrc: WbsItem, wbsItemDest: WbsItem) {
+    if (wbsItemSrc.code) {
+      return wbsItemSrc.code === wbsItemDest.code;
+    } else if (wbsItemSrc.name) {
+      return !wbsItemDest.code && wbsItemSrc.name === wbsItemDest.name;
+    } 
+
+    return false;
   }
 
   private getDestWbsItemsToCreate(copySourceWbsHierarchies: CopySourceWbsHierarchy[], estimateDest: Estimate): WbsItem[] {
@@ -407,10 +414,11 @@ export class EstimateItemsClipboard {
           const sourceWbsTypeCode = sourceWh.wbsTypes[index].code;
           const wbsItemSrc = estimateItemConnection.estimateItem.wbsItemsByCode[sourceWbsTypeCode]; 
 
-          let wbsItemDst = destWbsType.wbsItems.find((wi) => wbsItemSrc.code && wi.code ? wbsItemSrc.code == wi.code : wbsItemSrc.name == wi.name);
+          let wbsItemDst = destWbsType.wbsItems.find((wi) => this.matchSourceAndDestWbsItems(wbsItemSrc, wi));
+
           if (!wbsItemDst) {
             // if we can't find the wbs item on the destination, check if we already created it for a previous item, to avoid creating duplicates
-            wbsItemDst = createWbsItems.find((wi) => wi.wbsType === destWbsType && ((wbsItemSrc.code && wi.code) ? wbsItemSrc.code == wi.code : wbsItemSrc.name == wi.name));
+            wbsItemDst = createWbsItems.find((wi) => wi.wbsType === destWbsType && this.matchSourceAndDestWbsItems(wbsItemSrc, wi));
           }
 
           if (!wbsItemDst) {
@@ -463,7 +471,7 @@ export class EstimateItemsClipboard {
           const destWbsType = destWh.wbsTypes[index];
           const sourceWbsTypeCode = sourceWh.wbsTypes[index].code;
           const wbsItemSrc = estimateItemConnection.estimateItem.wbsItemsByCode[sourceWbsTypeCode]; 
-          const wbsItemDst = destWbsType.wbsItems.find((wi) => wbsItemSrc.code && wi.code ? wbsItemSrc.code == wi.code : wbsItemSrc.name == wi.name);
+          const wbsItemDst = destWbsType.wbsItems.find((wi) => this.matchSourceAndDestWbsItems(wbsItemSrc, wi));
 
           if (wbsItemDst) {
             estimateItemConnection.connectWbsItems.push(wbsItemDst);
