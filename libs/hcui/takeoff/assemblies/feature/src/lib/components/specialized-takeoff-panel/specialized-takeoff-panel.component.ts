@@ -49,7 +49,10 @@ export class SpecializedTakeoffPanelComponent {
   visible = model<boolean>(true);
   currency = this.estimatesApi.currency;
   currencySymbol = computed(() => {
-    var symbol = Intl.NumberFormat('en', { style: 'currency', currency: this.currency() })
+    const currency = this.currency();
+    if(!currency) return;
+    
+    var symbol = Intl.NumberFormat('en', { style: 'currency', currency })
       .formatToParts()
       .find((part) => part.type === 'currency').value;
     return symbol;
