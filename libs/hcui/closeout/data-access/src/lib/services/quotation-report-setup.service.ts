@@ -70,6 +70,6 @@ export class QuotationReportSetupService extends ReportEmbedSetupService {
   }
 
   override cleanup(): void {
-    this.closeoutFacade.resetQuotationReport();
+    this.closeoutFacade.discardQuotationSnapshot();
   }
 }
