@@ -49,8 +49,6 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
-  showSpace = false;
-
   moreMenuItems: DropdownItem[] = [];  
   validateInputField: TableValidateInputField;
 
