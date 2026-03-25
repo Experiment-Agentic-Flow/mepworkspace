@@ -3,6 +3,9 @@
     "takeoffAssembly": "Bibliothèque d'assemblages",
     "takeoffDesignation": "Désignation de décollage",
     "takeoffSpecialized": "Takeoff Specialized Assembly",
+    "includedItems": "Articles inclus",
+    "footerLabor": "Main d'œuvre (h)",
+    "footerMaterial": "Matériel",
     "priceColumnCaption": "Prix par unité",
     "laborColumnCaption": "Main d'œuvre par unité",
     "parallelRuns": "Runs parallèles",
@@ -26,7 +29,8 @@
       "base": "Base",
       "howMany": "Combien",
       "howOften": "Fréquence",
-      "quantity": "Quantité"
+      "quantity": "Quantité",
+      "price": "Prix"
     },
     "gridColumnTooltips": {
       "base": "Valeur de saisie (longueur ou nombre) sur lequel le calcul de la «quantité» sera basé pour chaque article",
