@@ -5,6 +5,7 @@
     "takeoffSpecialized": "Takeoff Specialized Assembly",
     "priceColumnCaption": "Preis pro Einheit",
     "laborColumnCaption": "Arbeitsleistung pro Einheit",
+    "parallelRuns": "Parallelläufe",
     "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
   },
   "assemblyItems": {
