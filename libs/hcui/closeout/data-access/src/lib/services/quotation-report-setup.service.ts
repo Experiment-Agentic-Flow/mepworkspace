@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ReportEmbedSetupService, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { ReportEmbedSetupService } from '@hcworkspace/hcui/shared/reports/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -12,14 +12,14 @@ import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { CloseoutFacade } from '../+state/closeout.facade';
 import { BreakdownType } from '../models/breakdown';
 
-const QUOTATION_REPORT_ENDPOINT = '/quotation/quotationEmbedConfig';
 /**
  * Concrete ReportEmbedSetupService for the quotation report.
- * NOT providedIn root — provided per-route via app-routing providers[]. 
+ * NOT providedIn root — provided per-route via app-routing providers[].
  */
 @Injectable()
 export class QuotationReportSetupService extends ReportEmbedSetupService {
-  private reportsFacade = inject(ReportsFacade);
+  protected readonly endpoint = '/quotation/quotationEmbedConfig';
+
   private closeoutFacade = inject(CloseoutFacade);
   private estimatesApi = inject(EstimatesApi);
   private mepAuthenticateApi = inject(AuthenticateApi);
@@ -27,11 +27,7 @@ export class QuotationReportSetupService extends ReportEmbedSetupService {
   private translocoService = inject(TranslocoService);
   private route = inject(ActivatedRoute);
 
-  initialize(): void {
-    this.reportsFacade.getReportEmbedConfig(QUOTATION_REPORT_ENDPOINT);
-  }
-
-  readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportsFacade.reportConfiguration$.pipe(
+  readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
     withLatestFrom(this.estimatesApi.selectedEstimate$, this.route.queryParams.pipe(take(1))),
     filter(
       ([config, estimate]) => !!config && !!estimate && this.closeoutFacade.quotationReportFinalPricingTotal() !== null
@@ -68,18 +64,6 @@ export class QuotationReportSetupService extends ReportEmbedSetupService {
       } as IPaginatedReportLoadConfiguration;
     })
   );
-
-  private buildCurrencySymbol(language: string, currency: unknown): string {
-    return (
-      Intl.NumberFormat(language, {
-        style: 'currency',
-        currency: currency.toString(),
-        currencyDisplay: 'narrowSymbol',
-      })
-        .formatToParts()
-        .find((part) => part.type === 'currency')?.value ?? ''
-    );
-  }
 
   private resolveWbsCategory(categoryName: string): string | null {
     return Object.values(BreakdownType).includes(categoryName as BreakdownType) ? categoryName : null;

@@ -60,6 +60,6 @@ export class BidBreakdownGridComponent implements OnInit {
   }
 
   onGenerateReportClick(): void {
-    this.router.navigate(['/report']);
+    this.router.navigate(['/bid-breakdown-report']);
   }
 }
