@@ -6,7 +6,7 @@ import {
   BidBreakdownComponent,
   bidBreakdownBreadcrumbResolver,
 } from '@hcworkspace/hcui/bid-breakdowns/feature';
-import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
+import { estimateCloseoutRoutes, QuotationReportsGuard } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesBreadcrumbResolver,
   AllEstimatesComponent,
@@ -18,7 +18,9 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsBreadcrumbResolver, ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { ReportEmbedSetupService } from '@hcworkspace/hcui/shared/reports/data-access';
+import { QuotationReportSetupService } from '@hcworkspace/hcui/closeout/data-access';
 import {
   DesignationsBreadcrumbResolver,
   MainPageBreadcrumbResolver,
@@ -768,10 +770,13 @@ export const appRoutes: Routes = [
   {
     path: 'quotation',
     component: ReportsComponent,
+    providers: [
+      { provide: ReportEmbedSetupService, useClass: QuotationReportSetupService },
+    ],
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
-      ReportsGuard,
+      QuotationReportsGuard,
     ],
     data: {
       reportsGuard: { redirectTo: 'estimate-closeout/final-pricing' },
