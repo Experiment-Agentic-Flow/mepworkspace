@@ -27,6 +27,7 @@ import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.co
 describe('SpecializedTakeoffPanelComponent', () => {
   type AssemblyFacadeStub = {
     takeoffCommitted: jest.Mock;
+    assemblyItemsAddedToPreview: jest.Mock;
     specializedAssemblyDescription: WritableSignal<string>;
     specializedAssemblyDescriptionChanged: jest.Mock;
   };
@@ -44,6 +45,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
     assemblyFacade = {
       takeoffCommitted: jest.fn(),
+      assemblyItemsAddedToPreview: jest.fn(),
       specializedAssemblyDescription: specializedAssemblyDescriptionSignal,
       specializedAssemblyDescriptionChanged: jest.fn(),
     };
@@ -154,6 +156,29 @@ describe('SpecializedTakeoffPanelComponent', () => {
       fixture.detectChanges();
 
       expect(component.accordionItems[0].title).toBe('Assembly A');
+    });
+
+    it('should use transloco key for accessories accordion title', async () => {
+      await createComponent();
+
+      expect(component.accordionItems[1].title).toBe('assembliesTakeoffFeature.takeoffPanel.accessoriesTitle');
+    });
+
+    it('should use transloco key for wbs accordion title', async () => {
+      await createComponent();
+
+      expect(component.wbsAccordionItems[0].title).toBe('assembliesTakeoffFeature.takeoffPanel.workBreakdownTitle');
+    });
+  });
+
+  describe('onAddBaseAssemblyClicked', () => {
+    it('should add base assembly items and expand the accessories accordion item', async () => {
+      await createComponent();
+
+      component.onAddBaseAssemblyClicked();
+
+      expect(assemblyFacade.assemblyItemsAddedToPreview).toHaveBeenCalledTimes(1);
+      expect(component.accordionSelectedItems).toEqual([component.accordionItems[1]]);
     });
   });
 
