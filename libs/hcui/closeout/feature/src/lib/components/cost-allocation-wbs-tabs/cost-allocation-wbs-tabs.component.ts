@@ -200,12 +200,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       allocatedPercentage = wbsAllocation?.allocatedPercentage ?? 0;
       allocatedCost = wbsAllocation?.allocatedCost ?? 0;
     } else if (selectedAllocations.length > 1) {
-      const percentages = selectedAllocations.map(
-        (ca) => ca.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id)?.allocatedPercentage ?? 0
-      );
-
-      const allSame = percentages.every((p) => p === percentages[0]);
-      allocatedPercentage = allSame ? percentages[0] : null;
+      allocatedPercentage = this.getSharedAllocatedPercentage(selectedAllocations, node.id);
     }
 
     return {
@@ -261,11 +256,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
           allocatedPercentage = wbs.allocatedPercentage ?? 0;
           allocatedCost = wbs.allocatedCost ?? 0;
         } else {
-          const percentages = resolvedAllocations.map(
-            (a) => a.wbsCostAllocations?.find((w) => w.tagId === wbs.tagId)?.allocatedPercentage ?? 0
-          );
-          const allSame = percentages.every((p) => p === percentages[0]);
-          allocatedPercentage = allSame ? percentages[0] : null;
+          allocatedPercentage = this.getSharedAllocatedPercentage(resolvedAllocations, wbs.tagId);
         }
 
         orphanedTagMap.set(wbs.tagId, {
@@ -280,6 +271,14 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     }
 
     return Array.from(orphanedTagMap.values());
+  }
+
+  private getSharedAllocatedPercentage(allocations: CostAllocation[], tagId: string): number | null {
+    const percentages = allocations.map(
+      (allocation) => allocation.wbsCostAllocations?.find((wbs) => wbs.tagId === tagId)?.allocatedPercentage ?? 0
+    );
+
+    return percentages.every((percentage) => percentage === percentages[0]) ? percentages[0] : null;
   }
 
   /**
