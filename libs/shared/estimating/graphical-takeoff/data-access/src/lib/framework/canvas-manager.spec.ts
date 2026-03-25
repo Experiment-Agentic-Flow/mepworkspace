@@ -3085,12 +3085,168 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('addManualAlignImageToCanvas()', () => {
+    let overlayImage: fabric.Image;
+    let activeImage: fabric.Image;
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+
+      overlayImage = Object.assign(new fabric.Image(undefined), {
+        width: 2048,
+        height: 1024,
+        bringToFront: jest.fn().mockName('overlayImage.bringToFront'),
+        setCoords: jest.fn().mockName('overlayImage.setCoords'),
+        calcTransformMatrix: jest.fn().mockName('overlayImage.calcTransformMatrix').mockReturnValue([1, 0, 0, 1, 0, 0]),
+      });
+
+      activeImage = { width: 4032, height: 2880 } as fabric.Image;
+
+      (drawingCompareProcessor.getManualAlignImage as jest.Mock).mockResolvedValue(overlayImage);
+      ActiveCanvas.backgroundCanvas.backgroundImage = activeImage;
+    });
+
+    it('should add the overlay image to the canvas and enable controlsAboveOverlay', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(drawingCompareProcessor.getManualAlignImage).toHaveBeenCalledWith('path/to/image.svg');
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(overlayImage);
+      expect(ActiveCanvas.canvas.controlsAboveOverlay).toBe(true);
+    });
+
+    it('should set canvas texture size using the background image and the overlay image', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([activeImage, overlayImage]);
+    });
+
+    it('should apply the revisedImageBackgroundColor as a color filter on the overlay image', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg', '#012394', '#A10000');
+
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, '#012394');
+    });
+
+    it('should emit the provided originalImageBackgroundColor to the active overlay color subject', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg', '#012394', '#FFFFFF');
+
+      expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBe('#FFFFFF');
+    });
+
+    it('should emit the default overlay color when no originalImageBackgroundColor is provided', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg', '#012394');
+
+      expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBe('#A10000');
+    });
+
+    it('should bring overlay to front, update coords and set it as the active canvas object', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(overlayImage.bringToFront).toHaveBeenCalled();
+      expect(overlayImage.setCoords).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(overlayImage);
+    });
+
+    it('should snapshot the initial transform and store the overlay as the manual align image', async () => {
+      const initialTransform = [1, 0, 0, 1, 100, 200];
+      (overlayImage.calcTransformMatrix as jest.Mock).mockReturnValue(initialTransform);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect((canvasManager as any).manualAlignInitialTransform).toBe(initialTransform);
+      expect((canvasManager as any).manualAlignImage).toBe(overlayImage);
+    });
+
+    it('should trigger calculateCanvasViewPort on the facade', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
+    });
+
+    it('should fit the viewport to the overlay image when it is wider than the background image', async () => {
+      overlayImage.width = 5000;
+      activeImage.width = 4032;
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(overlayImage);
+      expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalledWith(activeImage);
+    });
+
+    it('should fit the viewport to the background image when it is wider than the overlay image', async () => {
+      overlayImage.width = 2048;
+      activeImage.width = 4032;
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(activeImage);
+      expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalledWith(overlayImage);
+    });
+
+    it('should request a canvas render after all operations', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
   describe('removeManualAlignImage()', () => {
     it('should request a render on the canvas', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.removeManualAlignImage();
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should remove and dispose the manual align image when one exists', () => {
+      const manualAlignImage = Object.assign(new fabric.Image(undefined), {
+        dispose: jest.fn().mockName('manualAlignImage.dispose'),
+      });
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignImage = manualAlignImage;
+
+      canvasManager.removeManualAlignImage();
+
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(manualAlignImage);
+      expect(manualAlignImage.dispose).toHaveBeenCalled();
+      expect((canvasManager as any).manualAlignImage).toBeNull();
+    });
+
+    it('should not attempt to remove or dispose when no manual align image exists', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignImage = null;
+
+      canvasManager.removeManualAlignImage();
+
+      expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
+    });
+
+    it('should reset the initial transform to null', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = [1, 0, 0, 1, 100, 200];
+
+      canvasManager.removeManualAlignImage();
+
+      expect((canvasManager as any).manualAlignInitialTransform).toBeNull();
+    });
+
+    it('should emit null to the active overlay color subject', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).activeOverlayColorSubject$.next('#A10000');
+
+      canvasManager.removeManualAlignImage();
+
+      expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBeNull();
     });
   });
 
