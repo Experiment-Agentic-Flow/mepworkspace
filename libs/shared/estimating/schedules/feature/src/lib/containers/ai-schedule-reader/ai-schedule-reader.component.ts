@@ -134,17 +134,11 @@ export class AiScheduleReaderComponent {
   }
 
   onCancelButtonClicked(e) {
-    const selectedDrawing = this.selectedDrawing();
-  
-  if (selectedDrawing?.id) {
-    const drawingId = selectedDrawing.id;
-    
     const pendingIds = this.schedulesFacade.aiSchedulesPending()
-      .filter(s => s.drawingId === drawingId)
       .map(s => s.id);
     
     this.schedulesFacade.createAiDesignationCancelled(this.selectedDrawing()?.id, pendingIds);
-  }
+  
     this.resetReader();
     this.onClosePopUp();
   }

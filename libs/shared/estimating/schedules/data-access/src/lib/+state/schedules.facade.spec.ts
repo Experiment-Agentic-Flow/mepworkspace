@@ -437,7 +437,7 @@ describe('SchedulesFacade', () => {
       subject.createAiDesignationCancelled('drawing-123', ['item-123', 'item-456', 'item-789']);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AiDesignationsActions.createAiDesignationCancelled({ drawingId: 'drawing-123', itemId: ['item-123', 'item-456', 'item-789'] })
+        AiDesignationsActions.createAiDesignationCancelled({ drawingId: 'drawing-123', itemIds: ['item-123', 'item-456', 'item-789'] })
       );
     });
   });
