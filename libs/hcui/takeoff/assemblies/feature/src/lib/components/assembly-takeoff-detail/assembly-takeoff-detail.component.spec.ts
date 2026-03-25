@@ -11,7 +11,7 @@ import {
   SharedEstimatingUserInterfaceContentModule,
 } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
@@ -75,10 +75,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
       ],
     }).overrideComponent(AssemblyTakeoffDetailComponent, {
       remove: {
-        imports: [HcuiTakeoffCoreFeatureModule, SharedEstimatingUserInterfaceContentModule],
+        imports: [HcuiTakeoffCoreFeatureModule, SharedEstimatingUserInterfaceContentModule, ItemDescriptionComponent],
       },
       add: {
-        imports: [MockModule(HcuiTakeoffCoreFeatureModule), MockModule(SharedEstimatingUserInterfaceContentModule)],
+        imports: [MockModule(HcuiTakeoffCoreFeatureModule), MockModule(SharedEstimatingUserInterfaceContentModule), MockComponent(ItemDescriptionComponent)],
       },
     });
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });

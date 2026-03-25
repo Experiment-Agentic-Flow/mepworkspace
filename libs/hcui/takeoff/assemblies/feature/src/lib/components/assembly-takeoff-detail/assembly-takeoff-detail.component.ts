@@ -7,6 +7,7 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule } from '@jsverse/transloco';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Subject, of } from 'rxjs';
@@ -25,6 +26,7 @@ import { DxNumberBoxModule } from 'devextreme-angular';
     TranslocoModule,
     DxNumberBoxModule,
     HcuiTakeoffCoreFeatureModule,
+    ItemDescriptionComponent,
     SharedEstimatingUserInterfaceContentModule,
   ],
   standalone: true,
