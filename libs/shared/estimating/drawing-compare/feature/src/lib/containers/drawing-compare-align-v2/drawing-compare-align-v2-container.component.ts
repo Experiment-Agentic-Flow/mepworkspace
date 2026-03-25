@@ -163,22 +163,24 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
       }
   }
 
-  async configureManualAlignView() {
+  configureManualAlignView() {
     this.canvasManager.removeOverlayImage();
     //stop expression changed error 
     setTimeout(() => (this.isInManualAlignMode = true));
     this.snackbarService.hideAllSnackbars();
     this.drawingCompareMode = DrawingCompareMode.manual;
 
-    setTimeout(async () => {
-      await this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR);
-      this.canvasManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-      await this.canvasManager.addManualAlignImageToCanvas(
-        this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath, 
-        this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-        this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
-      );
-      this.toggleSpinner.emit(false);    
+    setTimeout(() => {
+      this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR).then(() => {
+        this.canvasManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+        this.canvasManager.addManualAlignImageToCanvas(
+          this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath, 
+          this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+          this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
+        ).then(() => {
+          this.toggleSpinner.emit(false);    
+        });
+      });
     }, 1000);
   }
 
