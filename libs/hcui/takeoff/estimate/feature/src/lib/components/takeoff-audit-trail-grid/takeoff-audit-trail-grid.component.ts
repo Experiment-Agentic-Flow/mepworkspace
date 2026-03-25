@@ -141,10 +141,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private environmentInjector = inject(EnvironmentInjector);
   private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
   private readonly userSettingsApi = inject(UserSettingsApi);
-
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
+
 
   @Input() hasGraphicalTakeoff: boolean = false;
   @Output() selectedItemId = new EventEmitter<string>();
