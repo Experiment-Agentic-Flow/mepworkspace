@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, model } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -16,7 +16,7 @@ import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { distinctUntilChanged, filter, map } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -44,19 +44,14 @@ export class SpecializedTakeoffPanelComponent {
   private assemblyFacade = inject(AssemblyFacade);
   private estimatesApi = inject(EstimatesApi);
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
-  private destroyRef = inject(DestroyRef);
-  private initializedForms = new WeakSet<FormGroup>();
 
   visible = model<boolean>(true);
   currency = this.estimatesApi.currency;
   currencySymbol = computed(() => {
-    const currencyCode = this.currency();
-    const formatter = new Intl.NumberFormat('en', {
-      style: 'currency',
-      currency: currencyCode,
-    });
-    const parts = formatter.formatToParts(0);
-    return parts.find((part) => part.type === 'currency')?.value || currencyCode;
+    var symbol = Intl.NumberFormat('en', { style: 'currency', currency: this.currency() })
+      .formatToParts()
+      .find((part) => part.type === 'currency').value;
+    return symbol;
   });
   panelWidth = computed(() => `calc(100% - ${this.navigationApi.sidebarWidth()})`);
   footerLaborValue: number = 0;
@@ -72,11 +67,20 @@ export class SpecializedTakeoffPanelComponent {
   readonly wbsAccordionItems: { title: string }[] = [{ title: 'Work Breakdowns' }];
   readonly wbsAccordionSelectedItems = [this.wbsAccordionItems[0]];
 
+  readonly specializedAssemblyDescriptionControl = new FormControl(
+    this.assemblyFacade.specializedAssemblyDescription() ?? '',
+    [Validators.required]
+  );
+
   constructor() {
+    this.specializedAssemblyDescriptionControl.valueChanges
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((description) => {
+        this.assemblyFacade.specializedAssemblyDescriptionChanged(description);
+      });
+
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
-        filter((takeoff) => !!takeoff?.description),
-        distinctUntilChanged((prev, curr) => prev.id === curr.id),
         map((takeoff) => takeoff.description),
         takeUntilDestroyed()
       )
@@ -86,30 +90,10 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   getSpecializedAssemblyDescriptionControl(form: FormGroup): FormControl {
-    const controlName = this.specializedAssemblyDescriptionControlName;
-    let control = form.get(controlName) as FormControl | null;
-
-    if (!control) {
-      control = new FormControl('', [Validators.required, Validators.minLength(1)]);
-      form.addControl(controlName, control);
+    if (!form.get(this.specializedAssemblyDescriptionControlName)) {
+      form.addControl(this.specializedAssemblyDescriptionControlName, this.specializedAssemblyDescriptionControl);
     }
-
-    const storedDescription = this.assemblyFacade.specializedAssemblyDescription();
-    if (storedDescription && !control.value) {
-      control.setValue(storedDescription, { emitEvent: false });
-    }
-
-    if (!this.initializedForms.has(form)) {
-      this.initializedForms.add(form);
-
-      control.valueChanges
-        .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-        .subscribe((description) => {
-          this.assemblyFacade.specializedAssemblyDescriptionChanged(description);
-        });
-    }
-
-    return control;
+    return this.specializedAssemblyDescriptionControl;
   }
 
   onTakeoffCommitted() {
