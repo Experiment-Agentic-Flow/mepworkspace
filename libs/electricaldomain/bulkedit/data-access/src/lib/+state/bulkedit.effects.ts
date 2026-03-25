@@ -108,4 +108,22 @@ export class BulkEditEffects {
       })
     )
   );
+
+  // Sends the current state of the cablesthat were modified to the batch-apply endpoint.
+  batchApplyCables$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyCables),
+      /**
+       * exhaustMap: Prevent double-click on the Apply button from sending
+       * duplicate requests. Ignore subsequent clicks until the first completes.
+       * Remark: switchMap is the opposite of exhaustMap
+       */
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyCables(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyCablesSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyCablesFailure({ error })))
+        )
+      )
+    )
+  );
 }

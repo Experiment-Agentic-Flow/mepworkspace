@@ -195,7 +195,7 @@ export interface DisplayableCpc {
  */
 export interface BulkEditCableRowOptions {
   cableId: string;
-  stateHash: string;
+  stateHash: string | null;
   options: CableOptions | null;
   loading: boolean;
   error?: string | null;
@@ -243,4 +243,25 @@ export interface BatchUpdateCableResult {
 export interface BatchUpdateCablesResponse {
   results: BatchUpdateCableResult[];
   activeCableOptions: CableOptions | null;
+}
+
+// Response from POST cable/batchapply/{projectId}
+export interface ApplyResponseForMultipleCables {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+  
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by cable ID.
+  warningsByCableId: { [cableId: string]: string[] };
+
+  // Errors keyed by cable ID.
+  errorsByCableId: { [cableId: string]: string[] };
+
+  // Cable IDs that were successfully updated.
+  updatedCableIds: string[];
+
+  // Cable IDs that failed to update.
+  failedCableIds: string[];
 }
