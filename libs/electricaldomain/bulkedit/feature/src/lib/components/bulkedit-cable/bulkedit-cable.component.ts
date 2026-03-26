@@ -226,15 +226,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     // Only get options for individual checkbox clicks (1 row at a time).
     // Note: "Select All" checkbox is skipped to avoid N concurrent API calls.
-    const newlySelected: string[] = (event.currentSelectedRowKeys ?? []) as string[];
-    if (newlySelected.length !== 1) return;
-
-    for (const cableId of newlySelected) {
-      const rowData = this.gridDataSource().find((r) => r.id === cableId);
-      if (rowData) {
-        this.ensureRowOptionsLoaded(cableId, rowData);
-      }
-    }
+    /**
+     * Note: For now it is not required to fetch options on selection change,
+     * because options are fetched on row click/edit which is the main entry point for users to interact with the options.
+     * However, if we want to fetch options on selection change in the future, we can use the following code as a reference:
+     * 
+     * const newlySelected: string[] = (event.currentSelectedRowKeys ?? []) as string[];
+     * if (newlySelected.length !== 1) return;
+     * 
+     * for (const cableId of newlySelected) {
+     *   const rowData = this.gridDataSource().find((r) => r.id === cableId);
+     *   if (rowData) {
+     *     this.ensureRowOptionsLoaded(cableId, rowData);
+     *   }
+     * }
+     */
   }
 
   /**
