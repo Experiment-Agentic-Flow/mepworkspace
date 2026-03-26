@@ -23,13 +23,6 @@
     }
   }
 
-  .dropdown-menu[aria-labelledby='downloadBidBreakdownButton'] {
-    .dropdown-item:focus,
-    .dropdown-item:active {
-      color: $col_neutral_gray_10;
-    }
-  }
-
   #bidBreakdownGrid #noDataInfographic {
     left: 40%;
     top: 45%;

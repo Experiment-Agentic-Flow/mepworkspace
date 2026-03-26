@@ -69,6 +69,7 @@
     "downloadTooltip": "Download bid breakdown",
     "failed": "Failed to download the bid breakdown",
     "exportToExcel": "Export to Excel",
-    "generateReport": "Generate report"
+    "generateReport": "Generate report",
+    "report": "Report"
   }
 }

@@ -22,7 +22,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly hcuiEstimateExportApi = inject(HcuiEstimateExportApi);
-  public readonly closeoutFacade = inject(CloseoutFacade);
+  private readonly closeoutFacade = inject(CloseoutFacade);
 
   isBusy$: Observable<boolean>;
   labor$ = this.closeoutFacade.labor$;

@@ -69,6 +69,7 @@
     "downloadTooltip": "Télécharger la répartition des offres",
     "failed": "Échec du téléchargement de la répartition des offres",
     "exportToExcel": "Exporter vers Excel",
-    "generateReport": "Générer un rapport"
+    "generateReport": "Générer un rapport",
+    "report": "Rapport"
   }
 }

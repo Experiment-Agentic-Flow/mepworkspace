@@ -41,10 +41,10 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
   private readonly reportFacade = inject(ReportsFacade);
-  private mepAuthenticateApi = inject(AuthenticateApi);
-  private applicationSettingsApi = inject(ApplicationSettingsApi);
-  private router = inject(Router);
-  private setupService = inject(ReportEmbedSetupService);
+  private readonly mepAuthenticateApi = inject(AuthenticateApi);
+  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly router = inject(Router);
+  private readonly setupService = inject(ReportEmbedSetupService);
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
     embedUrl: '',
