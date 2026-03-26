@@ -14,15 +14,30 @@ export class FileProcessingEffects {
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.uploadFile),
-      switchMap(({ file }) => {
+      switchMap(({ file, metadata }) => {
         const formData = new FormData();
         formData.append('Attachment', file);
+        formData.append('ManufacturerId', metadata.manufacturerId);
+        if (metadata.priceEffectiveAt) {
+          formData.append('PriceEffectiveAt', metadata.priceEffectiveAt);
+        }
+        if (metadata.currency) {
+          formData.append('Currency', metadata.currency);
+        }
+        metadata.countries.forEach((c) => formData.append('Countries', c));
+
         return this.filesService.fileUpload(formData).pipe(
           takeUntil(this.actions$.pipe(ofType(FileProcessingActions.cancelUpload))),
-          map((response) => FileProcessingActions.uploadFileSuccess({ response })),
-          catchError((error) =>
-            of(FileProcessingActions.uploadFileFailure({ error: error?.message ?? 'Upload failed' }))
-          )
+          switchMap((response) =>
+            of(FileProcessingActions.uploadFileSuccess({ response }), FileProcessingActions.getFiles())
+          ),
+          catchError((error) => {
+            let errorMessage = 'Upload failed';
+            if (error?.status === 409) {
+              errorMessage = 'Failed to upload the file. \nFile already exist.';
+            }
+            return of(FileProcessingActions.uploadFileFailure({ error: errorMessage }));
+          })
         );
       })
     )
@@ -66,10 +81,7 @@ export class FileProcessingEffects {
       switchMap(({ fileId, metadata }) =>
         this.filesService.saveFileMetadata(fileId, metadata).pipe(
           switchMap((response) =>
-            of(
-              FileProcessingActions.saveFileMetadataSuccess({ response }),
-              FileProcessingActions.getFiles()
-            )
+            of(FileProcessingActions.saveFileMetadataSuccess({ response }), FileProcessingActions.getFiles())
           ),
           catchError((error) =>
             of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
