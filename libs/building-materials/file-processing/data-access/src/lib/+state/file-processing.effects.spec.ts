@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Action } from '@ngrx/store';
-import { firstValueFrom, of, Subject, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, take, throwError, toArray } from 'rxjs';
 
 import { FileProcessingEffects } from './file-processing.effects';
 import { FilesService } from '../services/files/files.service';
@@ -64,15 +64,18 @@ describe('FileProcessingEffects', () => {
       currency: 'USD',
     };
 
-    it('should dispatch uploadFileSuccess with the service response', async () => {
+    it('should dispatch uploadFileSuccess and getFiles when upload succeeds', async () => {
       const response = { fileId: 'abc-123' } as FileJob;
       filesService.fileUpload.mockReturnValue(of(response));
 
-      const resultPromise = firstValueFrom(effects.uploadFile$);
+      const resultsPromise = firstValueFrom(effects.uploadFile$.pipe(take(2), toArray()));
       actions$.next(FileProcessingActions.uploadFile({ file, metadata }));
-      const result = await resultPromise;
+      const results = await resultsPromise;
 
-      expect(result).toEqual(FileProcessingActions.uploadFileSuccess({ response }));
+      expect(results).toEqual([
+        FileProcessingActions.uploadFileSuccess({ response }),
+        FileProcessingActions.getFiles(),
+      ]);
       expect(filesService.fileUpload).toHaveBeenCalledWith(expect.any(FormData));
     });
 
