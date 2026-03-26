@@ -5,7 +5,7 @@ import * as DrawingCompareActions from './drawing-compare.actions';
 import { DrawingComparePartialState } from './drawing-compare.reducer';
 import * as DrawingCompareSelectors from './drawing-compare.selectors';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -57,6 +57,10 @@ export class DrawingCompareFacade {
     this.store.dispatch(DrawingCompareActions.cancelManualAlignment());
   }
 
+  completeManualAlignment(matrix: TransformMatrix) {
+    this.store.dispatch(DrawingCompareActions.manualAlignComplete({ matrix }));
+  }
+
   realignDrawingActivated(realignDrawingOverlay: DrawingOverlay) {
     this.store.dispatch(DrawingCompareActions.realignDrawingActivated({ realignDrawingOverlay }));
   }
@@ -77,8 +81,8 @@ export class DrawingCompareFacade {
     this.store.dispatch(DrawingCompareActions.setDrawingCompareMode({ isActive }));
   }
 
-  manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {
-    this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings(points));
+  manuallyAlignDrawings(drawingPoints: Array<{ key: string; value: number }>) {
+    this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings({drawingPoints}));
   }
 
   automaticallyAlignDrawings(
@@ -90,7 +94,7 @@ export class DrawingCompareFacade {
     rotation: number = 0
   ) {
     this.store.dispatch(
-      DrawingCompareActions.automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix, rotation)
+      DrawingCompareActions.automaticallyAlignDrawings({image1Url, image2Url, features, percent, baseMatrix, rotation})
     );
   }
 

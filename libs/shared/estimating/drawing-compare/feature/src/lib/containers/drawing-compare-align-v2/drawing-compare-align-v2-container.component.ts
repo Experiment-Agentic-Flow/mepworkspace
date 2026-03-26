@@ -88,12 +88,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
         }
-
-        //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
-        if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
-          returnedMatrix.b = -returnedMatrix.b;
-          returnedMatrix.c = -returnedMatrix.c;
-        }
+       
         this.canvasManager.setCanvasBackgroundColor(this.DEFAULT_CANVAS_BACKGROUND_COLOR).then(() => {
           this.canvasManager.setOverlayImage({
             overlayDrawingPath: this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
@@ -240,8 +235,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     }
   }
 
-  onManualAlignComplete() {    
-  }
+ 
 
   onSaveOverlay() {
     this.modalParameters = {
@@ -376,7 +370,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.toggleSpinner.emit(true);
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.removeManualAlignImage();
-    this.resetManualAlignValues();
+    this.isInManualAlignMode = false;
+    
     this.drawingCompareFacade.cancelManualAlignment();
 
     if (this.drawingCompareConfig()?.realignMode) {
@@ -388,8 +383,14 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.automaticallyAlignDrawings();
   }
 
-  private resetManualAlignValues() {
+   onManualAlignComplete() {   
+    this.toggleSpinner.emit(true); 
+    const matrix = this.canvasManager.computeManualAlignTransformMatrix();
+  
+    this.canvasManager.removeManualAlignImage(); 
     this.isInManualAlignMode = false;
+
+    this.drawingCompareFacade.completeManualAlignment(matrix);
   }
 
   ngOnDestroy() {

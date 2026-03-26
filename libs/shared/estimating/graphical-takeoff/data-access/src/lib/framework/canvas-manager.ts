@@ -567,6 +567,37 @@ export class CanvasManager {
     await ActiveCanvas.setCanvasBackgroundColor(color);
   }
 
+  /**
+   * Returns a {@link TransformMatrix} describing the net transform (translation,
+   * rotation, scale) applied to {@link img} since it was added via
+   * {@link addManualAlignImageToCanvas}.
+   *
+   * The matrix satisfies:  T_initial * result = T_current
+   * (i.e. result = T_initial⁻¹ * T_current)
+   *
+   * This ordering ensures that when applyTransform multiplies the overlay's
+   * default-position matrix (≈ T_initial) by this delta, the result equals
+   * T_current — placing the overlay exactly where the user left it.
+   *
+   * Returns the identity matrix when no initial snapshot is available.
+   */
+  computeManualAlignTransformMatrix(img?: fabric.Image): TransformMatrix {
+    const identity: TransformMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+    const target = img ?? this.manualAlignImage;
+    if (!this.manualAlignInitialTransform || !target) {
+      return identity;
+    }
+
+    const currentMatrix = target.calcTransformMatrix();
+    const invertedInitial = fabric.util.invertTransform(this.manualAlignInitialTransform as [number, number, number, number, number, number]);
+    const delta = fabric.util.multiplyTransformMatrices(
+      invertedInitial,
+      currentMatrix as [number, number, number, number, number, number]
+    );
+    const [a, b, c, d, tx, ty] = delta;
+    return { a, b, c, d, tx, ty };
+  }
+
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();

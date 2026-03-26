@@ -1,5 +1,5 @@
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 
 
@@ -58,33 +58,38 @@ export const setDrawingCompareMode = createAction(
 
 export const manuallyAlignDrawings = createAction(
   '[Drawing Compare] Manual Align Drawings',
-  (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
+   props<{ drawingPoints: Array<{ key: string; value: number }> }>()
 );
 
 export const manuallyAlignDrawingsSuccess = createAction(
   '[Drawing Compare] Manual Align Drawings Success',
-  (matrix: Array<number>) => ({ matrix })
+  props<{ matrix: Array<number> }>()
 );
 
 export const manuallyAlignDrawingsError = createAction('[Drawing Compare] Manual Align Drawings Error');
 
 export const automaticallyAlignDrawings = createAction(
   '[Drawing Compare] Automatic Align Drawings',
-  (
+  props<{
     image1Url: string,
     image2Url: string,
     features: number,
     percent: number,
-    baseMatrix: string = null,
-    rotation: number = 0
-  ) => ({ image1Url, image2Url, features, percent, baseMatrix, rotation })
+    baseMatrix: string,
+    rotation: number
+  }>()
 );
 
 export const automaticallyAlignDrawingsSuccess = createAction(
   '[Drawing Compare] Automatic Align Drawings Success',
-  (matrix: Array<number>) => ({ matrix })
+  props<{matrix: Array<number>}>()
 );
 
 export const automaticallyAlignDrawingsError = createAction('[Drawing Compare] Automatic Align Drawings Error');
 
 export const resetDrawingCompareMatrix = createAction('[Drawing Compare] Reset Drawing Compare Matrix');
+
+export const manualAlignComplete = createAction(
+  '[Drawing Compare] Manual Align Complete',
+  props<{matrix: TransformMatrix}>()
+);
