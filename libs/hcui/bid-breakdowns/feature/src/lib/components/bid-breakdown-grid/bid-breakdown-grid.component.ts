@@ -10,6 +10,7 @@ import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-confi
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths';
 
 @Component({
   selector: 'mep-bid-breakdown-grid',
@@ -60,6 +61,6 @@ export class BidBreakdownGridComponent implements OnInit {
   }
 
   onGenerateReportClick(): void {
-    this.router.navigate(['/bid-breakdown-report']);
+    this.router.navigate([`/${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`]);
   }
 }

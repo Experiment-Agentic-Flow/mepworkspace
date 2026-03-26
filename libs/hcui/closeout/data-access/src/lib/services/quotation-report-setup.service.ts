@@ -20,12 +20,12 @@ import { BreakdownType } from '../models/breakdown';
 export class QuotationReportSetupService extends ReportEmbedSetupService {
   protected readonly endpoint = '/quotation/quotationEmbedConfig';
 
-  private closeoutFacade = inject(CloseoutFacade);
-  private estimatesApi = inject(EstimatesApi);
-  private mepAuthenticateApi = inject(AuthenticateApi);
-  private applicationSettingsApi = inject(ApplicationSettingsApi);
-  private translocoService = inject(TranslocoService);
-  private route = inject(ActivatedRoute);
+  private readonly closeoutFacade = inject(CloseoutFacade);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly mepAuthenticateApi = inject(AuthenticateApi);
+  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
     withLatestFrom(this.estimatesApi.selectedEstimate$, this.route.queryParams.pipe(take(1))),

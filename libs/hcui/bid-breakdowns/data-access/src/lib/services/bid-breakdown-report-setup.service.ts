@@ -17,10 +17,10 @@ import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
   protected readonly endpoint = '/bidbreakdown/bidBreakdownEmbedConfig';
 
-  private estimatesApi = inject(EstimatesApi);
-  private mepAuthenticateApi = inject(AuthenticateApi);
-  private applicationSettingsApi = inject(ApplicationSettingsApi);
-  private translocoService = inject(TranslocoService);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly mepAuthenticateApi = inject(AuthenticateApi);
+  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly translocoService = inject(TranslocoService);
 
   readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
     withLatestFrom(this.estimatesApi.selectedEstimate$),
