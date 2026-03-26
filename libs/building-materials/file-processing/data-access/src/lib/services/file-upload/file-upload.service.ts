@@ -17,8 +17,8 @@ export class FileUploadService {
 
   private readonly baseUri = inject(CONTENT_BASE_URI);
 
-  fileUpload(formData: FormData): Observable<FileUploadResponse> {
-    return this.httpClient.post<FileUploadResponse>(`${this.baseUri}/Files`, formData);
+  fileUpload(formData: FormData): Observable<FileJob> {
+    return this.httpClient.post<FileJob>(`${this.baseUri}/Files`, formData);
   }
 
   fileDelete(id: string): Observable<void> {
