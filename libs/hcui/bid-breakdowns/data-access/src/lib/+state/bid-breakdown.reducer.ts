@@ -41,9 +41,5 @@ export const bidBreakdownReducer = createReducer(
   on(BidBreakdownActions.selectBidBreakdownDefinition, (state, { bidBreakdownDefinition }) => ({
     ...state,
     selectedBidBreakdownDefinition: bidBreakdownDefinition,
-  })),
-  on(BidBreakdownActions.clearSelectedBidBreakdownDefinition, (state) => ({
-    ...state,
-    selectedBidBreakdownDefinition: null,
   }))
 );
