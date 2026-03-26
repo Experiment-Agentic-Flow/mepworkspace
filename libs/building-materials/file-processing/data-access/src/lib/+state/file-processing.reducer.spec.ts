@@ -101,6 +101,7 @@ describe('FileProcessing Reducer', () => {
         uploadedFileId: null,
         manufacturers: [],
         fileProcessingJobs: null,
+        fileProcessingJob: null,
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -353,6 +354,27 @@ describe('FileProcessing Reducer', () => {
 
       expect(result.fileProcessingJobs).toEqual([]);
       expect(result.error).toBe('Network error');
+    });
+  });
+
+  describe('getFileSuccess', () => {
+    it('should set fileProcessingJob with the returned file', () => {
+      const file = { id: '1' } as any;
+      const action = FileProcessingActions.getFileSuccess({ file });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileProcessingJob).toEqual(file);
+    });
+  });
+
+  describe('getFileFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.getFileFailure({ error: 'Load failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Load failed');
     });
   });
 });

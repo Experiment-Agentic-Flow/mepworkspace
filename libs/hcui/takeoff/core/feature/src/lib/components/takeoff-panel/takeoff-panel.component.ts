@@ -43,7 +43,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   get detailsTemplate() {
-    return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
+    return this.getTemplate('details');
+  }
+
+  get footerTemplate() {
+    return this.getTemplate('footer');
   }
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
@@ -188,5 +192,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private setupTakeoffForm() {
     this.takeoffPanelForm = this.formBuilder.group({});
     this.takeoffPanelForm.addControl('workBreakdowns', new FormGroup({}));
+  }
+
+  private getTemplate(templateName: string) {
+    return this.mepTemplateDirectives?.find((directive) => directive.templateName === templateName);
   }
 }

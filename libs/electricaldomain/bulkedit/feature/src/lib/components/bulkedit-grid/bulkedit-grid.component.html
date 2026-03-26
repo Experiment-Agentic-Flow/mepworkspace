@@ -76,6 +76,11 @@
     [height]="gridOptions().columnChooser?.height ?? 260"
   ></dxo-column-chooser>
 
+  <dxo-load-panel
+    [enabled]="true"
+    [text]="'Loading…'"
+  ></dxo-load-panel>
+
   <ng-content></ng-content>
   </dx-data-grid>
 </div>

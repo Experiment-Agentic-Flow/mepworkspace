@@ -8,8 +8,17 @@ import { AptrinsicService } from '../../../../libs/shared/platform/gainsight/uti
 import { environment } from '../environments/environment';
 import { GainsightAccount, GainsightUser } from '../../../../libs/shared/platform/gainsight/model/src';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { loadMessages } from 'devextreme/localization';
 
 validateDevExtremeLicense();
+
+// DevExtreme messages localization
+loadMessages({
+  en: {
+    // The DevExtreme message shown when a user presses on a drop down and the options are loaded
+    'dxList-pageLoadingText': 'Loading…',
+  },
+});
 
 @Component({
   selector: 'mep-root',

@@ -93,7 +93,7 @@
     ) {
     & > td.editable-cell:not(.dx-focused),
     & > td:not(.dx-focused) {
-      background-color: #faf5df;
+      background-color: table.$tb_common_hover_row_background_color;
     }
   }
 
@@ -132,10 +132,10 @@
   }
   &:hover td,
   &.dx-state-hover td {
-    background-color: #faf5df;
+    background-color: table.$tb_common_hover_row_background_color;
 
     & div.dx-template-wrapper {
-      background-color: #faf5df;
+      background-color: table.$tb_common_hover_row_background_color;
 
       .notification {
         &.amber-notification {
@@ -162,7 +162,7 @@
   & > tr > td,
   & > td,
   & > tr > td {
-    background-color: #faf5df;
+    background-color: table.$tb_common_hover_row_background_color;
   }
 }
 
