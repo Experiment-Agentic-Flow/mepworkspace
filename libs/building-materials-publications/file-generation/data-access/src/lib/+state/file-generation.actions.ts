@@ -1,6 +1,10 @@
 import { createAction, props } from '@ngrx/store';
 import { FileGenerationState } from './file-generation.reducer';
-import { FileGenerationEntity } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  FileGenerationEntity,
+  Manufacturer,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 
 export const fileGenerationInit = createAction('[FileGeneration Page] Init');
 
@@ -16,5 +20,25 @@ export const loadFileGenerationSuccess = createAction(
 );
 export const loadFileGenerationFailure = createAction(
   '[FileGeneration Page] Load FileGeneration Failure',
+  props<{ error: string }>()
+);
+
+export const loadPublicationTypes = createAction('[FileGeneration Page] Load Publication Types');
+export const loadPublicationTypesSuccess = createAction(
+  '[FileGeneration Page] Load Publication Types Success',
+  props<{ publicationTypes: PublicationType[] }>()
+);
+export const loadPublicationTypesFailure = createAction(
+  '[FileGeneration Page] Load Publication Types Failure',
+  props<{ error: string }>()
+);
+
+export const loadManufacturers = createAction('[FileGeneration Page] Load Manufacturers');
+export const loadManufacturersSuccess = createAction(
+  '[FileGeneration Page] Load Manufacturers Success',
+  props<{ manufacturers: Manufacturer[] }>()
+);
+export const loadManufacturersFailure = createAction(
+  '[FileGeneration Page] Load Manufacturers Failure',
   props<{ error: string }>()
 );

@@ -136,6 +136,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       legend: { dataTestId: 'canvasToolLegend' } as ToolbarButtonData,
       toggleAnnotations: { dataTestId: 'canvasToolToggleAnnotations' } as ToolbarButtonData,
       pointText: { dataTestId: 'canvasToolPointText' } as ToolbarButtonData,
+      searchText: { dataTestId: 'canvasToolSearchText' } as ToolbarButtonData,
       crosshair: { dataTestId: 'canvasToolCrosshair' } as ToolbarButtonData,
       polar: { dataTestId: 'canvasToolPolar' } as ToolbarButtonData,
       pathway: { dataTestId: 'canvasToolPathway' } as ToolbarButtonData,
@@ -304,10 +305,26 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should define dataSource for mode toolbar buttons', () => {
     createComponent();
-    expect(component.modeButtonsDataSource).toEqual([
+    expect(component.modeButtonsDataSource()).toEqual([
       toolbarButtonsConfig.legend,
       toolbarButtonsConfig.toggleAnnotations,
       toolbarButtonsConfig.pointText,
+      toolbarButtonsConfig.crosshair,
+      toolbarButtonsConfig.polar,
+    ]);
+  });
+
+  it('should define dataSource for mode toolbar buttons with search text when enabled', () => {
+    jest
+      .spyOn(featureFlagsApi, 'getFlagStatus')
+      .mockImplementation((flag) => signal(flag === 'TruEst_LC_2DCanvas_TextSearch'));
+
+    createComponent();
+    expect(component.modeButtonsDataSource()).toEqual([
+      toolbarButtonsConfig.legend,
+      toolbarButtonsConfig.toggleAnnotations,
+      toolbarButtonsConfig.pointText,
+      toolbarButtonsConfig.searchText,
       toolbarButtonsConfig.crosshair,
       toolbarButtonsConfig.polar,
     ]);

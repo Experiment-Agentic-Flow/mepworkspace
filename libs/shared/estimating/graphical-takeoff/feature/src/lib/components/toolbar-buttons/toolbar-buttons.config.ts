@@ -521,6 +521,20 @@ export class ToolbarButtonsConfig {
     dataProductId: 'togglePointTextToolbarButton',
   };
 
+  readonly searchText: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleSearchText();
+    },
+    isActive$: toObservable(this.sharedGraphicalTakeoffFacade.isSearchTextVisible),
+    isDisabled$: of(false),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText')),
+    icon$: of({ svgSrc: this.assetPath('search-text.svg') }),
+    id: 'canvasToolSearchText',
+    dataTestId: 'canvasToolSearchText',
+    dataProductId: 'toggleSearchTextToolbarButton',
+  };
+
+
   readonly crosshair: ToolbarButtonData = {
     onClick: () => {
       const isCrossHairEnabled = this.sharedUserCompanySettingsApi.canvasSettings().crossHairEnabled;
