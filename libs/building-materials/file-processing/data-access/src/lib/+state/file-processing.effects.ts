@@ -2,14 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
-import { FileUploadService } from '../services/file-upload/file-upload.service';
-import { FileProcessingJobService } from '../services/file-processing-job/file-processing-job.service';
+import { FilesService } from '../services/files/files.service';
+import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
 
 @Injectable()
 export class FileProcessingEffects {
   private actions$ = inject(Actions);
-  private fileUploadService = inject(FileUploadService);
-  private fileProcessingJobService = inject(FileProcessingJobService);
+  private filesService = inject(FilesService);
+  private manufacturersService = inject(ManufacturersService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -17,7 +17,7 @@ export class FileProcessingEffects {
       switchMap(({ file }) => {
         const formData = new FormData();
         formData.append('Attachment', file);
-        return this.fileUploadService.fileUpload(formData).pipe(
+        return this.filesService.fileUpload(formData).pipe(
           takeUntil(this.actions$.pipe(ofType(FileProcessingActions.cancelUpload))),
           map((response) => FileProcessingActions.uploadFileSuccess({ response })),
           catchError((error) =>
@@ -32,7 +32,7 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.deleteFile),
       switchMap(({ id }) =>
-        this.fileUploadService.fileDelete(id).pipe(
+        this.filesService.fileDelete(id).pipe(
           map(() => FileProcessingActions.deleteFileSuccess()),
           catchError((error) =>
             of(FileProcessingActions.deleteFileFailure({ error: error?.message ?? 'Delete failed' }))
@@ -46,7 +46,7 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.loadManufacturers),
       switchMap(({ searchText }) =>
-        this.fileUploadService.getManufacturers(searchText).pipe(
+        this.manufacturersService.getManufacturers(searchText).pipe(
           map((response) => FileProcessingActions.loadManufacturersSuccess({ manufacturers: response.items })),
           catchError((error) =>
             of(
@@ -64,8 +64,13 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.saveFileMetadata),
       switchMap(({ fileId, metadata }) =>
-        this.fileUploadService.saveFileMetadata(fileId, metadata).pipe(
-          map((response) => FileProcessingActions.saveFileMetadataSuccess({ response })),
+        this.filesService.saveFileMetadata(fileId, metadata).pipe(
+          switchMap((response) =>
+            of(
+              FileProcessingActions.saveFileMetadataSuccess({ response }),
+              FileProcessingActions.getFiles()
+            )
+          ),
           catchError((error) =>
             of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
           )
@@ -78,10 +83,24 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.getFiles),
       switchMap(() =>
-        this.fileProcessingJobService.getFiles().pipe(
+        this.filesService.getFiles().pipe(
           map((files) => FileProcessingActions.getFilesSuccess({ files })),
           catchError((error) =>
             of(FileProcessingActions.getFilesFailure({ error: error?.message ?? 'Failed to get files' }))
+          )
+        )
+      )
+    )
+  );
+
+  getFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getFile),
+      switchMap(({ fileId }) =>
+        this.filesService.getFile(fileId).pipe(
+          map((file) => FileProcessingActions.getFileSuccess({ file })),
+          catchError((error) =>
+            of(FileProcessingActions.getFileFailure({ error: error?.message ?? 'Failed to get file' }))
           )
         )
       )

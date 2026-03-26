@@ -123,6 +123,7 @@ describe('FileProcessingFacade', () => {
             uploadedFileId: null,
             manufacturers: [],
             fileProcessingJobs: [],
+            fileProcessingJob: null,
           },
         })
       );
@@ -369,6 +370,15 @@ describe('FileProcessingFacade', () => {
       facade.getFiles();
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFiles());
+    });
+  });
+
+  describe('getFile()', () => {
+    it('should dispatch getFile action with the provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      facade.getFile('file-123');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFile({ fileId: 'file-123' }));
     });
   });
 });
