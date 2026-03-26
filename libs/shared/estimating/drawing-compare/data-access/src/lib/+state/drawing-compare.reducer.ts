@@ -1,7 +1,7 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as DrawingCompareActions from './drawing-compare.actions';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareContext, DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 export const DRAWING_COMPARE_FEATURE_KEY = 'drawingCompare';
@@ -14,6 +14,9 @@ export interface DrawingCompareState {
   drawingCompareConfig: DrawingCompareConfig,
   realignDrawingOverlay: DrawingOverlay,
   manualAlignmentInProgress: boolean;
+  currentDrawingCompareMatrix: TransformMatrix | {};
+  isAutoAlignComplete: boolean;
+  isDrawingAlignError: boolean;
 }
 
 export interface DrawingComparePartialState {
@@ -28,6 +31,9 @@ export const initialDrawingCompareState: DrawingCompareState = {
   drawingCompareConfig: null,
   realignDrawingOverlay: null,
   manualAlignmentInProgress: false,
+  currentDrawingCompareMatrix: null,
+  isAutoAlignComplete: false,
+  isDrawingAlignError: false,
 };
 
 const reducer = createReducer(
@@ -80,6 +86,39 @@ const reducer = createReducer(
   on(DrawingCompareActions.cancelManualAlignment, (state) => ({
     ...state,
     manualAlignmentInProgress: false,
+  })),
+  on(DrawingCompareActions.manuallyAlignDrawingsSuccess, (state, action) => {
+    const [a, b, tx, c, d, ty] = action.matrix;
+    return {
+      ...state,
+      currentDrawingCompareMatrix: { a, b, c, d, tx, ty },
+      isDrawingAlignError: false,
+    };
+  }),
+  on(DrawingCompareActions.automaticallyAlignDrawingsSuccess, (state, action) => {
+    const [a, b, tx, c, d, ty] = action.matrix;
+    return {
+      ...state,
+      currentDrawingCompareMatrix: { a, b: c, c: b, d, tx, ty },
+      isAutoAlignComplete: true,
+      isDrawingAlignError: false,
+    };
+  }),
+  on(DrawingCompareActions.automaticallyAlignDrawingsError, (state) => ({
+    ...state,
+    currentDrawingCompareMatrix: {},
+    isDrawingAlignError: true,
+  })),
+  on(DrawingCompareActions.manuallyAlignDrawingsError, (state) => ({
+    ...state,
+    currentDrawingCompareMatrix: {},
+    isDrawingAlignError: true,
+  })),
+  on(DrawingCompareActions.resetDrawingCompareMatrix, (state) => ({
+    ...state,
+    currentDrawingCompareMatrix: null,
+    isAutoAlignComplete: false,
+    isDrawingAlignError: false,
   })),
 );
 

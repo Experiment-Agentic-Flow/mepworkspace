@@ -23,6 +23,9 @@ export class DrawingCompareFacade {
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
   showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
   manualAlignmentInProgress$ = this.store.select(DrawingCompareSelectors.getManualAlignmentInProgress);
+  drawingCompareMatrix$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMatrix);
+  isAutoAlignComplete$ = this.store.select(DrawingCompareSelectors.getIsAutoAlignComplete);
+  isDrawingAlignError$ = this.store.select(DrawingCompareSelectors.getIsDrawingAlignError);
 
   constructor(private store: Store<DrawingComparePartialState>) {}
 
@@ -72,5 +75,26 @@ export class DrawingCompareFacade {
 
   setDrawingCompareMode(isActive: boolean) {
     this.store.dispatch(DrawingCompareActions.setDrawingCompareMode({ isActive }));
+  }
+
+  manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {
+    this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings(points));
+  }
+
+  automaticallyAlignDrawings(
+    image1Url: string,
+    image2Url: string,
+    features: number,
+    percent: number,
+    baseMatrix: string = null,
+    rotation: number = 0
+  ) {
+    this.store.dispatch(
+      DrawingCompareActions.automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix, rotation)
+    );
+  }
+
+  resetDrawingCompareMatrix() {
+    this.store.dispatch(DrawingCompareActions.resetDrawingCompareMatrix());
   }
 }

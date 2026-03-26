@@ -55,3 +55,36 @@ export const setDrawingCompareMode = createAction(
   '[Drawing Compare] Set Drawing Compare Mode',
   props<{ isActive: boolean }>()
 );
+
+export const manuallyAlignDrawings = createAction(
+  '[Drawing Compare] Manual Align Drawings',
+  (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
+);
+
+export const manuallyAlignDrawingsSuccess = createAction(
+  '[Drawing Compare] Manual Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix })
+);
+
+export const manuallyAlignDrawingsError = createAction('[Drawing Compare] Manual Align Drawings Error');
+
+export const automaticallyAlignDrawings = createAction(
+  '[Drawing Compare] Automatic Align Drawings',
+  (
+    image1Url: string,
+    image2Url: string,
+    features: number,
+    percent: number,
+    baseMatrix: string = null,
+    rotation: number = 0
+  ) => ({ image1Url, image2Url, features, percent, baseMatrix, rotation })
+);
+
+export const automaticallyAlignDrawingsSuccess = createAction(
+  '[Drawing Compare] Automatic Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix })
+);
+
+export const automaticallyAlignDrawingsError = createAction('[Drawing Compare] Automatic Align Drawings Error');
+
+export const resetDrawingCompareMatrix = createAction('[Drawing Compare] Reset Drawing Compare Matrix');
