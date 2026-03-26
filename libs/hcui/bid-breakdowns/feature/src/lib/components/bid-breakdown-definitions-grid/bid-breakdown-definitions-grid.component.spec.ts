@@ -137,7 +137,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
         name: 'Test Item 1',
         groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase',
         roundTotal: 1000,
-        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Labour',
+        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.labour',
         unallocatedCost: 0,
       });
 
@@ -148,14 +148,14 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
         name: 'Test Item 2',
         groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material',
         roundTotal: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding',
-        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material',
+        autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.material',
         unallocatedCost: 0,
       });
 
       // Verify translate was called for each translated field
       expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase');
-      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.Labour');
-      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.labour');
+      expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.material');
       expect(translateSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding');
     });
 
