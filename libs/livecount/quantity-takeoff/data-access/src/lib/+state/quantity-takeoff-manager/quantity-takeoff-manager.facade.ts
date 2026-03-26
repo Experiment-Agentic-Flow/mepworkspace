@@ -19,7 +19,6 @@ export class QuantityTakeoffManagerFacade {
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
-  isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   getPropertyCellDataToReset$ = this.store.select(quantityTakeoffManagerQuery.getPropertyCellDataToReset);
   isPropertyChangesetRemoved$ = this.store.select(quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult);
@@ -84,10 +83,6 @@ export class QuantityTakeoffManagerFacade {
 
   setCurrentGridState(gridState: any) {
     this.store.dispatch(quantityTakeoffManagerAction.setCurrentGridState({ gridState }));
-  }
-
-  setGridEdited(edited: boolean) {
-    this.store.dispatch(quantityTakeoffManagerAction.setGridEdited({ edited }));
   }
 
   set3DObjectsToHighlight(value: Objects3DIdentifier) {

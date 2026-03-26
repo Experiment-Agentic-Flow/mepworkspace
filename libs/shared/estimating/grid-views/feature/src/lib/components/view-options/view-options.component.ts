@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, computed, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -6,7 +6,6 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoModule, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
-import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -33,7 +32,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     discardChanges: 'discard-changes',
     deleteView: 'delete-view',
   };
-  disableSaveAndDiscard: boolean = true;
+  readonly disableSaveAndDiscard = computed(() => !this.gridViewsFacade.isGridEdited());
   disableMenuItem: boolean = true;
   menuItemsShown = false;
   private unsubscribe$ = new Subject<void>();
@@ -44,19 +43,15 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   @Input() disabled = false;
 
   constructor(
-    private stateService: StateService,
-    private mepGridViewsFacade: GridViewsFacade,
+    private gridViewsFacade: GridViewsFacade,
     private dialogService: MepDialogService,
     private translocoService: TranslocoService,
     private toastService: MepToastService
   ) {}
 
-  ngOnInit(): void {
-    this.stateService.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
-      this.disableSaveAndDiscard = !isGridEdited;
-    });
+  ngOnInit(): void {  
 
-    this.mepGridViewsFacade.selectedView$
+    this.gridViewsFacade.selectedView$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((selectedView) => !!selectedView)
@@ -65,13 +60,13 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.currentView = selectedView;
       });
 
-    this.mepGridViewsFacade.deleteMepGridViewSuccessEvent$
+    this.gridViewsFacade.deleteMepGridViewSuccessEvent$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((deletedView) => !!deletedView)
       )
       .subscribe((deletedView) => {
-        this.stateService.setGridEdited(false);
+        this.gridViewsFacade.setGridEdited(false);
 
         const message = this.translocoService.translate('gridViewsFeature.deleteDialog.viewDeleted', {
           viewName: deletedView.name,
@@ -79,12 +74,13 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.toastService.success(message);
       });
 
-    this.mepGridViewsFacade.saveMepGridViewSuccessEvent$
+    this.gridViewsFacade.saveMepGridViewSuccessEvent$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((view) => !view.isDefaultView)
       )
       .subscribe((createdView) => {
+        this.gridViewsFacade.setGridEdited(false);
         const message = this.translocoService.translate('gridViewsFeature.createView.successMessage', {
           viewName: createdView.name,
         });
@@ -93,12 +89,12 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe$.next();
+    this.unsubscribe$.next();   
   }
 
   onItemClick(event: any) {
     if (event.itemData.id === this.optionsIds.saveAs) {
-      this.mepGridViewsFacade.showCreateViewDialog(true);
+      this.gridViewsFacade.showCreateViewDialog(true);
     } else if (event.itemData.id === this.optionsIds.discardChanges) {
       this.showDiscardConfirmationPopup();
     } else if (event.itemData.id === this.optionsIds.saveChanges) {
@@ -132,7 +128,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
     confirmDialog.afterClosed$.subscribe((confirmed) => {
       if (confirmed) {
-        this.stateService.setGridEdited(false);
+        this.gridViewsFacade.setGridEdited(false);
         this.discardViewChanges.emit();
       }
     });
@@ -154,7 +150,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
     confirmDialog.afterClosed$.subscribe((confirmed) => {
       if (confirmed) {
-        this.mepGridViewsFacade.deleteMepGridView(this.currentView.id);
+        this.gridViewsFacade.deleteMepGridView(this.currentView.id);
       }
     });
   }

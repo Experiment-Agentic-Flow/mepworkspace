@@ -22,11 +22,6 @@ export const getCurrentGridState = createSelector(
   (state: QuantityTakeoffManagerState) => state.currentGridState
 );
 
-export const getIsGridEdited = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isGridEdited
-);
-
 export const getObjects3DToHighlight = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.objects3DToBeHighlighted

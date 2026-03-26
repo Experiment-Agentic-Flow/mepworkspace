@@ -18,7 +18,7 @@
       <ng-template ng-label-tmp let-item="item">
         <div class="view-label-container">
           <span id="{{ item.id }}" #viewName class="view-name">{{ item.name }}</span>
-          @if (isGridEdited$ | async) {
+          @if (isGridEdited()) {
             <span id="editedTag" class="edited-tag">
               {{ t('edited') }}
             </span>
@@ -47,7 +47,7 @@
         @if (item$.parent.value.expanded) {
           <div class="option-div">
             <span id="{{ item.id }}" class="view-name" #optionViewName>{{ item.name }} </span>
-            @if ((isGridEdited$ | async) && selectedView.id == item.id) {
+            @if (isGridEdited() && selectedView.id == item.id) {
               <span id="editedTag" class="edited-tag">
                 {{ t('edited') }}
               </span>

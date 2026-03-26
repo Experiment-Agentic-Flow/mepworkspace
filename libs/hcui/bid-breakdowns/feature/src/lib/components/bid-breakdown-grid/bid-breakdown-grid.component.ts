@@ -5,7 +5,6 @@ import { RouterLink } from '@angular/router';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import {
   ManageViewComponent,
-  StateService,
   ViewOptionsComponent,
   ViewSelectorComponent,
 } from '@hcworkspace/shared/estimating/grid-views/feature';
@@ -36,8 +35,7 @@ import { BidBreakdownExportService } from '../../services/bid-breakdown-export.s
   ],
   providers: [
     BidBreakdownGridConfig,
-    BidBreakdownGridColumnDefinition,
-    { provide: StateService, useExisting: GridViewsApi },
+    BidBreakdownGridColumnDefinition
   ],
 })
 export class BidBreakdownGridComponent implements OnInit, AfterViewInit {

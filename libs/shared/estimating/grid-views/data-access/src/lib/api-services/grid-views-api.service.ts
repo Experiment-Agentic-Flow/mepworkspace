@@ -13,16 +13,12 @@ export class GridViewsApiService implements GridViewsApi {
   isApplicationSettingsGroupExists$: Observable<boolean>;
   isGridViewUpdated$: Observable<boolean>;
   selectedView$: Observable<View>;
-
-  private readonly _isGridEdited = signal<boolean>(false);
-  readonly isGridEdited: Signal<boolean> = this._isGridEdited.asReadonly();
-  readonly isGridEdited$: Observable<boolean>;
+  readonly isGridEdited = this.gridViewsFacade.isGridEdited;
 
   public constructor(private readonly gridViewsFacade: GridViewsFacade) {
     this.isApplicationSettingsGroupExists$ = this.gridViewsFacade.isApplicationSettingsGroupExists$;
     this.isGridViewUpdated$ = this.gridViewsFacade.isGridViewUpdated$;
-    this.selectedView$ = this.gridViewsFacade.selectedView$;
-    this.isGridEdited$ = toObservable(this._isGridEdited);
+    this.selectedView$ = this.gridViewsFacade.selectedView$;   
   }
 
   public setDefaultView(defaultView: View) {
@@ -56,6 +52,6 @@ export class GridViewsApiService implements GridViewsApi {
   loadSelectedViewGridConfig = (): Promise<any> => this.gridViewsFacade.loadSelectedViewGridConfig();
 
   setGridEdited(isGridEdited: boolean): void {
-    this._isGridEdited.set(isGridEdited);
+    this.gridViewsFacade.setGridEdited(isGridEdited);
   }
 }
