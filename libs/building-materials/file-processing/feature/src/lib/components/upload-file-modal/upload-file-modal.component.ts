@@ -67,6 +67,7 @@ export class UploadFileModalComponent implements OnInit {
       this.showSuccessMessage(`${res.response.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
       this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
       this.closeModal();
+      this.fileProcessingFacade.getFiles();
     });
   }
 
