@@ -54,7 +54,7 @@ export class BidBreakdownDefinitionsGridComponent {
           ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding')
           : definition.roundTotal,
       autoAllocationMethod: this.translocoService.translate(
-        `bidBreakdownFeature.bidBreakdownDefinitionsGrid.${definition.autoAllocationMethod}`
+        `bidBreakdownFeature.bidBreakdownDefinitionsGrid.${definition.autoAllocationMethod.charAt(0).toLowerCase() + definition.autoAllocationMethod.slice(1)}`
       ),
       unallocatedCost: 0,
     };
