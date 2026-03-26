@@ -64,3 +64,7 @@ export const saveFileMetadataFailure = createAction(
 export const getFiles = createAction('[FileProcessing Page] Get Files');
 export const getFilesSuccess = createAction('[FileProcessing Page] Get Files Success', props<{ files: FileJob[] }>());
 export const getFilesFailure = createAction('[FileProcessing Page] Get Files Failure', props<{ error: string }>());
+
+export const getFile = createAction('[FileProcessing Page] Get File', props<{ fileId: string }>());
+export const getFileSuccess = createAction('[FileProcessing Page] Get File Success', props<{ file: FileJob }>());
+export const getFileFailure = createAction('[FileProcessing Page] Get File Failure', props<{ error: string }>());
