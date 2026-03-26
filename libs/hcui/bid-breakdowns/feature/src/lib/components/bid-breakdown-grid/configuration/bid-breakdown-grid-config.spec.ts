@@ -229,6 +229,18 @@ describe('BidBreakdownGridConfig', () => {
         }
       });
     });
+
+    it('should enable showContextMenu', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.showContextMenu).toBe(true);
+    });
+
+    it('should enable showSortMenuItems', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.showSortMenuItems).toBe(true);
+    });
   });
 
   describe('toolbar items', () => {
@@ -256,9 +268,7 @@ describe('BidBreakdownGridConfig', () => {
       expect(allocateCostButton?.visible).toBe(true);
       expect(allocateCostButton?.templateCssClass).toBe('theme-button-primary-outline');
 
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
-        'bidBreakdownFeature.bidBreakdownGrid.allocateCost'
-      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownGrid.allocateCost');
       expect(mockTranslocoService.translate).toHaveBeenCalledWith(
         'bidBreakdownFeature.bidBreakdownGrid.allocateCostTooltip'
       );

@@ -95,6 +95,7 @@
       "containsTakeoffs": "Contains Takeoffs"
     },
     "validationPercent": "Value must be between 0.000 and 100.000",
+    "validationCostAmount": "Value must be between 0.00 and {{max}}",
     "validationTotalExceeds100": "The total allocation must be 100% or less",
     "clear": "Clear",
     "clearValuesTooltip": "Clear values from selected breakdowns",

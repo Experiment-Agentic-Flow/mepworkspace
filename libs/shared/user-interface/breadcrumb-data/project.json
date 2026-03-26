@@ -1,0 +1,9 @@
+{
+  "name": "shared-user-interface-breadcrumb-data",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/breadcrumb-data/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:model"],
+  "targets": {}
+}
