@@ -49,6 +49,7 @@ namespace MEP.automation.project.Pages
     private By _byProjectName = By.CssSelector("[data-test-field='name']");
     private By _byProjectOwnershipHeader = By.CssSelector("[data-test-header='projectOwnership']");
     private By _byProjectsLink = By.Id("menuProjects");
+    private By _byProjectsRows = By.CssSelector("[data-test-header=\"name\"]");
     private By _byStartDateClear = By.CssSelector("#startDate .dx-icon.dx-icon-clear");
     private By _byStartDateHeader = By.CssSelector("[data-test-header='startDate']");
     private By _byStartDateProjectGrid = By.CssSelector("[data-test-field='startDate']");
@@ -190,6 +191,8 @@ namespace MEP.automation.project.Pages
     public bool IsCreateProjectPopUpDisplayed() => ActionsHelper.IsElementDisplayed(_byPagePopUp);
 
     public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
+
+    public bool IsFirstProjectDisplayed() => ActionsHelper.IsElementVisible(_byProjectsRows, 2000);
 
     public bool IsProjectDisplayedInGrid(string title) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + title + "']"));
 
