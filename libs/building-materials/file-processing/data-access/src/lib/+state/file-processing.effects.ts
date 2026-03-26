@@ -31,7 +31,7 @@ export class FileProcessingEffects {
           map((response) => FileProcessingActions.uploadFileSuccess({ response })),
           catchError((error) => {
             let errorMessage = 'Upload failed';
-            if (error.status === 409) {
+            if (error?.status === 409) {
               errorMessage = 'Failed to upload the file. \nFile already exist.';
             }
             return of(FileProcessingActions.uploadFileFailure({ error: errorMessage }));

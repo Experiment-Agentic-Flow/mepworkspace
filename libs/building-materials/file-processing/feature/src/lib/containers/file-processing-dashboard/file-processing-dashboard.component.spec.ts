@@ -18,7 +18,8 @@ describe('FileProcessingDashboardComponent', () => {
   beforeEach(async () => {
     facade = {
       uploadFileStatus$: new BehaviorSubject(null),
-      saveFileMetadataSuccess$: new Subject<void>(),
+      uploadFileSuccess$: new Subject<void>(),
+      uploadFileError$: new BehaviorSubject<string | null>(null),
       manufacturers$: new BehaviorSubject([]),
       fileProcessingJobs$: new BehaviorSubject<FileJob[]>([]),
       uploadFile: jest.fn(),
@@ -67,9 +68,7 @@ describe('FileProcessingDashboardComponent', () => {
     });
 
     it('should pass refresh callback to sync that calls getFiles', () => {
-      const refreshCallback = statusPollingService.sync.mock.calls.at(-1)?.[1] as
-        | (() => void)
-        | undefined;
+      const refreshCallback = statusPollingService.sync.mock.calls.at(-1)?.[1] as (() => void) | undefined;
 
       expect(refreshCallback).toBeDefined();
 
