@@ -81,7 +81,7 @@ describe('AnnotationStyleInputsComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -216,6 +216,7 @@ describe('AnnotationStyleInputsComponent', () => {
             strokeWidth: 8,
             groupId: 'gid1',
             type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
           },
         ],
       } as AnnotationGroup);
@@ -231,7 +232,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       expect(component.updateAnnotationStyleForm.reset).toHaveBeenCalledWith(
         {
-          angle: null,
+          angle: undefined,
           fontFamily: null,
           fontSize: null,
           fontWeight: null,
@@ -771,6 +772,8 @@ describe('AnnotationStyleInputsComponent', () => {
               opacity: 1,
               strokeWidth: 8,
               groupId: 'gid1',
+              type: AnnotationType.circle,
+              groupType: testCase.groupType,
             },
           ],
         } as AnnotationGroup);
@@ -806,6 +809,7 @@ describe('AnnotationStyleInputsComponent', () => {
               strokeWidth: 8,
               groupId: 'gid1',
               type: AnnotationType.circle,
+              groupType: testCase.groupType as AnnotationGroupType,
             },
           ],
         } as AnnotationGroup);
@@ -831,6 +835,7 @@ describe('AnnotationStyleInputsComponent', () => {
             opacity: 1,
             strokeWidth: 8,
             groupId: 'gid1',
+            groupType: AnnotationGroupType.lengthTakeoff,
           },
         ],
       } as AnnotationGroup);
@@ -862,6 +867,7 @@ describe('AnnotationStyleInputsComponent', () => {
               strokeWidth: 8,
               groupId: 'gid1',
               type: expected ? 'circle' : 'line',
+              groupType: AnnotationGroupType.lengthTakeoff,
             },
           ],
         } as AnnotationGroup);
@@ -893,6 +899,7 @@ describe('AnnotationStyleInputsComponent', () => {
               strokeWidth: 8,
               groupId: 'gid1',
               type: expected ? 'circle' : 'line',
+              groupType: expected ? AnnotationGroupType.lengthTakeoff : AnnotationGroupType.arrow,
             },
           ],
         } as AnnotationGroup);
@@ -926,6 +933,7 @@ describe('AnnotationStyleInputsComponent', () => {
               strokeWidth: 8,
               groupId: 'gid1',
               type: expected ? 'line' : 'circle',
+              groupType: expected ? AnnotationGroupType.dimension : ('unknown' as AnnotationGroupType),
             },
           ],
         } as AnnotationGroup);
@@ -1019,6 +1027,7 @@ describe('AnnotationStyleInputsComponent', () => {
               baseStrokeDashArray: [10, 3],
               groupId: 'gid1',
               type: AnnotationType.line,
+              groupType: testCase.groupType,
             },
           ],
         } as AnnotationGroup);
@@ -1038,7 +1047,7 @@ describe('AnnotationStyleInputsComponent', () => {
   describe('canApplyLinePattern$', () => {
     [true, false].forEach((expected) => {
       it(`should emit (${expected}) if groupType is ${expected ? '' : 'not'} connectedPolygon)`, (done) => {
-        annotationsFacade.selectedAnnotationGroup$ = of({
+        const annotationGroup: AnnotationGroup = {
           annotations: [
             {
               id: 'id_1',
@@ -1049,12 +1058,16 @@ describe('AnnotationStyleInputsComponent', () => {
               baseStrokeDashArray: [10, 3],
               groupId: 'gid1',
               type: 'line',
+              groupType: expected ? AnnotationGroupType.polygon : ('unknown' as AnnotationGroupType),
             },
           ],
-        } as AnnotationGroup);
+        } as AnnotationGroup;
+
+        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+
         annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
         annotationsFacade.annotationGroupType$ = of(
-          expected ? AnnotationGroupType.rectangle : ('unknown' as AnnotationGroupType)
+          expected ? AnnotationGroupType.polygon : ('unknown' as AnnotationGroupType)
         );
 
         createComponent();

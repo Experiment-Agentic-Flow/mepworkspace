@@ -1,6 +1,6 @@
 import { Route } from '@angular/router';
 import { FileProcessingDashboardComponent } from './containers/file-processing-dashboard/file-processing-dashboard.component';
-import { FileProcessingHeaderComponent } from './components/file-processing-header/file-processing-header.component';
+import { FileProcessingStepHeaderComponent } from './components/file-processing-step-header/file-processing-step-header.component';
 import { MappingStepComponent } from './components/mapping-step/mapping-step.component';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -27,7 +27,7 @@ export const fileProcessingRoutes: Route[] = [
       { path: 'dashboard', component: FileProcessingDashboardComponent },
       {
         path: ':fileId',
-        component: FileProcessingHeaderComponent,
+        component: FileProcessingStepHeaderComponent,
         children: [
           {
             path: '',

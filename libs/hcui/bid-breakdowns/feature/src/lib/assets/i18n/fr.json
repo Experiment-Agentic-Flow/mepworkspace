@@ -13,7 +13,9 @@
     "Material": "Matériel",
     "Labor": "Main-d'œuvre",
     "WorkBreakdown2": "Système",
-    "UnitPrice": "Prix unitaire"
+    "UnitPrice": "Prix unitaire",
+    "noDataTitle": "Pas de répartitions des offres",
+    "noDataMessage": "Actuellement, les répartitions des offres ne sont pas prises en charge dans cette offre."
   },
   "bidBreakdownGrid": {
     "noDataTitle": "Pas de données sur la répartition des offres",
