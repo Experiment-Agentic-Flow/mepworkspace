@@ -48,6 +48,11 @@ export const getHasUnsavedChanges = createSelector(getAssemblyTakeoffState, (sta
   );
 });
 
+export const getSpecializedAssemblyDescription = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.specializedAssemblyDescription
+);
+
 export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
   var result =
     !!state.assemblyChanges &&
