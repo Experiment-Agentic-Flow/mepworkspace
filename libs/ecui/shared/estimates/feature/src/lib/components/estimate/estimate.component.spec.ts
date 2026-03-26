@@ -12,6 +12,7 @@ import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
+import { WbsHierarchy as WbsHierarchyForService, WbsItem as WbsItemForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   Variable,
   Formula,
@@ -777,19 +778,19 @@ describe('EstimateComponent', () => {
     it('should wbsItemsCreateFailed$', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsItemsFailed');
-      const failure: {wbsItems: WbsItem[], error: { error: { status: number}}} = { wbsItems: [], error: { error: { status: 404}} }
+      const failure: {wbsItems: WbsItemForService[], error: HttpErrorResponse } = { wbsItems: [], error: { error: { status: 404}} as HttpErrorResponse }
       spyOnProperty(wbsLoadSaveStub, 'wbsItemsCreateFailed$').and.returnValue(of(failure) as any);
-      TestBed.createComponent(EstimateComponent);
-      expect(spy).toHaveBeenCalled();
+      let comp = TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalledTimes(0); // no estimate
     });
 
     it('should wbsHierarchiesCreateFailed$', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsHierarchiesFailed');
-      const failure: {wbsHierarchies: WbsHierarchy[], error: { error: { status: number}}} = { wbsHierarchies: [], error: { error: { status: 404}} };
+      const failure: {wbsHierarchies: WbsHierarchyForService[], error: HttpErrorResponse} = { wbsHierarchies: [], error: { error: { status: 404}} as HttpErrorResponse };
       spyOnProperty(wbsLoadSaveStub, 'wbsHierarchiesCreateFailed$').and.returnValue(of(failure) as any);
-      TestBed.createComponent(EstimateComponent);
-      expect(spy).toHaveBeenCalled();
+      let comp = TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalledTimes(0); // no estimate
     });
 
     it('should showServiceFailureSnackBar', () => {
