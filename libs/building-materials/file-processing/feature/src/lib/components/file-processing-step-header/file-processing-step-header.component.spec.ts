@@ -118,6 +118,14 @@ describe('FileProcessingStepHeaderComponent', () => {
 		expect(component.isRequiredFieldsPopupOpen()).toBe(false);
 	});
 
+	it('should navigate to dashboard on cancel', () => {
+		router.navigate.mockClear();
+
+		component.onCancel();
+
+		expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
+	});
+
 	it('should show and hide popup on wrapper mouseenter and mouseleave', () => {
 		const host = fixture.nativeElement as HTMLElement;
 		const requiredFieldsWrapper = host.querySelector('.required-fields-wrapper') as HTMLDivElement;
