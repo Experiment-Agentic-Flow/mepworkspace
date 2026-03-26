@@ -8,6 +8,8 @@ import {
   AfterViewChecked,
   OnChanges,
   OnInit,
+  inject,
+  Signal,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LibraryData as LibraryDataVM, LibraryDataDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -39,7 +41,7 @@ import {
 import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { FieldUtils, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { Subject, takeUntil } from 'rxjs';
+import { FeatureFlags } from '../../../feature-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 enum ModalOps {
@@ -86,9 +88,11 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
   nameBackUp = '';
 
   private updating = false;
-  private unsubscribe = new Subject<void>();
 
-  enableCostCenters = false;
+  featureFlagsApi = inject(FeatureFlagsApi);
+  enableCostCenters: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.Twine_CostCenters
+  );
 
   get hasCostCenters() {
     return this.library && this.library.costCenters && this.library.costCenters.length > 0;
@@ -115,21 +119,12 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     private titleBarService: TitleBarService,      
     private readonly _snackbarService: SnackbarService,
     private router: Router,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
 
     this.centerName.validatorKey = () => this.validateCenterNameKey(this.centerName);
     this.centerName.validatorBlur = () => this.validateCenterRenameBlur();
-
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-        if (flagLoaded && data != undefined) {
-          this.enableCostCenters = data.Twine_CostCenters ?? false;
-        }
-      });
-    });
   }
 
   public translate(key: string, params?: HashMap): string {
