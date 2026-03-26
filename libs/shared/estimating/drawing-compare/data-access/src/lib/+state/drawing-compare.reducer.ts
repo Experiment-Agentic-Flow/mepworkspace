@@ -95,6 +95,15 @@ const reducer = createReducer(
       isDrawingAlignError: false,
     };
   }),
+  on(DrawingCompareActions.manualAlignComplete, (state, action) => {
+    return {
+      ...state,
+      currentDrawingCompareMatrix: action.matrix,
+      isAutoAlignComplete: true,
+      isDrawingAlignError: false,
+      manualAlignmentInProgress: false,
+    };
+  }),
   on(DrawingCompareActions.automaticallyAlignDrawingsSuccess, (state, action) => {
     const [a, b, tx, c, d, ty] = action.matrix;
     return {
