@@ -1,9 +1,16 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+.bid-breakdown-grid-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 #bidBreakdownGrid {
   width: 100%;
   overflow: auto;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
 
   .dx-scrollable-content {
     padding-bottom: 0 !important;
@@ -14,6 +21,26 @@
   #downloadBidBreakdown {
     display: flex;
     align-items: center;
+  }
+
+  #selectView,
+  #viewMenus {
+    display: flex;
+    align-items: center;
+  }
+
+  .ng-select.ng-select-single .ng-select-container {
+    height: 30px;
+    min-height: 26px;
+    width: 200px;
+  }
+
+  .ng-select .ng-dropdown-panel {
+    width: 292px;
+    border-radius: 2px;
+    border: 1px solid var(--neutral-gray-2, #b7b9c3);
+    background: var(--neutral-white, #fff);
+    box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.3);
   }
 
   #bidBreakdownGrid #noDataInfographic {

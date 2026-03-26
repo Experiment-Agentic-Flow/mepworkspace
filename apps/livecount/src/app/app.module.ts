@@ -10,11 +10,14 @@ import {
   StateService as JobsFeatureStateServiceInterface,
   LivecountJobsFeatureModule,
 } from '@hcworkspace/livecount/jobs/feature';
-import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import {
-  LivecountMepGridViewsFeatureModule,
-  StateService as LivecountMepGridViewsFeatureStateServiceInterface,
-} from '@hcworkspace/livecount/mep-grid-views/feature';
+  SharedEstimatingGridViewsDataAccessModule,
+  GRID_VIEWS_CONFIG,
+} from '@hcworkspace/shared/estimating/grid-views/data-access';
+import {
+  SharedEstimatingGridViewsFeatureModule,
+  StateService as GridViewsFeatureStateServiceInterface,
+} from '@hcworkspace/shared/estimating/grid-views/feature';
 import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import {
@@ -236,8 +239,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
     QuantityTakeoffFeatureModule,
     ConnectViewerFeatureModule.forRoot(connectViewerConfig),
     SharedPlatformApplicationSettingsGroupDataAccessModule,
-    LivecountMepGridViewsDataAccessModule,
-    LivecountMepGridViewsFeatureModule,
+    SharedEstimatingGridViewsDataAccessModule,
+    SharedEstimatingGridViewsFeatureModule,
     ConnectionInterruptedComponent,
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
@@ -426,7 +429,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
-    { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
+    { provide: GridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
+    { provide: GRID_VIEWS_CONFIG, useValue: { saveScope: 'estimate' } },
   ],
   bootstrap: [AppComponent],
 })
