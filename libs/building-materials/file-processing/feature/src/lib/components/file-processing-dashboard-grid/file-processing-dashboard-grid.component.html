@@ -49,10 +49,10 @@
       />
     </dxo-summary>
 
-    <dxi-column caption="Job No" dataField="fileNo" [minWidth]="80" />
+    <dxi-column alignment="left" caption="Job No" dataField="fileNo" [minWidth]="80" />
     <dxi-column caption="File Name" dataField="fileName" />
     <dxi-column caption="Manufacturer" dataField="manufacturerName" />
-    <dxi-column caption="UCC" dataField="manufacturerUccNumber" />
+    <dxi-column alignment="left" caption="UCC" dataField="manufacturerUccNumber" />
     <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" />
     <div *dxTemplate="let cell of 'statusTemplate'">
       <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')" [id]="'file-name-' + cell.data.fileId">
