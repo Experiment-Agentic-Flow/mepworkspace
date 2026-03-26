@@ -16,6 +16,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   loaded: boolean;
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
+  uploadFileError: string | null;
   uploadedFileId: string | null;
   manufacturers: Manufacturer[];
   fileProcessingJobs: FileJob[] | null;
@@ -30,6 +31,7 @@ export const fileProcessingAdapter: EntityAdapter<FileProcessingEntity> = create
 export const initialFileProcessingState: FileProcessingState = fileProcessingAdapter.getInitialState({
   loaded: false,
   uploadFileStatus: null,
+  uploadFileError: null,
   uploadedFileId: null,
   manufacturers: [],
   fileProcessingJobs: null,
@@ -57,10 +59,11 @@ const reducer = createReducer(
     uploadFileStatus: UploadFileStatus.Done,
     uploadedFileId: response.fileId,
   })),
-  on(FileProcessingActions.uploadFileFailure, (state) => ({
+  on(FileProcessingActions.uploadFileFailure, (state, { error }) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Failed,
     uploadedFileId: null,
+    uploadFileError: error,
   })),
   on(FileProcessingActions.cancelUpload, (state) => ({
     ...state,
