@@ -28,7 +28,9 @@ export class FileProcessingEffects {
 
         return this.filesService.fileUpload(formData).pipe(
           takeUntil(this.actions$.pipe(ofType(FileProcessingActions.cancelUpload))),
-          map((response) => FileProcessingActions.uploadFileSuccess({ response })),
+          switchMap((response) =>
+            of(FileProcessingActions.uploadFileSuccess({ response }), FileProcessingActions.getFiles())
+          ),
           catchError((error) => {
             let errorMessage = 'Upload failed';
             if (error?.status === 409) {

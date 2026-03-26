@@ -8,7 +8,7 @@ describe('UploadFileModalComponent', () => {
   let component: UploadFileModalComponent;
   let fixture: ComponentFixture<UploadFileModalComponent>;
   let facade: jest.Mocked<
-    Pick<FileProcessingFacade, 'uploadFile' | 'cancelUpload' | 'deleteFile' | 'getManufacturers' | 'getFiles'>
+    Pick<FileProcessingFacade, 'uploadFile' | 'cancelUpload' | 'deleteFile' | 'getManufacturers'>
   >;
   let uploadFileStatus$: BehaviorSubject<UploadFileStatus | null>;
   let uploadFileSuccess$: Subject<{ response: { fileName: string | null } }>;
@@ -32,7 +32,6 @@ describe('UploadFileModalComponent', () => {
       cancelUpload: jest.fn(),
       deleteFile: jest.fn(),
       getManufacturers: jest.fn(),
-      getFiles: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -90,7 +89,6 @@ describe('UploadFileModalComponent', () => {
       expect(component.showFileToast()).toBe(true);
       expect(component.toastInfo()).toEqual({ message: 'report.xlsx  was uploaded.', type: 'success' });
       expect(mockUploadModal.close).toHaveBeenCalled();
-      expect(facade.getFiles).toHaveBeenCalled();
 
       tick(5000);
     }));
@@ -109,7 +107,6 @@ describe('UploadFileModalComponent', () => {
 
       expect(component.showFileToast()).toBe(true);
       expect(component.toastInfo()).toEqual({ message: 'File  was uploaded.', type: 'success' });
-      expect(facade.getFiles).toHaveBeenCalled();
 
       tick(5000);
     }));
