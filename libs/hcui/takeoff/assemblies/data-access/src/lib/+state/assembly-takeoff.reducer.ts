@@ -26,6 +26,7 @@ export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
   assemblyCategory: AssemblyCategory | undefined;
+  specializedAssemblyDescription: string | undefined;
   assemblyItems: AssemblyItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
@@ -41,6 +42,7 @@ export const initialState: AssemblyTakeoffState = {
   contentCatalog: undefined,
   assemblyType: undefined,
   assemblyCategory: undefined,
+  specializedAssemblyDescription: undefined,
   assemblyItems: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
@@ -316,6 +318,10 @@ export const assemblyTakeoffReducer = createReducer(
       isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
     };
   }),
+  on(AssemblyAction.specializedAssemblyDescriptionChanged, (state, action) => ({
+    ...state,
+    specializedAssemblyDescription: action.description,
+  })),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => {
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { description: action.description });
     return {

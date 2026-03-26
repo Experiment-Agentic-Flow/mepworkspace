@@ -6,7 +6,7 @@
       <bulkedit-grid
         [dataSource]="gridDataSource()"
         [gridOptions]="gridOptions"
-        (onRowClick)="onRowClicked($event)"
+        [loading]="gridLoadingMessage()"
         >
       </bulkedit-grid>
     }

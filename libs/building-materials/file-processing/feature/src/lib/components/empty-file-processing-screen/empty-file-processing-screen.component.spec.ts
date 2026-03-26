@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { outputToObservable } from '@angular/core/rxjs-interop';
 import { EmptyFileProcessingScreenComponent } from './empty-file-processing-screen.component';
 
 describe('EmptyFileProcessingScreenComponent', () => {
@@ -17,5 +18,16 @@ describe('EmptyFileProcessingScreenComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('uploadClicked output', () => {
+    it('should emit when uploadClicked is triggered', () => {
+      let emitted = false;
+      outputToObservable(component.uploadClicked).subscribe(() => (emitted = true));
+
+      component.uploadClicked.emit();
+
+      expect(emitted).toBe(true);
+    });
   });
 });
