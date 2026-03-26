@@ -93,7 +93,7 @@
     ) {
     & > td.editable-cell:not(.dx-focused),
     & > td:not(.dx-focused) {
-      background-color: table.$tb_hover_row_background_color;
+      background-color: table.$tb_common_hover_row_background_color;
     }
   }
 
