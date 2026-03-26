@@ -3,6 +3,9 @@
     "takeoffAssembly": "Takeoff Assembly",
     "takeoffDesignation": "Takeoff Designation",
     "takeoffSpecialized": "Takeoff Specialized Assembly",
+    "includedItems": "Included Items",
+    "footerLabor": "Labor (Hrs)",
+    "footerMaterial": "Material",
     "priceColumnCaption": "Price per Unit",
     "laborColumnCaption": "Labor per Unit",
     "parallelRuns": "Parallel Runs",
@@ -26,7 +29,8 @@
       "base": "Base",
       "howMany": "How Many",
       "howOften": "How Often",
-      "quantity": "Quantity"
+      "quantity": "Quantity",
+      "price": "Price"
     },
     "gridColumnTooltips": {
       "base": "Which takeoff value (Length or Count) will the \"Quantity\" calculation be based on for each item",
