@@ -136,12 +136,21 @@ describe('FileProcessingStepHeaderComponent', () => {
     );
   });
 
-  it('should navigate to dashboard on API error', async () => {
+  it('should navigate to dashboard on API error', () => {
     filesService.getFile.mockReturnValue(throwError(() => new Error('Not found')));
     router.navigate.mockClear();
 
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
+  });
+
+  it('should navigate to dashboard on cancel', () => {
+    router.navigate.mockClear();
+
+    component.onCancel();
 
     expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
   });
