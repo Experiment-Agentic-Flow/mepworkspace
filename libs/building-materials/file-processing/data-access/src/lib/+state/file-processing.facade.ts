@@ -52,4 +52,8 @@ export class FileProcessingFacade {
   getFiles(): void {
     this.store.dispatch(FileProcessingActions.getFiles());
   }
+
+  getFile(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getFile({ fileId }));
+  }
 }
