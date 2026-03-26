@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
@@ -22,6 +22,8 @@ export class GridViewsFacade {
     ofType(GridViewsActions.deleteMepGridViewSuccess),
     map(action => action.deletedView)
   );
+  private readonly _isGridEdited = signal(false);
+  readonly isGridEdited: Signal<boolean> = this._isGridEdited.asReadonly();
 
   constructor(private store: Store<GridViewsPartialState>, private readonly actions$: Actions) {}
 
@@ -69,5 +71,9 @@ export class GridViewsFacade {
 
   setDefaultView(defaultView: View){
     this.store.dispatch(GridViewsActions.setDefaultView({ defaultView }));
+  }
+  
+  setGridEdited(isGridEdited: boolean): void {
+    this._isGridEdited.set(isGridEdited);
   }
 }

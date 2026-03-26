@@ -1,7 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ReactiveFormsModule, AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
-import { StateService } from '../../application-services/state.service';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
@@ -33,8 +32,7 @@ export class CreateViewComponent implements OnInit {
 
   constructor(
     public formBuilder: FormBuilder,
-    private mepGridViewsFacade: GridViewsFacade,
-    private stateService: StateService
+    private gridViewsFacade: GridViewsFacade
   ) {}
 
   ngOnInit(): void {
@@ -42,7 +40,7 @@ export class CreateViewComponent implements OnInit {
       name: ['', [Validators.required]],
     });
 
-    this.mepGridViewsFacade.views$
+    this.gridViewsFacade.views$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((views) => views.length > 0)
@@ -62,7 +60,7 @@ export class CreateViewComponent implements OnInit {
   }
 
   onClose() {
-    this.mepGridViewsFacade.showCreateViewDialog(false);
+    this.gridViewsFacade.showCreateViewDialog(false);
   }
 
   onSaveView() {
@@ -77,8 +75,8 @@ export class CreateViewComponent implements OnInit {
       inactiveColumnsInfo: this.inactiveColumnsInfo,
     };
 
-    this.mepGridViewsFacade.saveMepGridView(view);
-    this.mepGridViewsFacade.showCreateViewDialog(false);
-    this.stateService.setGridEdited(false);
+    this.gridViewsFacade.saveMepGridView(view);
+    this.gridViewsFacade.showCreateViewDialog(false);
+    this.gridViewsFacade.setIsGridUpdated(false);   
   }
 }

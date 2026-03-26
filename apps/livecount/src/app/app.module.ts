@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import {
   SharedEstimatingGridViewsFeatureModule,
-  StateService as GridViewsFeatureStateServiceInterface,
+  
 } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
@@ -148,7 +148,6 @@ import { ConnectViewerFeatureStateService } from './module-services/connect-view
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
@@ -429,7 +428,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
-    { provide: GridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
     { provide: GRID_VIEWS_CONFIG, useValue: { saveScope: 'estimate' } },
   ],
   bootstrap: [AppComponent],

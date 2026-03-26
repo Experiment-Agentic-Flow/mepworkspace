@@ -14,9 +14,6 @@ export abstract class GridViewsApi {
   abstract checkApplicationSettingsGroupExists();
   abstract setIsGridUpdated(isUpdated: boolean): void;
   abstract loadSelectedViewGridConfig(): Promise<any>;
-
-  /** Whether the current grid state has unsaved changes relative to the selected view. */
   abstract readonly isGridEdited: Signal<boolean>;
-  abstract readonly isGridEdited$: Observable<boolean>;
   abstract setGridEdited(isGridEdited: boolean): void;
 }
