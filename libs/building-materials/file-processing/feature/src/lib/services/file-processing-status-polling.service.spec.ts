@@ -154,30 +154,7 @@ describe('FileProcessingStatusPollingService', () => {
     expect((service as any).pollingLastSignature.size).toBe(0);
   });
 
-  it('stops polling when active step status leaves Processing', () => {
-    filesService.getFile.mockReturnValue(
-      of(
-        makeJob({
-          steps: [
-            { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed },
-            { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress },
-          ],
-        })
-      )
-    );
-
-    const refreshDashboard = jest.fn();
-    service.sync([makeJob()], refreshDashboard);
-
-    jest.advanceTimersByTime(30_000);
-    expect(refreshDashboard).toHaveBeenCalled();
-
-    const callsAfterFirstTick = filesService.getFile.mock.calls.length;
-    jest.advanceTimersByTime(30_000);
-    expect(filesService.getFile.mock.calls.length).toBe(callsAfterFirstTick);
-  });
-
-  it('stops polling when active step advances to next step', () => {
+  it('keeps polling when another step remains Processing', () => {
     filesService.getFile.mockReturnValue(
       of(
         makeJob({
@@ -186,6 +163,73 @@ describe('FileProcessingStatusPollingService', () => {
             { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed },
             { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
             { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Processing },
+          ],
+        })
+      )
+    );
+
+    const refreshDashboard = jest.fn();
+    service.sync([makeJob()], refreshDashboard);
+
+    jest.advanceTimersByTime(60_000);
+    expect(filesService.getFile).toHaveBeenCalledTimes(2);
+  });
+
+  it('polls when ingestion is active step and ingestion status is InProgress', () => {
+    filesService.getFile.mockReturnValue(
+      of(
+        makeJob({
+          activeStep: FileJobStepName.Ingestion,
+          steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    );
+
+    const refreshDashboard = jest.fn();
+    service.sync(
+      [
+        makeJob({
+          activeStep: FileJobStepName.Ingestion,
+          steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
+        }),
+      ],
+      refreshDashboard
+    );
+
+    jest.advanceTimersByTime(30_000);
+
+    expect(filesService.getFile).toHaveBeenCalledWith('file-1');
+  });
+
+  it('keeps polling when active step advances but a step is still Processing', () => {
+    filesService.getFile.mockReturnValue(
+      of(
+        makeJob({
+          activeStep: FileJobStepName.BusinessRulesConfiguration,
+          steps: [
+            { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed },
+            { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+            { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Processing },
+          ],
+        })
+      )
+    );
+
+    const refreshDashboard = jest.fn();
+    service.sync([makeJob()], refreshDashboard);
+
+    jest.advanceTimersByTime(60_000);
+    expect(filesService.getFile).toHaveBeenCalledTimes(2);
+    expect(refreshDashboard).toHaveBeenCalled();
+  });
+
+  it('stops polling when no step remains Processing and ingestion is not InProgress', () => {
+    filesService.getFile.mockReturnValue(
+      of(
+        makeJob({
+          steps: [
+            { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed },
+            { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress },
           ],
         })
       )
@@ -272,7 +316,7 @@ describe('FileProcessingStatusPollingService', () => {
     expect((service as any).isPollingCandidate(makeJob({ activeStep: null }))).toBe(false);
   });
 
-  it('returns false from isPollingCandidate when active step status is not Processing', () => {
+  it('returns false from isPollingCandidate when active step status is neither Processing nor InProgress', () => {
     expect(
       (service as any).isPollingCandidate(
         makeJob({
@@ -282,8 +326,57 @@ describe('FileProcessingStatusPollingService', () => {
     ).toBe(false);
   });
 
+  it('returns false from isPollingCandidate when no step is Processing and non-ingestion active step is InProgress', () => {
+    expect(
+      (service as any).isPollingCandidate(
+        makeJob({
+          steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    ).toBe(false);
+  });
+
+  it('returns true from isPollingCandidate when any step is Processing', () => {
+    expect(
+      (service as any).isPollingCandidate(
+        makeJob({
+          activeStep: FileJobStepName.BusinessRulesConfiguration,
+          steps: [
+            { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+            { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Processing },
+          ],
+        })
+      )
+    ).toBe(true);
+  });
+
+  it('returns true from isPollingCandidate when ingestion active step status is InProgress', () => {
+    expect(
+      (service as any).isPollingCandidate(
+        makeJob({
+          activeStep: FileJobStepName.Ingestion,
+          steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    ).toBe(true);
+  });
+
   it('returns true from shouldStopPolling when no baseline step is tracked', () => {
     expect((service as any).shouldStopPolling('missing-id', makeJob())).toBe(true);
+  });
+
+  it('returns true from shouldStopPolling when active step changes from baseline', () => {
+    (service as any).pollingBaselineStep.set('file-1', FileJobStepName.Mapping);
+
+    const updatedFile = makeJob({
+      activeStep: FileJobStepName.BusinessRulesConfiguration,
+      steps: [
+        { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+        { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.NotStarted },
+      ],
+    });
+
+    expect((service as any).shouldStopPolling('file-1', updatedFile)).toBe(true);
   });
 
   it('returns false from hasStateChanged when signature is unchanged', () => {

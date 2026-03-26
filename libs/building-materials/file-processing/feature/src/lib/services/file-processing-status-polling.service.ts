@@ -49,7 +49,11 @@ export class FileProcessingStatusPollingService {
       return false;
     }
 
-    return this.getStepStatus(file, file.activeStep) === FileJobStepStatus.Processing;
+    return (
+      this.hasAnyProcessingStep(file) ||
+      (file.activeStep === FileJobStepName.Ingestion &&
+        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.InProgress)
+    );
   }
 
   private ensurePolling(file: FileJob & { activeStep: FileJobStepName }, refreshDashboard: () => void): void {
@@ -98,11 +102,20 @@ export class FileProcessingStatusPollingService {
       return true;
     }
 
+    if (this.hasAnyProcessingStep(updatedFile)) {
+      return false;
+    }
+
     if (updatedFile.activeStep !== baselineStep) {
       return true;
     }
 
-    return this.getStepStatus(updatedFile, baselineStep) !== FileJobStepStatus.Processing;
+    const stepStatus = this.getStepStatus(updatedFile, baselineStep);
+    if (baselineStep === FileJobStepName.Ingestion && stepStatus === FileJobStepStatus.InProgress) {
+      return false;
+    }
+
+    return true;
   }
 
   private stopPolling(fileId: string): void {
@@ -142,5 +155,9 @@ export class FileProcessingStatusPollingService {
 
   private getStepStatus(file: FileJob, stepName: FileJobStepName): FileJobStepStatus | undefined {
     return file.steps.find((step) => step.name === stepName)?.status;
+  }
+
+  private hasAnyProcessingStep(file: FileJob): boolean {
+    return file.steps.some((step) => step.status === FileJobStepStatus.Processing);
   }
 }

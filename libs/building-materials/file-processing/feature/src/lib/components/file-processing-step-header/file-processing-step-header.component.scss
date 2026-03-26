@@ -19,12 +19,13 @@
       gap: 16px;
 
       .file-name {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
         font-size: $font-size-20;
         line-height: 32px;
         color: $col_neutral_gray_8;
+        max-width: 270px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       modus-wc-dropdown-menu.step-dropdown {
@@ -190,6 +191,19 @@
               }
             }
           }
+        }
+      }
+
+      .header-actions {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+
+        ::ng-deep modus-wc-button .modus-wc-btn {
+          height: 40px;
+          min-width: 84px;
+          font-size: $font-size-16;
         }
       }
 
