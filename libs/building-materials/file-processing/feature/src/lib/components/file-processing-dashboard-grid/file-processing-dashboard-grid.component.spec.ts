@@ -86,7 +86,16 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('isOpenDisabled()', () => {
-    it('returns true when active step status is NotStarted', () => {
+    it('returns false only when active step is Mapping with InProgress status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns true when active step is Mapping with NotStarted status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted }],
@@ -95,7 +104,7 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('returns true when active step status is Processing', () => {
+    it('returns true when active step is Mapping with Processing status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
@@ -104,31 +113,40 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('returns false when active step status is not NotStarted/Processing', () => {
+    it('returns true when active step is Mapping with Completed status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
       });
 
-      expect(component.isOpenDisabled(file)).toBe(false);
+      expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('returns false when file has no activeStep', () => {
+    it('returns true when file has no activeStep', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: null,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
       });
 
-      expect(component.isOpenDisabled(file)).toBe(false);
+      expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('returns false when activeStep is not found in steps', () => {
+    it('returns true when activeStep is not Mapping', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns true when activeStep is not found in steps', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.BusinessRulesConfiguration,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
       });
 
-      expect(component.isOpenDisabled(file)).toBe(false);
+      expect(component.isOpenDisabled(file)).toBe(true);
     });
   });
 
