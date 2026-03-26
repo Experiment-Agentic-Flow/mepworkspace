@@ -154,7 +154,7 @@ describe('FileProcessingStatusPollingService', () => {
     expect((service as any).pollingLastSignature.size).toBe(0);
   });
 
-  it('stops polling when active step status leaves Processing', () => {
+  it('stops polling when non-ingestion active step status becomes InProgress', () => {
     filesService.getFile.mockReturnValue(
       of(
         makeJob({
@@ -175,6 +175,32 @@ describe('FileProcessingStatusPollingService', () => {
     const callsAfterFirstTick = filesService.getFile.mock.calls.length;
     jest.advanceTimersByTime(30_000);
     expect(filesService.getFile.mock.calls.length).toBe(callsAfterFirstTick);
+  });
+
+  it('polls when ingestion is active step and ingestion status is InProgress', () => {
+    filesService.getFile.mockReturnValue(
+      of(
+        makeJob({
+          activeStep: FileJobStepName.Ingestion,
+          steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    );
+
+    const refreshDashboard = jest.fn();
+    service.sync(
+      [
+        makeJob({
+          activeStep: FileJobStepName.Ingestion,
+          steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
+        }),
+      ],
+      refreshDashboard
+    );
+
+    jest.advanceTimersByTime(30_000);
+
+    expect(filesService.getFile).toHaveBeenCalledWith('file-1');
   });
 
   it('stops polling when active step advances to next step', () => {
@@ -272,7 +298,7 @@ describe('FileProcessingStatusPollingService', () => {
     expect((service as any).isPollingCandidate(makeJob({ activeStep: null }))).toBe(false);
   });
 
-  it('returns false from isPollingCandidate when active step status is not Processing', () => {
+  it('returns false from isPollingCandidate when active step status is neither Processing nor InProgress', () => {
     expect(
       (service as any).isPollingCandidate(
         makeJob({
@@ -280,6 +306,27 @@ describe('FileProcessingStatusPollingService', () => {
         })
       )
     ).toBe(false);
+  });
+
+  it('returns false from isPollingCandidate when non-ingestion active step status is InProgress', () => {
+    expect(
+      (service as any).isPollingCandidate(
+        makeJob({
+          steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    ).toBe(false);
+  });
+
+  it('returns true from isPollingCandidate when ingestion active step status is InProgress', () => {
+    expect(
+      (service as any).isPollingCandidate(
+        makeJob({
+          activeStep: FileJobStepName.Ingestion,
+          steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
+        })
+      )
+    ).toBe(true);
   });
 
   it('returns true from shouldStopPolling when no baseline step is tracked', () => {
