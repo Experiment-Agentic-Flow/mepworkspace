@@ -37,3 +37,18 @@ export const getManualAlignmentInProgress = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.manualAlignmentInProgress
 );
+
+export const getDrawingCompareMatrix = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.currentDrawingCompareMatrix
+);
+
+export const getIsAutoAlignComplete = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.isAutoAlignComplete
+);
+
+export const getIsDrawingAlignError = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.isDrawingAlignError
+);

@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsConfig } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -56,7 +56,6 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
   constructor(
     private annotationsConfig: AnnotationsConfig,
-    private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private dialogService: MepDialogService,
     private drawingCompareFacade: DrawingCompareFacade,
@@ -67,7 +66,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     private versionDrawingsApi: VersionDrawingsApi,
     public snackbarService: DrawingCompareSnackbarService
   ) {
-    this.annotationsFacade.resetDrawingCompareMatrix();
+    this.drawingCompareFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
@@ -82,8 +81,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
     this.snackbarService.hideAllSnackbars();
 
-    this.annotationsFacade.drawingCompareMatrix$
-      .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.annotationsFacade.isDrawingAlignError$))
+    this.drawingCompareFacade.drawingCompareMatrix$
+      .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.drawingCompareFacade.isDrawingAlignError$))
       .subscribe(([matrix, isDrawingAlignError]) => {
         let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
@@ -193,7 +192,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   }
 
   automaticallyAlignDrawings() {
-    this.annotationsFacade.automaticallyAlignDrawings(
+    this.drawingCompareFacade.automaticallyAlignDrawings(
       this.drawingCompareConfig().originalDrawing.pngPath,
       this.drawingCompareConfig().revisedDrawing.pngPath,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
