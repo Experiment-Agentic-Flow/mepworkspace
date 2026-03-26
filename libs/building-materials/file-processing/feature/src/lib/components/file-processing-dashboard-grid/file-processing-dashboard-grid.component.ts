@@ -5,6 +5,7 @@ import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
   FileJobStatus,
+  FileJobStepName,
   FileJobStepStatus,
   FILE_JOB_STATUS_ICON,
   FILE_JOB_STATUS_LABEL,
@@ -48,14 +49,11 @@ export class FileProcessingDashboardGridComponent {
 
   isOpenDisabled(file: FileJob): boolean {
     if (!file.activeStep) {
-      return false;
+      return true;
     }
 
     const activeStepStatus = file.steps.find((step) => step.name === file.activeStep)?.status;
-    return (
-      activeStepStatus === FileJobStepStatus.NotStarted ||
-      activeStepStatus === FileJobStepStatus.Processing
-    );
+    return !(file.activeStep === FileJobStepName.Mapping && activeStepStatus === FileJobStepStatus.InProgress);
   }
 
   onGroupCellPrepared(event: CellPreparedEvent<FileJob>): void {
