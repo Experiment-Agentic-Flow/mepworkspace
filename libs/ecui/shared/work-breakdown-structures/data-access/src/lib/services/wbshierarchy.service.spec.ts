@@ -76,11 +76,11 @@ describe(WbsHierarchyService.name, () => {
       results = results.concat(result);
     });
 
-    const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbshierarchies/batchaddhierarchies`);
+    const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbshierarchies/batchadd`);
     testRequest.flush([wbsHierarchy1, wbsHierarchy2]);
 
     expect(results.length).toBe(2);
-    expect(testRequest.request.url).toEqual(`${config.wbsURI}/wbshierarchies/batchaddhierarchies`);
+    expect(testRequest.request.url).toEqual(`${config.wbsURI}/wbshierarchies/batchadd`);
   });
 });
 
