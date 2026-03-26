@@ -39,7 +39,7 @@
           [selectedWbsIds]="selectedWbsIds" style="width: 100%" wbsBoxTitle="{{tl('clChipWbs')}}"
         (selectedWbs)="selectedWbsChip($event)"></chip-wbsbox>
       </div>
-      @if (enableCostCenters) {
+      @if (enableCostCenters()) {
         <div class="d-flex flex-row text-input-parent w-100 mt-5"
           [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
           <div class="flex-column" style="padding-left: 5px; cursor: default">
