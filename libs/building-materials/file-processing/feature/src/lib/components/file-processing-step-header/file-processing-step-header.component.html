@@ -4,7 +4,9 @@
   } @else {
     <div class="header">
       <div class="header-top">
-        <span class="file-name">Raw file {{ file()?.fileName }}</span>
+        <modus-wc-tooltip [attr.content]="file()?.fileName ?? ''" position="bottom">
+          <div class="file-name">Raw file {{ file()?.fileName }}</div>
+        </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu
           class="step-dropdown status-content-dropdown"
@@ -81,6 +83,23 @@
             }
           </div>
         </div>
+
+        <div class="header-actions">
+          <modus-wc-button
+            color="tertiary"
+            custom-class="cancel-btn"
+            size="sm"
+            variant="borderless"
+            (click)="onCancel()"
+          >
+            Cancel
+          </modus-wc-button>
+
+          <modus-wc-button color="primary" custom-class="continue-btn" size="sm" disabled>
+            Continue
+            <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
       </div>
 
       <div class="file-metadata">
@@ -88,7 +107,7 @@
         <span>•</span>
         <span>{{ file()?.manufacturerName }}</span>
         <span>•</span>
-        <span>Effective date: {{ file()?.priceEffectiveAt }}</span>
+        <span>Effective date: {{ file()?.priceEffectiveAt | date: 'dd/MM/yy' }}</span>
       </div>
     </div>
 
