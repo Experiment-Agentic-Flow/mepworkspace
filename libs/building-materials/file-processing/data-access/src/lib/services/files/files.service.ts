@@ -1,10 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import {
-  FileJob,
-  FileMetadata,
-  FileUploadResponse,
-} from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, FileMetadata, FileUploadResponse } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 import { Observable } from 'rxjs';
 
@@ -16,8 +12,8 @@ export class FilesService {
 
   private readonly baseUri = inject(CONTENT_BASE_URI);
 
-  fileUpload(formData: FormData): Observable<FileUploadResponse> {
-    return this.httpClient.post<FileUploadResponse>(`${this.baseUri}/Files`, formData);
+  fileUpload(formData: FormData): Observable<FileJob> {
+    return this.httpClient.post<FileJob>(`${this.baseUri}/Files`, formData);
   }
 
   fileDelete(id: string): Observable<void> {
