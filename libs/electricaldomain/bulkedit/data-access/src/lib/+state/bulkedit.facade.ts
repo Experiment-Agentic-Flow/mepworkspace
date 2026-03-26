@@ -25,6 +25,15 @@ export class BulkEditFacade {
   // Row options
   rowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectRowOptions);
 
+  // Batch update
+  batchUpdatingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdating);
+
+  // Batch apply
+  batchApplyingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplying);
+  batchApplyResponseSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponse);
+  batchApplyErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyError);
+  modifiedCableIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedCableIds);
+
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.
@@ -62,5 +71,12 @@ export class BulkEditFacade {
    */
   batchUpdateCables(projectId: string, cables: ViewCable[], patch: ViewCablePatch): void {
     this.store.dispatch(BulkEditActions.batchUpdateCables({ projectId, cables, patch }));
+  }
+
+  /**
+   * Sends all proposed cable states to the batch-apply endpoint.
+   */
+  batchApplyCables(projectId: string, proposedStates: ViewCable[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyCables({ projectId, proposedStates }));
   }
 }

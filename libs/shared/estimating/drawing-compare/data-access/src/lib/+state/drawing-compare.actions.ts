@@ -24,6 +24,14 @@ export const manualAlignStep2 = createAction(
   '[Drawing Compare] Manual Align Step 2'
 );
 
+export const startManualAlignment = createAction(
+  '[Drawing Compare] Start Manual Alignment'
+);
+
+export const cancelManualAlignment = createAction(
+  '[Drawing Compare] Cancel Manual Alignment'
+);
+
 export const realignDrawingActivated = createAction(
   '[Drawing Compare] Realign Drawing Activated',
   props<{ realignDrawingOverlay: DrawingOverlay }>()

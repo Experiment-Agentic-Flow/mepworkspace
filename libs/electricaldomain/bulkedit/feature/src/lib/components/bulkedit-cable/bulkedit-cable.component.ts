@@ -1,12 +1,12 @@
-import { Component, inject, OnInit, computed, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, computed, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access'
+import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService } from '@hcworkspace/electricaldomain/bulkedit/data-access'
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { RowClickEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -19,21 +19,33 @@ import { toObservable } from '@angular/core/rxjs-interop';
   styleUrls: ['./bulkedit-cable.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class BulkEditCableComponent implements OnInit {
+export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly applyService = inject(BulkEditApplyService);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
-  // Currently selected row's cable ID
-  selectedCableId = signal<string | null>(null);
-
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
 
+  /**
+   * True when any background operation (batch update or batch apply)
+   * is in progress. Used to lock the grid and prevent edits.
+   */
+  readonly gridLocked = computed(() =>
+    this.bulkEditFacade.batchUpdatingSignal() || this.bulkEditFacade.batchApplyingSignal()
+  );
+
+  readonly gridLoadingMessage = computed(() => {
+    if (this.bulkEditFacade.batchApplyingSignal()) return 'Applying changes…';
+    if (this.bulkEditFacade.batchUpdatingSignal()) return 'Updating…';
+    return false as const;
+  });
+  
   /**
    * Columns that support multi-edit propagation to other selected rows.
    */
@@ -177,7 +189,9 @@ export class BulkEditCableComponent implements OnInit {
       showScrollbar: 'onHover',
     },
     width: '90%',
+    onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
+    onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
@@ -187,40 +201,104 @@ export class BulkEditCableComponent implements OnInit {
     if (projectId) {
       this.bulkEditFacade.getBulkCables(projectId);
     }
+
+    // Register cable-specific apply handler
+    this.applyService.register(() => this.applyCableChanges());
+  }
+  
+  ngOnDestroy(): void {
+    this.applyService.unregister();
   }
 
+   /**
+   * Fires on every selection changed (e.g. selecting a row via the checkbox from the first column)
+   * 
+   * Note: This is blocked when a update/apply batch operation is in progress.
+   */
   onSelectionChanged(event: any): void {
+    if (this.gridLocked()) {
+      event.cancel = true;
+      return;
+    }
+
     const keys = (event.selectedRowKeys ?? []) as string[];
     this.selectedRowKeys.set(keys);
-  }
 
-  onRowClicked(event: RowClickEvent): void {
-    if (!event.data) return;
+    // Only get options for individual checkbox clicks (1 row at a time).
+    // Note: "Select All" checkbox is skipped to avoid N concurrent API calls.
+    const newlySelected: string[] = (event.currentSelectedRowKeys ?? []) as string[];
+    if (newlySelected.length !== 1) return;
 
-    const cableId = event.data.id as string;
-    const stateHash = this.computeRowStateHash(event.data);
-    const currentState = this.buildViewCableFromRow(event.data);
-
-    this.selectedCableId.set(cableId);
-
-    // Only dispatches an API call if the stateHash differs from the cached one
-    this.bulkEditFacade.getRowCableOptionsWithCurrentState(this.projectId, cableId, stateHash, currentState);
+    for (const cableId of newlySelected) {
+      const rowData = this.gridDataSource().find((r) => r.id === cableId);
+      if (rowData) {
+        this.ensureRowOptionsLoaded(cableId, rowData);
+      }
+    }
   }
 
   /**
-   * Dynamically sets the dropdown dataSource for the cableTypeId column
+   * Fires on every row click.
+   * In cell-edit mode, DevExtreme suppresses onRowClick when clicking editable cells
+   * (the click is consumed by editor activation), so this only fires for non-editable cells.
+   * Editable cells are covered by onEditingStart instead.
+   * 
+   * Note: This is blocked when a update/apply batch operation is in progress.
+   */
+  onRowClick(event: any): void {
+    if (event.rowType !== 'data') return;
+
+    if (this.gridLocked()) {
+      event.cancel = true;
+      return;
+    }
+
+    const cableId = event.data?.id as string;
+    if (!cableId) return;
+
+    this.ensureRowOptionsLoaded(cableId, event.data);
+  }
+
+  /**
+   * Fires whenever a cell enters edit mode — covers all editable columns
+   * (text, number, lookup).
+   * 
+   * Note: This is blocked when a update/apply batch operation is in progress.
+   */
+  onEditingStart(event: any): void {
+    if (this.gridLocked()) {
+      event.cancel = true;
+      return;
+    }
+
+    const cableId = event.data?.id as string;
+    if (!cableId) return;
+
+    this.ensureRowOptionsLoaded(cableId, event.data);
+  }
+
+  /**
+   * Dynamically sets the dropdown dataSource for the cableTypeId/installationMethodId columns
    * when the editor is about to open. This ensures the lookup reflects
    * the options fetched for the specific row being edited.
+   *
+   * Note: ensureRowOptionsLoaded is already called by onEditingStart,
+   * so we don't need to call it again here.
+   * 
+   * Note: This is blocked when a update/apply batch operation is in progress.
    */
   onEditorPreparing(event: EditorPreparingEvent): void {
     if (event.parentType !== 'dataRow') return;
+
+    if (this.gridLocked()) {
+      event.cancel = true;
+      return;
+    }
 
     const cableId = event.row?.data?.id as string;
     if (!cableId) return;
 
     if (event.dataField === 'cableTypeId') {
-      this.ensureRowOptionsLoaded(cableId, event.row?.data);
-
       const currentCableTypeId = event.row?.data?.cableTypeId as number | null;
       const currentDisplayText = this.resolveCableTypeDisplayText(event.row?.data);
 
@@ -234,8 +312,6 @@ export class BulkEditCableComponent implements OnInit {
     }
 
     if (event.dataField === 'installationMethodId') {
-      this.ensureRowOptionsLoaded(cableId, event.row?.data);
-
       const currentInstMethodId = event.row?.data?.installationMethodId as number | null;
       const currentDisplayText = this.resolveInstallationMethodDisplayText(event.row?.data);
 
@@ -536,6 +612,32 @@ export class BulkEditCableComponent implements OnInit {
     } = cable;
 
     return viewCable as ViewCable;
+  }
+
+  /**
+   * Collects all current states of the cables that were modified (as ViewCable[])
+   * and dispatches the batch-apply action to persist changes to the backend.
+   */
+  private applyCableChanges(): void {
+    const projectId = this.projectId;
+    if (!projectId) return;
+
+    const modifiedIds = this.bulkEditFacade.modifiedCableIdsSignal();
+    if (modifiedIds.length === 0) return; // nothing to apply
+
+    const cables = this.bulkCablesSignal();
+
+    // Strip display-only properties to get plain ViewCable[] for the API
+    // Only send cables that were actually modified since the last apply
+    const modifiedIdSet = new Set(modifiedIds);
+    const proposedStates = cables
+      .filter((cable) => cable.id != null && modifiedIdSet.has(cable.id))
+      .map((cable) => this.stripDisplayProperties(cable))
+      .filter((vc): vc is ViewCable => vc !== null);
+
+    if (proposedStates.length === 0) return;
+
+    this.bulkEditFacade.batchApplyCables(projectId, proposedStates);
   }
 
   //

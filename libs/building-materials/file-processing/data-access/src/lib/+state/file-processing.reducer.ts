@@ -20,6 +20,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   uploadedFileId: string | null;
   manufacturers: Manufacturer[];
   fileProcessingJobs: FileJob[] | null;
+  fileProcessingJob: FileJob | null;
 }
 
 export interface FileProcessingPartialState {
@@ -35,6 +36,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   uploadedFileId: null,
   manufacturers: [],
   fileProcessingJobs: null,
+  fileProcessingJob: null,
 });
 
 const reducer = createReducer(
@@ -98,6 +100,15 @@ const reducer = createReducer(
   on(FileProcessingActions.getFilesFailure, (state, { error }) => ({
     ...state,
     fileProcessingJobs: [],
+    error,
+  })),
+
+  on(FileProcessingActions.getFileSuccess, (state, { file }) => ({
+    ...state,
+    fileProcessingJob: file,
+  })),
+  on(FileProcessingActions.getFileFailure, (state, { error }) => ({
+    ...state,
     error,
   }))
 );
