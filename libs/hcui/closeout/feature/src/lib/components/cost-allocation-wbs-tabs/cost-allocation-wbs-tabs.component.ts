@@ -1,5 +1,6 @@
 import {
   Component,
+  TemplateRef,
   ViewChild,
   signal,
   inject,
@@ -9,6 +10,7 @@ import {
   input,
   computed,
   AfterViewInit,
+  OnInit,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -33,6 +35,7 @@ import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { featureScopeName } from '../../transloco.scope';
 
 interface WbsCategoryTab {
   id: string;
@@ -49,8 +52,9 @@ interface WbsCategoryTab {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [CostAllocationWbsGridConfig, CostAllocationWbsGridColumnDefinition],
 })
-export class CostAllocationWbsTabsComponent implements AfterViewInit {
+export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
+  @ViewChild('costAllocationHeaderText', { static: true }) costAllocationHeaderText!: TemplateRef<any>;
   selectedCostAllocations = input<CostAllocation[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
@@ -68,6 +72,59 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   currencySymbol = signal<string>('$');
   gridOptions!: MEPGridOptions;
   isCreateWbsPopupVisible = signal(false);
+
+  // ── Header text ──
+  headerText = computed(() => {
+    const selected = this.selectedCostAllocations();
+    const label = this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.costAllocationHeader`);
+    if (selected.length === 1) {
+      const resolved = this.closeoutFacade.costAllocations().find((a) => a.id === selected[0].id) ?? selected[0];
+      const cost = resolved.cost ?? 0;
+      const symbol = this.currencySymbol();
+      return `${label} (${symbol}${cost.toFixed(2)})`;
+    }
+    return label;
+  });
+
+  // ── Percentage total for the totals row ──
+  percentageTotalDisplay = computed<{ value: number | null; text: string }>(() => {
+    const selected = this.selectedCostAllocations();
+    const activeCategoryId = this.getActiveCategoryId();
+    if (!selected.length || !activeCategoryId) {
+      return { value: 0, text: '0.000%' };
+    }
+
+    const allAllocations = this.closeoutFacade.costAllocations();
+    const resolved = selected.map((s) => allAllocations.find((a) => a.id === s.id) ?? s);
+
+    const sums = resolved.map((ca) =>
+      (ca.wbsCostAllocations ?? [])
+        .filter((wbs) => wbs.categoryId === activeCategoryId)
+        .reduce((acc, wbs) => acc + (wbs.allocatedPercentage ?? 0), 0)
+    );
+
+    const allSame = sums.every((s) => Math.abs(s - sums[0]) < 0.0005);
+    if (selected.length > 1 && !allSame) {
+      const multiText = this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
+      return { value: null, text: multiText };
+    }
+
+    return { value: sums[0], text: `${sums[0].toFixed(3)}%` };
+  });
+
+  // ── Cost total for the totals row (single-cost only) ──
+  costTotalDisplay = computed(() => {
+    const selected = this.selectedCostAllocations();
+    const activeCategoryId = this.getActiveCategoryId();
+    if (selected.length !== 1 || !activeCategoryId) return '';
+
+    const allAllocations = this.closeoutFacade.costAllocations();
+    const resolved = allAllocations.find((a) => a.id === selected[0].id) ?? selected[0];
+    const sum = (resolved.wbsCostAllocations ?? [])
+      .filter((wbs) => wbs.categoryId === activeCategoryId)
+      .reduce((acc, wbs) => acc + (wbs.allocatedCost ?? 0), 0);
+    return `${this.currencySymbol()}${sum.toFixed(2)}`;
+  });
 
   /** Static cache of WBS cost allocations by tree name (populated once). */
   private readonly allWbsTagsByTree = signal(new Map<string, WbsCostAllocation[]>());
@@ -128,7 +185,29 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
       this.selectedCostAllocations,
-      (e) => this.onRowUpdating(e),
+      this.costAllocationHeaderText,
+      {
+        percentageText: () => this.percentageTotalDisplay().text,
+        costText: () => this.costTotalDisplay(),
+      },
+      (e) => this.onRowUpdating(e)
+    );
+  }
+
+  ngOnInit(): void {
+    this.gridOptions = this.gridConfig.getGridOptions(
+      this.wbsCostItems(),
+      () => this.onCreateNewTagClick(),
+      () => this.onClearClick(),
+      (event) => this.onSelectionChanged(event),
+      this.selectedItemKeys,
+      this.selectedCostAllocations,
+      this.costAllocationHeaderText,
+      {
+        percentageText: () => this.percentageTotalDisplay().text,
+        costText: () => this.costTotalDisplay(),
+      },
+      (e) => this.onRowUpdating(e)
     );
   }
 
@@ -288,7 +367,12 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
         this.selectedCostAllocations,
-        (e) => this.onRowUpdating(e),
+        this.costAllocationHeaderText,
+        {
+          percentageText: () => this.percentageTotalDisplay().text,
+          costText: () => this.costTotalDisplay(),
+        },
+        (e) => this.onRowUpdating(e)
       );
     }
   }
@@ -311,7 +395,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     this.isCreateWbsPopupVisible.set(false);
   }
 
-   onClearClick(): void {
+  onClearClick(): void {
     const tagIds = this.selectedItemKeys();
     if (!tagIds || tagIds.length === 0) return;
 
@@ -322,5 +406,15 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     };
 
     this.closeoutFacade.deleteWbsCostAllocation(request);
+  }
+
+  // ── Helper: resolve active tab → tree ID ──
+  private getActiveCategoryId(): string | null {
+    const activeTab = this.activeTabId();
+    if (!activeTab) return null;
+    const tree = this.hcuiEstimatesApi
+      .estimateWbsTreeList()
+      ?.find((t) => this.getWbsDataFieldName(t.name) === activeTab);
+    return tree?.id ?? null;
   }
 }
