@@ -1,22 +1,15 @@
 import { provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';;
-import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { MockService } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownComponent } from './bid-breakdown.component';
 
 describe('BidBreakdownComponent', () => {
   let component: BidBreakdownComponent;
   let fixture: ComponentFixture<BidBreakdownComponent>;
-  let bidBreakdownFacade: BidBreakdownFacade;
 
   beforeEach(async () => {
-    bidBreakdownFacade = MockService(BidBreakdownFacade, {
-      clearSelectedBidBreakdownDefinition: jest.fn(),
-    });
-
     await TestBed.configureTestingModule({
       imports: [BidBreakdownComponent],
-      providers: [provideZoneChangeDetection(), { provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BidBreakdownComponent);
@@ -27,8 +20,7 @@ describe('BidBreakdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should clear selected bid breakdown on canDeactivate', () => {
-    component.canDeactivate();
-    expect(bidBreakdownFacade.clearSelectedBidBreakdownDefinition).toHaveBeenCalledTimes(1);
+  it('should return true on canDeactivate', () => {
+    expect(component.canDeactivate()).toBe(true);
   });
 });

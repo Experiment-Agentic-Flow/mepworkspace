@@ -22,8 +22,4 @@ export class BidBreakdownFacade {
   selectBidBreakdownDefinition(bidBreakdownDefinition: BidBreakdownDefinition): void {
     this.store.dispatch(BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition }));
   }
-
-  clearSelectedBidBreakdownDefinition(): void {
-    this.store.dispatch(BidBreakdownActions.clearSelectedBidBreakdownDefinition());
-  }
 }

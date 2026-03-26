@@ -78,16 +78,4 @@ describe('BidBreakdown Reducer', () => {
       expect(result.bidBreakdownDefinitionsLoaded).toBe(true);
     });
   });
-
-  describe('clearSelectedBidBreakdownDefinition action', () => {
-    it('should clear selectedBidBreakdownDefinition', () => {
-      const stateWithSelection: BidBreakdownState = {
-        ...initialBidBreakdownState,
-        selectedBidBreakdownDefinition: mockBidBreakdowns[0],
-      };
-      const action = BidBreakdownActions.clearSelectedBidBreakdownDefinition();
-      const result = bidBreakdownReducer(stateWithSelection, action);
-      expect(result.selectedBidBreakdownDefinition).toBeNull();
-    });
-  });
 });
