@@ -49,10 +49,10 @@ export class FileProcessingStatusPollingService {
       return false;
     }
 
-    const activeStepStatus = this.getStepStatus(file, file.activeStep);
     return (
-      activeStepStatus === FileJobStepStatus.Processing ||
-      (file.activeStep === FileJobStepName.Ingestion && activeStepStatus === FileJobStepStatus.InProgress)
+      this.hasAnyProcessingStep(file) ||
+      (file.activeStep === FileJobStepName.Ingestion &&
+        this.getStepStatus(file, file.activeStep) === FileJobStepStatus.InProgress)
     );
   }
 
@@ -102,15 +102,15 @@ export class FileProcessingStatusPollingService {
       return true;
     }
 
+    if (this.hasAnyProcessingStep(updatedFile)) {
+      return false;
+    }
+
     if (updatedFile.activeStep !== baselineStep) {
       return true;
     }
 
     const stepStatus = this.getStepStatus(updatedFile, baselineStep);
-    if (stepStatus === FileJobStepStatus.Processing) {
-      return false;
-    }
-
     if (baselineStep === FileJobStepName.Ingestion && stepStatus === FileJobStepStatus.InProgress) {
       return false;
     }
@@ -155,5 +155,9 @@ export class FileProcessingStatusPollingService {
 
   private getStepStatus(file: FileJob, stepName: FileJobStepName): FileJobStepStatus | undefined {
     return file.steps.find((step) => step.name === stepName)?.status;
+  }
+
+  private hasAnyProcessingStep(file: FileJob): boolean {
+    return file.steps.some((step) => step.status === FileJobStepStatus.Processing);
   }
 }
