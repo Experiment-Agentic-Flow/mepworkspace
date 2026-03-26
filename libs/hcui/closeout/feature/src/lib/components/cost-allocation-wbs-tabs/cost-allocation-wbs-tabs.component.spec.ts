@@ -1058,12 +1058,12 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
   });
 
-  describe('getOrphanedWbsAllocations', () => {
+  describe('getSoftDeleteWbsAllocation', () => {
     it('should return empty array when resolvedAllocations is empty', () => {
       const treeId = '1';
       const activeTagIds = new Set(['node-1']);
 
-      const result = component['getOrphanedWbsAllocations']([], treeId, activeTagIds);
+      const result = component['getSoftDeleteWbsAllocation']([], treeId, activeTagIds);
       expect(result).toEqual([]);
     });
 
@@ -1084,7 +1084,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       const treeId = '1';
       const activeTagIds = new Set(['node-1']);
 
-      const result = component['getOrphanedWbsAllocations']([allocation], treeId, activeTagIds);
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
       expect(result).toEqual([]);
     });
 
@@ -1105,7 +1105,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       const treeId = '1';
       const activeTagIds = new Set<string>();
 
-      const result = component['getOrphanedWbsAllocations']([allocation], treeId, activeTagIds);
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
       expect(result.length).toBe(1);
       expect(result[0].tagId).toBe('deleted-tag');
       expect(result[0].tagName).toBe('Deleted Tag');
@@ -1131,7 +1131,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       const treeId = '1';
       const activeTagIds = new Set<string>();
 
-      const result = component['getOrphanedWbsAllocations']([allocation], treeId, activeTagIds);
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
       expect(result).toEqual([]);
     });
 
@@ -1167,12 +1167,12 @@ describe('CostAllocationWbsTabsComponent', () => {
       const treeId = '1';
       const activeTagIds = new Set<string>();
 
-      const result = component['getOrphanedWbsAllocations'](costAllocations, treeId, activeTagIds);
+      const result = component['getSoftDeleteWbsAllocation'](costAllocations, treeId, activeTagIds);
       expect(result.length).toBe(1);
       expect(result[0].allocatedPercentage).toBeNull();
     });
 
-    it('should only return orphaned tags belonging to the specified treeId', () => {
+    it('should only return soft-deleted tags belonging to the specified treeId', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
@@ -1197,68 +1197,68 @@ describe('CostAllocationWbsTabsComponent', () => {
       const treeId = '1';
       const activeTagIds = new Set<string>();
 
-      const result = component['getOrphanedWbsAllocations']([allocation], treeId, activeTagIds);
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
       expect(result.length).toBe(1);
       expect(result[0].tagId).toBe('deleted-tag-tree-1');
     });
   });
 
-  describe('allWbsTagsByTree effect with orphaned allocations', () => {
-    it('should merge orphaned allocations into grid data for the matching tree', () => {
-      const orphanedAllocation: CostAllocation = {
+  describe('allWbsTagsByTree effect with soft-deleted allocations', () => {
+    it('should merge soft-deleted allocations into grid data for the matching tree', () => {
+      const softDeleteAllocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
           {
-            tagId: 'orphaned-tag',
+            tagId: 'soft-delete-tag',
             categoryId: '1',
             allocatedPercentage: 40,
             allocatedCost: 400,
-            tagName: 'Orphaned Tag',
+            tagName: 'Soft Delete Tag',
             containsTakeoffs: false,
           },
         ],
       } as CostAllocation;
-      mockCloseoutFacade.costAllocations.mockReturnValue([orphanedAllocation]);
-      fixture.componentRef.setInput('selectedCostAllocations', [orphanedAllocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([softDeleteAllocation]);
+      fixture.componentRef.setInput('selectedCostAllocations', [softDeleteAllocation]);
       fixture.detectChanges();
       component.activeTabId.set('area');
 
       const items = component.wbsCostItems();
       const activeNodeIds = mockWbsNodes.filter((n) => n.treeId === '1').map((n) => n.id);
-      const orphanedItems = items.filter((i) => !activeNodeIds.includes(i.tagId));
+      const softDeleteItems = items.filter((i) => !activeNodeIds.includes(i.tagId));
 
-      expect(orphanedItems.length).toBe(1);
-      expect(orphanedItems[0].tagId).toBe('orphaned-tag');
-      expect(orphanedItems[0].allocatedPercentage).toBe(40);
+      expect(softDeleteItems.length).toBe(1);
+      expect(softDeleteItems[0].tagId).toBe('soft-delete-tag');
+      expect(softDeleteItems[0].allocatedPercentage).toBe(40);
     });
 
-    it('should exclude orphaned tag from grid after its allocation is set to zero', () => {
-      const orphanedAllocation: CostAllocation = {
+    it('should exclude soft-deleted tag from grid after its allocation is set to zero', () => {
+      const softDeleteAllocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
           {
-            tagId: 'orphaned-tag',
+            tagId: 'soft-delete-tag',
             categoryId: '1',
             allocatedPercentage: 40,
             allocatedCost: 400,
-            tagName: 'Orphaned Tag',
+            tagName: 'Soft Delete Tag',
             containsTakeoffs: false,
           },
         ],
       } as CostAllocation;
-      mockCloseoutFacade.costAllocations.mockReturnValue([orphanedAllocation]);
-      fixture.componentRef.setInput('selectedCostAllocations', [orphanedAllocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([softDeleteAllocation]);
+      fixture.componentRef.setInput('selectedCostAllocations', [softDeleteAllocation]);
       fixture.detectChanges();
 
       const zeroed: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
           {
-            tagId: 'orphaned-tag',
+            tagId: 'soft-delete-tag',
             categoryId: '1',
             allocatedPercentage: 0,
             allocatedCost: 0,
-            tagName: 'Orphaned Tag',
+            tagName: 'Soft Delete Tag',
             containsTakeoffs: false,
           },
         ],
@@ -1271,9 +1271,9 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       const items = component.wbsCostItems();
       const activeNodeIds = mockWbsNodes.filter((n) => n.treeId === '1').map((n) => n.id);
-      const orphanedItems = items.filter((i) => !activeNodeIds.includes(i.tagId));
+      const softDeleteItems = items.filter((i) => !activeNodeIds.includes(i.tagId));
 
-      expect(orphanedItems).toEqual([]);
+      expect(softDeleteItems).toEqual([]);
     });
   });
 });

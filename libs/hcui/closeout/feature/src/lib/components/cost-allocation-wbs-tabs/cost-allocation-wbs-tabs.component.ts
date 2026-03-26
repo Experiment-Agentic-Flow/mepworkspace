@@ -114,9 +114,13 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
         const wbsCostAllocations = treeNodes.map((node) => this.mapNodeToCostAllocation(node, resolvedAllocations));
 
         const activeTagIds = new Set(treeNodes.map((node) => node.id));
-        const orphanedWbsCostAllocations = this.getOrphanedWbsAllocations(resolvedAllocations, tree.id, activeTagIds);
+        const softDeleteWbsCostAllocations = this.getSoftDeleteWbsAllocation(
+          resolvedAllocations,
+          tree.id,
+          activeTagIds
+        );
 
-        map.set(this.getWbsDataFieldName(tree.name), [...wbsCostAllocations, ...orphanedWbsCostAllocations]);
+        map.set(this.getWbsDataFieldName(tree.name), [...wbsCostAllocations, ...softDeleteWbsCostAllocations]);
       });
       this.allWbsTagsByTree.set(map);
     });
@@ -220,30 +224,30 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   }
 
   /**
-   * Extract and return orphaned (soft-deleted) WBS tag allocations from the selected costs.
+   * Extract and return soft-deleted WBS tag allocations from the selected costs.
    *
-   * An "orphaned" allocation is a WBS cost allocation for a deleted WBS tag that still has
+   * A soft-deleted allocation is a WBS cost allocation for a deleted WBS tag that still has
    * non-zero allocation on one or more of the currently selected costs. These allocations
    * must be displayed in the grid to preserve historical allocation data (Audit Trail pattern).
    *
    * @param resolvedAllocations - The currently selected cost allocations, resolved against the store
-   * @param treeId - The WBS tree ID to filter orphaned allocations by (only return tags for this tree)
+   * @param treeId - The WBS tree ID to filter soft-deleted allocations by (only return tags for this tree)
    * @param activeTagIds - Set of non-deleted WBS tag IDs; any tag NOT in this set is considered deleted
    * @returns Array of WbsCostAllocation entries for deleted tags with non-zero allocations on selected costs.
    *          Tags with zero % and zero $ are excluded (automatically cleaned up).
    */
-  private getOrphanedWbsAllocations(
+  private getSoftDeleteWbsAllocation(
     resolvedAllocations: CostAllocation[],
     treeId: string,
     activeTagIds: Set<string>
   ): WbsCostAllocation[] {
     if (resolvedAllocations.length === 0) return [];
 
-    const orphanedTagMap = new Map<string, WbsCostAllocation>();
+    const softDeleteTagMap = new Map<string, WbsCostAllocation>();
 
     for (const allocation of resolvedAllocations) {
       for (const wbs of allocation.wbsCostAllocations ?? []) {
-        if (wbs.categoryId !== treeId || activeTagIds.has(wbs.tagId) || orphanedTagMap.has(wbs.tagId)) {
+        if (wbs.categoryId !== treeId || activeTagIds.has(wbs.tagId) || softDeleteTagMap.has(wbs.tagId)) {
           continue;
         }
 
@@ -265,7 +269,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
           allocatedPercentage = this.getSharedAllocatedPercentage(resolvedAllocations, wbs.tagId);
         }
 
-        orphanedTagMap.set(wbs.tagId, {
+        softDeleteTagMap.set(wbs.tagId, {
           tagId: wbs.tagId,
           tagName: wbs.tagName,
           categoryId: wbs.categoryId,
@@ -276,7 +280,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       }
     }
 
-    return Array.from(orphanedTagMap.values());
+    return Array.from(softDeleteTagMap.values());
   }
 
   private getSharedAllocatedPercentage(allocations: CostAllocation[], tagId: string): number | null {
