@@ -2,20 +2,46 @@
   <div class="assembly-title-container">
     <form class="form-group" [formGroup]="assemblyDetailsForm">
       @if (assemblyCategory === 'Designation') {
-        <label class="theme-input-label theme-input-required-asterisk">{{ t('designationNameLabel') }}</label>
+        <div class="designation-container">
+          <div class="designation-key">
+            <label class="theme-input-label">{{ t('keyLabel') }}</label>
+            <input
+              #key
+              id="key"
+              mepClearButton
+              formControlName="key"
+              class="theme-input input-with-clear"
+              [maxlength]="maxDescriptionLenght"
+              (clearButtonClicked)="onChangeKey('')"
+            />
+          </div>
+          <div class="designation-name">
+            <label class="theme-input-label theme-input-required-asterisk">{{ t('designationNameLabel') }}</label>
+            <input
+              #assemblyName
+              id="assemblyName"
+              mepClearButton
+              formControlName="assemblyName"
+              class="theme-input input-with-clear"
+              [placeholder]="t('namePlaceholder')"
+              [maxlength]="maxDescriptionLenght"
+              (clearButtonClicked)="onChangeAssemblyName('')"
+            />
+          </div>
+        </div>
       } @else {
         <label class="theme-input-label theme-input-required-asterisk">{{ t('assemblyNameLabel') }}</label>
+        <input
+          #assemblyName
+          id="assemblyName"
+          mepClearButton
+          formControlName="assemblyName"
+          class="theme-input input-with-clear"
+          [placeholder]="t('namePlaceholder')"
+          [maxlength]="maxDescriptionLenght"
+          (clearButtonClicked)="onChangeAssemblyName('')"
+        />
       }
-      <input
-        #assemblyName
-        id="assemblyName"
-        mepClearButton
-        formControlName="assemblyName"
-        class="theme-input input-with-clear"
-        [placeholder]="t('namePlaceholder')"
-        [maxlength]="maxDescriptionLenght"
-        (clearButtonClicked)="onChangeAssemblyName('')"
-      />
       @if (assemblyCategory === 'Designation') {
         <div class="form-group">
           <label class="theme-input-label theme-input-required-asterisk" id="takeoffTypeLabel">{{
