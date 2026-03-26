@@ -1,9 +1,10 @@
 @import 'trimbleThemes/theme.scss';
 
+
 .step-row {
-  font-weight: 600;
+  font-weight: $font_weight_semi_bold;
   line-height: 24px;
-  font-size: 14px;
+  font-size: $font-size-14;
 
   &.notstarted {
     color: $col_neutral_gray_6;
