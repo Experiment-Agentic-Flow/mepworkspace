@@ -30,7 +30,6 @@ import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, 
 import { take, toArray } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
-import { DrawingCompareService } from '../services/drawing-compare.service';
 import * as AnnotationsActions from './annotations.actions';
 import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
@@ -43,7 +42,6 @@ describe('AnnotationsEffects', () => {
 
   let annotationsFacade: AnnotationsFacade;
   let annotationsService: AnnotationsService;
-  let drawingCompareService: DrawingCompareService;
   let drawingFacade: DrawingsFacade;
   let estimatesApi: EstimatesApi;
   let stateService: StateService;
@@ -65,9 +63,6 @@ describe('AnnotationsEffects', () => {
     drawingFacade = MockService(DrawingsFacade, {
       selectedDrawing$: EMPTY,
     });
-
-    drawingCompareService = MockService(DrawingCompareService);
-    spyOnAllFunctions(drawingCompareService);
 
     estimatesApi = MockService(EstimatesApi, {
       get selectedEstimateId$() {
@@ -119,7 +114,6 @@ describe('AnnotationsEffects', () => {
         AnnotationsEffects,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationsService, useValue: annotationsService },
-        { provide: DrawingCompareService, useValue: drawingCompareService },
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: toastService },

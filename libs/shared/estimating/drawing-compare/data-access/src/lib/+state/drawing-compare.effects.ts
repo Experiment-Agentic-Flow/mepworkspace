@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingCompareService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';

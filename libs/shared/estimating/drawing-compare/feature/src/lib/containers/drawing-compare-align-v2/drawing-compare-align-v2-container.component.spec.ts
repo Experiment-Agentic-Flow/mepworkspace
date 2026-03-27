@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
@@ -44,7 +45,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   let component: DrawingCompareAlignV2ContainerComponent;
   let fixture: ComponentFixture<DrawingCompareAlignV2ContainerComponent>;
 
-  let annotationsConfig: AnnotationsConfig;
+  let drawingCompareServiceConfig: DrawingCompareServiceConfig;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
   let dialogService: MepDialogService;
@@ -67,12 +68,12 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     } as any;
 
     annotationsFacade = MockService(AnnotationsFacade);
-    annotationsConfig = {
+    drawingCompareServiceConfig = {
       drawingCompareSettings: {
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2,
       },
-    } as AnnotationsConfig;
+    } as DrawingCompareServiceConfig;
 
     estimatesApi = MockService(EstimatesApiService, {
       selectedEstimateId$: of('selectedEstimate'),
@@ -140,7 +141,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       providers: [
         DrawingCompareSnackbarService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationsConfig, useValue: annotationsConfig },
+        { provide: DrawingCompareServiceConfig, useValue: drawingCompareServiceConfig },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
@@ -508,7 +509,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         revisedDrawing: { pngPath: 'rev.png' },
         realignMode: false,
       } as DrawingCompareConfig);
-      annotationsConfig.drawingCompareSettings = {
+      drawingCompareServiceConfig.drawingCompareSettings = {
         drawingCompareFeatureCount: 5,
         drawingCompareFeaturePercent: 10,
       } as any;
