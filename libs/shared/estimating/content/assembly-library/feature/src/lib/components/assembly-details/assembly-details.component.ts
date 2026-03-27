@@ -7,6 +7,13 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
+export interface IAssemblyDetailsChange {
+  assemblyName?: string;
+  key?: string;
+  takeoffTypeCount?: boolean;
+  takeoffTypeLength?: boolean;
+}
+
 @Component({
   selector: 'mep-assembly-details',
   templateUrl: './assembly-details.component.html',
@@ -22,8 +29,9 @@ import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimat
 })
 export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
-  @Output() changeAssemblyDetails = new EventEmitter<string>();
+  @Output() changeAssemblyDetails = new EventEmitter<IAssemblyDetailsChange>();
   @Input() assemblyName: string;
+  @Input() key: string;
   @Input() takeoffType: AssemblyType;
   @Input() takeOffTypeValidationError: string;
   @Input() hasItems: boolean;
@@ -41,6 +49,7 @@ export class AssemblyDetailsComponent implements OnInit {
       this.assemblyDetailsForm = this.formBuilder.group(
         {
           assemblyName: this.assemblyName,
+          key: this.key,
           takeoffTypeCount: false,
           takeoffTypeLength: false,
         },
@@ -109,6 +118,10 @@ export class AssemblyDetailsComponent implements OnInit {
   }
 
   onChangeAssemblyName(assemblyName: string) {
-    this.changeAssemblyDetails.emit(assemblyName);
+    this.changeAssemblyDetails.emit({ assemblyName });
+  }
+
+  onChangeKey(key: string) {
+    this.changeAssemblyDetails.emit({ key });
   }
 }

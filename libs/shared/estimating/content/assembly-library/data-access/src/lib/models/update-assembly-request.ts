@@ -7,6 +7,7 @@ export interface UpdateAssemblyRequest {
   correlationId?: string;
   estimateId?: string;
   description: string;
+  key?: string;
   items?: ItemRequest[];
   listId: string;
   transactionId: string;
