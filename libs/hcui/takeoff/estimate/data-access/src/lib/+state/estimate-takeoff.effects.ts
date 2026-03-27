@@ -35,7 +35,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItem),
       concatMap((action) => {
-        const createLineItemRequest = this.estimateLineItemMapper.mapEstimateLineItemToCreateLineItemRequest(action.item);
+        const createLineItemRequest = this.estimateLineItemMapper.mapToCreateComponentLineItemRequest(action.item);
         return this.estimateItemService.createComponentLineItem(createLineItemRequest).pipe(
           map((item) => {
             const itemDescription = item.itemDescription;
@@ -190,7 +190,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.replaceEstimateLineItem),
       concatMap((action) => {
-        const selectedItemUpdate = this.estimateLineItemMapper.mapEstimateLineItemToComponentDefinition({
+        const selectedItemUpdate = this.estimateLineItemMapper.mapToComponentDefinition({
           ...action.selectedLineItem,
         });
 
@@ -228,7 +228,7 @@ export class EstimateTakeoffEffects {
         const originalAssembly = action.assemblyToReplace;
 
         const replaceAssemblyComponents: NewAssemblyComponent[] = selectedAssemblyUpdate.children.map((item) =>
-          this.estimateLineItemMapper.mapEstimateLineItemToNewAssemblyComponent(item)
+          this.estimateLineItemMapper.mapToNewAssemblyComponent(item)
         );
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {

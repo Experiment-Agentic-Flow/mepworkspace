@@ -6,7 +6,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { CreateLineItemRequest, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CreateComponentLineItemRequest, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -47,10 +47,10 @@ export class EstimateLineItemService {
     );
   }
 
-  createComponentLineItem(createLineItemRequest: CreateLineItemRequest) {
+  createComponentLineItem(createComponentLineItemRequest: CreateComponentLineItemRequest) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v1/${createLineItemRequest.estimateId}/components/create`,
-      createLineItemRequest
+      `${this.estimateLineItemBaseURI}/v1/${createComponentLineItemRequest.estimateId}/components/create`,
+      createComponentLineItemRequest
     );
   }
 
@@ -203,7 +203,7 @@ export class EstimateLineItemService {
       estimateId: estimateId,
     };
     const store = AspNetData.createStore(options);
-    
+
     var datasource = new DataSource({
       store: store,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
@@ -294,7 +294,7 @@ export class EstimateLineItemService {
       this.toastService.error(error.message);
     }
     }
-    
+
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {
