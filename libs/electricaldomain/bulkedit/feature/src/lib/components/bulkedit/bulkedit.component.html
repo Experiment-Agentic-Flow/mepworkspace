@@ -16,8 +16,14 @@
           id="applyCableChanges"
           class="common-footer-button"
           style="width: 100%"
+          [disabled]="applyDisabled()"
+          (click)="onApplyClick()"
         >
-        Apply
+          @if (applying()) {
+            Applying...
+          } @else {
+            Apply
+          }
         </button>
       </div>
     </div>

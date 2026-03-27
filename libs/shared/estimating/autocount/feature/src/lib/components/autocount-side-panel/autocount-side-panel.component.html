@@ -162,7 +162,7 @@
 
         @if (searchResult.subSearches?.length) {
           <ul id="subSearchesList">
-            @for (subSearchResult of searchResult.subSearches; track subSearchResult; let subIndex = $index) {
+            @for (subSearchResult of searchResult.subSearches; track subSearchResult.searchId; let subIndex = $index) {
               <li>
                 @if (subSearchResult.isDone) {
                   <div
