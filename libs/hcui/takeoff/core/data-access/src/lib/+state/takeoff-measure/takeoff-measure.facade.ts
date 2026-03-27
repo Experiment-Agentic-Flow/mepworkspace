@@ -22,7 +22,7 @@ export class TakeoffMeasureFacade {
   constructor(private store: Store<any>, actions$: Actions) {
     this.takeoffMeasure$ = this.store.select(TakeoffMeasureQuery.getTakeoffMeasureDetails);
     this.isMeasureLinked$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
-    
+
     this.updateTakeoffCount$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffCount));
     this.updateTakeoffLength$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffLength));
   }

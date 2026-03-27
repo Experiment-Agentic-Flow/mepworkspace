@@ -13,6 +13,7 @@ export interface DrawingCompareState {
   drawingCompareMode: boolean;
   drawingCompareConfig: DrawingCompareConfig,
   realignDrawingOverlay: DrawingOverlay,
+  manualAlignmentInProgress: boolean;
 }
 
 export interface DrawingComparePartialState {
@@ -26,6 +27,7 @@ export const initialDrawingCompareState: DrawingCompareState = {
   drawingCompareMode: false,
   drawingCompareConfig: null,
   realignDrawingOverlay: null,
+  manualAlignmentInProgress: false,
 };
 
 const reducer = createReducer(
@@ -33,6 +35,7 @@ const reducer = createReducer(
   on(DrawingCompareActions.closeContext, (state) => ({
     ...state,
     activeContext: { type: DrawingCompareContextType.None },
+    manualAlignmentInProgress: false,
   })),
   on(DrawingCompareActions.drawingCompareActivated, (state, action) => ({
     ...state,
@@ -69,6 +72,14 @@ const reducer = createReducer(
   on(DrawingCompareActions.setDrawingCompareMode, (state, action) => ({
     ...state,
     drawingCompareMode: action.isActive,
+  })),
+  on(DrawingCompareActions.startManualAlignment, (state) => ({
+    ...state,
+    manualAlignmentInProgress: true,
+  })),
+  on(DrawingCompareActions.cancelManualAlignment, (state) => ({
+    ...state,
+    manualAlignmentInProgress: false,
   })),
 );
 

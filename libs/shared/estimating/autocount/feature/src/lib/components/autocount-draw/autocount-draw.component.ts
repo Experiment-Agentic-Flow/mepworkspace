@@ -5,7 +5,6 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
-  AutocountAICategory,
   AutocountContextType,
   MatchExtended,
   MatchSelection,
@@ -157,7 +156,7 @@ export class AutocountDrawComponent implements OnDestroy {
               className: this.searchResult.name,
               category: this.searchResult.autoDetectionCategory
                 ? this.searchResult.autoDetectionCategory
-                : AutocountAICategory.Undefined,
+                : ScheduleCategory.Uncategorized,
               drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
               bBoxes: resultsToDraw.matches.map((match) => ({
                 centerX: match.centerX,
