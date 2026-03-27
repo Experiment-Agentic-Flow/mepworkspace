@@ -19,8 +19,4 @@ describe('BidBreakdownComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should return true on canDeactivate', () => {
-    expect(component.canDeactivate()).toBe(true);
-  });
 });

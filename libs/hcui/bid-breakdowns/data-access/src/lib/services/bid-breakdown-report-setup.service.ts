@@ -7,7 +7,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { Observable } from 'rxjs';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 
 /**
  * Concrete ReportEmbedSetupService for the bid breakdown report.
@@ -23,10 +23,10 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
   private readonly translocoService = inject(TranslocoService);
 
   readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
-    withLatestFrom(this.estimatesApi.selectedEstimate$),
-    filter(([config, estimate]) => !!config && !!estimate),
+    filter((config) => !!config && !!this.estimatesApi.selectedEstimate()),
     take(1),
-    map(([config, estimate]) => {
+    map((config) => {
+      const estimate = this.estimatesApi.selectedEstimate();
       const language = this.translocoService.getActiveLang();
       const currencySymbol = this.buildCurrencySymbol(language, estimate.currency);
 
@@ -53,5 +53,4 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
       } as IPaginatedReportLoadConfiguration;
     })
   );
-
 }
