@@ -1,24 +1,32 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { HcuiTakeoffCoreFeatureModule, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import {
+  ItemDescriptionComponent,
+  SharedEstimatingUserInterfaceContentModule,
+} from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
-  const assemblyCatalogSubject = new Subject<string>();
+  let assemblyParallelRunsSignal;
 
   beforeEach(async () => {
+    assemblyParallelRunsSignal = signal<number>(null);
+
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: of({ description: 'assembly', catalog: Catalog.Assemblies } as ActiveTakeoff),
     });
@@ -31,6 +39,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
       isAssemblyDefinitionChanged$: of(false),
       assemblyCount$: of(null),
       assemblyLength$: of(null),
+      assemblyParallelRuns: assemblyParallelRunsSignal,
+      parallelRunsChanged: jest.fn(),
     });
 
     const estimatesApi = MockService(EstimatesApi, {
@@ -44,7 +54,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       },
     };
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -55,20 +65,24 @@ describe('AssemblyTakeoffDetailComponent', () => {
         }),
         FormsModule,
         ReactiveFormsModule,
-      ],
-      declarations: [
         AssemblyTakeoffDetailComponent,
-        MockComponent(ItemDescriptionComponent),
-        MockComponent(TakeoffMeasureComponent),
       ],
       providers: [
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    }).overrideComponent(AssemblyTakeoffDetailComponent, {
+      remove: {
+        imports: [HcuiTakeoffCoreFeatureModule, SharedEstimatingUserInterfaceContentModule, ItemDescriptionComponent],
+      },
+      add: {
+        imports: [MockModule(HcuiTakeoffCoreFeatureModule), MockModule(SharedEstimatingUserInterfaceContentModule), MockComponent(ItemDescriptionComponent)],
+      },
+    });
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
+    await TestBed.compileComponents();
   });
 
   const setupFixture = () => {
@@ -93,8 +107,55 @@ describe('AssemblyTakeoffDetailComponent', () => {
     expect(formDirective.form).toBe(fixture.componentInstance.takeoffForm);
   });
 
+  describe('showDescription', () => {
+    it('should default showDescription to true and add the description control', () => {
+      const fixture = setupFixture();
+
+      expect(fixture.componentInstance.showDescription).toBe(true);
+      expect(fixture.componentInstance.takeoffForm.contains('description')).toBe(true);
+    });
+
+    it('should not add the description control when showDescription is false', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.showDescription = false;
+      fixture.detectChanges();
+
+      expect(component.takeoffForm.contains('description')).toBe(false);
+      expect(component.takeoffForm.contains('allAbsolute')).toBe(true);
+    });
+
+    it('should not update description when showDescription is false', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      jest.spyOn(coreTakeoffFacade, 'descriptionUpdated').mockImplementation();
+
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.showDescription = false;
+      fixture.detectChanges();
+
+      expect(coreTakeoffFacade.descriptionUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should not remove the description control on destroy when showDescription is false', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.showDescription = false;
+      fixture.detectChanges();
+
+      jest.spyOn(component.takeoffForm, 'removeControl').mockImplementation();
+      fixture.destroy();
+
+      expect(component.takeoffForm.removeControl).not.toHaveBeenCalledWith('description');
+      expect(component.takeoffForm.removeControl).toHaveBeenCalledWith('allAbsolute');
+    });
+  });
+
   describe('Description', () => {
-    it('should only load description once for each new takeoff', () => {      
+    it('should only load description once for each new takeoff', () => {
       const takeoffSubject = new Subject<ActiveTakeoff>();
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
@@ -300,11 +361,11 @@ describe('AssemblyTakeoffDetailComponent', () => {
           const takeoffSubject = new Subject<ActiveTakeoff>();
           const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
           coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-          
+
           const fixture = setupFixture();
 
           takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'test' } as ActiveTakeoff);
-          
+
           takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'test' } as ActiveTakeoff);
 
           expect(fixture.componentInstance['initialCatalog']).toBe(Catalog.EstimateAssembly);
@@ -314,17 +375,17 @@ describe('AssemblyTakeoffDetailComponent', () => {
           const takeoffSubject = new Subject<ActiveTakeoff>();
           const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
           coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-          
+
           const fixture = setupFixture();
           const updateValueAndValiditySpy = jest.spyOn(
-            fixture.componentInstance.takeoffForm.controls.description, 
+            fixture.componentInstance.takeoffForm.controls.description,
             'updateValueAndValidity'
           );
 
           takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'test' } as ActiveTakeoff);
-          
+
           updateValueAndValiditySpy.mockClear();
-          
+
           takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'test' } as ActiveTakeoff);
 
           expect(updateValueAndValiditySpy).not.toHaveBeenCalled();
@@ -334,10 +395,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
           const takeoffSubject = new Subject<ActiveTakeoff>();
           const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
           coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-          
+
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
           jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
-          
+
           const fixture = setupFixture();
           jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
@@ -360,7 +421,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       { isAllAbsoluteAssembly: false },
     ].forEach((testCase) => {
       it('should set the value from the isAllAbsoluteAssembly$ observable', () => {
-        const isAllAbsoluteAssemblySubject = new BehaviorSubject(testCase.isAllAbsoluteAssembly);    
+        const isAllAbsoluteAssemblySubject = new BehaviorSubject(testCase.isAllAbsoluteAssembly);
         const assemblyFacade = TestBed.inject(AssemblyFacade);
         assemblyFacade.isAllAbsoluteAssembly$ = isAllAbsoluteAssemblySubject.asObservable();
 
@@ -372,6 +433,59 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(setValueSpy).toHaveBeenCalledTimes(1);
         expect(setValueSpy.mock.calls[0]).toEqual([testCase.isAllAbsoluteAssembly, { emitEvent: true }]);
       });
+    });
+  });
+
+  describe('parallelRuns', () => {
+    const setupParallelRunsFixture = (showParallelRuns: boolean) => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.assemblyCategory = AssemblyCategory.Specialized;
+      component.showParallelRuns = showParallelRuns;
+      fixture.detectChanges();
+
+      return fixture;
+    };
+
+    it('should render the parallelRuns input when showParallelRuns is true', () => {
+      const fixture = setupParallelRunsFixture(true);
+
+      expect(fixture.debugElement.query(By.css("[data-test-input='parallelRuns']"))).toBeTruthy();
+    });
+
+    it('should not render the parallelRuns input when showParallelRuns is false', () => {
+      const fixture = setupParallelRunsFixture(false);
+
+      expect(fixture.debugElement.query(By.css("[data-test-input='parallelRuns']"))).toBeNull();
+    });
+
+    it('should sync parallelRuns from signal to form control', fakeAsync(() => {
+      const fixture = setupParallelRunsFixture(true);
+
+      assemblyParallelRunsSignal.set(5);
+      fixture.detectChanges();
+      tick();
+
+      expect(fixture.componentInstance.takeoffForm.controls.parallelRuns.value).toBe(5);
+    }));
+
+    it('should emit parallelRunsChanged when parallelRuns control changes to a valid value', () => {
+      const fixture = setupParallelRunsFixture(true);
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+
+      fixture.componentInstance.takeoffForm.controls.parallelRuns.setValue(3);
+
+      expect(assemblyFacade.parallelRunsChanged).toHaveBeenCalledWith(3);
+    });
+
+    it('should remove parallelRuns control on destroy when present', () => {
+      const fixture = setupParallelRunsFixture(true);
+      jest.spyOn(fixture.componentInstance.takeoffForm, 'removeControl').mockImplementation();
+
+      fixture.destroy();
+
+      expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('parallelRuns');
     });
   });
 

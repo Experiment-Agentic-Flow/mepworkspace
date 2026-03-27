@@ -2,7 +2,7 @@ import { Country, Currency, FileJobPriority, FileJobStatus, FileJobStepName } fr
 import { FileJobStep } from './file-job-step.model';
 
 export interface FileJob {
-  id: string;
+  fileId: string;
   fileNo: number;
   fileName: string;
   manufacturerName: string;
@@ -16,7 +16,7 @@ export interface FileJob {
   uploadedBy: string;
   countries: Country[];
   currency?: Currency;
-  ucc: string;
+  manufacturerUccNumber: string;
   assignedTo: string;
   uploadedAt: string;
 }

@@ -112,13 +112,44 @@ describe('DrawingCompare Reducer', () => {
     });
   });
 
+   describe('startManualAlignment', () => {
+    it('should set manualAlignmentInProgress to true', () => {
+      const action = DrawingCompareActions.startManualAlignment();
+
+      const result = drawingCompareReducer({
+        ...initialDrawingCompareState,
+        manualAlignmentInProgress: false
+      }, action);
+
+      expect(result.manualAlignmentInProgress).toEqual(true);
+    });
+  });
+
+  describe('cancelManualAlignment', () => {
+    it('should set manualAlignmentInProgress to false', () => {
+      const action = DrawingCompareActions.cancelManualAlignment();
+
+      const result = drawingCompareReducer({
+        ...initialDrawingCompareState,
+        manualAlignmentInProgress: true
+      }, action);
+
+      expect(result.manualAlignmentInProgress).toEqual(false);
+    });
+  });
+
   describe('closeContext', () => {
-    it('should set active context to none', () => {
+    it('should set active context to none and manualAlignmentInProgress to false', () => {
       const action = DrawingCompareActions.closeContext();
 
-      const result = drawingCompareReducer(undefined, action);
+      const result = drawingCompareReducer({
+        ...initialDrawingCompareState,
+        activeContext: { type: DrawingCompareContextType.AlignmentManualStep1 },
+        manualAlignmentInProgress: true
+      }, action);
 
       expect(result.activeContext).toEqual({ type: DrawingCompareContextType.None });
+      expect(result.manualAlignmentInProgress).toBe(false);
     });
   });
 });

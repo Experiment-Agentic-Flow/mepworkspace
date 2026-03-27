@@ -45,6 +45,7 @@ describe('UpdateAssemblyHelperService', () => {
     request = {
       transactionId: '123',
       name: 'Update Assembly Test',
+      key: 'assembly-key-123',
       assemblyId: 'assembly-123',
       assemblyType: AssemblyType.LengthAndCount,
       assemblyItems: [
@@ -325,6 +326,10 @@ describe('UpdateAssemblyHelperService', () => {
       expect(updateAssemblyRequest.transactionId).toEqual('123');
     });
 
+    it('should create update assembly request with the key', () => {
+      expect(updateAssemblyRequest.key).toEqual('assembly-key-123');
+    });
+
     it('should create update assembly request with the selected list ID', () => {
       expect(updateAssemblyRequest.listId).toEqual('list-123');
     });
@@ -387,6 +392,10 @@ describe('UpdateAssemblyHelperService', () => {
 
     it('should create update assembly request with the estimate ID', () => {
       expect(updateAssemblyRequest.estimateId).toEqual('estimateId');
+    });
+
+    it('should create update assembly request with the key', () => {
+      expect(updateAssemblyRequest.key).toEqual('assembly-key-123');
     });
 
     it('should create update assembly request with the transaction ID', () => {

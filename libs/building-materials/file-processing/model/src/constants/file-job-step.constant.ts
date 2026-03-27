@@ -10,7 +10,7 @@ export const FILE_JOB_STEP_NAME_LABEL: Record<FileJobStepName, string> = {
 
 export const FILE_JOB_STEP_STATUS_ICON: Record<FileJobStepStatus, string> = {
   [FileJobStepStatus.NotStarted]: 'circle_outline',
-  [FileJobStepStatus.Processing]: 'arrow_right_circle',
+  [FileJobStepStatus.Processing]: 'circle_notch',
   [FileJobStepStatus.InProgress]: 'arrow_right_circle',
   [FileJobStepStatus.Completed]: 'check_circle',
   [FileJobStepStatus.Failed]: 'cancel_circle',

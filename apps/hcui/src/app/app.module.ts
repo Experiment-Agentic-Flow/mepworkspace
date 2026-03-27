@@ -153,7 +153,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { UserProfileFeatureConfig, provideUserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
@@ -232,6 +231,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -440,10 +440,11 @@ const providers: EnvironmentProviders | Provider = [
       showSpinnerDuringScaleChange: true,
     };
   }),
-  provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
+  provideUserProfileConfig((): UserProfileConfig => {
     return {
       networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
       showMCAATokenLink: signal(true),
+      isNewUserProfileEnabled: signal(true),
     };
   }),
   provideAssembliesListDeletionHandler(),

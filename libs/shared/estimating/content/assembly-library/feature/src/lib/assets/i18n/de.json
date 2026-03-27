@@ -111,6 +111,7 @@
   "assemblyDetails": {
     "assemblyNameLabel": "Baugruppenname",
     "designationNameLabel": "[Designation Name]",
+    "keyLabel": "[Key]",
     "namePlaceholder": "Name eingeben",
     "priceLaborLabel": "Preise und Arbeitskosten",
     "assemblyUnitPrice": "Preis pro Baugruppe Einheit",
