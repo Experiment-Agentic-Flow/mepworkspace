@@ -57,7 +57,12 @@ import { RowMove } from '../../models/row-move.model';
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
-  providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService, MepGridItemCountService],
+  providers: [
+    MepGridRowEditingService,
+    CustomCellTemplateLoaderService,
+    FilterRowConfigurationService,
+    MepGridItemCountService,
+  ],
   standalone: false,
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -235,12 +240,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
       if (e.fullName === 'dataSource') {
-        const activeDataSource =
-          this.dxGrid?.instance && typeof this.dxGrid.instance.getDataSource === 'function'
-            ? this.dxGrid.instance.getDataSource()
-            : e.value;
-
-        this.itemCountService.attach(activeDataSource);
+        this.itemCountService.attach(e.value);
       }
     });
 
@@ -771,8 +771,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
-
-  
   onGroupingChanged() {
     this.onGroupingSelectionsChanged();
     this.applyColumnGroupings();
