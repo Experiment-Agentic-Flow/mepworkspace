@@ -40,15 +40,10 @@
     @if (aiSymbolLibrary()) {
       <div class="theme-checkbox-input">
         <label class="theme-checkbox-label">
-          <input type="checkbox" [checked]="true" /> {{ t('addClassToAILibrary') }}
+          <input type="checkbox" [(ngModel)]="addToAILibrary" /> {{ t('addClassToAILibrary') }}
         </label>
         <i #autoCountAILibraryTooltipIcon class="modus-icons">help_outlined</i>
-        <dx-tooltip
-          [target]="autoCountAILibraryTooltipIcon"
-          position="top"
-          showEvent="mouseenter"
-          hideEvent="mouseleave"
-        >
+        <dx-tooltip target="autoCountAILibraryTooltipIcon" position="top" showEvent="mouseenter" hideEvent="mouseleave">
           <div style="max-width: 272px; text-wrap: wrap">{{ t('addClassToAILibraryTooltip') }}</div>
         </dx-tooltip>
       </div>

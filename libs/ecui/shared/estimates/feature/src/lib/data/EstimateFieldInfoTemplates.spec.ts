@@ -43,10 +43,10 @@ describe('EstimateFieldInfoTemplates', () => {
       const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
 
       const fieldSuffixes = [
-        CostItem.nameof('labEqCrewName'),
-        CostItem.nameof('labEqDatabaseName'),
-        CostItem.nameof('labEqRateTableName'),
-        CostItem.nameof('labEqRateTableColumnName')
+        CostItem.nameof('nameFromCode'),
+        CostItem.nameof('rateTableDatabaseName'),
+        CostItem.nameof('rateTableName'),
+        CostItem.nameof('rateTableColumnName')
       ];
 
       const baseLabEqCount = baseTemplates.filter(template =>

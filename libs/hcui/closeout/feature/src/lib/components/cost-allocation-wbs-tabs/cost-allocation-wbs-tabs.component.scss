@@ -53,19 +53,14 @@
     height: 300px;
   }
 
-  .dx-datagrid-headers {
-    border-top: 0 !important;
-    border-bottom: 0 !important;
-  }
+  .dx-data-row td:first-child,
+  .dx-header-row td:first-child {
+    padding: 0;
+    text-overflow: clip;
 
-  .dx-command-select {
-    width: 50px;
-    min-width: 50px;
-    max-width: 50px;
-  }
-
-  .dx-data-row td:first-child {
-    padding-right: 0;
+    &::before {
+      display: none;
+    }
   }
 
   .dx-scrollable-scrollbars-alwaysvisible > .dx-scrollable-wrapper > .dx-scrollable-container > .dx-scrollable-content {
@@ -106,12 +101,19 @@
     }
   }
 
-  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.read-only-cell:not(:first-child),
-  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.dx-editor-cell:not(:first-child) {
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover):not(.dx-edit-row) td.read-only-cell:not(:first-child) {
     background-color: $col_neutral_gray_light;
 
     *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
       background-color: $col_neutral_gray_light;
+    }
+  }
+
+  .dx-datagrid-content .dx-data-row td.dx-editor-cell:not(:first-child) {
+    background-color: white;
+
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
+      background-color: white;
     }
   }
 
@@ -164,16 +166,16 @@
     .dx-checkbox {
       pointer-events: none;
     }
-  }
 
-  .dx-checkbox-checked .dx-checkbox-icon {
-    background-color: $col_green_dark;
-    border-color: $col_green_dark;
-  }
+    .dx-checkbox-checked .dx-checkbox-icon {
+      background-color: $col_green_dark;
+      border-color: $col_green_dark;
+    }
 
-  .dx-checkbox-checked:hover .dx-checkbox-icon {
-    background-color: $col_green_dark;
-    border-color: $col_green_dark;
+    .dx-checkbox-checked:hover .dx-checkbox-icon {
+      background-color: $col_green_dark;
+      border-color: $col_green_dark;
+    }
   }
 
   .dx-datagrid-total-footer > .dx-datagrid-content {
@@ -309,6 +311,8 @@
 
       border: solid $col_neutral_gray_2;
       border-width: 1px 1px 0;
+      border-left: 0;
+      border-right: 0;
 
       .dx-toolbar-items-container {
         height: 32px;

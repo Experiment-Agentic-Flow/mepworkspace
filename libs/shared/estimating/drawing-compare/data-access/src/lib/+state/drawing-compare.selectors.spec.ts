@@ -45,6 +45,17 @@ describe('DrawingCompare Selectors', () => {
     });
   });
 
+  describe('getManualAlignmentInProgress ()', () => {
+    it('should return the current manualAlignmentInProgress  state', () => {
+      state.drawingCompare.manualAlignmentInProgress = true;
+
+      const result = DrawingCompareSelectors.getManualAlignmentInProgress(state);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+
   describe('getShowNewVersionToast()', () => {
     it('should return the current showNewVersionToast state', () => {
       state.drawingCompare.showNewVersionToast = false;

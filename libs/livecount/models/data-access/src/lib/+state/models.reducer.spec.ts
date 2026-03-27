@@ -1,10 +1,4 @@
-import {
-  Model3D,
-  PropertyInfo,
-  PropertyType,
-  Template,
-  Update3DModelRequest,
-} from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -14,7 +8,7 @@ describe('Models Reducer', () => {
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: models };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
@@ -24,7 +18,7 @@ describe('Models Reducer', () => {
 
     it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: [] };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: false });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.selectedConnectFileId).toBeUndefined();
@@ -192,7 +186,11 @@ describe('Models Reducer', () => {
     });
 
     it('should set isModelsOperationInProgress as false on takeoffItem add error', () => {
-      const state = { model3DTakeoffItemsAdded: true, isModelsOperationInProgress: true, modelConversionInProgress: 50 };
+      const state = {
+        model3DTakeoffItemsAdded: true,
+        isModelsOperationInProgress: true,
+        modelConversionInProgress: 50,
+      };
       const action = ModelsActions.addModelError({ error: 'error' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
@@ -314,156 +312,6 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
     });
-    it('should add a template on saveTemplateSuccess', () => {
-      const state: ModelsState = { ...initialState, templates: [] };
-      const template: Template = {
-        id: 'templateId',
-        name: 'templateName',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: 'Net Volume' as any,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: 'Bottom Surface Area',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
-      const action = ModelsActions.saveTemplateSuccess({ template });
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(1);
-      expect(result.templates[0]).toEqual(template);
-    });
-    it('should set templatesLoaded to false on getAllTemplates', () => {
-      const state: ModelsState = { ...initialState, templatesLoaded: true };
-      const action = ModelsActions.getAllTemplates();
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templatesLoaded).toBe(false);
-    });
-    it('should set templates and templatesLoaded on getAllTemplatesSuccess', () => {
-      const state: ModelsState = { ...initialState, templates: [], templatesLoaded: false };
-      const templates: Template[] = [
-        {
-          id: 'templateId1',
-          name: 'templateName1',
-          itemTypes: ['wall'],
-          modelProperties: [
-            'Assembly Code,Identity Data',
-            'NetSurfaceArea,Trimble Connect Quantity Data',
-            'NetVolume,Trimble Connect Quantity Data',
-          ],
-          quantityMappings: [
-            {
-              quantityName: 'Net Volume' as any,
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-            {
-              quantityName: 'Bottom Surface Area',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-          ],
-          groupProperties: ['Assembly Code,Identity Data'],
-        },
-        {
-          id: 'templateId2',
-          name: 'templateName2',
-          itemTypes: ['floor'],
-          modelProperties: [
-            'Assembly Code,Identity Data',
-            'NetSurfaceArea,Trimble Connect Quantity Data',
-            'NetVolume,Trimble Connect Quantity Data',
-          ],
-          quantityMappings: [
-            {
-              quantityName: 'Net Volume',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-            {
-              quantityName: 'Bottom Surface Area',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-          ],
-          groupProperties: ['Assembly Code,Identity Data'],
-        },
-      ];
-      const action = ModelsActions.getAllTemplatesSuccess({ templates });
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(2);
-      expect(result.templates).toEqual(templates);
-      expect(result.templatesLoaded).toBe(true);
-    });
-  });
-
-  describe('deleteTemplateSuccess', () => {
-    it('should remove the template from the templates list', () => {
-      const template = {
-        id: 'templateId',
-      } as Template;
-      const state: ModelsState = { ...initialState, templates: [template] };
-      const action = ModelsActions.deleteTemplateSuccess({ template });
-
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(0);
-    });
-  });
-
-  describe('updateTemplateSuccess', () => {
-    const template = {
-      id: 'templateId',
-      name: 'templateName',
-      itemTypes: ['wall'],
-      modelProperties: [
-        'Assembly Code,Identity Data',
-        'NetSurfaceArea,Trimble Connect Quantity Data',
-        'NetVolume,Trimble Connect Quantity Data',
-      ],
-      quantityMappings: [
-        {
-          quantityName: 'Net Volume' as any,
-          mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-        },
-      ],
-      groupProperties: ['Assembly Code,Identity Data'],
-    } as Template;
-    it('should update the template in the templates list', () => {
-      const updatedTemplate = {
-        ...template,
-        itemTypes: ['wall', 'floor'],
-      } as Template;
-      const state: ModelsState = { ...initialState, templates: [template] };
-      const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
-
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(1);
-      expect(result.templates[0]).toEqual(updatedTemplate);
-    });
-
-    it('should not update the template in the templates list if the template is not found', () => {
-      const updatedTemplate = {
-        ...template,
-        id: 'updatedTemplateId',
-        itemTypes: ['wall', 'floor'],
-      } as Template;
-      const state: ModelsState = { ...initialState, templates: [template] };
-      const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
-
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates[0]).toEqual(template);
-    });
   });
 
   describe('updateJobModelFileDownloadUrl', () => {
@@ -504,7 +352,7 @@ describe('Models Reducer', () => {
       const state = {
         modelsList: [
           { id: '123', name: 'failed-model' },
-          { id: '456', name: 'good-model' }
+          { id: '456', name: 'good-model' },
         ],
         modelConversionInProgress: 50,
       };
@@ -570,15 +418,15 @@ describe('Models Reducer', () => {
         ...initialState,
         modelsList: [
           { id: '123', name: 'model-1' },
-          { id: '456', name: 'model-2' }
+          { id: '456', name: 'model-2' },
         ],
         modelConversionInProgress: 95,
       };
       const action = ModelsActions.updateModelConversionInProgress({ percentage: 100 });
       const result: ModelsState = modelsReducer(<any>state, action);
-      
+
       expect(result.modelConversionInProgress).toBe(100);
-      
+
       // Should not affect other state properties
       expect(result.modelsList.length).toBe(2);
       expect(result.isModelsOperationInProgress).toBe(false);
