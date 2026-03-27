@@ -27,3 +27,8 @@ export const assemblySelected = createAction(
 export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');
 
 export const takeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited', props<{ drawingId: string }>());
+
+export const specializedAssemblyDescriptionChanged = createAction(
+  '[Assembly Takeoff] Specialized Assembly Description Changed',
+  props<{ description: string }>()
+);

@@ -4,6 +4,7 @@ import * as FileGenerationActions from './file-generation.actions';
 import {
   FileGenerationEntity,
   PublicationType,
+  Manufacturer,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { FileGenerationState, initialFileGenerationState, fileGenerationReducer } from './file-generation.reducer';
 
@@ -22,6 +23,35 @@ describe('FileGeneration Reducer', () => {
       publicationKey: 2,
       shortName: 'ES',
       name: 'Electrical Supplies Price Directory',
+    },
+  ];
+  const manufacturers: Manufacturer[] = [
+    {
+      id: '0',
+      publicationType: 'ED',
+      formatName: 'Format A',
+      fieldSetName: 'Field Set A',
+      section: 'Section A',
+      page: 1,
+      manufacturerName: 'Manufacturer A',
+      subtitle: 'Subtitle A',
+      manufacturerUCC: 'UCC-A',
+      tscZone: 'TSC-A',
+      manufacturerZone: 'MFG-A',
+      issueDate: '2026-03-24',
+    },
+    {
+      id: '1',
+      publicationType: 'ES',
+      formatName: 'Format B',
+      fieldSetName: 'Field Set B',
+      section: 'Section B',
+      page: 2,
+      manufacturerName: 'Manufacturer B',
+      manufacturerUCC: 'UCC-B',
+      tscZone: 'TSC-B',
+      manufacturerZone: 'MFG-B',
+      issueDate: '2026-03-24',
     },
   ];
 
@@ -74,6 +104,7 @@ describe('FileGeneration Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         publicationTypes,
+        manufacturers,
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -94,6 +125,7 @@ describe('FileGeneration Reducer', () => {
         selectedId: 'PRODUCT-AAA',
         error: 'Some error',
         publicationTypes,
+        manufacturers,
       };
       const action = FileGenerationActions.resetState();
 
@@ -126,6 +158,28 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.publicationTypes).toEqual([]);
       expect(result.error).toBe('Unable to load publication types');
+    });
+
+    it('loadManufacturersSuccess should set manufacturers', () => {
+      const action = FileGenerationActions.loadManufacturersSuccess({ manufacturers });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.manufacturers).toEqual(manufacturers);
+      expect(result.error).toBeUndefined();
+    });
+
+    it('loadManufacturersFailure should clear manufacturers and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        manufacturers,
+      };
+      const action = FileGenerationActions.loadManufacturersFailure({ error: 'Unable to load manufacturers' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.manufacturers).toEqual([]);
+      expect(result.error).toBe('Unable to load manufacturers');
     });
   });
 

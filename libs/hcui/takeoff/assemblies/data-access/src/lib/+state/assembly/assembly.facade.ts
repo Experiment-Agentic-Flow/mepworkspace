@@ -13,6 +13,7 @@ export class AssemblyFacade {
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog: Signal<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
+  specializedAssemblyDescription: Signal<string>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -32,8 +33,8 @@ export class AssemblyFacade {
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
     this.hasUnsavedChanges$ = this.store.select(AssemblyTakeoffQuery.getHasUnsavedChanges);
-
     this.isAssemblyDefinitionChanged$ = this.store.select(AssemblyTakeoffQuery.getIsAssemblyDefinitionChanged);
+    this.specializedAssemblyDescription = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedAssemblyDescription);
   }
 
   assemblySelectedForTakeoff(
@@ -55,6 +56,10 @@ export class AssemblyFacade {
 
   parallelRunsChanged(parallelRuns: number) {
     this.store.dispatch(AssemblyAction.assemblyParallelRunsChanged({ parallelRuns }));
+  }
+
+  specializedAssemblyDescriptionChanged(description: string) {
+    this.store.dispatch(AssemblyAction.specializedAssemblyDescriptionChanged({ description }));
   }
 
   takeoffCommitted() {

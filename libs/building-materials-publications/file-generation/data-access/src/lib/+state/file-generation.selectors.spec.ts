@@ -1,4 +1,8 @@
-import { FileGenerationEntity } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  FileGenerationEntity,
+  PublicationType,
+  Manufacturer,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 import {
   fileGenerationAdapter,
   FileGenerationPartialState,
@@ -8,7 +12,7 @@ import * as FileGenerationSelectors from './file-generation.selectors';
 
 describe('FileGeneration Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const PUBLICATION_TYPES = [
+  const publicationTypes: PublicationType[] = [
     {
       publicationKey: 1,
       shortName: 'ED',
@@ -18,6 +22,35 @@ describe('FileGeneration Selectors', () => {
       publicationKey: 2,
       shortName: 'ES',
       name: 'Electrical Supplies Price Directory',
+    },
+  ];
+  const manufacturers: Manufacturer[] = [
+    {
+      id: '0',
+      publicationType: 'ED',
+      formatName: 'Format A',
+      fieldSetName: 'Field Set A',
+      section: 'Section A',
+      page: 1,
+      manufacturerName: 'Manufacturer A',
+      subtitle: 'Subtitle A',
+      manufacturerUCC: 'UCC-A',
+      tscZone: 'TSC-A',
+      manufacturerZone: 'MFG-A',
+      issueDate: '2026-03-24',
+    },
+    {
+      id: '1',
+      publicationType: 'ES',
+      formatName: 'Format B',
+      fieldSetName: 'Field Set B',
+      section: 'Section B',
+      page: 2,
+      manufacturerName: 'Manufacturer B',
+      manufacturerUCC: 'UCC-B',
+      tscZone: 'TSC-B',
+      manufacturerZone: 'MFG-B',
+      issueDate: '2026-03-24',
     },
   ];
   const getFileGenerationId = (it: FileGenerationEntity) => it.id;
@@ -42,7 +75,8 @@ describe('FileGeneration Selectors', () => {
           selectedId: 'PRODUCT-BBB',
           error: ERROR_MSG,
           loaded: true,
-          publicationTypes: PUBLICATION_TYPES,
+          publicationTypes: publicationTypes,
+          manufacturers: manufacturers,
         }
       ),
     };
@@ -133,7 +167,7 @@ describe('FileGeneration Selectors', () => {
     it('selectPublicationTypes() should return the publication types list', () => {
       const result = FileGenerationSelectors.selectPublicationTypes(state);
 
-      expect(result).toEqual(PUBLICATION_TYPES);
+      expect(result).toEqual(publicationTypes);
     });
 
     it('selectPublicationTypes() should return an empty list when none exist', () => {
@@ -145,6 +179,25 @@ describe('FileGeneration Selectors', () => {
       };
 
       const result = FileGenerationSelectors.selectPublicationTypes(stateWithoutPublicationTypes);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectManufacturers() should return the manufacturers list', () => {
+      const result = FileGenerationSelectors.selectManufacturers(state);
+
+      expect(result).toEqual(manufacturers);
+    });
+
+    it('selectManufacturers() should return an empty list when none exist', () => {
+      const stateWithoutManufacturers: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          manufacturers: [],
+        },
+      };
+
+      const result = FileGenerationSelectors.selectManufacturers(stateWithoutManufacturers);
 
       expect(result).toEqual([]);
     });

@@ -23,7 +23,8 @@
     @if (selectedFile()) {
       <mep-uploaded-file-info
         [uploadedFile]="selectedFile()"
-        [uploadStatus]="uploadFileStatus()"
+        [uploadStatus]="fileInfoStatus()"
+        [uploadFileError]="uploadFileError()"
         (cancelUpload)="onCancelUpload()"
         (fileDelete)="onFileDelete()"
       ></mep-uploaded-file-info>
@@ -56,10 +57,19 @@
     slot="footer"
     color="primary"
     id="save-modal-btn"
-    [disabled]="!uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid || !isFileUploaded()"
+    [disabled]="
+      !uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid ||
+      !selectedFile() ||
+      uploadFileStatus() === uploadFileStatusList.Uploading ||
+      uploadFileStatus() === uploadFileStatusList.Failed
+    "
     (buttonClick)="onSave()"
-    >Save</modus-wc-button
   >
+    @if (uploadFileStatus() === uploadFileStatusList.Uploading) {
+      <modus-wc-icon name="circle_notch" size="xs" custom-class="save-btn-spinner"></modus-wc-icon>
+    }
+    {{ uploadFileStatus() === uploadFileStatusList.Uploading ? 'Saving...' : 'Save' }}
+  </modus-wc-button>
 </modus-wc-modal>
 
 <modus-wc-modal

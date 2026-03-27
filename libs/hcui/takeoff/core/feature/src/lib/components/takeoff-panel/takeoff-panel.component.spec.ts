@@ -1,5 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   FormBuilder,
@@ -19,6 +19,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
+import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
 import { featureScopeName } from '../../transloco.scope';
@@ -63,7 +64,7 @@ describe('TakeoffPanelComponent', () => {
                     leave: 'Leave',
                     stay: 'Stay',
                   },
-                }
+                },
               },
             },
           },
@@ -77,6 +78,7 @@ describe('TakeoffPanelComponent', () => {
       ],
       declarations: [
         TakeoffPanelComponent,
+        MEPFormTemplateDirective,
         SliderPanelComponent,
         MockComponent(TakeoffMeasureComponent),
         MockDirective(CdkTrapFocus),
@@ -87,7 +89,7 @@ describe('TakeoffPanelComponent', () => {
         { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: MepDialogService, useFactory: () => mepDialogService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffPanelComponent, {
@@ -144,6 +146,44 @@ describe('TakeoffPanelComponent', () => {
       const template = component.detailsTemplate;
 
       expect(template).toEqual(<any>{ templateName: 'details' });
+    });
+  });
+
+  describe('footerTemplate', () => {
+    it('should return the footer template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'footer' }];
+
+      const template = component.footerTemplate;
+
+      expect(template).toEqual(<any>{ templateName: 'footer' });
+    });
+
+    it('should return undefined when no footer template exists', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'details' }];
+
+      const template = component.footerTemplate;
+
+      expect(template).toBeUndefined();
+    });
+
+    it('should render the footer action buttons when no footer template exists', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'details' }];
+
+      fixture.detectChanges();
+
+      const projectedFooter = fixture.debugElement.query(By.css('.panel-footer-template'));
+      const cancelButton = fixture.debugElement.query(By.css('#cancelButton'));
+      const submitButton = fixture.debugElement.query(By.css('#submitButton'));
+
+      expect(projectedFooter).toBeNull();
+      expect(cancelButton).toBeTruthy();
+      expect(submitButton).toBeTruthy();
     });
   });
 
