@@ -7,7 +7,6 @@ import { delay, filter } from 'rxjs/operators';
 import { ReportsService } from '../services/reports.service';
 import { RefreshTokenFailureAction, RefreshTokenSuccessAction, ReportsActions } from './reports.actions';
 import { ReportsFacade } from './reports.facade';
-import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class ReportsEffects {
@@ -15,17 +14,13 @@ export class ReportsEffects {
   private reportsService = inject(ReportsService);
   private reportsFacade = inject(ReportsFacade);
 
-  getQuotationEmbedConfig$ = createEffect(() =>
+  getReportEmbedConfig$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.getQuotationEmbedConfig),
-      switchMap(() =>
-        this.reportsService.getQuotationEmbedConfig().pipe(
-          map((reportConfiguration) => {
-            return ReportsActions.getQuotationEmbedConfigSuccess({ reportConfiguration });
-          }),
-          catchError((error) => {
-            return of(ReportsActions.getQuotationEmbedConfigFailure({ error }));
-          })
+      ofType(ReportsActions.getReportEmbedConfig),
+      switchMap(({ endpoint }) =>
+        this.reportsService.getEmbedConfig(endpoint).pipe(
+          map((reportConfiguration) => ReportsActions.getReportEmbedConfigSuccess({ reportConfiguration })),
+          catchError((error) => of(ReportsActions.getReportEmbedConfigFailure({ error })))
         )
       )
     )
@@ -33,7 +28,7 @@ export class ReportsEffects {
 
   refreshToken$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.getQuotationEmbedConfigSuccess, ReportsActions.refreshTokenSuccess),
+      ofType(ReportsActions.getReportEmbedConfigSuccess, ReportsActions.refreshTokenSuccess),
       withLatestFrom(this.reportsFacade.embedToken$),
       filter(([action, embedToken]) => this.isValidAccessToken(embedToken)),
       switchMap(([action, embedToken]) => {

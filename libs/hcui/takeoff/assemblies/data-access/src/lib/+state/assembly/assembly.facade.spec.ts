@@ -151,4 +151,18 @@ describe('AssemblyFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyParallelRunsChanged({ parallelRuns: 5 }));
     });
   });
+
+  describe('specializedAssemblyDescriptionChanged', () => {
+    it('should dispatch the specializedAssemblyDescriptionChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.specializedAssemblyDescriptionChanged('My description');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.specializedAssemblyDescriptionChanged({ description: 'My description' })
+      );
+    });
+  });
 });

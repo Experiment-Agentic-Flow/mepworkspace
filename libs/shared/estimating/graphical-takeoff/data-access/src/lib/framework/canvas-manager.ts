@@ -489,10 +489,29 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
+  setBackgroundImageColor(color: string) {
+    this.activeOverlayColorSubject$.next(color);
+  }
+
   resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
+  }
+
+  setCanvasTextureSize() {
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.setCanvasTextureSize([activeImage]);
+  }
+ 
+
+  removeManualAlignImage() {
+   //more code to add, but at the moment just need to trigger renderAll
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  async setCanvasBackgroundColor(color: string) {
+    await ActiveCanvas.setCanvasBackgroundColor(color);
   }
 
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
@@ -958,6 +977,7 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    ActiveCanvas.requestRenderAll();
   }
 
   removeOverlayImage() {

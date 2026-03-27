@@ -20,10 +20,11 @@ export class FileProcessingFacade {
   manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
   fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
 
-  saveFileMetadataSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMetadataSuccess));
+  uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
+  uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
 
-  uploadFile(file: File): void {
-    this.store.dispatch(FileProcessingActions.uploadFile({ file }));
+  uploadFile(file: File, metadata: FileMetadata): void {
+    this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
   }
 
   cancelUpload(): void {
@@ -50,5 +51,9 @@ export class FileProcessingFacade {
 
   getFiles(): void {
     this.store.dispatch(FileProcessingActions.getFiles());
+  }
+
+  getFile(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getFile({ fileId }));
   }
 }

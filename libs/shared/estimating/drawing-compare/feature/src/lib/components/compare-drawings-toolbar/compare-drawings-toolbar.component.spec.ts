@@ -12,11 +12,13 @@ import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CompareDrawingsToolbarComponent', () => {
   let component: CompareDrawingsToolbarComponent;
   let fixture: ComponentFixture<CompareDrawingsToolbarComponent>;
   let drawingCompareFacade: DrawingCompareFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   let annotationsFacade = MockService(AnnotationsFacade, {
     isAutoAlignComplete$: of(false),
@@ -32,7 +34,10 @@ describe('CompareDrawingsToolbarComponent', () => {
     closeContext: jest.fn(),
     manualAlignStep1: jest.fn(),
     manualAlignStep2: jest.fn(),
+    startManualAlignment: jest.fn(),
   });
+
+  featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: () => signal(false) });
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -58,6 +63,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -103,8 +109,6 @@ describe('CompareDrawingsToolbarComponent', () => {
 
     fixture.detectChanges();
 
-    console.log(fixture.debugElement.nativeElement.innerHTML);
-
     const saveOverlayDiv = fixture.debugElement.query(By.css('#saveOverlayDrawingNamesText'));
     expect(saveOverlayDiv).toBeTruthy();
 
@@ -131,10 +135,35 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-  it('should activate manual align step 1 on click of manual align button', () => {
-    jest.spyOn(drawingCompareFacade, 'manualAlignStep1');
-    component.beginManualAlignment();
-    expect(drawingCompareFacade.manualAlignStep1).toHaveBeenCalled();
+  describe('beginManualAlignment()', () => {
+    it('should call manualAlignStep1 when the feature flag is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      const localComponent = localFixture.componentInstance;
+      jest.spyOn(drawingCompareFacade, 'manualAlignStep1');
+      localComponent.beginManualAlignment();
+      expect(drawingCompareFacade.manualAlignStep1).toHaveBeenCalled();
+      expect(drawingCompareFacade.startManualAlignment).not.toHaveBeenCalled();
+    });
+
+    it('should call startManualAlignment when the feature flag is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      const localComponent = localFixture.componentInstance;
+      jest.spyOn(drawingCompareFacade, 'startManualAlignment');
+      (drawingCompareFacade.manualAlignStep1 as jest.Mock).mockReset();
+      localComponent.beginManualAlignment();
+      expect(drawingCompareFacade.startManualAlignment).toHaveBeenCalled();
+      expect(drawingCompareFacade.manualAlignStep1).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onManualAlignDoneClicked()', () => {
+    it('should emit manualAlignComplete', () => {
+      jest.spyOn(component.manualAlignComplete, 'emit');
+      component.onManualAlignDoneClicked();
+      expect(component.manualAlignComplete.emit).toHaveBeenCalled();
+    });
   });
 
   it('should activate manualAlignStep2 when Next button clicked while in manual align step 1', () => {
@@ -536,6 +565,84 @@ describe('CompareDrawingsToolbarComponent', () => {
         const element = fixture.debugElement.query(By.css('#realignDrawingsButton'));
         expect(!!element).toBe(testCase.result);
       });
+    });
+  });
+
+  describe('manual align label', () => {
+    it('should not render the manual align label when not in manual align mode', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = false;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#manualAlignLabel'))).toBeNull();
+    });
+
+    it('should not render the manual align label when in manual align mode but feature flag is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = true;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#manualAlignLabel'))).toBeNull();
+    });
+
+    it('should render the manual align label when in manual align mode and feature flag is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = true;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#manualAlignLabel'))).not.toBeNull();
+    });
+  });
+
+  describe('nextButton', () => {
+    it('should not render when not in manual align mode', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = false;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#nextButton'))).toBeNull();
+    });
+
+    it('should not render when in manual align mode and feature flag is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = true;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#nextButton'))).toBeNull();
+    });
+
+    it('should render when in manual align mode and feature flag is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = true;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#nextButton'))).not.toBeNull();
+    });
+  });
+
+  describe('doneButton', () => {
+    it('should not render when not in manual align mode', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = false;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#doneButton'))).toBeNull();
+    });
+
+    it('should not render when in manual align mode and feature flag is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = true;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#doneButton'))).toBeNull();
+    });
+
+    it('should render when in manual align mode and feature flag is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      localFixture.componentInstance.isInManualAlignMode = true;
+      localFixture.detectChanges();
+      expect(localFixture.debugElement.query(By.css('#doneButton'))).not.toBeNull();
     });
   });
 });
