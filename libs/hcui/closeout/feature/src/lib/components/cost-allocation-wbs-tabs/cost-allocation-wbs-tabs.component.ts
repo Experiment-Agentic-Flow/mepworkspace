@@ -75,10 +75,10 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
   // ── Header text ──
   headerText = computed(() => {
-    const selected = this.selectedCostAllocations();
+    const selectedCostAllocations = this.selectedCostAllocations();
     const label = this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.costAllocationHeader`);
-    if (selected.length === 1) {
-      const resolved = this.closeoutFacade.costAllocations().find((a) => a.id === selected[0].id) ?? selected[0];
+    if (selectedCostAllocations.length === 1) {
+      const resolved = this.resolveSelectedAllocations(selectedCostAllocations)[0];
       const cost = resolved.cost ?? 0;
       const symbol = this.currencySymbol();
       return `${label} (${symbol}${cost.toFixed(2)})`;
@@ -88,14 +88,13 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
   // ── Percentage total for the totals row ──
   percentageTotalDisplay = computed<{ value: number | null; text: string }>(() => {
-    const selected = this.selectedCostAllocations();
+    const selectedCostAllocations = this.selectedCostAllocations();
     const activeCategoryId = this.getActiveCategoryId();
-    if (!selected.length || !activeCategoryId) {
+    if (!selectedCostAllocations.length || !activeCategoryId) {
       return { value: 0, text: '0.000%' };
     }
 
-    const allAllocations = this.closeoutFacade.costAllocations();
-    const resolved = selected.map((s) => allAllocations.find((a) => a.id === s.id) ?? s);
+    const resolved = this.resolveSelectedAllocations(selectedCostAllocations);
 
     const sums = resolved.map((ca) =>
       (ca.wbsCostAllocations ?? [])
@@ -104,7 +103,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     );
 
     const allSame = sums.every((s) => Math.abs(s - sums[0]) < 0.0005);
-    if (selected.length > 1 && !allSame) {
+    if (selectedCostAllocations.length > 1 && !allSame) {
       const multiText = this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
       return { value: null, text: multiText };
     }
@@ -114,12 +113,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
   // ── Cost total for the totals row (single-cost only) ──
   costTotalDisplay = computed(() => {
-    const selected = this.selectedCostAllocations();
+    const selectedCostAllocations = this.selectedCostAllocations();
     const activeCategoryId = this.getActiveCategoryId();
-    if (selected.length !== 1 || !activeCategoryId) return '';
+    if (selectedCostAllocations.length !== 1 || !activeCategoryId) return '';
 
-    const allAllocations = this.closeoutFacade.costAllocations();
-    const resolved = allAllocations.find((a) => a.id === selected[0].id) ?? selected[0];
+    const resolved = this.resolveSelectedAllocations(selectedCostAllocations)[0];
     const sum = (resolved.wbsCostAllocations ?? [])
       .filter((wbs) => wbs.categoryId === activeCategoryId)
       .reduce((acc, wbs) => acc + (wbs.allocatedCost ?? 0), 0);
@@ -478,7 +476,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.closeoutFacade.deleteWbsCostAllocation(request);
   }
 
-  // ── Helper: resolve active tab → tree ID ──
   private getActiveCategoryId(): string | null {
     const activeTab = this.activeTabId();
     if (!activeTab) return null;
