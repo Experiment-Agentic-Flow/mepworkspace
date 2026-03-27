@@ -1,7 +1,7 @@
 <div class="select-manufacturer-container">
   <h2 class="select-manufacturer-title">{{ title }}</h2>
-  <div class="select-manufacturer-content" [mepSpinner]="!manufacturers().length" mepSpinnerSize="large">
-    @if (manufacturers().length) {
+  <div class="select-manufacturer-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+    @if (!loading() && manufacturers()) {
       <div id="grid" class="grid-table">
         <dx-data-grid
           #dataGrid
