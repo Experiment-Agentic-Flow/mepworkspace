@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -59,10 +58,12 @@ describe('BidBreakdownGridComponent', () => {
     {
       description: 'Test Item 1',
       id: 'bd-1',
+      material: 100,
     },
     {
       description: 'Test Item 2',
       id: 'bd-2',
+      material: 200,
     },
   ];
 
@@ -141,7 +142,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -174,7 +175,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -218,12 +219,14 @@ describe('BidBreakdownGridComponent', () => {
         {
           description: undefined,
           id: 'bd-1',
+          material: 10,
         },
         {
           description: '',
           id: 'bd-2',
+          material: 20,
         },
-      ];
+      ] as BidBreakdown[];
       fixture.componentRef.setInput('bidBreakdowns', mockData);
 
       component.ngOnInit();
@@ -235,7 +238,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 10,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -268,7 +271,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 20,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -352,7 +355,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -385,7 +388,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -419,6 +422,7 @@ describe('BidBreakdownGridComponent', () => {
         {
           description: 'Test Item 3',
           id: 'bd-3',
+          material: 200,
         },
       ];
       const newExpectedDataSource = [
@@ -428,7 +432,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -474,7 +478,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -507,7 +511,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          material: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
