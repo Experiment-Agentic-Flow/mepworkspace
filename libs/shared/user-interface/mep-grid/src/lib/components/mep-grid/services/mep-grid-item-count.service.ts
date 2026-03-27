@@ -39,8 +39,13 @@ export class MepGridItemCountService {
     if (this.attached.has(targetStore)) return;
     this.attached.add(targetStore);
 
-    targetStore.on('loaded', (result: { totalCount?: number }) => {
-      this.emit(result?.totalCount);
+    targetStore.on('loaded', (result: any) => {
+      console.log('Data loaded, calculating count...', { result });
+      if (Array.isArray(result)) {
+        this.emit(result.length);
+      } else {
+        this.emit(result?.totalCount ?? result?.data?.length);
+      }
     });
   }
 
