@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   modelsOrchestratorInitialState,
   modelsOrchestratorReducer,
@@ -16,7 +16,6 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   isModelsOperationInProgress: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  properties: PropertyInfo[];
   modelsOrchestratorState: ModelsOrchestratorState;
   modelConversionInProgress?: number;
 }
@@ -27,7 +26,6 @@ export const initialState: ModelsState = {
   selectedConnectFileId: undefined,
   isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
-  properties: undefined,
   modelConversionInProgress: undefined,
   modelsOrchestratorState: modelsOrchestratorInitialState,
 };
