@@ -44,8 +44,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ColorUtilities } from '../utils/color-utilities';
 import ActiveCanvas from './+state/active-canvas';
@@ -510,8 +510,11 @@ export class CanvasManager {
   }
 
   async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string) {
-    const overlayImage =  await this.drawingCompareProcessor.getManualAlignImage(imagePath);
-   
+    const [overlayImage, activeImage] = await Promise.all([
+      this.drawingCompareProcessor.getManualAlignImage(imagePath),
+      this.waitForBackgroundImage(),
+    ]);
+
     ActiveCanvas.canvas.add(overlayImage);
     ActiveCanvas.canvas.controlsAboveOverlay = true;
 
@@ -519,8 +522,7 @@ export class CanvasManager {
     // can accommodate the full image dimensions.  Applying a filter before
     // this call uses the old (potentially too-small) fabric.textureSize and
     // causes the image to be visually cropped even though its frame is correct.
-    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
+    ActiveCanvas.setCanvasTextureSize(activeImage ? [activeImage, overlayImage] : [overlayImage]);
 
     // Apply color filters and trigger overlay color change before activating the object,
     // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
@@ -542,7 +544,7 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
     //Set the viewport to fit the larger of the two images
-    if (overlayImage.width > activeImage.width) {
+    if (!activeImage || overlayImage.width > activeImage.width) {
       ActiveCanvas.fitImageToViewport(overlayImage);
     } else {
       ActiveCanvas.fitImageToViewport(activeImage);
@@ -563,8 +565,22 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  private async waitForBackgroundImage(): Promise<fabric.Image | null> {
+    await firstValueFrom(
+      this.sharedGraphicalTakeoffFacade.loadedDrawingId$.pipe(
+        filter((id) => !!id),
+      )
+    );
+    return ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image ?? null;
+  }
+
   async setCanvasBackgroundColor(color: string) {
-    await ActiveCanvas.setCanvasBackgroundColor(color);
+    await new Promise<void>((resolve) => {
+      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(async () => {
+        await ActiveCanvas.setCanvasBackgroundColor(color);
+        resolve();
+      });
+    });
   }
 
   /**
