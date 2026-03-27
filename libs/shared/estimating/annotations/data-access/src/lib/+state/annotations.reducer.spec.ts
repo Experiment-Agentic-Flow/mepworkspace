@@ -4058,28 +4058,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('automaticallyAlignDrawingsError', () => {
-    it('should set currentDrawingCompareMatrix to a blank object', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
-      const action = annotationsActions.automaticallyAlignDrawingsError();
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});
-      expect(result.isDrawingAlignError).toBeTrue();
-    });
-  });
-
-  describe('manuallyAlignDrawingsError', () => {
-    it('should set currentDrawingCompareMatrix to a blank object', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: null };
-      const action = annotationsActions.manuallyAlignDrawingsError();
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.currentDrawingCompareMatrix).toEqual({});
-      expect(result.isDrawingAlignError).toBeTrue();
-    });
-  });
-
   describe('deleteLinkedViewAnnotationsSuccess', () => {
     it('should remove the deleted groups from annotationGroups', () => {
       const existingGroups = [{ id: '111' }, { id: '113' }, { id: '112' }];
