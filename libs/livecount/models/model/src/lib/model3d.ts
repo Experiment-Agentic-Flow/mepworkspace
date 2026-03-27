@@ -4,7 +4,7 @@ import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
  * Version history entry (lightweight, no thumbnail/download URL).
  * Maps to backend ModelVersionConfigView.
  */
-export interface ModelVersionConfigView {
+export interface ModelVersionConfig {
   connectVersionId: string;
   connectFileId: string;
   name: string;
@@ -18,7 +18,7 @@ export interface ModelVersionConfigView {
  * Active version with full data (includes thumbnail and download URL).
  * Maps to backend ActiveModelVersionView.
  */
-export interface ActiveModelVersionView extends ModelVersionConfigView {
+export interface ActiveModelVersion extends ModelVersionConfig {
   thumbnailPath?: string;
   fileDownloadUrl?: string;
 }
@@ -35,8 +35,8 @@ export interface Model3D {
   activeProperties: PsetDefinition[];
   groupingDefinition: string[];
   selectedItemTypes: string[];
-  activeVersion: ActiveModelVersionView;
-  versions: ModelVersionConfigView[];
+  activeVersion: ActiveModelVersion;
+  versions: ModelVersionConfig[];
 }
 
 export enum StatusType {

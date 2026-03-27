@@ -130,6 +130,7 @@ describe('ConnectViewerComponent', () => {
     expect(trimbleWorkspaceAPI.embed.init3DViewer).toHaveBeenCalledWith({
       projectId: 'connectProjectId',
       modelId: undefined,
+      versionId: undefined,
     });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.ToDos', state: 'hidden' });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.Clashes', state: 'hidden' });
@@ -162,6 +163,7 @@ describe('ConnectViewerComponent', () => {
     expect(trimbleWorkspaceAPI.embed.init3DViewer).toHaveBeenCalledWith({
       projectId: 'connectProjectId',
       modelId: component.modelId,
+      versionId: component.versionId,
     });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.ToDos', state: 'hidden' });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.Clashes', state: 'hidden' });
