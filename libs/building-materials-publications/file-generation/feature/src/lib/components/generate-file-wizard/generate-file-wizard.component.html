@@ -18,7 +18,7 @@
         color="tertiary"
         variant="outlined"
         size="md"
-        [disabled]="currentStepIndex === 0"
+        [hidden]="currentStepIndex === 0"
         (buttonClick)="goToPreviousStep()"
       >
         <modus-wc-icon name="chevron_left" size="xs"></modus-wc-icon>Back
