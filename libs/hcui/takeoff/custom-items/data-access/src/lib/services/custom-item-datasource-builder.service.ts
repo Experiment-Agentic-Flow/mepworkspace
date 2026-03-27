@@ -42,6 +42,7 @@ export class CustomItemDataSourceBuilderService {
         options.cache = true;
 
         if (method === 'update' && options.data?.values) {
+          options.data.estimateId = this.selectedEstimateId;
           const parsed = JSON.parse(options.data.values);
 
           const propertyName = Object.keys(parsed)[0];

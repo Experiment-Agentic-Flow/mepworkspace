@@ -3,7 +3,7 @@ import { WbsMetadata } from "libs/hcui/wbs/model/src/lib/models/wbs-metadata";
 /**
  * Create line item context
  */
-export interface CreateLineItemContext {
+export interface CreateComponentLineItemContext {
     annotationGroupId?: string;
     annotationId?: string;
     drawingId?: string;
