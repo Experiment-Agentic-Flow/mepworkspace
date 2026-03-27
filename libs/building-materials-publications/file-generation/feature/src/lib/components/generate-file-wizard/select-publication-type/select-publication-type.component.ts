@@ -31,13 +31,16 @@ export class SelectPublicationTypeComponent implements OnInit {
   protected title = FILE_GENERATION_WIZARD_STEPS.selectPublicationType;
   readonly publicationTypes = signal<PublicationType[]>([]);
   readonly publicationTypeSelected = output<PublicationType[]>();
+  readonly loading = signal(false);
 
   ngOnInit(): void {
+    this.loading.set(true);
     this.fileGenerationFacade.getPublicationTypes();
 
     this.fileGenerationFacade.publicationTypes$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((types) => {
-      if (types.length) {
+      if (types) {
         this.publicationTypes.set([this.customPublicationType, ...types]);
+        this.loading.set(false);
       }
     });
   }
