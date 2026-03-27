@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
@@ -47,7 +48,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   let fixture: ComponentFixture<DrawingCompareAlignContainerComponent>;
   let resetMatrixSpy;
   let drawingCompareSnackbarService: DrawingCompareSnackbarService;
-  let annotationsConfig: AnnotationsConfig;
+  let drawingCompareServiceConfig: DrawingCompareServiceConfig;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
   let dialogService: MepDialogService;
@@ -70,12 +71,12 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     } as any;
 
     annotationsFacade = MockService(AnnotationsFacade);
-    annotationsConfig = {
+    drawingCompareServiceConfig = {
       drawingCompareSettings: {
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2,
       },
-    } as AnnotationsConfig;
+    } as DrawingCompareServiceConfig;
 
     estimatesApi = MockService(EstimatesApiService, {
       selectedEstimateId$: of('selectedEstimate'),
@@ -154,7 +155,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       providers: [
         DrawingCompareSnackbarService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationsConfig, useValue: annotationsConfig },
+        { provide: DrawingCompareServiceConfig, useValue: drawingCompareServiceConfig },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
@@ -233,8 +234,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(drawingCompareFacade.automaticallyAlignDrawings).toHaveBeenCalledWith(
         component.drawingCompareConfig().originalDrawing.pngPath,
         component.drawingCompareConfig().revisedDrawing.pngPath,
-        annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
-        annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
+        drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeatureCount,
+        drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeaturePercent,
         null,
         -component.drawingCompareConfig().originalDrawing.rotation
       );
@@ -857,8 +858,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should call automaticallyAlignDrawing on drawingCompareFacade', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       const alignSpy = jest.spyOn(drawingCompareFacade, 'automaticallyAlignDrawings');
-      const annotationsConfig = TestBed.inject(AnnotationsConfig);
-      annotationsConfig.drawingCompareSettings = {
+      const drawingCompareServiceConfig = TestBed.inject(DrawingCompareServiceConfig);
+      drawingCompareServiceConfig.drawingCompareSettings = {
         drawingCompareAutoURI: 'testAuto',
         drawingCompareManualURI: 'testManual',
         drawingCompareFeatureCount: 1,

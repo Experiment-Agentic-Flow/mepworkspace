@@ -1,5 +1,5 @@
 import { Component, effect, EventEmitter, OnDestroy, OnInit, Output, untracked, ViewChild } from '@angular/core';
-import { AnnotationsConfig } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
@@ -56,7 +56,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   userId: string;
 
   constructor(
-    private annotationsConfig: AnnotationsConfig,
+    private drawingCompareServiceConfig: DrawingCompareServiceConfig,
     private canvasManager: CanvasManager,
     private dialogService: MepDialogService,
     private drawingCompareFacade: DrawingCompareFacade,
@@ -201,8 +201,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.drawingCompareFacade.automaticallyAlignDrawings(
       this.drawingCompareConfig().originalDrawing.pngPath,
       this.drawingCompareConfig().revisedDrawing.pngPath,
-      this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
-      this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
+      this.drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeatureCount,
+      this.drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeaturePercent,
       this.getBaseMatrix(this.drawingCompareConfig().originalDrawing.transformMatrix),
       -this.drawingCompareConfig().originalDrawing.rotation
     );
