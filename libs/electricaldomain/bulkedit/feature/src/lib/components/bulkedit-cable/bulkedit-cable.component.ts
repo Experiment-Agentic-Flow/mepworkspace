@@ -4,13 +4,13 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService } from '@hcworkspace/electricaldomain/bulkedit/data-access'
+import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access'
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -23,6 +23,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly applyService = inject(BulkEditApplyService);
+  private readonly filterProvider = inject(BulkEditFilterProviderService);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
@@ -31,6 +32,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
+
+  bulkEditFilter: string[] | undefined = undefined;
 
   /**
    * True when any background operation (batch update or batch apply)
@@ -59,6 +62,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
+  }
+
+  constructor() {    
+    this.filterProvider.requestFilter();    
+    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+      this.bulkEditFilter = filter.include as string[] | undefined;
+      if (this.projectId) {
+        this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
+      }
+     })
   }
 
   /**
@@ -205,8 +218,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Register cable-specific apply handler
     this.applyService.register(() => this.applyCableChanges());
   }
-  
-  ngOnDestroy(): void {
+
+   ngOnDestroy(): void {
     this.applyService.unregister();
   }
 
