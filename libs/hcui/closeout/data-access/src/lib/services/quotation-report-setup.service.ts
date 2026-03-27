@@ -8,7 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { Observable } from 'rxjs';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { CloseoutFacade } from '../+state/closeout.facade';
 import { BreakdownType } from '../models/breakdown';
 
@@ -28,16 +28,19 @@ export class QuotationReportSetupService extends ReportEmbedSetupService {
   private readonly route = inject(ActivatedRoute);
 
   readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
-    withLatestFrom(this.estimatesApi.selectedEstimate$, this.route.queryParams.pipe(take(1))),
     filter(
-      ([config, estimate]) => !!config && !!estimate && this.closeoutFacade.quotationReportFinalPricingTotal() !== null
+      (config) =>
+        !!config &&
+        !!this.estimatesApi.selectedEstimate() &&
+        this.closeoutFacade.quotationReportFinalPricingTotal() !== null
     ),
     take(1),
-    map(([config, estimate, params]) => {
+    map((config) => {
+      const estimate = this.estimatesApi.selectedEstimate();
       const finalPricingTotal = this.closeoutFacade.quotationReportFinalPricingTotal();
       const language = this.translocoService.getActiveLang();
       const currencySymbol = this.buildCurrencySymbol(language, estimate.currency);
-      const wbsCategory = this.resolveWbsCategory(params['type']);
+      const wbsCategory = this.resolveWbsCategory(this.route.snapshot.queryParams['type']);
 
       const accessToken = this.mepAuthenticateApi.accessToken();
       const customerId = this.applicationSettingsApi.applicationSettings().tenant;
