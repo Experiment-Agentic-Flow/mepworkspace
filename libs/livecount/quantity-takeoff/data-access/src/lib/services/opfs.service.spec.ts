@@ -1390,8 +1390,8 @@ describe('OPFSService', () => {
         const result = await service.loadPSetDefinitions(connectFileVersions);
 
         expect(result).toHaveLength(2);
-        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, versionId: mockVersionId, pSetDefinitions: mockPsetDefinitions });
-        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, versionId: mockVersionId2, pSetDefinitions: mockPsetDefinitions2 });
+        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions });
+        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, connectVersionId: mockVersionId2, pSetDefinitions: mockPsetDefinitions2 });
 
         loadPSetDefSpy.mockRestore();
       });
@@ -1412,8 +1412,8 @@ describe('OPFSService', () => {
         const result = await service.loadPSetDefinitions(connectFileVersions);
 
         expect(result).toHaveLength(2);
-        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, versionId: mockVersionId, pSetDefinitions: mockPsetDefinitions });
-        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, versionId: mockVersionId2, pSetDefinitions: null });
+        expect(result[0]).toEqual({ connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions });
+        expect(result[1]).toEqual({ connectFileId: mockConnectFileId2, connectVersionId: mockVersionId2, pSetDefinitions: null });
         expect(consoleWarnSpy).toHaveBeenCalled();
 
         loadPSetDefSpy.mockRestore();
@@ -1424,8 +1424,8 @@ describe('OPFSService', () => {
     describe('savePSetDefinitions', () => {
       it('should save multiple PSet definitions successfully', async () => {
         const psetDefsWithConnectFileIds = [
-          { connectFileId: mockConnectFileId, versionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
-          { connectFileId: 'connect-file-2', versionId: 'version-2', pSetDefinitions: [] },
+          { connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
+          { connectFileId: 'connect-file-2', connectVersionId: 'version-2', pSetDefinitions: [] },
         ];
 
         // Spy on the single savePSetDefinition method
@@ -1451,8 +1451,8 @@ describe('OPFSService', () => {
 
       it('should handle partial failures', async () => {
         const psetDefsWithConnectFileIds = [
-          { connectFileId: mockConnectFileId, versionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
-          { connectFileId: 'connect-file-2', versionId: 'version-2', pSetDefinitions: [] },
+          { connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
+          { connectFileId: 'connect-file-2', connectVersionId: 'version-2', pSetDefinitions: [] },
         ];
 
         // First save succeeds, second fails
@@ -1470,7 +1470,7 @@ describe('OPFSService', () => {
       });
 
       it('should handle exceptions during save', async () => {
-        const psetDefsWithConnectFileIds = [{ connectFileId: mockConnectFileId, versionId: mockVersionId, pSetDefinitions: mockPsetDefinitions }];
+        const psetDefsWithConnectFileIds = [{ connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions }];
 
         // Make the save throw an error
         jest.spyOn(service, 'savePSetDefinition').mockRejectedValue(new Error('Save failed'));

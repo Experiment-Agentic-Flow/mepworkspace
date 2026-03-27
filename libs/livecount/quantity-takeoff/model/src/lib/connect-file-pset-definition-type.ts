@@ -17,6 +17,6 @@ export interface PsetDefinition {
 
 export interface ConnectFilePsetDefinition {
   connectFileId: string;
-  versionId: string;
+  connectVersionId: string;
   pSetDefinitions: PsetDefinition[];
 }
