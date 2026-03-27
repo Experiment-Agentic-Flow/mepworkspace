@@ -798,10 +798,10 @@ export class OPFSService {
     const loadPromises = connectFileVersions.map(async ({ connectFileId, versionId }) => {
       try {
         const pSetDefinitions = await this.loadPSetDefinition(connectFileId, versionId);
-        return { connectFileId, versionId, pSetDefinitions };
+        return { connectFileId, connectVersionId: versionId, pSetDefinitions };
       } catch (error) {
         console.warn(`Failed to load PSet definition for ${connectFileId}/${versionId}:`, error);
-        return { connectFileId, versionId, pSetDefinitions: null };
+        return { connectFileId, connectVersionId: versionId, pSetDefinitions: null };
       }
     });
 
@@ -823,8 +823,8 @@ export class OPFSService {
     try {
       // Process all saves in parallel for better performance
       const saveResults = await Promise.all(
-        pSetDefsWithConnectVersionIds.map(({ connectFileId, versionId, pSetDefinitions }) =>
-          this.savePSetDefinition(connectFileId, versionId, pSetDefinitions)
+        pSetDefsWithConnectVersionIds.map(({ connectFileId, connectVersionId, pSetDefinitions }) =>
+          this.savePSetDefinition(connectFileId, connectVersionId, pSetDefinitions)
         )
       );
 

@@ -383,7 +383,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcRectangleProfile',
@@ -446,12 +446,12 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [],
             },
             {
               connectFileId: 'file-2',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -480,12 +480,12 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: undefined,
             },
             {
               connectFileId: 'file-2',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -506,7 +506,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -548,7 +548,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse: ConnectFilePsetDefinition[] = [
             {
               connectFileId: 'file-1',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [],
             },
           ];
@@ -565,7 +565,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcRectangleProfile',
@@ -607,7 +607,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              versionId: '1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -2087,7 +2087,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const psetDefinitions: ConnectFilePsetDefinition[] = [
         {
           connectFileId: 'model1',
-          versionId: '1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
             { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
@@ -2096,7 +2096,7 @@ describe(TakeoffItemGridComponent.name, () => {
         },
         {
           connectFileId: 'model2',
-          versionId: '1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
             { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue },
@@ -2335,7 +2335,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const psetDefinitions: ConnectFilePsetDefinition[] = [
         {
           connectFileId: 'model1',
-          versionId: '1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
             { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
@@ -2344,7 +2344,7 @@ describe(TakeoffItemGridComponent.name, () => {
         },
         {
           connectFileId: 'model2',
-          versionId: '1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
             { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
@@ -2496,7 +2496,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const psetDefinitions: ConnectFilePsetDefinition[] = [
         {
           connectFileId: 'model1',
-          versionId: '1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
           ],

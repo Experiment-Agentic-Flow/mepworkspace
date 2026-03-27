@@ -64,7 +64,7 @@ describe('Data Processor Worker', () => {
     mockPsetDefinitions = [
       {
         connectFileId: 'file1',
-        versionId: 'version-file1',
+        connectVersionId: 'version-file1',
         pSetDefinitions: [
           {
             pSetName: 'Product',
@@ -75,7 +75,7 @@ describe('Data Processor Worker', () => {
       },
       {
         connectFileId: 'file2',
-        versionId: 'version-file2',
+        connectVersionId: 'version-file2',
         pSetDefinitions: [
           {
             pSetName: 'Product',

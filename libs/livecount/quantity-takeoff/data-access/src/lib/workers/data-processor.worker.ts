@@ -260,7 +260,7 @@ function processAllModels(
     const { activeVersionId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = request.connectFilesData ? request.connectFilesData[activeVersionId] : [];
     const psetDefinitions =
-      (request.psetDefinitions?.find((def) => def.versionId === activeVersionId)?.pSetDefinitions) ||
+      (request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions) ||
       [];
 
     if (!items?.length) return;
