@@ -134,13 +134,9 @@ export class AiScheduleReaderComponent {
   }
 
   onCancelButtonClicked(e) {
-    const pendingIds = this.schedulesFacade.aiSchedulesPending()
-      .map(s => s.id);
-    
-    this.schedulesFacade.createAiDesignationCancelled(this.selectedDrawing()?.id, pendingIds);
-  
     this.resetReader();
     this.onClosePopUp();
+    this.schedulesFacade.cancelAllScannedSchedules(this.schedulesFacade.aiSchedulesPending().map(s => s.id));
   }
 
   resetReader() {
@@ -164,8 +160,8 @@ export class AiScheduleReaderComponent {
     });
   }
 
-  onSelectionRectangleCancel(itemId: string[]) {
-    this.schedulesFacade.createAiDesignationCancelled(this.selectedDrawing()?.id, itemId);
+  onSelectionRectangleCancel(itemId: string) {
+    this.schedulesFacade.deleteScannedSchedule(this.selectedDrawing()?.id, itemId);
   }
 
   onProcessSchedulesButtonClicked(e) {
