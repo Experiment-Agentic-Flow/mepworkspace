@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -17,6 +17,29 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Per-row cached cable options, keyed by cable ID
   rowOptions: { [cableId: string]: BulkEditCableRowOptions };
+
+  // Batch update state
+  batchUpdating: boolean;
+
+  // Batch apply state
+  batchApplying: boolean;
+  batchApplyError?: string | null;
+  batchApplyResponse?: ApplyResponseForMultipleCables | null;
+  /**
+   * Tracks which cables have unsaved changes (modifiedCableIds).
+   *
+   * - Single edit: The cable you edited is tracked by both updateBulkCableRow and batchUpdateCables (no duplicates).
+   * - Multi-edit (in the case of fields like cableType, etc.): Only the cable you directly edited is tracked by updateBulkCableRow,
+   *   but batchUpdateCables tracks all affected cables (including those changed by propagation).
+   * - Multi-edit (in the case of fields like name/description): All selected cables are tracked by updateBulkCableRow,
+   *   but batchUpdateCables is not called.
+   *
+   * The deduplication (using !state.modifiedCableIds.includes(id)) ensures a cable is only tracked once,
+   * even if it was just edited individually before a batch update.
+   * 
+   * Note: for more informaiton please see BulkEditCableComponent -> onRowUpdating
+   */
+  modifiedCableIds: string[];
 }
 
 export interface BulkEditPartialState {
@@ -31,6 +54,11 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkCables: [],
   bulkCablesLoaded: false,
   rowOptions: {},
+  batchUpdating: false,
+  batchApplying: false,
+  batchApplyError: null,
+  batchApplyResponse: null,
+  modifiedCableIds: [],
 });
 
 const reducer = createReducer(
@@ -50,7 +78,8 @@ const reducer = createReducer(
   on(BulkEditActions.getBulkCablesSuccess, (state, { cables }) => ({
     ...state,
     bulkCables: cables,
-    bulkCablesLoaded: true
+    bulkCablesLoaded: true,
+    modifiedCableIds: [], // reset on fresh load
   })),
   on(BulkEditActions.getBulkCablesFailure, (state, { error }) => ({
     ...state,
@@ -105,8 +134,24 @@ const reducer = createReducer(
     bulkCables: state.bulkCables.map((cable) =>
       cable.id === cableId ? { ...cable, ...changes } : cable
     ),
+    modifiedCableIds: state.modifiedCableIds.includes(cableId)
+      ? state.modifiedCableIds // already tracked
+      : [...state.modifiedCableIds, cableId],
   })),
 
+
+  // Batch update
+  on(BulkEditActions.batchUpdateCables, (state, { cables }) => {
+    const batchIds = cables
+      .map((c) => c.id)
+      .filter((id): id is string => id != null && !state.modifiedCableIds.includes(id));
+  
+    return {
+      ...state,
+      batchUpdating: true,
+      modifiedCableIds: [...state.modifiedCableIds, ...batchIds],
+    };
+  }),
   // Batch update: replace each cable's state with the server response
   on(BulkEditActions.batchUpdateCablesSuccess, (state, { response }) => {
     const updatedCables = state.bulkCables.map((cable) => {
@@ -136,10 +181,34 @@ const reducer = createReducer(
 
     return {
       ...state,
+      batchUpdating: false,
       bulkCables: updatedCables,
       rowOptions: updatedRowOptions,
     };
   }),
+  on(BulkEditActions.batchUpdateCablesFailure, (state, { error }) => ({
+    ...state,
+    batchUpdating: false,
+  })),
+
+  // Batch apply
+  on(BulkEditActions.batchApplyCables, (state) => ({
+    ...state,
+    batchApplying: true,
+    batchApplyError: null,
+    batchApplyResponse: null,
+  })),
+  on(BulkEditActions.batchApplyCablesSuccess, (state, { response }) => ({
+    ...state,
+    batchApplying: false,
+    batchApplyResponse: response,
+    modifiedCableIds: [], // reset after successful apply
+  })),
+  on(BulkEditActions.batchApplyCablesFailure, (state, { error }) => ({
+    ...state,
+    batchApplying: false,
+    batchApplyError: error,
+  })),
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {

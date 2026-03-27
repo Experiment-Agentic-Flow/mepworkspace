@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { FileGenerationState } from './file-generation.reducer';
 import {
   FileGenerationEntity,
+  Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 
@@ -29,5 +30,15 @@ export const loadPublicationTypesSuccess = createAction(
 );
 export const loadPublicationTypesFailure = createAction(
   '[FileGeneration Page] Load Publication Types Failure',
+  props<{ error: string }>()
+);
+
+export const loadManufacturers = createAction('[FileGeneration Page] Load Manufacturers');
+export const loadManufacturersSuccess = createAction(
+  '[FileGeneration Page] Load Manufacturers Success',
+  props<{ manufacturers: Manufacturer[] }>()
+);
+export const loadManufacturersFailure = createAction(
+  '[FileGeneration Page] Load Manufacturers Failure',
   props<{ error: string }>()
 );

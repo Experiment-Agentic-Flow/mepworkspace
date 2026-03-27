@@ -715,13 +715,19 @@ describe('AssemblyTakeoffReducer ', () => {
 
   describe('assemblySelectedForEdit', () => {
     it('should set isExistingAssembly to true', () => {
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: {} } as any));
+      const result = assemblyTakeoffReducer(
+        state,
+        SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: {} } as any)
+      );
 
       expect(result.isExistingAssembly).toBe(true);
     });
 
     it('should set the contentCatalog', () => {
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { catalog: Catalog.Assemblies } } as any));
+      const result = assemblyTakeoffReducer(
+        state,
+        SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { catalog: Catalog.Assemblies } } as any)
+      );
 
       expect(result.contentCatalog).toBe(Catalog.Assemblies);
     });
@@ -2519,6 +2525,17 @@ describe('AssemblyTakeoffReducer ', () => {
           deletedComponentIds: [],
         });
       });
+    });
+  });
+
+  describe('specializedAssemblyDescriptionChanged', () => {
+    it('should set the specializedAssemblyDescription on the state', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.specializedAssemblyDescriptionChanged({ description: 'My description' })
+      );
+
+      expect(result.specializedAssemblyDescription).toBe('My description');
     });
   });
 });

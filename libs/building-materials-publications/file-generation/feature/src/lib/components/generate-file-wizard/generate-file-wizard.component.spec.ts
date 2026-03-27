@@ -68,6 +68,7 @@ describe('GenerateFileWizardComponent', () => {
   });
 
   it('should disable next button on first step when no publication types are selected', () => {
+    expect((component as any).currentStepIndex).toBe(0);
     expect(component.isNextButtonDisabled()).toBe(true);
   });
 
@@ -76,12 +77,42 @@ describe('GenerateFileWizardComponent', () => {
       { publicationKey: 1, shortName: 'ED', name: 'Electrical Distributor Price Directory' },
     ]);
 
+    expect((component as any).currentStepIndex).toBe(0);
     expect(component.isNextButtonDisabled()).toBe(false);
   });
 
-  it('should disable next button for non-first steps', () => {
+  it('should enable next button on second step when manufacturer is selected', () => {
+    component.goToNextStep();
+    component.handleManufacturerSelected({
+      id: '0',
+      publicationType: 'ED',
+      formatName: 'Format A',
+      fieldSetName: 'Field Set A',
+      section: 'A',
+      page: 1,
+      manufacturerName: 'Test Manufacturer',
+      manufacturerUCC: '12345',
+      tscZone: 'T1',
+      manufacturerZone: 'M1',
+      issueDate: '2026-03-24',
+    });
+
+    expect((component as any).currentStepIndex).toBe(1);
+    expect(component.isNextButtonDisabled()).toBe(false);
+  });
+
+  it('should disable next button on second step when manufacturer is not selected', () => {
     component.goToNextStep();
 
+    expect((component as any).currentStepIndex).toBe(1);
+    expect(component.isNextButtonDisabled()).toBe(true);
+  });
+
+  it('should disable next button on third step', () => {
+    component.goToNextStep();
+    component.goToNextStep();
+
+    expect((component as any).currentStepIndex).toBe(2);
     expect(component.isNextButtonDisabled()).toBe(true);
   });
 
@@ -91,6 +122,26 @@ describe('GenerateFileWizardComponent', () => {
     component.handlePublicationTypeSelected(publicationTypes);
 
     expect((component as any).wizardModel.publicationTypes).toBe(publicationTypes);
+  });
+
+  it('should store selected manufacturer in wizard model', () => {
+    const manufacturer = {
+      id: '0',
+      publicationType: 'ED',
+      formatName: 'Format A',
+      fieldSetName: 'Field Set A',
+      section: 'A',
+      page: 1,
+      manufacturerName: 'Test Manufacturer',
+      manufacturerUCC: '12345',
+      tscZone: 'T1',
+      manufacturerZone: 'M1',
+      issueDate: '2026-03-24',
+    };
+
+    component.handleManufacturerSelected(manufacturer);
+
+    expect((component as any).wizardModel.manufacturer).toBe(manufacturer);
   });
 
   it('should not update steps when marking completion with invalid index', () => {

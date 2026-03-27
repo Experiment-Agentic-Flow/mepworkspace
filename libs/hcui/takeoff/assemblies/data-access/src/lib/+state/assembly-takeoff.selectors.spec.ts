@@ -270,4 +270,22 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toEqual(4);
     });
   });
+
+  describe('getSpecializedAssemblyDescription', () => {
+    it('should return the specialized assembly description', () => {
+      featureState.specializedAssemblyDescription = 'My specialized description';
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAssemblyDescription(storeState);
+
+      expect(result).toEqual('My specialized description');
+    });
+
+    it('should return undefined when no description is set', () => {
+      featureState.specializedAssemblyDescription = undefined;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAssemblyDescription(storeState);
+
+      expect(result).toBeUndefined();
+    });
+  });
 });

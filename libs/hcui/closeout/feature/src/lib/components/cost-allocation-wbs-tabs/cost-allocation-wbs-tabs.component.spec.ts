@@ -648,7 +648,7 @@ describe('CostAllocationWbsTabsComponent', () => {
           wbsCostAllocations: [{ ...mockEvent.oldData, ...mockEvent.newData }] as WbsCostAllocation[],
         },
       ];
-      expect(mockCloseoutFacade.updateCostAllocation).toHaveBeenCalledWith(expectedUpdates);
+      expect(mockCloseoutFacade.updateCostAllocation).toHaveBeenCalledWith( expectedUpdates );
     });
 
     it('should spread newData over oldData so newData fields win', () => {
