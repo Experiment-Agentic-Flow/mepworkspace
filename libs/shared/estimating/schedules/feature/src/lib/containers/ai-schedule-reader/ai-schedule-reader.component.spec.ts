@@ -749,17 +749,15 @@ describe('AiScheduleReaderComponent ', () => {
     it('should collect pending schedule IDs for the selected drawing and call facade.createAiDesignationCancelled', () => {
       initComponent();
       
-      const mockDrawingId = 'drawing-123';
       const mockSchedules = [
         { id: 'sched-1', drawingId: 'drawing-123' },
         { id: 'sched-2', drawingId: 'drawing-123' },
         { id: 'sched-3', drawingId: 'other-drawing' }
       ] as AISchedule[];
 
-      jest.spyOn(component, 'selectedDrawing').mockReturnValue({ id: mockDrawingId } as Drawing);
       jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(mockSchedules);
       
-      jest.spyOn(schedulesFacade, 'createAiDesignationCancelled');
+      jest.spyOn(schedulesFacade, 'cancelAllScannedSchedules');
       jest.spyOn(component, 'resetReader').mockReturnValue();
       jest.spyOn(component.cancelButtonClicked, 'emit');
 
@@ -767,8 +765,7 @@ describe('AiScheduleReaderComponent ', () => {
 
       const expectedIds = ['sched-1', 'sched-2', 'sched-3'];
       
-      expect(schedulesFacade.createAiDesignationCancelled).toHaveBeenCalledWith(
-        mockDrawingId,
+      expect(schedulesFacade.cancelAllScannedSchedules).toHaveBeenCalledWith(
         expectedIds
       );
       expect(component.resetReader).toHaveBeenCalled();
@@ -839,19 +836,19 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onSelectionRectangleCancel', () => {
-    it('should call createAiDesignationCancelled if itemId provided', () => {
+    it('should call deleteScannedSchedule if itemId provided', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
       schedulesFacade.aiSelectedDrawing = signal({
         id: '123',
         name: 'Test Drawing',
         isDigitalDrawing: true,
       } as Drawing);
-      jest.spyOn(schedulesFacade, 'createAiDesignationCancelled');
+      jest.spyOn(schedulesFacade, 'deleteScannedSchedule');
       initComponent();
 
       component.onSelectionRectangleCancel('item-id');
 
-      expect(schedulesFacade.createAiDesignationCancelled).toHaveBeenCalledWith('123', 'item-id');
+      expect(schedulesFacade.deleteScannedSchedule).toHaveBeenCalledWith('123', 'item-id');
     });
   });
 
