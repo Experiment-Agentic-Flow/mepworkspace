@@ -5,6 +5,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
+import { PreloadAllModules } from '@angular/router';
 
 describe('CustomItemGridColumnDefinition', () => {
   const customItemValidationService = MockService(CustomItemValidationService);
@@ -42,12 +43,12 @@ describe('CustomItemGridColumnDefinition', () => {
           asyncValidationFunctions: ['customItemExists'],
           asyncValidationRuleData: [
             {
-              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'new-value', sizeString: '14' },
+              data: { estimateId: 'estimate-id', itemDescription: 'new-value', sizeString: '14' },
               value: 'new-value',
             },
 
           ],
-          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
+          asyncValidationRuleParams: [['estimate-id', 'new-value', '14']],
         },
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
@@ -69,13 +70,13 @@ describe('CustomItemGridColumnDefinition', () => {
           asyncValidationFunctions: ['customItemExists'],
           asyncValidationRuleData: [
             {
-              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '6x1' },
+              data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '6x1' },
               value: '6x1',
             },
           ],
           asyncValidationRuleParams: [
-            ['item-id', 'estimate-id', 'description', '6x1'],
-            ['item-id', 'estimate-id', '', '6x1'],
+            ['estimate-id', 'description', '6x1'],
+            ['estimate-id', '', '6x1'],
           ],
         },
       },
@@ -178,11 +179,11 @@ describe('CustomItemGridColumnDefinition', () => {
           asyncValidationFunctions: ['customItemExists'],
           asyncValidationRuleData: [
             {
-              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: '', sizeString: '14' },
+              data: { estimateId: 'estimate-id', itemDescription: '', sizeString: '14' },
               value: '',
             },
           ],
-          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
+          asyncValidationRuleParams: [['estimate-id', 'new-value', '14']],
         },
       },
     ];
@@ -226,15 +227,15 @@ describe('CustomItemGridColumnDefinition', () => {
           },
           customValidationRuleData: [
             {
-              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
+              data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
               value: ['','1','1']
             },
             {
-              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
+              data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
               value: ['1','','1']
             },
             {
-              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
+              data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
               value: ['1','1','']
             }],
 
@@ -303,6 +304,123 @@ describe('CustomItemGridColumnDefinition', () => {
 
     it('should display the labor unit column', () => {
       expect(columnDefinition.laborUnit.visible).toBeTruthy();
+    });
+  });
+
+  describe('validateItemDescriptionUnique', () => {
+    let definitions: CustomItemGridColumnDefinition;
+    let validationService: CustomItemValidationService;
+    let asyncRule;
+
+    beforeEach(() => {
+      definitions = TestBed.inject(CustomItemGridColumnDefinition);
+      validationService = TestBed.inject(CustomItemValidationService);
+      const asyncRules = definitions['itemDescription'].validationRules.filter((rule) => rule.type === 'async');
+      asyncRule = asyncRules[0];
+    });
+
+    it('should return true without calling API when itemDescription is empty', async () => {
+      validationService.customItemExists = jest.fn().mockReturnValue(of(false));
+
+      const result = await asyncRule.validationCallback({
+        data: { estimateId: 'est-1', itemDescription: '', sizeString: '14' },
+        value: '',
+      });
+
+      expect(result).toBe(true);
+      expect(validationService.customItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should return true without calling API when description has not changed from previous', async () => {
+      validationService.customItemExists = jest.fn().mockReturnValue(of(false));
+
+      const result = await asyncRule.validationCallback({
+        data: {
+          estimateId: 'est-1',
+          itemDescription: 'Same Description',
+          previousItemDescription: 'Same Description',
+          sizeString: '14',
+        },
+        value: 'Same Description',
+      });
+
+      expect(result).toBe(true);
+      expect(validationService.customItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should return true without calling API when description matches previousValidatedItemDescription', async () => {
+      validationService.customItemExists = jest.fn().mockReturnValue(of(false));
+
+      const result = await asyncRule.validationCallback({
+        data: {
+          estimateId: 'est-1',
+          itemDescription: 'Validated Desc',
+          previousItemDescription: 'Original Desc',
+          previousValidatedItemDescription: 'Validated Desc',
+          sizeString: '14',
+        },
+        value: 'Validated Desc',
+      });
+
+      expect(result).toBe(true);
+      expect(validationService.customItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should call API and return true when description changed and item does not exist', async () => {
+      validationService.customItemExists = jest.fn().mockReturnValue(of(false));
+
+      const eventData = {
+        estimateId: 'est-1',
+        itemDescription: 'New Description',
+        previousItemDescription: 'Old Description',
+        previousValidatedItemDescription: undefined,
+        sizeString: '14',
+      };
+      const result = await asyncRule.validationCallback({
+        data: eventData,
+        value: 'New Description',
+      });
+
+      expect(result).toBe(true);
+      expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'New Description', '14');
+      expect(eventData.previousValidatedItemDescription).toBe('New Description');
+    });
+
+    it('should call API and return false when description changed and item already exists', async () => {
+      validationService.customItemExists = jest.fn().mockReturnValue(of(true));
+
+      const eventData = {
+        estimateId: 'est-1',
+        itemDescription: 'Duplicate Description',
+        previousItemDescription: 'Old Description',
+        previousValidatedItemDescription: undefined,
+        sizeString: '14',
+      };
+      const result = await asyncRule.validationCallback({
+        data: eventData,
+        value: 'Duplicate Description',
+      });
+
+      expect(result).toBe(false);
+      expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'Duplicate Description', '14');
+      expect(eventData['previousValidatedItemDescription']).not.toBe('Duplicate Description');
+    });
+
+    it('should initialize previousValidatedItemDescription from previousItemDescription on first validation', async () => {
+      validationService.customItemExists = jest.fn().mockReturnValue(of(false));
+
+      const eventData = {
+        estimateId: 'est-1',
+        itemDescription: 'Changed Desc',
+        previousItemDescription: 'Original Desc',
+        sizeString: '14',
+      };
+      await asyncRule.validationCallback({
+        data: eventData,
+        value: 'Changed Desc',
+      });
+
+      expect(eventData['previousValidatedItemDescription']).toBeDefined();
     });
   });
 });
