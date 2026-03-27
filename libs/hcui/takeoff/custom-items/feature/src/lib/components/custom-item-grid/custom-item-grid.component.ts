@@ -189,6 +189,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     if (event.column.dataField === 'sizes') {
       event.data.previousSize = Object.assign([], event.data.sizes);
     }
+    if (event.column.dataField === 'itemDescription') {
+      event.data.previousItemDescription = event.data.itemDescription;
+    }
   }
 
   ngOnDestroy(): void {

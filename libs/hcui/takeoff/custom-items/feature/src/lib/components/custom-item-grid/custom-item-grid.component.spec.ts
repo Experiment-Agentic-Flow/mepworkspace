@@ -612,6 +612,22 @@ describe('CustomItemGridComponent', () => {
 
       expect(event.data.previousSize).toBeUndefined();
     });
+
+    it('onEditingStart() of itemDescription column should set itemDescription to previousItemDescription value', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      const event: any = { column: { dataField: 'itemDescription' }, data: { itemDescription: 'test' } };
+
+      component.onEditingStart(event);
+
+      expect(event.data.previousItemDescription).toEqual('test');
+    });
   });
 
   describe('Custom Grid', () => {

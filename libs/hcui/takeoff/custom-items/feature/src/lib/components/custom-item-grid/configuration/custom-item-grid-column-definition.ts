@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { map, take } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import {
@@ -150,9 +150,33 @@ export class CustomItemGridColumnDefinition {
       return Promise.resolve(true);
     }
 
+    if (event.data?.previousValidatedItemDescription === undefined) {
+      // no validation has been done yet, set the previousValidatedItemDescription to the current value to prevent unnecessary validation calls
+      event.data.previousValidatedItemDescription = event.data?.previousItemDescription;
+    }
+    const previousValidatedItemDescription = event.data?.previousValidatedItemDescription;
+    const previousDescription = event.data?.previousItemDescription;
+    const currentDescription = event.data?.itemDescription;
+    if (
+      (previousDescription !== undefined && previousDescription === currentDescription) ||
+      previousValidatedItemDescription === currentDescription
+    ) {
+      // initial validation call when starting editing so the description hasn't changed(dev extreme behavior) or
+      // the description hasn't changed since the last validation, no need to validate again
+      return Promise.resolve(true);
+    }
+
     return this.customItemValidationService
-      .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
-      .pipe(map((result) => !result))
+      .customItemExists(event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+      .pipe(
+        map((result) => {
+          if (!result) {
+            // update the previousValidatedItemDescription to the current description if item doesn't exist
+            event.data.previousValidatedItemDescription = currentDescription;
+          }
+          return !result;
+        })
+      )
       .toPromise();
   }
 
