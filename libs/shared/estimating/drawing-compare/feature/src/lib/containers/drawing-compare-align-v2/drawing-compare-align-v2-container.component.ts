@@ -37,6 +37,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
   private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
 
+  
   estimateId = null;
   isInManualAlignMode = false;
   drawingCompareMode: DrawingCompareMode = null;
