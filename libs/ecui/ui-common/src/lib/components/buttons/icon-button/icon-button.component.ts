@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-inferrable-types */
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, OnChanges, SimpleChanges, input } from "@angular/core";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from "../../common/keyboard";
 import { BaseButton } from "../base-button";
 import { NgClass, NgStyle } from "@angular/common";
 import { DxTooltipModule } from "devextreme-angular";
-
+import { Position } from 'devextreme/common';
 // theere are the properties that control how the button is rendered
 class RenderState {
   divHeight: string = "";
@@ -51,7 +51,8 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
   @Input() pressedTitle = "";    // optional different title for pressed state
   @Input() disabledColor: string;
   @Input() invertSvg = false;
-  @Input() useDxTooltip = false;
+  readonly useDxTooltip = input(false);
+  readonly tooltipPosition = input<Position>('bottom');
   
   public readonly highlightSquareClass = "highlight-square";
   public readonly highlightCircleClass = "highlight-circle";

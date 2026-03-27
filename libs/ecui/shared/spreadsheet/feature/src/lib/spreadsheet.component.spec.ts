@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow } from '@mescius/wijmo.grid';
+import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow, Column } from '@mescius/wijmo.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
@@ -817,7 +817,7 @@ describe(SpreadsheetComponent.name, () => {
     wrapper.resetNumberOfPaddingRows();
 
     grid.onDraggedColumn(undefined);
-    grid.onResizedColumn({ col: 0 } as CellRangeEventArgs);
+    grid.onResizedColumn({ col: 0, getColumn: (binding?: boolean) => new Column() } as CellRangeEventArgs);
 
     const rngEvt = new CellRangeEventArgs(grid.cells, new CellRange(0, 1));
     grid.onSelectionChanging(rngEvt);

@@ -158,6 +158,28 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('loadAssembly$', () => {
+    it('should load specialized details from the selected provider key', () => {
+      const expectedProvider = {
+        providerKey: 'specialized-provider',
+        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.loadAssembly$.subscribe();
+
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'specialized-provider',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Specialized,
+        })
+      );
+
+      expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1');
+    });
+
     [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should load additional content details from the correct provider when an assembly has been selected for takeoff', () => {
         const expectedProvider = {

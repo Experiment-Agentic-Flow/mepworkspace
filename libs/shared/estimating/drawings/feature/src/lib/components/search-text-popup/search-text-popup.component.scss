@@ -1,0 +1,28 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.search-text-popup-dropdown {
+  padding: 4px;
+  border: 1px solid $col_neutral_gray_2;
+  background: $col_neutral_white;
+  white-space: nowrap;
+  border-radius: 8px;
+  box-shadow: $box-shadow;
+}
+
+.search-text-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  outline: none;
+  border-radius: 4px;
+  background: transparent;
+  color: $col_neutral_gray_8;
+  cursor: pointer;
+
+  &:hover {
+    background: $col_neutral_gray_0;
+  }
+}

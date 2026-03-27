@@ -95,7 +95,7 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
   // ── labEqAllData: only databases actually used by estimate item costs, plus their dependants ──
   const neededLabEqDbIds = new Set<string>();
   estimateItems.forEach(ei =>
-    Object.values(ei.costs ?? {}).forEach(c => { if (c.labEqDatabaseId) neededLabEqDbIds.add(c.labEqDatabaseId); })
+    Object.values(ei.costs ?? {}).forEach(c => { if (c.rateTableDatabaseId) neededLabEqDbIds.add(c.rateTableDatabaseId); })
   );
   const labEqDatabases = (data.labEqAllData?.databases ?? []).filter(db => neededLabEqDbIds.has(db.id));
   const labEqTrades = (data.labEqAllData?.trades ?? []).filter(t => neededLabEqDbIds.has(t.databaseId));

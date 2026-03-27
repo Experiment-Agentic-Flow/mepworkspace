@@ -76,7 +76,7 @@
         iconColor="#8C8B96"
         itemFontSize="12px"
         iconSize="24px"
-        isCssNoBorder="true"
+        [isCssNoBorder]="true"
         >
       </bs-combo-box>
     </div>
@@ -85,8 +85,7 @@
   <div id="wbsCLRowLabels" class="row mb-2" [class.d-none]="expanded.isExpanded">
     <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 pr-3'">
       <div class="row justify-content-between">
-
-        <div class="col-auto pr-1">{{wbsListResultsLabel}}</div>
+        <div class="col-auto pl-1 pr-1">{{wbsListResultsLabel}}</div>
       </div>
     </div>
     <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
@@ -111,7 +110,7 @@
             </twineworkspace-estimate-wbs-item-container>
           } @else {
             <twineworkspace-empty-state
-              [id]="id + '-noWbses'"
+              [id]="'itemscontainer-noWbses'"
               [icon]="emptyStateDataForWbsItems.icon"
               iconWidth="154px"
               [isHorizontal]="false"
@@ -218,7 +217,7 @@
       } @else {
         @if (!isLoading) {
           <twineworkspace-empty-state
-            [id]="id + '-noitems'"
+            [id]="'itemscontainer-noitems'"
             [icon]="emptyStateData.icon"
             iconWidth="154px"
             [isHorizontal]="false"

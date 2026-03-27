@@ -174,11 +174,11 @@ export class ViewStateColumns {
         return newSelectedColumnIndex;
     }
 
-    reorderColumns(columns: ColumnInfo[]) {
+    reorderColumns(newColumnFieldNames: string[]) {
         const newColumns: ViewColumnInfo[] = [];
         const oldColumns = this.viewInfo.columns.slice(0);
-        columns.forEach((columnNew) => {
-            const columnOld = oldColumns.find(c => c.fieldName === columnNew.fieldName);
+        newColumnFieldNames.forEach((newColumnFieldName) => {
+            const columnOld = oldColumns.find(c => c.fieldName === newColumnFieldName);
             if (columnOld) {
                 newColumns.push(columnOld);
                 oldColumns.remove(columnOld);
@@ -192,8 +192,11 @@ export class ViewStateColumns {
         }
     }
 
-    resizeColumns(columns: ColumnInfo[], indexes: number[]) {
+    resizedColumn(columnIndex: number, columnWidth: number) {
+      if (this.columns && this.columns[columnIndex]) {
+        this.columns[columnIndex].width = columnWidth;
         this.viewState.columnsChanged(true);
+      }
     }
 
     public setFrozenColumnByFieldName(fieldName: string) {

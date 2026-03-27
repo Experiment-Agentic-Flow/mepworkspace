@@ -438,6 +438,72 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyName).toEqual(undefined);
     });
+
+    it('should set key if an assembly is selected', () => {
+      const expectedSelectedAssembly = {
+        id: '123456',
+        description: 'name',
+        key: 'A1',
+      } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      initComponent();
+
+      expect(component.key).toEqual(expectedSelectedAssembly.key);
+    });
+
+    it('should keep key when the key is not undefined', () => {
+      const expectedSelectedAssembly = {
+        id: '123456',
+        description: 'description',
+        key: 'AssemblyKey',
+      } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      fixture = TestBed.createComponent(AssemblyBuilderComponent);
+      component = fixture.componentInstance;
+      const key = 'existingKey';
+      component.key = key;
+      fixture.detectChanges();
+
+      expect(component.key).toEqual(key);
+    });
+
+    it('should not set key if no assembly is selected', () => {
+      assembliesFacade.selectedAssembly$ = of(null);
+
+      initComponent();
+
+      expect(component.key).toBeUndefined();
+    });
   });
 
   describe('getTakeoffTypeFromAssemblyItems', () => {
@@ -693,6 +759,22 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyType).toEqual(AssemblyType.Length);
     });
+
+    it('should update key when key is provided in event', () => {
+      component.key = undefined;
+
+      component.onChangeAssemblyDetails({ assemblyName: 'test', key: 'newKey', takeoffTypeCount: true, takeoffTypeLength: false });
+
+      expect(component.key).toEqual('newKey');
+    });
+
+    it('should not update key when key is undefined in event', () => {
+      component.key = 'existingKey';
+
+      component.onChangeAssemblyDetails({ assemblyName: 'test', key: undefined, takeoffTypeCount: true, takeoffTypeLength: false });
+
+      expect(component.key).toEqual('existingKey');
+    });
   });
 
   describe('onSaveAssembly', () => {
@@ -768,7 +850,7 @@ describe('AssemblyBuilderComponent', () => {
         }
       });
 
-      const assembly = { description: 'AssemblyName', id: '1234567' } as Assembly;
+      const assembly = { description: 'AssemblyName', key: 'A1', id: '1234567' } as Assembly;
       const assemblyItems = [
         {
           id: '1',
@@ -814,6 +896,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const expectedAssembly = {
         name: assembly.description,
+        key: assembly.key,
         assemblyItems: assemblyItems,
         assemblyCategory: AssemblyCategory.Designation,
         assemblyType: AssemblyType.LengthAndCount,
@@ -869,6 +952,7 @@ describe('AssemblyBuilderComponent', () => {
 
       initComponent();
       component.assemblyName = 'Dummy name';
+      component.key = 'A1';
       component.assemblyCategory = AssemblyCategory.Designation;
       component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
@@ -884,6 +968,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const expectedAssembly = {
         name: 'Dummy name',
+        key: 'A1',
         assemblyItems: assemblyItems,
         assemblyCategory: AssemblyCategory.Designation,
         assemblyType: AssemblyType.LengthAndCount,

@@ -13,6 +13,7 @@ import { UploadFileStatus } from '@hcworkspace/building-materials/file-processin
 export class UploadedFileInfoComponent {
   uploadedFile = input<File | null>();
   uploadStatus = input<UploadFileStatus | null>();
+  uploadFileError = input<string | null>();
   cancelUpload = output<void>();
   fileDelete = output<void>();
 

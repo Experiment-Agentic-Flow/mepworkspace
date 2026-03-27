@@ -960,21 +960,21 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   allowableLabEqValue(estimate: Estimate, costItem: CostItem, fieldName: string, value: string): boolean {
     let match = false;
 
-    if (fieldName === CostItem.nameof("labEqDatabaseId")) {
+    if (fieldName === CostItem.nameof("rateTableDatabaseId")) {
       match = estimate.labEqDatabases?.getByKey(value) != undefined;
-    } else if (fieldName === CostItem.nameof("labEqDatabaseName")) {
+    } else if (fieldName === CostItem.nameof("rateTableDatabaseName")) {
         match = estimate.labEqDatabases?.some(db => db.name === value);
     } else if (costItem && (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)) {
       const isEquipment = costItem.costCategory === CostCategory.Equipment;
       if (fieldName === CostItem.nameof("code")) {
         const rep = isEquipment ? estimate.labEqFleets : estimate.labEqCrews;
-        match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
-      } else if (fieldName === CostItem.nameof("labEqRateTableName")) {
+        match = rep?.getByKeys([costItem.rateTableDatabaseId, value]) != undefined;
+      } else if (fieldName === CostItem.nameof("rateTableName")) {
         const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqLaborRateTables;
-        match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
-      } else if (fieldName === CostItem.nameof("labEqRateTableColumnName")) {
+        match = rep?.getByKeys([costItem.rateTableDatabaseId, value]) != undefined;
+      } else if (fieldName === CostItem.nameof("rateTableColumnName")) {
         const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqLaborRateTables;
-        const matchObj = rep?.getByKeys([costItem.labEqDatabaseId, value]);
+        const matchObj = rep?.getByKeys([costItem.rateTableDatabaseId, value]);
         if (matchObj) {
           const rateTable = matchObj as LabEqRateTable;
           match = rateTable.baseRateColumns.find(br => br.name === value) != undefined;

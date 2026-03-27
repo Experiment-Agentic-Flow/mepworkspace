@@ -5,11 +5,8 @@ import * as ModelsOrchestratorActions from './models-orchestrator/models-orchest
 import { ModelsQuery } from './models.selectors';
 import {
   AddModelDetails,
-  Model3D,
-  Template,
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
-import { map, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
@@ -23,39 +20,7 @@ export class ModelsFacade {
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
   isModelsOperationInProgress = this.store.selectSignal(ModelsQuery.getIsModelsOperationInProgress);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
-  templates$ = this.store.select(ModelsQuery.getTemplates);
-  templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
   modelConversionInProgress = this.store.selectSignal(ModelsQuery.getModelConversionInProgress);
-  templateSaveResponse$ = merge(
-    this.actions$.pipe(
-      ofType(ModelsActions.saveTemplateSuccess),
-      map((action) => ({ isSuccess: true, template: action.template }))
-    ),
-    this.actions$.pipe(
-      ofType(ModelsActions.saveTemplateFailure),
-      map((action) => ({ isSuccess: false, template: action.template }))
-    )
-  );
-  templateDeleteResponse$ = merge(
-    this.actions$.pipe(
-      ofType(ModelsActions.deleteTemplateSuccess),
-      map((action) => ({ isSuccess: true, template: action.template }))
-    ),
-    this.actions$.pipe(
-      ofType(ModelsActions.deleteTemplateFailure),
-      map((action) => ({ isSuccess: false, template: action.template }))
-    )
-  );
-  templateUpdateResponse$ = merge(
-    this.actions$.pipe(
-      ofType(ModelsActions.updateTemplateSuccess),
-      map((action) => ({ isSuccess: true, template: action.template }))
-    ),
-    this.actions$.pipe(
-      ofType(ModelsActions.updateTemplateFailure),
-      map((action) => ({ isSuccess: false, template: action.template }))
-    )
-  );
   deleteModelsSuccess$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsSuccess));
   deleteModelsFailure$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsFailure));
   constructor(
@@ -95,22 +60,6 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.deleteModels({ modelIds }));
   }
 
-  saveTemplate(template: Template) {
-    this.store.dispatch(ModelsActions.saveTemplate({ template }));
-  }
-
-  updateTemplate(template: Template) {
-    this.store.dispatch(ModelsActions.updateTemplate({ template }));
-  }
-
-  deleteTemplate(template: Template) {
-    this.store.dispatch(ModelsActions.deleteTemplate({ template }));
-  }
-
-  getAllTemplates() {
-    this.store.dispatch(ModelsActions.getAllTemplates());
-  }
-
   updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
     this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
   }
@@ -126,5 +75,4 @@ export class ModelsFacade {
   disconnectDeleteModelsSignalR() {
     this.store.dispatch(ModelsActions.disconnectDeleteModelsSignalR());
   }
-
 }
