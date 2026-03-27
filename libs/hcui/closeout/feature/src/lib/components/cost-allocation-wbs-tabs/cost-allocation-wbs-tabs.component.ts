@@ -241,7 +241,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       costAllocationId: costAllocation.id,
       wbsCostAllocations: [updatedWbsAllocation],
     }));
-
     this.closeoutFacade.updateCostAllocation(updates);
   }
 

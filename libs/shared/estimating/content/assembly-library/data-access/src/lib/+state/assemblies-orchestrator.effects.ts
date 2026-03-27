@@ -140,6 +140,7 @@ export class AssembliesOrchestratorEffects {
         const createAssemblyRequest: CreateAssemblyAndItemsRequest = {
           transactionId: action.assemblyRequest.transactionId,
           description: action.assemblyRequest.name,
+          key: action.assemblyRequest.key,
           listId: selectedList.id,
           assemblyCategory: action.assemblyRequest.assemblyCategory,
           items: itemRequests,
@@ -172,6 +173,7 @@ export class AssembliesOrchestratorEffects {
             correlationId;
             assemblyId;
             description;
+            key;
             assemblyCategory;
             assemblyType;
             createdDate;
@@ -191,6 +193,7 @@ export class AssembliesOrchestratorEffects {
               const assembly: Assembly = {
                 id: result.assemblyId,
                 description: result.description,
+                key: result.key,
                 assemblyType: result.assemblyType,
                 category: result.assemblyCategory,
                 created: result.createdDate,
@@ -210,6 +213,7 @@ export class AssembliesOrchestratorEffects {
             correlationId;
             assemblyId;
             description;
+            key;
             assemblyCategory;
             assemblyType;
             createdDate;
@@ -229,6 +233,7 @@ export class AssembliesOrchestratorEffects {
               const assembly: Assembly = {
                 id: result.assemblyId,
                 description: result.description,
+                key: result.key,
                 assemblyType: result.assemblyType,
                 category: result.assemblyCategory,
                 created: result.createdDate,

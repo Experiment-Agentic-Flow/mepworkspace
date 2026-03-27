@@ -38,6 +38,10 @@ describe('FileJobStatusIconPipe', () => {
     expect(pipe.transform(null)).toBe('');
   });
 
+  it('returns empty string for undefined input', () => {
+    expect(pipe.transform(undefined)).toBe('');
+  });
+
   it('returns file status icon when status is not InProgress', () => {
     expect(pipe.transform(makeJob(FileJobStatus.Completed))).toBe(FILE_JOB_STATUS_ICON[FileJobStatus.Completed]);
   });

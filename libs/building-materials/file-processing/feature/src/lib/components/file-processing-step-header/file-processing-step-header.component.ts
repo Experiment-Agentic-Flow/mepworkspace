@@ -1,4 +1,5 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -24,6 +25,7 @@ const STEP_ROUTE_MAP: Record<FileJobStepName, ProcessingStep> = {
 @Component({
   selector: 'mep-file-processing-step-header',
   imports: [
+    DatePipe,
     RouterOutlet,
     SharedUserInterfaceMepSpinnerModule,
     FileStatusPopupContentComponent,
@@ -86,5 +88,9 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   hideRequiredFieldsPopup(): void {
     this.isRequiredFieldsPopupOpen.set(false);
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/file-processing/dashboard']);
   }
 }
