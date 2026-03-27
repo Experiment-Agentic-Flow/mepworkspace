@@ -1,6 +1,6 @@
 ---
 agent: 'agent'
-tools: [execute, read, agent, edit, search, browser]
+tools: ['execute', 'read', 'agent', 'edit', 'search', 'browser']
 description: 'Implement the solution defined in the provided specification file, ensuring strict adherence to the existing codebase, architecture, and repository configurations.'
 ---
 
