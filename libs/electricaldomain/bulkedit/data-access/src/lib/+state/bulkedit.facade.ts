@@ -42,8 +42,8 @@ export class BulkEditFacade {
     this.store.dispatch(BulkEditActions.initBulkEdit());
   }
 
-  getBulkCables(projectId: string) {
-    this.store.dispatch(BulkEditActions.getBulkCables({ projectId }));
+  getBulkCables(projectId: string, cableIds?: string[] | undefined) {
+    this.store.dispatch(BulkEditActions.getBulkCables({ projectId, cableIds }));
   }
 
   /**
