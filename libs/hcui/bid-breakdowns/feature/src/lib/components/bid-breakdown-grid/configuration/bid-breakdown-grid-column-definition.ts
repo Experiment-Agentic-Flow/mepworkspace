@@ -119,7 +119,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getMaterialColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'material',
+      dataField: 'materialCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.material'),
       dataType: 'number',
       allowSorting: true,
