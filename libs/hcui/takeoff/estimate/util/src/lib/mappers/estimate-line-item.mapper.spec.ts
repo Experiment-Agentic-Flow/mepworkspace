@@ -134,11 +134,9 @@ describe('EstimateLineItemMapper', () => {
 
       expect(result).toEqual({
         ...expectedBaseComponentDefinition,
-        assemblyProperties: {
-          calculationBase: CalculationBaseType.Count,
-          itemFrequency: 5,
-          itemQuantity: 10,
-        },
+        calculationBaseType: CalculationBaseType.Count,
+        itemFrequency: 5,
+        itemQuantity: 10,
       });
     });
 
