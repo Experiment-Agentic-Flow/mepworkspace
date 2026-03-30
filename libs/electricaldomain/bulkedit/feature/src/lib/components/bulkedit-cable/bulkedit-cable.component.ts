@@ -27,6 +27,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
+  isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
@@ -65,10 +66,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   constructor() {    
-    this.filterProvider.requestFilter();    
+    this.filterProvider.requestFilter();
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter.include as string[] | undefined;
-      if (this.projectId) {
+      if (this.projectId && !this.isWaitingForFilterSignal()) {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
@@ -211,7 +212,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const projectId = this.projectId;
-    if (projectId) {
+    if (projectId && !this.isWaitingForFilterSignal()) {
       this.bulkEditFacade.getBulkCables(projectId);
     }
 

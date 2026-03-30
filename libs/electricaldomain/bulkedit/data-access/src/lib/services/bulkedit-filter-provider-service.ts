@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { BulkEditFilter } from '../+state/bulkedit.models';
+import { BulkEditFacade } from '../..';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +12,7 @@ export class BulkEditFilterProviderService {
   private webViewSubscription: Subscription | undefined;
   private webViewService = inject(WebViewService);
   private readonly route = inject(ActivatedRoute);
+  private bulkEditFacade = inject(BulkEditFacade);
 
   private waitForFilter: boolean = false;
 
@@ -21,6 +23,7 @@ export class BulkEditFilterProviderService {
     this.route.queryParams.subscribe((params) => {
       if (params['waitForFilter'] === 'true') {
         this.waitForFilter = true;
+        this.bulkEditFacade.waitForFilter();
         this.subscribeToFilterProvider();
       }
     });    
@@ -28,6 +31,7 @@ export class BulkEditFilterProviderService {
 
   requestFilter(discriminator?: string) {
     if(!this.waitForFilter) { return; }
+    this.bulkEditFacade.waitForFilter();
     this.webViewService.postMessage({ type: 'getfilter', data: discriminator });
   }
 
@@ -38,7 +42,7 @@ export class BulkEditFilterProviderService {
       if (message.type.toLowerCase() !== 'providefilter') {
         return;
       }
-
+      this.bulkEditFacade.waitForFilterCompleted();
       this.filterBehaviorSubject.next(message.data); 
     });
   }
