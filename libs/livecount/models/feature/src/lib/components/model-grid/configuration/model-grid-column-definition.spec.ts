@@ -26,11 +26,11 @@ describe('ModelGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'selection',
-        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
+        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '5%' },
       },
       {
         propertyName: 'thumbnailPath',
-        expected: { dataField: 'activeVersion.thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+        expected: { dataField: 'activeVersion.thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '12%' },
       },
       {
         propertyName: 'name',
@@ -39,7 +39,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '20%',
+          width: '38%',
           validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
@@ -50,7 +50,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           allowEditing: true,
-          width: '7%',
+          width: '10%',
           cssClass: 'read-only-cell',
         },
       }
@@ -71,7 +71,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '10%',
+          width: '20%',
         },
       },
     ];

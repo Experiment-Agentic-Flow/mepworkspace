@@ -23,7 +23,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
   get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
       type: 'selection',
-      width: '7%',
+      width: '5%',
       headerCellTemplate: 'multiSelection',
       cssClass: 'large-checkbox',
     };
@@ -33,7 +33,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'activeVersion.thumbnailPath',
       cssClass: 'read-only-cell',
-      width: '13%',
+      width: '12%',
       customCellTemplate: {
         templateName: 'thumbnailTemplate',
         component: ThumbnailCellTemplateComponent,
@@ -52,7 +52,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '20%',
+      width: '38%',
       validationRules: [
         createRequiredRule({
           type: 'required',
@@ -67,7 +67,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
     dataField: 'activeVersion.versionText',
     caption: this.translocoService.translate('modelsFeature.newModelList.version'),
     cssClass: 'read-only-cell',
-    width: '7%',
+    width: '10%',
     customCellTemplate: {
       templateName: 'versionTemplate',
       component: VersionCellTemplateComponent,
@@ -97,7 +97,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '20%',
       allowSorting: true,
     });
   }
