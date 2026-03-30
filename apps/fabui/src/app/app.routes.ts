@@ -4,25 +4,23 @@ import {
   LogoutComponent,
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { CustomerResolverService } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
-import { menuType } from './menu/menu-type';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
-import {
-  CustomerResolverService,
-  MepCustomerComponent,
-} from '@hcworkspace/shared/platform/mep-license/feature';
+import { menuType } from './menu/menu-type';
+import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
 //---
 import {
-  ProjectListPageComponent,
   ProjectDetailsPageComponent,
+  ProjectEditorPageComponent,
+  ProjectListPageComponent,
   ProjectWizardPageComponent,
-  ProjectEditorPageComponent
 } from '@hcworkspace/fabui/projects/feature';
 import {
+  DetachedBOMPanelComponent,
   //Viewer3DPageComponent,
   Viewer3DComponent,
-  DetachedBOMPanelComponent
 } from '@hcworkspace/fabui/viewer3D/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 //---
@@ -226,7 +224,7 @@ export const appRoutes: Route[] = [
       isSidebarShown: false,
       isNavigationHidden: true,
       isMenuHidden: true,
-      layout: 'minimal'
+      layout: 'minimal',
     },
   },
   {
