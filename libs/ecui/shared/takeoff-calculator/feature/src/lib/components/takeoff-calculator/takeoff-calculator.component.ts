@@ -276,8 +276,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     
     if (isInit) {
       // This will reset the quantity result and takeoff variables
-      this.initializeTakeoffVariables(this.variablesList);
-
       this.doLeftoverPassesLoaded();
     } else {
       if (this.passTable.currentPass.formulaId) {
@@ -288,7 +286,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             this.initializeFromFormula(formula);
             this.changedCurrentPass();
           } else {
-            this.initializeTakeoffVariables(this.variablesList);
             this.doLeftoverPassesLoaded();
           }
         });
@@ -301,16 +298,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
                 this.initializeFromFormula(formula);
                 this.changedCurrentPass();
               } else {
-                this.initializeTakeoffVariables(this.variablesList);
                 this.doLeftoverPassesLoaded();
               }
             });
           } else {
-            this.initializeTakeoffVariables(this.variablesList);
             this.doLeftoverPassesLoaded();
           }
         } else {
-          this.initializeTakeoffVariables(this.variablesList);
           this.doLeftoverPassesLoaded();
         }
       }
@@ -318,7 +312,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   } 
 
   private doLeftoverPassesLoaded()
-  {
+  {    
+    this.initializeTakeoffVariables(this.variablesList);
+
     this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
     
     // Get total quantity for all passes, use the takeoff unit of the estimate item if any
