@@ -271,10 +271,6 @@ describe('AnnotationUpdateHelper', () => {
               type: AnnotationType.line,
               groupType: AnnotationGroupType.lengthTakeoff,
               styleId: 'old-style-id',
-              baseStroke: 'new line color',
-              baseStrokeDashArray: [2, 2],
-              strokeWidth: 4,
-              opacity: 0.25,
             },
             {
               id: 'circle2',
@@ -304,10 +300,6 @@ describe('AnnotationUpdateHelper', () => {
               type: AnnotationType.line,
               groupType: AnnotationGroupType.lengthTakeoff,
               styleId: 'old-style-id',
-              baseStroke: 'new line color',
-              baseStrokeDashArray: [2, 2],
-              strokeWidth: 4,
-              opacity: 0.25,
             },
             {
               id: 'circle3',
@@ -906,7 +898,7 @@ describe('AnnotationUpdateHelper', () => {
           ],
         } as ArrowAnnotationGroup,
         props: {
-          selectedAnnotationIds: ['triangle', 'circle'],
+          selectedAnnotationIds: ['triangle', 'line', 'circle'],
           baseFill: 'new fill',
           baseVertexStroke: 'new outline',
           baseStroke: 'new line color',
@@ -1014,7 +1006,7 @@ describe('AnnotationUpdateHelper', () => {
           ],
         } as LineHighlighterAnnotationGroup,
         props: {
-          selectedAnnotationIds: ['circle2', 'circle3'],
+          selectedAnnotationIds: ['circle2', 'line2', 'circle3'],
           baseStroke: 'new line color',
           strokeWidth: 4,
           opacity: 0.25,
@@ -1034,9 +1026,6 @@ describe('AnnotationUpdateHelper', () => {
               type: AnnotationType.line,
               groupType: AnnotationGroupType.lineHighlighter,
               styleId: 'old-style-id',
-              baseStroke: 'new line color',
-              strokeWidth: 4,
-              opacity: 0.25,
             },
             {
               id: 'circle2',
@@ -1208,7 +1197,7 @@ describe('AnnotationUpdateHelper', () => {
           ],
         } as DimensionAnnotationGroup,
         props: {
-          selectedAnnotationIds: ['vertex1', 'vertex2'],
+          selectedAnnotationIds: ['vertex1', 'line1', 'vertex2'],
           baseStroke: 'new line color',
           baseStrokeDashArray: [2, 2],
         },

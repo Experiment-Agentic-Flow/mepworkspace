@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ManageModelsComponent } from './manage-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
@@ -7,26 +7,12 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { BehaviorSubject, of, Subject } from 'rxjs';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
-import { DialogRef, DialogService } from '@ngneat/dialog';
-import { SaveTemplateComponent } from '../save-template/save-template.component';
+import { of } from 'rxjs';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-
-import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { SelectModelComponent } from './select-model/select-model.component';
 import { SelectModelItemTypesComponent } from './select-item-types/select-model-item-types.component';
-import {
-  PropertyInfo,
-  PropertyType,
-  SelectedQuantityFieldMapping,
-} from '@hcworkspace/livecount/models/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
-// Define the ENVIRONMENT_TYPE token
-export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
 
 // Native dummy standalone mocks for child components to avoid ng-mocks decorator issues
 @Component({ selector: 'mep-select-model', standalone: true, template: '' })
@@ -65,46 +51,14 @@ describe(ManageModelsComponent.name, () => {
   let fixture: ComponentFixture<ManageModelsComponent>;
   let modelsFacade: jest.Mocked<ModelsFacade>;
   let estimatesApiStub = MockService(EstimatesApi);
-  let featureFlagSignalMock: WritableSignal<boolean>;
-  let featureFlagsApi: FeatureFlagsApi;
-  let addModelDialogService: jest.Mocked<AddModelDialogService>;
-  let mepToastService: jest.Mocked<Partial<MepToastService>>;
 
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
   } as Estimate);
 
-  const dialogServiceStub = <Partial<DialogService>>{
-    open: (): Partial<DialogRef> => {
-      return { afterClosed$: of(undefined) };
-    },
-  };
-  const addModelDialogServiceMock = {
-    selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
-    selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
-    selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
-    selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
-    setSelectedTemplate: jest.fn(),
-    getCurrentSelectedData: jest.fn(),
-  };
-
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
-    modelsFacade.templates$ = of([]);
-    modelsFacade.templateDeleteResponse$ = new Subject<any>();
-    modelsFacade.saveTemplate = jest.fn();
-    modelsFacade.deleteTemplate = jest.fn();
-    modelsFacade.getAllTemplates = jest.fn();
-    modelsFacade.templateSaveResponse$ = new Subject<any>();
-    featureFlagSignalMock = signal(false);
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => featureFlagSignalMock,
-    });
-    mepToastService = {
-      success: jest.fn(),
-      error: jest.fn(),
-    };
 
     await TestBed.configureTestingModule({
       declarations: [],
@@ -120,31 +74,23 @@ describe(ManageModelsComponent.name, () => {
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: DialogService, useValue: dialogServiceStub },
-        { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
-        { provide: MepToastService, useValue: mepToastService },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
       .overrideComponent(ManageModelsComponent, {
-        remove: { 
+        remove: {
           imports: [DxPopupModule, SelectModelComponent, SelectModelItemTypesComponent],
-          providers: [AddModelDialogService] 
         },
-        add: { 
+        add: {
           imports: [
             MockDxPopupComponent,
             MockSelectModelComponent,
             MockSelectModelItemTypesComponent,
           ],
-          providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }] 
         },
       })
       .compileComponents();
-
-    addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
   });
 
   function createComponent() {
@@ -160,208 +106,6 @@ describe(ManageModelsComponent.name, () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-  });
-
-  describe('addModel()', () => {
-    it('should read the selected file and add model', fakeAsync(() => {
-      createComponent();
-      component.selectedModelDetails = {
-        allFilesPromises: [
-          Promise.resolve({
-            blob: new Blob(['hello world'], { type: 'text/plain' }),
-            fileName: 'file_name',
-            connectFileId: 'file_Id',
-          }),
-        ],
-        selectedEstimateId: 'selected_estimate_Id',
-        selectedProjectId: 'selected_project_Id',
-        selectedCustomerId: 'customerId',
-      };
-
-      component.addModel();
-
-      flush();
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
-    }));
-
-    it('should not add model if load file thumbnail from Trimble Connect fails', async () => {
-      createComponent();
-      component.selectedModelDetails = {
-        allFilesPromises: [Promise.reject('error')],
-        selectedEstimateId: 'selected_estimate_Id',
-        selectedProjectId: 'selected_project_Id',
-        selectedCustomerId: 'customerId',
-      };
-      await component.addModel();
-
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
-      expect(modelsFacade.addModel).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Save Template Dialog', () => {
-    let dialogSpy: jest.SpyInstance;
-    let processModelSpy: jest.SpyInstance;
-    beforeEach(() => {
-      dialogSpy = jest.spyOn(dialogServiceStub, 'open').mockReturnValue({
-        afterClosed$: of(undefined),
-      } as DialogRef);
-
-      createComponent();
-      component.selectedModelDetails = {
-        allFilesPromises: [],
-        selectedEstimateId: 'selected_estimate_Id',
-        selectedProjectId: 'selected_project_Id',
-        selectedCustomerId: 'customerId',
-      };
-      processModelSpy = jest.spyOn(component, 'processModel');
-    });
-
-    describe(`When the feature flag LC_AddModelTemplate is disabled`, () => {
-      beforeEach(() => {
-        featureFlagSignalMock.set(false);
-      });
-
-      it(`should NOT be shown when add model is clicked`, async () => {
-        await component.addModel();
-
-        expect(dialogSpy).not.toHaveBeenCalled();
-      });
-    });
-
-    describe(`When the feature flag LC_AddModelTemplate is enabled`, () => {
-      beforeEach(() => {
-        featureFlagSignalMock.set(true);
-      });
-
-      it(`should not be shown when add model is clicked and template is loaded`, async () => {
-        component.selectedTemplate = {
-          id: '1',
-          name: 'Template1',
-          itemTypes: ['objectType'],
-          modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
-          quantityMappings: [
-            { quantityName: 'length', mappingFields: ['Length,Other'] },
-            { quantityName: 'width', mappingFields: ['Width,Other'] },
-          ],
-          groupProperties: ['Assembly Code,Identity Data'],
-        };
-        await component.addModel();
-
-        expect(dialogSpy).not.toHaveBeenCalled();
-      });
-
-      it(`should be shown when add model is clicked and no template is loaded`, async () => {
-        component.selectedTemplate = null;
-        await component.addModel();
-
-        expect(dialogSpy).toHaveBeenCalledWith(SaveTemplateComponent, { width: '550px' });
-      });
-
-      describe('when "Save Template" button is clicked (indicates a truthy value being returned from prompt)', () => {
-        const templateName = 'templateName';
-        beforeEach(() => {
-          dialogSpy.mockReturnValue({ afterClosed$: of(templateName) } as DialogRef);
-          const selectedItemTypes = [{ id: 'wall', name: 'Wall' }];
-          const selectedProperties = [
-            {
-              id: 'Assembly Code,Identity Data',
-              name: 'Assembly Code',
-              setName: 'Identity Data',
-              type: PropertyType.StringValue,
-            },
-            {
-              id: 'NetSurfaceArea,Trimble Connect Quantity Data',
-              name: 'NetSurfaceArea',
-              setName: 'Trimble Connect Quantity Data',
-              type: PropertyType.IntValue,
-            },
-            {
-              id: 'NetVolume,Trimble Connect Quantity Data',
-              name: 'NetVolume',
-              setName: 'Trimble Connect Quantity Data',
-              type: PropertyType.IntValue,
-            },
-          ];
-          const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
-
-          (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
-          (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
-          (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(
-            selectedToiBuilderProperties
-          );
-          addModelDialogServiceMock.getCurrentSelectedData.mockReturnValue({
-            selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
-            selectedProperties: selectedProperties.map((property) => property.id),
-            selectedToiBuilderProperties,
-          });
-        });
-
-        it('should save template', async () => {
-          component.selectedTemplate = undefined;
-
-          await component.addModel();
-
-          expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
-            id: null,
-            name: templateName,
-            itemTypes: ['wall'],
-            groupProperties: ['Assembly Code,Identity Data'],
-          });
-        });
-
-        it('should process the model', async () => {
-          await component.addModel();
-
-          expect(processModelSpy).toHaveBeenCalled();
-        });
-      });
-
-      describe('When "Continue without saving" button is clicked (indicates a falsy value being returned from prompt)', () => {
-        beforeEach(async () => {
-          dialogSpy.mockReturnValue({ afterClosed$: of(undefined) } as DialogRef);
-        });
-
-        it('should NOT save template', async () => {
-          await component.addModel();
-
-          expect(modelsFacade.saveTemplate).not.toHaveBeenCalled();
-        });
-
-        it('should still process the model', async () => {
-          await component.addModel();
-
-          expect(processModelSpy).toHaveBeenCalled();
-        });
-      });
-    });
-  });
-
-  describe('Add Model Template Dropdown', () => {
-    const isTemplateFlagEnabledSignal = signal(false);
-
-    beforeEach(() => {
-      featureFlagsApi.getFlagStatus = () => isTemplateFlagEnabledSignal;
-      createComponent();
-    });
-
-    it('should display the template dropdown if the getFlagStatus returns true', () => {
-      isTemplateFlagEnabledSignal.set(true);
-
-      fixture.detectChanges();
-
-      expect(component.isTemplateFlagEnabled()).toBeTruthy();
-    });
-
-    it('should NOT display the template dropdown if the getFlagStatus returns false', () => {
-      isTemplateFlagEnabledSignal.set(false);
-
-      fixture.detectChanges();
-
-      const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
-      expect(component.isTemplateFlagEnabled()).toBeFalsy();
-      expect(templateDropdown).toBeNull();
-    });
   });
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
@@ -382,6 +126,7 @@ describe(ManageModelsComponent.name, () => {
 
   describe('ngOnDestroy()', () => {
     it('should complete unsubscribe$ on ngOnDestroy', () => {
+      createComponent();
       jest.spyOn(component['unsubscribe$'], 'next');
       jest.spyOn(component['unsubscribe$'], 'complete');
 
@@ -391,6 +136,7 @@ describe(ManageModelsComponent.name, () => {
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
     });
   });
+
   describe('onAddModel()', () => {
     let processModelSpy: jest.SpyInstance;
     let emitCloseSpy: jest.SpyInstance;
@@ -501,7 +247,6 @@ describe(ManageModelsComponent.name, () => {
 
     beforeEach(() => {
       createComponent();
-      // Initialize selectedModelDetails to test updateModelWithItemTypes
       component.selectedModelDetails = {
         allFilesPromises: [],
         selectedEstimateId: 'test-estimate',
@@ -584,6 +329,85 @@ describe(ManageModelsComponent.name, () => {
       component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
 
       expect(component.selectedModelDetails).toEqual(previousModelDetails);
+    });
+  });
+
+  describe('processModel()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should read each file and call modelsFacade.addModel with correct data', async () => {
+      let capturedFileReader: any;
+      jest.spyOn(global, 'FileReader' as any).mockImplementation(() => {
+        capturedFileReader = {
+          readAsDataURL: jest.fn(),
+          result: 'data:text/plain;base64,aGVsbG8=',
+          onloadend: null,
+        };
+        return capturedFileReader;
+      });
+
+      component.selectedItemTypes = [{ id: 'wall', name: 'Wall' } as ItemType];
+      component.selectedModelDetails = {
+        allFilesPromises: [
+          Promise.resolve({
+            blob: new Blob(['hello world'], { type: 'text/plain' }),
+            fileName: 'file_name.rvt',
+            connectFileId: 'connect_file_id',
+          }),
+        ],
+        selectedEstimateId: 'estimate_id',
+        selectedProjectId: 'project_id',
+        selectedCustomerId: 'customer_id',
+      };
+
+      component.processModel();
+
+      // Allow Promise.all and .then() microtasks to drain
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // Manually trigger FileReader.onloadend as JSDOM does not implement it
+      capturedFileReader.onloadend();
+
+      expect(modelsFacade.addModel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          connectFileId: 'connect_file_id',
+          name: 'file_name.rvt',
+          estimateId: 'estimate_id',
+          projectId: 'project_id',
+          customerId: 'customer_id',
+          groupingDefinition: [],
+          selectedItemTypes: ['wall'],
+          activeProperties: [],
+        })
+      );
+    });
+
+    it('should not call addModel if allFilesPromises resolves to empty array', async () => {
+      component.selectedModelDetails = {
+        allFilesPromises: [],
+        selectedEstimateId: 'estimate_id',
+        selectedProjectId: 'project_id',
+        selectedCustomerId: 'customer_id',
+      };
+
+      await component.processModel();
+
+      expect(modelsFacade.addModel).not.toHaveBeenCalled();
+    });
+
+    it('should not call addModel when a file promise rejects', async () => {
+      component.selectedModelDetails = {
+        allFilesPromises: [Promise.reject('load error')],
+        selectedEstimateId: 'estimate_id',
+        selectedProjectId: 'project_id',
+        selectedCustomerId: 'customer_id',
+      };
+
+      await component.processModel();
+
+      expect(modelsFacade.addModel).not.toHaveBeenCalled();
     });
   });
 

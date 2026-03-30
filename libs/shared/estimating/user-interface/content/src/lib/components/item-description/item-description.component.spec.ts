@@ -24,8 +24,8 @@ describe('ItemDescriptionComponent', () => {
           },
         }),
         ReactiveFormsModule,
+        ItemDescriptionComponent,
       ],
-      declarations: [ItemDescriptionComponent],
       providers: [
         provideZoneChangeDetection()
       ]

@@ -23,7 +23,12 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+  WbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -98,13 +103,24 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     effect(() => {
       const currentTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
       const allNodes = this.wbsApi.wbsNodesList();
+      const selectedAllocations = this.selectedCostAllocations();
       if (!currentTrees.length || !allNodes.length) return;
+
+      const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
 
       const map = new Map<string, WbsCostAllocation[]>();
       currentTrees.forEach((tree) => {
         const treeNodes = allNodes.filter((node) => node.treeId === tree.id);
-        const costAllocations = treeNodes.map((node) => this.mapNodeToCostAllocation(node));
-        map.set(this.getWbsDataFieldName(tree.name), costAllocations);
+        const wbsCostAllocations = treeNodes.map((node) => this.mapNodeToCostAllocation(node, resolvedAllocations));
+
+        const activeTagIds = new Set(treeNodes.map((node) => node.id));
+        const softDeleteWbsCostAllocations = this.getSoftDeleteWbsAllocation(
+          resolvedAllocations,
+          tree.id,
+          activeTagIds
+        );
+
+        map.set(this.getWbsDataFieldName(tree.name), [...wbsCostAllocations, ...softDeleteWbsCostAllocations]);
       });
       this.allWbsTagsByTree.set(map);
     });
@@ -117,12 +133,13 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     this.initializeTabs();
     this.gridOptions = this.gridConfig.getGridOptions(
-      [], 
+      [],
       () => this.onCreateNewTagClick(),
       () => this.onClearClick(),
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
-      (e) => this.onRowUpdating(e),
+      this.selectedCostAllocations,
+      (e) => this.onRowUpdating(e)
     );
   }
 
@@ -131,7 +148,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    */
   private onRowUpdating(e: any): void {
     const selectedAllocations = this.selectedCostAllocations();
-    
+
     if (selectedAllocations.length === 0) {
       return;
     }
@@ -141,13 +158,29 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       ...e.newData,
     };
 
+    // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
+    if ('allocatedCost' in e.newData) {
+      const resolvedAllocation = this.resolveSelectedAllocations(selectedAllocations)[0];
+      const costAmount = resolvedAllocation.cost ?? 0;
+      const allocatedCost = e.newData.allocatedCost ?? 0;
+      updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
+    }
+
     // Create a list of UpdateWbsCostAllocation with the selected cost allocation IDs
     const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((costAllocation) => ({
       costAllocationId: costAllocation.id,
       wbsCostAllocations: [updatedWbsAllocation],
     }));
-
     this.closeoutFacade.updateCostAllocation(updates);
+  }
+
+  private resolveSelectedAllocations(selectedAllocations: CostAllocation[]): CostAllocation[] {
+    if (selectedAllocations.length === 0) return [];
+
+    const costAllocationsById = new Map(this.closeoutFacade.costAllocations().map((a) => [a.id, a] as const));
+    return selectedAllocations.map(
+      (selectedAllocation) => costAllocationsById.get(selectedAllocation.id) ?? selectedAllocation
+    );
   }
 
   ngAfterViewInit(): void {
@@ -167,31 +200,16 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    * Map WBS node to WbsCostAllocation type
    * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
    */
-  private mapNodeToCostAllocation(node: WbsNode): WbsCostAllocation {
-    const selectedAllocations = this.selectedCostAllocations();
+  private mapNodeToCostAllocation(node: WbsNode, selectedAllocations: CostAllocation[]): WbsCostAllocation {
     let allocatedPercentage = 0;
     let allocatedCost = 0;
 
     if (selectedAllocations.length === 1) {
-      // Use the store's costAllocations to get the latest data after updates
-      const costAllocation =
-        this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) ?? selectedAllocations[0];
-
-      const wbsAllocation = costAllocation.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id);
+      const wbsAllocation = selectedAllocations[0].wbsCostAllocations?.find((wbs) => wbs.tagId === node.id);
       allocatedPercentage = wbsAllocation?.allocatedPercentage ?? 0;
       allocatedCost = wbsAllocation?.allocatedCost ?? 0;
     } else if (selectedAllocations.length > 1) {
-      // Resolve each allocation against the store for the latest data
-      const resolvedAllocations = selectedAllocations.map(
-        (sa) => this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa
-      );
-
-      const percentages = resolvedAllocations.map(
-        (ca) => ca.wbsCostAllocations?.find((wbs) => wbs.tagId === node.id)?.allocatedPercentage ?? 0
-      );
-
-      const allSame = percentages.every((p) => p === percentages[0]);
-      allocatedPercentage = allSame ? percentages[0] : null;
+      allocatedPercentage = this.getSharedAllocatedPercentage(selectedAllocations, node.id);
     }
 
     return {
@@ -202,6 +220,74 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       allocatedCost,
       containsTakeoffs: false,
     };
+  }
+
+  /**
+   * Extract and return soft-deleted WBS tag allocations from the selected costs.
+   *
+   * A soft-deleted allocation is a WBS cost allocation for a deleted WBS tag that still has
+   * non-zero allocation on one or more of the currently selected costs. These allocations
+   * must be displayed in the grid to preserve historical allocation data (Audit Trail pattern).
+   *
+   * @param resolvedAllocations - The currently selected cost allocations, resolved against the store
+   * @param treeId - The WBS tree ID to filter soft-deleted allocations by (only return tags for this tree)
+   * @param activeTagIds - Set of non-deleted WBS tag IDs; any tag NOT in this set is considered deleted
+   * @returns Array of WbsCostAllocation entries for deleted tags with non-zero allocations on selected costs.
+   *          Tags with zero % and zero $ are excluded (automatically cleaned up).
+   */
+  private getSoftDeleteWbsAllocation(
+    resolvedAllocations: CostAllocation[],
+    treeId: string,
+    activeTagIds: Set<string>
+  ): WbsCostAllocation[] {
+    if (resolvedAllocations.length === 0) return [];
+
+    const softDeleteTagMap = new Map<string, WbsCostAllocation>();
+
+    for (const allocation of resolvedAllocations) {
+      for (const wbs of allocation.wbsCostAllocations ?? []) {
+        if (wbs.categoryId !== treeId || activeTagIds.has(wbs.tagId) || softDeleteTagMap.has(wbs.tagId)) {
+          continue;
+        }
+
+        const hasNonZeroAllocation = resolvedAllocations.some((a) =>
+          a.wbsCostAllocations?.some(
+            (w) => w.tagId === wbs.tagId && (w.allocatedPercentage !== 0 || w.allocatedCost !== 0)
+          )
+        );
+
+        if (!hasNonZeroAllocation) continue;
+
+        let allocatedPercentage: number | null = 0;
+        let allocatedCost = 0;
+
+        if (resolvedAllocations.length === 1) {
+          allocatedPercentage = wbs.allocatedPercentage ?? 0;
+          allocatedCost = wbs.allocatedCost ?? 0;
+        } else {
+          allocatedPercentage = this.getSharedAllocatedPercentage(resolvedAllocations, wbs.tagId);
+        }
+
+        softDeleteTagMap.set(wbs.tagId, {
+          tagId: wbs.tagId,
+          tagName: wbs.tagName,
+          categoryId: wbs.categoryId,
+          allocatedPercentage,
+          allocatedCost,
+          containsTakeoffs: false,
+        });
+      }
+    }
+
+    return Array.from(softDeleteTagMap.values());
+  }
+
+  private getSharedAllocatedPercentage(allocations: CostAllocation[], tagId: string): number | null {
+    const percentages = allocations.map(
+      (allocation) => allocation.wbsCostAllocations?.find((wbs) => wbs.tagId === tagId)?.allocatedPercentage ?? 0
+    );
+
+    return percentages.every((percentage) => percentage === percentages[0]) ? percentages[0] : null;
   }
 
   /**
@@ -266,12 +352,13 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       instance.refresh();
     } else {
       this.gridOptions = this.gridConfig.getGridOptions(
-        items, 
+        items,
         () => this.onCreateNewTagClick(),
         () => this.onClearClick(),
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
-        (e) => this.onRowUpdating(e),
+        this.selectedCostAllocations,
+        (e) => this.onRowUpdating(e)
       );
     }
   }
@@ -294,7 +381,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     this.isCreateWbsPopupVisible.set(false);
   }
 
-   onClearClick(): void {
+  onClearClick(): void {
     const tagIds = this.selectedItemKeys();
     if (!tagIds || tagIds.length === 0) return;
 

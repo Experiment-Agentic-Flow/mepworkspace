@@ -150,6 +150,7 @@ export class ViewInfoLoader {
 
         // Reset clones so that callers can pick up PVs
         this.clones = [...list];
+
         return this.clones;
     }
 

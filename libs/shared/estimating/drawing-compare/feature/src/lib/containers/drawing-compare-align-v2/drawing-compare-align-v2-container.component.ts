@@ -1,0 +1,393 @@
+import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import {
+  Drawing,
+  DrawingOverlay,
+  TransformMatrix,
+  VersionDrawingRequestStatus,
+} from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoService } from '@jsverse/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
+import { Subject } from 'rxjs';
+import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+
+@Component({
+  selector: 'mep-drawing-compare-align-v2-container',
+  templateUrl: './drawing-compare-align-v2-container.component.html',
+  styleUrls: ['./drawing-compare-align-v2-container.component.scss'],
+  standalone: false,
+})
+export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('saveOverlayModal') modal: DxPopupComponent;
+
+  @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
+  @Output() toggleSpinner = new EventEmitter<boolean>();
+
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
+  private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
+
+  estimateId = null;
+  isInManualAlignMode = false;
+  drawingCompareMode: DrawingCompareMode = null;
+  canCopyAllAnnotations = false;
+
+  currentMatrix: TransformMatrix = null;
+  unsubscribe$ = new Subject<void>();
+  transformationIsOnlyXandY = false;
+  modalParameters: any;
+  readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
+  readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
+  readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
+  versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
+  refreshDrawingsInProgress = false;
+
+  userId: string;
+
+  constructor(
+    private annotationsConfig: AnnotationsConfig,
+    private annotationsFacade: AnnotationsFacade,
+    private canvasManager: CanvasManager,
+    private dialogService: MepDialogService,
+    private drawingCompareFacade: DrawingCompareFacade,
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
+    private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
+    private translocoService: TranslocoService,
+    private versionDrawingsApi: VersionDrawingsApi,
+    public snackbarService: DrawingCompareSnackbarService
+  ) {
+    this.annotationsFacade.resetDrawingCompareMatrix();
+    this.drawingCompareMode = DrawingCompareMode.auto;
+
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
+      this.estimateId = selectedEstimateId;
+    });
+  }
+
+  ngOnInit(): void {
+    this.canCopyAllAnnotations =
+      !this.drawingCompareConfig()?.revisedDrawing?.hasAnnotations &&
+      !(this.drawingCompareConfig()?.revisedDrawing?.versionNumber > 1);
+
+    this.snackbarService.hideAllSnackbars();
+
+    this.annotationsFacade.drawingCompareMatrix$
+      .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.annotationsFacade.isDrawingAlignError$))
+      .subscribe(([matrix, isDrawingAlignError]) => {
+        let returnedMatrix = <any>{ ...matrix };
+        if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
+          returnedMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+        }
+
+        //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
+        if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
+          returnedMatrix.b = -returnedMatrix.b;
+          returnedMatrix.c = -returnedMatrix.c;
+        }
+        this.canvasManager.setCanvasBackgroundColor(this.DEFAULT_CANVAS_BACKGROUND_COLOR).then(() => {
+          this.canvasManager.setOverlayImage({
+            overlayDrawingPath: this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
+            overlayMatrix: returnedMatrix,
+            invertOverlayMatrix: false,       
+            overlayColor: this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+            activeColor: this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR,
+            overlayOpacity: 1,
+            activeOpacity: 1,
+            overlayRotation: this.drawingCompareConfig().originalDrawing.rotation || 0,
+          })
+          .catch(() => {
+            console.error('Setting overlay image on canvas failed.');
+          });
+          this.toggleSpinner.emit(false);
+        });
+
+        this.currentMatrix = returnedMatrix;
+
+        if (!isDrawingAlignError) {
+          if (this.drawingCompareMode === DrawingCompareMode.auto) {
+            this.snackbarService.toggleAutoAlignSuccess(true);
+          } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
+            this.drawingCompareConfig()?.realignMode
+              ? this.snackbarService.toggleRealignSuccess(true)
+              : this.snackbarService.toggleManualAlignSuccess(true);
+          }
+        }
+      });
+
+    this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
+      if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
+        if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
+          this.drawingsApi.refreshDrawings(this.estimateId);
+          this.refreshDrawingsInProgress = true;
+        } else {
+          this.drawingsApi.selectDrawing(this.drawingCompareConfig().originalDrawing.id);
+          this.deactivateDrawingCompareMode(false);
+        }
+        this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+      }
+    });
+
+    this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      if (this.refreshDrawingsInProgress) {
+        //wait for drawings to refresh before deactivating drawing compare mode
+        this.refreshDrawingsInProgress = false;
+        this.drawingsApi.selectDrawing(this.drawingCompareConfig().originalDrawing.id);
+        this.deactivateDrawingCompareMode(true);
+      }
+    });
+    
+    this.drawingCompareFacade.manualAlignmentInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((inProgress) => {
+      if (inProgress) {
+        this.toggleSpinner.emit(true);   
+        this.configureManualAlignView();
+      }
+    });
+  }
+
+  ngAfterViewInit() {
+    if (this.drawingCompareConfig()?.realignMode) {
+        this.drawingCompareFacade.startManualAlignment();
+      } else {
+        this.automaticallyAlignDrawings();
+      }
+  }
+
+  async configureManualAlignView() {
+    this.canvasManager.removeOverlayImage();
+    //stop expression changed error 
+    setTimeout(() => (this.isInManualAlignMode = true));
+    this.snackbarService.hideAllSnackbars();
+    this.drawingCompareMode = DrawingCompareMode.manual;
+
+    setTimeout(async () => {
+      await this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR);
+      this.canvasManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+      this.canvasManager.setCanvasTextureSize()
+      this.toggleSpinner.emit(false);    
+    }, 1000);
+  }
+
+  getBaseMatrix(matrix: TransformMatrix): string {
+    if (!matrix) {
+      return null;
+    }
+    // return the matrix in the specific order needed by the service
+    return [matrix.a, matrix.c, matrix.tx, matrix.b, matrix.d, matrix.ty, 0, 0, 1].join(',');
+  }
+
+  automaticallyAlignDrawings() {
+    this.annotationsFacade.automaticallyAlignDrawings(
+      this.drawingCompareConfig().originalDrawing.pngPath,
+      this.drawingCompareConfig().revisedDrawing.pngPath,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
+      this.getBaseMatrix(this.drawingCompareConfig().originalDrawing.transformMatrix),
+      -this.drawingCompareConfig().originalDrawing.rotation
+    );
+  }
+
+  onCancelDrawingCompareMode() {
+    this.deactivateDrawingCompareMode(null);
+    this.drawingCompareFacade.realignDrawingDeactivated();
+  }
+
+  deactivateDrawingCompareMode(success?: boolean): void {
+    let message = null;
+
+    if (success) {
+      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.completeMsg`);
+    } else if (success === false) {
+      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.failedMsg`);
+    }
+
+    this.drawingCompareFacade.drawingCompareDeactivated();
+    this.deactivateDrawingCompare.emit({ success, message });
+    this.snackbarService.hideAllSnackbars();
+  }
+ 
+  onCopyAllAnnotations() {
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig();
+    if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
+      this.toggleSpinner.emit(true);
+      this.versionDrawingsApi.orchestrateCopyAnnotations([
+        {
+          correlationId: Guid.create().toString(),
+          originalDrawingId: originalDrawing.id,
+          revisedDrawingId: revisedDrawing.id,
+          transformMatrix: this.currentMatrix,
+          estimateId: this.estimateId,
+          status: null,
+        },
+      ]);
+    } else {
+      this.deactivateDrawingCompareMode(false);
+    }
+  }
+
+  onManualAlignComplete() {    
+  }
+
+  onSaveOverlay() {
+    this.modalParameters = {
+      title: this.translocoService.translate(`sharedGraphicalTakeoffFeature.saveOverlayModal.title`),
+      submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
+      primaryCallback: this.modalCallback.bind(this),
+      secondaryCallback: this.modalHide.bind(this),
+      input: this.getOverlayName(),
+      existingOverlays$: this.drawingsApi.drawingOverlays$,
+    };
+  }
+
+  private getOverlayName() {
+    const getFullname = (drawing: Drawing) => {
+      return drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+    };
+
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig();
+    return `${getFullname(originalDrawing)} ${this.versus} ${getFullname(revisedDrawing)}`;
+  }
+
+  onRealignDrawingOverlay() {
+    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
+      const existingOverlay = drawingOverlays.find((overlay) => {
+        return (
+          overlay.initialDrawingId === this.drawingCompareConfig().originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig().revisedDrawing.id
+        );
+      });
+
+      if (existingOverlay) {
+        const realignedOverlay = {
+          id: existingOverlay.id,
+          initialDrawingMatrix: this.drawingCompareConfig().originalDrawing.transformMatrix,
+          revisedDrawingMatrix: this.currentMatrix,
+        } as Partial<DrawingOverlay>;
+
+        this.drawingsApi.realignDrawingOverlay(realignedOverlay);
+        this.drawingsApi.updateDrawingMatrix(this.drawingCompareConfig().revisedDrawing.id, this.currentMatrix);
+        this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {
+          if (drawingsRealigned) {
+            this.deactivateDrawingCompareMode(null);
+            this.drawingCompareFacade.realignDrawingDeactivated();
+          }
+        });
+      }
+    });
+  }
+
+  saveOverlaySubmitButtonIsEnabled(input: string) {
+    if (!input) {
+      return false;
+    }
+    return input.trim().length > 0;
+  }
+
+  modalCallback(data) {
+    const name = data.input;
+    const newOverlay = this.getOverlay(name);
+
+    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
+      const overlayExists = drawingOverlays.some((overlay) => {
+        return (
+          overlay.initialDrawingId === this.drawingCompareConfig().originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig().revisedDrawing.id
+        );
+      });
+
+      if (overlayExists) {
+        this.modal.instance.hide();
+        const confirmDialog = this.dialogService.customDialog({
+          ...defaultDialogOptions,
+          message: this.translocoService.translate(`sharedAnnotations.drawingCompare.deleteExistingOverlayMessage`),
+          primaryButtonText: this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
+          ),
+          secondaryButtonText: this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
+          ),
+        });
+
+        confirmDialog.afterClosed$.subscribe((confirmed) => {
+          if (confirmed) {
+            this.drawingsApi.replaceDrawingOverlay(newOverlay);
+          }
+        });
+      } else {
+        this.drawingsApi.saveDrawingOverlay(newOverlay, false);
+        this.modal.instance.hide();
+      }
+    });
+  }
+
+  private getOverlay(name: string) {
+    const overlay: DrawingOverlay = {
+      id: null,
+      name: name,
+      estimateId: this.estimateId,
+      initialDrawingId: this.drawingCompareConfig().originalDrawing.id,
+      initialDrawingPath:
+        this.drawingCompareConfig().originalDrawing.imagePath || this.drawingCompareConfig().originalDrawing.pngPath,
+      initialDrawingMatrix: this.drawingCompareConfig().originalDrawing.transformMatrix,
+      initialDrawingColor: '#A10000',
+      initialDrawingTransparency: 0, // this is 1.0 opacity
+      revisedDrawingId: this.drawingCompareConfig().revisedDrawing.id,
+      revisedDrawingPath:
+        this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
+      revisedDrawingMatrix: this.currentMatrix,
+      revisedDrawingColor: '#012394',
+      revisedDrawingTransparency: 0, // this is 1.0 opacity
+    };
+
+    return overlay;
+  }
+
+  modalHide(data) {
+    this.modal.instance.hide();
+  }
+
+  onModalShown() {
+    setTimeout(() => {
+      const elem = document.getElementById('overlayName') as HTMLElement;
+      (elem as any).select();
+    });
+  }
+
+  onModalHidden() {
+    this.modalParameters.input = null;
+  }  
+
+  onManualAlignCancel() {
+    this.toggleSpinner.emit(true);
+    this.snackbarService.hideAllSnackbars();
+    this.canvasManager.removeManualAlignImage();
+    this.resetManualAlignValues();
+    this.drawingCompareFacade.cancelManualAlignment();
+
+    if (this.drawingCompareConfig()?.realignMode) {
+      this.onCancelDrawingCompareMode();
+      return;
+    }
+
+    this.drawingCompareMode = DrawingCompareMode.auto;
+    this.automaticallyAlignDrawings();
+  }
+
+  private resetManualAlignValues() {
+    this.isInManualAlignMode = false;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+}
