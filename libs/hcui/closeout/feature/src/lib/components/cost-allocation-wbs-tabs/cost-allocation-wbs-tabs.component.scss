@@ -58,6 +58,13 @@
 ::ng-deep #wbsCostAllocationGrid {
   position: relative;
 
+  .dx-datagrid-header-panel .dx-toolbar-after {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 4px;
+  }
+
   &:has(#noDataInfographic) {
     height: 300px;
   }
@@ -333,19 +340,14 @@
     }
   }
 
-  #wbs-clearContainer {
-    height: 32px;
-    display: flex;
+  #wbs-clear, #wbs-fill-balance {
+    height: 24px;
     align-items: center;
+    justify-content: center;
+    display: flex;
+  }
 
-    #wbs-clear {
-      height: 24px;
-      line-height: 16px;
-      font-size: 12px;
-      padding-block: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+  .dx-toolbar-label>div {
+    padding-right: 12px;
   }
 }
