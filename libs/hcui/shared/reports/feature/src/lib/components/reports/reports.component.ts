@@ -96,6 +96,11 @@ export class ReportsComponent implements OnDestroy {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       this.isShowWarningCompanyDetails = !this.hasCompanyDetails(this.companyDetailsModel);
     });
+
+    this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
+      console.error('Error creating report:', response.error);
+      this.isSpinnerVisible = false;
+    });
   }
 
   openSettings() {
