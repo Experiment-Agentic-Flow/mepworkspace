@@ -11,6 +11,9 @@ export const loadBulkEditSuccess = createAction(
 
 export const loadBulkEditFailure = createAction('[BulkEdit/API] Load BulkEdit Failure', props<{ error: any }>());
 
+export const waitForFilter = createAction('[BulkEdit] Wait For Filter');
+export const waitForFilterCompleted = createAction('[BulkEdit] Wait For Filter completed');
+
 // Bulk cables actions
 export const getBulkCables = createAction('[BulkEdit] Get Bulk Cables', props<{ projectId: string, cableIds: string[] | undefined }>());
 export const getBulkCablesSuccess = createAction('[BulkEdit] Get Bulk Cables Success', props<{ cables: DisplayableViewCable[] }>());
