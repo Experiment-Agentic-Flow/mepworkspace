@@ -52,6 +52,7 @@ describe('FabuiSessionRestoreService', () => {
     const service = new FabuiSessionRestoreService();
 
     expect(service.restoreSessionToken()).toEqual(token);
+    expect(service.getRestoredSessionValidationStatus()).toBe('pending');
   });
 
   it('should restore token from sessionStorage', () => {
@@ -61,6 +62,7 @@ describe('FabuiSessionRestoreService', () => {
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
 
     expect(service.restoreSessionToken()).toEqual(token);
+    expect(service.getRestoredSessionValidationStatus()).toBe('pending');
   });
 
   it('should copy token from opener when local sessionStorage is empty', () => {
@@ -90,6 +92,7 @@ describe('FabuiSessionRestoreService', () => {
 
     expect(service.restoreSessionToken()).toBeNull();
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
   });
 
   it('should clear token explicitly', () => {
@@ -101,5 +104,22 @@ describe('FabuiSessionRestoreService', () => {
     service.clearSessionToken();
 
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
+  });
+
+  it('should mark restored session validation status to valid', () => {
+    const service = new FabuiSessionRestoreService();
+
+    service.markRestoredSessionValidationValid();
+
+    expect(service.getRestoredSessionValidationStatus()).toBe('valid');
+  });
+
+  it('should mark restored session validation status to invalid', () => {
+    const service = new FabuiSessionRestoreService();
+
+    service.markRestoredSessionValidationInvalid();
+
+    expect(service.getRestoredSessionValidationStatus()).toBe('invalid');
   });
 });

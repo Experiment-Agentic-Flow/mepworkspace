@@ -7,6 +7,7 @@ import {
 import { CustomerResolverService } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
+import { canActivateAfterSessionValidation } from './guards/session-validation.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
@@ -47,7 +48,7 @@ export const appRoutes: Route[] = [
   {
     path: 'customers',
     component: MepCustomerComponent,
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     resolve: { CustomerResolverService },
     data: {
       breadcrumb: { skip: true },
@@ -119,7 +120,7 @@ export const appRoutes: Route[] = [
   {
     path: 'home',
     loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -134,7 +135,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () => ProjectListPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -149,7 +150,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:projectId',
     loadComponent: () => ProjectDetailsPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -164,7 +165,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/new/wizard',
     loadComponent: () => ProjectWizardPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -179,7 +180,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:projectId/editor',
     loadComponent: () => ProjectEditorPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -194,7 +195,7 @@ export const appRoutes: Route[] = [
   {
     path: '3Dviewer',
     loadComponent: () => Viewer3DComponent,
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -210,7 +211,7 @@ export const appRoutes: Route[] = [
     path: 'detached-bom',
     loadComponent: () => DetachedBOMPanelComponent,
     // Authentication required but token synced from parent window in background
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -233,7 +234,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
         (m) => m.Viewer3dPageComponent
       ),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
