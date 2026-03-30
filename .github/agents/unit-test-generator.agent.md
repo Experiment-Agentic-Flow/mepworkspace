@@ -71,7 +71,8 @@ Operates over local branch changes and workspace files only.
    - No new secrets or unsafe bypass patterns.
    - Follow Angular and Nx repo conventions.
 10. Run verification through Nx commands for affected projects.
-11. Produce summary: changed source files, generated spec files, style references used, and unresolved assumptions.
+11. Confirm all coverage thresholds pass (100% branches/functions/lines/statements). If coverage fails, identify uncovered branches/paths and add targeted test cases, then re-run until thresholds are met.
+12. Produce summary: changed source files, generated spec files, style references used, coverage result per project, and unresolved assumptions.
 
 ## Style Inheritance Rules
 
@@ -87,6 +88,7 @@ If no local spec exists for a changed source:
 - Use Nx task execution for tests (`nx run <project>:test`).
 - Prefer targeted project runs over workspace-wide runs.
 - If dry-run mode is enabled, skip writes and test execution, and output a file-level plan.
+- **Coverage gate**: the workspace enforces 100% branches, functions, lines, and statements globally (`jest.config.mts → coverageThreshold`). After generating or updating tests, verify that the Nx test run passes coverage thresholds. If any threshold fails, add missing test cases to close the gap before reporting success. Never report tests as complete while coverage thresholds are failing.
 
 ## Error Handling
 
@@ -94,6 +96,7 @@ If no local spec exists for a changed source:
 - If style baseline cannot be found, continue with repository baseline and mark confidence as low.
 - If best-practice guidance conflicts with local UT conventions, stop and ask the user to confirm the preferred direction before proceeding.
 - If Nx test command fails, include failing project, command, and first actionable failure.
+- If coverage thresholds fail after test generation, report the uncovered paths and iterate — do not mark the task done while thresholds are red.
 - Never fabricate test execution results.
 
 ## Constraints
