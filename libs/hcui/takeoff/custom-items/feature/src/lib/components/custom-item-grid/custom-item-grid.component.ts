@@ -29,9 +29,6 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { CustomItemGridColumnDefinition } from './configuration/custom-item-grid-column-definition';
-import { EditingStartEvent, EditorPreparedEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { DxoTextBoxOptions } from 'node_modules/devextreme-angular/ui/nested/base/text-box-options';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -68,7 +65,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemGridFacade: CustomItemGridFacade,
     private viewContainerRef: ViewContainerRef,
-    private columnDefinitions: CustomItemGridColumnDefinition
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);

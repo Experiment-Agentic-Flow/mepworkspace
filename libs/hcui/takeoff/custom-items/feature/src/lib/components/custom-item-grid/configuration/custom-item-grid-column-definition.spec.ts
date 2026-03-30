@@ -11,6 +11,7 @@ describe('CustomItemGridColumnDefinition', () => {
   const customItemValidationService = MockService(CustomItemValidationService);
 
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -40,15 +41,6 @@ describe('CustomItemGridColumnDefinition', () => {
           dataField: 'itemDescription',
           alignment: 'left',
           validationRules: [{ type: 'required', message: 'caption' }],
-          asyncValidationFunctions: ['customItemExists'],
-          asyncValidationRuleData: [
-            {
-              data: { estimateId: 'estimate-id', itemDescription: 'new-value', sizeString: '14' },
-              value: 'new-value',
-            },
-
-          ],
-          asyncValidationRuleParams: [['estimate-id', 'new-value', '14']],
         },
       },
       { propertyName: 'material', expected: { dataField: 'material', alignment: 'left' } },
@@ -67,17 +59,6 @@ describe('CustomItemGridColumnDefinition', () => {
             templateName: 'sizeEditCellTemplate',
             component: SizeEditCellTemplateComponent,
           },
-          asyncValidationFunctions: ['customItemExists'],
-          asyncValidationRuleData: [
-            {
-              data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '6x1' },
-              value: '6x1',
-            },
-          ],
-          asyncValidationRuleParams: [
-            ['estimate-id', 'description', '6x1'],
-            ['estimate-id', '', '6x1'],
-          ],
         },
       },
       { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },
@@ -134,76 +115,9 @@ describe('CustomItemGridColumnDefinition', () => {
 
               break;
 
-            case 'asyncValidationFunctions':
-              const customItemValidationService = TestBed.inject(CustomItemValidationService);
-              const asyncRules = definitions[testData.propertyName].validationRules.filter(
-                (rule) => rule.type === 'async'
-              );
-              let asyncRuleCount = 0;
-
-              asyncRules.forEach((asyncRule) => {
-                const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-                customItemValidationService[functionName] = jest.fn().mockReturnValue(of({}));
-
-                const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
-
-                const ruleParams = testData.expected.asyncValidationRuleParams[asyncRuleCount++];
-
-                asyncRule.validationCallback(ruleData);
-
-                expect(customItemValidationService[functionName]).toHaveBeenCalledWith(...ruleParams);
-              });
-
-              break;
-
-            case 'asyncValidationRuleData':
-            case 'asyncValidationRuleParams':
-              break;
-
             default:
               expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
           }
-        });
-      });
-    });
-  });
-
-  describe('configure custom item', () => {
-    const cases = [
-      {
-        propertyName: 'itemDescription',
-        expected: {
-          dataField: 'itemDescription',
-          alignment: 'left',
-          validationRules: [{ type: 'required', message: 'caption' }],
-          asyncValidationFunctions: ['customItemExists'],
-          asyncValidationRuleData: [
-            {
-              data: { estimateId: 'estimate-id', itemDescription: '', sizeString: '14' },
-              value: '',
-            },
-          ],
-          asyncValidationRuleParams: [['estimate-id', 'new-value', '14']],
-        },
-      },
-    ];
-
-    cases.forEach((testData) => {
-      it(`should entry in case where ItemDescription is empty`, () => {
-        const customItemValidationService = TestBed.inject(CustomItemValidationService);
-
-        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
-        const asyncRules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type === 'async');
-        let asyncRuleCount = 0;
-
-        asyncRules.forEach((asyncRule) => {
-          const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-          customItemValidationService[functionName] = jest.fn().mockReturnValue(of({}));;
-
-          const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
-
-          asyncRule.validationCallback(ruleData);
-          expect(customItemValidationService[functionName]).not.toHaveBeenCalled();
         });
       });
     });
@@ -307,7 +221,7 @@ describe('CustomItemGridColumnDefinition', () => {
     });
   });
 
-  describe('validateItemDescriptionUnique', () => {
+  describe('validateItemUnique', () => {
     let definitions: CustomItemGridColumnDefinition;
     let validationService: CustomItemValidationService;
     let asyncRule;
@@ -319,108 +233,91 @@ describe('CustomItemGridColumnDefinition', () => {
       asyncRule = asyncRules[0];
     });
 
-    it('should return true without calling API when itemDescription is empty', async () => {
+    it('should NOT call API and pass validation when itemDescription is empty', async () => {
       validationService.customItemExists = jest.fn().mockReturnValue(of(false));
 
       const result = await asyncRule.validationCallback({
+        column: { dataField: 'itemDescription' },
         data: { estimateId: 'est-1', itemDescription: '', sizeString: '14' },
-        value: '',
       });
 
       expect(result).toBe(true);
       expect(validationService.customItemExists).not.toHaveBeenCalled();
     });
 
-    it('should return true without calling API when description has not changed from previous', async () => {
+    it('should NOT call API and pass validation when description has not changed from original (un-edited) value', async () => {
       validationService.customItemExists = jest.fn().mockReturnValue(of(false));
 
       const result = await asyncRule.validationCallback({
+        column: { dataField: 'itemDescription' },
         data: {
           estimateId: 'est-1',
           itemDescription: 'Same Description',
-          previousItemDescription: 'Same Description',
+          itemDescriptionOriginal: 'Same Description',
           sizeString: '14',
-        },
-        value: 'Same Description',
+        }
       });
 
       expect(result).toBe(true);
       expect(validationService.customItemExists).not.toHaveBeenCalled();
     });
 
-    it('should return true without calling API when description matches previousValidatedItemDescription', async () => {
-      validationService.customItemExists = jest.fn().mockReturnValue(of(false));
-
-      const result = await asyncRule.validationCallback({
-        data: {
-          estimateId: 'est-1',
-          itemDescription: 'Validated Desc',
-          previousItemDescription: 'Original Desc',
-          previousValidatedItemDescription: 'Validated Desc',
-          sizeString: '14',
-        },
-        value: 'Validated Desc',
-      });
-
-      expect(result).toBe(true);
-      expect(validationService.customItemExists).not.toHaveBeenCalled();
-    });
-
-    it('should call API and return true when description changed and item does not exist', async () => {
+    it('should call API when description has changed and pass validation when item does not exist', async () => {
       validationService.customItemExists = jest.fn().mockReturnValue(of(false));
 
       const eventData = {
         estimateId: 'est-1',
         itemDescription: 'New Description',
-        previousItemDescription: 'Old Description',
-        previousValidatedItemDescription: undefined,
+        itemDescriptionOriginal: 'Old Description',
         sizeString: '14',
       };
       const result = await asyncRule.validationCallback({
-        data: eventData,
-        value: 'New Description',
+        column: { dataField: 'itemDescription' },
+        data: eventData
       });
 
       expect(result).toBe(true);
       expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'New Description', '14');
-      expect(eventData.previousValidatedItemDescription).toBe('New Description');
     });
 
-    it('should call API and return false when description changed and item already exists', async () => {
+    it('should call API when description has changed and fail validation when item already exists', async () => {
       validationService.customItemExists = jest.fn().mockReturnValue(of(true));
 
       const eventData = {
         estimateId: 'est-1',
         itemDescription: 'Duplicate Description',
-        previousItemDescription: 'Old Description',
-        previousValidatedItemDescription: undefined,
+        itemDescriptionOriginal: 'Old Description',
         sizeString: '14',
       };
       const result = await asyncRule.validationCallback({
-        data: eventData,
-        value: 'Duplicate Description',
+        column: { dataField: 'itemDescription' },
+        data: eventData
       });
 
       expect(result).toBe(false);
       expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'Duplicate Description', '14');
-      expect(eventData['previousValidatedItemDescription']).not.toBe('Duplicate Description');
     });
 
-    it('should initialize previousValidatedItemDescription from previousItemDescription on first validation', async () => {
-      validationService.customItemExists = jest.fn().mockReturnValue(of(false));
-
-      const eventData = {
-        estimateId: 'est-1',
-        itemDescription: 'Changed Desc',
-        previousItemDescription: 'Original Desc',
-        sizeString: '14',
-      };
-      await asyncRule.validationCallback({
-        data: eventData,
-        value: 'Changed Desc',
+    it('should NOT call API and pass validation when sizes has not changed from original (un-edited) value', async () => {
+      const result = await asyncRule.validationCallback({
+        column: { dataField: 'sizes' },
+        data: { estimateId: 'est-1', itemDescription: '', sizes: ['1', '2', '3'], sizesOriginal: ['1', '2', '3'] },
       });
 
-      expect(eventData['previousValidatedItemDescription']).toBeDefined();
+      expect(result).toBe(true);
+      expect(validationService.customItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should call API when size has changed and fail validation when item exists', async () => {
+      validationService.customItemExists = jest.fn().mockReturnValue(of(true));
+
+      const result = await asyncRule.validationCallback({
+        column: { dataField: 'sizes' },
+        data: { estimateId: 'est-1', itemDescription: '', sizes: ['1', '2', '4'], sizesOriginal: ['1', '2', '3'] },
+      });
+
+      expect(result).toBe(false);
+      expect(validationService.customItemExists).toHaveBeenCalled();
     });
   });
 });
