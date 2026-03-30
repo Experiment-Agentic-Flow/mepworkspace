@@ -13,6 +13,7 @@ export class SizeEditCellTemplateComponent {
   constructor() {}
 
   changeSizeValue(cellInfo) {
+    console.log("Size value changed: ", cellInfo.value);
     cellInfo.data.sizeString = cellInfo.data.sizes.filter((x) => !!x?.trim()).join('x');
     cellInfo.setValue(cellInfo.data.sizes);
   }
@@ -26,9 +27,9 @@ export class SizeEditCellTemplateComponent {
       } else {
         e.cancelBubble = true;
       }
-    } else if (e.key === 'Escape') {
-      cellInfo.data.sizes = cellInfo.data.previousSize;
-      cellInfo.data.sizeString = cellInfo.data.previousSize.filter((x) => !!x?.trim()).join('x');
+    } else if (e.key === 'Escape' && !!cellInfo.data.sizesOriginal) {
+      cellInfo.data.sizes = cellInfo.data.sizesOriginal;
+      cellInfo.data.sizeString = cellInfo.data.sizesOriginal.filter((x) => !!x?.trim()).join('x');
     }
   }
 

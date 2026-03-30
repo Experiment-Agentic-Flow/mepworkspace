@@ -11,6 +11,9 @@ import {
   createCustomRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
+import { ValidationCallbackData } from 'devextreme-angular/common';
+import { debounce } from 'lodash-es';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +34,9 @@ export class CustomItemGridColumnDefinition {
   get itemDescription(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemDescription',
+      editorOptions: {
+        valueChangeEvent: 'input',
+      },
       caption: this.translocoService.translate('takeoffCustomItemsFeature.grid.itemDescription'),
       validationRules: [
         createRequiredRule({
@@ -40,7 +46,8 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          validationCallback: (params: ValidationCallbackData) =>
+              new Promise<boolean>((resolve) => this.debouncedValidateItemUnique(params, resolve)),
           reevaluate: false,
         }),
       ],
@@ -84,7 +91,7 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          validationCallback: this.validateItemUnique.bind(this),
           reevaluate: true,
         }),
       ],
@@ -145,15 +152,62 @@ export class CustomItemGridColumnDefinition {
     });
   }
 
-  private validateItemDescriptionUnique(event) {
-    if (event.data.itemDescription === '') {
-      return Promise.resolve(true);
+  private validateItemUniqueA(event: ValidationCallbackData): Promise<boolean> {
+    console.log('Validating field change:', event.column.dataField);
+    const original = event.data[`${event.column.dataField}Original`];
+
+    if (original != null) {
+      console.log('Original value:', original);
+      const isUnchanged = Array.isArray(event.value)
+        ? event.value.length === original.length && event.value.every((v: unknown, i: number) => v === original[i])
+        : event.value === original;
+
+      if (isUnchanged) {
+        console.log("Field value is unchanged, skipping API validation");
+        return Promise.resolve(true);
+      }
+    }
+    console.log('Validating field change with API');
+    return lastValueFrom(
+      this.customItemValidationService
+        .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+        .pipe(map((result) => !result))
+    );
+  }
+
+  private validateItemUnique(event: ValidationCallbackData) {
+    console.log('Validating item unique:', event.column.dataField);
+    console.log('Validation args:', event);
+
+    const originalFieldSuffix = 'Original';
+    var originalDescription = event.data[`${this.itemDescription.dataField + originalFieldSuffix}`];
+    var originalSizes = event.data[`${this.size.dataField + originalFieldSuffix}`];
+
+    console.log('Original description:', originalDescription);
+    console.log('Original sizes:', originalSizes);
+
+    if(event.column.dataField === this.size.dataField) {
+      console.log('Current sizes:', event.value);
     }
 
-    return this.customItemValidationService
-      .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
-      .pipe(map((result) => !result))
-      .toPromise();
+    if (
+      (event.column.dataField == this.itemDescription.dataField &&
+        !!originalDescription &&
+        event.value === originalDescription) ||
+      (event.column.dataField == this.size.dataField &&
+        !!originalSizes &&
+        event.value.length === originalSizes.length &&
+        event.value.every((v, i) => v === originalSizes[i]))
+    ) {
+      console.log("Field value is unchanged, skipping API validation");
+      return Promise.resolve(true);
+    }
+    console.log('Validating item unique with API');
+    return lastValueFrom(
+      this.customItemValidationService
+        .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+        .pipe(map((result) => !result))
+    );
   }
 
   private validateSize(event) {
@@ -166,4 +220,11 @@ export class CustomItemGridColumnDefinition {
     }
     return true;
   }
+
+  private debouncedValidateItemUnique = debounce(
+    (params: ValidationCallbackData, resolve: (result: boolean) => void) => {
+      this.validateItemUnique(params).then(resolve);
+    },
+    300
+  );
 }
