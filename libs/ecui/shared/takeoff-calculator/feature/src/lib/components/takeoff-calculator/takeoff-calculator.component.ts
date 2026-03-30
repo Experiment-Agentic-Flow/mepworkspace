@@ -111,19 +111,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   resultUnit: string;
 
-  @Input("formula") set set_formula(formula: Formula) {
-    this.setFormula(formula);
-  }
-
-  setFormula(formula: Formula) {
-    this.formula = formula;
-    if (formula) {
-      this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
-      this.initializeFromFormula(formula);
-      this.calculateQuantityResult(this.takeoffCalculatorValues);
-    }
-  };
-
   initializeFromFormula(formula: Formula) {
     this.formulaId = formula.id;
     this.formulaName = formula.name;
@@ -249,7 +236,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (this.showInputConsoleMessages)
       console.log("TC Received passes B: " + passesArray.length);
 
-    this.passesLoaded(passesArray);
+    this.passesLoaded(passesArray, this.getExistingNewPass(), false);
   }
 
   getExistingNewPass(): Pass {
@@ -263,17 +250,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return existingNewPass;
   }
 
-  passesLoaded(passes: Pass[]) {
-    let existingNewPass = this.getExistingNewPass();
-
+  passesLoaded(passes: Pass[], existingNewPass: Pass, isInit: boolean) {
     this.passTable = new PassTable();
     this.showPassRemark = true;
     if (passes.length && passes[0].type === PassType.Initial)
       this.passTable.passes = passes.slice(1);
     else
       this.passTable.passes = passes;
-
-    this.initializeTakeoffVariables(this.variablesList);
 
     this.numberOfPasses = passes.length;
     this.numberOfOutOfSyncPasses = this.getNumberOfOutOfSyncPasses();
@@ -289,7 +272,53 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.passTable.currentPassIndex = this.passTable.passes.length-1;
     else
       this.passTable.currentPassIndex = this.initialPassIndex;
+    this.initialPassIndex = -1;
+    
+    if (isInit) {
+      // This will reset the quantity result and takeoff variables
+      this.initializeTakeoffVariables(this.variablesList);
 
+      this.doLeftoverPassesLoaded();
+    } else {
+      if (this.passTable.currentPass.formulaId) {
+        // Always pick the formula from the existing pass if available
+        this.getFormulaById(this.passTable.currentPass.formulaId).pipe(takeUntil(this.unsubscribe)).subscribe((formula) => {
+          if (formula) {
+            this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
+            this.initializeFromFormula(formula);
+            this.changedCurrentPass();
+          } else {
+            this.initializeTakeoffVariables(this.variablesList);
+            this.doLeftoverPassesLoaded();
+          }
+        });
+      } else {
+        if (this.passTable.currentPass.type == PassType.New) {
+          if (this.takeoffCalculatorEstimateItem) {
+            this.getFormulaFromEstItem(this.takeoffCalculatorEstimateItem).pipe(takeUntil(this.unsubscribe)).subscribe((formula) => {
+              if (formula) {
+                this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
+                this.initializeFromFormula(formula);
+                this.changedCurrentPass();
+              } else {
+                this.initializeTakeoffVariables(this.variablesList);
+                this.doLeftoverPassesLoaded();
+              }
+            });
+          } else {
+            this.initializeTakeoffVariables(this.variablesList);
+            this.doLeftoverPassesLoaded();
+          }
+        } else {
+          this.initializeTakeoffVariables(this.variablesList);
+          this.doLeftoverPassesLoaded();
+        }
+      }
+    }
+  } 
+
+  private doLeftoverPassesLoaded()
+  {
     this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
     
     // Get total quantity for all passes, use the takeoff unit of the estimate item if any
@@ -1189,7 +1218,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.formulaSelectSearchProvider.setItems(this.formulasForSelect, false);    
   }
 
-  setupTakeoffCalculatorOnEstimateItem(estimateItem: EstimateItem) {
+  setupTakeoffCalculatorOnEstimateItem(estimateItem: EstimateItem, skipPassLoading: boolean = false) {
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (estimateItem) {
       this.takeoffCalculatorState.prepareForLoad(estimateItem.description, estimateItem.takeoffUnit);
@@ -1212,26 +1241,32 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             if (formula) {
               this.updateFormulaSelect(formula, this.createAutoFormulaFromEstItem(estimateItem), estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember);
               this.initializeFromFormula(formula);
-              this.passesLoaded(PassTable.loadPassesByNumber(estimateItem?.passesByNumber));
-  
-              const lastPass = this.passTable.passes.last();
-              if (lastPass.type === PassType.New) {
-                lastPass.values = this.takeoffCalculatorValues ?? [];
-                lastPass.result = new PassValue("", this.resultUnit, 0);
-                lastPass.formulaId = estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember ? '' : formula.id;
-              }
+              if (!skipPassLoading) {
+                // This path is used in spreadsheet takeoff
+                this.passesLoaded(PassTable.loadPassesByNumber(estimateItem?.passesByNumber), null, true);
+    
+                const lastPass = this.passTable.passes.last();
+                if (lastPass.type === PassType.New) {
+                  lastPass.values = this.takeoffCalculatorValues ?? [];
+                  lastPass.result = new PassValue("", this.resultUnit, 0);
+                  lastPass.formulaId = estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember ? '' : formula.id;
+                }
 
-              this.takeoffCalculatorState.assemblyMemberCalculationResults = [];
-              if (estimateItem.isAssemblyHeader) {
-                this.takeoffCalculatorState.isAssemblyHeader = true;
-                estimateItem.childItems.forEach((member) =>
-                  this.takeoffCalculatorState.assemblyMemberCalculationResults.push(
-                    new FormulaResult(member.id, member.description, 0, member.takeoffUnit)
-                  )
-                );
-              }
+                this.takeoffCalculatorState.assemblyMemberCalculationResults = [];
+                if (estimateItem.isAssemblyHeader) {
+                  this.takeoffCalculatorState.isAssemblyHeader = true;
+                  estimateItem.childItems.forEach((member) =>
+                    this.takeoffCalculatorState.assemblyMemberCalculationResults.push(
+                      new FormulaResult(member.id, member.description, 0, member.takeoffUnit)
+                    )
+                  );
+                }
 
-              this.calculateQuantityResult(this.takeoffCalculatorValues);
+                this.calculateQuantityResult(this.takeoffCalculatorValues);
+              } else {
+                // This path is used in 2d takeoff, the estimate item is not properly reloaded, only the passes
+                this.changedCurrentPass();
+              }
               
             } else {
               this.formulaId = "";
@@ -1253,7 +1288,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         }
       });
     } else {
-      this.passesLoaded([]);
+      this.passesLoaded([], null, true);
       this.takeoffCalculatorState.clear();
       this.takeoffCalculatorValues = [];
       this.variablesList = [];
@@ -1369,18 +1404,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return true;
   }
 
-  formulaSelectionChanged(formula:  Formula) {
-    this.useSelectedFormula = false;
-    if (this.takeoffCalculatorEstimateItem.formulaId) {
-      this.useSelectedFormula = this.takeoffCalculatorEstimateItem.formulaId === formula.id;
-    } else {
-      this.useSelectedFormula = !Formula.isAutoFormulaId(formula.id);
-    }
+  private formulaSelectionChanged(formula: Formula) {
+    this.useSelectedFormula = true;
 
-    if (this.useSelectedFormula) {
-      this.setFormula(formula);
-      const lastPass = this.passTable.passes.last();
-      lastPass.formulaId = Formula.isAutoFormulaId(formula.id) ? "" : formula.id;      
+    this.formula = formula;
+    this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
+    this.initializeFromFormula(formula);
+    this.calculateQuantityResult(this.takeoffCalculatorValues);
+    
+    const lastPass = this.passTable.passes.last();
+    lastPass.formulaId = formula.id;
+    if (lastPass.type === PassType.New) {
+      lastPass.values = this.takeoffCalculatorValues ?? [];
+      lastPass.result = new PassValue("", this.resultUnit, 0);
     }
   }
 
@@ -1534,11 +1570,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     pass = this.passTable.currentPass;
 
-    if (pass.type === PassType.New)
-      this.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem);
-    else if (!pass.formulaId || this.formula?.id === pass.formulaId) {
+    if (pass.type === PassType.New) {
+      if (this.enableTakeoff2D) {
+        // Spreadsheet mode
+        this.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem);
+      } else {
+        // The estimate item passes are not up to date
+        this.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem, true);
+      }
+    } else if (!pass.formulaId) { // It is possible that the previous pass had a different formula than the currently selected formula
       this.changedCurrentPass();
     } else {
+      // Always pick the formula from the existing pass if available
       this.getFormulaById(pass.formulaId).pipe(takeUntil(this.unsubscribe)).subscribe((formula) => {
         if (formula) {
           this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
@@ -1588,6 +1631,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.passRemarkLogic.setValueDirect(pass.remark);
 
     this.showTakeoffVariableOutOfSyncLinks();
+
+    if (!this.enableTakeoff2D) {
+      // Get total quantity for all passes, use the takeoff unit of the estimate item if any
+      const total = this.passTable.getTotal(this.takeoffCalculatorEstimateItem?.takeoffUnit ?? '',
+          (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+      this.takeoffQuantityLogic.setValueDirect(total);
+    }
   }  
 
   setupCalcControlsFromPass(pass: Pass) {
@@ -1677,7 +1727,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   initializeTakeoffVariables(takeoffVariables: TakeoffVariable[]) {
     // make sure initial values are set up and even calculate avalue (there might be a result even with initial values)
     if (takeoffVariables) {
-      let recalc = true;
       this.takeoffCalculatorValues = [];
       takeoffVariables.forEach(tv => { 
         tv.textInputLogic.setValueDirect(tv.variable.initialValue ?? 0); 
@@ -1685,11 +1734,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tv.annotationId = undefined;
         this.takeoffCalculatorValues.push(Variable.toVariableValue(tv.variable));
       });
-
-      if (recalc) {
-        this.isTakeoffCalcValueChanged = true;
-        this.calculateQuantityResult(this.takeoffCalculatorValues);
-      }
+      this.isTakeoffCalcValueChanged = true;
+      this.calculateQuantityResult(this.takeoffCalculatorValues);
     }
   }
 
