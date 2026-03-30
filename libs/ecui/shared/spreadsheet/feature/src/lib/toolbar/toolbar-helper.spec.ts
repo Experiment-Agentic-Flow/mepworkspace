@@ -22,7 +22,7 @@ describe('ToolbarItem', () => {
     it('should create a separator', () => {
         const item = ToolbarItem.createSeparator('separator-id');
         expect(item).toBeDefined();
-        expect(item.isSeparator).toBe(true);
+        expect(item.isSeparator()).toBe(true);
     })
 });
 
@@ -38,6 +38,17 @@ describe('ToolbarHelper', () => {
         mockSelection.isRowSelection = false;
         subject.updateTooltips(mockSelection, mockClipboard, undefined);
     })
+
+    it('should not update separator tooltips', () => {
+        const separator = ToolbarItem.createSeparator('separator-id');
+        const actionItem = new ToolbarItem('1', 'a', 'b');
+        const subject = new ToolbarHelper(<any>{translate: (key: string) => key}, [separator, actionItem]);
+
+        subject.updateTooltips(undefined, undefined, undefined);
+
+        expect(separator.toolTip).toBe('');
+        expect(actionItem.toolTip).toBe('commands.labels.b');
+    });
 });
 
 describe(UndoRedoToolbarHelper.name, () => {

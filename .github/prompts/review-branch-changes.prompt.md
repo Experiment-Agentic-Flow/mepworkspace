@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['vscode/runCommand', 'read', 'search', 'nx-mcp-server/*', 'gitkraken/*', 'agent', 'bitbucket/*']
+tools: ['vscode/runCommand', 'read', 'search', 'nx-mcp-server/*', 'agent', 'bitbucket/*']
 description: 'Guide for reviewing current branch changes versus develop'
 ---
 

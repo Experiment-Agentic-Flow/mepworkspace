@@ -173,6 +173,7 @@
     "nx":                                              @@CoreDependenciesGroup,
     "popper.js":                                       @@CoreDependenciesGroup,
     "prettier":                                        @@CoreDependenciesGroup,
+    "puppeteer":                                       @@CoreDependenciesGroup,
     "ts-jest":                                         @@CoreDependenciesGroup,
     "ts-node":                                         @@CoreDependenciesGroup,
     "typescript":                                      @@CoreDependenciesGroup
