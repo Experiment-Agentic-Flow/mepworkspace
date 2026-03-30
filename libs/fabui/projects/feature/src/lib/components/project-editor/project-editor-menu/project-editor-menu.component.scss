@@ -9,7 +9,7 @@
 
   modus-wc-collapse .modus-wc-collapse .modus-wc-collapse-title {
     cursor: pointer;
-    background-color: var(--fab-color-surface-tertiary);
+    background-color: var(--fab-color-surface-secondary);
     color: var(--fab-color-text-primary);
     padding: 0.5rem 1rem;
     & .modus-wc-text-base {
@@ -23,24 +23,25 @@
     modus-wc-menu-item {
       & .modus-wc-menu-item {
         border-bottom: 1px solid var(--fab-color-surface-secondary);
-
+        background-color: var(--fab-color-surface-primary);
+        color: var(--fab-color-text-primary);
         & button {
-          background-color: var(--fab-color-surface-primary);
-        }
-        & button:hover,
-        & button:focus,
-        & button:active {
-          background-color: var(--fab-color-surface-tertiary);
+          background-color: transparent;
+          color: var(--fab-color-text-primary);
         }
         &.modus-wc-menu-item-selected {
-          & button {
-            background-color: var(--fab-color-interactive-pale);
-            box-shadow: 3px 0 0 var(--fab-color-interactive-primary) inset;
-          }
+          background-color: var(--fab-color-interactive-pale);
+          box-shadow: 3px 0 0 var(--fab-color-interactive-primary) inset;
           & .modus-wc-menu-item-content {
             color: var(--fab-color-interactive-primary);
             font-weight: 600;
           }
+        }
+      }
+      & .modus-wc-menu-item:hover {
+        background-color: var(--fab-color-surface-secondary);
+        &.modus-wc-menu-item-selected {
+          background-color: var(--fab-color-interactive-pale);
         }
       }
       & .modus-wc-menu-item-content {
