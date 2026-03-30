@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -178,6 +178,7 @@ export interface DisplayableEarthFaultDisconnectionTime {
 export interface DisplayableCableNeutral {
   reducedNeutralDisplayName?: string;
   reducedNeutralSizeIdDisplayName?: string;
+  available?: boolean;
 }
 
 export interface DisplayableGroupedCablesSettings {
@@ -221,6 +222,7 @@ export interface ViewCablePatch {
   conduitTrunkingMaterial?: number | null;
   cableLength?: { length?: number | null } | null;
   cableThermalSettings?: { temperature?: number | null } | null;
+  cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
