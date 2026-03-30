@@ -155,6 +155,7 @@ function addPassWithAnnotationId(item: EstimateItem, annotationId: string): void
   // Create pass model with the value containing the annotation ID
   const pass: PassModel = {
     passNumber: 1,
+    formulaId: '',
     type: 'test',
     remark: '',
     values: [passValue],
