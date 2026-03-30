@@ -73,7 +73,35 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   gridOptions!: MEPGridOptions;
   isCreateWbsPopupVisible = signal(false);
 
-  // ── Header text ──
+  isFillBalanceDisabled = computed(() => {
+    const selectedKeys = this.selectedItemKeys();
+    if (!selectedKeys || selectedKeys.length === 0) return true;
+
+    const selectedAllocations = this.selectedCostAllocations();
+    if (!selectedAllocations || selectedAllocations.length === 0) return true;
+
+    // Check if any selected row already has a non-zero allocated % (row is already partially allocated)
+    const wbsItems = this.wbsCostItems();
+    const hasNonZeroSelectedRow = selectedKeys.some((tagId) => {
+      const item = wbsItems.find((i) => i.tagId === tagId);
+      return item && (item.allocatedPercentage ?? 0) !== 0;
+    });
+    if (hasNonZeroSelectedRow) return true;
+
+    const activeCategoryId = this.getActiveCategoryId();
+
+    // Check if there is a remainder (total % < 100%) for each selected cost allocation
+    const hasRemainder = selectedAllocations.some((sa) => {
+      const resolved = this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa;
+      const totalAllocated = (resolved.wbsCostAllocations ?? [])
+        .filter((wbs) => wbs.categoryId === activeCategoryId)
+        .reduce((sum, wbs) => sum + (wbs.allocatedPercentage ?? 0), 0);
+      return totalAllocated < 100;
+    });
+
+    return !hasRemainder;
+  });
+
   headerText = computed(() => {
     const selectedCostAllocations = this.selectedCostAllocations();
     const label = this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.costAllocationHeader`);
@@ -86,7 +114,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     return label;
   });
 
-  // ── Percentage total for the totals row ──
   percentageTotalDisplay = computed<{ value: number | null; text: string }>(() => {
     const selectedCostAllocations = this.selectedCostAllocations();
     const activeCategoryId = this.getActiveCategoryId();
@@ -111,7 +138,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     return { value: sums[0], text: `${sums[0].toFixed(3)}%` };
   });
 
-  // ── Cost total for the totals row (single-cost only) ──
   costTotalDisplay = computed(() => {
     const selectedCostAllocations = this.selectedCostAllocations();
     const activeCategoryId = this.getActiveCategoryId();
@@ -151,7 +177,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     effect(() => {
-      this.selectedCostAllocations(); // track signal
+      this.selectedCostAllocations();
       this.applyColumnVisibility();
     });
 
@@ -191,9 +217,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       [],
       () => this.onCreateNewTagClick(),
       () => this.onClearClick(),
+      () => this.onFillBalanceClick(),
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
       this.selectedCostAllocations,
+      this.isFillBalanceDisabled,
       this.costAllocationHeaderText,
       {
         percentageText: () => this.percentageTotalDisplay().text,
@@ -208,9 +236,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       this.wbsCostItems(),
       () => this.onCreateNewTagClick(),
       () => this.onClearClick(),
+      () => this.onFillBalanceClick(),
       (event) => this.onSelectionChanged(event),
       this.selectedItemKeys,
       this.selectedCostAllocations,
+      this.isFillBalanceDisabled,
       this.costAllocationHeaderText,
       {
         percentageText: () => this.percentageTotalDisplay().text,
@@ -432,9 +462,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
         items,
         () => this.onCreateNewTagClick(),
         () => this.onClearClick(),
+        () => this.onFillBalanceClick(),
         (event) => this.onSelectionChanged(event),
         this.selectedItemKeys,
         this.selectedCostAllocations,
+        this.isFillBalanceDisabled,
         this.costAllocationHeaderText,
         {
           percentageText: () => this.percentageTotalDisplay().text,
@@ -446,17 +478,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   onCreateNewTagClick(): void {
-    const activeTab = this.activeTabId();
-    if (!activeTab) return;
+    const activeCategoryId = this.getActiveCategoryId();
+    if (!activeCategoryId) return;
 
-    const activeTree = this.hcuiEstimatesApi
-      .estimateWbsTreeList()
-      ?.find((tree) => this.getWbsDataFieldName(tree.name) === activeTab);
-
-    if (activeTree) {
-      this.wbsApi.categoryWbsTagId.set(activeTree.id);
-      this.isCreateWbsPopupVisible.set(true);
-    }
+    this.wbsApi.categoryWbsTagId.set(activeCategoryId);
+    this.isCreateWbsPopupVisible.set(true);
   }
 
   closeCreateNewTagPopUp(): void {
@@ -474,6 +500,47 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     };
 
     this.closeoutFacade.deleteWbsCostAllocation(request);
+  }
+
+   onFillBalanceClick(): void {
+    const tagIds = this.selectedItemKeys();
+    if (!tagIds || tagIds.length === 0) return;
+
+    const selectedAllocations = this.selectedCostAllocations();
+    if (!selectedAllocations || selectedAllocations.length === 0) return;
+
+    const wbsItems = this.wbsCostItems();
+    const selectedWbsItems = wbsItems.filter((item) => tagIds.includes(item.tagId));
+    if (selectedWbsItems.length === 0) return;
+
+    const activeCategoryId = this.getActiveCategoryId();
+
+    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((sa) => {
+      const resolved = this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa;
+      const totalAllocated = (resolved.wbsCostAllocations ?? [])
+        .filter((wbs) => wbs.categoryId === activeCategoryId)
+        .reduce((sum, wbs) => sum + (wbs.allocatedPercentage ?? 0), 0);
+      const remainder = Math.max(0, 100 - totalAllocated);
+      const perRowPercent = remainder / selectedWbsItems.length;
+      const costAmount = resolved.cost ?? 0;
+      const perRowCost = (perRowPercent / 100) * costAmount;
+
+      const wbsCostAllocations: WbsCostAllocation[] = selectedWbsItems.map((item) => ({
+        tagId: item.tagId,
+        tagName: item.tagName,
+        categoryId: item.categoryId,
+        allocatedPercentage: perRowPercent,
+        allocatedCost: perRowCost,
+        containsTakeoffs: item.containsTakeoffs ?? false,
+      }));
+
+      return {
+        costAllocationId: sa.id,
+        wbsCostAllocations,
+      };
+    });
+
+    this.closeoutFacade.updateCostAllocation(updates);
   }
 
   private getActiveCategoryId(): string | null {
