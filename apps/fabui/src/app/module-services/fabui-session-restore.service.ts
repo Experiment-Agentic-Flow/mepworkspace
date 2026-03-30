@@ -1,7 +1,10 @@
 import { Injectable } from '@angular/core';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 const SESSION_STORAGE_KEY = 'fabui_session_token';
+
+export type RestoredSessionValidationStatus = 'not-required' | 'pending' | 'valid' | 'invalid';
 
 /**
  * Service for managing secure session token persistence.
@@ -21,6 +24,13 @@ const SESSION_STORAGE_KEY = 'fabui_session_token';
   providedIn: 'root',
 })
 export class FabuiSessionRestoreService {
+  private readonly restoredSessionValidationStatusSubject = new BehaviorSubject<RestoredSessionValidationStatus>(
+    'not-required'
+  );
+
+  readonly restoredSessionValidationStatus$: Observable<RestoredSessionValidationStatus> =
+    this.restoredSessionValidationStatusSubject.asObservable();
+
   constructor() {
     this.initializeSessionCleanup();
   }
@@ -69,6 +79,7 @@ export class FabuiSessionRestoreService {
       }
 
       if (!stored) {
+        this.setRestoredSessionValidationStatus('not-required');
         return null;
       }
 
@@ -80,9 +91,12 @@ export class FabuiSessionRestoreService {
         return null;
       }
 
+      this.setRestoredSessionValidationStatus('pending');
+
       return token;
     } catch (e) {
       console.warn('Failed to restore session token from sessionStorage:', e);
+      this.setRestoredSessionValidationStatus('not-required');
       return null;
     }
   }
@@ -93,9 +107,26 @@ export class FabuiSessionRestoreService {
   clearSessionToken(): void {
     try {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      this.setRestoredSessionValidationStatus('not-required');
     } catch (e) {
       console.warn('Failed to clear session token from sessionStorage:', e);
     }
+  }
+
+  getRestoredSessionValidationStatus(): RestoredSessionValidationStatus {
+    return this.restoredSessionValidationStatusSubject.value;
+  }
+
+  markRestoredSessionValidationValid(): void {
+    this.setRestoredSessionValidationStatus('valid');
+  }
+
+  markRestoredSessionValidationInvalid(): void {
+    this.setRestoredSessionValidationStatus('invalid');
+  }
+
+  private setRestoredSessionValidationStatus(status: RestoredSessionValidationStatus): void {
+    this.restoredSessionValidationStatusSubject.next(status);
   }
 
   /**
