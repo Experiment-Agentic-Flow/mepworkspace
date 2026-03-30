@@ -3,7 +3,6 @@ import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/mode
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Guid } from 'guid-typescript';
 import { Observable } from 'rxjs';
 import { FeatureFlags } from '../estimates-flags';
@@ -11,7 +10,6 @@ import { FeatureFlags } from '../estimates-flags';
   providedIn: 'root',
 })
 export class HcuiEstimateDataService extends EstimateDataService {
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private mcaaApi = inject(HcuiMcaaApi);
 
   isValidMcaaToken(estimate: Estimate): boolean {
