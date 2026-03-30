@@ -29,6 +29,9 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
+import { CustomItemGridColumnDefinition } from './configuration/custom-item-grid-column-definition';
+import { EditingStartEvent, EditorPreparedEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { DxoTextBoxOptions } from 'node_modules/devextreme-angular/ui/nested/base/text-box-options';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -64,7 +67,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemGridFacade: CustomItemGridFacade,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
+    private columnDefinitions: CustomItemGridColumnDefinition
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -118,6 +122,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   setUpGridOptions() {
+    this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
     this.gridOptions.remoteOperations = true;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.selectTextOnEditStart = true;
@@ -129,7 +134,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-    this.gridOptions.onEditingStart = this.onEditingStart;
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
       this.selectionChanged.emit(e.selectedRowsData);
@@ -185,12 +189,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     };
   }
 
-  onEditingStart(event) {
-    if (event.column.dataField === 'sizes') {
-      event.data.previousSize = Object.assign([], event.data.sizes);
-    }
-    if (event.column.dataField === 'itemDescription') {
-      event.data.previousItemDescription = event.data.itemDescription;
+  onRowPrepared(e) {
+    if (e.rowType === 'data') {
+      e.data.sizesOriginal = Object.assign([], e.data.sizes);
+      e.data.itemDescriptionOriginal = e.data.itemDescription;
     }
   }
 
