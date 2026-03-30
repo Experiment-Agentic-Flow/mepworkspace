@@ -240,6 +240,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
       if (e.fullName === 'dataSource') {
+        // Re-attach item count service to new data source value to continue emitting count updates
         this.itemCountService.attach(e.value);
       }
     });
