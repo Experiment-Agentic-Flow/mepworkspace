@@ -6,8 +6,11 @@ import {
   signal,
   computed,
   OnInit,
+  afterNextRender,
   inject,
   DestroyRef,
+  ElementRef,
+  ViewChild,
   HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -81,6 +84,9 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   private store = inject(Store);
   private destroyRef = inject(DestroyRef);
   private wpService = inject(WorkPackagesService);
+  private elRef = inject(ElementRef);
+
+  @ViewChild('dropdownPanel', { static: false }) dropdownPanelRef?: ElementRef<HTMLElement>;
 
   /** Pre-set TC project ID (hides the project selector when embedded in project details) */
   readonly projectId = input<string | undefined>();
@@ -283,6 +289,58 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
           this.workshopSlug.set(workshops[0].slug);
         }
       });
+  }
+
+  constructor() {
+    afterNextRender(() => {
+      this.positionDropdownPanel();
+      this.preventHorizontalScroll();
+    });
+  }
+
+  /**
+   * Position the dropdown using `position: fixed` so it escapes all ancestor
+   * `overflow: hidden` containers (e.g. embedded WP tab inside project details).
+   */
+  private positionDropdownPanel(): void {
+    const panel = this.dropdownPanelRef?.nativeElement
+      ?? (this.elRef.nativeElement as HTMLElement).querySelector('.dropdown-panel') as HTMLElement;
+    if (!panel) return;
+
+    const trigger = (this.elRef.nativeElement as HTMLElement).parentElement;
+    if (!trigger) return;
+
+    const rect = trigger.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const top = rect.bottom + 4;
+    const right = vw - rect.right;
+    const availableHeight = vh - top - 8;
+
+    panel.style.position = 'fixed';
+    panel.style.top = `${top}px`;
+    panel.style.right = `${right}px`;
+    panel.style.left = 'auto';
+    panel.style.maxHeight = `${Math.min(580, availableHeight)}px`;
+  }
+
+  /**
+   * DaisyUI's collapse grid uses `overflow: hidden` which the browser can still
+   * programmatically scroll horizontally on Tab-focus. A capture-phase listener
+   * forcibly resets scrollLeft on any descendant that shifts.
+   */
+  private preventHorizontalScroll(): void {
+    const panel = this.dropdownPanelRef?.nativeElement
+      ?? (this.elRef.nativeElement as HTMLElement).querySelector('.dropdown-panel') as HTMLElement;
+    if (!panel) return;
+
+    panel.addEventListener('scroll', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.scrollLeft !== 0) {
+        target.scrollLeft = 0;
+      }
+    }, { capture: true });
   }
 
   @HostListener('document:keydown.escape')

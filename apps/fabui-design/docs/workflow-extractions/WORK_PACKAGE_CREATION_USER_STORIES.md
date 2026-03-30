@@ -3,7 +3,8 @@
 **Generated From:** `workflow-extractions/WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md`  
 **Date:** March 2026  
 **Total Scenarios:** 45  
-**User Stories:** 11 (+ 4 deferred)
+**User Stories:** 11 (+ 4 deferred)  
+**Jira Epic:** FAB-116 (Defining work packages)
 
 ---
 
@@ -43,7 +44,9 @@
 ### US-1: Create Placeholder Work Package from Project List
 
 **Priority:** High  
-**Estimated Effort:** L
+**Estimated Effort:** L  
+**Jira Ref:** `Partial: FAB-221 (Backlog)` — FAB-221 covers API POST endpoint; this story covers the full UI creation flow  
+**Jira Status:** `Draft`
 
 **As a** Site Superintendent  
 **I want to** create placeholder work packages from within a project's work package list  
@@ -105,7 +108,9 @@ The Site Superintendent (field foreman) navigates to a project's work package li
 ### US-2: Create Placeholder Work Package from Master List
 
 **Priority:** High  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `Partial: FAB-221 (Backlog)` — shares API POST endpoint with US-1; this story covers the master list entry point  
+**Jira Status:** `Draft`
 
 **As a** Site Superintendent  
 **I want to** create work packages from the master work package list  
@@ -155,7 +160,9 @@ From the master work package list (which shows all work packages across all proj
 ### US-3: Create Placeholder Work Package from 3D Viewer
 
 **Priority:** Medium  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `Partial: FAB-221 (Backlog)` — shares API POST endpoint; this story covers the 3D viewer entry point  
+**Jira Status:** `Draft`
 
 **As a** Site Superintendent  
 **I want to** create a work package from the 3D model viewer side panel  
@@ -209,7 +216,9 @@ Within the 3D model viewer, the user opens the work packages side panel and clic
 ### US-4: View Project Work Package List
 
 **Priority:** High  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `Partial: FAB-220 (Backlog)` — FAB-220 covers API collection endpoint; this story covers the UI list view  
+**Jira Status:** `Draft`
 
 **As a** Site Superintendent  
 **I want to** view the work package list within a project  
@@ -257,7 +266,9 @@ The user navigates to a project and clicks "Work Packages" to view the project w
 ### US-5: View Master Work Package List
 
 **Priority:** High  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `Partial: FAB-220 (Backlog)` — FAB-220 covers API collection endpoint; this story covers the master list UI  
+**Jira Status:** `Draft`
 
 **As a** Shop Foreman 
 **I want to** view all work packages across all open projects in a single list  
@@ -306,7 +317,9 @@ The master work package list displays all work packages from all open projects. 
 ### US-6: Search Work Packages
 
 **Priority:** High  
-**Estimated Effort:** S
+**Estimated Effort:** S  
+**Jira Ref:** `Partial: FAB-224 (Backlog)` — FAB-224 covers API search/group endpoints; this story covers the UI search experience  
+**Jira Status:** `Draft`
 
 **As a** Corsa user
 **I want to** search work packages by typing text into a search bar  
@@ -346,7 +359,9 @@ A generic search bar at the top of the work package list (both project and maste
 ### US-7: Sort Work Packages
 
 **Priority:** Medium  
-**Estimated Effort:** S
+**Estimated Effort:** S  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** Corsa user  
 **I want to** sort the work package list by clicking column headers  
@@ -385,7 +400,9 @@ Clicking a column header sorts the list in ascending order by that column. Click
 ### US-8: Filter Work Packages
 
 **Priority:** High  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `Partial: FAB-224 (Backlog)` — FAB-224 covers API search/group endpoints; this story covers the UI filter panel  
+**Jira Status:** `Draft`
 
 **As a** Corsa User  
 **I want to** filter work packages using a comprehensive filter panel  
@@ -435,7 +452,9 @@ A filter panel opens on the right side of the screen and provides filter control
 ### US-9: Edit Work Package Properties
 
 **Priority:** High  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `Partial: FAB-222 (Backlog)` — FAB-222 covers API PATCH endpoint; this story covers the UI edit flow  
+**Jira Status:** `Draft`
 
 **As a** Site Superintendent  
 **I want to** edit an existing work package's properties directly from the work package list  
@@ -495,7 +514,9 @@ Each row in the work package grid (project list and master list) displays an edi
 ### US-10: Delete Work Package
 
 **Priority:** High  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `Partial: FAB-223 (Backlog)` — FAB-223 covers API DELETE endpoint; this story covers the UI delete flow  
+**Jira Status:** `Draft`
 
 **As a** Site Superintendent  
 **I want to** delete a work package from the list  
@@ -556,7 +577,9 @@ Each row in the work package grid displays a delete icon at the end of the row (
 ### US-11: Configure Work Package List Columns
 
 **Priority:** Medium  
-**Estimated Effort:** M
+**Estimated Effort:** M  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** Corsa user  
 **I want to** choose which columns are visible and reorder them  
@@ -613,24 +636,24 @@ These stories are fully documented in the [Workflow Extraction](WORK_PACKAGE_CRE
 ## Summary
 
 
-| #         | User Story                              | Persona             | Priority | Layer        | Scenarios             |
-| --------- | --------------------------------------- | ------------------- | -------- | ------------ | --------------------- |
-| US-1      | Create Placeholder WP from Project List | Site Superintendent | High     | Foundation   | 11                    |
-| US-2      | Create Placeholder WP from Master List  | Project Manager     | High     | Foundation   | 3                     |
-| US-3      | Create Placeholder WP from 3D Viewer    | Site Superintendent | Medium   | Foundation   | 4                     |
-| US-4      | View Project Work Package List          | Site Superintendent | High     | Core         | 3                     |
-| US-5      | View Master Work Package List           | Project Manager     | High     | Core         | 3                     |
-| US-6      | Search Work Packages                    | Site Superintendent | High     | Core         | 2                     |
-| US-7      | Sort Work Packages                      | Site Superintendent | Medium   | Core         | 3                     |
-| US-8      | Filter Work Packages                    | Project Manager     | High     | Core         | 5                     |
-| US-9      | Edit Work Package Properties            | Site Superintendent | High     | Core         | –                     |
-| US-10     | Delete Work Package                     | Site Superintendent | High     | Core         | –                     |
-| US-11     | Configure Work Package List Columns     | Site Superintendent | Medium   | Productivity | 3                     |
-| ~~US-12~~ | ~~Release Work Packages to Shop~~       |                     |          | *Deferred*   |                       |
-| ~~US-13~~ | ~~Unrelease Work Packages from Shop~~   |                     |          | *Deferred*   |                       |
-| ~~US-14~~ | ~~Put Work Package on Hold~~            |                     |          | *Deferred*   |                       |
-| ~~US-15~~ | ~~Take Work Package off Hold~~          |                     |          | *Deferred*   |                       |
-| **In Scope** |                                      |                     |          |              | **11 stories**        |
+| # | User Story | Persona | Priority | Layer | Scenarios | Jira Ref | Jira Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| US-1 | Create Placeholder WP from Project List | Site Superintendent | High | Foundation | 11 | Partial: FAB-221 | Draft |
+| US-2 | Create Placeholder WP from Master List | Project Manager | High | Foundation | 3 | Partial: FAB-221 | Draft |
+| US-3 | Create Placeholder WP from 3D Viewer | Site Superintendent | Medium | Foundation | 4 | Partial: FAB-221 | Draft |
+| US-4 | View Project Work Package List | Site Superintendent | High | Core | 3 | Partial: FAB-220 | Draft |
+| US-5 | View Master Work Package List | Project Manager | High | Core | 3 | Partial: FAB-220 | Draft |
+| US-6 | Search Work Packages | Site Superintendent | High | Core | 2 | Partial: FAB-224 | Draft |
+| US-7 | Sort Work Packages | Site Superintendent | Medium | Core | 3 | New | Draft |
+| US-8 | Filter Work Packages | Project Manager | High | Core | 5 | Partial: FAB-224 | Draft |
+| US-9 | Edit Work Package Properties | Site Superintendent | High | Core | – | Partial: FAB-222 | Draft |
+| US-10 | Delete Work Package | Site Superintendent | High | Core | – | Partial: FAB-223 | Draft |
+| US-11 | Configure Work Package List Columns | Site Superintendent | Medium | Productivity | 3 | New | Draft |
+| ~~US-12~~ | ~~Release Work Packages to Shop~~ | | | *Deferred* | | | |
+| ~~US-13~~ | ~~Unrelease Work Packages from Shop~~ | | | *Deferred* | | | |
+| ~~US-14~~ | ~~Put Work Package on Hold~~ | | | *Deferred* | | | |
+| ~~US-15~~ | ~~Take Work Package off Hold~~ | | | *Deferred* | | | |
+| **In Scope** | | | | | **11 stories** | | |
 
 
 ---
@@ -692,3 +715,7 @@ US-9 (Edit) and US-10 (Delete) introduce a pinned actions column at the end of e
 ### Standard Filter Component
 
 The filter panel should follow the behavior of the standard filtering components previously developed. Reference the existing `WorkPackagesFilterPanelComponent` and the standard filter panel patterns.
+
+---
+
+**Next step:** Review each story and change `**Jira Status:** Draft` to `**Jira Status:** Accepted`, then use `/publish` to push accepted stories to Jira.

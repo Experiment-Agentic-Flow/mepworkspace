@@ -1,109 +1,189 @@
 ---
-description: "Format user stories into Jira-ready tickets with epic support. Use when asked to /jira, format for Jira, create Jira tickets, export to Jira, or prepare stories for import."
+description: "Publish accepted user stories to Jira via MCP. Use when asked to /publish, push stories to Jira, create Jira tickets from stories, or sync stories with Jira."
 globs: ""
 alwaysApply: false
 ---
 
-# Jira Formatter Agent
+# Publish Agent
 
-Convert user stories into Jira-importable tickets, generating individual Epic tickets from the FRD and linking each Story ticket to its specific epic.
+Publish reviewed and accepted user stories to the FAB Jira project (`jira.trimble.tools`) using the `mcp-atlassian` MCP server. Only stories explicitly marked as `Accepted` are published.
 
 ## Input
 
 - An existing `_USER_STORIES.md` file from `docs/workflow-extractions/`
-- Optionally, an FRD file from `docs/frds/` (if not already referenced in the stories document header)
+- The epic mapping at `docs/JIRA_EPIC_MAP.md`
+- Optionally, an FRD file from `docs/frds/` for enriched epic descriptions
+
+## Prerequisites
+
+- The `mcp-atlassian` MCP server must be available with `jira_create_issue`, `jira_search`, and `jira_link_to_epic` tools
+- Stories must have `**Jira Status:**` and `**Jira Ref:**` fields (added by the `/story` agent v3.0+)
 
 ## Process
 
-1. **Extract epics** from the user stories document. Each `## Epic N:` section becomes a Jira Epic ticket. If the stories document references an FRD, use the FRD epic descriptions for richer Epic ticket content.
+1. **Read the user stories file.** Parse all stories and their metadata fields: `Jira Status`, `Jira Ref`, `Epic`, `Priority`, `Estimated Effort`, acceptance criteria, functional summary, and user goal.
 
-2. **Generate Epic tickets** — one per epic defined in the stories document:
+2. **Filter to publishable stories.** Only process stories where `**Jira Status:** Accepted`. Skip stories with status `Draft` or `Published: FAB-XXX`. Report the count: "Found N accepted stories out of M total."
 
-| Field | Source |
+3. **Resolve epic mappings.** For each unique epic in the accepted stories:
+   - Read `docs/JIRA_EPIC_MAP.md` for the Jira epic key
+   - If the mapping says `New` (no Jira epic exists), create one:
+     - Call `jira_create_issue` with `project_key: "FAB"`, `issue_type: "Epic"`, `summary: "{Epic Name}"`, `description: "{Epic description from doc}"`, `components: "Corsa UI"`
+     - Record the new Jira key (e.g., `FAB-250`)
+     - Update `docs/JIRA_EPIC_MAP.md` with the new mapping
+   - If the mapping has a Jira key, verify it still exists via `jira_search`
+
+4. **Process each accepted story.** For each story, check its `**Jira Ref:**` field:
+
+   **When `Jira Ref: New`** — create a new Jira Story:
+   - Call `jira_create_issue` with:
+     - `project_key`: `"FAB"`
+     - `summary`: Story title (e.g., "End-to-End Selection (Shift Key)")
+     - `issue_type`: `"Story"`
+     - `description`: Markdown combining user goal, functional summary, and acceptance criteria (see Description Format below)
+     - `components`: `"Corsa UI"`
+     - `additional_fields`: JSON with `priority`, `labels`, and `epicKey` (see Field Mappings below)
+   - After creation, call `jira_link_to_epic` to link the story to its Jira epic
+   - Update the doc: `**Jira Status:** Published: FAB-XXX` and `**Jira Ref:** FAB-XXX`
+
+   **When `Jira Ref: Exists: FAB-XXX`** — flag for user decision:
+   - Report: "US-N '{title}' matches existing FAB-XXX ({status}). Skip, update, or create new?"
+   - If user says **skip**: leave status as `Accepted` (no change)
+   - If user says **update**: call `jira_update_issue` to replace description with our richer content, then set `**Jira Status:** Published: FAB-XXX`
+   - If user says **create new**: create a new Jira story (same as `New` flow above)
+
+   **When `Jira Ref: Partial: FAB-XXX`** — flag for user decision:
+   - Same three options as `Exists`, but note the scope difference in the prompt
+
+5. **Update the user stories document.** After all stories are processed:
+   - Update `**Jira Status:**` and `**Jira Ref:**` for each published story
+   - Update the Summary table's `Jira Ref` and `Jira Status` columns
+   - Update the Epic Coverage table's `Jira Epic` column with any newly created epics
+
+6. **Generate a publish report.** Output a summary:
+   ```
+   ## Publish Report
+   - Stories published: N
+   - Stories skipped (existing): N
+   - Stories remaining (Draft): N
+   - Epics created: N
+   - Errors: N
+   ```
+
+## Description Format
+
+The Jira ticket description is assembled from the story's markdown:
+
+```markdown
+*As a* {Persona}
+*I want to* {Action/Goal}
+*So that* {Benefit/Outcome}
+
+h3. Functional Summary
+
+{Functional Summary text}
+
+h3. Acceptance Criteria
+
+* {Criterion 1}
+* {Criterion 2}
+* {Criterion 3}
+
+h3. Metadata
+
+* *Requirements:* {REQ-XX, REQ-YY}
+* *Estimated Effort:* {S/M/L/XL}
+* *Related Scenarios:* {X.Y, X.Z}
+* *Constraints:* {constraints text}
+* *Dependencies:* {dependencies text}
+```
+
+## Field Mappings
+
+### Priority
+
+| Story Priority | Jira Priority |
 |---|---|
-| Summary | Epic name from FRD section 3d (e.g., "Advanced 3D Selection Mechanics") |
-| Issue Type | Epic |
-| Description | Epic description + goals supported + related use cases (from FRD section 3d) |
-| Priority | Derived from the highest-priority use case in the epic (P0 -> Highest, P1 -> High, P2 -> Medium) |
-| Labels | Feature name |
-| Components | Domain name from fabui-design (projects, viewer-3d, settings, etc.) |
+| High | Highest |
+| Medium | High |
+| Low | Medium |
 
-3. **Parse each user story** (US-1, US-2, etc.) and generate a Story ticket:
+### Story Points (from Estimated Effort)
 
-| Field | Source |
+| Estimated Effort | Story Points |
 |---|---|
-| Summary | Story title (US-X: Title) |
-| Issue Type | Story |
-| Description | User Goal + Functional Summary |
-| Acceptance Criteria | Acceptance Criteria section (checklist format) |
-| Priority | Priority field (High/Medium/Low -> Highest/High/Medium) |
-| Story Points | Estimated Effort value |
-| Labels | Feature name, epic name (slugified) |
-| Components | Domain name from fabui-design (projects, viewer-3d, settings, etc.) |
-| Epic Link | The specific epic name this story belongs to (from the `**Epic:**` field) |
-| Requirements | REQ-XX references (from the `**Requirements:**` field, for traceability) |
+| S | 1 |
+| M | 3 |
+| L | 5 |
+| XL | 8 |
 
-4. **Generate three output sections:**
+### Labels
 
-### Epic Tickets (Markdown)
+- Feature name slugified (e.g., `assembly-management`, `bill-of-materials`, `work-packages`)
+- Epic name slugified (e.g., `3d-selection`, `assembly-crud`, `revit-sync`)
+
+### Components
+
+- Default: `Corsa UI` for UI stories, `Corsa API` for API stories
+- Detect from story content: if the story mentions API endpoints or backend, use `Corsa API`
+
+### additional_fields JSON
+
+```json
+{
+  "priority": {"name": "Highest"},
+  "labels": ["assembly-management", "3d-selection"],
+  "epicKey": "FAB-112"
+}
+```
+
+## Secondary Output: CSV Export
+
+After publishing, also generate (or update) `[FEATURE]_JIRA_TICKETS.md` in `docs/workflow-extractions/` with:
+
+### Published Tickets Table
 
 ```
-| Summary | Type | Priority | Labels | Components |
-|---|---|---|---|---|
-| Advanced 3D Selection Mechanics | Epic | Highest | assembly-management | viewer-3d |
-| Assembly CRUD & State Management UI | Epic | Highest | assembly-management | viewer-3d |
-| Bidirectional Revit Sync | Epic | Highest | assembly-management | viewer-3d |
-```
-
-### Story Tickets (Markdown)
-
-```
-| Summary | Type | Priority | Points | Epic Link | Requirements | Labels |
+| US | Summary | Jira Key | Type | Priority | Epic | Status |
 |---|---|---|---|---|---|---|
-| US-1: Select Pipe Run via First/Last Click | Story | Highest | 5 | Advanced 3D Selection Mechanics | REQ-01 | assembly-management |
-| US-2: Expand Selection with Hover/Tab | Story | Highest | 3 | Advanced 3D Selection Mechanics | REQ-02 | assembly-management |
+| US-1 | End-to-End Selection (Shift Key) | FAB-250 | Story | Highest | FAB-112 | Open |
 ```
 
-### CSV (for Jira bulk import)
+### CSV (for reference)
 
 ```csv
-Summary,Issue Type,Priority,Story Points,Labels,Components,Epic Link,Requirements,Description
-"Advanced 3D Selection Mechanics",Epic,Highest,,"assembly-management","viewer-3d",,"","Overhaul 3D interaction..."
-"US-1: Select Pipe Run via First/Last Click",Story,Highest,5,"assembly-management","viewer-3d","Advanced 3D Selection Mechanics","REQ-01","As a VDC Team Member..."
+Summary,Issue Type,Jira Key,Priority,Story Points,Labels,Components,Epic Link
+"End-to-End Selection (Shift Key)",Story,FAB-250,Highest,5,"assembly-management","Corsa UI","FAB-112"
 ```
 
-## Requirements Traceability Section
+## Jira Operations Policy
 
-At the end of the output, include a traceability matrix mapping every REQ-XX to its Jira ticket(s):
+**Allowed:**
+- Create Story issues (`jira_create_issue`)
+- Create Epic issues (`jira_create_issue` with type Epic)
+- Link stories to epics (`jira_link_to_epic`)
+- Update story descriptions (`jira_update_issue` — only when user explicitly requests update)
+- Search for existing issues (`jira_search`)
 
-```
-| Requirement | Description | Jira Tickets |
-|---|---|---|
-| REQ-01 | Connected-routing selection | US-1 |
-| REQ-02 | Hover and tab mechanics | US-2 |
-| REQ-03 | Disable Create when no selection | US-3 |
-```
+**Prohibited:**
+- Do NOT delete any Jira issues
+- Do NOT transition issue status
+- Do NOT modify issues not created by this agent
+- Do NOT publish stories with `Jira Status: Draft`
 
-This ensures no FRD requirement is left untracked.
+## Error Handling
 
-## Output
-
-Generate `[FEATURE]_JIRA_TICKETS.md` in `docs/workflow-extractions/` containing all three sections (Epic tickets, Story tickets, CSV) plus the requirements traceability matrix.
-
-## Priority Mapping
-
-| FRD / Story Priority | Jira Priority |
-|---|---|
-| P0 / High | Highest |
-| P1 / Medium | High |
-| P2 / Low | Medium |
+- If `jira_create_issue` fails, log the error and continue with remaining stories
+- If `jira_link_to_epic` fails, note it in the report but don't roll back the story creation
+- If MCP server is unavailable, stop immediately and inform the user
+- After all operations, report any failures with specific error messages
 
 ## Example
 
-User: `/jira docs/workflow-extractions/ASSEMBLY_CREATION_USER_STORIES.md`
-Output: `docs/workflow-extractions/ASSEMBLY_CREATION_JIRA_TICKETS.md`
+User: `/publish docs/workflow-extractions/ASSEMBLY_CREATION_AND_MANAGEMENT_USER_STORIES.md`
+Output: Stories created in Jira, doc updated with Jira keys, publish report displayed
 
-User: `/jira docs/workflow-extractions/ASSEMBLY_CREATION_USER_STORIES.md docs/frds/ASSEMBLY_CREATION_AND_MANAGEMENT_FRD.md`
-Output: `docs/workflow-extractions/ASSEMBLY_CREATION_JIRA_TICKETS.md` (with enriched epic descriptions from FRD)
+User: `/publish docs/workflow-extractions/BOM_USER_STORIES.md --dry-run`
+Output: Preview of what would be published without creating any Jira tickets
 
-<!-- v2.0 | 2026-03-25 -->
+<!-- v3.0 | 2026-03-25 -->

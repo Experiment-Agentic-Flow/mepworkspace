@@ -50,6 +50,7 @@
 > [Epic description from FRD section 3d]
 > **Goals supported:** [From FRD section 3d]
 > **Related use cases:** [From FRD section 3d]
+> **Jira Epic:** [FAB-XXX | `New`]
 
 ### US-1: [Story Title]
 
@@ -58,6 +59,8 @@
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX, REQ-YY from FRD section 3a]
 **Video Reference:** `[recording filename]` [start] - [end]
+**Jira Ref:** [`New` | `Exists: FAB-XXX (status)` | `Partial: FAB-XXX (status)`]
+**Jira Status:** `Draft`
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -88,6 +91,8 @@
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX]
 **Video Reference:** `[recording filename]` [start] - [end]
+**Jira Ref:** [`New` | `Exists: FAB-XXX (status)` | `Partial: FAB-XXX (status)`]
+**Jira Status:** `Draft`
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -110,6 +115,7 @@
 > [Epic description from FRD section 3d]
 > **Goals supported:** [From FRD]
 > **Related use cases:** [From FRD]
+> **Jira Epic:** [FAB-XXX | `New`]
 
 ### US-3: [Story Title]
 
@@ -118,6 +124,8 @@
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX, REQ-YY]
 **Video Reference:** `[recording filename]` [start] - [end]
+**Jira Ref:** [`New` | `Exists: FAB-XXX (status)` | `Partial: FAB-XXX (status)`]
+**Jira Status:** `Draft`
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -140,6 +148,7 @@
 > [Epic description from FRD section 3d]
 > **Goals supported:** [From FRD]
 > **Related use cases:** [From FRD]
+> **Jira Epic:** [FAB-XXX | `New`]
 
 ### US-4: [Story Title]
 
@@ -148,6 +157,8 @@
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX]
 **Video Reference:** `[recording filename]` [start] - [end]
+**Jira Ref:** [`New` | `Exists: FAB-XXX (status)` | `Partial: FAB-XXX (status)`]
+**Jira Status:** `Draft`
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -170,6 +181,7 @@
 > [Description of the proposed epic — what it covers and why it was created]
 > **Goals supported:** [Which FRD goals this supports, if any]
 > **Origin:** Proposed — not defined in FRD. Covers [describe the source: extraction scenarios, cross-cutting concerns, etc.]
+> **Jira Epic:** `New`
 
 ### US-5: [Story Title]
 
@@ -178,6 +190,8 @@
 **Estimated Effort:** [S/M/L/XL]
 **Requirements:** [REQ-XX if applicable, or "N/A — proposed epic"]
 **Video Reference:** `[recording filename]` [start] - [end]
+**Jira Ref:** `New`
+**Jira Status:** `Draft`
 
 **As a** [Persona]
 **I want to** [Action/Goal]
@@ -197,23 +211,23 @@
 
 ## Summary
 
-| # | User Story | Epic | Persona | Priority | Requirements | Scenarios |
-| --- | --- | --- | --- | --- | --- | --- |
-| US-1 | [Title] | [Epic Name] | [Persona] | [High/Medium/Low] | [REQ-XX] | [count] |
-| US-2 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] |
-| US-3 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] |
-| US-4 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] |
-| US-5 | [Title] | [Epic Name] [Proposed] | [Persona] | [Priority] | [REQ-XX or N/A] | [count] |
-| **Total** | | | | | | **[total]** |
+| # | User Story | Epic | Persona | Priority | Requirements | Scenarios | Jira Ref | Jira Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| US-1 | [Title] | [Epic Name] | [Persona] | [High/Medium/Low] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
+| US-2 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
+| US-3 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
+| US-4 | [Title] | [Epic Name] | [Persona] | [Priority] | [REQ-XX] | [count] | [New/FAB-XXX] | Draft |
+| US-5 | [Title] | [Epic Name] [Proposed] | [Persona] | [Priority] | [REQ-XX or N/A] | [count] | New | Draft |
+| **Total** | | | | | | **[total]** | | |
 
 ### Epic Coverage
 
-| Epic | Source | Stories | Total Scenarios | Priority Breakdown |
-| --- | --- | --- | --- | --- |
-| [Epic 1 Name] | FRD | US-1, US-2 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 2 Name] | FRD | US-3 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 3 Name] | FRD | US-4 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 4 Name] | Proposed | US-5 | [count] | [X High, Y Medium, Z Low] |
+| Epic | Source | Jira Epic | Stories | Total Scenarios | Priority Breakdown |
+| --- | --- | --- | --- | --- | --- |
+| [Epic 1 Name] | FRD | FAB-XXX | US-1, US-2 | [count] | [X High, Y Medium, Z Low] |
+| [Epic 2 Name] | FRD | FAB-XXX | US-3 | [count] | [X High, Y Medium, Z Low] |
+| [Epic 3 Name] | FRD | FAB-XXX | US-4 | [count] | [X High, Y Medium, Z Low] |
+| [Epic 4 Name] | Proposed | New | US-5 | [count] | [X High, Y Medium, Z Low] |
 
 > **Proposed epics** are not defined in the FRD. They were created to capture stories that don't fit existing FRD epics. Review with the product owner to confirm, merge, or discard.
 
@@ -372,7 +386,29 @@ THEN all connected elements between the two clicks are highlighted
 - [ ] The selection visually distinguishes selected elements from non-selected
 - [ ] The Create Assembly button becomes enabled when elements are selected
 
-### 8. Create Summary Table
+### 8. Populate Jira Fields
+
+When the `mcp-atlassian` MCP server is available, populate Jira reference fields for each story and epic:
+
+**Epic headers (`Jira Epic`):**
+1. Check `docs/JIRA_EPIC_MAP.md` for an existing mapping from the doc epic name to a Jira epic key
+2. If no mapping exists, search Jira: `issuetype = Epic AND project = FAB AND summary ~ "{epic name keywords}"`
+3. Set `**Jira Epic:** FAB-XXX` if a match is found, or `**Jira Epic:** \`New\`` if not
+4. Update `JIRA_EPIC_MAP.md` with any new mappings discovered
+
+**Story fields (`Jira Ref`, `Jira Status`):**
+1. For each Jira epic found above, query its children: `"Epic Link" = {epicKey}`
+2. Also search by keyword: `project = FAB AND summary ~ "{story title keywords}"`
+3. Compare each generated story against Jira results by title similarity and scope overlap
+4. Set `**Jira Ref:**` to one of:
+   - `New` — no matching Jira ticket found
+   - `Exists: FAB-XXX (status)` — strong match (same feature, same scope)
+   - `Partial: FAB-XXX (status)` — partial match (similar feature, different scope)
+5. Set `**Jira Status:** Draft` for all stories (the user changes this to `Accepted` during review)
+
+If the MCP server is not available, set all `Jira Ref` fields to `New` and `Jira Status` to `Draft`.
+
+### 9. Create Summary Table
 
 - List all stories with epic, persona, priority, and requirements
 - Calculate total scenario count covered
@@ -380,7 +416,7 @@ THEN all connected elements between the two clicks are highlighted
 - Include the Epic Coverage table showing story distribution across epics
 - Include the Requirements Traceability table showing REQ-XX coverage
 
-### 9. Define Personas
+### 10. Define Personas
 
 When an FRD is provided, use personas from section 2a mapped to `@domain-glossary` names.
 
@@ -394,6 +430,7 @@ Common personas for fabrication management:
 
 ---
 
-**Template Version:** 2.0
+**Template Version:** 3.0
 **Last Updated:** March 2026
 **Reference:** See `docs/guides/WORKFLOW_EXTRACTION_PROCESS.md` for detailed guidance
+**Jira Integration:** See `docs/JIRA_EPIC_MAP.md` for epic-to-Jira mappings. Use `/publish` to push accepted stories to Jira.
