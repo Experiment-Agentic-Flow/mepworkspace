@@ -96,6 +96,7 @@
       (unreleaseFromShop)="onUnreleaseFromShop()"
       (putOnHold)="onPutOnHold()"
       (clearSelection)="clearSelection()"
+      (showColumnChooser)="onShowColumnChooser()"
     />
   </div>
   <!-- End Fixed Header Container -->
@@ -105,54 +106,42 @@
     <div class="main-content-wrapper">
       <!-- Main Content Area -->
       <div class="main-content">
-        <!-- Empty State (only when not loading and no data) -->
-        @if (!isLoading() && workPackages().length === 0) {
-          <div class="empty-state">
-            <modus-wc-icon name="inbox" decorative size="md" class="notranslate"></modus-wc-icon>
-            <h3>No work packages found</h3>
-            <p>Try adjusting your filters or create a new work package.</p>
-            @if (filter() | json) {
-              <modus-wc-button variant="borderless" (buttonClick)="clearFilters()"> Clear Filters </modus-wc-button>
-            }
-          </div>
-        } @else {
-          <!-- Table View (with built-in skeleton loading) -->
-          @if (viewMode() === 'table') {
-            <fabui-work-packages-modus-table
-              [workPackages]="workPackages()"
-              [projects]="projects()"
-              [workshops]="workshops()"
-              [selectedIds]="selectedIds()"
-              [totalCount]="totalCount()"
-              [loading]="isLoading()"
-              [loadingMore]="isLoadingMore()"
-              [hideProjectColumn]="embedded()"
-              (selectionChange)="onSelectionChange($event)"
-              (statusChange)="onStatusChange($event)"
-              (priorityChange)="onPriorityChange($event)"
-              (workshopChange)="onWorkshopChange($event)"
-              (loadMore)="onLoadMore()"
-              (editClick)="onEditWorkPackage($event)"
-              (deleteClick)="onDeleteWorkPackage($event)"
-            />
-          }
+        <!-- Table View (DevExtreme DataGrid) -->
+        @if (viewMode() === 'table') {
+          <fabui-work-packages-table
+            [workPackages]="workPackages()"
+            [projects]="projects()"
+            [workshops]="workshops()"
+            [selectedIds]="selectedIds()"
+            [totalCount]="totalCount()"
+            [loading]="isLoading()"
+            [loadingMore]="isLoadingMore()"
+            [hideProjectColumn]="embedded()"
+            (selectionChange)="onSelectionChange($event)"
+            (statusChange)="onStatusChange($event)"
+            (priorityChange)="onPriorityChange($event)"
+            (workshopChange)="onWorkshopChange($event)"
+            (editClick)="onEditWorkPackage($event)"
+            (deleteClick)="onDeleteWorkPackage($event)"
+            (createClick)="onCreateWorkPackage()"
+          />
+        }
 
-          <!-- Board View (only shows released to shop packages) -->
-          @if (viewMode() === 'board') {
-            <fabui-work-packages-board
-              [workPackages]="boardWorkPackages()"
-              [projects]="projects()"
-              [selectedIds]="selectedIds()"
-              [hideScrollButtons]="true"
-              (selectionChange)="onSelectionChange($event)"
-              (statusChange)="onStatusChange($event)"
-              (priorityChange)="onPriorityChange($event)"
-              (workAreaChange)="onWorkAreaChange($event)"
-              (autoAssignAll)="onAutoAssignAll()"
-              (splitPackage)="onSplitPackage($event)"
-              (mergePackages)="onMergePackages($event)"
-            />
-          }
+        <!-- Board View (only shows released to shop packages) -->
+        @if (viewMode() === 'board') {
+          <fabui-work-packages-board
+            [workPackages]="boardWorkPackages()"
+            [projects]="projects()"
+            [selectedIds]="selectedIds()"
+            [hideScrollButtons]="true"
+            (selectionChange)="onSelectionChange($event)"
+            (statusChange)="onStatusChange($event)"
+            (priorityChange)="onPriorityChange($event)"
+            (workAreaChange)="onWorkAreaChange($event)"
+            (autoAssignAll)="onAutoAssignAll()"
+            (splitPackage)="onSplitPackage($event)"
+            (mergePackages)="onMergePackages($event)"
+          />
         }
       </div>
 

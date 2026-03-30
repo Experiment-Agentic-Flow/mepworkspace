@@ -27,7 +27,7 @@ import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
-import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';
+import { WorkPackagesTableComponent } from './table/work-packages-table.component';
 import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
 import { ReleaseToShopModalComponent } from './modals/release-to-shop-modal.component';
 import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages-toolbar-panel.component';
@@ -48,7 +48,7 @@ const TOOLBAR_WIDTH = 48;
   imports: [
     CommonModule,
     WorkPackagesFilterBarComponent,
-    WorkPackagesModusTableComponent,
+    WorkPackagesTableComponent,
     WorkPackagesBoardComponent,
     ReleaseToShopModalComponent,
     WorkPackagesToolbarPanelComponent,
@@ -62,7 +62,7 @@ const TOOLBAR_WIDTH = 48;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
-  @ViewChild(WorkPackagesModusTableComponent) private wpTable?: WorkPackagesModusTableComponent;
+  @ViewChild(WorkPackagesTableComponent) private wpTable?: WorkPackagesTableComponent;
   private boardRef = viewChild(WorkPackagesBoardComponent);
 
   readonly canScrollBoardLeft = computed(() => this.boardRef()?.canScrollLeft() ?? false);
@@ -521,6 +521,10 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
           this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
         }
       });
+  }
+
+  onShowColumnChooser(): void {
+    this.wpTable?.showColumnChooser();
   }
 
   onCreateWorkPackage(): void {
