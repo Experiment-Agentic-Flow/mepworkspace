@@ -215,6 +215,26 @@
       </fabui-filter-date-section>
     }
 
+    <!-- VDC Due Date Range Section -->
+    <fabui-filter-date-section
+      title="VDC Due Date"
+      [dateFrom]="vdcDueDateFrom()"
+      [dateTo]="vdcDueDateTo()"
+      (dateChanged)="onVdcDueDateChanged($event)"
+      (clearDate)="onClearVdcDueDate()"
+    >
+    </fabui-filter-date-section>
+
+    <!-- Fabrication Start Date Range Section -->
+    <fabui-filter-date-section
+      title="Fabrication Start"
+      [dateFrom]="fabStartDateFrom()"
+      [dateTo]="fabStartDateTo()"
+      (dateChanged)="onFabStartDateChanged($event)"
+      (clearDate)="onClearFabStartDate()"
+    >
+    </fabui-filter-date-section>
+
     <!-- Materials Filter -->
     @if (materialSection(); as material) {
       <fabui-filter-section

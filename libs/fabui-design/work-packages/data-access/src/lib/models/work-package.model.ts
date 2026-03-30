@@ -87,6 +87,15 @@ export interface WorkPackage {
   /** Due date for display (alias for needByDate) */
   dueDate?: Date;
 
+  /** VDC coordination due date (typically before fabrication start) */
+  vdcDueDate?: Date;
+
+  /** Date fabrication is scheduled to begin */
+  fabricationStartDate?: Date;
+
+  /** Number of assemblies associated with this work package */
+  assemblyCount: number;
+
   /** Progress percentage (0-100) */
   progress: number;
 

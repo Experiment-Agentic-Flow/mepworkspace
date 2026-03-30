@@ -255,6 +255,34 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Quick client-side check: does a newly created WP pass the current filter criteria?
+   * Only checks the subset of filters that could realistically hide a freshly created WP.
+   */
+  private passesActiveFilters(wp: WorkPackage): boolean {
+    const f = this.filter();
+    const hasAnyFilter = f.projectIds?.length || f.statuses?.length || f.materials?.length ||
+      f.tags?.length || f.workshopSlugs?.length || f.workAreaSlugs?.length ||
+      f.searchTerm || f.packageIdSearch || f.dueDateRange ||
+      f.needByDateFrom || f.needByDateTo || f.isReleasedToShop !== undefined || f.isAssigned !== undefined;
+
+    if (!hasAnyFilter) return true;
+
+    if (f.projectIds?.length && !f.projectIds.includes(wp.projectId)) return false;
+    if (f.statuses?.length && !f.statuses.includes(wp.status)) return false;
+    if (f.materials?.length && !wp.materials.some((m) => f.materials!.includes(m))) return false;
+    if (f.tags?.length && !wp.tags.some((t) => f.tags!.includes(t))) return false;
+    if (f.workshopSlugs?.length && !wp.workshopAssignments.some((a) => f.workshopSlugs!.includes(a.workshopSlug))) return false;
+    if (f.workAreaSlugs?.length && !wp.workAreaSlugs?.some((s) => f.workAreaSlugs!.includes(s))) return false;
+    if (f.isReleasedToShop !== undefined && wp.isReleasedToShop !== f.isReleasedToShop) return false;
+    if (f.isAssigned !== undefined) {
+      const assigned = (wp.workAreaSlugs?.length ?? 0) > 0 || wp.workshopAssignments.length > 0;
+      if (f.isAssigned !== assigned) return false;
+    }
+
+    return true;
+  }
+
   /** Board uses ALL released WPs from the service signal — always in sync, no pagination */
   boardWorkPackages = computed(() =>
     this.workPackagesService.workPackages().filter((wp) => wp.isReleasedToShop)
@@ -569,6 +597,27 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
+  readonly deleteHasRestrictions = computed(() => {
+    const wp = this.deleteTarget();
+    if (!wp) return false;
+    return wp.assemblyCount > 0 || wp.isReleasedToShop;
+  });
+
+  readonly deleteRestrictionMessage = computed(() => {
+    const wp = this.deleteTarget();
+    if (!wp) return '';
+    const reasons: string[] = [];
+    if (wp.assemblyCount > 0) {
+      reasons.push(`has ${wp.assemblyCount} assembly${wp.assemblyCount > 1 ? 'ies' : ''}`);
+    }
+    if (wp.isReleasedToShop) {
+      reasons.push('has been released to shop');
+    }
+    return reasons.length > 0
+      ? `This work package ${reasons.join(' and ')}. Deleting it may cause data inconsistencies.`
+      : '';
+  });
+
   onDeleteWorkPackage(wp: WorkPackage): void {
     this.deleteTarget.set(wp);
     this.showDeleteModal.set(true);
@@ -616,16 +665,19 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((created) => {
         this.showCreateDropdown.set(false);
-        this.toastService.success(`Work package "${created.name}" created`);
 
-        // Prepend the new WP so it's immediately visible at the top of the table
-        this.workPackages.update((existing) => [created, ...existing]);
-        this.totalCount.update((n) => n + 1);
+        if (this.passesActiveFilters(created)) {
+          this.toastService.success(`Work package "${created.name}" created`);
+          this.workPackages.update((existing) => [created, ...existing]);
+          this.totalCount.update((n) => n + 1);
 
-        // Wait for Angular change detection + DOM render, then scroll to the new row
-        requestAnimationFrame(() => {
-          setTimeout(() => this.wpTable?.scrollToWorkPackage(created.id));
-        });
+          requestAnimationFrame(() => {
+            setTimeout(() => this.wpTable?.scrollToWorkPackage(created.id));
+          });
+        } else {
+          this.toastService.success(`Work package "${created.name}" created but hidden by active filters`);
+          this.totalCount.update((n) => n + 1);
+        }
       });
   }
 

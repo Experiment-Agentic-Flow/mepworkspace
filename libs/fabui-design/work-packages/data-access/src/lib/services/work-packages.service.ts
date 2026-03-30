@@ -38,6 +38,12 @@ export interface WorkPackageFilter {
   needByDateFrom?: string | null;
   /** Custom date range - "to" date (ISO string) for Due Date filtering */
   needByDateTo?: string | null;
+  /** Custom date range for VDC Due Date filtering */
+  vdcDueDateFrom?: string | null;
+  vdcDueDateTo?: string | null;
+  /** Custom date range for Fabrication Start Date filtering */
+  fabricationStartDateFrom?: string | null;
+  fabricationStartDateTo?: string | null;
   /** Filter by released to shop status: true = released only, false = not released only, undefined = all */
   isReleasedToShop?: boolean;
   /** Filter by assignment status: true = assigned to workshop, false = unassigned, undefined = all */
@@ -105,12 +111,13 @@ export class WorkPackagesService {
    * Scan existing packageIds for a given prefix and return the next number + padding.
    * e.g. if WP-1220 is the highest, returns { next: 1221, padding: 4 }
    */
-  getNextPackageNumber(prefix: string): { next: number; padding: number } {
+  getNextPackageNumber(prefix: string, projectId?: string): { next: number; padding: number } {
     const lowerPrefix = prefix.toLowerCase();
     let maxNumber = 0;
     let detectedPadding = 3;
 
     for (const wp of this.workPackagesSignal()) {
+      if (projectId && wp.projectId !== projectId) continue;
       const pid = wp.packageId?.toLowerCase() ?? '';
       if (pid.startsWith(lowerPrefix + '-')) {
         const suffix = wp.packageId.substring(prefix.length + 1);
@@ -123,6 +130,22 @@ export class WorkPackagesService {
     }
 
     return { next: maxNumber + 1, padding: detectedPadding };
+  }
+
+  /**
+   * Find the prefix used by the most recently created WP for a given project.
+   * Returns 'WP' as a fallback if no WPs exist for the project.
+   */
+  getLastPrefixForProject(projectId: string): string {
+    const projectWps = this.workPackagesSignal()
+      .filter((wp) => wp.projectId === projectId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    if (projectWps.length === 0) return 'WP';
+
+    const latestId = projectWps[0].packageId;
+    const dashIndex = latestId.lastIndexOf('-');
+    return dashIndex > 0 ? latestId.substring(0, dashIndex) : 'WP';
   }
 
   /**
@@ -269,6 +292,8 @@ export class WorkPackagesService {
     const maxPriority = packages.reduce((max, p) => Math.max(max, p.priority), 0);
 
     const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : undefined;
+    const parsedVdcDueDate = payload.vdcDueDate ? new Date(payload.vdcDueDate) : undefined;
+    const parsedFabStartDate = payload.fabricationStartDate ? new Date(payload.fabricationStartDate) : undefined;
 
     const newWp: WorkPackage = {
       id: nextId,
@@ -283,6 +308,9 @@ export class WorkPackagesService {
         : [],
       needByDate: parsedDueDate,
       dueDate: parsedDueDate,
+      vdcDueDate: parsedVdcDueDate,
+      fabricationStartDate: parsedFabStartDate,
+      assemblyCount: 0,
       progress: 0,
       completedItems: 0,
       totalItems: 0,
@@ -525,6 +553,12 @@ export class WorkPackagesService {
     const existing = packages[index];
     const now = new Date();
     const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : existing.dueDate;
+    const parsedVdcDueDate = payload.vdcDueDate !== undefined
+      ? (payload.vdcDueDate ? new Date(payload.vdcDueDate) : undefined)
+      : existing.vdcDueDate;
+    const parsedFabStartDate = payload.fabricationStartDate !== undefined
+      ? (payload.fabricationStartDate ? new Date(payload.fabricationStartDate) : undefined)
+      : existing.fabricationStartDate;
 
     const updated: WorkPackage = {
       ...existing,
@@ -535,6 +569,8 @@ export class WorkPackagesService {
       tags: payload.tags ?? existing.tags,
       dueDate: parsedDueDate,
       needByDate: parsedDueDate,
+      vdcDueDate: parsedVdcDueDate,
+      fabricationStartDate: parsedFabStartDate,
       workshopAssignments: payload.workshopSlug
         ? [{ workshopSlug: payload.workshopSlug, assignedAt: now, isPrimary: true }]
         : existing.workshopAssignments,
@@ -1143,6 +1179,38 @@ export class WorkPackagesService {
         // Set to end of day for inclusive filtering
         toDate.setHours(23, 59, 59, 999);
         result = result.filter((wp) => wp.needByDate <= toDate);
+      }
+    }
+
+    // VDC Due Date range filter
+    if (filter.vdcDueDateFrom) {
+      const fromDate = new Date(filter.vdcDueDateFrom);
+      if (!isNaN(fromDate.getTime())) {
+        fromDate.setHours(0, 0, 0, 0);
+        result = result.filter((wp) => wp.vdcDueDate && wp.vdcDueDate >= fromDate);
+      }
+    }
+    if (filter.vdcDueDateTo) {
+      const toDate = new Date(filter.vdcDueDateTo);
+      if (!isNaN(toDate.getTime())) {
+        toDate.setHours(23, 59, 59, 999);
+        result = result.filter((wp) => wp.vdcDueDate && wp.vdcDueDate <= toDate);
+      }
+    }
+
+    // Fabrication Start Date range filter
+    if (filter.fabricationStartDateFrom) {
+      const fromDate = new Date(filter.fabricationStartDateFrom);
+      if (!isNaN(fromDate.getTime())) {
+        fromDate.setHours(0, 0, 0, 0);
+        result = result.filter((wp) => wp.fabricationStartDate && wp.fabricationStartDate >= fromDate);
+      }
+    }
+    if (filter.fabricationStartDateTo) {
+      const toDate = new Date(filter.fabricationStartDateTo);
+      if (!isNaN(toDate.getTime())) {
+        toDate.setHours(23, 59, 59, 999);
+        result = result.filter((wp) => wp.fabricationStartDate && wp.fabricationStartDate <= toDate);
       }
     }
 

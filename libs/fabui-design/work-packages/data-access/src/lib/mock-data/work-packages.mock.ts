@@ -349,6 +349,11 @@ function generateWorkPackage(index: number): WorkPackage {
     (status === 'Ready' && Math.random() > 0.7);
   const releasedAt = isReleasedToShop ? daysAgo(Math.floor(Math.random() * 15)) : undefined;
 
+  const dueDate = daysFromNow(dueDays);
+  const vdcDueDate = daysFromNow(dueDays - 14);
+  const fabricationStartDate = daysFromNow(dueDays + 7);
+  const assemblyCount = status === 'Draft' ? 0 : Math.floor(Math.random() * 26);
+
   return {
     id: `WP-${id}`,
     name,
@@ -358,8 +363,11 @@ function generateWorkPackage(index: number): WorkPackage {
     projectId,
     status,
     workshopAssignments,
-    needByDate: daysFromNow(dueDays),
-    dueDate: daysFromNow(dueDays),
+    needByDate: dueDate,
+    dueDate,
+    vdcDueDate,
+    fabricationStartDate,
+    assemblyCount,
     progress,
     completedItems,
     totalItems,
@@ -404,6 +412,9 @@ function generateMockWorkPackages(): WorkPackage[] {
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(2), isPrimary: true }],
       needByDate: daysFromNow(14),
       dueDate: daysFromNow(14),
+      vdcDueDate: daysFromNow(0),
+      fabricationStartDate: daysFromNow(21),
+      assemblyCount: 8,
       progress: 0,
       completedItems: 0,
       totalItems: 25,
@@ -429,6 +440,9 @@ function generateMockWorkPackages(): WorkPackage[] {
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(2), isPrimary: true }],
       needByDate: daysFromNow(14),
       dueDate: daysFromNow(14),
+      vdcDueDate: daysFromNow(0),
+      fabricationStartDate: daysFromNow(21),
+      assemblyCount: 5,
       progress: 0,
       completedItems: 0,
       totalItems: 20,
@@ -454,6 +468,9 @@ function generateMockWorkPackages(): WorkPackage[] {
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(1), isPrimary: true }],
       needByDate: daysFromNow(21),
       dueDate: daysFromNow(21),
+      vdcDueDate: daysFromNow(7),
+      fabricationStartDate: daysFromNow(28),
+      assemblyCount: 3,
       progress: 0,
       completedItems: 0,
       totalItems: 15,
@@ -479,6 +496,9 @@ function generateMockWorkPackages(): WorkPackage[] {
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(1), isPrimary: true }],
       needByDate: daysFromNow(21),
       dueDate: daysFromNow(21),
+      vdcDueDate: daysFromNow(7),
+      fabricationStartDate: daysFromNow(28),
+      assemblyCount: 4,
       progress: 20,
       completedItems: 4,
       totalItems: 18,

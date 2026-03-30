@@ -116,10 +116,23 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
 
   // Project selector
   readonly selectedProjectId = signal('');
+  readonly projectSearchTerm = signal('');
+  readonly showProjectDropdown = signal(false);
   readonly projectOptions = computed(() => [
     { label: 'Select a project', value: '', disabled: true },
     ...this.tcProjects().map((p) => ({ label: p.name, value: p.id })),
   ]);
+  readonly filteredProjects = computed(() => {
+    const term = this.projectSearchTerm().toLowerCase();
+    const projects = this.tcProjects();
+    if (!term) return projects;
+    return projects.filter((p) => p.name.toLowerCase().includes(term));
+  });
+  readonly selectedProjectName = computed(() => {
+    const pid = this.selectedProjectId();
+    if (!pid) return '';
+    return this.tcProjects().find((p) => p.id === pid)?.name ?? '';
+  });
   readonly showProjectSelector = computed(() => !this.projectId() && !this.isEditMode());
 
   // Prefix + Number
@@ -242,9 +255,18 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     ...this.workshops().map((w) => ({ label: w.name, value: w.slug })),
   ]);
 
+  readonly readyValidationErrors = computed(() => {
+    if (this.status() !== 'Ready') return [];
+    const errors: string[] = [];
+    if (!this.dueDate()) errors.push('Due Date is required for Ready status');
+    if (!this.workshopSlug()) errors.push('Workshop is required for Ready status');
+    return errors;
+  });
+
   readonly isValid = computed(() => {
     const hasProject = this.projectId() || this.selectedProjectId();
-    return !!hasProject && this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0;
+    const baseValid = !!hasProject && this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0;
+    return baseValid && this.readyValidationErrors().length === 0;
   });
 
   ngOnInit(): void {
@@ -255,8 +277,11 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     if (this.isEditMode() && this.workPackage()) {
       this.initFromWorkPackage(this.workPackage()!);
     } else {
-      // Auto-increment: scan existing WPs for the next available number
-      const { next, padding } = this.wpService.getNextPackageNumber(this.prefix());
+      const pid = this.projectId() || this.selectedProjectId();
+      if (pid) {
+        this.prefix.set(this.wpService.getLastPrefixForProject(pid));
+      }
+      const { next, padding } = this.wpService.getNextPackageNumber(this.prefix(), pid || undefined);
       this.numberSuffix.set(String(next).padStart(padding, '0'));
     }
 
@@ -289,6 +314,9 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
           this.workshopSlug.set(workshops[0].slug);
         }
       });
+
+    // Capture initial form state for dirty tracking (deferred to allow signal propagation)
+    setTimeout(() => this.initialFormSnapshot.set(this.captureFormSnapshot()), 0);
   }
 
   constructor() {
@@ -348,7 +376,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     if (this.viewStep() === 'modelSelect') {
       this.viewStep.set('form');
     } else {
-      this.cancelled.emit();
+      this.onCancel();
     }
   }
 
@@ -356,11 +384,44 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   // FIELD HANDLERS
   // ============================================
 
+  onProjectSearchInput(event: CustomEvent<string> | Event): void {
+    this.projectSearchTerm.set(extractModusValue(event));
+    this.showProjectDropdown.set(true);
+  }
+
+  onProjectSearchFocus(): void {
+    this.projectSearchTerm.set('');
+    this.showProjectDropdown.set(true);
+  }
+
+  onProjectSearchBlur(): void {
+    setTimeout(() => this.showProjectDropdown.set(false), 200);
+  }
+
+  selectProject(projectId: string): void {
+    this.selectedProjectId.set(projectId);
+    this.projectSearchTerm.set('');
+    this.showProjectDropdown.set(false);
+    this.activeSection.set('details');
+    if (!this.isEditMode()) {
+      const lastPrefix = this.wpService.getLastPrefixForProject(projectId);
+      this.prefix.set(lastPrefix);
+      const { next, padding } = this.wpService.getNextPackageNumber(lastPrefix, projectId);
+      this.numberSuffix.set(String(next).padStart(padding, '0'));
+    }
+  }
+
   onProjectChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
     if (value) {
       this.selectedProjectId.set(value);
       this.activeSection.set('details');
+      if (!this.isEditMode()) {
+        const lastPrefix = this.wpService.getLastPrefixForProject(value);
+        this.prefix.set(lastPrefix);
+        const { next, padding } = this.wpService.getNextPackageNumber(lastPrefix, value);
+        this.numberSuffix.set(String(next).padStart(padding, '0'));
+      }
     }
   }
 
@@ -368,7 +429,8 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     const value = extractModusValue(event);
     this.prefix.set(value);
     if (value.trim()) {
-      const { next, padding } = this.wpService.getNextPackageNumber(value.trim());
+      const pid = this.projectId() || this.selectedProjectId() || undefined;
+      const { next, padding } = this.wpService.getNextPackageNumber(value.trim(), pid);
       this.numberSuffix.set(String(next).padStart(padding, '0'));
     }
   }
@@ -445,8 +507,13 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     setTimeout(() => this.showTagDropdown.set(false), 200);
   }
 
+  readonly MAX_TAGS = 5;
+  readonly MAX_TAG_LENGTH = 20;
+  readonly tagLimitReached = computed(() => this.tags().length >= this.MAX_TAGS);
+
   addTag(): void {
-    const value = this.tagInput().trim();
+    if (this.tagLimitReached()) return;
+    const value = this.tagInput().trim().substring(0, this.MAX_TAG_LENGTH);
     if (value && !this.tags().includes(value)) {
       this.tags.set([...this.tags(), value]);
       this.tagInput.set('');
@@ -459,6 +526,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   }
 
   selectTagSuggestion(tag: string): void {
+    if (this.tagLimitReached()) return;
     if (!this.tags().includes(tag)) {
       this.tags.set([...this.tags(), tag]);
       this.tagInput.set('');
@@ -560,7 +628,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   }
 
   private initFromWorkPackage(wp: WorkPackage): void {
-    // Parse prefix and number from the WP name (e.g. "WP-001" -> prefix "WP", number "001")
     const dashIdx = wp.name.lastIndexOf('-');
     if (dashIdx > 0) {
       this.prefix.set(wp.name.substring(0, dashIdx));
@@ -576,8 +643,13 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     this.tags.set([...(wp.tags || [])]);
 
     if (wp.dueDate) {
-      const d = new Date(wp.dueDate);
-      this.dueDate.set(d.toISOString().split('T')[0]);
+      this.dueDate.set(new Date(wp.dueDate).toISOString().split('T')[0]);
+    }
+    if (wp.vdcDueDate) {
+      this.vdcDueDate.set(new Date(wp.vdcDueDate).toISOString().split('T')[0]);
+    }
+    if (wp.fabricationStartDate) {
+      this.fabricationStartDate.set(new Date(wp.fabricationStartDate).toISOString().split('T')[0]);
     }
 
     const primaryWorkshop = wp.workshopAssignments?.[0]?.workshopSlug;
@@ -586,7 +658,33 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     }
   }
 
+  private readonly initialFormSnapshot = signal<string>('');
+
+  private captureFormSnapshot(): string {
+    return JSON.stringify({
+      prefix: this.prefix(),
+      number: this.numberSuffix(),
+      project: this.selectedProjectId(),
+      status: this.status(),
+      dueDate: this.dueDate(),
+      vdcDueDate: this.vdcDueDate(),
+      fabricationStartDate: this.fabricationStartDate(),
+      description: this.description(),
+      tags: this.tags(),
+      workshopSlug: this.workshopSlug(),
+    });
+  }
+
+  readonly isDirty = computed(() => {
+    const snap = this.initialFormSnapshot();
+    if (!snap) return false;
+    return snap !== this.captureFormSnapshot();
+  });
+
   onCancel(): void {
+    if (this.isDirty() && !window.confirm('You have unsaved changes. Are you sure you want to cancel?')) {
+      return;
+    }
     this.cancelled.emit();
   }
 }
