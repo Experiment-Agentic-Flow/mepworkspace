@@ -245,6 +245,16 @@ fabui-model-panel-project-selector modus-wc-select.project-select modus-wc-input
   padding-bottom: 4px;
 }
 
+// DaisyUI sets `overflow: hidden` on the collapse grid container, which the
+// browser can programmatically scroll horizontally when Tab-focusing inputs.
+// Override to `clip` (non-scrollable) on the details element AND its content
+// wrapper. The !important is needed because DaisyUI's compiled Tailwind rules
+// can match with equal or higher specificity depending on load order.
+.fab-no-hscroll.modus-wc-collapse,
+.fab-no-hscroll .modus-wc-collapse-content {
+  overflow-x: clip !important;
+}
+
 // Shared template cleanup utilities
 .visually-hidden-input {
   display: none;

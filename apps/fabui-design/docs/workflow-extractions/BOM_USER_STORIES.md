@@ -3,7 +3,8 @@
 **Generated From:** `workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`  
 **Date:** January 2026  
 **Total Scenarios:** 45  
-**User Stories:** 15
+**User Stories:** 15  
+**Jira Epic:** FAB-68 (Bill of materials UX)
 
 ---
 
@@ -25,6 +26,9 @@
 
 ### US-1: View BOM Panel
 
+**Jira Ref:** `Exists: FAB-158 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** open the BOM panel from the 3D Viewer  
 **So that** I can review the bill of materials for the project
@@ -42,6 +46,9 @@
 
 ### US-2: View BOM Item Details
 
+**Jira Ref:** `Exists: FAB-159 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** see detailed information for each BOM item in the grid  
 **So that** I can understand what materials are included in the project
@@ -57,6 +64,9 @@
 ---
 
 ### US-3: View Column Summary Statistics
+
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** Project Manager  
 **I want to** see aggregated totals in column headers for numeric fields  
@@ -79,6 +89,9 @@
 
 ### US-4: Search BOM Items
 
+**Jira Ref:** `Exists: FAB-160 (Blocked)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** search for specific BOM items by text  
 **So that** I can quickly find items by part number, name, or other attributes
@@ -98,6 +111,9 @@
 ## Data Organization
 
 ### US-5: Group BOM Items
+
+**Jira Ref:** `Exists: FAB-161 (Done)`  
+**Jira Status:** `Draft`
 
 **As a** Project Manager  
 **I want to** group BOM items by dragging columns to the group panel  
@@ -119,6 +135,9 @@
 
 ### US-6: Sort BOM Items
 
+**Jira Ref:** `Exists: FAB-162 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** sort BOM items by any column  
 **So that** I can organize items in the order most useful for my review
@@ -138,6 +157,9 @@
 ## Selection & Actions
 
 ### US-7: Select BOM Items
+
+**Jira Ref:** `Exists: FAB-163 (Done)`  
+**Jira Status:** `Draft`
 
 **As a** Project Manager  
 **I want to** select single or multiple BOM items  
@@ -161,6 +183,9 @@
 
 ### US-8: Configure BOM Columns
 
+**Jira Ref:** `Exists: FAB-164 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** customize which columns are visible and their order  
 **So that** I can focus on the information most relevant to my workflow
@@ -182,6 +207,9 @@
 
 ### US-9: Synchronize BOM Selection with 3D Viewer
 
+**Jira Ref:** `Exists: FAB-166 (Backlog)`  
+**Jira Status:** `Draft`
+
 **As a** VDC Designer  
 **I want to** have bidirectional synchronization between BOM selection and 3D viewer highlighting  
 **So that** I can visually verify which items in the BOM correspond to elements in the 3D model
@@ -202,6 +230,9 @@
 
 ### US-10: Resize BOM Panel
 
+**Jira Ref:** `Exists: FAB-167 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** resize the BOM panel  
 **So that** I can adjust the balance between viewing the BOM and the 3D model
@@ -220,6 +251,9 @@
 ---
 
 ### US-11: Detach BOM Panel to Separate Window
+
+**Jira Ref:** `Exists: FAB-168 (Done)`  
+**Jira Status:** `Draft`
 
 **As a** Project Manager  
 **I want to** detach the BOM panel to a separate window  
@@ -242,6 +276,9 @@
 
 ### US-12: Export BOM Data
 
+**Jira Ref:** `Exists: FAB-165 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** export BOM data to CSV  
 **So that** I can share BOM information with stakeholders or use it in external tools
@@ -263,6 +300,9 @@
 
 ### US-13: Toolbar Accordion
 
+**Jira Ref:** `Exists: FAB-169 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** expand or collapse the BOM toolbar accordion  
 **So that** I can maximize the grid viewing area when additional options aren't needed
@@ -279,6 +319,9 @@
 ---
 
 ### US-14: Persist BOM Panel State
+
+**Jira Ref:** `Exists: FAB-170 (Backlog)`  
+**Jira Status:** `Draft`
 
 **As a** Project Manager  
 **I want to** have my BOM panel settings persist across browser sessions and windows  
@@ -300,6 +343,9 @@
 
 ### US-15: Handle BOM Loading States
 
+**Jira Ref:** `Exists: FAB-171 (Done)`  
+**Jira Status:** `Draft`
+
 **As a** Project Manager  
 **I want to** see clear feedback during BOM data loading, errors, and refresh  
 **So that** I understand the current state of the data and can take action if something goes wrong
@@ -318,24 +364,24 @@
 
 ## Summary
 
-| #         | User Story                     | Persona         | Priority | Scenarios |
-| --------- | ------------------------------ | --------------- | -------- | --------- |
-| US-1      | View BOM Panel                 | Project Manager | High     | 1         |
-| US-2      | View BOM Item Details          | Project Manager | High     | 1         |
-| US-3      | View Column Summary Statistics | Project Manager | High     | 2         |
-| US-4      | Search BOM Items               | Project Manager | High     | 2         |
-| US-5      | Group BOM Items                | Project Manager | Medium   | 4         |
-| US-6      | Sort BOM Items                 | Project Manager | Medium   | 3         |
-| US-7      | Select BOM Items               | Project Manager | High     | 7         |
-| US-8      | Configure Columns              | Project Manager | Medium   | 6         |
-| US-9      | Sync with 3D Viewer            | VDC Designer    | High     | 4         |
-| US-10     | Resize Panel                   | Project Manager | Medium   | 1         |
-| US-11     | Detach Panel                   | Project Manager | Low      | 5         |
-| US-12     | Export BOM Data                | Project Manager | High     | 1         |
-| US-13     | Toolbar Accordion              | Project Manager | Low      | 2         |
-| US-14     | Persist Panel State            | Project Manager | Medium   | 2         |
-| US-15     | Handle Loading States          | Project Manager | High     | 4         |
-| **Total** |                                |                 |          | **45**    |
+| # | User Story | Persona | Priority | Scenarios | Jira Ref | Jira Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| US-1 | View BOM Panel | Project Manager | High | 1 | FAB-158 (Done) | Draft |
+| US-2 | View BOM Item Details | Project Manager | High | 1 | FAB-159 (Done) | Draft |
+| US-3 | View Column Summary Statistics | Project Manager | High | 2 | New | Draft |
+| US-4 | Search BOM Items | Project Manager | High | 2 | FAB-160 (Blocked) | Draft |
+| US-5 | Group BOM Items | Project Manager | Medium | 4 | FAB-161 (Done) | Draft |
+| US-6 | Sort BOM Items | Project Manager | Medium | 3 | FAB-162 (Done) | Draft |
+| US-7 | Select BOM Items | Project Manager | High | 7 | FAB-163 (Done) | Draft |
+| US-8 | Configure Columns | Project Manager | Medium | 6 | FAB-164 (Done) | Draft |
+| US-9 | Sync with 3D Viewer | VDC Designer | High | 4 | FAB-166 (Backlog) | Draft |
+| US-10 | Resize Panel | Project Manager | Medium | 1 | FAB-167 (Done) | Draft |
+| US-11 | Detach Panel | Project Manager | Low | 5 | FAB-168 (Done) | Draft |
+| US-12 | Export BOM Data | Project Manager | High | 1 | FAB-165 (Done) | Draft |
+| US-13 | Toolbar Accordion | Project Manager | Low | 2 | FAB-169 (Done) | Draft |
+| US-14 | Persist Panel State | Project Manager | Medium | 2 | FAB-170 (Backlog) | Draft |
+| US-15 | Handle Loading States | Project Manager | High | 4 | FAB-171 (Done) | Draft |
+| **Total** | | | | **45** | | |
 
 ---
 
@@ -364,4 +410,5 @@
 **Generated:** January 2026  
 **Source:** `apps/fabui-design/docs/workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`  
 **Total User Stories:** 15  
-**Total Scenarios Covered:** 45
+**Total Scenarios Covered:** 45  
+**Next step:** Review each story and change `**Jira Status:** Draft` to `**Jira Status:** Accepted`, then use `/publish` to push accepted stories to Jira.

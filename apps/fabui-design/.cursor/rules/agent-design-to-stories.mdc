@@ -38,14 +38,24 @@ When an FRD is provided alongside a workflow extraction, the FRD supplies the ep
 
 6. **Map REQ-XX references** from the FRD to each user story. A story's `Requirements` field lists which FRD requirements it satisfies.
 
-7. **Map video timestamps.** If the workflow extraction contains a **Source Reference Mapping** table (timestamp ranges mapped to workflow categories), derive a consolidated video timestamp range for each story:
+7. **Query Jira for existing tickets.** If the `mcp-atlassian` MCP server is available (`jira_search` tool), cross-reference against the FAB project:
+   - **Epic mapping:** For each epic in the stories document, check `docs/JIRA_EPIC_MAP.md` for an existing mapping. If none exists, search: `issuetype = Epic AND project = FAB AND summary ~ "{epic name keywords}"`. Set the epic header's `**Jira Epic:**` field to `FAB-XXX` or `New`. Update `JIRA_EPIC_MAP.md` with any new mappings.
+   - **Story matching:** For each mapped Jira epic, query its children: `"Epic Link" = {epicKey}`. Also search by keyword: `project = FAB AND summary ~ "{story title keywords}"`. Compare each generated story against results by title similarity and scope overlap.
+   - **Set `Jira Ref`** on each story:
+     - `New` — no matching Jira ticket found
+     - `Exists: FAB-XXX (status)` — strong match (same feature, same scope)
+     - `Partial: FAB-XXX (status)` — partial match (similar feature, different scope)
+   - **Set `Jira Status`** to `Draft` for all stories (the user changes this to `Accepted` during review before publishing).
+   - If the MCP server is not available, set all `Jira Ref` fields to `New` and `Jira Status` to `Draft`.
+
+8. **Map video timestamps.** If the workflow extraction contains a **Source Reference Mapping** table (timestamp ranges mapped to workflow categories), derive a consolidated video timestamp range for each story:
    - From the story's `Related Scenarios` (e.g., 4.3, 4.4), identify the workflow category numbers (the integer before the dot — e.g., category 4).
    - Look up all timestamp rows in the Source Reference Mapping that include those categories.
    - Consolidate into a single range: earliest start to latest end.
    - Add a `**Video Reference:**` field after `**Requirements:**` in each story's metadata block: `**Video Reference:** \`[recording filename]\` [start] - [end]`
    - If the extraction has no Source Reference Mapping (e.g., code-based extractions), omit this field.
 
-8. **Generate `[FEATURE]_USER_STORIES.md`** in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`.
+9. **Generate `[FEATURE]_USER_STORIES.md`** in `docs/workflow-extractions/` using the template at `@USER_STORIES_TEMPLATE.md`.
 
 ## Story Format
 
@@ -54,6 +64,8 @@ Each story includes:
 - **Priority** and **Estimated Effort** at top
 - **Requirements** — REQ-XX references from the FRD (when available)
 - **Video Reference** — consolidated timestamp range from the source recording (when a Source Reference Mapping exists in the extraction)
+- **Jira Ref** — cross-reference to an existing Jira ticket (`New`, `Exists: FAB-XXX`, or `Partial: FAB-XXX`)
+- **Jira Status** — lifecycle state: `Draft` (default), `Accepted` (reviewed by user), or `Published: FAB-XXX` (created in Jira)
 - **User Goal** (As a / I want / So that)
 - **Functional Summary** (2-4 sentences)
 - **Acceptance Criteria** (named scenarios, bullet format)
@@ -67,6 +79,7 @@ When an FRD is provided, group stories under epics from section 3d. Each epic se
 - Epic description (from FRD)
 - Goals supported (from FRD)
 - Related use cases (from FRD)
+- Jira Epic key (from `docs/JIRA_EPIC_MAP.md` or Jira search)
 
 **Proposed epics:** When stories don't have a direct correlation to any FRD epic (e.g., cross-cutting UX concerns, shared infrastructure, accessibility, or scenarios discovered during extraction that the FRD didn't anticipate), create a new epic and mark it as `[Proposed]`. Proposed epics follow the same format but note their origin:
 
@@ -76,6 +89,7 @@ When an FRD is provided, group stories under epics from section 3d. Each epic se
 > Cross-cutting usability and accessibility stories identified during workflow extraction.
 > **Goals supported:** Streamline 3D Interaction & Management
 > **Origin:** Proposed — not defined in FRD. Covers scenarios from extraction categories: Accessibility, Keyboard Navigation.
+> **Jira Epic:** `New`
 ```
 
 Proposed epics should be reviewed with the product owner to confirm, merge into existing epics, or discard.
@@ -109,6 +123,6 @@ Output: `docs/workflow-extractions/ASSEMBLY_CREATION_USER_STORIES.md`
 User: `/story docs/frds/WORK_PACKAGE_CREATION_FRD.md`
 Output: `docs/workflow-extractions/WORK_PACKAGE_CREATION_USER_STORIES.md`
 
-**Next step:** Use `/jira` to format these stories into Jira-ready tickets.
+**Next step:** Review each story and change `**Jira Status:** Draft` to `**Jira Status:** Accepted`, then use `/publish` to push accepted stories to Jira.
 
-<!-- v2.1 | 2026-03-25 -->
+<!-- v3.0 | 2026-03-25 -->

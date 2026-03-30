@@ -1,7 +1,7 @@
-<!-- Transparent click-catcher for outside-click-to-close -->
-<div class="dropdown-click-catcher" (click)="onCancel()"></div>
+<!-- Backdrop prevents interaction with content behind the dropdown -->
+<div class="dropdown-click-catcher"></div>
 
-<div class="dropdown-panel">
+<div class="dropdown-panel" #dropdownPanel>
   <div class="dropdown-header">
     <modus-wc-icon [name]="isEditMode() ? 'pencil' : 'add'" decorative size="sm"></modus-wc-icon>
     <span class="dropdown-title">{{ isEditMode() ? 'Edit Work Package' : 'New Work Package' }}</span>
@@ -42,6 +42,7 @@
         collapse-id="create-wp-details"
         [bordered]="true"
         [expanded]="detailsExpanded()"
+        customClass="fab-no-hscroll"
         (expandedChange)="onSectionToggle('details', $event)"
       >
         <div slot="header" class="section-header">
@@ -130,6 +131,7 @@
         collapse-id="create-wp-dates"
         [bordered]="true"
         [expanded]="datesExpanded()"
+        customClass="fab-no-hscroll"
         (expandedChange)="onSectionToggle('dates', $event)"
       >
         <div slot="header" class="section-header">
@@ -167,6 +169,7 @@
         collapse-id="create-wp-tags"
         [bordered]="true"
         [expanded]="tagsExpanded()"
+        customClass="fab-no-hscroll"
         (expandedChange)="onSectionToggle('tags', $event)"
       >
         <div slot="header" class="section-header">

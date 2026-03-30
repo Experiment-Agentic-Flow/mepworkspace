@@ -5,6 +5,8 @@
 **Total Scenarios:** 52  
 **User Stories:** 16
 
+> **Output Location:** `apps/fabui-design/docs/workflow-extractions/ASSEMBLY_CREATION_AND_MANAGEMENT_USER_STORIES.md`
+
 ---
 
 ## FRD Context
@@ -43,7 +45,8 @@
 
 > Overhaul 3D interaction to support rapid, bulk selection of elements (first/last click, hover/tab), replacing piece-by-piece clicking.  
 > **Goals supported:** Streamline 3D Interaction & Management  
-> **Related use cases:** Advanced 3D Selection
+> **Related use cases:** Advanced 3D Selection  
+> **Jira Epic:** FAB-112
 
 ### US-1: End-to-End Selection (Shift Key)
 
@@ -51,7 +54,9 @@
 **Priority:** High  
 **Estimated Effort:** L  
 **Requirements:** REQ-01  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:12:29 - 00:14:53
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:12:29 - 00:14:53  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** select a first and last part using Shift+click and have the system auto-select all connected parts between them  
@@ -83,7 +88,9 @@ When in Assembly creation mode, the user selects one part, then holds Shift and 
 **Priority:** High  
 **Estimated Effort:** L  
 **Requirements:** REQ-02  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:14:53 - 00:18:21
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:14:53 - 00:18:21  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** press Tab to sequentially add the next adjoining part to my selection and Shift+Tab to reverse-deselect  
@@ -116,7 +123,9 @@ After selecting an initial part, pressing Tab adds the next adjoining part along
 **Priority:** High  
 **Estimated Effort:** M  
 **Requirements:** REQ-01  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:13:50
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:13:50  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** select parts using single click, Ctrl+click multi-select, and window selection in Assembly creation mode  
@@ -146,7 +155,8 @@ In Assembly creation mode, standard selection methods are available: single clic
 
 > Implement full CRUD UI, list filtering, NgRx state, validation, and color assignment for Assemblies.  
 > **Goals supported:** Streamline 3D Interaction & Management  
-> **Related use cases:** Idempotent Creation, Edit Details/Membership, Delete, Filter List, Status Mgmt
+> **Related use cases:** Idempotent Creation, Edit Details/Membership, Delete, Filter List, Status Mgmt  
+> **Jira Epic:** FAB-112
 
 ### US-4: View Assembly List and Cards
 
@@ -154,7 +164,9 @@ In Assembly creation mode, standard selection methods are available: single clic
 **Priority:** High  
 **Estimated Effort:** M  
 **Requirements:** REQ-09  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:00:00 - 00:02:58
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:00:00 - 00:02:58  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** open the Assemblies side panel and see all existing Assemblies as cards showing name, part count, status, material groups, and color  
@@ -187,7 +199,9 @@ Clicking the "Assemblies" icon on the right-hand menu opens a side panel display
 **Priority:** Medium  
 **Estimated Effort:** S  
 **Requirements:** REQ-09  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:01:39 - 00:02:58
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:01:39 - 00:02:58  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** search for Assemblies by text in the side panel  
@@ -219,7 +233,9 @@ A search bar at the top of the Assemblies side panel allows generic text search 
 **Priority:** High  
 **Estimated Effort:** L  
 **Requirements:** REQ-03, REQ-04, REQ-05  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:12:29
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:12:29  
+**Jira Ref:** `Partial: FAB-201 (Backlog)` — FAB-201 covers API POST endpoint; this story covers the UI creation flow  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** enter Assembly creation mode, select parts, assign a unique prefix and auto-incremented number, and create the Assembly using "Create and Continue"  
@@ -255,7 +271,9 @@ Clicking "New Assembly" enters creation mode where parts already in Assemblies a
 **Priority:** High  
 **Estimated Effort:** M  
 **Requirements:** REQ-06, REQ-07  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:23:53 - 00:25:04
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:23:53 - 00:25:04  
+**Jira Ref:** `Partial: FAB-202 (Backlog)` — FAB-202 covers API PATCH endpoint; this story covers the UI edit flow  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** edit an existing Assembly by clicking the pencil icon, then add or remove parts and save or cancel my changes  
@@ -275,7 +293,7 @@ Hovering over an Assembly card reveals a pencil (edit) icon. Clicking it enters 
 - [ ] Assemblies originally defined in Revit are fully editable (not locked)
 
 **Constraints:** No edit permission rules for current phase (assume always editable)  
-**Dependencies:** US-6 (Assembly creation mode); External Assembly import (US-14)  
+**Dependencies:** US-6 (Assembly creation mode); External Assembly import (US-10)  
 **DoR:** Assembly creation mode implemented; edit NgRx action defined  
 **DoD:** Edit flow works for local and imported Assemblies; save/cancel verified; unit tests pass  
 **Out of Scope:** Edit permission rules based on fabrication status (future)  
@@ -289,7 +307,9 @@ Hovering over an Assembly card reveals a pencil (edit) icon. Clicking it enters 
 **Priority:** High  
 **Estimated Effort:** S  
 **Requirements:** REQ-08  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:25:04 - 00:26:15
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:25:04 - 00:26:15  
+**Jira Ref:** `Partial: FAB-203 (Backlog)` — FAB-203 covers API DELETE endpoint; this story covers the UI delete flow  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** delete an Assembly via the trash icon with a confirmation dialog  
@@ -324,7 +344,9 @@ Hovering over an Assembly card reveals a trash can (delete) icon alongside the p
 **Priority:** High  
 **Estimated Effort:** S  
 **Requirements:** REQ-07  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:00:00 - 00:04:36
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:00:00 - 00:04:36  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** Workshop Superintendent  
 **I want to** click an Assembly card in the side panel and have the 3D Viewer select and zoom to that Assembly  
@@ -353,7 +375,8 @@ Clicking an Assembly card in the side panel selects all parts of that Assembly i
 
 > Develop background sync pipeline to push/pull Assembly GUIDs, tags, statuses, and deletions between Corsa and Revit.  
 > **Goals supported:** Establish Single Source of Truth, Eliminate Manual Workarounds  
-> **Related use cases:** Bidirectional Sync
+> **Related use cases:** Bidirectional Sync  
+> **Jira Epic:** FAB-115
 
 ### US-10: Import Assemblies from Revit
 
@@ -361,7 +384,9 @@ Clicking an Assembly card in the side panel selects all parts of that Assembly i
 **Priority:** High  
 **Estimated Effort:** XL  
 **Requirements:** REQ-12  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:26:15 - 00:29:40
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:26:15 - 00:29:40  
+**Jira Ref:** `Partial: FAB-218 (Backlog)` — FAB-218 covers API auto-create from Revit; this story covers the full import UX  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** have Assemblies defined in Revit automatically created in Corsa when the model is ingested  
@@ -393,7 +418,9 @@ When a Revit model containing Assembly (spool) assignments is published to Corsa
 **Priority:** High  
 **Estimated Effort:** XL  
 **Requirements:** REQ-12, REQ-13  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:27:46 - 00:29:40
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:27:46 - 00:29:40  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** have all Assembly assignments, edits, and deletions made in Corsa automatically synced back to the Revit model  
@@ -424,7 +451,8 @@ The system maintains bidirectional sync between Corsa and Revit. When Assemblies
 
 > Cross-cutting display and visualization stories identified during workflow extraction that span selection, creation, and viewing.  
 > **Goals supported:** Streamline 3D Interaction & Management  
-> **Origin:** Proposed — not defined in FRD. Covers scenarios from extraction categories: Assembly Selection & Display Settings, Assembly Information Display, Color Assignment & Material Groups.
+> **Origin:** Proposed — not defined in FRD. Covers scenarios from extraction categories: Assembly Selection & Display Settings, Assembly Information Display, Color Assignment & Material Groups.  
+> **Jira Epic:** `New`
 
 ### US-12: Display Settings (Colorize, Assembly Tags, Selection Mode)
 
@@ -432,7 +460,9 @@ The system maintains bidirectional sync between Corsa and Revit. When Assemblies
 **Priority:** Medium  
 **Estimated Effort:** M  
 **Requirements:** REQ-07  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:02:58 - 00:07:29
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:02:58 - 00:07:29  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** toggle colorize mode, Assembly tags, and switch between Assembly/Parts selection modes via the settings cog  
@@ -467,7 +497,9 @@ The settings cog on the Assemblies side panel provides mode settings. "Colorize"
 **Priority:** Medium  
 **Estimated Effort:** M  
 **Requirements:** N/A — proposed epic  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:08:49 - 00:20:55
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:08:49 - 00:20:55  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** see the part count, estimated weight, and bounding box dimensions of my selection during Assembly creation, with an optional visual bounding box in the 3D Viewer  
@@ -500,7 +532,9 @@ During Assembly creation mode, the side panel displays the number of selected pa
 **Priority:** High  
 **Estimated Effort:** S  
 **Requirements:** REQ-05  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:20:55 - 00:22:18
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:20:55 - 00:22:18  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** have each new Assembly automatically assigned a distinguishable color from a predefined palette  
@@ -532,7 +566,9 @@ When an Assembly is created, the system assigns the next color from the predefin
 **Priority:** Low  
 **Estimated Effort:** S  
 **Requirements:** N/A — proposed epic  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:22:18 - 00:23:53
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:22:18 - 00:23:53  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** Workshop Superintendent  
 **I want to** see material group chips on each Assembly card  
@@ -563,7 +599,9 @@ When Assemblies contain parts imported from Revit with material data, the system
 **Priority:** High  
 **Estimated Effort:** S  
 **Requirements:** REQ-03  
-**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:08:49
+**Video Reference:** `Assembly Creation requirements demo.mp4` 00:07:29 - 00:08:49  
+**Jira Ref:** `New`  
+**Jira Status:** `Draft`
 
 **As a** VDC Coordinator  
 **I want to** have parts already belonging to Assemblies lowlighted and made unselectable when I enter creation mode  
@@ -591,34 +629,34 @@ When the user enters Assembly creation mode by clicking "New Assembly," the 3D V
 
 ## Summary
 
-| # | User Story | Epic | Persona | Priority | Requirements | Scenarios |
-| --- | --- | --- | --- | --- | --- | --- |
-| US-1 | End-to-End Selection (Shift Key) | Advanced 3D Selection Mechanics | VDC Coordinator | High | REQ-01 | 2 |
-| US-2 | Sequential Part Selection (Tab / Shift+Tab) | Advanced 3D Selection Mechanics | VDC Coordinator | High | REQ-02 | 4 |
-| US-3 | Standard and Multi-Select in Creation Mode | Advanced 3D Selection Mechanics | VDC Coordinator | High | REQ-01 | 4 |
-| US-4 | View Assembly List and Cards | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-09 | 3 |
-| US-5 | Search and Filter Assembly List | Assembly CRUD & State Management UI | VDC Coordinator | Medium | REQ-09 | 2 |
-| US-6 | Create Assembly with Prefix and Number | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-03, REQ-04, REQ-05 | 8 |
-| US-7 | Edit Existing Assembly | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-06, REQ-07 | 5 |
-| US-8 | Delete Assembly | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-08 | 5 |
-| US-9 | Assembly Selection and Zoom-to-Fit | Assembly CRUD & State Management UI | Workshop Superintendent | High | REQ-07 | 1 |
-| US-10 | Import Assemblies from Revit | Bidirectional Revit Sync | VDC Coordinator | High | REQ-12 | 3 |
-| US-11 | Push Assembly Changes to Revit | Bidirectional Revit Sync | VDC Coordinator | High | REQ-12, REQ-13 | 2 |
-| US-12 | Display Settings (Colorize, Tags, Selection Mode) | Assembly Display & Visualization [Proposed] | VDC Coordinator | Medium | REQ-07 | 6 |
-| US-13 | Assembly Information and Bounding Box Display | Assembly Display & Visualization [Proposed] | VDC Coordinator | Medium | N/A | 4 |
-| US-14 | Automatic Color Assignment | Assembly Display & Visualization [Proposed] | VDC Coordinator | High | REQ-05 | 2 |
-| US-15 | Material Group Display on Assembly Cards | Assembly Display & Visualization [Proposed] | Workshop Superintendent | Low | N/A | 2 |
-| US-16 | Assembly Creation Mode Part Isolation | Assembly Display & Visualization [Proposed] | VDC Coordinator | High | REQ-03 | 1 |
-| **Total** | | | | | | **52** |
+| # | User Story | Epic | Persona | Priority | Requirements | Scenarios | Jira Ref | Jira Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| US-1 | End-to-End Selection (Shift Key) | Advanced 3D Selection Mechanics | VDC Coordinator | High | REQ-01 | 2 | New | Draft |
+| US-2 | Sequential Part Selection (Tab / Shift+Tab) | Advanced 3D Selection Mechanics | VDC Coordinator | High | REQ-02 | 4 | New | Draft |
+| US-3 | Standard and Multi-Select in Creation Mode | Advanced 3D Selection Mechanics | VDC Coordinator | High | REQ-01 | 4 | New | Draft |
+| US-4 | View Assembly List and Cards | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-09 | 3 | New | Draft |
+| US-5 | Search and Filter Assembly List | Assembly CRUD & State Management UI | VDC Coordinator | Medium | REQ-09 | 2 | New | Draft |
+| US-6 | Create Assembly with Prefix and Number | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-03, REQ-04, REQ-05 | 8 | Partial: FAB-201 | Draft |
+| US-7 | Edit Existing Assembly | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-06, REQ-07 | 5 | Partial: FAB-202 | Draft |
+| US-8 | Delete Assembly | Assembly CRUD & State Management UI | VDC Coordinator | High | REQ-08 | 5 | Partial: FAB-203 | Draft |
+| US-9 | Assembly Selection and Zoom-to-Fit | Assembly CRUD & State Management UI | Workshop Superintendent | High | REQ-07 | 1 | New | Draft |
+| US-10 | Import Assemblies from Revit | Bidirectional Revit Sync | VDC Coordinator | High | REQ-12 | 3 | Partial: FAB-218 | Draft |
+| US-11 | Push Assembly Changes to Revit | Bidirectional Revit Sync | VDC Coordinator | High | REQ-12, REQ-13 | 2 | New | Draft |
+| US-12 | Display Settings (Colorize, Tags, Selection Mode) | Assembly Display & Visualization [Proposed] | VDC Coordinator | Medium | REQ-07 | 6 | New | Draft |
+| US-13 | Assembly Information and Bounding Box Display | Assembly Display & Visualization [Proposed] | VDC Coordinator | Medium | N/A | 4 | New | Draft |
+| US-14 | Automatic Color Assignment | Assembly Display & Visualization [Proposed] | VDC Coordinator | High | REQ-05 | 2 | New | Draft |
+| US-15 | Material Group Display on Assembly Cards | Assembly Display & Visualization [Proposed] | Workshop Superintendent | Low | N/A | 2 | New | Draft |
+| US-16 | Assembly Creation Mode Part Isolation | Assembly Display & Visualization [Proposed] | VDC Coordinator | High | REQ-03 | 1 | New | Draft |
+| **Total** | | | | | | **52** | | |
 
 ### Epic Coverage
 
-| Epic | Source | Stories | Total Scenarios | Priority Breakdown |
-| --- | --- | --- | --- | --- |
-| Advanced 3D Selection Mechanics | FRD | US-1, US-2, US-3 | 10 | 3 High |
-| Assembly CRUD & State Management UI | FRD | US-4, US-5, US-6, US-7, US-8, US-9 | 24 | 5 High, 1 Medium |
-| Bidirectional Revit Sync | FRD | US-10, US-11 | 5 | 2 High |
-| Assembly Display & Visualization | Proposed | US-12, US-13, US-14, US-15, US-16 | 13 | 2 High, 2 Medium, 1 Low |
+| Epic | Source | Jira Epic | Stories | Total Scenarios | Priority Breakdown |
+| --- | --- | --- | --- | --- | --- |
+| Advanced 3D Selection Mechanics | FRD | FAB-112 | US-1, US-2, US-3 | 10 | 3 High |
+| Assembly CRUD & State Management UI | FRD | FAB-112 | US-4, US-5, US-6, US-7, US-8, US-9 | 24 | 5 High, 1 Medium |
+| Bidirectional Revit Sync | FRD | FAB-115 | US-10, US-11 | 5 | 2 High |
+| Assembly Display & Visualization | Proposed | New | US-12, US-13, US-14, US-15, US-16 | 13 | 2 High, 2 Medium, 1 Low |
 
 > **Proposed epics** are not defined in the FRD. They were created to capture stories that don't fit existing FRD epics. Review with the product owner to confirm, merge into existing epics, or discard.
 
@@ -674,4 +712,4 @@ When the user enters Assembly creation mode by clicking "New Assembly," the 3D V
 
 ---
 
-**Next step:** Use `/jira` to format these stories into Jira-ready tickets.
+**Next step:** Review each story and change `**Jira Status:** Draft` to `**Jira Status:** Accepted`, then use `/publish` to push accepted stories to Jira.
