@@ -28,6 +28,11 @@ export const getAssemblyLength = createSelector(
   (state: AssemblyTakeoffState) => state.assemblyLength
 );
 
+export const getAssemblyParallelRuns = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.assemblyParallelRuns
+);
+
 export const getIsAllAbsoluteAssembly = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.isAllAbsoluteAssembly
@@ -42,6 +47,11 @@ export const getHasUnsavedChanges = createSelector(getAssemblyTakeoffState, (sta
       state.assemblyChanges.deletedComponentIds.length > 0)
   );
 });
+
+export const getSpecializedAssemblyDescription = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.specializedAssemblyDescription
+);
 
 export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
   var result =

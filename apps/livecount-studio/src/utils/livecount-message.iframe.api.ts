@@ -37,6 +37,9 @@ export class LiveCountIframeApi {
   }
 
   sendMessage(message: { action: string; actionParams: any }) {
-    this.livecountWindow()?.postMessage({ api: livecountMessage_api_value, message }, livecountUrl());
+    this.livecountWindow()?.postMessage(
+      { api: livecountMessage_api_value, message: JSON.stringify(message) },
+      livecountUrl()
+    );
   }
 }

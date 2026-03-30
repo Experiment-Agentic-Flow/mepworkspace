@@ -137,8 +137,12 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.SendKeys(_byTextBox, itemDescription);
     }
 
-    public void EnterCatalogNumber(string catalogNumber) => ActionsHelper.SendKeys(_byTextBox, catalogNumber);
-
+    public void EnterCatalogNumber(string catalogNumber)
+    {
+        ActionsHelper.Click(_byTextBox);
+        IsDeleteButtonEnabled();
+        ActionsHelper.SendKeys(_byTextBox, catalogNumber);
+    }
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
 
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);

@@ -14,6 +14,8 @@ export class BidBreakdownFacade {
   bidBreakdownDefinitionsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded);
   bidBreakdownDefinitions = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitions);
   selectedBidBreakdownDefinition = this.store.selectSignal(bidBreakdownQuery.getSelectedBidBreakdownDefinition);
+  bidBreakdownsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownsLoaded);
+  bidBreakdowns = this.store.selectSignal(bidBreakdownQuery.getBidBreakdowns);
 
   loadBidBreakdownDefinitions(): void {
     this.store.dispatch(BidBreakdownActions.loadBidBreakdownDefinitions());
@@ -21,5 +23,9 @@ export class BidBreakdownFacade {
 
   selectBidBreakdownDefinition(bidBreakdownDefinition: BidBreakdownDefinition): void {
     this.store.dispatch(BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition }));
+  }
+
+  loadBidBreakdowns(bidBreakdownDefinitionId: string): void {
+    this.store.dispatch(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
   }
 }

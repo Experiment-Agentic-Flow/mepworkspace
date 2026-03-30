@@ -1,24 +1,50 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.specialized-takeoff-container {
-  height: 100%;
+// Mixins for common patterns
+@mixin flex-centered($gap: 0, $align: center) {
+  display: flex;
+  gap: $gap;
+  align-items: $align;
 }
 
+@mixin full-width-important {
+  width: 100% !important;
+}
+
+@mixin heading-text {
+  font-family: $primary-font;
+  font-weight: 600;
+  font-size: 14px;
+  color: $col_neutral_gray_10;
+}
+
+// Container layout
+.specialized-takeoff-container {
+  height: 100%;
+
+  .left-panel {
+    padding: 0;
+  }
+
+  .right-panel {
+    padding: 0 12px;
+    margin-top: 10px;
+  }
+}
+
+// Deep selectors for shared takeoff panel customization
 :host ::ng-deep #specializedTakeoffPanel #sharedTakeoffPanel {
+  .header,
+  .panel-footer {
+    @include full-width-important;
+  }
+
   .header {
-    width: 100% !important;
     background-color: $col_neutral_white;
     border-bottom: 1px solid $col_neutral_gray_2;
   }
 
-  .panel-footer {
-    width: 100% !important;
-  }
-
-  #takeoffPanelForm {
-    height: 100%;
-  }
-
+  #takeoffPanelForm,
   #detailsSection {
     height: 100%;
 
@@ -26,4 +52,80 @@
       height: 100%;
     }
   }
+
+  .footer-summary {
+    @include flex-centered(16px);
+    font-family: $primary-font;
+    justify-content: flex-end;
+    margin-right: 20px;
+    font-size: 14px;
+    color: $col_neutral_gray_8;
+  }
+
+  .footer-summary-item {
+    @include flex-centered(6px, baseline);
+  }
+
+  .footer-summary-value {
+    font-weight: 600;
+    color: $col_neutral_gray_10;
+  }
+}
+
+// Form group resets
+:host ::ng-deep .assembly-takeoff-detail .theme-form-group,
+:host ::ng-deep .takeoff-pricing-and-labor .form-group {
+  margin: 0;
+}
+
+// Accordion styling
+:host ::ng-deep #wizardStagesAccordion,
+:host ::ng-deep #wbsAccordion {
+  position: relative;
+
+  .dx-accordion-item {
+    overflow: visible;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .dx-accordion-item-body {
+    margin-top: 10px;
+    overflow: visible;
+  }
+
+  .dx-state-focused.dx-accordion-item,
+  .dx-accordion-item-opened {
+    border-color: $col_neutral_white;
+  }
+}
+
+// Keep WBS above the content that follows the accordion in the right panel
+:host ::ng-deep #wbsAccordion {
+  z-index: 1050;
+}
+
+// Left panel accordion body padding
+:host ::ng-deep #wizardStagesAccordion .dx-accordion-item-body {
+  padding: 0 12px;
+}
+
+// Headings and titles
+#assemblyItemsHeading,
+#wbsAccordionHeading,
+.details-section-title {
+  @include heading-text;
+}
+
+#wbsAccordionHeading {
+  background-color: $col_neutral_gray_light;
+}
+
+// Button container
+.add-assembly-button-container {
+  @include flex-centered;
+  justify-content: flex-end;
+  width: 100%;
 }

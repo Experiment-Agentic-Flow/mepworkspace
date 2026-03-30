@@ -47,6 +47,8 @@ export class BidBreakdownGridConfig {
         messageTemplate: messageTemplate,
         showOnlyOnInitialLoad: false,
       },
+      showContextMenu: true,
+      showSortMenuItems: true,
     });
 
     this.setupToolbarOptions(options, downloadBidBreakdownTemplate);

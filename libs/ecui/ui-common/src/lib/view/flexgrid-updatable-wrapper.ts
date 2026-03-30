@@ -21,8 +21,6 @@ import { ViewSelection } from './view-selection';
 import { CssStyleOverride } from './view-rec-manager';
 
 export class FlexGridUpdatableWrapper {
-  private _wijmoColumns: WijmoColumn[] = [];
-  private _columns: ColumnInfo[] = [];
   private itemStyleInitialValues = CssStyleOverride.initialValues();
   private readonly defaultNumberOfPaddingRows = 100;
   // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
@@ -42,13 +40,14 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.autoSizeMode = AutoSizeMode.Both;
 
       _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-        this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().reorderColumns(this.columns);
+        // The _flexGrid.columns array reflects the current visual order after a drag operation.
+        // Tell the viewState about the changed order via an array of column names in the new order
+        this._viewState.getViewStateColumns().reorderColumns(this._flexGrid.columns.map((c) => c.name));
       });
 
       _flexGrid.resizedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-        this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().resizeColumns([this.columns[e.col]], [e.col]);
+        // Tell the viewState about the changed width
+        this._viewState.getViewStateColumns().resizedColumn(e.col, e.getColumn().width);
       });
 
       _flexGrid.selectionChanging.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
@@ -261,14 +260,6 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid = flexGrid;
   }
 
-  get columns(): ColumnInfo[] {
-    return this._columns;
-  }
-
-  get wijmoColumns(): Array<WijmoColumn> {
-    return this._wijmoColumns;
-  }
-
   invalidate(fullUpdate?: boolean): void {
     if (this._flexGrid)
         this._flexGrid.invalidate(fullUpdate);
@@ -289,40 +280,6 @@ export class FlexGridUpdatableWrapper {
     return count;
   }
 
-  // this must be called when the grid columns are changed outside of
-  // our control (for example, when user uses grids native UI to reorder or resize columns)
-  private reloadColumnsFromGrid() {
-    const wijmoColumns = new Array<WijmoColumn>();
-    if (this._flexGrid)
-        this._flexGrid.columns.forEach((c) => wijmoColumns.push(c));
-    this._wijmoColumns = wijmoColumns;
-    const columns = new Array<ColumnInfo>();
-    wijmoColumns.forEach((wjColumn) => {
-      const match = this._columns.find((vc) => vc.fieldName === wjColumn.name);
-      if (match) {
-        match.width = wjColumn.width;
-        columns.push(match);
-      }
-    });
-
-    this._columns = columns;
-  }
-
-  private getFlexGridColumns(viewColumns: ColumnInfo[]): WijmoColumn[] {
-    const wjColumns = new Array<WijmoColumn>();
-    let ix: number;
-
-    for (ix = 0; ix < viewColumns.length; ++ix) {
-      const wjColumn = new WijmoColumn();
-      const column = viewColumns[ix];
-      FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
-
-      wjColumns.push(wjColumn);
-    }
-
-    return wjColumns;
-  }
-
   columnClicked(columnIndex: number, isShift: boolean, isCtrl: boolean) {
     if (isShift && this.lastSelectedColumnIndex >= 0) {
       this.setSelectionToColumnRange(this.lastSelectedColumnIndex, columnIndex, true);
@@ -332,9 +289,27 @@ export class FlexGridUpdatableWrapper {
     }
   }
 
+  // In the event that a EstCon column property changed outside of the flexgid's control, then copy those changes over 
+  // to the flexgrid's columns.  Note that we do *not* handle reordering here, only way to reorder columns at the moment is via flexgrid UI.
+  // In the unlikely event that we are out sync regarding order, the property updates will still happen.
   updateColumns(columns: ColumnInfo[]) {
-    this._columns = columns;
-    this._wijmoColumns = this.getFlexGridColumns(columns);
+    this._flexGrid.columns.beginUpdate();
+    
+    columns.forEach((column, index) => {
+      // the ColumnInfo columns should in the same order as the wijmo columns
+      let wjColumn = this._flexGrid.columns[index];
+      if (!wjColumn|| wjColumn.name != column.fieldName) {
+        // but if they are not, find by unique name/fieldName
+        wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
+      }
+
+      // it is possible that the column is not found while the grid is getting set up, no worries
+      if (wjColumn) {
+        FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
+      } 
+    });
+
+    this._flexGrid.columns.endUpdate();    
   }
 
   updateRows(rows: Array<WijmoRow>) {
@@ -466,8 +441,6 @@ export class FlexGridUpdatableWrapper {
 
       this._flexGrid.rows.endUpdate();
     }
-
-    //this.invalidate(false);
   }
 
   updateFooterRow(row: WijmoRow) {
@@ -592,8 +565,8 @@ export class FlexGridUpdatableWrapper {
           continue;
 
         for (c = c1; c <= c2; c++) {
-          const column = this.columns[c];
-          if (!this.columns.length || (column && !column.hidden))
+          const column = this._flexGrid.columns[c];
+          if (!this._flexGrid.columns.length || (column && column.visible))
               cells.push({ rowIndex: r, colIndex: c });
         }
       }
