@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { ValidationCallbackData } from 'devextreme-angular/common';
-import { debounce } from 'lodash-es';
 import { lastValueFrom } from 'rxjs';
 
 @Injectable({
@@ -34,9 +33,6 @@ export class CustomItemGridColumnDefinition {
   get itemDescription(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemDescription',
-      // editorOptions: {
-      //   valueChangeEvent: 'change',
-      // },
       caption: this.translocoService.translate('takeoffCustomItemsFeature.grid.itemDescription'),
       validationRules: [
         createRequiredRule({
@@ -152,21 +148,28 @@ export class CustomItemGridColumnDefinition {
   }
 
   private validateItemUnique(event: ValidationCallbackData): Promise<boolean> {
-    const originalValue = event.data[`${event.column.dataField}Original`];
+    const originalDescription = event.data[`${this.itemDescription.dataField}Original`];
+    const currentDescription = event.data[`${this.itemDescription.dataField}`];
 
-    if (originalValue != null) {
-      const isUnchanged = Array.isArray(event.value)
-        ? event.value.length === originalValue.length && event.value.every((v: unknown, i: number) => v === originalValue[i])
-        : event.value === originalValue;
-
-      if (isUnchanged) {
-        return Promise.resolve(true);
-      }
+    const originalSizes = event.data[`${this.size.dataField}Original`];
+    const currentSizes = event.data[`${this.size.dataField}`];
+    
+    // We want to skip the API call if the description has not changed from the original (un-edited) value or it is empty (required validator covers this case),
+    // as well as when sizes have not changed from original value, to avoid unnecessary validation calls.
+    if (event.column.dataField === this.itemDescription.dataField && (currentDescription === originalDescription || currentDescription === '')) {
+      return Promise.resolve(true);
     }
+    if (event.column.dataField === this.size.dataField && 
+        currentSizes.length === originalSizes.length && currentSizes.every((value: string, i: number) => value == originalSizes[i])) {
+      return Promise.resolve(true);
+    }
+    
+    // Call API to check if item with same description and size already exists for the estimate. 
+    // Validation should fail if it does exist, and pass if it does not exist.
     return lastValueFrom(
       this.customItemValidationService
         .customItemExists(event.data.estimateId, event.data.itemDescription, event.data.sizeString)
-        .pipe(map((result) => !result))
+        .pipe(map((exists) => !exists))
     );
   }
 
