@@ -111,6 +111,7 @@
   "assemblyDetails": {
     "assemblyNameLabel": "Assembly Name",
     "designationNameLabel": "Designation Name",
+    "keyLabel": "Key",
     "takeoffTypeLabel": "Takeoff Type",
     "countLabel": "Count",
     "lengthLabel": "Length",

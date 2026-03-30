@@ -182,6 +182,8 @@
     "toggleAddersAndElevations": "Toggle Adders or Elevations",
     "showPointText": "Show Point Text",
     "hidePointText": "Hide Point Text",
+    "searchText": "Text search",
+    "close": "Close",
     "toast": {
       "warning": {
         "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",

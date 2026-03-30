@@ -1,11 +1,7 @@
 import { Injectable, Signal, computed, inject, signal } from '@angular/core';
-import {
-  createGridOptions,
-  createSelectionOptions,
-  MEPGridOptions
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
-import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { getDefaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
@@ -20,6 +16,7 @@ export class CostAllocationWbsGridConfig {
     onClearClick: () => void,
     onSelectionChanged: (event: any) => void,
     selectedItemKeys: Signal<string[]>,
+    selectedCostAllocations: Signal<CostAllocation[]>,
     onRowUpdating?: (e: any) => void
   ): MEPGridOptions {
     const options = createGridOptions({
@@ -27,7 +24,7 @@ export class CostAllocationWbsGridConfig {
       onSelectionChanged: onSelectionChanged,
       keyExpr: 'tagId',
       height: '100%',
-      columns: this.columnDefinitions.getColumns(),
+      columns: this.columnDefinitions.getColumns(selectedCostAllocations),
       columnAutoWidth: false,
       allowColumnResizing: false,
       allowColumnReordering: false,
@@ -87,6 +84,29 @@ export class CostAllocationWbsGridConfig {
     if (onRowUpdating) {
       options.onRowUpdating = onRowUpdating;
     }
+
+    options.onEditorPreparing = (e: any) => {
+      if (
+        e.parentType === 'dataRow' &&
+        (e.dataField === 'allocatedPercentage' || e.dataField === 'allocatedCost')
+      ) {
+        const originalOnInitialized = e.editorOptions.onInitialized;
+        e.editorOptions.onInitialized = (args: any) => {
+          if (originalOnInitialized) {
+            originalOnInitialized(args);
+          }
+          const component = args.component;
+          if (component) {
+            requestAnimationFrame(() => {
+              const inputElement = component.element()?.querySelector('.dx-texteditor-input');
+              if (inputElement) {
+                inputElement.select();
+              }
+            });
+          }
+        };
+      }
+    };
 
     return options;
   }

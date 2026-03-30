@@ -14,17 +14,12 @@ export class ReportsFacade {
   reportId$ = this.store.select(reportsQuery.getReportId);
   embedToken$ = this.store.select(reportsQuery.getEmbedToken);
   refreshTokenSuccess$ = this.actions$.pipe(ofType(ReportsActions.refreshTokenSuccess));
-  closeoutFinalPrice$ = this.store.select(reportsQuery.getCloseoutFinalPrice);
 
-  getQuotationEmbedConfig() {
-    this.store.dispatch(ReportsActions.getQuotationEmbedConfig());
+  getReportEmbedConfig(endpoint: string): void {
+    this.store.dispatch(ReportsActions.getReportEmbedConfig({ endpoint }));
   }
 
-  setCloseoutFinalPrice(closeoutFinalPrice: number) {
-    this.store.dispatch(ReportsActions.setCloseoutFinalPrice({ closeoutFinalPrice }));
-  }
-
-  resetReportConfiguration() {
+  resetReportConfiguration(): void {
     this.store.dispatch(ReportsActions.resetReportConfiguration());
   }
 }

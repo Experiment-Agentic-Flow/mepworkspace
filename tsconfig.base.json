@@ -25,6 +25,7 @@
       "@hcworkspace/building-materials/file-processing/model": [
         "libs/building-materials/file-processing/model/src/index.ts"
       ],
+      "@hcworkspace/building-materials/file-processing/tokens": ["libs/building-materials/file-processing/tokens.ts"],
       "@hcworkspace/building-materials-publications/file-generation/data-access": [
         "libs/building-materials-publications/file-generation/data-access/src/index.ts"
       ],
@@ -92,11 +93,21 @@
       ],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
-      "@hcworkspace/ecui/shared/assemblies-formula-calculator/data-access": ["libs/ecui/shared/assemblies-formula-calculator/data-access/src/index.ts"],
-      "@hcworkspace/ecui/shared/assemblies-formula-calculator/feature": ["libs/ecui/shared/assemblies-formula-calculator/feature/src/index.ts"],
-      "@hcworkspace/ecui/shared/assemblies-formula-calculator/model": ["libs/ecui/shared/assemblies-formula-calculator/model/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/data-access": ["libs/ecui/shared/formulas-calculator/data-access/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/feature": ["libs/ecui/shared/formulas-calculator/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/assemblies-formula-calculator/data-access": [
+        "libs/ecui/shared/assemblies-formula-calculator/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/assemblies-formula-calculator/feature": [
+        "libs/ecui/shared/assemblies-formula-calculator/feature/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/assemblies-formula-calculator/model": [
+        "libs/ecui/shared/assemblies-formula-calculator/model/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/formulas-calculator/data-access": [
+        "libs/ecui/shared/formulas-calculator/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/formulas-calculator/feature": [
+        "libs/ecui/shared/formulas-calculator/feature/src/index.ts"
+      ],
       "@hcworkspace/ecui/shared/formulas-calculator/model": ["libs/ecui/shared/formulas-calculator/model/src/index.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
         "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
@@ -201,7 +212,9 @@
       "@hcworkspace/fabui-design/shared/util": ["libs/fabui-design/shared/util/src/index.ts"],
       "@hcworkspace/fabui-design/ui-components": ["libs/fabui-design/ui-components/src/index.ts"],
       "@hcworkspace/fabui-design/viewer-3d/feature": ["libs/fabui-design/viewer-3d/feature/src/index.ts"],
-      "@hcworkspace/fabui-design/work-packages/data-access": ["libs/fabui-design/work-packages/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/work-packages/data-access": [
+        "libs/fabui-design/work-packages/data-access/src/index.ts"
+      ],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
       "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
       "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
@@ -246,8 +259,7 @@
       "@hcworkspace/hcui/mcaa/models": ["libs/hcui/mcaa/models/src/index.ts"],
       "@hcworkspace/hcui/mcaa/tokens": ["libs/hcui/mcaa/tokens.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
-      "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
-      "@hcworkspace/hcui/shared/reports/api": ["libs/hcui/shared/reports/api/src/index.ts"],
+      "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],      
       "@hcworkspace/hcui/shared/reports/data-access": ["libs/hcui/shared/reports/data-access/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/model": ["libs/hcui/shared/reports/model/src/index.ts"],
@@ -766,6 +778,7 @@
       "@hcworkspace/shared/testing/utilities/jest-extensions": ["libs/shared/testing/utilities/jest-extensions"],
       "@hcworkspace/shared/testing/utilities/test-helper": ["libs/shared/testing/utilities/test-helper.ts"],
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
+      "@hcworkspace/shared/user-interface/breadcrumb-data": ["libs/shared/user-interface/breadcrumb-data/src/index.ts"],
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/error-templates": ["libs/shared/user-interface/error-templates/src/index.ts"],
       "@hcworkspace/shared/user-interface/icons": ["libs/shared/user-interface/icons/index.ts"],
@@ -946,6 +959,7 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
+      "@hcworkspace/shared/user-profile/api": ["libs/shared/user-profile/api/src/index.ts"],
       "@hcworkspace/shared/user-profile/model": ["libs/shared/user-profile/model/src/index.ts"],
       "@hcworkspace/shared/user-profile/data-access": ["libs/shared/user-profile/data-access/src/index.ts"],
       "@hcworkspace/shared/user-profile/feature": ["libs/shared/user-profile/feature/src/index.ts"],

@@ -98,8 +98,10 @@ describe('FileProcessing Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         uploadFileStatus: null,
+        uploadedFileId: null,
         manufacturers: [],
         fileProcessingJobs: null,
+        fileProcessingJob: null,
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -161,7 +163,8 @@ describe('FileProcessing Reducer', () => {
   describe('uploadFile', () => {
     it('should set uploadFileStatus to Uploading', () => {
       const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-      const action = FileProcessingActions.uploadFile({ file });
+      const metadata = { manufacturerId: '1', priceEffectiveAt: '2026-01-01', countries: ['US'], currency: 'USD' };
+      const action = FileProcessingActions.uploadFile({ file, metadata });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
@@ -170,7 +173,8 @@ describe('FileProcessing Reducer', () => {
 
     it('should not change other state properties', () => {
       const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-      const action = FileProcessingActions.uploadFile({ file });
+      const metadata = { manufacturerId: '1', priceEffectiveAt: '2026-01-01', countries: ['US'], currency: 'USD' };
+      const action = FileProcessingActions.uploadFile({ file, metadata });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
@@ -180,21 +184,38 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('uploadFileSuccess', () => {
-    it('should set uploadFileStatus to Done', () => {
+    it('should set uploadFileStatus to Done and store the fileId', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
       };
-      const action = FileProcessingActions.uploadFileSuccess({ response: { id: '1', status: 'Done' } });
+      const action = FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.uploadFileStatus).toBe(UploadFileStatus.Done);
+      expect(result.uploadedFileId).toBe('abc-123');
+    });
+  });
+
+  describe('cancelUpload', () => {
+    it('should reset uploadFileStatus and uploadedFileId to null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        uploadFileStatus: UploadFileStatus.Uploading,
+        uploadedFileId: 'abc-123',
+      };
+      const action = FileProcessingActions.cancelUpload();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.uploadFileStatus).toBeNull();
+      expect(result.uploadedFileId).toBeNull();
     });
   });
 
   describe('uploadFileFailure', () => {
-    it('should set uploadFileStatus to Failed', () => {
+    it('should set uploadFileStatus to Failed and store the error', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
@@ -204,6 +225,8 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.uploadFileStatus).toBe(UploadFileStatus.Failed);
+      expect(result.uploadFileError).toBe('Upload failed');
+      expect(result.uploadedFileId).toBeNull();
     });
   });
 
@@ -237,104 +260,45 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('saveFileMetadataSuccess', () => {
-    const response = { id: '99', status: 'Done' };
-    const metadata = {
-      manufacturer: '1',
-      fileName: 'report.xlsx',
-      effectiveDate: '2026-04-01',
-      countries: ['US'],
-      currency: 'USD',
-    };
+    const response = { fileId: '99', fileName: 'report.xlsx', status: 'Done' } as any;
 
     it('should reset uploadFileStatus to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Done,
       };
-      const action = FileProcessingActions.saveFileMetadataSuccess({ response, metadata });
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.uploadFileStatus).toBeNull();
     });
 
-    it('should use manufacturer name from state when manufacturer id is found', () => {
-      const previousState: FileProcessingState = {
-        ...initialFileProcessingState,
-        manufacturers: [{ id: '1', name: 'Acme Corp' }],
-        fileProcessingJobs: [],
-      };
-      const action = FileProcessingActions.saveFileMetadataSuccess({ response, metadata });
-
-      const result = fileProcessingReducer(previousState, action);
-
-      expect(result.fileProcessingJobs![0].manufacturerName).toBe('Acme Corp');
-    });
-
-    it('should fall back to metadata.manufacturer when manufacturer id is not found in state', () => {
-      const previousState: FileProcessingState = {
-        ...initialFileProcessingState,
-        manufacturers: [{ id: '999', name: 'Other Corp' }],
-        fileProcessingJobs: [],
-      };
-      const action = FileProcessingActions.saveFileMetadataSuccess({ response, metadata });
-
-      const result = fileProcessingReducer(previousState, action);
-
-      expect(result.fileProcessingJobs![0].manufacturerName).toBe('1');
-    });
-
-    it('should append new job to empty list when fileProcessingJobs is null', () => {
+    it('should append response to empty list when fileProcessingJobs is null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         fileProcessingJobs: null,
       };
-      const action = FileProcessingActions.saveFileMetadataSuccess({ response, metadata });
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.fileProcessingJobs).toHaveLength(1);
-      expect(result.fileProcessingJobs![0].id).toBe(response.id);
+      expect(result.fileProcessingJobs![0].fileId).toBe(response.fileId);
     });
 
-    it('should append new job to existing list', () => {
-      const existingJob = { id: 'existing' } as any;
+    it('should append response to existing list', () => {
+      const existingJob = { fileId: 'existing' } as any;
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         fileProcessingJobs: [existingJob],
       };
-      const action = FileProcessingActions.saveFileMetadataSuccess({ response, metadata });
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.fileProcessingJobs).toHaveLength(2);
-      expect(result.fileProcessingJobs![1].id).toBe(response.id);
-    });
-
-    it('should set priority to High when effectiveDate is truthy', () => {
-      const previousState: FileProcessingState = {
-        ...initialFileProcessingState,
-        fileProcessingJobs: [],
-      };
-      const action = FileProcessingActions.saveFileMetadataSuccess({
-        response,
-        metadata: { ...metadata, effectiveDate: '2026-04-01' },
-      });
-      const result = fileProcessingReducer(previousState, action);
-      expect(result.fileProcessingJobs![0].priority).toBe('High');
-    });
-
-    it('should set priority to Medium when effectiveDate is falsy', () => {
-      const previousState: FileProcessingState = {
-        ...initialFileProcessingState,
-        fileProcessingJobs: [],
-      };
-      const action = FileProcessingActions.saveFileMetadataSuccess({
-        response,
-        metadata: { ...metadata, effectiveDate: '' },
-      });
-      const result = fileProcessingReducer(previousState, action);
-      expect(result.fileProcessingJobs![0].priority).toBe('Medium');
+      expect(result.fileProcessingJobs![1].fileId).toBe(response.fileId);
     });
   });
 
@@ -394,6 +358,27 @@ describe('FileProcessing Reducer', () => {
 
       expect(result.fileProcessingJobs).toEqual([]);
       expect(result.error).toBe('Network error');
+    });
+  });
+
+  describe('getFileSuccess', () => {
+    it('should set fileProcessingJob with the returned file', () => {
+      const file = { id: '1' } as any;
+      const action = FileProcessingActions.getFileSuccess({ file });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileProcessingJob).toEqual(file);
+    });
+  });
+
+  describe('getFileFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.getFileFailure({ error: 'Load failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Load failed');
     });
   });
 });

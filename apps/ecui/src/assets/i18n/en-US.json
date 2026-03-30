@@ -1246,31 +1246,31 @@
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "expand": "Expand Toolbar",
-        "collapse": "Collapse Toolbar",
+        "expand": "Expand toolbar",
+        "collapse": "Collapse toolbar",
         "estimateInfo": {
-          "itemCaption": "Estimate Info",
-          "panelTitle": "Estimate Info"
+          "itemCaption": "Estimate info",
+          "panelTitle": "Estimate info"
         },
         "estimateWbs": {
-          "itemCaption": "Estimate-Level WBS",
-          "panelTitle": "Estimate-Level WBS"
+          "itemCaption": "Define WBS",
+          "panelTitle": "Define WBS"
         },
         "groupSort": {
-          "itemCaption": "Sort/Group",
-          "panelTitle": "Manage View Sorting"
+          "itemCaption": "Manage view sorting",
+          "panelTitle": "Manage view sorting"
         },
         "filter": {
-          "itemCaption": "Filter",
-          "panelTitle": "Manage View Filtering"
+          "itemCaption": "Manage view filtering",
+          "panelTitle": "Manage view filtering"
         },
         "takeoffCalculator": {
-          "itemCaption": "Takeoff Calculator",
-          "panelTitle": "Takeoff Calculator"
+          "itemCaption": "Takeoff calculator",
+          "panelTitle": "Takeoff calculator"
         },
         "changeHistory": {
-          "itemCaption": "History of Changes",
-          "panelTitle": "History of Changes"
+          "itemCaption": "Change history",
+          "panelTitle": "Change history"
         },
         "alternate": {
           "itemCaption": "Alternate",
@@ -1475,6 +1475,7 @@
   },
 
   "fieldDisplayNames": {
+    "rowNumber": "Row Number",
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
@@ -1577,7 +1578,8 @@
       "assemblyHeaderId": "Assembly Header Id",
       "assemblyMemberId": "Assembly Member Id",
       "isActive": "Active",
-      "order": "Takeoff Order",
+      "takeoffIndex": "Takeoff View Item Index",
+      "order": "Takeoff Order",      
       "createdOn": "Created",
       "createdBy": "Created By",
       "lastModifiedOn": "Last Modified",
@@ -1587,7 +1589,7 @@
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
       "numberOfPasses": "Number of Passes",
-      "isLinkedToCanvas": "Is Linked To 2DTO",
+      "isLinkedTo2DTO": "Is Linked To 2DTO",
       "keyQuantityType": "Key Quantity Type",
       "isTaxable": "Taxable",
       "partNumber": "Part Number",
@@ -1598,15 +1600,15 @@
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
       "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
-      "costItem_labor_labEqCrewName": "[[costTypeName]] [[displayNameCode]] Name",
-      "costItem_labor_labEqDatabaseName": "[[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_labor_labEqRateTableName": "[[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_labor_labEqRateTableColumnName": "[[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_labor_nameFromCode": "[[costTypeName]] [[displayNameCode]] Name",
+      "costItem_labor_rateTableDatabaseName": "[[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_labor_rateTableName": "[[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_labor_rateTableColumnName": "[[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
-      "costItem_equipment_labEqCrewName": "[[costTypeName]] [[displayNameCode]] Name",
-      "costItem_equipment_labEqDatabaseName": "[[costTypeName]] [[displayNameLabEqDatabaseName]]",
-      "costItem_equipment_labEqRateTableName": "[[costTypeName]] [[displayNameLabEqRateTableName]]",
-      "costItem_equipment_labEqRateTableColumnName": "[[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
+      "costItem_equipment_nameFromCode": "[[costTypeName]] [[displayNameCode]] Name",
+      "costItem_equipment_rateTableDatabaseName": "[[costTypeName]] [[displayNameRateTableDatabaseName]]",
+      "costItem_equipment_rateTableName": "[[costTypeName]] [[displayNameRateTableName]]",
+      "costItem_equipment_rateTableColumnName": "[[costTypeName]] [[displayNameRateTableColumnName]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "[[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1642,9 +1644,9 @@
     },
     "costType": {
       "laborCode": "Crew",
-      "laborLabEqDatabaseName": "Database",
-      "laborLabEqRateTableName": "Rate Table",
-      "laborLabEqRateTableColumnName": "Rate Table Column",
+      "laborRateTableDatabaseName": "Rate Table Database Name",
+      "laborRateTableName": "Rate Table Name",
+      "laborRateTableColumnName": "Rate Table Column Name",
       "laborConversion": "Productivity",
       "laborQuantity": "Hours",
       "laborRate": "Rate",
@@ -1682,9 +1684,9 @@
       "materialTotalAdjusted": "Total - Adjusted",
 
       "equipmentCode": "Fleet",
-      "equipmentLabEqDatabaseName": "Database",
-      "equipmentLabEqRateTableName": "Rate Table",
-      "equipmentLabEqRateTableColumnName": "Rate Table Column",
+      "equipmentRateTableDatabaseName": "Rate Table Database Name",
+      "equipmentRateTableName": "Rate Table Name",
+      "equipmentRateTableColumnName": "Rate Table Column Name",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",

@@ -27,6 +27,17 @@ describe(PanelToolbarComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
+  it('tooltipPosition should default to bottom', () => {
+    expect(component.tooltipPosition()).toBe('bottom');
+  });
+
+  it('tooltipPosition should accept custom value', () => {
+    fixture.componentRef.setInput('tooltipPosition', 'left');
+    fixture.detectChanges();
+
+    expect(component.tooltipPosition()).toBe('left');
+  });
+
   it('toolbarClick', () => {
     setupItems();
     expect(component.expanded).toBeFalsy();
@@ -71,6 +82,18 @@ describe(PanelToolbarComponent.name, () => {
       component.items[0].name
     );
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should ignore separator items', () => {
+    const separator = new PanelToolbarItem();
+    separator.name = 'separator';
+    separator.isSeparator.set(true);
+    component.items = [separator];
+
+    const spy = jest.spyOn(component.itemClicked, 'emit');
+    component.toolbarClick(separator.name);
+
+    expect(spy).not.toHaveBeenCalled();
   });
 
   function setupItems() {

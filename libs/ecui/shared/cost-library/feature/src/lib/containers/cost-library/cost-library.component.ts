@@ -83,7 +83,7 @@ import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-a
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
-import { ItemRow } from '../../item-row';
+import { ItemRow, WbsItem } from '../../item-row';
 
 
 export enum ItemsOrAssembliesRadio {
@@ -143,7 +143,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   creatingItem = false;
   hideItems: boolean;
   assemblyToggleItem = new AssemblyToggleItem();
-  assemblyData = new Assembly();
+  assemblyToEdit = new Assembly();
   assemblyNameHasError = false;
   isEditAssembly = false;
   expandedRow = new Expanded();
@@ -617,7 +617,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     }
 
     this.setFilterSource();
-    const element = document.getElementById("add-itemButton");
+    const element = document.getElementById("add-item");
     if (element) {
       element.focus();
     }
@@ -715,22 +715,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     );
   }
 
-  // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
-  // the item a unique code, so that is handled in the ItemFormItemRowComponent
-  createItem() {
-    // Validating the items radio button is enabled for adding CL item
+  // Open the item editing panel or assembly editing panel, loaded with a new empty item or assembly
+  createItemOrAssembly() {
     if (this.itemSelected) {
-      // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
-      // may be filtered out if filter condition isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
-      // may hide errors (like duplicate code) returned from server after collapsing.
-      // not using the filter feature for now but leaving code here for now
-      // if (this.showFilter) {
-      //    this.filterButton.buttonClicked();
-      //}
-
+      // we are viewing items
       const item = new ItemVM();
       item.libraryId = this.library.id;
-      //item.library = this.library;
       item.id = undefined;
       item.code = undefined;
       item.takeoffUnit = '';
@@ -742,17 +732,49 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       item.costItemsByCode = {};
       item.wbsItemsByCode = {};
 
-      if (this.itemsContainerComponent.addItemRow(item)) 
+      if (this.selectedWbsItemId && this.selectedWbsItemId != WbsHierarchy.noneWbsId) {
+        this.loadWbsItemsByCode(item.wbsItemsByCode, this.selectedWbsItemId);
+      }       
+
+      if (this.itemsContainerComponent.addItemRow(item)) {
         this.library.items?.push(item);
+      }
 
       this.creatingItem = true;
 
       this.setBreadcrumbs(this.library.name);
     } else {
+      // we are viewing assemblies
+      const assembly = new Assembly();
+      assembly.libraryId = this.library.id;
+      assembly.id = undefined;
+      assembly.code = '';
+      assembly.unit = '';
+      assembly.wbsItemsByCode = {};
+
+      if (this.selectedWbsItemId && this.selectedWbsItemId != WbsHierarchy.noneWbsId) {
+        this.loadWbsItemsByCode(assembly.wbsItemsByCode, this.selectedWbsItemId);
+      }     
+
       this.addAssembly = true;
+      this.assemblyToEdit = assembly;
       this.setBreadcrumbs(this.library.name);
     }
   }
+
+  private loadWbsItemsByCode(wbsItemsByCode: { [wbsTypeCode: string]: WbsItem}, wbsItemId: string) {
+    for (let wbsHierarchy of this.library.wbsHierarchies) {
+      let wbsItem = wbsHierarchy.wbsTypes.last().wbsItems?.find(wi => wi.id === wbsItemId);  
+      if (wbsItem && !wbsItem.isUnassigedWbsItem) {
+        wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+        while (wbsItem.parentWbsItem) {
+          wbsItem = wbsItem.parentWbsItem;
+          wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+        }
+        break;
+      }
+    }
+  }   
 
   // TODO: Disable import btn when adding/importing add add btn when importing
   // fileBrowse() {
@@ -1453,7 +1475,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
   assemblyBreadcrumbClicked(eventUnused: string) {
     this.addAssembly = false;
-    this.assemblyData = undefined;
+    this.assemblyToEdit = undefined;
     this.assemblyNameHasError = false;
     this.isEditAssembly = false;
     this.setBreadcrumbs(this.library.name);
@@ -1468,8 +1490,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       this.removeWbsHierarchyIds = [];
     }
   }
-  assemblyList(event: Assembly) {
-    this.assemblyData = event;
+  assemblyChanged(event: Assembly) {
+    this.assemblyToEdit = event;
   }
 
   assemblyToggle(event: AssemblyToggleItem) {
@@ -1478,7 +1500,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
   editAssembly(assembly: Assembly) {
     this.addAssembly = true;
-    this.assemblyData = assembly;
+    this.assemblyToEdit = assembly;
     this.isEditAssembly = true;
     this.setBreadcrumbs(this.library.name);
   }

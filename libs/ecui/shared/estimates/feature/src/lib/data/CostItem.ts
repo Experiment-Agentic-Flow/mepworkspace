@@ -35,11 +35,11 @@ export class CostItemBase extends EstimatingEntity {
     costCenterId: string;
     jobCostCategoryId: string;
     costCategory: string;
-    labEqDatabaseId: string;
+    rateTableDatabaseId: string;
 
     code: string;
-    labEqRateTableName: string;
-    labEqRateTableColumnName: string;
+    rateTableName: string;
+    rateTableColumnName: string;
 
     conversion: number;
     //conversionFlags: number;
@@ -167,7 +167,7 @@ export class CostItem extends CostItemBase {
         return conversionByUnitIsInverted ? takeoffUnit + "/" + hourText : hourText + "/" + takeoffUnit; 
     }
 
-    set labEqDatabaseName(value: string) {
+    set rateTableDatabaseName(value: string) {
       let labEqType: LabEqType;
       if (this.costType.costCategory == CostCategory.Labor)
         labEqType = LabEqType.Labor;
@@ -175,36 +175,22 @@ export class CostItem extends CostItemBase {
         labEqType = LabEqType.Equipment;
 
       if ( ! value)
-        this.labEqDatabaseId = "";      
+        this.rateTableDatabaseId = "";      
       else {
         const entry = this.estimate?.labEqDatabases.find(database => database.name === value && database.type === labEqType);
         if (entry)
-          this.labEqDatabaseId = entry.id;
+          this.rateTableDatabaseId = entry.id;
       }
     }
 
-    get labEqDatabaseName(): string {
-      const entry = this.estimate?.labEqDatabases.getById(this.labEqDatabaseId);
+    get rateTableDatabaseName(): string {
+      const entry = this.estimate?.labEqDatabases.getById(this.rateTableDatabaseId);
       return entry ? entry.name : "";
     }
 
-    get labEqTradeName(): string {
-      const entry = undefined;//this.estimate?.labEqTrades.getByKeys([this.labEqDatabaseId, this.code]);
-      return entry ? entry.name : "";
-    }
-
-    get labEqPieceName(): string {
-      const entry = undefined;//this.estimate?.labEqPieces.getByKeys([this.labEqDatabaseId, this.code]);
-      return entry ? entry.name : "";
-    }
-
-    get labEqCrewName(): string {
-      const entry = this.estimate?.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
-      return entry ? entry.name : "";
-    }
-
-    get labEqFleetName(): string {
-      const entry = this.estimate?.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
+    // this is a crew name or fleet name based on the code Field
+    get nameFromCode(): string {
+      const entry = this.estimate?.labEqCrews.getByKeys([this.rateTableDatabaseId, this.code]);
       return entry ? entry.name : "";
     }
 
@@ -230,9 +216,9 @@ export class CostItem extends CostItemBase {
         defaultObject[CostItem.nameof("costCenterId")] = "";
         defaultObject[CostItem.nameof("jobCostCategoryId")] = "";
         defaultObject[CostItem.nameof("code")] = "";
-        defaultObject[CostItem.nameof("labEqDatabaseId")] = "";
-        defaultObject[CostItem.nameof("labEqRateTableName")] = "";
-        defaultObject[CostItem.nameof("labEqRateTableColumnName")] = "";
+        defaultObject[CostItem.nameof("rateTableDatabaseId")] = "";
+        defaultObject[CostItem.nameof("rateTableName")] = "";
+        defaultObject[CostItem.nameof("rateTableColumnName")] = "";
 
         defaultObject[CostItem.nameof("costCategory")] = "";
 
@@ -639,10 +625,10 @@ export class CostItem extends CostItemBase {
 
     static isLabEqFieldName(fieldName: string): boolean {
       return fieldName === CostItem.nameof("code") || 
-        fieldName === CostItem.nameof("labEqDatabaseId") || 
-        fieldName === CostItem.nameof("labEqDatabaseName") || 
-        fieldName === CostItem.nameof("labEqRateTableName") || 
-        fieldName === CostItem.nameof("labEqRateTableColumnName");
+        fieldName === CostItem.nameof("rateTableDatabaseId") || 
+        fieldName === CostItem.nameof("rateTableDatabaseName") || 
+        fieldName === CostItem.nameof("rateTableName") || 
+        fieldName === CostItem.nameof("rateTableColumnName");
     }    
 
     recalcOnLabEqChange(fieldName: string, oldValue: string): boolean {
@@ -673,19 +659,19 @@ export class CostItem extends CostItemBase {
         const autoSelectIfOnlyOne = true; // TODO: is this a reasonable idea?  If only one rate table or column in this db or rate table, just choose it for the user?
 
         let costItem = this;        
-        //let oldLabEqDatabaseId = costItem.labEqDatabaseId;
-        let newLabEqDatabaseId = costItem.labEqDatabaseId;
+        //let oldLabEqDatabaseId = costItem.rateTableDatabaseId;
+        let newLabEqDatabaseId = costItem.rateTableDatabaseId;
 
         let selectedDatabase = this.estimate.labEqDatabases.find(db => db.id == newLabEqDatabaseId);
         if ( ! selectedDatabase) {
-          costItem.labEqDatabaseId = ""              
+          costItem.rateTableDatabaseId = ""              
           newLabEqDatabaseId = "";
         }
 
-        if (fieldName === CostItem.nameof("labEqDatabaseId") || fieldName === CostItem.nameof("labEqDatabaseName")) {
+        if (fieldName === CostItem.nameof("rateTableDatabaseId") || fieldName === CostItem.nameof("rateTableDatabaseName")) {
             if (!newLabEqDatabaseId) {
-                costItem.labEqRateTableName = "";
-                costItem.labEqRateTableColumnName = "";
+                costItem.rateTableName = "";
+                costItem.rateTableColumnName = "";
                 costItem.code = "";            
             } else {
                 const selectedCrewOrFleet = labEqCrewsFleets.getByKeys([newLabEqDatabaseId, costItem.code]);
@@ -694,7 +680,7 @@ export class CostItem extends CostItemBase {
                 }
 
                 let selectedRateTable: LabEqRateTable;
-                if ( ! costItem.labEqRateTableName) {
+                if ( ! costItem.rateTableName) {
                     if (autoSelectIfOnlyOne) {
                       const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
                       if (labEqRateTablesThisDatabase.length === 1) {
@@ -702,7 +688,7 @@ export class CostItem extends CostItemBase {
                       }
                     }
                 } else {
-                    selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.labEqRateTableName]);
+                    selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.rateTableName]);
                     if ( ! selectedRateTable) {
                       if (autoSelectIfOnlyOne) {
                         const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
@@ -714,48 +700,48 @@ export class CostItem extends CostItemBase {
                 }
 
                 if ( ! selectedRateTable) {
-                    costItem.labEqRateTableName = "";            
-                    costItem.labEqRateTableColumnName = "";
+                    costItem.rateTableName = "";            
+                    costItem.rateTableColumnName = "";
                 } else {
                     let selectedColumn: LabEqRateTableBaseColumn;
-                    costItem.labEqRateTableName = selectedRateTable.name;
+                    costItem.rateTableName = selectedRateTable.name;
 
-                    if ( ! costItem.labEqRateTableColumnName) {
+                    if ( ! costItem.rateTableColumnName) {
                       if (autoSelectIfOnlyOne) {
                         if (selectedRateTable.baseRateColumns.length === 1)
                           selectedColumn = selectedRateTable.baseRateColumns[0];
                       } 
                     } else {
-                        selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.labEqRateTableColumnName);
+                        selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.rateTableColumnName);
                     }
 
                     if (selectedColumn) {
-                        costItem.labEqRateTableColumnName = selectedColumn.name; 
+                        costItem.rateTableColumnName = selectedColumn.name; 
                     } else {
-                        costItem.labEqRateTableColumnName = "";
+                        costItem.rateTableColumnName = "";
                     }
                 }
             }
-        } else if (fieldName === CostItem.nameof("labEqRateTableName")) {
-            if ( ! costItem.labEqRateTableName) {
-                costItem.labEqRateTableColumnName = "";
+        } else if (fieldName === CostItem.nameof("rateTableName")) {
+            if ( ! costItem.rateTableName) {
+                costItem.rateTableColumnName = "";
             } else {
-                const selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.labEqRateTableName]);
+                const selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.rateTableName]);
                 if ( ! selectedRateTable) {
-                    costItem.labEqRateTableColumnName = "";
+                    costItem.rateTableColumnName = "";
                 } else {
                     let selectedColumn: LabEqRateTableBaseColumn;
-                    if ( ! costItem.labEqRateTableColumnName && selectedRateTable.baseRateColumns.length === 1) {
+                    if ( ! costItem.rateTableColumnName && selectedRateTable.baseRateColumns.length === 1) {
                         // TODO: is this a reasonable idea?  If only one base rate column in this rateTable, just choose it for the user?
                         selectedColumn = selectedRateTable.baseRateColumns[0]; 
-                    } else if (costItem.labEqRateTableColumnName) {
-                        selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.labEqRateTableColumnName);
+                    } else if (costItem.rateTableColumnName) {
+                        selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.rateTableColumnName);
                     }
 
                     if (selectedColumn) {
-                        costItem.labEqRateTableColumnName = selectedColumn.name; 
+                        costItem.rateTableColumnName = selectedColumn.name; 
                     } else {
-                        costItem.labEqRateTableColumnName = "";
+                        costItem.rateTableColumnName = "";
                     }
                 }
             }
@@ -763,7 +749,7 @@ export class CostItem extends CostItemBase {
 
         // The current rule is that is we do not have a complete set, do not change the rate.
         // Another option would be to change the rateto zero, but we are not doing that
-        if ( ! (costItem.code && newLabEqDatabaseId && costItem.labEqRateTableName && costItem.labEqRateTableColumnName))
+        if ( ! (costItem.code && newLabEqDatabaseId && costItem.rateTableName && costItem.rateTableColumnName))
             return false;
 
         return costItem.labEqRecalculateRate(labEqDatabases, labEqCrewsFleets, labEqRateTables, labEqRateTableMembers);
@@ -775,14 +761,14 @@ export class CostItem extends CostItemBase {
         let compositeRate = 0;
         let crewQuantity = 0;
         let hadConsistentFields = false;
-        let selectedDatabase = labEqDatabases.find(db => db.id == costItem.labEqDatabaseId);
+        let selectedDatabase = labEqDatabases.find(db => db.id == costItem.rateTableDatabaseId);
 
         if (selectedDatabase) {
-            const selectedCrewOrFleet = labEqCrewsFleets.find(cf => cf.databaseId == costItem.labEqDatabaseId && cf.code === costItem.code);
+            const selectedCrewOrFleet = labEqCrewsFleets.find(cf => cf.databaseId == costItem.rateTableDatabaseId && cf.code === costItem.code);
             if (selectedCrewOrFleet) {
-                const selectedRateTable = labEqRateTables.find(rt => rt.databaseId == costItem.labEqDatabaseId && rt.name === costItem.labEqRateTableName);
+                const selectedRateTable = labEqRateTables.find(rt => rt.databaseId == costItem.rateTableDatabaseId && rt.name === costItem.rateTableName);
                 if (selectedRateTable) {
-                    let selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.labEqRateTableColumnName);
+                    let selectedColumn = selectedRateTable.baseRateColumns.find(bcr => bcr.name == costItem.rateTableColumnName);
                     if (selectedColumn) {
                         const columnIndex = selectedRateTable.baseRateColumns.findIndex(c => c.name === selectedColumn.name);
 
@@ -1319,10 +1305,10 @@ export class CostItem extends CostItemBase {
                 }
 
                 case CostItem.nameof("code"): 
-                case CostItem.nameof("labEqDatabaseId"): 
-                case CostItem.nameof("labEqDatabaseName"): 
-                case CostItem.nameof("labEqRateTableName"): 
-                case CostItem.nameof("labEqRateTableColumnName"): {
+                case CostItem.nameof("rateTableDatabaseId"): 
+                case CostItem.nameof("rateTableDatabaseName"): 
+                case CostItem.nameof("rateTableName"): 
+                case CostItem.nameof("rateTableColumnName"): {
                     // these have been handled
                     break;
                 }
@@ -1824,7 +1810,7 @@ export class CostItem extends CostItemBase {
           return true;
         }
 
-        if (costItem.code || costItem.labEqDatabaseId || costItem.labEqRateTableName || costItem.labEqRateTableName) {
+        if (costItem.code || costItem.rateTableDatabaseId || costItem.rateTableName || costItem.rateTableName) {
           return true;
         }
 

@@ -23,7 +23,7 @@
             name="cancel_circle"
             size="sm"
             custom-class="failed-upload-file p-0 align-self-start"
-            variant=""
+            variant="solid"
           ></modus-wc-icon>
         }
       }
@@ -39,8 +39,15 @@
             uploading: uploadStatus() === uploadFileStatus.Uploading,
             failed: uploadStatus() === uploadFileStatus.Failed,
           }"
-          >{{ uploadStatus() }}</span
         >
+          @if (uploadStatus() === uploadFileStatus.Failed) {
+            <modus-wc-tooltip [content]="uploadFileError()" position="bottom">
+              <div>{{ uploadStatus() }}</div>
+            </modus-wc-tooltip>
+          } @else {
+            {{ uploadStatus() }}
+          }
+        </span>
       </h6>
     </div>
   </div>
