@@ -8,6 +8,8 @@ import {
   AfterViewChecked,
   OnChanges,
   OnInit,
+  inject,
+  Signal,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LibraryData as LibraryDataVM, LibraryDataDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -39,6 +41,8 @@ import {
 import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { FieldUtils, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FeatureFlags } from '../../../feature-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 enum ModalOps {
   priceEnabled = 'priceEnabled',
@@ -85,6 +89,11 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
 
   private updating = false;
 
+  featureFlagsApi = inject(FeatureFlagsApi);
+  enableCostCenters: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.Twine_CostCenters
+  );
+
   get hasCostCenters() {
     return this.library && this.library.costCenters && this.library.costCenters.length > 0;
   }
@@ -109,7 +118,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     private translation: TranslocoService,
     private titleBarService: TitleBarService,      
     private readonly _snackbarService: SnackbarService,
-    private router: Router
+    private router: Router,
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
