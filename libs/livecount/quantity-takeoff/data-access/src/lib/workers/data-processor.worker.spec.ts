@@ -1066,7 +1066,6 @@ describe('Data Processor Worker', () => {
       ];
 
       const request: ProcessConnectFileDataRequest = {
-        connectFileIds: ['file1'],
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
@@ -1116,16 +1115,20 @@ describe('Data Processor Worker', () => {
       const mockModelsList: Model3D[] = [
         {
           id: 'model1',
-          connectFileId: 'file1',
-          groupingDefinition: ['Product Name,Product_model1'],
           estimateId: '',
-          name: '',
-          thumbnailPath: '',
-          createdDate: '',
           status: '',
-          selectedItemTypes: [],
           activeProperties: [],
-          isModelConverted: false,
+          groupingDefinition: ['Product Name,Product_model1'],
+          selectedItemTypes: [],
+          activeVersion: {
+            connectFileId: 'file1',
+            connectVersionId: 'version-file1',
+            name: '',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+          },
+          versions: [],
         },
       ];
 
@@ -1335,7 +1338,6 @@ describe('Data Processor Worker', () => {
       ];
 
       const request: ProcessConnectFileDataRequest = {
-        connectFileIds: [],
         modelsList: [],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
@@ -1382,7 +1384,6 @@ describe('Data Processor Worker', () => {
       ];
 
       const request: ProcessConnectFileDataRequest = {
-        connectFileIds: [],
         modelsList: [],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
@@ -1437,7 +1438,6 @@ describe('Data Processor Worker', () => {
       ];
 
       const request: ProcessConnectFileDataRequest = {
-        connectFileIds: [],
         modelsList: [],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
