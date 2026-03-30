@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../test-helper';
 
@@ -308,13 +308,13 @@ describe(BsComboBoxComponent.name, () => {
 
   it('should expand and focus when onClickRightIcon',()=>{
     document.getElementById(component.id + "TextInput");
-    const spy = jest.spyOn(component,'expand');
+    const spy = jest.spyOn(component,'toggleExpandCollapse');
     component.onClickRightIcon({} as MouseEvent);
     expect(spy).toHaveBeenCalled();
     expect(component.focused).toBeTruthy();
   });
 
-  it("toggle dropdown",()=>{
+  it("toggle dropdown", fakeAsync(()=>{
     
     component.items = new Array<BsBaseItem>();
     const item = new BsBaseItem('Item1');
@@ -324,6 +324,7 @@ describe(BsComboBoxComponent.name, () => {
     document.getElementById(component.id + "List").classList.add('show');
     component.toggleExpandCollapse();
     component.collapse();
+    tick(20);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
     component.toggleExpandCollapse();
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
@@ -332,9 +333,10 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.collapse();
-    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+    tick(20);
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
     
-  });
+  }));
 
   it('toggle dropdown, collapse and expand else case',()=>{
     document.getElementById(component.id + "List").id = "List";

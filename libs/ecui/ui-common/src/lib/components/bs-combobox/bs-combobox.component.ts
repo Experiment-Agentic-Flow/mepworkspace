@@ -314,7 +314,6 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   onClickEditableText(event: MouseEvent) {
     this.focused = true;
-    this.skipBlur = true;
     if ( ! this.editable)
       this.expand();
     setTimeout(() => {
@@ -326,15 +325,22 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   onClickRightIcon(event: MouseEvent) {
+    if (this.disabled) {
+      return;
+    }
+
     this.focused = true;
-    this.skipBlur = true;
-    this.expand();
-    setTimeout(() => {
-      const input = document.getElementById(this.id + "TextInput");
-      if (input) {
-        input.focus();
-      }
-    }, 1);
+
+    this.toggleExpandCollapse();
+
+    if (this.editable) {
+      setTimeout(() => {
+        const input = document.getElementById(this.id + "TextInput");
+        if (input) {
+          input.focus();
+        }
+      }, 1);
+    }
   }
 
   toggleExpandCollapse() {
@@ -344,7 +350,9 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
         list.classList.add('show');
       }
       else {
-        list.classList.remove('show');
+        setTimeout(() => {
+          list.classList.remove('show');
+        }, 1);
       }
     }
   }
@@ -382,7 +390,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
         list.classList.add('show');
       }
     }
-   }, 200);
+   }, 1);
   }
 
   collapse() {
@@ -394,7 +402,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
           list.classList.remove('show');
         }
       }
-    }, 200);
+    }, 1);
   }
 
   onBlurEditableText(e: FocusEvent) {
