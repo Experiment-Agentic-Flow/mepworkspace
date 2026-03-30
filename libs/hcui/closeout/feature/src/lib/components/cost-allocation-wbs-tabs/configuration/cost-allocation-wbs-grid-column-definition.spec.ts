@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { MockService } from 'ng-mocks';
@@ -14,6 +14,11 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let mockCloseoutFacade: { costAllocations: jest.Mock };
   let mockCostAllocations: WritableSignal<CostAllocation[]>;
+
+  const translations: Record<string, string> = {
+    'closeoutFeature.wbsCostAllocation.columns.breakdown': 'Breakdown',
+    'closeoutFeature.wbsCostAllocation.columns.containsTakeoffs': 'Contains Takeoffs',
+  };
 
   const getColumns = () => service.getColumns(mockCostAllocations);
 
@@ -32,7 +37,12 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
     TestBed.configureTestingModule({
       providers: [
         CostAllocationWbsGridColumnDefinition,
-        { provide: TranslocoService, useValue: MockService(TranslocoService) },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: jest.fn((key: string) => translations[key] ?? key),
+          },
+        },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         { provide: CloseoutFacade, useValue: mockCloseoutFacade },
       ],
@@ -417,10 +427,9 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
           rule.validationCallback(options);
 
-          expect(translocoService.translate).toHaveBeenCalledWith(
-            expect.stringContaining('validationCostAmount'),
-            { max: '1234.56' }
-          );
+          expect(translocoService.translate).toHaveBeenCalledWith(expect.stringContaining('validationCostAmount'), {
+            max: '1234.56',
+          });
         });
       });
     });
@@ -524,7 +533,13 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         const columns = service.getColumns(mockCostAllocations);
         const dataFields = columns.map((c) => c.dataField ?? c.type);
 
-        expect(dataFields).toEqual(['selection', 'tagName', 'allocatedPercentage', 'allocatedCost', 'containsTakeoffs']);
+        expect(dataFields).toEqual([
+          'selection',
+          'tagName',
+          'allocatedPercentage',
+          'allocatedCost',
+          'containsTakeoffs',
+        ]);
       });
     });
   });
@@ -533,7 +548,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
     it('should subscribe to currencySymbol$ on construction', () => {
       currencySymbol$.next('£');
 
-      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!
+      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
 
       expect(col.caption).toBe('£');
     });
@@ -542,7 +557,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       currencySymbol$.next('$');
       currencySymbol$.next('¥');
 
-      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!
+      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
 
       expect(col.caption).toBe('¥');
     });
