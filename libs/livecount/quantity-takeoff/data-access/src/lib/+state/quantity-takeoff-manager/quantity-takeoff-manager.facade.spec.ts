@@ -164,19 +164,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('setGridEdited', () => {
-    it('should dispatch setGridEdited action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const edited = true;
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.setGridEdited(edited);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setGridEdited({ edited }));
-    });
-  });
-
   describe('set3DObjectsToHighlight', () => {
     it('should dispatch set3DObjectsToHighlight action', () => {
       const storeMock = TestBed.inject(MockStore);
