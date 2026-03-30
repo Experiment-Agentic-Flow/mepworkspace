@@ -51,6 +51,7 @@ export class WorkPackagesFilterBarComponent implements AfterViewInit {
   @Output() unreleaseFromShop = new EventEmitter<void>();
   @Output() putOnHold = new EventEmitter<void>();
   @Output() clearSelection = new EventEmitter<void>();
+  @Output() showColumnChooser = new EventEmitter<void>();
 
   // View transitions
   transitionsEnabled = signal(false);
@@ -84,5 +85,9 @@ export class WorkPackagesFilterBarComponent implements AfterViewInit {
 
   onClearSelection(): void {
     this.clearSelection.emit();
+  }
+
+  onShowColumnChooser(): void {
+    this.showColumnChooser.emit();
   }
 }
