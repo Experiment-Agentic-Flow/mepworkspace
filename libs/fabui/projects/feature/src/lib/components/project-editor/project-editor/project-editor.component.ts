@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterModule, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -12,6 +12,7 @@ import { ProjectEditorIntegrationsComponent } from '../project-editor-integratio
 import { ProjectEditorMenuComponent, ProjectEditorTab, ProjectEditorTabId } from '../project-editor-menu/project-editor-menu.component';
 import { ProjectEditorSiteAddressComponent } from '../project-editor-site-address/project-editor-site-address.component';
 import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
+import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
@@ -61,6 +62,7 @@ export class ProjectEditorComponent {
   readonly draft = signal<Partial<ProjectWizardDraft>>({});
   readonly activeTab = signal<ProjectEditorTabId>('basics');
   readonly syncingFromUrl = signal(false);
+  readonly returnUrl = signal<string | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<unknown | null>(null);
@@ -98,7 +100,11 @@ export class ProjectEditorComponent {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.syncingFromUrl.set(true);
       const tab = params.get('tab');
+      const returnUrl = getReturnUrlParam(params);
       this.activeTab.set(this.isTabId(tab) ? tab : 'basics');
+      if (returnUrl !== this.returnUrl()) {
+        this.returnUrl.set(returnUrl);
+      }
       queueMicrotask(() => this.syncingFromUrl.set(false));
     });
 
@@ -209,6 +215,10 @@ export class ProjectEditorComponent {
       return;
     }
     this.projectsFacade.deleteProject(id, 'projects.project-delete');
+  }
+
+  backLink(): UrlTree | string[] {
+    return buildReturnUrlLink(this.router, this.returnUrl());
   }
 
   private buildUpdateRequest(base: Project | null, draft: Partial<ProjectWizardDraft>): UpdateProjectRequest {

@@ -1,7 +1,7 @@
 import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { DxDataGridModule, DxListModule } from 'devextreme-angular';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -58,6 +58,7 @@ import {
 })
 export class ProjectListComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
+  public readonly router = inject(Router);
   private inFlightRequestKey: string | null = null;
   private inFlightPromise: Promise<{ data: unknown[]; totalCount: number }> | null = null;
   public readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
