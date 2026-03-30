@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbRoutingResolver } from './breadcrumb-routing.resolver';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';

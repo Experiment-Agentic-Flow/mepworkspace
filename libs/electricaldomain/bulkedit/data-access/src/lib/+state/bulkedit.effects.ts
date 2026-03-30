@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
+import { switchMap, mergeMap, exhaustMap, map, catchError, withLatestFrom } from 'rxjs/operators';
 import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
@@ -28,6 +28,11 @@ export class BulkEditEffects {
   getBulkCables$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkCables),
+      /**
+       * switchMap: If dispatched again (e.g. route re-entry), cancel the stale
+       * request and use the latest one.
+       * Remark: switchMap is the opposite of exhaustMap
+       */
       switchMap((action) =>
         this.bulkEditService.getBulkCables(action.projectId).pipe(
           map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
@@ -41,7 +46,11 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.getRowCableOptionsWithCurrentState),
       withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectRowOptions))),
-      switchMap(([action, rowOptions]) => {
+      /**
+       * mergeMap: Each row's options request is independent — allow all
+       * concurrent requests to complete (e.g. selecting rows 1, 2, 3 quickly).
+       */
+      mergeMap(([action, rowOptions]) => {
         const cached = rowOptions[action.cableId];
 
         // Skip API call if we already have options for this exact state.
@@ -78,7 +87,14 @@ export class BulkEditEffects {
   batchUpdateCables$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.batchUpdateCables),
-      switchMap((action) => {
+      /**
+       * exhaustMap: Ignore rapid-fire edits while a batch update is in-flight.
+       * The current request completes before accepting the next one.
+       * This prevents race conditions where overlapping PATCH requests
+       * could apply stale pre-edit states.
+       * Remark: exhaustMap is the opposite of switchMap
+       */
+      exhaustMap((action) => {
         const request: BatchUpdateCablesRequest = {
           cables: action.cables,
           activeCableId: null,
@@ -90,6 +106,24 @@ export class BulkEditEffects {
           catchError((error) => of(BulkEditActions.batchUpdateCablesFailure({ error })))
         );
       })
+    )
+  );
+
+  // Sends the current state of the cablesthat were modified to the batch-apply endpoint.
+  batchApplyCables$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyCables),
+      /**
+       * exhaustMap: Prevent double-click on the Apply button from sending
+       * duplicate requests. Ignore subsequent clicks until the first completes.
+       * Remark: switchMap is the opposite of exhaustMap
+       */
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyCables(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyCablesSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyCablesFailure({ error })))
+        )
+      )
     )
   );
 }

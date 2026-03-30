@@ -1,7 +1,7 @@
 import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BID_BREAKDOWN_ROUTE_PATHS } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -26,6 +26,7 @@ class MockBidBreakdownGridConfig {
       ({
         keyExpr: 'description',
         columns: [],
+        dataSource: [],
         stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
         filterRow: { visible: false, operationDescriptions: {} },
         toolbarOptions: {
@@ -55,74 +56,16 @@ describe('BidBreakdownGridComponent', () => {
   let mockEstimatesApi: EstimatesApi;
   let mockBidBreakdownFacade: BidBreakdownFacade;
   let mockRouter: Router;
-  let mockTranslocoService: TranslocoService;
+  let translocoService: TranslocoService;
 
-  const mockBidBreakdownViewData: BidBreakdownView[] = [
+  const mockBidBreakdownData: BidBreakdown[] = [
     {
       description: 'Test Item 1',
-      total: 1000,
-      totalPerQty: 10,
-      quantity: 100,
-      totalMaterialAndLabor: 800,
-      material: 500,
-      totalLaborHrs: 10.5,
-      totalLabor: 300,
-      labor: 250,
-      laborHrs: 8.333,
-      laborFact: 25,
-      laborFactHrs: 0.833,
-      indLabor: 25,
-      indLaborHrs: 0.833,
-      equipment: 50,
-      genExp: 50,
-      subcontractors: 0,
-      quotes: 0,
-      adjustments: 0,
-      overhead: 75,
-      markup: 75,
-      materialPerQty: 5,
-      totalLaborPerQty: 3,
-      totalMaterialAndLaborPerQty: 8,
-      equipmentPerQty: 0.5,
-      genExpPerQty: 0.5,
-      subcontractorsPerQty: 0,
-      quotesPerQty: 0,
-      overheadPerQty: 0.75,
-      markupPerQty: 0.75,
-      adjustmentsPerQty: 0,
+      id: 'bd-1',
     },
     {
       description: 'Test Item 2',
-      total: 500,
-      totalPerQty: 5,
-      quantity: 100,
-      totalMaterialAndLabor: 400,
-      material: 250,
-      totalLaborHrs: 5.25,
-      totalLabor: 150,
-      labor: 125,
-      laborHrs: 4.167,
-      laborFact: 12.5,
-      laborFactHrs: 0.416,
-      indLabor: 12.5,
-      indLaborHrs: 0.416,
-      equipment: 25,
-      genExp: 25,
-      subcontractors: 0,
-      quotes: 0,
-      adjustments: 0,
-      overhead: 37.5,
-      markup: 37.5,
-      materialPerQty: 2.5,
-      totalLaborPerQty: 1.5,
-      totalMaterialAndLaborPerQty: 4,
-      equipmentPerQty: 0.25,
-      genExpPerQty: 0.25,
-      subcontractorsPerQty: 0,
-      quotesPerQty: 0,
-      overheadPerQty: 0.375,
-      markupPerQty: 0.375,
-      adjustmentsPerQty: 0,
+      id: 'bd-2',
     },
   ];
 
@@ -143,12 +86,14 @@ describe('BidBreakdownGridComponent', () => {
       selectedBidBreakdownDefinition: signal({ name: 'Test Breakdown' } as BidBreakdownDefinition),
     });
 
+
     mockRouter = MockService(Router, {
       navigate: jest.fn(),
     });
 
-    mockTranslocoService = MockService(TranslocoService);
-    spyOnAllFunctions(mockTranslocoService);
+    translocoService = MockService(TranslocoService, {
+      translate: jest.fn().mockImplementation((key: string) => key),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -167,7 +112,7 @@ describe('BidBreakdownGridComponent', () => {
         { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: BidBreakdownFacade, useValue: mockBidBreakdownFacade },
         { provide: Router, useValue: mockRouter },
-        { provide: TranslocoService, useValue: mockTranslocoService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     })
       .overrideComponent(BidBreakdownGridComponent, {
@@ -194,8 +139,78 @@ describe('BidBreakdownGridComponent', () => {
 
   describe('ngOnInit', () => {
     it('should initialize grid options with data, template, and user-specific storage', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+
       component.ngOnInit();
+
+      const expectedDataSource = [
+        {
+          description: 'Test Item 1',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+        {
+          description: 'Test Item 2',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+      ] as BidBreakdownView[];
 
       expect(component.gridOptions).toBeDefined();
       expect(component.gridOptions.dataSource).toBeDefined();
@@ -203,12 +218,106 @@ describe('BidBreakdownGridComponent', () => {
         component.noDataMessageTemplate,
         component.downloadBidBreakdownTemplate
       );
-      expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
+      expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
+      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
+    });
+
+    it('should setup description to "noSystem" for each item when the description is empty', () => {
+      const mockData = [
+        {
+          description: undefined,
+          id: 'bd-1',
+        },
+        {
+          description: '',
+          id: 'bd-2',
+        },
+      ];
+      fixture.componentRef.setInput('bidBreakdowns', mockData);
+
+      component.ngOnInit();
+
+      const expectedDataSource = [
+        {
+          description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+        {
+          description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+      ] as BidBreakdownView[];
+
+      expect(component.gridOptions).toBeDefined();
+      expect(component.gridOptions.dataSource).toBeDefined();
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
+        component.noDataMessageTemplate,
+        component.downloadBidBreakdownTemplate
+      );
+      expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
     });
 
     it('should pass download template to grid config', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
 
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
@@ -220,7 +329,7 @@ describe('BidBreakdownGridComponent', () => {
     [
       {
         description: 'empty data array',
-        setupInput: () => fixture.componentRef.setInput('data', []),
+        setupInput: () => fixture.componentRef.setInput('bidBreakdowns', []),
         expectedData: [],
       },
       {
@@ -243,60 +352,199 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should update grid options when data input changes', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
-
-      expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
-
-      const newData: BidBreakdownView[] = [
+      const expectedDataSource = [
         {
-          description: 'Test Item 3',
-          total: 1500,
-          totalPerQty: 15,
-          quantity: 100,
-          totalMaterialAndLabor: 1200,
-          material: 750,
-          totalLaborHrs: 15,
-          totalLabor: 450,
-          labor: 375,
-          laborHrs: 12.5,
-          laborFact: 37.5,
-          laborFactHrs: 1.25,
-          indLabor: 37.5,
-          indLaborHrs: 1.25,
-          equipment: 75,
-          genExp: 75,
+          description: 'Test Item 1',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
           subcontractors: 0,
           quotes: 0,
           adjustments: 0,
-          overhead: 112.5,
-          markup: 112.5,
-          materialPerQty: 7.5,
-          totalLaborPerQty: 4.5,
-          totalMaterialAndLaborPerQty: 12,
-          equipmentPerQty: 0.75,
-          genExpPerQty: 0.75,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
           subcontractorsPerQty: 0,
           quotesPerQty: 0,
-          overheadPerQty: 1.125,
-          markupPerQty: 1.125,
+          overheadPerQty: 0,
+          markupPerQty: 0,
           adjustmentsPerQty: 0,
         },
-      ];
+        {
+          description: 'Test Item 2',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+      ] as BidBreakdownView[];
+      expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
 
-      fixture.componentRef.setInput('data', newData);
+      const newData: BidBreakdown[] = [
+        {
+          description: 'Test Item 3',
+          id: 'bd-3',
+        },
+      ];
+      const newExpectedDataSource = [
+        {
+          description: 'Test Item 3',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+      ] as BidBreakdownView[];
+      fixture.componentRef.setInput('bidBreakdowns', newData);
       component.ngOnInit();
 
-      expect(component.gridOptions.dataSource).toBe(newData);
+      expect(component.gridOptions.dataSource).toEqual(newExpectedDataSource);
     });
   });
 
   describe('grid options', () => {
     it('should configure all grid options correctly', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
-
-      expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
+      const expectedDataSource = [
+        {
+          description: 'Test Item 1',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+        {
+          description: 'Test Item 2',
+          total: 0,
+          totalPerQty: 0,
+          quantity: 0,
+          totalMaterialAndLabor: 0,
+          material: 0,
+          totalLaborHrs: 0,
+          totalLabor: 0,
+          labor: 0,
+          laborHrs: 0,
+          laborFact: 0,
+          laborFactHrs: 0,
+          indLabor: 0,
+          indLaborHrs: 0,
+          equipment: 0,
+          genExp: 0,
+          subcontractors: 0,
+          quotes: 0,
+          adjustments: 0,
+          overhead: 0,
+          markup: 0,
+          materialPerQty: 0,
+          totalLaborPerQty: 0,
+          totalMaterialAndLaborPerQty: 0,
+          equipmentPerQty: 0,
+          genExpPerQty: 0,
+          subcontractorsPerQty: 0,
+          quotesPerQty: 0,
+          overheadPerQty: 0,
+          markupPerQty: 0,
+          adjustmentsPerQty: 0,
+        },
+      ] as BidBreakdownView[];
+      expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
       expect(component.gridOptions.stateStoring.enabled).toBe(true);
       expect(component.gridOptions.stateStoring.type).toBe('localStorage');
       expect(component.gridOptions.keyExpr).toBe('description');
@@ -307,16 +555,16 @@ describe('BidBreakdownGridComponent', () => {
   });
 
   describe('data input', () => {
-    it('should accept BidBreakdownView array', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
-      expect(component.data()).toEqual(mockBidBreakdownViewData);
+    it('should accept BidBreakdown array', () => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      expect(component.bidBreakdowns()).toEqual(mockBidBreakdownData);
     });
 
     it('should maintain data reference integrity', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
-      const retrievedData = component.data();
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      const retrievedData = component.bidBreakdowns();
 
-      expect(retrievedData).toBe(mockBidBreakdownViewData);
+      expect(retrievedData).toBe(mockBidBreakdownData);
     });
   });
 
@@ -326,33 +574,30 @@ describe('BidBreakdownGridComponent', () => {
 
       userIds.forEach((userId) => {
         jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue(userId);
-        fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+        fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
         component.ngOnInit();
-
         expect(component.gridOptions.stateStoring.storageKey).toBe(`bid-breakdown-grid-user-state-${userId}`);
       });
     });
 
     it('should handle special characters in userId', () => {
       jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('user@example.com');
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
-
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-user@example.com');
     });
 
     it('should handle empty userId gracefully', () => {
       jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('');
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
-
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
     });
   });
 
   describe('export functionality', () => {
     beforeEach(() => {
-      fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
     });
 
@@ -485,9 +730,8 @@ describe('BidBreakdownGridComponent', () => {
       });
 
       it('should pass template to grid options', () => {
-        fixture.componentRef.setInput('data', []);
+        fixture.componentRef.setInput('bidBreakdowns', []);
         component.ngOnInit();
-
         expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(component.noDataMessageTemplate);
       });
     });

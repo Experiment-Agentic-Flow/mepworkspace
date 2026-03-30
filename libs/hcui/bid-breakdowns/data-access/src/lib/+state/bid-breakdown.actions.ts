@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 
 export const loadBidBreakdownDefinitions = createAction('[Bid Breakdown] Load Bid Breakdown Definitions');
 
@@ -16,4 +16,19 @@ export const bidBreakdownDefinitionsLoadError = createAction(
 export const selectBidBreakdownDefinition = createAction(
   '[Bid Breakdown] Select Bid Breakdown Definition',
   props<{ bidBreakdownDefinition: BidBreakdownDefinition }>()
+);
+
+export const loadBidBreakdowns = createAction(
+  '[Bid Breakdown] Load Bid Breakdowns',
+  props<{ bidBreakdownDefinitionId: string }>()
+);
+
+export const bidBreakdownsLoaded = createAction(
+  '[Bid Breakdown] Bid Breakdowns Loaded',
+  props<{ bidBreakdowns: BidBreakdown[] }>()
+);
+
+export const bidBreakdownsLoadError = createAction(
+  '[Bid Breakdown] Bid Breakdowns Load Error',
+  props<{ error: any }>()
 );

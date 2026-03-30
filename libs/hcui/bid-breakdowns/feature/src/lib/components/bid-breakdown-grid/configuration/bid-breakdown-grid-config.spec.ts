@@ -230,6 +230,18 @@ describe('BidBreakdownGridConfig', () => {
         }
       });
     });
+
+    it('should enable showContextMenu', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.showContextMenu).toBe(true);
+    });
+
+    it('should enable showSortMenuItems', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.showSortMenuItems).toBe(true);
+    });
   });
 
   describe('toolbar items', () => {

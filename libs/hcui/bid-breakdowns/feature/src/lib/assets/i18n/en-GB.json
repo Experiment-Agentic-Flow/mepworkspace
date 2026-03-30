@@ -9,11 +9,13 @@
       "autoAllocationMethod": "Auto Allocation Method"
     },
     "noRounding": "No rounding",
-    "MaterialAndLabor": "Material and labour",
-    "Material": "Material",
-    "Labor": "Labour",
-    "WorkBreakdown2": "System",
-    "UnitPrice": "Unit Price"
+    "materialAndLabor": "Material and labour",
+    "material": "Material",
+    "labor": "Labour",
+    "workBreakdown2": "System",
+    "unitPrice": "Unit Price",
+    "noDataTitle": "No Bid Breakdowns",
+    "noDataMessage": "Bid breakdowns are currently not supported within this estimate."
   },
   "bidBreakdownGrid": {
     "noDataTitle": "No Bid Breakdown Data",
@@ -63,7 +65,8 @@
       "overheadQty": "Overheads / Qty",
       "markupQty": "Markup / Qty",
       "adjustmentsQty": "Adjustments / Qty"
-    }
+    },
+    "noSystem": "< No system >"
   },
   "export": {
     "downloadTooltip": "Download bid breakdown",

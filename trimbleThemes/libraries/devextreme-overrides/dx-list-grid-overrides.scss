@@ -52,21 +52,21 @@
 
         &.dx-state-hover:not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
           > td:not(.dx-focused) {
-            background-color: table.$tb_list_hover_row_background_color;
+            background-color: table.$tb_common_hover_row_background_color;
 
             > div.dx-template-wrapper {
-              background-color: table.$tb_list_hover_row_background_color;
+              background-color: table.$tb_common_hover_row_background_color;
 
               &.read-only-cell {
-                background-color: table.$tb_list_hover_row_background_color;
+                background-color: table.$tb_common_hover_row_background_color;
               }
             }
 
             &.read-only-cell {
-              background-color: table.$tb_list_hover_row_background_color;
+              background-color: table.$tb_common_hover_row_background_color;
 
               > div.dx-template-wrapper {
-                background-color: table.$tb_list_hover_row_background_color;
+                background-color: table.$tb_common_hover_row_background_color;
               }
             }
           }
@@ -94,7 +94,7 @@
             .dx-row-focused
           ) {
           & > td:not(.dx-focused) {
-            background-color: table.$tb_list_hover_row_background_color;
+            background-color: table.$tb_common_hover_row_background_color;
           }
         }
       }
