@@ -23,6 +23,10 @@
     flex-direction: row;
     align-items: center;
     gap: 0.5rem;
+
+    & h1 {
+      margin: 0;
+    }
   }
 
   & .project-editor__header-right {
@@ -65,27 +69,25 @@
       max-width: 100%;
     }
 
-    border-radius: var(--rounded-box);
-
     & .project-editor__body--menu-top {
       overflow-y: auto;
-      border-radius: var(--rounded-box);
-      background-color: var(--fab-color-surface-primary);
-      
       padding: 0.5rem;
+      background-color: var(--fab-color-surface-primary);
       border: 1px solid var(--fab-color-surface-secondary);
       border-radius: var(--fab-radius-lg);
     }
     & .project-editor__body--menu-bottom {
-      border-radius: var(--rounded-box);
+      padding: 0.5rem;
       background-color: var(--fab-color-surface-primary);
+      border: 1px solid var(--fab-color-surface-secondary);
+      border-radius: var(--fab-radius-lg);
     }
   }
 
   & .project-editor__body--content {
     flex-grow: 1;
     overflow-y: auto;
-    border-radius: var(--rounded-box);
+    border-radius: var(--fab-radius-lg);
     background-color: var(--fab-color-surface-primary);
     box-shadow: var(--fab-shadow-card);
   }
