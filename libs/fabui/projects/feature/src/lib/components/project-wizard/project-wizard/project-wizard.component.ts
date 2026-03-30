@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, UrlTree } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -13,6 +13,7 @@ import { ProjectWizardIntegrationsComponent } from '../project-wizard-integratio
 import { ProjectWizardLocationComponent } from '../project-wizard-location/project-wizard-location.component';
 import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizard-tags.component';
 import { ProjectWizardDraft } from './project-wizard.models';
+import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
@@ -90,6 +91,7 @@ export class ProjectWizardComponent {
 	readonly skipIntegrations = signal(false);
 	readonly projectCreated = signal(false);
 	readonly cancelConfirmOpen = signal(false);
+	readonly returnUrl = signal<string | null>(null);
 
 	readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
 	readonly isFirstStep = computed(() => this.findPreviousIndex(this.currentStepIndex()) === -1);
@@ -102,7 +104,13 @@ export class ProjectWizardComponent {
 	constructor() {
 		this.route.queryParamMap
 			.pipe(takeUntilDestroyed())
-			.subscribe((params) => this.applyStepFromQuery(params.get('step')));
+			.subscribe((params) => {
+				this.applyStepFromQuery(params.get('step'));
+				const returnUrl = getReturnUrlParam(params);
+				if (returnUrl !== this.returnUrl()) {
+					this.returnUrl.set(returnUrl);
+				}
+			});
 
 		effect(() => {
 			const stepId = this.currentStep().id;
@@ -255,7 +263,16 @@ export class ProjectWizardComponent {
 	confirmCancel(): void {
 		this.cancelConfirmOpen.set(false);
 		this.resetWizard();
-		void this.router.navigate(['/projects']);
+		const target = this.backLink();
+		if (Array.isArray(target)) {
+			void this.router.navigate(target);
+			return;
+		}
+		void this.router.navigateByUrl(target);
+	}
+
+	backLink(): UrlTree | string[] {
+		return buildReturnUrlLink(this.router, this.returnUrl());
 	}
 
 	onSkipIntegrationsChange(skip: boolean): void {
