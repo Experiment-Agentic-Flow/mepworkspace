@@ -136,6 +136,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'name',
         caption: 'Name',
         allowEditing: true,
+        width: 200,
+        minWidth: 120,
         sortOrder: 'asc', // Initial sort by name ascending
         sortIndex: 0 // Make it the primary sort column
       },
@@ -144,7 +146,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'cableTypeId',
         caption: 'Cable Type',
         allowEditing: true,
-        width: 450,
+        width: 250,
         minWidth: 350,
         lookup: {
           dataSource: [],
@@ -160,7 +162,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'installationMethodId',
         caption: 'Installation Method',
         allowEditing: true,
-        width: 350,
+        width: 300,
         minWidth: 250,
         lookup: {
           dataSource: [],
@@ -188,7 +190,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     scrolling: {
       showScrollbar: 'onHover',
     },
-    width: '90%',
+    width: '100%',
     onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditingStart: (event) => this.onEditingStart(event),
