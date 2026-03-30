@@ -11,6 +11,9 @@ import {
   createCustomRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
+import { ValidationCallbackData } from 'devextreme-angular/common';
+import { debounce } from 'lodash-es';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +34,9 @@ export class CustomItemGridColumnDefinition {
   get itemDescription(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemDescription',
+      // editorOptions: {
+      //   valueChangeEvent: 'change',
+      // },
       caption: this.translocoService.translate('takeoffCustomItemsFeature.grid.itemDescription'),
       validationRules: [
         createRequiredRule({
@@ -40,7 +46,7 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          validationCallback: this.validateItemUnique.bind(this),
           reevaluate: false,
         }),
       ],
@@ -84,7 +90,7 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          validationCallback: this.validateItemUnique.bind(this),
           reevaluate: true,
         }),
       ],
@@ -145,39 +151,23 @@ export class CustomItemGridColumnDefinition {
     });
   }
 
-  private validateItemDescriptionUnique(event) {
-    if (event.data.itemDescription === '') {
-      return Promise.resolve(true);
-    }
+  private validateItemUnique(event: ValidationCallbackData): Promise<boolean> {
+    const originalValue = event.data[`${event.column.dataField}Original`];
 
-    if (event.data?.previousValidatedItemDescription === undefined) {
-      // no validation has been done yet, set the previousValidatedItemDescription to the current value to prevent unnecessary validation calls
-      event.data.previousValidatedItemDescription = event.data?.previousItemDescription;
-    }
-    const previousValidatedItemDescription = event.data?.previousValidatedItemDescription;
-    const previousDescription = event.data?.previousItemDescription;
-    const currentDescription = event.data?.itemDescription;
-    if (
-      (previousDescription !== undefined && previousDescription === currentDescription) ||
-      previousValidatedItemDescription === currentDescription
-    ) {
-      // initial validation call when starting editing so the description hasn't changed(dev extreme behavior) or
-      // the description hasn't changed since the last validation, no need to validate again
-      return Promise.resolve(true);
-    }
+    if (originalValue != null) {
+      const isUnchanged = Array.isArray(event.value)
+        ? event.value.length === originalValue.length && event.value.every((v: unknown, i: number) => v === originalValue[i])
+        : event.value === originalValue;
 
-    return this.customItemValidationService
-      .customItemExists(event.data.estimateId, event.data.itemDescription, event.data.sizeString)
-      .pipe(
-        map((result) => {
-          if (!result) {
-            // update the previousValidatedItemDescription to the current description if item doesn't exist
-            event.data.previousValidatedItemDescription = currentDescription;
-          }
-          return !result;
-        })
-      )
-      .toPromise();
+      if (isUnchanged) {
+        return Promise.resolve(true);
+      }
+    }
+    return lastValueFrom(
+      this.customItemValidationService
+        .customItemExists(event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+        .pipe(map((result) => !result))
+    );
   }
 
   private validateSize(event) {
