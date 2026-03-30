@@ -32,29 +32,11 @@
   <div class="project-editor__body">
     <div class="project-editor__body--menu">
       <div class="project-editor__body--menu-top">
-
         <fabui-project-editor-menu
           [tabs]="tabs"
           [activeTab]="activeTab()"
-          (tabChange)="onTabChange($event)"></fabui-project-editor-menu>
-
-        <!--
-        <modus-wc-accordion>
-          <modus-wc-collapse [options]="{ title: 'Details', description: '', icon: 'folder_project', size: 'xs' }" [expanded]="true">
-            <div slot="content">
-              <fabui-project-editor-menu
-                [tabs]="tabs"
-                [activeTab]="activeTab()"
-                (tabChange)="onTabChange($event)"
-              ></fabui-project-editor-menu>
-            </div>
-          </modus-wc-collapse>
-          <modus-wc-collapse [options]="{ title: 'Advanced', description: '', icon: 'settings', size: 'xs' }">
-            <div slot="content">Advanced menu content</div>
-          </modus-wc-collapse>
-        </modus-wc-accordion>
-        -->
-
+          (tabChange)="onTabChange($event)"
+        ></fabui-project-editor-menu>
       </div>
       <div class="project-editor__body--menu-bottom">
         <modus-wc-button

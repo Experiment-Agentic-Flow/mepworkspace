@@ -1,18 +1,21 @@
 .project-editor {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0rem;
   height: 100%;
   overflow: hidden;
-  @media (max-width: 768px) {
-    gap: 0.5rem;
-  }
 }
 
 .project-editor__header {
   display: flex;
   flex-direction: row;
   gap: 1rem;
+
+  padding: 1rem;
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
+  padding-bottom: 0;
 
   & .project-editor__header-left {
     flex-grow: 1;
@@ -37,6 +40,11 @@
   height: 100%;
   overflow: hidden;
 
+  padding: 1rem;
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
+
   @media (max-width: 768px) {
     flex-direction: column;
     gap: 0.5rem;
@@ -49,34 +57,37 @@
     gap: 0.5rem;
     justify-content: space-between;
     overflow: hidden;
-    min-width: 12rem;
+
+    min-width: 16rem;
+    max-width: 16rem;
+    @media (max-width: 768px) {
+      min-width: 100%;
+      max-width: 100%;
+    }
+
     border-radius: var(--rounded-box);
-    /*
-    background-color: var(--fab-color-border-default);
-    */
 
     & .project-editor__body--menu-top {
       overflow-y: auto;
       border-radius: var(--rounded-box);
-      /*
-      background: var(--fab-color-border-default);
-      */
+      background-color: var(--fab-color-surface-primary);
+      
+      padding: 0.5rem;
+      border: 1px solid var(--fab-color-surface-secondary);
+      border-radius: var(--fab-radius-lg);
     }
     & .project-editor__body--menu-bottom {
       border-radius: var(--rounded-box);
-      /*
-      background: var(--fab-color-border-default);
-      */
+      background-color: var(--fab-color-surface-primary);
     }
   }
 
   & .project-editor__body--content {
     flex-grow: 1;
     overflow-y: auto;
-    /*
     border-radius: var(--rounded-box);
-    background: var(--fab-color-surface-page);
-    */
+    background-color: var(--fab-color-surface-primary);
+    box-shadow: var(--fab-shadow-card);
   }
 
 }
