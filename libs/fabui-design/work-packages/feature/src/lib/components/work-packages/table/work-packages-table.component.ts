@@ -90,7 +90,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   readonly skeletonRows = Array.from({ length: 10 }, (_, i) => i);
 
   readonly gridStorageKey = computed(() =>
-    this.hideProjectColumn() ? 'wp-grid-project-v3' : 'wp-grid-master-v3'
+    this.hideProjectColumn() ? 'wp-grid-project-v4' : 'wp-grid-master-v4'
   );
 
   // Highlighted row for scroll-to animation

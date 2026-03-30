@@ -246,6 +246,25 @@
     color: var(--fab-color-text-primary);
     line-height: 1.5;
   }
+
+  .delete-restriction-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(218, 33, 44, 0.08);
+    border: 1px solid rgba(218, 33, 44, 0.2);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #da212c;
+    line-height: 1.4;
+
+    modus-wc-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+  }
 }
 
 // Dark mode handled automatically via --fab-* global variables

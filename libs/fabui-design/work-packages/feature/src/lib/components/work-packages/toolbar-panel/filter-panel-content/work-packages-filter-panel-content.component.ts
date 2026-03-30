@@ -78,6 +78,14 @@ export class WorkPackagesFilterPanelContentComponent {
   readonly needByDateFrom = signal<string | null>(null);
   readonly needByDateTo = signal<string | null>(null);
 
+  // VDC Due Date range
+  readonly vdcDueDateFrom = signal<string | null>(null);
+  readonly vdcDueDateTo = signal<string | null>(null);
+
+  // Fabrication Start Date range
+  readonly fabStartDateFrom = signal<string | null>(null);
+  readonly fabStartDateTo = signal<string | null>(null);
+
   constructor() {
     // Initialize internal state from currentFilter input
     effect(
@@ -114,6 +122,22 @@ export class WorkPackagesFilterPanelContentComponent {
           if (filter.needByDateTo) {
             const toDate = new Date(filter.needByDateTo);
             this.needByDateTo.set(!isNaN(toDate.getTime()) ? filter.needByDateTo : null);
+          }
+
+          // Initialize VDC Due Date range
+          if (filter.vdcDueDateFrom) {
+            this.vdcDueDateFrom.set(filter.vdcDueDateFrom);
+          }
+          if (filter.vdcDueDateTo) {
+            this.vdcDueDateTo.set(filter.vdcDueDateTo);
+          }
+
+          // Initialize Fabrication Start Date range
+          if (filter.fabricationStartDateFrom) {
+            this.fabStartDateFrom.set(filter.fabricationStartDateFrom);
+          }
+          if (filter.fabricationStartDateTo) {
+            this.fabStartDateTo.set(filter.fabricationStartDateTo);
           }
 
           // Initialize released to shop filter
@@ -339,6 +363,50 @@ export class WorkPackagesFilterPanelContentComponent {
       });
     }
 
+    // VDC Due Date range chips
+    const vdcFrom = this.vdcDueDateFrom();
+    const vdcTo = this.vdcDueDateTo();
+    if (vdcFrom && !isNaN(new Date(vdcFrom).getTime())) {
+      chips.push({
+        id: 'vdcDueDate-from',
+        sectionId: 'vdcDueDate',
+        value: 'from',
+        displayLabel: `VDC From: ${new Date(vdcFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
+        color: 'tertiary',
+      });
+    }
+    if (vdcTo && !isNaN(new Date(vdcTo).getTime())) {
+      chips.push({
+        id: 'vdcDueDate-to',
+        sectionId: 'vdcDueDate',
+        value: 'to',
+        displayLabel: `VDC To: ${new Date(vdcTo).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
+        color: 'tertiary',
+      });
+    }
+
+    // Fabrication Start Date range chips
+    const fabFrom = this.fabStartDateFrom();
+    const fabTo = this.fabStartDateTo();
+    if (fabFrom && !isNaN(new Date(fabFrom).getTime())) {
+      chips.push({
+        id: 'fabStartDate-from',
+        sectionId: 'fabStartDate',
+        value: 'from',
+        displayLabel: `Fab From: ${new Date(fabFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
+        color: 'tertiary',
+      });
+    }
+    if (fabTo && !isNaN(new Date(fabTo).getTime())) {
+      chips.push({
+        id: 'fabStartDate-to',
+        sectionId: 'fabStartDate',
+        value: 'to',
+        displayLabel: `Fab To: ${new Date(fabTo).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
+        color: 'tertiary',
+      });
+    }
+
     // Add Released to Shop chip if not "all"
     const releasedFilter = this.releasedToShopFilter();
     if (releasedFilter !== undefined) {
@@ -526,6 +594,10 @@ export class WorkPackagesFilterPanelContentComponent {
     this.dueDateRangeFilter.set(undefined);
     this.needByDateFrom.set(null);
     this.needByDateTo.set(null);
+    this.vdcDueDateFrom.set(null);
+    this.vdcDueDateTo.set(null);
+    this.fabStartDateFrom.set(null);
+    this.fabStartDateTo.set(null);
     this.releasedToShopFilter.set(undefined);
     this.assignmentFilter.set(undefined);
     this.emitFilterChange();
@@ -595,10 +667,44 @@ export class WorkPackagesFilterPanelContentComponent {
       // Handle Assignment chip removal
       this.assignmentFilter.set(undefined);
       this.emitFilterChange();
+    } else if (chip.sectionId === 'vdcDueDate') {
+      if (chip.value === 'from') this.vdcDueDateFrom.set(null);
+      else if (chip.value === 'to') this.vdcDueDateTo.set(null);
+      this.emitFilterChange();
+    } else if (chip.sectionId === 'fabStartDate') {
+      if (chip.value === 'from') this.fabStartDateFrom.set(null);
+      else if (chip.value === 'to') this.fabStartDateTo.set(null);
+      this.emitFilterChange();
     } else {
       // Delegate to regular chip removal handler
       this.onChipRemoved(chip);
     }
+  }
+
+  // VDC Due Date range handlers
+  onVdcDueDateChanged(event: { dateFrom: string | null; dateTo: string | null }): void {
+    this.vdcDueDateFrom.set(event.dateFrom);
+    this.vdcDueDateTo.set(event.dateTo);
+    this.emitFilterChange();
+  }
+
+  onClearVdcDueDate(): void {
+    this.vdcDueDateFrom.set(null);
+    this.vdcDueDateTo.set(null);
+    this.emitFilterChange();
+  }
+
+  // Fabrication Start Date range handlers
+  onFabStartDateChanged(event: { dateFrom: string | null; dateTo: string | null }): void {
+    this.fabStartDateFrom.set(event.dateFrom);
+    this.fabStartDateTo.set(event.dateTo);
+    this.emitFilterChange();
+  }
+
+  onClearFabStartDate(): void {
+    this.fabStartDateFrom.set(null);
+    this.fabStartDateTo.set(null);
+    this.emitFilterChange();
   }
 
   // Emit filter state to parent
@@ -624,6 +730,10 @@ export class WorkPackagesFilterPanelContentComponent {
       dueDateRange: this.dueDateRangeFilter(),
       needByDateFrom: this.needByDateFrom(),
       needByDateTo: this.needByDateTo(),
+      vdcDueDateFrom: this.vdcDueDateFrom(),
+      vdcDueDateTo: this.vdcDueDateTo(),
+      fabricationStartDateFrom: this.fabStartDateFrom(),
+      fabricationStartDateTo: this.fabStartDateTo(),
       isReleasedToShop,
       isAssigned,
     };

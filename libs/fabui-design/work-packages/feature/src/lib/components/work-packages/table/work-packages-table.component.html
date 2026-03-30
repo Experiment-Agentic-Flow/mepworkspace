@@ -136,6 +136,26 @@
     cellTemplate="dueDateTemplate"
   />
 
+  <!-- VDC Due Date (hidden by default, discoverable via column chooser) -->
+  <dxi-column
+    dataField="vdcDueDate"
+    caption="VDC Due Date"
+    [width]="120"
+    [minWidth]="100"
+    [visible]="false"
+    cellTemplate="vdcDueDateTemplate"
+  />
+
+  <!-- Fabrication Start (hidden by default, discoverable via column chooser) -->
+  <dxi-column
+    dataField="fabricationStartDate"
+    caption="Fab Start"
+    [width]="130"
+    [minWidth]="100"
+    [visible]="false"
+    cellTemplate="fabStartDateTemplate"
+  />
+
   <!-- Progress -->
   <dxi-column
     caption="Progress"
@@ -153,6 +173,16 @@
     [minWidth]="100"
     [allowSorting]="false"
     cellTemplate="materialsTemplate"
+  />
+
+  <!-- Qty Assemblies (hidden by default, discoverable via column chooser) -->
+  <dxi-column
+    dataField="assemblyCount"
+    caption="Qty Assemblies"
+    [width]="100"
+    [minWidth]="80"
+    [visible]="false"
+    alignment="center"
   />
 
   <!-- Tags -->
@@ -250,6 +280,16 @@
       }
       {{ formatDate(data.data.dueDate) }}
     </span>
+  </div>
+
+  <!-- VDC Due Date -->
+  <div *dxTemplate="let data of 'vdcDueDateTemplate'">
+    <span class="due-date">{{ formatDate(data.data.vdcDueDate) }}</span>
+  </div>
+
+  <!-- Fabrication Start Date -->
+  <div *dxTemplate="let data of 'fabStartDateTemplate'">
+    <span class="due-date">{{ formatDate(data.data.fabricationStartDate) }}</span>
   </div>
 
   <!-- Actions -->

@@ -192,6 +192,12 @@
       <strong>{{ deleteTarget()?.name }}</strong
       >? All data associated with this work package will be permanently removed.
     </p>
+    @if (deleteHasRestrictions()) {
+      <div class="delete-restriction-warning">
+        <modus-wc-icon name="error" decorative size="sm"></modus-wc-icon>
+        <span>{{ deleteRestrictionMessage() }}</span>
+      </div>
+    }
   </div>
 
   <modus-wc-button footer variant="outlined" (buttonClick)="onCancelDelete()">Cancel</modus-wc-button>
