@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { StateService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
+import * as CompanySetupActions from './company-setup/company-setup.actions';
+import { COMPANY_SETUP_FEATURE_KEY } from './company-setup/company-setup.reducer';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
@@ -46,6 +50,20 @@ describe('OrchestrationEffects', () => {
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
+        provideMockStore({
+          initialState: {
+            [USER_SETTINGS_FEATURE_KEY]: {
+              isUserSettingsLoaded: false,
+              settings: null,
+            },
+            [COMPANY_SETUP_FEATURE_KEY]: {
+              costLibraryImportStatus: 'none',
+              unitsImportStatus: 'none',
+              importCompleted: false,
+              showSpinner: false,
+            },
+          },
+        }),
         { provide: Router, useFactory: () => router },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -60,12 +78,71 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('navigateToLandingPage$', () => {
-    it('should redirect to estimates when the LoadUserSettingsSuccess action is dispatched', () => {
+    it('should redirect to estimates when user settings and company setup are both complete', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-      const projectCreated: any = UserSettingsActions.LoadUserSettingsSuccess;
-      projectCreated.payload = { id: 'test' };
-      actions$ = hot('--a', { a: projectCreated });
+      const store = TestBed.inject<any>(Store);
+      store.setState({
+        [USER_SETTINGS_FEATURE_KEY]: {
+          isUserSettingsLoaded: true,
+          settings: { id: 'test' },
+        },
+        [COMPANY_SETUP_FEATURE_KEY]: {
+          costLibraryImportStatus: 'completed',
+          unitsImportStatus: 'completed',
+          importCompleted: true,
+          showSpinner: false,
+        },
+      });
+      actions$ = hot('--a', { a: UserSettingsActions.LoadUserSettingsSuccess({ payload: { id: 'test' } }) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToLandingPage$.subscribe();
+      getTestScheduler().flush();
+      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
+    });
+
+    it('should not redirect to estimates before company setup is complete', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const store = TestBed.inject<any>(Store);
+      store.setState({
+        [USER_SETTINGS_FEATURE_KEY]: {
+          isUserSettingsLoaded: true,
+          settings: { id: 'test' },
+        },
+        [COMPANY_SETUP_FEATURE_KEY]: {
+          costLibraryImportStatus: 'in-progress',
+          unitsImportStatus: 'in-progress',
+          importCompleted: false,
+          showSpinner: true,
+        },
+      });
+      actions$ = hot('--a', { a: UserSettingsActions.LoadUserSettingsSuccess({ payload: { id: 'test' } }) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToLandingPage$.subscribe();
+      getTestScheduler().flush();
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should redirect to estimates when company setup completes after user settings are already loaded', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const store = TestBed.inject<any>(Store);
+      store.setState({
+        [USER_SETTINGS_FEATURE_KEY]: {
+          isUserSettingsLoaded: true,
+          settings: { id: 'test' },
+        },
+        [COMPANY_SETUP_FEATURE_KEY]: {
+          costLibraryImportStatus: 'completed',
+          unitsImportStatus: 'completed',
+          importCompleted: true,
+          showSpinner: false,
+        },
+      });
+      actions$ = hot('--a', { a: CompanySetupActions.importCompleted() });
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();

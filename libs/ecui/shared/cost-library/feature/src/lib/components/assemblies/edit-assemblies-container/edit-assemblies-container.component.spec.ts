@@ -471,10 +471,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     //expect(component.membersColumnHeadersLogic.rows.length).toBe(0);
 
     component.assembly = assembly;
-    expect(component.assemblyData).toBe(assembly);
+    expect(component.assemblyToEdit).toBe(assembly);
 
     component.assembly = undefined;
-    expect(component.assemblyData).toBe(undefined);
+    expect(component.assemblyToEdit).toBe(undefined);
   });
 
   it('else part with showAssemblyMemberDeleteConfirmModal', () => {

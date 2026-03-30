@@ -96,7 +96,7 @@ describe('TrimbleLibraryWorkbenchAssembliesContentProvider', () => {
     spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
 
     spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
-    
+
     const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
 
     subject.getContentDetails('id-1').subscribe({
