@@ -32,6 +32,10 @@
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
     padding: 5px;
     height: 90px;
+    div.dx-template-wrapper {
+      height: 36px;
+      line-height: 36px;
+    }
     .text-truncate {
       padding: 0 16px;
     }
