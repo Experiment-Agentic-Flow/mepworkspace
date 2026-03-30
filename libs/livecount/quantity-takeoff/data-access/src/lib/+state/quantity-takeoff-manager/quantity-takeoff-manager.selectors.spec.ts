@@ -69,14 +69,6 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getIsGridEdited', () => {
-    it('should return is grid edited from state', () => {
-      const result = quantityTakeoffManagerQuery.getIsGridEdited(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.isGridEdited);
-    });
-  });
-
   describe('getObjects3DToHighlight', () => {
     it('should return 3D objects to highlight from state', () => {
       const result = quantityTakeoffManagerQuery.getObjects3DToHighlight(storeState);
