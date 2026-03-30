@@ -51,6 +51,7 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     let parent: WbsType;
     this.wbsTypes.forEach((wt) => {
       wt.wbsHierarchy = this;
+      wt.wbsHierarchyId = this.id;
       wt.parentWbsType = parent;
       wt.parentWbsTypeId = parent ? parent.id : "";
 
@@ -695,7 +696,7 @@ export class WbsItem extends WbsItemBase {
     if (wbsItem)
       this.parentWbsItemId = wbsItem.id;
     else
-      this.parentWbsItemId = "";
+      this.parentWbsItemId = undefined;
   }
 
   // this is just to paper over some differences between cost library WbsItem and estimate WbsItem
@@ -709,7 +710,7 @@ export class WbsItem extends WbsItemBase {
 
   set wbsType(value: WbsType) {
     this._wbsType = value;
-    this.wbsTypeId = value ? value.id : "";
+    this.wbsTypeId = value ? value.id : undefined;
   }
 
   get wbsType(): WbsType {

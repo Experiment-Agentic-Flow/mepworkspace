@@ -12,7 +12,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, throwError } from 'rxjs';
 import { CostLibrarySettingsComponent } from './cost-library-settings.component';
-import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { SimpleChange, inject, provideZoneChangeDetection, signal } from '@angular/core';
 import {
   CostCenterDto,
   CostCenterService,
@@ -30,10 +30,14 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
 
 describe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;
   let fixture: ComponentFixture<CostLibrarySettingsComponent>;
+  let featureFlagsApi: FeatureFlagsApi;
+  let mockFeatureFlagSignal = signal(false);
 
   const costLibraryServiceStub = <any>{
     update(id, patch) {
@@ -45,6 +49,10 @@ describe(CostLibrarySettingsComponent.name, () => {
   };
 
   beforeEach(async() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => mockFeatureFlagSignal,
+    });
+    
     const costCenterServiceStub = <any>{
       update(id, patch) {
         return of([]);
@@ -73,6 +81,7 @@ describe(CostLibrarySettingsComponent.name, () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostCenterService, useFactory: () => costCenterServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
@@ -147,6 +156,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     component.name.dirty = false;
     expect(component.validateNameBlur()).toBeTruthy();
   });
+
   it('must have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     expect(helper.mustHaveIds([
@@ -154,7 +164,7 @@ describe(CostLibrarySettingsComponent.name, () => {
       'edit-btn',
       `${component.library.id}-attribute-list`,
       'toggleOnlineSwitch',
-      'togglePricingSwitch'
+      //'togglePricingSwitch'
     ])).toEqual([]);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
@@ -165,6 +175,20 @@ describe(CostLibrarySettingsComponent.name, () => {
     expect(document.activeElement).toBeDefined();
     expect(document.activeElement.id).toBe('name-');
     */
+  });
+
+  describe('Cost Centers feature flag', () => {
+    it('should hide cost center related UI when feature flag is disabled', () => {
+      mockFeatureFlagSignal.set(false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#togglePricingSwitch')).toBeNull();
+    });
+
+    it('should show cost center related UI when feature flag is enabled', () => {
+      mockFeatureFlagSignal.set(true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#togglePricingSwitch')).not.toBeNull();
+    });
   });
 
   it('trims spaces from name', () => {
