@@ -62,11 +62,7 @@
             "output": "/assets/fab-3d-viewer"
           }
         ],
-        "styles": [
-          "node_modules/bootstrap/dist/css/bootstrap.min.css",
-          "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "apps/fabui/src/styles.scss"
-        ],
+        "styles": ["apps/fabui/src/styles.scss"],
         "scripts": [],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui/src/styles"]
