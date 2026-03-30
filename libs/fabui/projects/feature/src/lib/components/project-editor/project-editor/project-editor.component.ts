@@ -13,7 +13,7 @@ import { ProjectEditorMenuComponent, ProjectEditorTab, ProjectEditorTabId } from
 import { ProjectEditorSiteAddressComponent } from '../project-editor-site-address/project-editor-site-address.component';
 import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
 
-import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
@@ -30,8 +30,6 @@ import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
     ProjectEditorTagsComponent,
     ModusWcButton,
     ModusWcIcon,
-    //ModusWcAccordion,
-    //ModusWcCollapse,
     FabuiModalComponent,
   ],
   providers: [
@@ -51,10 +49,11 @@ export class ProjectEditorComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
 
   readonly tabs: ProjectEditorTab[] = [
-    { id: 'basics', labelKey: 'projects.editor.menu.basics' },
-    { id: 'siteAddress', labelKey: 'projects.editor.menu.siteAddress' },
-    { id: 'integrations', labelKey: 'projects.editor.menu.integrations' },
-    { id: 'tags', labelKey: 'projects.editor.menu.tags' },
+    { id: 'basics', groupId: 'projectDetails', labelKey: 'projects.editor.menu.basics' },
+    { id: 'siteAddress', groupId: 'projectDetails', labelKey: 'projects.editor.menu.siteAddress' },
+    { id: 'integrations', groupId: 'projectDetails', labelKey: 'projects.editor.menu.integrations' },
+    { id: 'tags', groupId: 'projectDetails', labelKey: 'projects.editor.menu.tags' },
+    //{ id: 'notifications', groupId: 'advanced', labelKey: 'projects.editor.menu.notifications' },
   ];
 
   readonly projectId = signal<string | null>(null);
@@ -74,6 +73,7 @@ export class ProjectEditorComponent {
     siteAddress: true,
     integrations: true,
     tags: true,
+    //notifications: true,
   });
 
   readonly canSave = computed(() => {
