@@ -1,13 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AISymbol, AISymbolsByCategory, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AISymbol,
+  AISymbolByName,
+  AISymbolsByCategory,
+  AutocountAICategory,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoModule],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
@@ -15,6 +20,9 @@ export class AISymbolsLibraryComponent {
   readonly autocountApi = inject(AutocountApi);
   readonly translocoService = inject(TranslocoService);
   aiSymbolsByCategory: AISymbolsByCategory[] = [];
+  selectedSymbolByName: AISymbolByName | null = null;
+  changedSymbolIds = signal(new Set<string>());
+  hasSymbolsChanges = computed(() => this.changedSymbolIds().size > 0);
 
   constructor() {
     this.autocountApi.loadAISymbols();
@@ -43,6 +51,41 @@ export class AISymbolsLibraryComponent {
       });
 
       this.groupAISymbols(aiSymbolsWithCategoryLabel);
+    });
+  }
+
+  startEditing(symbolClass: AISymbolByName): void {
+    this.selectedSymbolByName = symbolClass;
+    this.changedSymbolIds.set(new Set<string>());
+  }
+
+  cancelEditing(): void {
+    this.selectedSymbolByName = null;
+    this.changedSymbolIds.set(new Set<string>());
+  }
+
+  saveChanges(): void {
+    if (!this.selectedSymbolByName) {
+      return;
+    }
+
+    // save changes
+
+    this.changedSymbolIds.set(new Set<string>());
+    this.selectedSymbolByName = null;
+  }
+
+  toggleSymbolChange(symbolId: string): void {
+    this.changedSymbolIds.update((ids) => {
+      const newSet = new Set(ids);
+
+      if (newSet.has(symbolId)) {
+        newSet.delete(symbolId);
+        return newSet;
+      }
+
+      newSet.add(symbolId);
+      return newSet;
     });
   }
 

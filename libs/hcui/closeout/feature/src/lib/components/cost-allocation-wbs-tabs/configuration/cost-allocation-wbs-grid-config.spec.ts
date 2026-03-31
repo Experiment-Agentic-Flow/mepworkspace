@@ -3,7 +3,7 @@ import { CostAllocationWbsGridConfig } from './cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { TranslocoService } from '@jsverse/transloco';
 import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 
 describe('CostAllocationWbsGridConfig', () => {
   let service: CostAllocationWbsGridConfig;
@@ -13,7 +13,8 @@ describe('CostAllocationWbsGridConfig', () => {
   let onClearClick: jest.Mock;
   let onSelectionChanged: jest.Mock;
   let selectedItemKeys: any;
-  let selectedCostAllocations: any;
+  let selectedCostAllocations: WritableSignal<CostAllocation[]>;
+  let summaryDisplayFns: { percentageText: () => string; costText: () => string };
 
   const translations: Record<string, string> = {
     'closeoutFeature.wbsCostAllocation.noBreakdowns': 'No Breakdowns',
@@ -33,7 +34,7 @@ describe('CostAllocationWbsGridConfig', () => {
     };
 
     mockTranslocoService = {
-      translate: jest.fn((key: string) => (translations[key] ?? key) as any),
+      translate: jest.fn((key: string) => translations[key] ?? key),
     };
 
     onCreateNewTag = jest.fn();
@@ -41,6 +42,10 @@ describe('CostAllocationWbsGridConfig', () => {
     onSelectionChanged = jest.fn();
     selectedItemKeys = signal<string[]>([]);
     selectedCostAllocations = signal<CostAllocation[]>([]);
+    summaryDisplayFns = {
+      percentageText: jest.fn(() => '12.500%'),
+      costText: jest.fn(() => '$125.00'),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -131,7 +136,6 @@ describe('CostAllocationWbsGridConfig', () => {
         selectedCostAllocations
       );
 
-      expect(mockColumnDefinition.getColumns).toHaveBeenCalled();
       expect(mockColumnDefinition.getColumns).toHaveBeenCalledWith(selectedCostAllocations);
       expect(options.columns).toBeDefined();
       expect(options.columns.length).toBe(2);
@@ -468,10 +472,49 @@ describe('CostAllocationWbsGridConfig', () => {
           onSelectionChanged,
           selectedItemKeys,
           selectedCostAllocations,
+          undefined,
+          undefined,
           onRowUpdating
         );
 
         expect(options.onRowUpdating).toBe(onRowUpdating);
+      });
+    });
+
+    describe('summary', () => {
+      it('should configure default summary text when display functions are not provided', () => {
+        const options = service.getGridOptions(
+          [],
+          onCreateNewTag,
+          onClearClick,
+          onSelectionChanged,
+          selectedItemKeys,
+          selectedCostAllocations
+        );
+
+        expect(options.summary).toBeDefined();
+        expect(options.summary.totalItems).toHaveLength(3);
+
+        const [labelItem, percentageItem] = options.summary.totalItems as any[];
+        expect(labelItem.customizeText()).toBe('closeoutFeature.wbsCostAllocation.amountDistributed');
+        expect(percentageItem.customizeText()).toBe('0.000%');
+      });
+
+      it('should use provided summary display functions', () => {
+        const options = service.getGridOptions(
+          [],
+          onCreateNewTag,
+          onClearClick,
+          onSelectionChanged,
+          selectedItemKeys,
+          selectedCostAllocations,
+          undefined,
+          summaryDisplayFns
+        );
+
+        const [, percentageItem, costItem] = options.summary.totalItems as any[];
+        expect(percentageItem.customizeText()).toBe('12.500%');
+        expect(costItem.customizeText()).toBe('$125.00');
       });
     });
 
@@ -493,7 +536,10 @@ describe('CostAllocationWbsGridConfig', () => {
         const items = options.toolbarOptions.items ?? [];
         expect(items.length).toBeGreaterThan(0);
 
-        const btn = items[0] as any;
+        const btn = items.find(
+          (item: any) => item?.templateCssClass === 'theme-btn-text-primary btn-clear-selection'
+        ) as any;
+        expect(btn).toBeDefined();
         expect(btn.templateCssClass).toBe('theme-btn-text-primary btn-clear-selection');
         expect(typeof btn.itemClicked).toBe('function');
         expect(btn.text).toBe('Clear');
@@ -514,6 +560,215 @@ describe('CostAllocationWbsGridConfig', () => {
         // Trigger click and ensure the provided onClearClick is invoked
         btn.itemClicked();
         expect(onClearClick).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('onEditorPreparing', () => {
+      it('should define onEditorPreparing on the grid options', () => {
+        const options = service.getGridOptions(
+          [],
+          onCreateNewTag,
+          onClearClick,
+          onSelectionChanged,
+          selectedItemKeys,
+          selectedCostAllocations
+        );
+
+        expect(typeof options.onEditorPreparing).toBe('function');
+      });
+
+      it('should not modify editorOptions when parentType is not dataRow', () => {
+        const options = service.getGridOptions(
+          [],
+          onCreateNewTag,
+          onClearClick,
+          onSelectionChanged,
+          selectedItemKeys,
+          selectedCostAllocations
+        );
+        const originalOnInitialized = jest.fn();
+        const event = {
+          parentType: 'headerRow',
+          dataField: 'allocatedPercentage',
+          editorOptions: { onInitialized: originalOnInitialized },
+        };
+
+        options.onEditorPreparing!(event);
+
+        expect(event.editorOptions.onInitialized).toBe(originalOnInitialized);
+      });
+
+      it('should not modify editorOptions when dataField is unrelated', () => {
+        const options = service.getGridOptions(
+          [],
+          onCreateNewTag,
+          onClearClick,
+          onSelectionChanged,
+          selectedItemKeys,
+          selectedCostAllocations
+        );
+        const originalOnInitialized = jest.fn();
+        const event = {
+          parentType: 'dataRow',
+          dataField: 'tagName',
+          editorOptions: { onInitialized: originalOnInitialized },
+        };
+
+        options.onEditorPreparing!(event);
+
+        expect(event.editorOptions.onInitialized).toBe(originalOnInitialized);
+      });
+
+      it.each(['allocatedPercentage', 'allocatedCost'])('should replace onInitialized for %s field', (dataField) => {
+        const options = service.getGridOptions(
+          [],
+          onCreateNewTag,
+          onClearClick,
+          onSelectionChanged,
+          selectedItemKeys,
+          selectedCostAllocations
+        );
+        const originalOnInitialized = jest.fn();
+        const event = {
+          parentType: 'dataRow',
+          dataField,
+          editorOptions: { onInitialized: originalOnInitialized },
+        };
+
+        options.onEditorPreparing!(event);
+
+        expect(event.editorOptions.onInitialized).not.toBe(originalOnInitialized);
+        expect(typeof event.editorOptions.onInitialized).toBe('function');
+      });
+
+      it.each(['allocatedPercentage', 'allocatedCost'])(
+        'should still call the original onInitialized for %s when one was set',
+        (dataField) => {
+          const options = service.getGridOptions(
+            [],
+            onCreateNewTag,
+            onClearClick,
+            onSelectionChanged,
+            selectedItemKeys,
+            selectedCostAllocations
+          );
+          const originalOnInitialized = jest.fn();
+          const event = {
+            parentType: 'dataRow',
+            dataField,
+            editorOptions: { onInitialized: originalOnInitialized },
+          };
+
+          options.onEditorPreparing!(event);
+
+          jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            cb(0);
+            return 0;
+          });
+
+          const args = { component: null };
+          event.editorOptions.onInitialized(args);
+
+          expect(originalOnInitialized).toHaveBeenCalledWith(args);
+        }
+      );
+
+      it.each(['allocatedPercentage', 'allocatedCost'])(
+        'should select the input element when editor initialises for %s',
+        (dataField) => {
+          const options = service.getGridOptions(
+            [],
+            onCreateNewTag,
+            onClearClick,
+            onSelectionChanged,
+            selectedItemKeys,
+            selectedCostAllocations
+          );
+          const event: any = {
+            parentType: 'dataRow',
+            dataField,
+            editorOptions: {},
+          };
+
+          options.onEditorPreparing!(event);
+
+          const mockInputElement = { select: jest.fn() };
+          const mockElement = { querySelector: jest.fn().mockReturnValue(mockInputElement) };
+          const mockComponent = { element: jest.fn().mockReturnValue(mockElement) };
+
+          jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            cb(0);
+            return 0;
+          });
+
+          event.editorOptions.onInitialized({ component: mockComponent });
+
+          expect(mockElement.querySelector).toHaveBeenCalledWith('.dx-texteditor-input');
+          expect(mockInputElement.select).toHaveBeenCalledTimes(1);
+        }
+      );
+
+      it.each(['allocatedPercentage', 'allocatedCost'])(
+        'should not throw when the component is null for %s',
+        (dataField) => {
+          const options = service.getGridOptions(
+            [],
+            onCreateNewTag,
+            onClearClick,
+            onSelectionChanged,
+            selectedItemKeys,
+            selectedCostAllocations
+          );
+          const event: any = {
+            parentType: 'dataRow',
+            dataField,
+            editorOptions: {},
+          };
+
+          options.onEditorPreparing!(event);
+
+          jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            cb(0);
+            return 0;
+          });
+
+          expect(() => event.editorOptions.onInitialized({ component: null })).not.toThrow();
+        }
+      );
+
+      it.each(['allocatedPercentage', 'allocatedCost'])(
+        'should not throw when the input element is not found for %s',
+        (dataField) => {
+          const options = service.getGridOptions(
+            [],
+            onCreateNewTag,
+            onClearClick,
+            onSelectionChanged,
+            selectedItemKeys,
+            selectedCostAllocations
+          );
+          const event: any = {
+            parentType: 'dataRow',
+            dataField,
+            editorOptions: {},
+          };
+
+          options.onEditorPreparing!(event);
+
+          const mockElement = { querySelector: jest.fn().mockReturnValue(null) };
+          const mockComponent = { element: jest.fn().mockReturnValue(mockElement) };
+
+          jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            cb(0);
+            return 0;
+          });
+
+          expect(() => event.editorOptions.onInitialized({ component: mockComponent })).not.toThrow();
+        }
+      );
+
+      afterEach(() => {
+        jest.restoreAllMocks();
       });
     });
   });

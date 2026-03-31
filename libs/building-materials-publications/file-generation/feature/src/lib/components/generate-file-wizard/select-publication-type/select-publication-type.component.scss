@@ -1,0 +1,23 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
+
+.select-publication-type-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: $col_neutral_gray_10;
+
+  .select-publication-type-title {
+    font-size: $font-size-18;
+    font-weight: $font-weight-bold;
+    margin: 0;
+  }
+
+  .select-publication-type-content {
+    .publication-types-radio-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+}

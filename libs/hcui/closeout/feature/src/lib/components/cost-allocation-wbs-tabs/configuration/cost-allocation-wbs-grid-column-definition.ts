@@ -1,7 +1,6 @@
-import { DestroyRef, inject, Injectable, Signal } from '@angular/core';
+import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import {
   createColumnOptions,
@@ -9,8 +8,9 @@ import {
   createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../../transloco.scope';
+import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable()
 export class CostAllocationWbsGridColumnDefinition {
@@ -57,7 +57,7 @@ export class CostAllocationWbsGridColumnDefinition {
   private getTagNameColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'tagName',
-      caption: 'Breakdown', //todo: translation
+      caption: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.columns.breakdown`),
       allowEditing: false,
       allowFiltering: false,
       allowSorting: false,
@@ -125,7 +125,26 @@ export class CostAllocationWbsGridColumnDefinition {
       allowReordering: false,
       visible: true,
       width: 140,
+      editorOptions: {
+        format: '#0.00',
+        step: 0,
+        validationMessageMode: 'auto',
+      },
       validationRules: [
+        createCustomRule({
+          message: '',
+          validationCallback: (options: any) => {
+            const value = options.value;
+            if (value === null || value === undefined) return true;
+            const allocations = selectedCostAllocations();
+            const costAmount = allocations.length === 1 ? allocations[0].cost ?? 0 : 0;
+            options.rule.message = this.translocoService.translate(
+              `${featureScopeName}.wbsCostAllocation.validationCostAmount`,
+              { max: costAmount.toFixed(2) }
+            );
+            return value >= 0 && value <= costAmount;
+          },
+        }),
         createCustomRule({
           message: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.validationTotalExceeds100`),
           validationCallback: (options: any) => this.validateTotalAllocationCost(options, selectedCostAllocations),
@@ -137,7 +156,7 @@ export class CostAllocationWbsGridColumnDefinition {
   private getContainsTakeoffsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'containsTakeoffs',
-      caption: 'Contains Takeoffs', //todo: translation
+      caption: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.columns.containsTakeoffs`),
       dataType: 'string',
       allowEditing: false,
       alignment: 'center',

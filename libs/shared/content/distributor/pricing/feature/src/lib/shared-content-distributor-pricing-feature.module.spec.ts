@@ -3,7 +3,7 @@ import {
   distributorsPricingFeatureRoutes,
   SharedContentDistributorPricingFeatureModule,
 } from './shared-content-distributor-pricing-feature.module';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 
 describe('Shared Content Distributor Pricing Feature Module', () => {
   beforeEach(waitForAsync(() => {

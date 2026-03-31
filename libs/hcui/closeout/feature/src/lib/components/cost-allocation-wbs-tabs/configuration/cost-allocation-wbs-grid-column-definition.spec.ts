@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -13,10 +13,18 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
   let currencySymbol$: Subject<string>;
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let mockCloseoutFacade: { costAllocations: jest.Mock };
-  let selectedCostAllocations: ReturnType<typeof signal<CostAllocation[]>>;
+  let mockCostAllocations: WritableSignal<CostAllocation[]>;
+
+  const translations: Record<string, string> = {
+    'closeoutFeature.wbsCostAllocation.columns.breakdown': 'Breakdown',
+    'closeoutFeature.wbsCostAllocation.columns.containsTakeoffs': 'Contains Takeoffs',
+  };
+
+  const getColumns = () => service.getColumns(mockCostAllocations);
 
   beforeEach(() => {
     currencySymbol$ = new Subject<string>();
+    mockCostAllocations = signal<CostAllocation[]>([]);
 
     hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
       currencySymbol$: currencySymbol$.asObservable(),
@@ -26,12 +34,15 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       costAllocations: jest.fn().mockReturnValue([]),
     };
 
-    selectedCostAllocations = signal<CostAllocation[]>([]);
-
     TestBed.configureTestingModule({
       providers: [
         CostAllocationWbsGridColumnDefinition,
-        { provide: TranslocoService, useValue: MockService(TranslocoService) },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: jest.fn((key: string) => translations[key] ?? key),
+          },
+        },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         { provide: CloseoutFacade, useValue: mockCloseoutFacade },
       ],
@@ -46,14 +57,14 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
   describe('getColumns', () => {
     it('should return exactly 5 columns', () => {
-      const columns = service.getColumns(selectedCostAllocations);
+      const columns = service.getColumns(mockCostAllocations);
 
       expect(columns).toHaveLength(5);
     });
 
     describe('selection column', () => {
       it('should have type selection', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.type === 'selection');
+        const col = service.getColumns(mockCostAllocations).find((c) => c.type === 'selection');
 
         expect(col).toBeDefined();
         expect(col!.type).toBe('selection');
@@ -67,49 +78,49 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
     describe('tagName column', () => {
       it('should have dataField tagName', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName');
+        const col = getColumns().find((c) => c.dataField === 'tagName');
 
         expect(col).toBeDefined();
       });
 
       it('should have caption Breakdown', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName')!;
+        const col = getColumns().find((c) => c.dataField === 'tagName')!;
 
         expect(col.caption).toBe('Breakdown');
       });
 
       it('should not allow editing', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName')!;
+        const col = getColumns().find((c) => c.dataField === 'tagName')!;
 
         expect(col.allowEditing).toBe(false);
       });
 
       it('should not allow filtering', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName')!;
+        const col = getColumns().find((c) => c.dataField === 'tagName')!;
 
         expect(col.allowFiltering).toBe(false);
       });
 
       it('should not allow sorting', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName')!;
+        const col = getColumns().find((c) => c.dataField === 'tagName')!;
 
         expect(col.allowSorting).toBe(false);
       });
 
       it('should not allow resizing', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName')!;
+        const col = getColumns().find((c) => c.dataField === 'tagName')!;
 
         expect(col.allowResizing).toBe(false);
       });
 
       it('should not allow reordering', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName')!;
+        const col = getColumns().find((c) => c.dataField === 'tagName')!;
 
         expect(col.allowReordering).toBe(false);
       });
 
       it('should have minWidth 200', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'tagName')!;
+        const col = getColumns().find((c) => c.dataField === 'tagName')!;
 
         expect(col.minWidth).toBe(200);
       });
@@ -117,94 +128,94 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
     describe('allocatedPercentage column', () => {
       it('should have dataField allocatedPercentage', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage');
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage');
 
         expect(col).toBeDefined();
       });
 
       it('should have caption %', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.caption).toBe('%');
       });
 
       it('should have dataType number', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.dataType).toBe('number');
       });
 
       it('should use fixedPoint format with precision 3', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.format).toEqual({ type: 'fixedPoint', precision: 3 });
       });
 
       it('should be right-aligned', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.alignment).toBe('right');
       });
 
       it('should allow editing', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.allowEditing).toBe(true);
       });
 
       it('should not allow filtering', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.allowFiltering).toBe(false);
       });
 
       it('should not allow sorting', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.allowSorting).toBe(false);
       });
 
       it('should not allow resizing', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.allowResizing).toBe(false);
       });
 
       it('should not allow reordering', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.allowReordering).toBe(false);
       });
 
       it('should have width 140', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.width).toBe(140);
       });
 
       it('should have editorOptions with format #0.000, step 0, and validationMessageMode auto', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.editorOptions).toEqual({ format: '#0.000', step: 0, validationMessageMode: 'auto' });
       });
 
       describe('validationRules', () => {
         it('should have a range validation rule with min 0', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+          const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
           const rule = col.validationRules![0] as any;
 
           expect(rule.min).toBe(0);
         });
 
         it('should have a range validation rule with max 100', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+          const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
           const rule = col.validationRules![0] as any;
 
           expect(rule.max).toBe(100);
         });
 
         it('should have a range validation rule of type range', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+          const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
           const rule = col.validationRules![0] as any;
 
           expect(rule.type).toBe('range');
@@ -221,7 +232,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
         [null, undefined].forEach((value) => {
           it(`should return translated multipleValues message when value is ${value}`, () => {
-            const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+            const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
             const result = col.customizeText!({ value, valueText: '' });
 
@@ -230,7 +241,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         });
 
         it('should return valueText when value is a number', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+          const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
           const result = col.customizeText!({ value: 50, valueText: '50.000' });
 
@@ -238,7 +249,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         });
 
         it('should return valueText when value is 0', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+          const col = getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
           const result = col.customizeText!({ value: 0, valueText: '0.000' });
 
@@ -249,13 +260,13 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
     describe('allocatedCost column', () => {
       it('should have dataField allocatedCost', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost');
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost');
 
         expect(col).toBeDefined();
       });
 
       it('should default caption to $ when no currency symbol has been emitted', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.caption).toBe('$');
       });
@@ -263,7 +274,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       it('should update caption to the emitted currency symbol', () => {
         currencySymbol$.next('€');
 
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.caption).toBe('€');
       });
@@ -271,148 +282,246 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       it('should fall back to $ when an empty string is emitted', () => {
         currencySymbol$.next('');
 
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.caption).toBe('$');
       });
 
       it('should have dataType number', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.dataType).toBe('number');
       });
 
       it('should use fixedPoint format with precision 2', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.format).toEqual({ type: 'fixedPoint', precision: 2 });
       });
 
       it('should be right-aligned', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.alignment).toBe('right');
       });
 
       it('should allow editing', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.allowEditing).toBe(true);
       });
 
       it('should be visible', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.visible).toBe(true);
       });
 
       it('should have width 140', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.width).toBe(140);
       });
 
       it('should not allow filtering', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.allowFiltering).toBe(false);
       });
 
       it('should not allow sorting', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
 
         expect(col.allowSorting).toBe(false);
+      });
+
+      it('should have editorOptions with format #0.00, step 0, and validationMessageMode auto', () => {
+        const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.editorOptions).toEqual({ format: '#0.00', step: 0, validationMessageMode: 'auto' });
+      });
+
+      describe('validationRules', () => {
+        let translocoService: TranslocoService;
+
+        beforeEach(() => {
+          translocoService = TestBed.inject(TranslocoService);
+          jest.spyOn(translocoService, 'translate').mockImplementation((key: string, params: any) => {
+            return `Value must be between 0.00 and ${params?.max ?? ''}`;
+          });
+        });
+
+        it('should have a custom validation rule', () => {
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+
+          expect(rule.type).toBe('custom');
+        });
+
+        it('should return true when value is null', () => {
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: null, rule: { message: '' } };
+
+          expect(rule.validationCallback(options)).toBe(true);
+        });
+
+        it('should return true when value is undefined', () => {
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: undefined, rule: { message: '' } };
+
+          expect(rule.validationCallback(options)).toBe(true);
+        });
+
+        it('should return true when value is 0 and costAmount is 0', () => {
+          mockCostAllocations.set([{ cost: 0 } as CostAllocation]);
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: 0, rule: { message: '' } };
+
+          expect(rule.validationCallback(options)).toBe(true);
+        });
+
+        it('should return true when value equals costAmount', () => {
+          mockCostAllocations.set([{ cost: 500 } as CostAllocation]);
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: 500, rule: { message: '' } };
+
+          expect(rule.validationCallback(options)).toBe(true);
+        });
+
+        it('should return true when value is less than costAmount', () => {
+          mockCostAllocations.set([{ cost: 1000 } as CostAllocation]);
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: 250, rule: { message: '' } };
+
+          expect(rule.validationCallback(options)).toBe(true);
+        });
+
+        it('should return false when value exceeds costAmount', () => {
+          mockCostAllocations.set([{ cost: 1000 } as CostAllocation]);
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: 1500, rule: { message: '' } };
+
+          expect(rule.validationCallback(options)).toBe(false);
+        });
+
+        it('should return false when value is negative', () => {
+          mockCostAllocations.set([{ cost: 1000 } as CostAllocation]);
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: -1, rule: { message: '' } };
+
+          expect(rule.validationCallback(options)).toBe(false);
+        });
+
+        it('should set rule.message dynamically with formatted max', () => {
+          mockCostAllocations.set([{ cost: 1234.56 } as CostAllocation]);
+          const col = getColumns().find((c) => c.dataField === 'allocatedCost')!;
+          const rule = col.validationRules![0] as any;
+          const options = { value: 5000, rule: { message: '' } };
+
+          rule.validationCallback(options);
+
+          expect(translocoService.translate).toHaveBeenCalledWith(expect.stringContaining('validationCostAmount'), {
+            max: '1234.56',
+          });
+        });
       });
     });
 
     describe('containsTakeoffs column', () => {
       it('should have dataField containsTakeoffs', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs');
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs');
 
         expect(col).toBeDefined();
       });
 
       it('should have caption Contains Takeoffs', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.caption).toBe('Contains Takeoffs');
       });
 
       it('should have dataType string', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.dataType).toBe('string');
       });
 
       it('should not allow editing', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.allowEditing).toBe(false);
       });
 
       it('should be center-aligned', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.alignment).toBe('center');
       });
 
       it('should not allow filtering', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.allowFiltering).toBe(false);
       });
 
       it('should not allow sorting', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.allowSorting).toBe(false);
       });
 
       it('should not allow resizing', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.allowResizing).toBe(false);
       });
 
       it('should not allow reordering', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.allowReordering).toBe(false);
       });
 
       it('should have width 140', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.width).toBe(140);
       });
 
       it('should have cssClass contains-takeoffs-column', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+        const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
         expect(col.cssClass).toBe('contains-takeoffs-column');
       });
 
       describe('calculateCellValue', () => {
         it('should return checkmark when containsTakeoffs is true', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+          const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
           expect(col.calculateCellValue!({ containsTakeoffs: true })).toBe('✓');
         });
 
         it('should return empty string when containsTakeoffs is false', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+          const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
           expect(col.calculateCellValue!({ containsTakeoffs: false })).toBe('');
         });
 
         it('should return empty string when containsTakeoffs is undefined', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+          const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
           expect(col.calculateCellValue!({ containsTakeoffs: undefined })).toBe('');
         });
 
         it('should return empty string when containsTakeoffs is a truthy non-boolean value', () => {
-          const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'containsTakeoffs')!;
+          const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
           expect(col.calculateCellValue!({ containsTakeoffs: 1 })).toBe('');
         });
@@ -421,7 +530,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
     describe('column order', () => {
       it('should return columns in order: selection, tagName, allocatedPercentage, allocatedCost, containsTakeoffs', () => {
-        const columns = service.getColumns(selectedCostAllocations);
+        const columns = service.getColumns(mockCostAllocations);
         const dataFields = columns.map((c) => c.dataField ?? c.type);
 
         expect(dataFields).toEqual([
@@ -439,7 +548,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
     it('should subscribe to currencySymbol$ on construction', () => {
       currencySymbol$.next('£');
 
-      const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
 
       expect(col.caption).toBe('£');
     });
@@ -448,7 +557,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       currencySymbol$.next('$');
       currencySymbol$.next('¥');
 
-      const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
+      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
 
       expect(col.caption).toBe('¥');
     });
@@ -598,7 +707,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       });
 
       it('should accept when selectedCostAllocations is empty', () => {
-        const col = service.getColumns(selectedCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
+        const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedPercentage')!;
         const customRule = col.validationRules![1] as any;
 
         const result = customRule.validationCallback({ value: 200, data: baseWbsAlloc });
@@ -655,8 +764,8 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       });
     });
 
-    describe('allocatedCost custom rule', () => {
-      it('should reject when single-cost $ edit would exceed 100%', () => {
+    describe('allocatedCost custom rule (total allocation - HON-35658)', () => {
+      it('should reject when single-cost $ edit would exceed total cost', () => {
         const allocation = {
           id: 'ca-1',
           cost: 1000,
@@ -669,14 +778,14 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
 
         const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
-        const customRule = col.validationRules![0] as any;
+        const customRule = col.validationRules![1] as any;
 
         const result = customRule.validationCallback({ value: 500, data: baseWbsAlloc });
 
         expect(result).toBe(false);
       });
 
-      it('should accept when single-cost $ edit keeps total at or below 100%', () => {
+      it('should accept when single-cost $ edit keeps total at or below cost', () => {
         const allocation = {
           id: 'ca-1',
           cost: 1000,
@@ -689,7 +798,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
 
         const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
-        const customRule = col.validationRules![0] as any;
+        const customRule = col.validationRules![1] as any;
 
         const result = customRule.validationCallback({ value: 400, data: baseWbsAlloc });
 
@@ -713,7 +822,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         mockCloseoutFacade.costAllocations.mockReturnValue([resolvedAllocation]);
 
         const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
-        const customRule = col.validationRules![0] as any;
+        const customRule = col.validationRules![1] as any;
 
         const result = customRule.validationCallback({ value: 500, data: baseWbsAlloc });
 
@@ -731,7 +840,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
 
         const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
-        const customRule = col.validationRules![0] as any;
+        const customRule = col.validationRules![1] as any;
 
         const result = customRule.validationCallback({ value: 500, data: baseWbsAlloc });
 
@@ -751,7 +860,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         mockCloseoutFacade.costAllocations.mockReturnValue([]);
 
         const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
-        const customRule = col.validationRules![0] as any;
+        const customRule = col.validationRules![1] as any;
 
         const result = customRule.validationCallback({ value: 500, data: baseWbsAlloc });
 
@@ -765,7 +874,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         const selectedSignal = signal([alloc1, alloc2]);
 
         const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
-        const customRule = col.validationRules![0] as any;
+        const customRule = col.validationRules![1] as any;
 
         const result = customRule.validationCallback({ value: 9999, data: baseWbsAlloc });
 

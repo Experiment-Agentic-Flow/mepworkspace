@@ -158,6 +158,28 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('loadAssembly$', () => {
+    it('should load specialized details from the selected provider key', () => {
+      const expectedProvider = {
+        providerKey: 'specialized-provider',
+        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.loadAssembly$.subscribe();
+
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'specialized-provider',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Specialized,
+        })
+      );
+
+      expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1');
+    });
+
     [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should load additional content details from the correct provider when an assembly has been selected for takeoff', () => {
         const expectedProvider = {
@@ -1139,5 +1161,127 @@ describe('AssemblyTakeoffEffects', () => {
         expect(mockToastService.error).not.toHaveBeenCalled();
       });
     });
+  });
+
+  describe('calculatePreviewItemsPriceLabor$', () => {
+    function setupPreviewMockState(mockTestDataState?: Partial<AssemblyTakeoffState>) {
+      const assemblyState = {
+        previewItems: [{}],
+        assemblyCategory: AssemblyCategory.Assembly,
+        ...(mockTestDataState || {}),
+      } as AssemblyTakeoffState;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, assemblyState);
+      return assemblyState;
+    }
+
+    it('should calculate price and labor using the preview items in state', fakeAsync(() => {
+      setupPreviewMockState({
+        previewItems: <any>[{ assemblyItemId: 'preview-1' }],
+        assemblyCount: 3,
+        assemblyLength: 7.5,
+      });
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(of({} as AssemblyPriceLabor));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.calculatePreviewItemsPriceLabor$.subscribe();
+
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(100);
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(7.5, 3, <any>[
+        { assemblyItemId: 'preview-1' },
+      ]);
+    }));
+
+    it('should dispatch previewPriceAndLaborCalculated with the calculated totals', fakeAsync(() => {
+      setupPreviewMockState();
+      jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
+        of(<AssemblyPriceLabor>{
+          unitPrice: 0,
+          totalPrice: 50,
+          unitLabor: 0,
+          totalLabor: 25,
+        })
+      );
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.calculatePreviewItemsPriceLabor$.subscribe((action) => emits.push(action));
+
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(100);
+
+      expect(emits[0]).toEqual(
+        AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 50, totalLabor: 25 })
+      );
+    }));
+
+    it('should dispatch previewPriceAndLaborCalculationFailure when an error occurs', fakeAsync(() => {
+      setupPreviewMockState();
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(throwError('calc error'));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.calculatePreviewItemsPriceLabor$.subscribe((action) => emits.push(action));
+
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(100);
+
+      expect(emits[0]).toEqual(AssemblyAction.previewPriceAndLaborCalculationFailure());
+    }));
+
+    it('should NOT calculate when there are no preview items', fakeAsync(() => {
+      setupPreviewMockState({ previewItems: [] });
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(of({} as AssemblyPriceLabor));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.calculatePreviewItemsPriceLabor$.subscribe();
+
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(100);
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+    }));
+
+    it('should NOT calculate when assembly category is Designation', fakeAsync(() => {
+      setupPreviewMockState({ assemblyCategory: AssemblyCategory.Designation });
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(of({} as AssemblyPriceLabor));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.calculatePreviewItemsPriceLabor$.subscribe();
+
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(100);
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+    }));
+
+    it('should throttle when multiple assemblyItemsAddedToPreview actions are received in quick succession', fakeAsync(() => {
+      setupPreviewMockState();
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(of({} as AssemblyPriceLabor));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.calculatePreviewItemsPriceLabor$.subscribe((action) => emits.push(action));
+
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(50);
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(50);
+      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      tick(100);
+
+      expect(emits.length).toEqual(1);
+    }));
   });
 });
