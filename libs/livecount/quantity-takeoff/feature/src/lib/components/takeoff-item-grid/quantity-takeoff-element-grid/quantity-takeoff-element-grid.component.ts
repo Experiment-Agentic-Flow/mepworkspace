@@ -62,7 +62,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
 
   private doNotTriggerSelectionChange = signal(false);
   private isGridInitialized = signal(false);
-  private isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
+  private isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,

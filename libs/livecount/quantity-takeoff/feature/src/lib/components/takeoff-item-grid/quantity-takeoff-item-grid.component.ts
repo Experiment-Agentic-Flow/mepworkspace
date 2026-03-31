@@ -120,7 +120,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
-  readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
+  readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
   readonly isAddTakeoffWorkflowActive = signal(false);
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
