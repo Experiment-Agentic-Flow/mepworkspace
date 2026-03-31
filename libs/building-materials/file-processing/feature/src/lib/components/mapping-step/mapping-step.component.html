@@ -14,12 +14,34 @@
         [minWidth]="280"
       ></dxi-column>
 
-      <dxi-column dataField="targetFields" caption="EDMS Target Field" cellTemplate="targetFieldsCellTemplate">
+      <dxi-column
+        dataField="targetFields"
+        caption="EDMS Target Field"
+        cellTemplate="targetFieldsCellTemplate"
+        [minWidth]="600"
+      >
       </dxi-column>
 
-      <dxi-column caption="Status" [calculateCellValue]="getStatus"></dxi-column>
+      <dxi-column caption="Status" cellTemplate="statusCellTemplate" [calculateCellValue]="getStatus"></dxi-column>
 
       <dxi-column dataField="source" caption="Mapped by" cellTemplate="sourceCellTemplate"></dxi-column>
+
+      <div *dxTemplate="let cell of 'statusCellTemplate'" class="d-flex align-items-center">
+        <div [class]="'status-chip status-chip--' + cell.value?.toLowerCase()">
+          @switch (cell.value) {
+            @case (mappingStepStatus.Mapped) {
+              <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+            }
+            @case (mappingStepStatus.Unmapped) {
+              <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
+            }
+            @case (mappingStepStatus.Ignored) {
+              <span class="status-chip-ignore-icon"></span>
+            }
+          }
+          <span>{{ cell.value }}</span>
+        </div>
+      </div>
 
       <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'">
         <div class="source-field-cell">
@@ -36,14 +58,32 @@
         <div class="target-field-cell">
           <dx-tag-box
             class="target-multiselect"
-            [value]="cellData.data.targetFields"
-            [items]="cellData.data.suggestedTargetFields"
-            displayExpr="name"
-            valueExpr="name"
-            [showSelectionControls]="true"
+            placeholder="Select target field"
+            groupTemplate="customGroupTemplate"
+            itemTemplate="customItemTemplate"
             tagTemplate="customTagTemplate"
+            [value]="cellData.data.targetFields"
+            [items]="mockedTargetFields"
+            [showSelectionControls]="false"
+            [multiline]="false"
+            [showDropDownButton]="true"
+            [grouped]="true"
+            (onValueChanged)="onTargetFieldsChanged(cellData.rowIndex, $event.value)"
           >
-            <div *dxTemplate="let tag of 'customTagTemplate'" class="d-flex flex-row">
+            <div *dxTemplate="let group of 'customGroupTemplate'">
+              @if (group.key) {
+                <span class="tag-box-group-label">{{ group.key }}</span>
+              }
+            </div>
+
+            <div *dxTemplate="let item of 'customItemTemplate'" class="tag-box-item">
+              @if (item === IGNORE_FIELD) {
+                <span class="ignore-field-icon"></span>
+              }
+              <span>{{ item }}</span>
+            </div>
+
+            <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
               <span>{{ tag?.name ?? tag }}</span>
               <modus-wc-icon
                 class="tag-close-icon"

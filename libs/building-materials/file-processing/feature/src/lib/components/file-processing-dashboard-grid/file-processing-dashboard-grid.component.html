@@ -139,8 +139,8 @@
         color="tertiary"
         custom-class="open-btn"
         size="sm"
-        [attr.disabled]="isOpenDisabled(cell.data)"
-        (click)="openStep(cell.data.fileId)"
+        [disabled]="isOpenDisabled(cell.data)"
+        (click)="openStep(cell.data)"
       >
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >
