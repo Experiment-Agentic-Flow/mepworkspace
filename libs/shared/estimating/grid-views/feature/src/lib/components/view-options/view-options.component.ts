@@ -80,7 +80,6 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         filter((view) => !view.isDefaultView)
       )
       .subscribe((createdView) => {
-        this.gridViewsFacade.setGridEdited(false);
         const message = this.translocoService.translate('gridViewsFeature.createView.successMessage', {
           viewName: createdView.name,
         });
@@ -98,6 +97,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     } else if (event.itemData.id === this.optionsIds.discardChanges) {
       this.showDiscardConfirmationPopup();
     } else if (event.itemData.id === this.optionsIds.saveChanges) {
+     
       this.saveViewChanges.emit();
     } else if (event.itemData.id === this.optionsIds.deleteView) {
       this.showDeleteViewConfirmationPopup();

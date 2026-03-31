@@ -1,4 +1,5 @@
 import { Injectable, Signal, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { select, Store } from '@ngrx/store';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
@@ -12,7 +13,9 @@ export class GridViewsFacade {
   isPopupVisible$ = this.store.select(GridViewsSelectors.isPopupVisible);
   views$ = this.store.select(GridViewsSelectors.getViews);
   selectedView$ = this.store.select(GridViewsSelectors.getSelectedView);
+  readonly selectedView = toSignal(this.selectedView$, { initialValue: null as View | null });
   isGridViewUpdated$ = this.store.select(GridViewsSelectors.isGridViewUpdated);
+  readonly isGridViewUpdated = toSignal(this.isGridViewUpdated$, { initialValue: false });
   isApplicationSettingsGroupExists$ = this.store.select(GridViewsSelectors.getIsApplicationSettingsGroupExists);
   saveMepGridViewSuccessEvent$ = this.actions$.pipe(
     ofType(GridViewsActions.saveMepGridViewSuccess),
