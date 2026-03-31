@@ -34,7 +34,7 @@ export class BulkEditEffects {
        * Remark: switchMap is the opposite of exhaustMap
        */
       switchMap((action) =>
-        this.bulkEditService.getBulkCables(action.projectId).pipe(
+        this.bulkEditService.getBulkCables(action.projectId, action.cableIds).pipe(
           map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
           catchError((error) => of(BulkEditActions.getBulkCablesFailure({ error })))
         )
