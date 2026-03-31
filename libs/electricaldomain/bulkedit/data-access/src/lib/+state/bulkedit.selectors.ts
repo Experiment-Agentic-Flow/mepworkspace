@@ -24,3 +24,14 @@ export const selectBulkCablesError = createSelector(selectBulkEditState, (state:
 export const selectRowOptions = createSelector(selectBulkEditState, (state: BulkEditState) => state.rowOptions);
 export const selectRowOptionsForCable = (cableId: string) =>
   createSelector(selectRowOptions, (rowOptions) => rowOptions[cableId] ?? null);
+
+export const selectBatchUpdating = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdating);
+
+// Batch apply selectors
+export const selectBatchApplying = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplying);
+export const selectBatchApplyError = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyError);
+export const selectBatchApplyResponse = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyResponse);
+export const selectModifiedCableIds = createSelector(
+  selectBulkEditState,
+  (state: BulkEditState) => state.modifiedCableIds
+);

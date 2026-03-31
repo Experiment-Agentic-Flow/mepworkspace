@@ -416,7 +416,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
         rows = rows.filter(row => ! ViewRow.isDummyRow(row));
         if (rows.length) {
             try {
-              this.clipboard.startClipboardChange();
+              this.clipboard.startClipboardChange(TotalsPageItem.typeId);
               rows.forEach((row,index) => {
                   // don't copy any grouping rows
                   let copyThisRow = ! ((row instanceof ViewGroupRow) || (row instanceof ViewGroupEndRow));
@@ -459,7 +459,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
         clipboard.clear();
         if (cells.length) {
           try {
-            this.clipboard.startClipboardChange();
+            this.clipboard.startClipboardChange(TotalsPageItem.typeId);
 
             cells.forEach(cell => {
                 const row = viewState.getRowAtIndex(cell.rowIndex);

@@ -1,4 +1,4 @@
-@LcProjects @ignore
+@LcProjects
 Feature: LiveCount Projects
 
 @LcProjects

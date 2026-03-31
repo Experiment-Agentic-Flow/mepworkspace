@@ -1,30 +1,78 @@
-<div class="ai-symbols-library-container">
-  <div class="ai-symbols-library">
-    @for (category of aiSymbolsByCategory; track $index) {
-      <div class="ai-symbol-category">
-        <h3 class="ai-symbol-category-header">{{ category.categoryLabel }}</h3>
+<div class="ai-symbols-library-container" *transloco="let t; read: 'settings.symbolsLibrary'">
+  <div class="ai-symbols-library-left-panel">
+    <div class="ai-symbols-library">
+      @for (category of aiSymbolsByCategory; track category.category) {
+        <div class="ai-symbol-category">
+          <h3 class="ai-symbol-category-header">{{ category.categoryLabel }}</h3>
 
-        <div class="ai-symbols-list">
-          @for (aiSymbolsByName of category.symbolsByName; track $index) {
-            <div class="ai-symbol-row" [class.is-checked]="aiSymbolsByName.checked">
-              <div class="ai-symbol-cell ai-symbol-cell-check">
-                <input
-                  type="checkbox"
-                  [checked]="aiSymbolsByName.checked"
-                  (change)="aiSymbolsByName.checked = !aiSymbolsByName.checked"
-                />
-              </div>
+          <div class="ai-symbols-list">
+            @for (aiSymbolsByName of category.symbolsByName; track $index) {
+              <div
+                class="ai-symbol-row"
+                [class.is-checked]="aiSymbolsByName.checked"
+                [class.is-editing-row]="selectedSymbolByName === aiSymbolsByName"
+              >
+                <div class="ai-symbol-cell ai-symbol-cell-check">
+                  <input
+                    type="checkbox"
+                    [checked]="aiSymbolsByName.checked"
+                    (change)="aiSymbolsByName.checked = !aiSymbolsByName.checked"
+                  />
+                </div>
 
-              <div class="ai-symbol-cell ai-symbol-cell-icon">
-                <img [src]="aiSymbolsByName.symbols[0]?.iconUrl" alt="" class="ai-symbol-icon" />
-              </div>
+                <div class="ai-symbol-cell ai-symbol-cell-icon">
+                  <img [src]="aiSymbolsByName.symbols[0]?.iconUrl" alt="" class="ai-symbol-icon" />
+                </div>
 
-              <div class="ai-symbol-cell ai-symbol-cell-name">
-                <div class="ai-symbol-name">{{ aiSymbolsByName.name }}</div>
+                <div class="ai-symbol-cell ai-symbol-cell-name">
+                  <div class="ai-symbol-name-row">
+                    <div class="ai-symbol-name">{{ aiSymbolsByName.name }}</div>
+                    @if (selectedSymbolByName !== aiSymbolsByName) {
+                      @if (!selectedSymbolByName) {
+                        <span class="edit-symbols-btn" (click)="startEditing(aiSymbolsByName)">
+                          {{ t('editSymbols') }}
+                        </span>
+                      }
+                    } @else {
+                      <span class="editing-state-label">{{ t('editing') }}</span>
+                    }
+                  </div>
+                </div>
               </div>
-            </div>
-          }
+            }
+          </div>
         </div>
+      }
+    </div>
+  </div>
+
+  <div class="ai-symbols-library-right-panel">
+    @if (selectedSymbolByName) {
+      <div class="editing-panel-header">
+        <div class="editing-panel-heading">
+          <h5 class="editing-panel-title">{{ selectedSymbolByName.name }}</h5>
+          <div class="divider"></div>
+          <h6 class="editing-panel-count">{{ selectedSymbolByName.symbols.length }} {{ t('symbols') }}</h6>
+        </div>
+
+        <div class="editing-panel-actions">
+          <button class="theme-button-outline" (click)="cancelEditing()">{{ t('cancel') }}</button>
+          <button class="theme-button-primary" [disabled]="!hasSymbolsChanges()" (click)="saveChanges()">
+            {{ t('saveChanges') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="editing-panel-symbols-grid">
+        @for (symbol of selectedSymbolByName.symbols; track symbol.id) {
+          <div
+            class="editing-panel-symbol-card"
+            [class.is-modified]="changedSymbolIds().has(symbol.id)"
+            (click)="toggleSymbolChange(symbol.id)"
+          >
+            <img [src]="symbol.iconUrl" alt="" class="editing-panel-symbol-icon" />
+          </div>
+        }
       </div>
     }
   </div>

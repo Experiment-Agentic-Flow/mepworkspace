@@ -1,8 +1,5 @@
-import { ViewColumn } from '../view/view-column';
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
-import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ViewState } from './view-state';
-import { ViewColumnInfo } from "./view-info";
 import { TestBed } from '@angular/core/testing';
 import { ViewRow } from './view-row';
 import {
@@ -12,8 +9,13 @@ import {
     CellRangeEventArgs,
     FormatItemEventArgs,
     FlexGrid,
-    RowColCollection
+    RowCollection,
+    ColumnCollection,
+    Column
   } from '@mescius/wijmo.grid';
+import { ViewColumn } from "./view-column";
+import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { ViewColumnInfo } from "./view-info";
 
   class FlexGridMock {
     private __handlers: { [name: string]: (s: any, e: any) => void } = {};
@@ -42,19 +44,19 @@ import {
     }
 
     // Properties
-    public rows = [] as RowColCollection;
+    public rows = [] as RowCollection;
+    public columns = [] as ColumnCollection;
 
     constructor() {
-      this.rows = [] as RowColCollection;
+      this.rows = [] as RowCollection;
       this.rows.beginUpdate = function() {};
       this.rows.endUpdate = function() {};
-    }
 
-    public columns = {
-      forEach: (callback) => {},
-      length: 0
-    };
-  
+      this.columns = [] as ColumnCollection;
+      this.columns.beginUpdate = function() {};
+      this.columns.endUpdate = function() {};
+    }
+ 
     public selectedRanges: CellRange[] = [];
     public selectedItems: any[] = [];
     public collectionView = {
@@ -151,18 +153,10 @@ describe('FlexGridUpdatableWrapper', () => {
         flexGridUpdatableWrapper.setFrozenColumns(1);
         expect(flexGridUpdatableWrapper.getFrozenColumns()).toEqual(0);
 
-        flexGridUpdatableWrapper.updateColumns([]);
-        expect(flexGridUpdatableWrapper.columns.length).toBe(0);
-        expect(flexGridUpdatableWrapper.wijmoColumns.length).toBe(0);
-
         flexGridUpdatableWrapper.removeRowsByIndexes(undefined);
         flexGridUpdatableWrapper.updateFooterRow(undefined);
         flexGridUpdatableWrapper.invalidate(true);
         flexGridUpdatableWrapper.updateRows(undefined);
-
-        flexGridUpdatableWrapper.updateColumns([column]);
-        expect(flexGridUpdatableWrapper.columns.length).toBe(1);
-        expect(flexGridUpdatableWrapper.wijmoColumns.length).toBe(1);
 
         column.label = undefined;
         FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
@@ -436,4 +430,67 @@ describe('FlexGridUpdatableWrapper', () => {
             expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(3);
         });      
     });
+
+    describe('updateColumns',()=> {
+        const viewState = new ViewState();      
+        const flexGridMock = new FlexGridMock();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+
+        beforeEach(() => {
+            jest.clearAllMocks();
+
+            const wjColDesc = new Column();
+            const wjColQty = new Column();
+            const wjColUnit = new Column();
+
+            wjColDesc.name = 'desc';
+            wjColDesc.header = 'Description';
+            wjColDesc.width = 100;            
+            wjColDesc.align = 'left';
+            
+            wjColQty.name = 'qty';
+            wjColQty.header = 'Quantity';
+            wjColQty.width = 8;
+            wjColQty.align = 'right';
+            
+            wjColUnit.name = 'unit';
+            wjColUnit.header = 'Unit';
+            wjColUnit.width = 5;
+            wjColUnit.align = 'center';
+            
+            flexGridMock.columns.push(wjColDesc);
+            flexGridMock.columns.push(wjColQty);
+            flexGridMock.columns.push(wjColUnit);
+          });
+
+        it('should updateColumns', () => {
+            const spyBU = jest.spyOn(flexGridMock.columns, 'beginUpdate');
+            const spyEU = jest.spyOn(flexGridMock.columns, 'endUpdate');
+            // not all in expected order
+            const columns: ViewColumnInfo[] = [ 
+              new ViewColumnInfo('desc', 'New Description', DataType.String, 200, 'left'), 
+              new ViewColumnInfo('unit', 'New Unit', DataType.String, 10, 'left'), 
+              new ViewColumnInfo('qty', 'New Quantity', DataType.Number, 16, 'right') 
+            ];
+            
+            columns[0].hidden = true;
+
+            flexGridUpdatableWrapper.updateColumns(columns);
+
+            expect(spyBU).toHaveBeenCalledTimes(1);
+            expect(spyEU).toHaveBeenCalledTimes(1);
+
+            expect(flexGridMock.columns[0].header).toBe('New Description');
+            expect(flexGridMock.columns[1].header).toBe('New Quantity');
+            expect(flexGridMock.columns[2].header).toBe('New Unit');
+
+            expect(flexGridMock.columns[0].width).toBe(200);
+            expect(flexGridMock.columns[1].width).toBe(16);
+            expect(flexGridMock.columns[2].width).toBe(10);
+
+            expect(flexGridMock.columns[2].align).toBe('left');
+
+            expect(flexGridMock.columns[0].visible).toBe(false);
+        });
+    });    
 });

@@ -66,6 +66,35 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.annotationGroupId).toEqual('123456');
     });
 
+    it('should set the assembly parallel runs when assembly loaded', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.assemblyLoaded({
+          assembly: {
+            assemblyType: AssemblyType.LengthAndCount,
+            items: <any>[],
+            parallelRuns: 4,
+          } as Assembly,
+        })
+      );
+
+      expect(result.assemblyParallelRuns).toEqual(4);
+    });
+
+    it('should default the assembly parallel runs to 1 when not provided', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.assemblyLoaded({
+          assembly: {
+            assemblyType: AssemblyType.LengthAndCount,
+            items: <any>[],
+          } as Assembly,
+        })
+      );
+
+      expect(result.assemblyParallelRuns).toEqual(1);
+    });
+
     [AssemblyCategory.Assembly, AssemblyCategory.Designation].forEach((assemblyCategory) => {
       it(`should set assembly category as '${assemblyCategory}'  when assembly loaded`, () => {
         const result = assemblyTakeoffReducer(
@@ -443,6 +472,31 @@ describe('AssemblyTakeoffReducer ', () => {
     });
   });
 
+  describe('assemblyParallelRunsChanged', () => {
+    it('should set assembly items totalQuantity based on parallel runs', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCount: 2,
+        assemblyLength: 3,
+        assemblyParallelRuns: 1,
+        assemblyItems: [
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 2, frequency: 1 },
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 3 },
+          <AssemblyItem>{ calculationBase: CalculationBaseType.Absolute, quantity: 4, frequency: 2 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyParallelRunsChanged({ parallelRuns: 4 }));
+
+      expect(result.assemblyParallelRuns).toEqual(4);
+      expect(result.assemblyItems).toEqual([
+        <AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 2, totalQuantity: 16, frequency: 1 },
+        <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 3, totalQuantity: 12, frequency: 3 },
+        <AssemblyItem>{ calculationBase: CalculationBaseType.Absolute, quantity: 4, totalQuantity: 8, frequency: 2 },
+      ]);
+    });
+  });
+
   describe('assemblyItemHowManyChanged', () => {
     it('should update matching assembly count items when how many (count) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {
@@ -661,13 +715,19 @@ describe('AssemblyTakeoffReducer ', () => {
 
   describe('assemblySelectedForEdit', () => {
     it('should set isExistingAssembly to true', () => {
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: {} } as any));
+      const result = assemblyTakeoffReducer(
+        state,
+        SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: {} } as any)
+      );
 
       expect(result.isExistingAssembly).toBe(true);
     });
 
     it('should set the contentCatalog', () => {
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { catalog: Catalog.Assemblies } } as any));
+      const result = assemblyTakeoffReducer(
+        state,
+        SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { catalog: Catalog.Assemblies } } as any)
+      );
 
       expect(result.contentCatalog).toBe(Catalog.Assemblies);
     });
@@ -2465,6 +2525,107 @@ describe('AssemblyTakeoffReducer ', () => {
           deletedComponentIds: [],
         });
       });
+    });
+  });
+
+  describe('specializedAssemblyDescriptionChanged', () => {
+    it('should set the specializedAssemblyDescription on the state', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.specializedAssemblyDescriptionChanged({ description: 'My description' })
+      );
+
+      expect(result.specializedAssemblyDescription).toBe('My description');
+    });
+  });
+
+  [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testAction) => {
+    describe(`${testAction.type} preview state reset`, () => {
+      it('should reset previewItems to an empty array', () => {
+        const testState: AssemblyTakeoffState = {
+          ...state,
+          previewItems: [<any>{ assemblyItemId: 'item-1' }],
+        };
+
+        const result = assemblyTakeoffReducer(
+          testState,
+          testAction({ catalog: 'test-catalog', itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
+        );
+
+        expect(result.previewItems).toEqual([]);
+      });
+
+      it('should reset previewTotalPrice to 0', () => {
+        const testState: AssemblyTakeoffState = { ...state, previewTotalPrice: 99.99 };
+
+        const result = assemblyTakeoffReducer(
+          testState,
+          testAction({ catalog: 'test-catalog', itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
+        );
+
+        expect(result.previewTotalPrice).toBe(0);
+      });
+
+      it('should reset previewTotalLabor to 0', () => {
+        const testState: AssemblyTakeoffState = { ...state, previewTotalLabor: 5.5 };
+
+        const result = assemblyTakeoffReducer(
+          testState,
+          testAction({ catalog: 'test-catalog', itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
+        );
+
+        expect(result.previewTotalLabor).toBe(0);
+      });
+    });
+  });
+
+  describe('assemblyItemsAddedToPreview', () => {
+    it('should append the current assemblyItems to previewItems', () => {
+      const existing = [<AssemblyItem>{ assemblyItemId: 'prev-1', itemDescription: 'prev', quantity: 1, frequency: 1, totalQuantity: 1 }];
+      const current = [<AssemblyItem>{ assemblyItemId: 'item-1', itemDescription: 'current', quantity: 2, frequency: 1, totalQuantity: 2 }];
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        previewItems: existing,
+        assemblyItems: current,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyItemsAddedToPreview());
+
+      expect(result.previewItems).toHaveLength(2);
+      expect(result.previewItems[0].assemblyItemId).toBe('prev-1');
+      expect(result.previewItems[1].assemblyItemId).toBe('item-1');
+    });
+
+    it('should result in an empty previewItems when there are no assemblyItems', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        previewItems: [],
+        assemblyItems: [],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyItemsAddedToPreview());
+
+      expect(result.previewItems).toEqual([]);
+    });
+  });
+
+  describe('previewPriceAndLaborCalculated', () => {
+    it('should set the previewTotalPrice on the state', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 123.45, totalLabor: 6.78 })
+      );
+
+      expect(result.previewTotalPrice).toBe(123.45);
+    });
+
+    it('should set the previewTotalLabor on the state', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 0, totalLabor: 9.99 })
+      );
+
+      expect(result.previewTotalLabor).toBe(9.99);
     });
   });
 });

@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -82,6 +82,7 @@ export interface BulkEditGridOptions {
   allowColumnReordering?: boolean;
   allowColumnFiltering?: boolean;
   allowColumnSorting?: boolean;
+  columnMinWidth?: number;
   columnAutoWidth?: boolean;
   wordWrapEnabled?: boolean;
   height?: string | number;
@@ -116,6 +117,7 @@ export interface BulkEditGridOptions {
   onCellValueChanged?: (event: any) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
+  onRowClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
   onRowUpdated?: (event: RowUpdatedEvent) => void;
   onSelectionChanged?: (event: SelectionChangedEvent) => void;
@@ -177,6 +179,7 @@ export interface DisplayableEarthFaultDisconnectionTime {
 export interface DisplayableCableNeutral {
   reducedNeutralDisplayName?: string;
   reducedNeutralSizeIdDisplayName?: string;
+  available?: boolean;
 }
 
 export interface DisplayableGroupedCablesSettings {
@@ -194,7 +197,7 @@ export interface DisplayableCpc {
  */
 export interface BulkEditCableRowOptions {
   cableId: string;
-  stateHash: string;
+  stateHash: string | null;
   options: CableOptions | null;
   loading: boolean;
   error?: string | null;
@@ -220,6 +223,7 @@ export interface ViewCablePatch {
   conduitTrunkingMaterial?: number | null;
   cableLength?: { length?: number | null } | null;
   cableThermalSettings?: { temperature?: number | null } | null;
+  cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -242,4 +246,25 @@ export interface BatchUpdateCableResult {
 export interface BatchUpdateCablesResponse {
   results: BatchUpdateCableResult[];
   activeCableOptions: CableOptions | null;
+}
+
+// Response from POST cable/batchapply/{projectId}
+export interface ApplyResponseForMultipleCables {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+  
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by cable ID.
+  warningsByCableId: { [cableId: string]: string[] };
+
+  // Errors keyed by cable ID.
+  errorsByCableId: { [cableId: string]: string[] };
+
+  // Cable IDs that were successfully updated.
+  updatedCableIds: string[];
+
+  // Cable IDs that failed to update.
+  failedCableIds: string[];
 }
