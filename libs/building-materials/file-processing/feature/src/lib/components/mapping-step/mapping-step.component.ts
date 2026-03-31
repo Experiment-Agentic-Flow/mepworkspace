@@ -1,6 +1,10 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { MAPPING_STEP_SOURCE_ICON, MappingSource } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  MAPPING_STEP_SOURCE_ICON,
+  MappingSource,
+  MappingStepStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 
 @Component({
   selector: 'mep-mapping-step',
@@ -12,12 +16,20 @@ import { MAPPING_STEP_SOURCE_ICON, MappingSource } from '@hcworkspace/building-m
 export class MappingStepComponent {
   readonly mappingSource = MappingSource;
   readonly MAPPING_STEP_SOURCE_ICON = MAPPING_STEP_SOURCE_ICON;
+  readonly mappingStepStatus = MappingStepStatus;
+  readonly IGNORE_FIELD = 'Ignore field';
+
+  mockedTargetFields = [
+    { key: '', items: ['Ignore field'] },
+    { key: 'Suggested', items: ['SuggestedField1', 'SuggestedField2'] },
+    { key: '', items: ['TargetField1', 'TargetField2', 'TargetField3'] },
+  ];
 
   gridStore = [
     {
       sourceField: 'Field1',
       sampleValues: ['Value1', 'Value2', 'Value3'],
-      targetFields: ['TargetField1', 'TargetField2', 'TargetField3'],
+      targetFields: [],
       ignored: false,
       source: MappingSource.Manual,
       suggestedTargetFields: [
@@ -44,7 +56,7 @@ export class MappingStepComponent {
       sourceField: 'Field3',
       sampleValues: ['Value1', 'Value2', 'Value3'],
       targetFields: ['TargetField1', 'TargetField2', 'TargetField3'],
-      ignored: true,
+      ignored: false,
       source: MappingSource.Dictionary,
       suggestedTargetFields: [
         {
@@ -55,10 +67,19 @@ export class MappingStepComponent {
     },
   ];
 
-  getStatus = (rowData: { ignored: boolean }): string => (rowData.ignored ? 'Ignored' : 'Active');
+  getStatus = (rowData: { ignored: boolean; targetFields: string[] }): string => {
+    if (rowData.ignored || rowData.targetFields?.includes(this.IGNORE_FIELD)) {
+      return MappingStepStatus.Ignored;
+    }
+    return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;
+  };
 
   removeTag(rowData: { targetFields: string[] }, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
     rowData.targetFields = rowData.targetFields.filter((f) => f !== tagValue);
+  }
+
+  onTargetFieldsChanged(rowIndex: number, value: string[]): void {
+    this.gridStore[rowIndex].targetFields = value;
   }
 }
