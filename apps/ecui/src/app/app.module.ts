@@ -89,6 +89,7 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -295,6 +296,7 @@ const env = browserWindow['__environment'] || {};
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
     SharedDrawingsDataAccessModule,
+    SharedEstimatesIndustriesDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
