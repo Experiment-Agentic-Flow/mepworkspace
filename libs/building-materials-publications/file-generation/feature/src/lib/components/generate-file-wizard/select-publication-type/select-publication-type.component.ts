@@ -39,7 +39,9 @@ export class SelectPublicationTypeComponent implements OnInit {
 
     this.fileGenerationFacade.publicationTypes$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((types) => {
       if (types) {
-        this.publicationTypes.set([this.customPublicationType, ...types]);
+        if (types?.length > 0) {
+          this.publicationTypes.set([this.customPublicationType, ...types]);
+        }
         this.loading.set(false);
       }
     });
