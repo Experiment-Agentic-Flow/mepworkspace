@@ -4,13 +4,13 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable } from '@hcworkspace/electricaldomain/bulkedit/data-access'
+import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access'
 import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -23,14 +23,18 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly applyService = inject(BulkEditApplyService);
+  private readonly filterProvider = inject(BulkEditFilterProviderService);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
+  isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
+
+  bulkEditFilter: string[] | undefined = undefined;
 
   /**
    * True when any background operation (batch update or batch apply)
@@ -59,6 +63,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
+  }
+
+  constructor() {
+     /**
+     * In order to wire up the filter provider, we need to request the filter and subscribe to the observable which gets updated when the filter is provided.
+     * The BulkEditFilterProviderService handles the logic of whether to actually wait for the filter or not based on the query param, so we can call requestFilter unconditionally here.
+     */
+    this.filterProvider.requestFilter("cable");
+    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+      this.bulkEditFilter = filter?.include as string[] | undefined;
+      // Only when the filter is received we should call the API to get the cables.
+      if (this.projectId && !this.isWaitingForFilterSignal()) {
+        this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
+      }
+     })
   }
 
   /**
@@ -334,15 +353,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const projectId = this.projectId;
-    if (projectId) {
+    if (projectId && !this.isWaitingForFilterSignal()) {
       this.bulkEditFacade.getBulkCables(projectId);
     }
 
     // Register cable-specific apply handler
     this.applyService.register(() => this.applyCableChanges());
   }
-  
-  ngOnDestroy(): void {
+
+   ngOnDestroy(): void {
     this.applyService.unregister();
   }
 
