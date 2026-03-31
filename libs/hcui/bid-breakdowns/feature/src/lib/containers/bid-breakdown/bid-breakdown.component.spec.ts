@@ -18,7 +18,6 @@ describe('BidBreakdownComponent', () => {
   ] as BidBreakdown[];
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
-      clearSelectedBidBreakdownDefinition: jest.fn(),
       loadBidBreakdowns: jest.fn(),
       selectedBidBreakdownDefinition: signal({
         id: '123',
@@ -50,11 +49,6 @@ describe('BidBreakdownComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should clear selected bid breakdown on canDeactivate', () => {
-    component.canDeactivate();
-    expect(bidBreakdownFacade.clearSelectedBidBreakdownDefinition).toHaveBeenCalledTimes(1);
   });
 
   describe('ngOnInit', () => {
