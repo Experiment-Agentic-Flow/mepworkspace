@@ -82,6 +82,7 @@ export interface BulkEditGridOptions {
   allowColumnReordering?: boolean;
   allowColumnFiltering?: boolean;
   allowColumnSorting?: boolean;
+  columnMinWidth?: number;
   columnAutoWidth?: boolean;
   wordWrapEnabled?: boolean;
   height?: string | number;
