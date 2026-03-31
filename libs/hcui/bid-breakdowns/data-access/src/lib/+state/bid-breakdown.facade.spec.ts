@@ -142,16 +142,6 @@ describe('BidBreakdownFacade', () => {
     });
   });
 
-  describe('clearSelectedBidBreakdownDefinition', () => {
-    it('should dispatch clearSelectedBidBreakdownDefinition action', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.clearSelectedBidBreakdownDefinition();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.clearSelectedBidBreakdownDefinition());
-    });
-  });
-
   describe('loadBidBreakdowns', () => {
     it('should dispatch loadBidBreakdowns action with the provided bidBreakdownDefinitionId', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');

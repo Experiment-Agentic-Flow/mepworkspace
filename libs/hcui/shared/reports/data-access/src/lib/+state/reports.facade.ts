@@ -14,6 +14,7 @@ export class ReportsFacade {
   reportId$ = this.store.select(reportsQuery.getReportId);
   embedToken$ = this.store.select(reportsQuery.getEmbedToken);
   refreshTokenSuccess$ = this.actions$.pipe(ofType(ReportsActions.refreshTokenSuccess));
+  createQuotationReportFailure$ = this.actions$.pipe(ofType(ReportsActions.getReportEmbedConfigFailure));
 
   getReportEmbedConfig(endpoint: string): void {
     this.store.dispatch(ReportsActions.getReportEmbedConfig({ endpoint }));

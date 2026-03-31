@@ -784,14 +784,14 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
-    case CloseoutActions.CloseoutActionTypes.PrepareQuotationReport: {
+    case CloseoutActions.CloseoutActionTypes.CaptureQuotationSnapshot: {
       state = {
         ...state,
         quotationReport: { closeoutFinalPricingTotal: state.finalPricing?.footerProjectTotal ?? null },
       };
       break;
     }
-    case CloseoutActions.CloseoutActionTypes.ResetQuotationReport: {
+    case CloseoutActions.CloseoutActionTypes.DiscardQuotationSnapshot: {
       state = {
         ...state,
         quotationReport: { closeoutFinalPricingTotal: null },

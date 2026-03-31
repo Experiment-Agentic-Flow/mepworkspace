@@ -143,13 +143,14 @@ describe('BidBreakdownGridConfig', () => {
       expect(exportButton.disabled).toBe(false);
     });
 
-    it('should translate tooltip text for download BidBreakdown button', () => {
+    it('should configure tooltip text and target selector for download BidBreakdown button', () => {
       jest.spyOn(mockTranslocoService, 'translate').mockReturnValue('Download bid breakdown');
       const gridOptions = service.getGridOptions();
 
       const exportButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'downloadBidBreakdown')!;
       expect(exportButton.tooltipText).toBe('Download bid breakdown');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith(expect.stringContaining('export.downloadTooltip'));
+      expect(exportButton.tooltipTargetSelector).toBe('#downloadBidBreakdownButton');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.export.downloadTooltip');
     });
 
     it('should set htmlTemplateRef on toolbar item when a template is provided', () => {

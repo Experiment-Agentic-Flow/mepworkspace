@@ -18,10 +18,6 @@ export const selectBidBreakdownDefinition = createAction(
   props<{ bidBreakdownDefinition: BidBreakdownDefinition }>()
 );
 
-export const clearSelectedBidBreakdownDefinition = createAction(
-  '[Bid Breakdown] Clear Selected Bid Breakdown Definition'
-);
-
 export const loadBidBreakdowns = createAction(
   '[Bid Breakdown] Load Bid Breakdowns',
   props<{ bidBreakdownDefinitionId: string }>()
