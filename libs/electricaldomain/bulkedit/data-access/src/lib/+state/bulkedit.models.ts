@@ -275,3 +275,9 @@ export interface ApplyResponseForMultipleCables {
   // Cable IDs that failed to update.
   failedCableIds: string[];
 }
+
+// The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
+export interface BulkEditFilter {
+  include? : any;
+  exclude? : any;
+}

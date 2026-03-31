@@ -2538,4 +2538,94 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.specializedAssemblyDescription).toBe('My description');
     });
   });
+
+  [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testAction) => {
+    describe(`${testAction.type} preview state reset`, () => {
+      it('should reset previewItems to an empty array', () => {
+        const testState: AssemblyTakeoffState = {
+          ...state,
+          previewItems: [<any>{ assemblyItemId: 'item-1' }],
+        };
+
+        const result = assemblyTakeoffReducer(
+          testState,
+          testAction({ catalog: 'test-catalog', itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
+        );
+
+        expect(result.previewItems).toEqual([]);
+      });
+
+      it('should reset previewTotalPrice to 0', () => {
+        const testState: AssemblyTakeoffState = { ...state, previewTotalPrice: 99.99 };
+
+        const result = assemblyTakeoffReducer(
+          testState,
+          testAction({ catalog: 'test-catalog', itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
+        );
+
+        expect(result.previewTotalPrice).toBe(0);
+      });
+
+      it('should reset previewTotalLabor to 0', () => {
+        const testState: AssemblyTakeoffState = { ...state, previewTotalLabor: 5.5 };
+
+        const result = assemblyTakeoffReducer(
+          testState,
+          testAction({ catalog: 'test-catalog', itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
+        );
+
+        expect(result.previewTotalLabor).toBe(0);
+      });
+    });
+  });
+
+  describe('assemblyItemsAddedToPreview', () => {
+    it('should append the current assemblyItems to previewItems', () => {
+      const existing = [<AssemblyItem>{ assemblyItemId: 'prev-1', itemDescription: 'prev', quantity: 1, frequency: 1, totalQuantity: 1 }];
+      const current = [<AssemblyItem>{ assemblyItemId: 'item-1', itemDescription: 'current', quantity: 2, frequency: 1, totalQuantity: 2 }];
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        previewItems: existing,
+        assemblyItems: current,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyItemsAddedToPreview());
+
+      expect(result.previewItems).toHaveLength(2);
+      expect(result.previewItems[0].assemblyItemId).toBe('prev-1');
+      expect(result.previewItems[1].assemblyItemId).toBe('item-1');
+    });
+
+    it('should result in an empty previewItems when there are no assemblyItems', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        previewItems: [],
+        assemblyItems: [],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyItemsAddedToPreview());
+
+      expect(result.previewItems).toEqual([]);
+    });
+  });
+
+  describe('previewPriceAndLaborCalculated', () => {
+    it('should set the previewTotalPrice on the state', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 123.45, totalLabor: 6.78 })
+      );
+
+      expect(result.previewTotalPrice).toBe(123.45);
+    });
+
+    it('should set the previewTotalLabor on the state', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 0, totalLabor: 9.99 })
+      );
+
+      expect(result.previewTotalLabor).toBe(9.99);
+    });
+  });
 });
