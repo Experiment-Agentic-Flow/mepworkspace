@@ -2,7 +2,7 @@
   <div class="generate-file-wizard-header">
     <h1 class="generate-file-wizard-title">Generate New File</h1>
     <div class="generate-file-wizard-stepper">
-      <modus-wc-stepper orientation="horizontal" [steps]="stepperConfig()"></modus-wc-stepper>
+      <modus-wc-stepper orientation="horizontal" [steps]="stepperConfig"></modus-wc-stepper>
     </div>
     <div class="generate-file-wizard-actions">
       <modus-wc-button
@@ -44,7 +44,7 @@
       [focusStateEnabled]="false"
       [swipeEnabled]="false"
       [deferRendering]="true"
-      [(selectedIndex)]="currentStepIndex"
+      [selectedIndex]="currentStepIndex"
     >
       <dxi-item>
         <div *dxTemplate>

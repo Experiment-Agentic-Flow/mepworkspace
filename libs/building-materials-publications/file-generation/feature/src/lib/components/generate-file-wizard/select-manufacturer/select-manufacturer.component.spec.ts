@@ -71,6 +71,13 @@ describe('SelectManufacturerComponent', () => {
     expect(component.manufacturers()).toEqual([manufacturer]);
   });
 
+  it('should ignore null manufacturers emission', () => {
+    manufacturersSubject.next(null as unknown as Manufacturer[]);
+
+    expect(component.manufacturers()).toBeNull();
+    expect(component.loading()).toBe(true);
+  });
+
   it('should emit selected manufacturer on grid selection change', () => {
     const emitSpy = jest.spyOn(component.manufacturerSelected, 'emit');
 

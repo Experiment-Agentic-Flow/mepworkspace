@@ -81,6 +81,13 @@ describe('SelectPublicationTypeComponent', () => {
     expect(component.publicationTypes()).toEqual([]);
   });
 
+  it('should ignore null publication types emission', () => {
+    publicationTypesSubject.next(null as unknown as PublicationType[]);
+
+    expect(component.publicationTypes()).toEqual([]);
+    expect(component.loading()).toBe(true);
+  });
+
   it('should build label with short name for regular publication type', () => {
     expect(component.buildRadioButtonLabel(edType)).toBe('ED (Electrical Distributor Price Directory)');
   });
