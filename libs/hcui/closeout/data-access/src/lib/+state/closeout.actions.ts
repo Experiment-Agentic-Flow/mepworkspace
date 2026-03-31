@@ -85,8 +85,8 @@ export enum CloseoutActionTypes {
   MaterialPricingUpdated = '[Closeout]  MaterialPricingUpdated',
   LaborPricingUpdated = '[Closeout] LaborPricingUpdated',
   ResetFinalPricing = '[Closeout] ResetFinalPricing',
-  PrepareQuotationReport = '[Closeout] PrepareQuotationReport',
-  ResetQuotationReport = '[Closeout] ResetQuotationReport',
+  CaptureQuotationSnapshot = '[Closeout] CaptureQuotationSnapshot',
+  DiscardQuotationSnapshot = '[Closeout] DiscardQuotationSnapshot',
   UpdateTotals = '[Closeout] UpdateTotals',
   FinalPricingTotalsUpdated = '[Closeout] FinalPricingTotalsUpdated',
   LoadTotalLabor = '[Closeout] LoadTotalLabor',
@@ -342,12 +342,12 @@ export class ResetFinalPricing implements Action {
   readonly type = CloseoutActionTypes.ResetFinalPricing;
 }
 
-export class PrepareQuotationReport implements Action {
-  readonly type = CloseoutActionTypes.PrepareQuotationReport;
+export class CaptureQuotationSnapshot implements Action {
+  readonly type = CloseoutActionTypes.CaptureQuotationSnapshot;
 }
 
-export class ResetQuotationReport implements Action {
-  readonly type = CloseoutActionTypes.ResetQuotationReport;
+export class DiscardQuotationSnapshot implements Action {
+  readonly type = CloseoutActionTypes.DiscardQuotationSnapshot;
 }
 
 export class UpdateTotals implements Action {
@@ -789,8 +789,8 @@ export type CloseoutAction =
   | UpdateSystemsBreakdownsModel
   | UpdateDrawingsBreakdownsModel
   | ResetFinalPricing
-  | PrepareQuotationReport
-  | ResetQuotationReport
+  | CaptureQuotationSnapshot
+  | DiscardQuotationSnapshot
   | FinalPricingTotalsUpdated
   | UpdateLaborPricingModel
   | UpdateTotals
@@ -871,8 +871,8 @@ export const fromCloseoutActions = {
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
   FinalPricingTotalsUpdated,
-  PrepareQuotationReport,
-  ResetQuotationReport,
+  CaptureQuotationSnapshot,
+  DiscardQuotationSnapshot,
   LoadLaborDetailFromLineItem,
   LoadLaborDetailFromLineItemSuccess,
   LoadLineItemError,

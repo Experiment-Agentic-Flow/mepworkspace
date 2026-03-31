@@ -45,8 +45,8 @@
     "modelConversion": {
       "processingModel": "3D-model verwerken"
     },
-    "addModelSuccessMessage": "De items met hoeveelheden zijn succesvol aangemaakt",
-    "addModelFailureMessage": "Het is niet gelukt om de items met hoeveelheden aan te maken"
+    "addModelSuccessMessage": "Model succesvol toegevoegd",
+    "addModelFailureMessage": "Model kon niet worden toegevoegd"
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"

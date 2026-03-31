@@ -1,15 +1,20 @@
 import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
+import { cloneDeep } from 'lodash';
 
 @Injectable()
 export class AssemblyFacade {
   assemblyCount$: Observable<number>;
   assemblyLength$: Observable<number>;
   assemblyParallelRuns: Signal<number>;
+  previewAssemblyItems: Signal<AssemblyItem[]>;
+  previewTotalPrice: Signal<number>;
+  previewTotalLabor: Signal<number>;
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog: Signal<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
@@ -34,7 +39,12 @@ export class AssemblyFacade {
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
     this.hasUnsavedChanges$ = this.store.select(AssemblyTakeoffQuery.getHasUnsavedChanges);
     this.isAssemblyDefinitionChanged$ = this.store.select(AssemblyTakeoffQuery.getIsAssemblyDefinitionChanged);
-    this.specializedAssemblyDescription = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedAssemblyDescription);
+    this.specializedAssemblyDescription = this.store.selectSignal(
+      AssemblyTakeoffQuery.getSpecializedAssemblyDescription
+    );
+    this.previewAssemblyItems = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewAssemblyItems);
+    this.previewTotalPrice = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalPrice);
+    this.previewTotalLabor = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalLabor);
   }
 
   assemblySelectedForTakeoff(
@@ -60,6 +70,10 @@ export class AssemblyFacade {
 
   specializedAssemblyDescriptionChanged(description: string) {
     this.store.dispatch(AssemblyAction.specializedAssemblyDescriptionChanged({ description }));
+  }
+
+  assemblyItemsAddedToPreview() {
+    this.store.dispatch(AssemblyAction.assemblyItemsAddedToPreview());
   }
 
   takeoffCommitted() {
