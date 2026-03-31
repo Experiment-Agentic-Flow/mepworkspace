@@ -197,6 +197,7 @@
     "saveAndContinue": "Save & Continue",
     "save": "Save",
     "saving": "Saving...",
+    "finish": "Finish",
     "cancelCreateConfirm": {
       "title": "New Project",
       "subtitle": "Your project is not saved yet",
