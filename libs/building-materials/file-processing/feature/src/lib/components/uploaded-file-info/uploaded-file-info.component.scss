@@ -46,9 +46,13 @@
   }
 }
 
-:host ::ng-deep {
+::ng-deep {
   .cancel-upload-file {
     cursor: pointer;
+  }
+
+  .modus-wc-tooltip-content {
+    white-space: pre-line;
   }
 
   .done-upload-file {

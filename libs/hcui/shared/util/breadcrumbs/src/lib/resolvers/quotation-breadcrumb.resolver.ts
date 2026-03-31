@@ -4,7 +4,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { MainPageBreadcrumbResolver } from './main-page-breadcrumb.resolver';
 import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';

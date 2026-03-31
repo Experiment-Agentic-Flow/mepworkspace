@@ -25,7 +25,7 @@ export interface CostItemDto {
   grossTotal: number;
   grossUnitCost: number;
   flags: number; // costitem flags ;conversionFlags;Equipment Productivty Unit;Subcontractor Productivty Unit;Labor Productivty Unit
-  labEqDatabaseId: string;
-  labEqRateTableName: string;
-  labEqRateTableColumnName: string;
+  rateTableDatabaseId: string;
+  rateTableName: string;
+  rateTableColumnName: string;
 }

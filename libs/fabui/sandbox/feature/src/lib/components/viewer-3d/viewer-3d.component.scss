@@ -29,7 +29,7 @@ tc-fab-viewer-3d {
   min-height: 0;
   overflow: hidden; // IMPORTANT: Must be hidden for proper canvas coordinate calculation
   position: relative;
-  
+
   // Note: Dark mode theming is now handled by the [attr.theme] attribute on tc-fab-viewer-3d
   // The web component handles its own theming internally based on the theme prop
 }
@@ -102,7 +102,7 @@ tc-fab-viewer-3d {
   min-height: 100vh;
   padding: 2rem;
   background-color: var(--modus-wc-color-base-page, #f9fafb);
-  
+
   p {
     font-size: 1.125rem;
     color: var(--modus-wc-color-gray-6, #6a6e79);

@@ -1,8 +1,0 @@
-{
-  "name": "hcui-shared-reports-api",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/hcui/shared/reports/api/src",
-  "prefix": "mep",
-  "tags": ["scope:hcui", "type:api"],
-  "projectType": "library"
-}

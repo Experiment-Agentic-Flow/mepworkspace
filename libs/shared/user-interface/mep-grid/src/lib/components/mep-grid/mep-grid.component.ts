@@ -28,8 +28,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
-import CustomStore from 'devextreme/data/custom_store';
-import DataSource from 'devextreme/data/data_source';
 import dxDataGrid, {
   CellPreparedEvent,
   Column,
@@ -38,7 +36,7 @@ import dxDataGrid, {
   InitializedEvent,
 } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
@@ -49,6 +47,7 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPGridOptions } from './options/grid-options';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
+import { MepGridItemCountService } from './services/mep-grid-item-count.service';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
@@ -58,7 +57,12 @@ import { RowMove } from '../../models/row-move.model';
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
-  providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService],
+  providers: [
+    MepGridRowEditingService,
+    CustomCellTemplateLoaderService,
+    FilterRowConfigurationService,
+    MepGridItemCountService,
+  ],
   standalone: false,
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -92,19 +96,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
-  totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
   filtersCount = signal(0);
   itemCount: Signal<number>;
 
-  private itemCount$ = new BehaviorSubject(0);
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
-  // Computed signals for semantic state
-  private readonly isGridEmpty = computed(() => this.itemCount() === 0);
+  private readonly isGridEmpty = computed(() => this.itemCount() <= 0);
   private readonly hasFewerThanTwoItems = computed(() => this.itemCount() < 2);
   private readonly disabledColor = '#F1F1F6';
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
@@ -116,10 +117,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private mepGridRowEditingService: MepGridRowEditingService,
     private filterRowConfigurationService: FilterRowConfigurationService,
     private customCellTemplateLoaderService: CustomCellTemplateLoaderService,
-    private mepGridColumnContextMenuService: MepGridColumnContextMenuService
+    private mepGridColumnContextMenuService: MepGridColumnContextMenuService,
+    private itemCountService: MepGridItemCountService
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
-    this.itemCount = toSignal(this.itemCount$);
+    this.itemCount = toSignal(this.itemCountService.totalCount$);
   }
 
   private composeEventHandlers() {
@@ -210,7 +212,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
-    this.initializeItemCount(this.gridOptions.dataSource);
+    this.itemCountService.attach(this.gridOptions.dataSource);
 
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
@@ -238,7 +240,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
       if (e.fullName === 'dataSource') {
-        this.initializeItemCount(e.value);
+        // Re-attach item count service to new data source value to continue emitting count updates
+        this.itemCountService.attach(e.value);
       }
     });
 
@@ -394,9 +397,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
-      this.totalItemsCount.set(event.component.getTotalSummaryValue('count'));
-    }
     if (this.gridOptions.showFiltersCount) {
       this.updateFiltersCount();
     }
@@ -462,8 +462,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   onGridContextMenuPreparing(e: ContextMenuPreparingEvent) {
     if (this.gridOptions.showContextMenu) {
       this.mepGridColumnContextMenuService.addMenuItems(e, this.gridOptions.showSortMenuItems);
+      // Mark context menu with custom class to add styling just for the grid's context menu without affecting other context menus in the application
+      this.markMepGridContextMenuOverlay();
     }
     this.onContextMenuPreparing.emit(e);
+  }
+
+  private markMepGridContextMenuOverlay(): void {
+    requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLElement>('.dx-context-menu').forEach((el) => {
+        el.classList.add('mep-grid-context-menu');
+      });
+    });
   }
 
   onClearGridSelection() {
@@ -750,32 +760,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    this.isInfoGraphicVisible$ = this.itemCount$.pipe(
+    this.isInfoGraphicVisible$ = this.itemCountService.totalCount$.pipe(
       map(
         (count) =>
-          (count === 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
-          (count === 0 && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
+          (count <= 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+          (count <= 0 && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
       ),
       tap(() => {
         isInitialLoad = false;
       })
     );
-  }
-
-  private initializeItemCount(dataSource) {
-    if (dataSource instanceof DataSource) {
-      dataSource.on('changed', () => {
-        this.itemCount$.next(this.dxGrid.instance.totalCount());
-      });
-    }
-    if (dataSource instanceof Array) {
-      this.itemCount$.next(dataSource.length);
-    }
-    if (dataSource instanceof CustomStore) {
-      dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
-        this.itemCount$.next(e.totalCount);
-      });
-    }
   }
 
   onGroupingChanged() {

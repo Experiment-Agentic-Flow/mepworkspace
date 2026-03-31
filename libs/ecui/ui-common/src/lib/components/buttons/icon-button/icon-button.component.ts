@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-inferrable-types */
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, OnChanges, SimpleChanges, input } from "@angular/core";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from "../../common/keyboard";
 import { BaseButton } from "../base-button";
 import { NgClass, NgStyle } from "@angular/common";
-
+import { DxTooltipModule } from "devextreme-angular";
+import { Position } from 'devextreme/common';
 // theere are the properties that control how the button is rendered
 class RenderState {
   divHeight: string = "";
@@ -27,7 +28,7 @@ class RenderState {
   selector: "icon-button",
   templateUrl: "./icon-button.component.html",
   styleUrls: ["./icon-button.component.css"],
-  imports: [NgClass, NgStyle]
+  imports: [NgClass, NgStyle, DxTooltipModule]
 })
 export class IconButtonComponent extends BaseButton implements OnChanges { //}, OnInit{
   // Required inputs
@@ -50,6 +51,8 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
   @Input() pressedTitle = "";    // optional different title for pressed state
   @Input() disabledColor: string;
   @Input() invertSvg = false;
+  readonly useDxTooltip = input(false);
+  readonly tooltipPosition = input<Position>('bottom');
   
   public readonly highlightSquareClass = "highlight-square";
   public readonly highlightCircleClass = "highlight-circle";
@@ -118,19 +121,10 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
       }
   }
 
-
   // (ED - 020819) TODO: Can't a lot of this be handled in CSS?
   // It can.  Added style twine-icon-button which replicates most
   // this or can in the future, and can be applied directly to <i></i>.
   // This component may not really be needed.
-
-
-
-  // ngOnInit() {
-  //   // Uncomment when needed
-  //   //if (!this.id)
-  //   //    this.id = `ib${IconButtonComponent.idBase++}`;
-  // }
 
   ngOnChanges(changes: SimpleChanges) {
       const keys = changes ? Object.keys(changes) : []; 
@@ -170,12 +164,6 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
     }
   }
 
-  // onMouseDown() {
-  // }
-
-  // onMouseUp() {
-  // }
-
   onFocus() {
       const oldValue = this.focused;
       this.focused = true;
@@ -202,7 +190,4 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
         super.buttonClicked(event);
     }
   }
-
-  // DEBUG only
-  //private static idBase = 0;
 }

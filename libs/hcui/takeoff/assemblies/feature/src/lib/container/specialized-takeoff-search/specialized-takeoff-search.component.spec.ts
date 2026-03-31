@@ -7,7 +7,8 @@ import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-p
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { MockModule } from 'ng-mocks';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { SpecializedTakeoffPanelComponent } from '../../components/specialized-takeoff-panel/specialized-takeoff-panel.component';
 
 describe('SpecializedTakeoffSearchComponent', () => {
   var fixture: ComponentFixture<SpecializedTakeoffSearchComponent>;
@@ -39,8 +40,8 @@ describe('SpecializedTakeoffSearchComponent', () => {
       ],
     })
       .overrideComponent(SpecializedTakeoffSearchComponent, {
-        remove: { imports: [HcuiTakeoffCoreFeatureModule] },
-        add: { imports: [MockModule(HcuiTakeoffCoreFeatureModule)] },
+        remove: { imports: [HcuiTakeoffCoreFeatureModule, SpecializedTakeoffPanelComponent] },
+        add: { imports: [MockModule(HcuiTakeoffCoreFeatureModule), MockComponent(SpecializedTakeoffPanelComponent)] },
       })
       .compileComponents();
   });
@@ -66,7 +67,7 @@ describe('SpecializedTakeoffSearchComponent', () => {
       expect(workbenchAssembliesApi.getSpecializedAssembliesSearchConfig).toHaveBeenCalledTimes(1);
     });
 
-    it('should notify assembly facade with correct asembly details when assembly selected for takeoff', () => {
+    it('should notify assembly facade with correct assembly details when assembly selected for takeoff', () => {
       const mockTakeoffItem = {
         providerKey: 'specialized_key',
         item: { id: 'item-99', name: 'Test Assembly' },
@@ -83,6 +84,26 @@ describe('SpecializedTakeoffSearchComponent', () => {
         mockTakeoffItem.item.name,
         AssemblyCategory.Specialized
       );
+    });
+  });
+
+  describe('takeoff panel visibility', () => {
+    it('should not show the takeoff panel initially', () => {
+      createComponent();
+
+      const panel = fixture.debugElement.query(By.directive(SpecializedTakeoffPanelComponent));
+      expect(panel).toBeNull();
+    });
+
+    it('should show the takeoff panel when a takeoff is clicked', () => {
+      createComponent();
+      const searchComponent = getTakeoffSearchComponent();
+
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      fixture.detectChanges();
+
+      const panel = fixture.debugElement.query(By.directive(SpecializedTakeoffPanelComponent));
+      expect(panel).not.toBeNull();
     });
   });
 });

@@ -88,7 +88,7 @@
                         @for (wbsHierarchy of selectedWbsHierarchies; track wbsHierarchy.id) {
                           <wbs-row
                             [wbsHierarchy]="wbsHierarchy"
-                            [item]="assemblyData"
+                            [item]="assemblyToEdit"
                             (collapseLists)="collapseWbsLists()"
                             [collapseChildWbsLists]="collapseChildWbsLists"
                             [updateToAssemblyService]="true"
@@ -102,7 +102,7 @@
                         @for (wbsHierarchy of selectedFlatWbsTypes; track wbsHierarchy.id) {
                           <wbs-row
                             [wbsHierarchy]="wbsHierarchy"
-                            [item]="assemblyData"
+                            [item]="assemblyToEdit"
                             (collapseLists)="collapseWbsLists()"
                             [collapseChildWbsLists]="collapseChildWbsLists"
                             [updateToAssemblyService]="true"

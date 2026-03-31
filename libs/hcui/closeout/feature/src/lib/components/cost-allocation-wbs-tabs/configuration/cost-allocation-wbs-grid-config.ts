@@ -1,13 +1,17 @@
-import { Injectable, Signal, computed, inject, signal } from '@angular/core';
+import { Injectable, Signal, TemplateRef, computed, inject, signal } from '@angular/core';
 import {
   createGridOptions,
   createSelectionOptions,
-  MEPGridOptions
+  MEPColumnOptions,
+  MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
-import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { getDefaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  getDefaultCustomButtonToolbarItem,
+  getLeftCustomHtmlToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Injectable()
 export class CostAllocationWbsGridConfig {
@@ -20,6 +24,9 @@ export class CostAllocationWbsGridConfig {
     onClearClick: () => void,
     onSelectionChanged: (event: any) => void,
     selectedItemKeys: Signal<string[]>,
+    selectedCostAllocations: Signal<CostAllocation[]>,
+    headerTemplateRef?: TemplateRef<any>,
+    summaryDisplayFns?: { percentageText: () => string; costText: () => string },
     onRowUpdating?: (e: any) => void
   ): MEPGridOptions {
     const options = createGridOptions({
@@ -27,7 +34,7 @@ export class CostAllocationWbsGridConfig {
       onSelectionChanged: onSelectionChanged,
       keyExpr: 'tagId',
       height: '100%',
-      columns: this.columnDefinitions.getColumns(),
+      columns: this.columnDefinitions.getColumns(selectedCostAllocations),
       columnAutoWidth: false,
       allowColumnResizing: false,
       allowColumnReordering: false,
@@ -58,6 +65,11 @@ export class CostAllocationWbsGridConfig {
           isDisabled: signal(false),
         },
         items: [
+          getLeftCustomHtmlToolbarItem({
+            id: 'wbs-cost-allocation-header-text',
+            htmlTemplateRef: headerTemplateRef,
+            location: 'before',
+          }),
           getDefaultCustomButtonToolbarItem({
             id: 'wbs-clear',
             itemClicked: () => onClearClick(),
@@ -82,12 +94,60 @@ export class CostAllocationWbsGridConfig {
         buttonText: this.translocoService.translate('closeoutFeature.wbsCostAllocation.newBreakdownTag'),
         buttonAction: onCreateNewTag,
       },
+      summary: {
+        totalItems: this.buildSummaryItems(summaryDisplayFns),
+      },
     });
 
     if (onRowUpdating) {
       options.onRowUpdating = onRowUpdating;
     }
 
+    options.onEditorPreparing = (e: any) => {
+      if (e.parentType === 'dataRow' && (e.dataField === 'allocatedPercentage' || e.dataField === 'allocatedCost')) {
+        const originalOnInitialized = e.editorOptions.onInitialized;
+        e.editorOptions.onInitialized = (args: any) => {
+          if (originalOnInitialized) {
+            originalOnInitialized(args);
+          }
+          const component = args.component;
+          if (component) {
+            requestAnimationFrame(() => {
+              const inputElement = component.element()?.querySelector('.dx-texteditor-input');
+              if (inputElement) {
+                inputElement.select();
+              }
+            });
+          }
+        };
+      }
+    };
+
     return options;
+  }
+
+  private buildSummaryItems(displayFns?: { percentageText: () => string; costText: () => string }) {
+    const labelItem = {
+      column: 'tagName',
+      showInColumn: 'tagName',
+      cssClass: 'allocation-summary-text',
+      customizeText: () => this.translocoService.translate('closeoutFeature.wbsCostAllocation.amountDistributed'),
+    };
+
+    const percentageItem = {
+      column: 'allocatedPercentage',
+      showInColumn: 'allocatedPercentage',
+      summaryType: 'sum',
+      customizeText: () => (displayFns ? displayFns.percentageText() : '0.000%'),
+    };
+
+    const costItem = {
+      column: 'allocatedCost',
+      showInColumn: 'allocatedCost',
+      summaryType: 'sum',
+      customizeText: () => displayFns.costText(),
+    };
+
+    return [labelItem, percentageItem, costItem];
   }
 }

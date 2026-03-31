@@ -8,7 +8,8 @@
         size="xs"
         attr.title="Refresh models"
         [disabled]="loadingTCFiles() || !selectedProjectName()"
-        (buttonClick)="refreshRequested.emit()">
+        (buttonClick)="refreshRequested.emit()"
+      >
         <modus-wc-icon name="refresh" decorative size="sm" [class.spinning]="loadingTCFiles()"></modus-wc-icon>
       </modus-wc-button>
       <modus-wc-button
@@ -16,12 +17,13 @@
         color="tertiary"
         size="xs"
         attr.title="Upload model"
-        (buttonClick)="uploadRequested.emit()">
+        (buttonClick)="uploadRequested.emit()"
+      >
         <modus-wc-icon name="upload" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     </div>
   </div>
-  
+
   <div class="models-list">
     <!-- Search bar -->
     <div class="search-bar">
@@ -29,10 +31,11 @@
         size="md"
         placeholder="Search models..."
         [value]="searchTerm()"
-        (inputChange)="onSearchChange($event)">
+        (inputChange)="onSearchChange($event)"
+      >
       </modus-wc-text-input>
     </div>
-    
+
     <!-- Loading state -->
     @if (loadingTCFiles()) {
       <div class="loading-state">
@@ -40,14 +43,16 @@
         <p>Loading models from Trimble Connect...</p>
       </div>
     }
-    
+
     <!-- Model items from Trimble Connect -->
     @for (file of filteredModelFiles(); track file.id) {
       <div class="model-item" [class.disabled]="!isValid3DModelFile(file)">
         <div class="model-info">
-          <div class="model-icon" 
-               [class.has-thumbnail]="getThumbnailUrl(file.id) && !needsConversion(file)" 
-               [class.placeholder]="!getThumbnailUrl(file.id) || needsConversion(file)">
+          <div
+            class="model-icon"
+            [class.has-thumbnail]="getThumbnailUrl(file.id) && !needsConversion(file)"
+            [class.placeholder]="!getThumbnailUrl(file.id) || needsConversion(file)"
+          >
             @if (getThumbnailUrl(file.id) && !needsConversion(file)) {
               <img [src]="getThumbnailUrl(file.id)" [alt]="file.nm || 'Model thumbnail'" class="thumbnail-image" />
             } @else {
@@ -79,7 +84,8 @@
               color="tertiary"
               size="xs"
               [disabled]="true"
-              attr.title="File type not supported for 3D viewing">
+              attr.title="File type not supported for 3D viewing"
+            >
               <modus-wc-icon name="visibility_off" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
           } @else if (needsConversion(file) && !isFileConverted(file.id)) {
@@ -90,7 +96,8 @@
               size="xs"
               [disabled]="isFileConversionInProgress(file.id)"
               [attr.title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
-              (buttonClick)="conversionRequested.emit(file)">
+              (buttonClick)="conversionRequested.emit(file)"
+            >
               @if (isFileConversionInProgress(file.id)) {
                 <div class="spinner-icon"></div>
               } @else {
@@ -105,29 +112,37 @@
               size="xs"
               [class.active]="isModelVisible(file.id)"
               [disabled]="isModelLoading(file.id)"
-              [attr.title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
-              (buttonClick)="visibilityToggled.emit({ modelId: file.id, fileName: file.nm })">
+              [attr.title]="
+                isModelLoading(file.id) ? 'Loading...' : isModelVisible(file.id) ? 'Unload model' : 'Load model'
+              "
+              (buttonClick)="visibilityToggled.emit({ modelId: file.id, fileName: file.nm })"
+            >
               @if (isModelLoading(file.id)) {
                 <div class="spinner-icon"></div>
               } @else {
-                <modus-wc-icon [name]="isModelVisible(file.id) ? 'visibility_on' : 'visibility_off'" decorative size="sm"></modus-wc-icon>
+                <modus-wc-icon
+                  [name]="isModelVisible(file.id) ? 'visibility_on' : 'visibility_off'"
+                  decorative
+                  size="sm"
+                ></modus-wc-icon>
               }
             </modus-wc-button>
           }
-          
+
           <modus-wc-button
             variant="borderless"
             color="tertiary"
             size="xs"
             [disabled]="!isValid3DModelFile(file)"
             attr.title="More options"
-            (buttonClick)="moreOptionsRequested.emit(file)">
+            (buttonClick)="moreOptionsRequested.emit(file)"
+          >
             <modus-wc-icon name="more_vertical" decorative size="sm"></modus-wc-icon>
           </modus-wc-button>
         </div>
       </div>
     }
-    
+
     <!-- Empty state -->
     @if (!loadingTCFiles() && filteredModelFiles().length === 0) {
       <div class="empty-state-compact">

@@ -24,6 +24,7 @@ import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-sea
 import { DesignationTakeoffSearchComponent } from './container/designation-takeoff-search/designation-takeoff-search.component';
 import { featureScopeFactory } from './transloco.scope';
 import { SpecializedTakeoffSearchComponent } from './container/specialized-takeoff-search/specialized-takeoff-search.component';
+import { SpecializedTakeoffPanelComponent } from './components/specialized-takeoff-panel/specialized-takeoff-panel.component';
 
 @NgModule({
   imports: [
@@ -43,14 +44,15 @@ import { SpecializedTakeoffSearchComponent } from './container/specialized-takeo
     HcuiWbsFeatureModule,
     DataLoadErrorComponent,
     WbsSelectComponent,
+    AssemblyItemSearchComponent,
+    AssemblyTakeoffDetailComponent,
+    AssemblyItemsGridComponent,
     SpecializedTakeoffSearchComponent,
+    SpecializedTakeoffPanelComponent
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,
     AssemblyTakeoffPanelComponent,
-    AssemblyTakeoffDetailComponent,
-    AssemblyItemsGridComponent,
-    AssemblyItemSearchComponent,
     EditAssemblyPanelComponent,
     DesignationTakeoffSearchComponent,
   ],
@@ -66,9 +68,12 @@ import { SpecializedTakeoffSearchComponent } from './container/specialized-takeo
     AssemblyTakeoffSearchComponent,
     AssemblyTakeoffDetailComponent,
     AssemblyTakeoffPanelComponent,
+    AssemblyItemSearchComponent,
+    AssemblyItemsGridComponent,
     EditAssemblyPanelComponent,
     DesignationTakeoffSearchComponent,
-    SpecializedTakeoffSearchComponent
+    SpecializedTakeoffSearchComponent,
+    SpecializedTakeoffPanelComponent
   ],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}
