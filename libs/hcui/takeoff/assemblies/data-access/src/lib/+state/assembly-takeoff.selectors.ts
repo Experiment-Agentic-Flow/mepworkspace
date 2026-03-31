@@ -18,6 +18,21 @@ export const getAssemblyItems = createSelector(
   (state: AssemblyTakeoffState) => state.assemblyItems
 );
 
+export const getPreviewAssemblyItems = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.previewItems
+);
+
+export const getPreviewTotalPrice = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.previewTotalPrice
+);
+
+export const getPreviewTotalLabor = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.previewTotalLabor
+);
+
 export const getAssemblyCount = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyCount
@@ -60,5 +75,5 @@ export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffS
       Object.keys(state.assemblyChanges.newComponents).length > 0 ||
       Object.keys(state.assemblyChanges.componentUpdates).length > 0 ||
       state.assemblyChanges.deletedComponentIds.length > 0);
-    return result;
+  return result;
 });

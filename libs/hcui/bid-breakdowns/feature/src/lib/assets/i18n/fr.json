@@ -33,6 +33,11 @@
     },
     "allocateCost": "Allouer les coûts",
     "allocateCostTooltip": "Allouer les coûts aux répartitions du travail",
+    "totals": {
+      "revisedTotals": "Totaux révisés",
+      "remainder": "Reste",
+      "finalPrice": "Prix final"
+    },
     "columns": {
       "description": "Description",
       "total": "Total",
