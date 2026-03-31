@@ -90,7 +90,7 @@ export class CostAllocationWbsGridConfig {
             itemClicked: () => onFillBalanceClick(),
             templateCssClass: 'theme-button-primary-outline-small btn-fill-balance',
             text: this.translocoService.translate('closeoutFeature.wbsCostAllocation.fillBalance'),
-            isDisabled: computed(() => isFillBalanceDisabled()),
+            isDisabled: isFillBalanceDisabled,
             locateInMenu: 'never',
             tooltip: computed(() =>
               isFillBalanceDisabled()
