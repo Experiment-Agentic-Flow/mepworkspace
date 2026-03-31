@@ -23,10 +23,13 @@ export const loadFileProcessingFailure = createAction(
   props<{ error: string }>()
 );
 
-export const uploadFile = createAction('[FileProcessing Page] Upload File', props<{ file: File }>());
+export const uploadFile = createAction(
+  '[FileProcessing Page] Upload File',
+  props<{ file: File; metadata: FileMetadata }>()
+);
 export const uploadFileSuccess = createAction(
   '[FileProcessing Page] Upload File Success',
-  props<{ response: FileUploadResponse }>()
+  props<{ response: FileJob }>()
 );
 export const uploadFileFailure = createAction('[FileProcessing Page] Upload File Failure', props<{ error: string }>());
 export const cancelUpload = createAction('[FileProcessing Page] Cancel Upload');
