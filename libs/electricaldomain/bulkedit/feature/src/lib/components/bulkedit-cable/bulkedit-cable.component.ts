@@ -65,10 +65,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
 
-  constructor() {    
-    this.filterProvider.requestFilter();
+  constructor() {
+     /**
+     * In order to wire up the filter provider, we need to request the filter and subscribe to the observable which gets updated when the filter is provided.
+     * The BulkEditFilterProviderService handles the logic of whether to actually wait for the filter or not based on the query param, so we can call requestFilter unconditionally here.
+     */
+    this.filterProvider.requestFilter("cable");
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilter = filter.include as string[] | undefined;
+      this.bulkEditFilter = filter?.include as string[] | undefined;
+      // Only when the filter is received we should call the API to get the cables.
       if (this.projectId && !this.isWaitingForFilterSignal()) {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
