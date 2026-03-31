@@ -11,7 +11,6 @@ import { BaseInputLogic } from './logic/base-input-logic';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { InputUtils } from '../common/input-utils';
-import { after } from 'node:test';
 
 describe(TextInputComponent.name, () => {
   let comp: TextInputComponent;
