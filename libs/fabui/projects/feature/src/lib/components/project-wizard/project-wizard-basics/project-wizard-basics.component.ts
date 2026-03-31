@@ -8,7 +8,13 @@ import {
 	ReactiveFormsModule,
 	Validators,
 } from '@angular/forms';
-import { ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import {
+	getProjectColors,
+	isLightColor,
+	ProjectColor,
+	ProjectPriority,
+	ProjectStatus,
+} from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -102,6 +108,8 @@ export class ProjectWizardBasicsComponent {
 	readonly projectTypeOptions = computed(() => this.buildOptions('projectType'));
 	readonly materialTypeOptions = computed(() => this.buildOptions('materialType'));
 	readonly shopOptions = computed(() => this.buildOptions('shopOption'));
+	readonly projectColors: ProjectColor[] = getProjectColors();
+	readonly isLightColor = isLightColor;
 
 	constructor() {
 		this.pickListFacade.getPickList(['status', 'priority', 'projectType', 'materialType', 'shopOption']);
@@ -284,6 +292,10 @@ export class ProjectWizardBasicsComponent {
 		this.form.patchValue({
 			color: value || null,
 		});
+	}
+
+	onPaletteColorSelect(hex: string): void {
+		this.onColorChange(hex);
 	}
 
 
