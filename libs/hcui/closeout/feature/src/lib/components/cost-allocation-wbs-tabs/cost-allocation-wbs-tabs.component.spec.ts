@@ -1281,6 +1281,108 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       expect(component.isFillBalanceDisabled()).toBe(false);
     });
+
+    describe('multi-selection', () => {
+      it('should return true when a selected row has non-zero allocation in one of multiple cost allocations', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'node-1', allocatedPercentage: 30, allocatedCost: 300, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          cost: 800,
+          wbsCostAllocations: [],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(true);
+      });
+
+      it('should return true when a selected row has differing non-zero allocations across multiple costs', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'node-1', allocatedPercentage: 30, allocatedCost: 300, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          cost: 800,
+          wbsCostAllocations: [
+            { tagId: 'node-1', allocatedPercentage: 50, allocatedCost: 400, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(true);
+      });
+
+      it('should return false when multiple costs are selected and no selected row has non-zero allocation', () => {
+        const alloc1: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+        const alloc2: CostAllocation = { id: 'ca-2', cost: 800, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(false);
+      });
+
+      it('should return false when only one of multiple costs has a remainder', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 1000, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+          ],
+        } as any;
+        const alloc2: CostAllocation = { id: 'ca-2', cost: 800, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(false);
+      });
+
+      it('should return true when all multiple costs are fully allocated', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 1000, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          cost: 800,
+          wbsCostAllocations: [
+            { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 800, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+        component.activeTabId.set('area');
+        fixture.detectChanges();
+        component.selectedItemKeys.set(['node-1']);
+
+        expect(component.isFillBalanceDisabled()).toBe(true);
+      });
+    });
   });
 
   describe('getSoftDeleteWbsAllocation', () => {
