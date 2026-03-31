@@ -147,7 +147,7 @@
             [size]="'md'"
             (click)="next()"
             [disabled]="!canAdvance() || loading()"
-          >{{ loading() ? t('saving') : t('saveAndContinue') }}</modus-wc-button>
+          >{{ loading() ? t('saving') : (draft().id ? t('next') : t('saveAndContinue')) }}</modus-wc-button>
         }
         @if (isLastStep()) {
           <modus-wc-button
