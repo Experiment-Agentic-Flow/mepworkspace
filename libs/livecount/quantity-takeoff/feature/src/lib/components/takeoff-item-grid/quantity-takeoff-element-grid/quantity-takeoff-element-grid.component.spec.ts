@@ -340,7 +340,7 @@ describe('TakeoffElementGridComponent', () => {
       };
     });
 
-    it('should call facade.rowsSelected with selected rows, parentId, and multiselect flag', () => {
+    it('should call rowsSelected with selected rows, parentId, and multiselect flag', () => {
       createComponent();
       component['isGridInitialized'].set(true);
       component.parentId = 'parent-1';
@@ -767,7 +767,7 @@ describe('TakeoffElementGridComponent', () => {
     });
   });
 
-  describe('onContentReady with pre-selected rows', () => {
+  describe('onContentReady', () => {
     it('should call selectRows with matching element keys on first content ready', () => {
       selectedRowsSignal.set([
         { id: 'elem-1', parentId: 'parent-1' },

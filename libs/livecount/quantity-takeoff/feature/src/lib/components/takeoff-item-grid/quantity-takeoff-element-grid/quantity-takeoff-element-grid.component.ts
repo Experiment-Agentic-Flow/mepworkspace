@@ -285,13 +285,11 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
         }
 
         if (this.isMultiselectEnabled()) {
-          const selectedParentRow = selectedRows.filter((row) => row.id && row.id === this.parentId);
-          const elementsDatasource = this.elementGrid.dxGrid.instance.getDataSource();
-          const elementsTotalCount = elementsDatasource.totalCount();
+          const isParentSelected = selectedRows.some((row) => row.id && row.id === this.parentId);
+          const elementsDataSource = this.elementGrid.dxGrid.instance.getDataSource();
 
-          if (selectedParentRow.length > 0 && elementsTotalCount !== selectedElementRowKeys.length) {
-            const elementKeys = elementsDatasource.items().map((item) => item.id);
-            this.elementGrid.dxGrid.instance.selectRows(elementKeys, false);
+          if (isParentSelected && elementsDataSource.totalCount() !== selectedElementRowKeys.length) {
+            this.elementGrid.dxGrid.instance.selectRows(elementsDataSource.items().map((item) => item.id), false);
           }
         }
       }

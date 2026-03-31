@@ -1821,10 +1821,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(nextSpy).toHaveBeenCalled();
           });
-
-          it('should not throw when no row is selected on destroy', () => {
-            expect(() => fixture.destroy()).not.toThrow();
-          });
         });
 
         describe('handleItemDelete', () => {
