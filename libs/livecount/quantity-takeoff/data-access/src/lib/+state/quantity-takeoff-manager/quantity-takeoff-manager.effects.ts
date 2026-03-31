@@ -89,50 +89,19 @@ export class QuantityTakeoffManagerEffects {
   highlightElements$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.rowsSelected),
-      switchMap(async (_) => {
-        const takeoffItemsOrElements = this.quantityTakeoffManagerFacade.selectedRows();
+      switchMap(async () => {
+        const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
 
-        if (!takeoffItemsOrElements || takeoffItemsOrElements.length === 0) {
+        if (!selectedRows?.length) {
           return QuantityTakeoffManagerAction.clearObjects3DIdentifiers();
         }
 
-        const takeoffItems =
-          takeoffItemsOrElements.filter((item) => item.parentId === null && item.origin !== OriginType.manual) || [];
-        const takeoffElements =
-          takeoffItemsOrElements.filter((item) => item.parentId !== null && item.origin !== OriginType.manual) || [];
-        const modelIndicesMap: Record<string, Array<number>> = {};
+        const modelIndicesMap = await this.buildModelIndicesMap(selectedRows);
+        const identifiers = this.buildIdentifiers(modelIndicesMap);
 
-        if (takeoffItems.length > 0) {
-            const getModel3DIndices$ = takeoffItems.map((item) =>
-              this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(item.id)
-            );
-
-            const results = await firstValueFrom(forkJoin(getModel3DIndices$));
-            results.forEach((modelIndices, index) => {
-              const referenceId = takeoffItems[index].referenceId;
-              this.mapModelIndices(referenceId, modelIndices, modelIndicesMap);
-            });
-        }
-
-        if (takeoffElements.length > 0) {
-          takeoffElements.forEach((element) => {
-            const referenceId = element.referenceId;
-            const modelIndex = element.model3DItemIdIndex.idx;
-
-            this.mapModelIndices(referenceId, [modelIndex], modelIndicesMap);
-          });
-        }
-
-        const identifiers = Object.entries(modelIndicesMap).map(([referenceId, modelIndices]) => ({
-          referenceId,
-          modelIndices,
-        }));
-        
-        if (identifiers.length === 0) {
-          return QuantityTakeoffManagerAction.clearObjects3DIdentifiers();
-        }
-
-        return QuantityTakeoffManagerAction.setObjects3DIdentifiers({ identifiers });
+        return identifiers.length === 0
+          ? QuantityTakeoffManagerAction.clearObjects3DIdentifiers()
+          : QuantityTakeoffManagerAction.setObjects3DIdentifiers({ identifiers });
       })
     )
   );
@@ -146,6 +115,66 @@ export class QuantityTakeoffManagerEffects {
       modelIndicesMap[referenceId] = [];
     }
     modelIndicesMap[referenceId] = [...new Set([...modelIndicesMap[referenceId], ...modelIndices])];
+  }
+
+  /**
+   * Partitions selected rows into 3D parent items and 3D child elements in a single pass.
+   * Rows with manual origin are excluded as they have no 3D model indices.
+   */
+  private filter3DRows(rows: QuantityTakeoffItem[]): {
+    takeoffItems: QuantityTakeoffItem[];
+    takeoffElements: QuantityTakeoffItem[];
+  } {
+    const takeoffItems: QuantityTakeoffItem[] = [];
+    const takeoffElements: QuantityTakeoffItem[] = [];
+
+    for (const item of rows) {
+      if (item.origin !== OriginType.manual) {
+        (item.parentId === null ? takeoffItems : takeoffElements).push(item);
+      }
+    }
+
+    return { takeoffItems, takeoffElements };
+  }
+
+  /**
+   * Builds a referenceId → modelIndices map for all selected 3D rows.
+   * Parent items fetch indices asynchronously via OPFS;
+   * child elements read their stored model3DItemIdIndex directly.
+   */
+  private async buildModelIndicesMap(selectedRows: QuantityTakeoffItem[]): Promise<Record<string, number[]>> {
+    const { takeoffItems, takeoffElements } = this.filter3DRows(selectedRows);
+    const modelIndicesMap: Record<string, number[]> = {};
+
+    if (takeoffItems.length > 0) {
+      const results = await firstValueFrom(
+        forkJoin(
+          takeoffItems.map((item) =>
+            this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(item.id)
+          )
+        )
+      );
+      results.forEach((modelIndices, index) =>
+        this.mapModelIndices(takeoffItems[index].referenceId, modelIndices, modelIndicesMap)
+      );
+    }
+
+    takeoffElements.forEach(({ referenceId, model3DItemIdIndex }) =>
+      this.mapModelIndices(referenceId, [model3DItemIdIndex.idx], modelIndicesMap)
+    );
+
+    return modelIndicesMap;
+  }
+
+  /**
+   * Converts the referenceId → modelIndices map into the Objects3DIdentifier
+   * array shape expected by the setObjects3DIdentifiers action.
+   */
+  private buildIdentifiers(modelIndicesMap: Record<string, number[]>): Objects3DIdentifier[] {
+    return Object.entries(modelIndicesMap).map(([referenceId, modelIndices]) => ({
+      referenceId,
+      modelIndices,
+    }));
   }
 
   removePropertyChangeset$ = createEffect(() =>

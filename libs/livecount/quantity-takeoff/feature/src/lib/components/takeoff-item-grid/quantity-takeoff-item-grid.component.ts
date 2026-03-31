@@ -1206,22 +1206,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         // Disable when no selection OR when the selected row is an element (has a parentId)
-        disableItem$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(
-          map((rows) => {
-            if (rows.length === 0) {
-              return true;
-            }
-
-            const parentRowSelected = rows.some((row) => !row.parentId);
-
-            if (!parentRowSelected) {
-              return true;
-            }
-
-            const parentIds = [...new Set(rows.map((row) => (!!row.parentId ? row.parentId : row.id)))];
-            return parentIds.length === 0 || parentIds.length > 1;
-          })
-        ),
+        disableItem$:this.isAddElementDisabled$(),
         tooltipText: this.translocoService.translate(
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
@@ -1543,6 +1528,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       useInnerHTML: true,
       message: this.translocoService.translate(featureScopeName + messageKey),
     });
+  }
+
+  private isAddElementDisabled$() {
+    return this.quantityTakeoffManagerFacade.selectedRows$.pipe(
+      map((rows) => {
+        if (rows.length === 0 || rows.every((row) => !!row.parentId)) {
+          return true;
+        }
+
+        const parentIds = [...new Set(rows.map((row) => row.parentId ?? row.id))];
+        return parentIds.length !== 1;
+      })
+    );
   }
 
   private hasValidGridInstance(): boolean {

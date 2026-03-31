@@ -139,6 +139,9 @@ describe('QuantityTakeoffManagerEffects', () => {
   });
  
   describe('highlightElements$', () => {
+    // Drains all pending microtasks (any number of async hops) in a single await
+    const flushPromises = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+
     it('should dispatch clearObjects3DIdentifiers when selectedRows is empty', async () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(quantityTakeoffQuery.getSelectedRows, []);
@@ -149,7 +152,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
       actions$.next(QuantityTakeoffAction.rowsSelected({ items: [], parentId: null, multiselectEnabled: true }));
-      await Promise.resolve(); // flush async
+      await flushPromises();
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
     });
@@ -173,7 +176,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(
         QuantityTakeoffAction.rowsSelected({ items: [manualItem], parentId: null, multiselectEnabled: true })
       );
-      await Promise.resolve();
+      await flushPromises();
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
     });
@@ -202,8 +205,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(
         QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
       );
-      await Promise.resolve();
-      await Promise.resolve(); // extra tick: firstValueFrom + from(promise) in switchMap(async) need two microtask hops
+      await flushPromises();
 
       expect(quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$).toHaveBeenCalledWith('item-1');
       expect(emits[0]).toEqual(
@@ -233,7 +235,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(
         QuantityTakeoffAction.rowsSelected({ items: [childElement], parentId: 'parent-1', multiselectEnabled: true })
       );
-      await Promise.resolve();
+      await flushPromises();
 
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.setObjects3DIdentifiers({
@@ -264,8 +266,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest
         .spyOn(quantityTakeoffOPFSService, 'getModel3DIndicesAssociatedWithTakeoffItem$')
         .mockReturnValueOnce(of([1, 2]))
-        .mockReturnValueOnce(of([2, 3])); // index 2 duplicated — should be deduplicated
-
+        .mockReturnValueOnce(of([2, 3])); // index 2 duplicated
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
@@ -273,8 +274,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(
         QuantityTakeoffAction.rowsSelected({ items: [item1, item2], parentId: null, multiselectEnabled: true })
       );
-      await Promise.resolve();
-      await Promise.resolve(); // extra tick: firstValueFrom + from(promise) in switchMap(async) need two microtask hops
+      await flushPromises();
 
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.setObjects3DIdentifiers({
@@ -305,8 +305,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(
         QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
       );
-      await Promise.resolve();
-      await Promise.resolve();
+      await flushPromises();
 
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.setObjects3DIdentifiers({
