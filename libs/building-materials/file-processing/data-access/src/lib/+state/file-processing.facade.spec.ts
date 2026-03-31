@@ -228,13 +228,19 @@ describe('FileProcessingFacade', () => {
   });
 
   describe('uploadFile()', () => {
-    it('should dispatch uploadFile action with the provided file', () => {
+    it('should dispatch uploadFile action with the provided file and metadata', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+      const metadata: FileMetadata = {
+        manufacturerId: '1',
+        priceEffectiveAt: '2026-01-01',
+        countries: ['US'],
+        currency: 'USD',
+      };
 
-      facade.uploadFile(file);
+      facade.uploadFile(file, metadata);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.uploadFile({ file }));
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.uploadFile({ file, metadata }));
     });
   });
 
@@ -323,18 +329,43 @@ describe('FileProcessingFacade', () => {
     });
   });
 
-  describe('saveFileMetadataSuccess$', () => {
-    it('should emit when saveFileMetadataSuccess action is dispatched', async () => {
-      const emitPromise = firstValueFrom(facade.saveFileMetadataSuccess$);
+  describe('uploadFileSuccess$', () => {
+    it('should emit when uploadFileSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.uploadFileSuccess$);
 
       store.dispatch(
-        FileProcessingActions.saveFileMetadataSuccess({
+        FileProcessingActions.uploadFileSuccess({
           response: { fileId: '1', fileName: 'report.xlsx' } as FileJob,
         })
       );
       const result = await emitPromise;
 
-      expect(result.type).toBe(FileProcessingActions.saveFileMetadataSuccess.type);
+      expect(result.type).toBe(FileProcessingActions.uploadFileSuccess.type);
+    });
+  });
+
+  describe('uploadFileError$', () => {
+    it('should emit null initially', async () => {
+      const error = await firstValueFrom(facade.uploadFileError$);
+
+      expect(error).toBeNull();
+    });
+
+    it('should emit the error message after uploadFileFailure', async () => {
+      store.dispatch(FileProcessingActions.uploadFileFailure({ error: 'Upload failed' }));
+
+      const error = await firstValueFrom(facade.uploadFileError$);
+
+      expect(error).toBe('Upload failed');
+    });
+
+    it('should emit null after resetState', async () => {
+      store.dispatch(FileProcessingActions.uploadFileFailure({ error: 'Upload failed' }));
+      store.dispatch(FileProcessingActions.resetState());
+
+      const error = await firstValueFrom(facade.uploadFileError$);
+
+      expect(error).toBeNull();
     });
   });
 

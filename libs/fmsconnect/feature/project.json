@@ -5,14 +5,13 @@
   "sourceRoot": "libs/fmsconnect/feature/src",
   "prefix": "mep",
   "targets": {
-    "test": {
-      "outputs": ["{workspaceRoot}/testreports/fmsconnect-feature"],
-      "executor": "@angular-devkit/build-angular:karma",
+     "test": {
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/fmsconnect/feature/src/test.ts",
-        "tsConfig": "libs/fmsconnect/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/fmsconnect/feature/karma.conf.js"
-      }
+        "jestConfig": "libs/fmsconnect/feature/jest.config.ts",
+        "tsConfig": "libs/fmsconnect/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fmsconnect-feature"]
     }
   },
   "tags": ["scope:fmsconnect", "type:feature"]
