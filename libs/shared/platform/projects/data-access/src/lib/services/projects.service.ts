@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
+  ConnectFileVersion,
   ConnectLicense,
   FileProcessingStatus,
   ProjectResponse,
@@ -74,6 +75,13 @@ export class ProjectsService {
     return this.httpClient
       .get<{ status: number }>(`${this.projectConfig.connectURI}/files/${fileId}/status?format=${format}`)
       .pipe(map((res) => ({ fileId, status: res.status })));
+  }
+
+  public getFileVersions(fileId: string): Observable<ConnectFileVersion[]> {
+    // https://app.swaggerhub.com/apis/Trimble-Connect/tcps-int/2.0#/Files/GetversionsofaFile
+    // TC returns a plain array (not wrapped in {items:[]})
+    return this.httpClient
+      .get<ConnectFileVersion[]>(`${this.projectConfig.connectURI}/files/${fileId}/versions`);
   }
 
   getConnectLicenses() {
