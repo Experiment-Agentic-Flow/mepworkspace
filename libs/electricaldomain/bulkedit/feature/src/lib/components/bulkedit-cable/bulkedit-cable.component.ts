@@ -142,6 +142,67 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return lookupMap;
   });
 
+  //#region Filter DataSources
+
+  /**
+   * Builds the dataSource for the cable type lookup column filter, 
+   * based on the cable types present in the current grid data and all cached options.
+   */
+  readonly cableTypeFilterDataSource = computed(() => {
+    const rows = this.gridDataSource();
+    const lookupMap = this.cableTypeLookupMap();
+    const seen = new Map<number, string>();
+    for (const row of rows) {
+      if (row.cableTypeId == null || seen.has(row.cableTypeId)) continue;
+      const display = lookupMap.has(row.cableTypeId)
+        ? lookupMap.get(row.cableTypeId)!
+        : this.formatCableTypeDisplay(row.cableTypeDescription, row.cableTypeMaterial, row.cableTypeCodes);
+      seen.set(row.cableTypeId, display);
+    }
+    return Array.from(seen, ([value, description]) => ({ value, description }))
+      .sort((a, b) => a.description.localeCompare(b.description));
+  });
+
+  /**
+   * Builds the dataSource for the installation method lookup column filter,
+   * based on the installation methods present in the current grid data and all cached options.
+   */
+  readonly installationMethodFilterDataSource = computed(() => {
+    const rows = this.gridDataSource();
+    const lookupMap = this.installationMethodLookupMap();
+    const seen = new Map<number, string>();
+    for (const row of rows) {
+      if (row.installationMethodId == null || seen.has(row.installationMethodId)) continue;
+      const display = lookupMap.has(row.installationMethodId)
+        ? lookupMap.get(row.installationMethodId)!
+        : row.installationMethodDescription;
+      seen.set(row.installationMethodId, display);
+    }
+    return Array.from(seen, ([value, description]) => ({ value, description }))
+      .sort((a, b) => a.description.localeCompare(b.description));
+  });
+
+  /**
+   * Builds the dataSource for the cable neutral setting lookup column filter,
+   * based on the neutral settings present in the current grid data and all cached options.
+   */
+  readonly cableNeutralFilterDataSource = computed(() => {
+    const rows = this.gridDataSource();
+    const lookupMap = this.cableNeutralLookupMap();
+    const seen = new Map<string, string>();
+    for (const row of rows) {
+      if (!row.cableNeutralSettingValue || !row.cableNeutralSettingAvailable || seen.has(row.cableNeutralSettingValue)) continue;
+      const display = lookupMap.has(row.cableNeutralSettingValue)
+        ? lookupMap.get(row.cableNeutralSettingValue)!
+        : (row.cableNeutralSettingDisplay ?? '');
+      seen.set(row.cableNeutralSettingValue, display);
+    }
+    return Array.from(seen, ([value, description]) => ({ value, description }))
+      .sort((a, b) => a.description.localeCompare(b.description));
+  });
+
+  //#endregion
+
   gridDataSource = computed(() =>
     this.bulkCablesSignal().map((cable) => ({
       // TODO
@@ -178,7 +239,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }))
   );
 
-  gridOptions: BulkEditGridOptions = {
+  gridOptions = computed<BulkEditGridOptions>(() => ({
     keyExpr: 'id',
     columns: [
       // TODO
@@ -198,42 +259,51 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'cableTypeId',
         caption: 'Cable Type',
         allowEditing: true,
+        allowFiltering: true,
+        allowHeaderFiltering: true,
         width: 250,
         minWidth: 350,
         lookup: {
-          dataSource: [],
+          dataSource: this.cableTypeFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
         // Use calculateDisplayValue so the grid always shows readable text,
         // even when the lookup dataSource hasn't been populated yet for that row
         calculateDisplayValue: (rowData: any) => this.resolveCableTypeDisplayText(rowData),
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableTypeDisplayText(rowData)),
       },
       {
         dataField: 'installationMethodId',
         caption: 'Installation Method',
         allowEditing: true,
+        allowFiltering: true,
+        allowHeaderFiltering: true,
         width: 300,
         minWidth: 250,
         lookup: {
-          dataSource: [],
+          dataSource: this.installationMethodFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData),
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveInstallationMethodDisplayText(rowData)),
       },
       {
         dataField: 'cableNeutralSettingValue',
         caption: 'Neutral Conductor Sizing',
         allowEditing: true,
+        allowFiltering: true,
+        allowHeaderFiltering: true,
         width: 250,
         minWidth: 200,
         lookup: {
-          dataSource: [],
+          dataSource: this.cableNeutralFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
         calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData),
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableNeutralDisplayText(rowData)),
       },
       { dataField: 'connectionType', caption: 'Connection Type', allowEditing: false },
       { dataField: 'length', caption: 'Length', allowEditing: true },
@@ -260,7 +330,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
-  };
+  }));
 
   ngOnInit(): void {
     const projectId = this.projectId;
@@ -713,6 +783,47 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       return lookupMap.get(rowData.installationMethodId)!;
     }
     return rowData.installationMethodDescription || '';
+  }
+
+  /**
+   * Generic filter expression calculator for lookup columns. Converts a text input into a filter function
+   * @param filterValue The raw value from the filter input (e.g. the text the user types in the header filter)
+   * @param target The target of the filter (e.g. 'filterRow' for the header filter, 'search' for the global search)
+   * @param displayResolver A function that resolves the display text for a given row
+   * @returns A filter function or undefined if no filtering is needed
+   */
+  private calculateLookupTextFilterExpression(
+    filterValue: unknown,
+    target: string,
+    displayResolver: (rowData: any) => string
+  ): any {
+    if (target !== 'filterRow') return undefined;
+
+    const normalized = typeof filterValue === 'string' ? filterValue.trim().toLowerCase() : '';
+    if (!normalized) return undefined;
+
+    return (rowData: any) => (displayResolver(rowData) ?? '').toLowerCase().includes(normalized);
+  }
+
+  /**
+   * For lookup columns:
+   * - filterRow uses display-text matching
+   * - other targets (including headerFilter) fall back to DevExtreme defaults
+   */
+  private createLookupFilterExpression(displayResolver: (rowData: any) => string) {
+    const component = this;
+    return function (
+      this: any,
+      filterValue: unknown,
+      selectedFilterOperation: string | null,
+      target: string
+    ): any {
+      if (target !== 'filterRow') {
+        return this.defaultCalculateFilterExpression?.call(this, filterValue, selectedFilterOperation, target);
+      }
+
+      return component.calculateLookupTextFilterExpression(filterValue, target, displayResolver);
+    };
   }
 
   //
