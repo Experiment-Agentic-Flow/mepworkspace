@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { FileProcessingStatus, ValidFileProcessingFormats } from '@hcworkspace/shared/platform/projects/model';
+import { ConnectFileVersion, FileProcessingStatus, ValidFileProcessingFormats } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as ProjectsActions from '../+state/projects.actions';
@@ -69,5 +69,9 @@ export class ProjectsApiService implements ProjectsApi {
 
   getFilesAndFolders() {
     this.projectsFacade.getFilesAndFolders();
+  }
+
+  getFileVersions(fileId: string): Observable<ConnectFileVersion[]> {
+    return this.projectsService.getFileVersions(fileId);
   }
 }

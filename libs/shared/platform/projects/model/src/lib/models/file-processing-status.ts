@@ -19,3 +19,19 @@ export interface FileProcessingStatus {
 }
 
 export const ProcessedStatusCode = 100
+
+/**
+ * Represents a single version of a file in Trimble Connect.
+ * Based on the FileEntry response from GET /files/{fileId}/versions
+ * https://app.swaggerhub.com/apis/Trimble-Connect/tcps-int/2.0#/Files/GetversionsofaFile
+ */
+export interface ConnectFileVersion {
+  /** The file id (same for all versions of the same file) */
+  id: string;
+  /** The unique identifier for this specific version */
+  versionId: string;
+  /** The revision number (1-based, most recent first in API response) */
+  revision?: number;
+  /** The file name */
+  name: string;
+}
