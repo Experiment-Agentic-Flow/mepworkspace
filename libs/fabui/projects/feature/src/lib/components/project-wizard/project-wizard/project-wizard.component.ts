@@ -90,6 +90,7 @@ export class ProjectWizardComponent {
 	readonly error = signal<HttpErrorResponse | null>(null);
 	readonly skipIntegrations = signal(false);
 	readonly projectCreated = signal(false);
+	readonly pendingRedirectAfterUpdate = signal(false);
 	readonly cancelConfirmOpen = signal(false);
 	readonly returnUrl = signal<string | null>(null);
 
@@ -118,10 +119,20 @@ export class ProjectWizardComponent {
 		});
 
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
-		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set((res instanceof HttpErrorResponse) ? res : null));
+		this.projectsFacade.error$
+			.pipe(takeUntilDestroyed())
+			.subscribe((res) => {
+				this.error.set((res instanceof HttpErrorResponse) ? res : null);
+				if (res) {
+					this.pendingRedirectAfterUpdate.set(false);
+				}
+			});
 		this.projectsFacade.createProjectSuccess$
 			.pipe(takeUntilDestroyed())
 			.subscribe((action) => this.handleCreateSuccess(action?.project));
+		this.projectsFacade.updateProjectSuccess$
+			.pipe(takeUntilDestroyed())
+			.subscribe(() => this.handleUpdateSuccess());
 	}
 
 	onStepValueChange(stepId: WizardStepId, partial: Partial<ProjectWizardDraft>): void {
@@ -209,6 +220,7 @@ export class ProjectWizardComponent {
 			if (!this.canSubmit()) {
 				return;
 			}
+			this.pendingRedirectAfterUpdate.set(true);
 			this.submitUpdate();
 			return;
 		}
@@ -249,6 +261,7 @@ export class ProjectWizardComponent {
 		this.furthestEnabledIndex.set(0);
 		this.skipIntegrations.set(false);
 		this.projectCreated.set(false);
+		this.pendingRedirectAfterUpdate.set(false);
 		this.onStepValidityChange('home', true);
 	}
 
@@ -262,6 +275,7 @@ export class ProjectWizardComponent {
 
 	confirmCancel(): void {
 		this.cancelConfirmOpen.set(false);
+		this.pendingRedirectAfterUpdate.set(false);
 		this.resetWizard();
 		const target = this.backLink();
 		if (Array.isArray(target)) {
@@ -318,6 +332,23 @@ export class ProjectWizardComponent {
 				this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
 			}
 		}
+	}
+
+  //--- redirect to project list after last step (as per original design)
+  //--- depending on filters/search set on list the new project might not be visible right away, which could be confusing
+  //--- redirecting to project details page after last step might be better..
+
+	private handleUpdateSuccess(): void {
+		if (!this.pendingRedirectAfterUpdate()) {
+			return;
+		}
+		this.pendingRedirectAfterUpdate.set(false);
+		const target = this.backLink();
+		if (Array.isArray(target)) {
+			void this.router.navigate(target);
+			return;
+		}
+		void this.router.navigateByUrl(target);
 	}
 
 	private findNextIndex(currentIndex: number): number {
