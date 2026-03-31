@@ -1,5 +1,4 @@
-import { Injectable, Signal, signal } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { Injectable, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import { GridViewsFacade } from '../+state/grid-views.facade';
@@ -11,8 +10,10 @@ import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 export class GridViewsApiService implements GridViewsApi {
   viewSettingsGroupKey: string;
   isApplicationSettingsGroupExists$: Observable<boolean>;
-  isGridViewUpdated$: Observable<boolean>;
-  selectedView$: Observable<View>;
+  readonly isGridViewUpdated$: Observable<boolean>;
+  readonly isGridViewUpdated = this.gridViewsFacade.isGridViewUpdated;
+  readonly selectedView$: Observable<View>;
+  readonly selectedView = this.gridViewsFacade.selectedView;
   readonly isGridEdited = this.gridViewsFacade.isGridEdited;
 
   public constructor(private readonly gridViewsFacade: GridViewsFacade) {

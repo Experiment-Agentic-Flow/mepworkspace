@@ -23,7 +23,6 @@ import { CreateViewComponent } from '../create-view/create-view.component';
 })
 export class ManageViewComponent implements OnInit {
   @Input() gridState: any;
-  @Input() groupInfo: string[];
   @Input() inactiveColumnsInfo: string[];
 
   isPopupVisible$: Observable<boolean>;

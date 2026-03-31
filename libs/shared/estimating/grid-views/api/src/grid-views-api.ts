@@ -6,7 +6,9 @@ export abstract class GridViewsApi {
   abstract setDefaultView(defaultView: View);
   isApplicationSettingsGroupExists$: Observable<boolean>;
   abstract readonly isGridViewUpdated$: Observable<boolean>;
+  abstract readonly isGridViewUpdated: Signal<boolean>;
   abstract readonly selectedView$: Observable<View>;
+  abstract readonly selectedView: Signal<View | null>;
   abstract getAllMepGridViews();
   abstract saveMepGridView(view: View);
   abstract updateMepGridView(id: string, propertyPath: string, value: any);

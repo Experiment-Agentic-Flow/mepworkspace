@@ -8,6 +8,7 @@ import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-de
 import { TranslocoService } from '@jsverse/transloco';
 import { defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { featureScopeName } from '../../../transloco.scope';
+import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 
 @Injectable()
 export class BidBreakdownGridConfig {
@@ -17,11 +18,22 @@ export class BidBreakdownGridConfig {
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
 
+  getDefaultView(): View {
+    return {
+      id: 'bid-breakdown-default',
+      name: 'All Columns',
+      gridConfig: null,
+      isDefaultView: true,
+    };
+  }
+
   getGridOptions(
-    messageTemplate?: TemplateRef<any>,
+    messageTemplate?: TemplateRef<unknown>,
     downloadBidBreakdownTemplate: TemplateRef<unknown> | null = null,
     viewSelectorTemplate: TemplateRef<unknown> | null = null,
-    viewOptionsTemplate: TemplateRef<unknown> | null = null
+    viewOptionsTemplate: TemplateRef<unknown> | null = null,
+    customLoad?: () => Promise<unknown>,
+    customSave?: (state: unknown) => void
   ): MEPGridOptions {
     const options = createGridOptions({
       height: '100%',
@@ -50,6 +62,9 @@ export class BidBreakdownGridConfig {
     });
 
     this.setupToolbarOptions(options, downloadBidBreakdownTemplate, viewSelectorTemplate, viewOptionsTemplate);
+    if (customLoad && customSave) {
+      options.stateStoring = { enabled: true, type: 'custom', customLoad, customSave };
+    }
     return options;
   }
 

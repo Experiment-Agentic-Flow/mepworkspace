@@ -1,6 +1,17 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, DestroyRef, OnInit, TemplateRef, ViewChild, computed, inject, input } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+
 import { RouterLink } from '@angular/router';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import {
@@ -12,9 +23,13 @@ import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoModule } from '@jsverse/transloco';
-import { filter, take } from 'rxjs/operators';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
@@ -24,8 +39,8 @@ import { BidBreakdownExportService } from '../../services/bid-breakdown-export.s
   templateUrl: './bid-breakdown-grid.component.html',
   styleUrls: ['./bid-breakdown-grid.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
     RouterLink,
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
@@ -33,26 +48,25 @@ import { BidBreakdownExportService } from '../../services/bid-breakdown-export.s
     ViewOptionsComponent,
     ViewSelectorComponent,
   ],
-  providers: [
-    BidBreakdownGridConfig,
-    BidBreakdownGridColumnDefinition
-  ],
+  providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
-export class BidBreakdownGridComponent implements OnInit, AfterViewInit {
+export class BidBreakdownGridComponent implements OnInit {
   data = input<BidBreakdownView[]>([]);
 
-  @ViewChild(MEPGridComponent) mepGrid!: MEPGridComponent;
-  @ViewChild('noDataMessageTemplate', { static: true }) noDataMessageTemplate?: TemplateRef<any>;
-  @ViewChild('viewSelectorTemplate', { static: true }) viewSelectorTemplate: TemplateRef<void>;
-  @ViewChild('viewOptionsTemplate', { static: true }) viewOptionsTemplate: TemplateRef<void>;
-  @ViewChild('downloadBidBreakdownTemplate', { static: true }) downloadBidBreakdownTemplate: TemplateRef<void>;
+  private readonly mepGrid = viewChild(MEPGridComponent);
+
+  @ViewChild('noDataMessageTemplate', { static: true }) noDataMessageTemplate?: TemplateRef<unknown>;
+  @ViewChild('viewSelectorTemplate', { static: true }) viewSelectorTemplate!: TemplateRef<void>;
+  @ViewChild('viewOptionsTemplate', { static: true }) viewOptionsTemplate!: TemplateRef<void>;
+  @ViewChild('downloadBidBreakdownTemplate', { static: true }) downloadBidBreakdownTemplate!: TemplateRef<void>;
 
   private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly exportService = inject(BidBreakdownExportService);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
   private readonly gridViewsApi = inject(GridViewsApi);
-  private readonly destroyRef = inject(DestroyRef);
 
   private readonly selectedEstimateName = computed(() => this.estimatesApi.selectedEstimate()?.name ?? '');
   private readonly bidBreakdownName = computed(
@@ -60,57 +74,74 @@ export class BidBreakdownGridComponent implements OnInit, AfterViewInit {
   );
 
   gridOptions!: MEPGridOptions;
-  currentGridState: any = null;
-  private _isLoadingView = false;
+  readonly currentGridState = signal<unknown | null>(null);
+  private isApplyingView = false;
+  private appliedViewId: string | null = null;
+  private appliedGrid: MEPGridComponent | undefined;
+  private appliedGridConfig: unknown;
 
-  private readonly defaultView: View = {
-    id: 'bid-breakdown-default',
-    name: 'All Columns',
-    gridConfig: null,
-    isDefaultView: true,
-  };
+  constructor() {
+    // Applies the selected view when the active view changes or the grid instance is recreated.
+    effect(() => {
+      const view = this.gridViewsApi.selectedView();
+      const grid = this.mepGrid();
+
+      if (!view || !grid?.dxGrid?.instance || this.isAppliedViewUnchanged(view, grid)) {
+        return;
+      }
+
+      this.applyViewToGrid(view, grid);
+    });
+
+    // Shows a success toast when an existing view update completes.
+    effect(() => {
+      if (!this.gridViewsApi.isGridViewUpdated()) {
+        return;
+      }
+
+      const selectedView = this.gridViewsApi.selectedView();
+      if (!selectedView || selectedView.isDefaultView) {
+        this.gridViewsApi.setIsGridUpdated(false);
+        return;
+      }
+
+      const message = this.translocoService.translate('gridViewsFeature.createView.successMessage', {
+        viewName: selectedView.name,
+      });
+      this.toastService.success(message);
+      this.gridViewsApi.setGridEdited(false);
+      this.gridViewsApi.setIsGridUpdated(false);
+    });
+  }
 
   ngOnInit(): void {
     this.gridOptions = this.gridConfig.getGridOptions(
       this.noDataMessageTemplate,
       this.downloadBidBreakdownTemplate,
       this.viewSelectorTemplate,
-      this.viewOptionsTemplate
+      this.viewOptionsTemplate,
+      () => this.gridViewsApi.loadSelectedViewGridConfig(),
+      (state: unknown) => this.currentGridState.set(state)
     );
-    this.gridOptions.stateStoring = {
-      enabled: true,
-      type: 'custom',
-      customLoad: () => this.gridViewsApi.loadSelectedViewGridConfig(),
-      customSave: (state: any) => this.onGridStateChange(state),
+    this.gridOptions.onContentReady = () => {
+      this.isApplyingView = false;
+    };
+    this.gridOptions.onOptionChanged = (e: { name?: string }) => {
+      if (e.name === 'columns' && !this.isApplyingView) {
+        this.gridViewsApi.setGridEdited(true);
+      }
     };
     this.gridOptions.dataSource = this.data();
     this.initGridViews();
   }
 
-  ngAfterViewInit(): void {
-    this.gridViewsApi.selectedView$
-      .pipe(takeUntilDestroyed(this.destroyRef), filter((view) => !!view))
-      .subscribe((view) => {
-        this.applyViewToGrid(view);
-      });
-
-    this.gridViewsApi.isGridViewUpdated$
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        filter((updated) => !!updated)
-      )
-      .subscribe(() => {
-        this.gridViewsApi.setGridEdited(false);
-      });
-  }
-
   onExportClick(): void {
-    if (!this.mepGrid?.dxGrid?.instance) {
+    const grid = this.mepGrid();
+    if (!grid?.dxGrid?.instance) {
       return;
     }
-
     this.exportService.exportGrid({
-      gridInstance: this.mepGrid.dxGrid.instance,
+      gridInstance: grid.dxGrid.instance,
       estimateName: this.selectedEstimateName(),
       bidBreakdownName: this.bidBreakdownName(),
       currencySymbol: this.gridOptions.currencySymbol,
@@ -118,43 +149,40 @@ export class BidBreakdownGridComponent implements OnInit, AfterViewInit {
   }
 
   onSaveViewChanges(): void {
-    this.gridViewsApi.selectedView$.pipe(take(1)).subscribe((selectedView) => {
-      if (selectedView && !selectedView.isDefaultView && this.currentGridState != null) {
-        this.gridViewsApi.updateMepGridView(selectedView.id, 'value', {
-          gridConfig: this.currentGridState,
-          hiddenColumnsInfo: selectedView.inactiveColumnsInfo ?? [],
-        });
-      }
-    });
+    const selectedView = this.gridViewsApi.selectedView();
+    if (selectedView && !selectedView.isDefaultView && this.currentGridState() != null) {
+      this.gridViewsApi.updateMepGridView(selectedView.id, 'Value', {
+        gridConfig: this.currentGridState(),
+        hiddenColumnsInfo: selectedView.inactiveColumnsInfo ?? [],
+      });
+    }
   }
 
   onDiscardViewChanges(): void {
-    this.gridViewsApi.selectedView$.pipe(take(1)).subscribe((selectedView) => {
-      if (selectedView) {
-        this.applyViewToGrid(selectedView);
-      }
-    });
+    const selectedView = this.gridViewsApi.selectedView();
+    const grid = this.mepGrid();
+
+    if (selectedView && grid?.dxGrid?.instance) {
+      this.applyViewToGrid(selectedView, grid);
+    }
   }
 
   private initGridViews(): void {
-    this.gridViewsApi.setDefaultView(this.defaultView);
+    this.gridViewsApi.setDefaultView(this.gridConfig.getDefaultView());
     this.gridViewsApi.checkApplicationSettingsGroupExists();
     this.gridViewsApi.getAllMepGridViews();
   }
 
-  private applyViewToGrid(view: View): void {
-    if (!this.mepGrid?.dxGrid?.instance) return;
-    this._isLoadingView = true;
-    this.mepGrid.dxGrid.instance.state(view.gridConfig ?? null);
+  private applyViewToGrid(view: View, grid: MEPGridComponent): void {
+    this.appliedViewId = view.id;
+    this.appliedGrid = grid;
+    this.appliedGridConfig = view.gridConfig;
+    this.isApplyingView = true;
+    grid.dxGrid.instance.state(view.gridConfig ?? null);
     this.gridViewsApi.setGridEdited(false);
   }
 
-  private onGridStateChange(state: any): void {
-    if (this._isLoadingView) {
-      this._isLoadingView = false;
-      return;
-    }
-    this.currentGridState = state;
-    this.gridViewsApi.setGridEdited(true);
+  private isAppliedViewUnchanged(view: View, grid: MEPGridComponent): boolean {
+    return this.appliedViewId === view.id && this.appliedGrid === grid && this.appliedGridConfig === view.gridConfig;
   }
 }
