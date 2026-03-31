@@ -78,6 +78,7 @@ describe('HcuiEstimatesEffects', () => {
 
     authenticateApi = MockService(AuthenticateApi, {
       userId$: EMPTY,
+      userName$: EMPTY,
     });
 
     projectsFacade = MockService(ProjectsFacade, {
@@ -786,6 +787,7 @@ describe('HcuiEstimatesEffects', () => {
       });
 
       authenticateApi.userId$ = of(userId);
+      authenticateApi.userName$ = of('userName');
       estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
@@ -807,6 +809,7 @@ describe('HcuiEstimatesEffects', () => {
           region: estimate.region,
           workBreakdownTreeList: estimate.workBreakdownTreeList,
           physicalDrawings: estimate.physicalDrawings,
+          estimatorName: 'userName',
         } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
@@ -863,6 +866,7 @@ describe('HcuiEstimatesEffects', () => {
       });
 
       authenticateApi.userId$ = of(userId);
+      authenticateApi.userName$ = of('userName');
       estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
@@ -887,6 +891,7 @@ describe('HcuiEstimatesEffects', () => {
             { id: 'wbs1-id', name: 'WorkBreakdown5', color: '#FF0000' },
             { id: 'wbs2-id', name: 'WorkBreakdown6', color: '#00FF00' },
           ],
+          estimatorName: 'userName',
         } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
@@ -942,6 +947,7 @@ describe('HcuiEstimatesEffects', () => {
       });
 
       authenticateApi.userId$ = of(userId);
+      authenticateApi.userName$ = of('userName');
       estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
@@ -962,6 +968,7 @@ describe('HcuiEstimatesEffects', () => {
           industry: estimate.industry,
           region: estimate.region,
           workBreakdownTreeList: estimate.workBreakdownTreeList,
+          estimatorName: 'userName',
         } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
