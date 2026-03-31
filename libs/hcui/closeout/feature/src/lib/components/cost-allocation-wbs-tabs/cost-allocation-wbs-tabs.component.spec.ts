@@ -13,7 +13,12 @@ import { MockModule } from 'ng-mocks';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+  WbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('CostAllocationWbsTabsComponent', () => {
@@ -22,7 +27,11 @@ describe('CostAllocationWbsTabsComponent', () => {
   let mockHcuiEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
   let mockWbsApi: jest.Mocked<HcuiWbsApi>;
   let mockLocalStorageService: jest.Mocked<LocalStorageService>;
-  let mockCloseoutFacade: { costAllocations: jest.Mock; updateCostAllocation: jest.Mock; deleteWbsCostAllocation: jest.Mock };
+  let mockCloseoutFacade: {
+    costAllocations: jest.Mock;
+    updateCostAllocation: jest.Mock;
+    deleteWbsCostAllocation: jest.Mock;
+  };
   let mockEstimatesApi: { selectedEstimateId: jest.Mock };
 
   const mockWbsTrees = [
@@ -206,7 +215,9 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('WBS data field name mapping', () => {
     it('should map "Work Breakdown" tree name to "workBreakdown1"', () => {
-      mockHcuiEstimatesApi.estimateWbsTreeList = signal([{ name: 'Work Breakdown', id: 'wb1', color: '#000000' }]) as any;
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal([
+        { name: 'Work Breakdown', id: 'wb1', color: '#000000' },
+      ]) as any;
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
@@ -466,12 +477,19 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.ngAfterViewInit();
 
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
-        expect.any(Array), 
+        expect.any(Array),
         expect.any(Function),
         expect.any(Function),
         expect.any(Function),
-        expect.anything(), 
-        expect.any(Function));
+        component.selectedItemKeys,
+        component.selectedCostAllocations,
+        component.costAllocationHeaderText,
+        expect.objectContaining({
+          percentageText: expect.any(Function),
+          costText: expect.any(Function),
+        }),
+        expect.any(Function)
+      );
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -508,6 +526,21 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should have invoked gridConfig.getGridOptions during creation', () => {
       expect(mockGridConfig.getGridOptions).toHaveBeenCalled();
+    });
+
+    it('should pass selectedCostAllocations signal to gridConfig during creation', () => {
+      const call = mockGridConfig.getGridOptions.mock.calls[0];
+
+      expect(typeof call[5]).toBe('function');
+      expect(call[5]()).toEqual(component.selectedCostAllocations());
+      expect(call[6]).toBeTruthy();
+      expect(call[7]).toEqual(
+        expect.objectContaining({
+          percentageText: expect.any(Function),
+          costText: expect.any(Function),
+        })
+      );
+      expect(typeof call[8]).toBe('function');
     });
   });
 
@@ -644,13 +677,120 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(99);
       expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(50);
     });
+
+    describe('$ column: auto-calculate allocatedPercentage from allocatedCost', () => {
+      it('should calculate allocatedPercentage when allocatedCost is in newData', () => {
+        const selectedAllocation: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([selectedAllocation]);
+
+        const event = {
+          oldData: { tagId: 'tag-1', allocatedPercentage: 0, allocatedCost: 0 },
+          newData: { allocatedCost: 250 },
+        };
+
+        component['onRowUpdating'](event);
+
+        const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+        expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(25);
+      });
+
+      it('should calculate 100% when allocatedCost equals the full cost amount', () => {
+        const selectedAllocation: CostAllocation = { id: 'ca-1', cost: 500, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([selectedAllocation]);
+
+        const event = {
+          oldData: { tagId: 'tag-1', allocatedPercentage: 0, allocatedCost: 0 },
+          newData: { allocatedCost: 500 },
+        };
+
+        component['onRowUpdating'](event);
+
+        const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+        expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(100);
+      });
+
+      it('should set allocatedPercentage to 0 when allocatedCost is 0', () => {
+        const selectedAllocation: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([selectedAllocation]);
+
+        const event = {
+          oldData: { tagId: 'tag-1', allocatedPercentage: 50, allocatedCost: 500 },
+          newData: { allocatedCost: 0 },
+        };
+
+        component['onRowUpdating'](event);
+
+        const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+        expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(0);
+      });
+
+      it('should set allocatedPercentage to 0 when cost amount is 0 (to avoid division by zero)', () => {
+        const selectedAllocation: CostAllocation = { id: 'ca-1', cost: 0, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([selectedAllocation]);
+
+        const event = {
+          oldData: { tagId: 'tag-1', allocatedPercentage: 0, allocatedCost: 0 },
+          newData: { allocatedCost: 100 },
+        };
+
+        component['onRowUpdating'](event);
+
+        const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+        expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(0);
+      });
+
+      it('should fall back to selectedAllocation.cost when not found in store', () => {
+        const selectedAllocation: CostAllocation = { id: 'ca-1', cost: 800, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([]); // not in store
+
+        const event = {
+          oldData: { tagId: 'tag-1', allocatedPercentage: 0, allocatedCost: 0 },
+          newData: { allocatedCost: 400 },
+        };
+
+        component['onRowUpdating'](event);
+
+        const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+        expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(50);
+      });
+
+      it('should not recalculate allocatedPercentage when allocatedCost is not in newData', () => {
+        const selectedAllocation: CostAllocation = { id: 'ca-1', cost: 1000, wbsCostAllocations: [] } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([selectedAllocation]);
+
+        const event = {
+          oldData: { tagId: 'tag-1', allocatedPercentage: 30, allocatedCost: 300 },
+          newData: { allocatedPercentage: 50 },
+        };
+
+        component['onRowUpdating'](event);
+
+        const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+        expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(50);
+      });
+    });
   });
 
   describe('mapNodeToCostAllocation', () => {
     const mockNode = { id: 'node-1', nodeName: 'First Floor', treeId: '1', forestId: 'forest1' };
+    const mapNode = () => {
+      const selectedAllocations = component.selectedCostAllocations();
+      const storeAllocations = mockCloseoutFacade.costAllocations();
+      const resolvedAllocations = selectedAllocations.map(
+        (sa: CostAllocation) => storeAllocations.find((a: CostAllocation) => a.id === sa.id) ?? sa
+      );
+
+      return component['mapNodeToCostAllocation'](mockNode, resolvedAllocations);
+    };
 
     it('should map node id to tagId, nodeName to tagName, and treeId to categoryId', () => {
-      const result = component['mapNodeToCostAllocation'](mockNode);
+      const result = mapNode();
 
       expect(result.tagId).toBe('node-1');
       expect(result.tagName).toBe('First Floor');
@@ -658,7 +798,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should always set containsTakeoffs to false', () => {
-      const result = component['mapNodeToCostAllocation'](mockNode);
+      const result = mapNode();
 
       expect(result.containsTakeoffs).toBe(false);
     });
@@ -666,7 +806,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     it('should return 0 for allocatedPercentage and allocatedCost when no allocations are selected', () => {
       fixture.componentRef.setInput('selectedCostAllocations', []);
 
-      const result = component['mapNodeToCostAllocation'](mockNode);
+      const result = mapNode();
 
       expect(result.allocatedPercentage).toBe(0);
       expect(result.allocatedCost).toBe(0);
@@ -678,7 +818,7 @@ describe('CostAllocationWbsTabsComponent', () => {
         { id: 'ca-2' } as CostAllocation,
       ]);
 
-      const result = component['mapNodeToCostAllocation'](mockNode);
+      const result = mapNode();
 
       expect(result.allocatedPercentage).toBe(0);
       expect(result.allocatedCost).toBe(0);
@@ -688,13 +828,20 @@ describe('CostAllocationWbsTabsComponent', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          { tagId: 'node-1', allocatedPercentage: 42, allocatedCost: 1500, tagName: '', categoryId: '', containsTakeoffs: false },
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 42,
+            allocatedCost: 1500,
+            tagName: '',
+            categoryId: '',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
       mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
 
-      const result = component['mapNodeToCostAllocation'](mockNode);
+      const result = mapNode();
 
       expect(result.allocatedPercentage).toBe(42);
       expect(result.allocatedCost).toBe(1500);
@@ -704,13 +851,20 @@ describe('CostAllocationWbsTabsComponent', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          { tagId: 'other-tag', allocatedPercentage: 99, allocatedCost: 9000, tagName: '', categoryId: '', containsTakeoffs: false },
+          {
+            tagId: 'other-tag',
+            allocatedPercentage: 99,
+            allocatedCost: 9000,
+            tagName: '',
+            categoryId: '',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
       mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
 
-      const result = component['mapNodeToCostAllocation'](mockNode);
+      const result = mapNode();
 
       expect(result.allocatedPercentage).toBe(0);
       expect(result.allocatedCost).toBe(0);
@@ -720,16 +874,122 @@ describe('CostAllocationWbsTabsComponent', () => {
       const selectedAllocation: CostAllocation = {
         id: 'ca-1',
         wbsCostAllocations: [
-          { tagId: 'node-1', allocatedPercentage: 33, allocatedCost: 330, tagName: '', categoryId: '', containsTakeoffs: false },
+          {
+            tagId: 'node-1',
+            allocatedPercentage: 33,
+            allocatedCost: 330,
+            tagName: '',
+            categoryId: '',
+            containsTakeoffs: false,
+          },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
       mockCloseoutFacade.costAllocations.mockReturnValue([]);
 
-      const result = component['mapNodeToCostAllocation'](mockNode);
+      const result = mapNode();
 
       expect(result.allocatedPercentage).toBe(33);
       expect(result.allocatedCost).toBe(330);
+    });
+
+    describe('multi-selection percentage', () => {
+      it('should return the shared percentage when all selected allocations have the same value for this tag', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+
+        const result = mapNode();
+
+        expect(result.allocatedPercentage).toBe(25);
+      });
+
+      it('should return null when selected allocations have different percentages for this tag', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 10,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 50,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+
+        const result = mapNode();
+
+        expect(result.allocatedPercentage).toBeNull();
+      });
+
+      it('should default missing percentage to 0 when an allocation has no matching wbs entry', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 0,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          wbsCostAllocations: [], // no wbs entry for node-1
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+
+        const result = mapNode();
+
+        // Both resolve to 0 → allSame → returns 0
+        expect(result.allocatedPercentage).toBe(0);
+      });
     });
   });
 
@@ -807,6 +1067,632 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(mockCloseoutFacade.deleteWbsCostAllocation).toHaveBeenCalledWith(
         expect.objectContaining({ tagIds: ['tag-1', 'tag-2', 'tag-3'] })
       );
+    });
+  });
+
+  describe('getSoftDeleteWbsAllocation', () => {
+    it('should return empty array when resolvedAllocations is empty', () => {
+      const treeId = '1';
+      const activeTagIds = new Set(['node-1']);
+
+      const result = component['getSoftDeleteWbsAllocation']([], treeId, activeTagIds);
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when all tags are present in activeTagIds', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'node-1',
+            categoryId: '1',
+            allocatedPercentage: 50,
+            allocatedCost: 500,
+            tagName: 'Floor 1',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+      const treeId = '1';
+      const activeTagIds = new Set(['node-1']);
+
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
+      expect(result).toEqual([]);
+    });
+
+    it('should include deleted tag with correct values when single cost has non-zero allocation', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'deleted-tag',
+            categoryId: '1',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Deleted Tag',
+            containsTakeoffs: true,
+          },
+        ],
+      } as CostAllocation;
+      const treeId = '1';
+      const activeTagIds = new Set<string>();
+
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
+      expect(result.length).toBe(1);
+      expect(result[0].tagId).toBe('deleted-tag');
+      expect(result[0].tagName).toBe('Deleted Tag');
+      expect(result[0].allocatedPercentage).toBe(30);
+      expect(result[0].allocatedCost).toBe(300);
+      expect(result[0].containsTakeoffs).toBe(false);
+    });
+
+    it('should exclude deleted tag when single cost has zero percentage and zero cost', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'deleted-tag',
+            categoryId: '1',
+            allocatedPercentage: 0,
+            allocatedCost: 0,
+            tagName: 'Deleted Tag',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+      const treeId = '1';
+      const activeTagIds = new Set<string>();
+
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
+      expect(result).toEqual([]);
+    });
+
+    it('should include deleted tag with null percentage when multiple costs have differing percentages', () => {
+      const costAllocations: CostAllocation[] = [
+        {
+          id: 'ca-1',
+          wbsCostAllocations: [
+            {
+              tagId: 'deleted-tag',
+              categoryId: '1',
+              allocatedPercentage: 25,
+              allocatedCost: 10,
+              tagName: 'Deleted Tag',
+              containsTakeoffs: false,
+            },
+          ],
+        } as CostAllocation,
+        {
+          id: 'ca-2',
+          wbsCostAllocations: [
+            {
+              tagId: 'deleted-tag',
+              categoryId: '1',
+              allocatedPercentage: 50,
+              allocatedCost: 20,
+              tagName: 'Deleted Tag',
+              containsTakeoffs: false,
+            },
+          ],
+        } as CostAllocation,
+      ];
+      const treeId = '1';
+      const activeTagIds = new Set<string>();
+
+      const result = component['getSoftDeleteWbsAllocation'](costAllocations, treeId, activeTagIds);
+      expect(result.length).toBe(1);
+      expect(result[0].allocatedPercentage).toBeNull();
+    });
+
+    it('should only return soft-deleted tags belonging to the specified treeId', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'deleted-tag-tree-1',
+            categoryId: '1',
+            allocatedPercentage: 20,
+            allocatedCost: 10,
+            tagName: 'Deleted Tag Tree 1',
+            containsTakeoffs: false,
+          },
+          {
+            tagId: 'deleted-tag-tree-2',
+            categoryId: '2',
+            allocatedPercentage: 40,
+            allocatedCost: 20,
+            tagName: 'Deleted Tag Tree 2',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+      const treeId = '1';
+      const activeTagIds = new Set<string>();
+
+      const result = component['getSoftDeleteWbsAllocation']([allocation], treeId, activeTagIds);
+      expect(result.length).toBe(1);
+      expect(result[0].tagId).toBe('deleted-tag-tree-1');
+    });
+  });
+
+  describe('allWbsTagsByTree effect with soft-deleted allocations', () => {
+    it('should merge soft-deleted allocations into grid data for the matching tree', () => {
+      const softDeleteAllocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'soft-delete-tag',
+            categoryId: '1',
+            allocatedPercentage: 40,
+            allocatedCost: 400,
+            tagName: 'Soft Delete Tag',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+      mockCloseoutFacade.costAllocations.mockReturnValue([softDeleteAllocation]);
+      fixture.componentRef.setInput('selectedCostAllocations', [softDeleteAllocation]);
+      fixture.detectChanges();
+      component.activeTabId.set('area');
+
+      const items = component.wbsCostItems();
+      const activeNodeIds = mockWbsNodes.filter((n) => n.treeId === '1').map((n) => n.id);
+      const softDeleteItems = items.filter((i) => !activeNodeIds.includes(i.tagId));
+
+      expect(softDeleteItems.length).toBe(1);
+      expect(softDeleteItems[0].tagId).toBe('soft-delete-tag');
+      expect(softDeleteItems[0].allocatedPercentage).toBe(40);
+    });
+
+    it('should exclude soft-deleted tag from grid after its allocation is set to zero', () => {
+      const softDeleteAllocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'soft-delete-tag',
+            categoryId: '1',
+            allocatedPercentage: 40,
+            allocatedCost: 400,
+            tagName: 'Soft Delete Tag',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+      mockCloseoutFacade.costAllocations.mockReturnValue([softDeleteAllocation]);
+      fixture.componentRef.setInput('selectedCostAllocations', [softDeleteAllocation]);
+      fixture.detectChanges();
+
+      const zeroed: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'soft-delete-tag',
+            categoryId: '1',
+            allocatedPercentage: 0,
+            allocatedCost: 0,
+            tagName: 'Soft Delete Tag',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+      mockCloseoutFacade.costAllocations.mockReturnValue([zeroed]);
+      fixture.componentRef.setInput('selectedCostAllocations', [zeroed]);
+      fixture.detectChanges();
+
+      component.activeTabId.set('area');
+
+      const items = component.wbsCostItems();
+      const activeNodeIds = mockWbsNodes.filter((n) => n.treeId === '1').map((n) => n.id);
+      const softDeleteItems = items.filter((i) => !activeNodeIds.includes(i.tagId));
+
+      expect(softDeleteItems).toEqual([]);
+    });
+  });
+
+  describe('refreshGrid with mepGrid instance', () => {
+    it('should update dataSource and refresh when mepGrid.dxGrid.instance exists', () => {
+      const mockOption = jest.fn();
+      const mockRefresh = jest.fn();
+      const testItems: WbsCostAllocation[] = [
+        {
+          tagId: 'tag-1',
+          tagName: 'Test 1',
+          categoryId: 'cat-1',
+          allocatedPercentage: 50,
+          allocatedCost: 100,
+          containsTakeoffs: false,
+        },
+      ];
+
+      component.mepGrid = {
+        dxGrid: { instance: { option: mockOption, refresh: mockRefresh } },
+      } as any;
+
+      component['refreshGrid'](testItems);
+
+      expect(mockOption).toHaveBeenCalledWith('dataSource', testItems);
+      expect(mockRefresh).toHaveBeenCalled();
+    });
+
+    it('should call getGridOptions when mepGrid.dxGrid.instance is unavailable', () => {
+      component.mepGrid = undefined as any;
+      mockGridConfig.getGridOptions.mockClear();
+
+      const testItems: WbsCostAllocation[] = [
+        {
+          tagId: 'tag-1',
+          tagName: 'Test 1',
+          categoryId: 'cat-1',
+          allocatedPercentage: 50,
+          allocatedCost: 100,
+          containsTakeoffs: false,
+        },
+      ];
+
+      component['refreshGrid'](testItems);
+
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
+        testItems,
+        expect.any(Function),
+        expect.any(Function),
+        expect.any(Function),
+        component.selectedItemKeys,
+        component.selectedCostAllocations,
+        component.costAllocationHeaderText,
+        expect.objectContaining({
+          percentageText: expect.any(Function),
+          costText: expect.any(Function),
+        }),
+        expect.any(Function)
+      );
+    });
+  });
+
+  describe('ngOnInit gridOptions initialization', () => {
+    it('should initialize gridOptions with current wbsCostItems in ngOnInit', () => {
+      mockGridConfig.getGridOptions.mockClear();
+      component.ngOnInit();
+
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalled();
+      const call = mockGridConfig.getGridOptions.mock.calls[0];
+      expect(Array.isArray(call[0])).toBe(true);
+    });
+
+    it('should pass callbacks that trigger component methods in ngOnInit', () => {
+      const onCreateSpy = jest.spyOn(component, 'onCreateNewTagClick');
+      const onClearSpy = jest.spyOn(component, 'onClearClick');
+
+      mockGridConfig.getGridOptions.mockClear();
+      component.ngOnInit();
+
+      const [, onCreate, onClear] = mockGridConfig.getGridOptions.mock.calls[0];
+      onCreate();
+      onClear();
+
+      expect(onCreateSpy).toHaveBeenCalled();
+      expect(onClearSpy).toHaveBeenCalled();
+    });
+
+    it('should invoke onSelectionChanged callback with event data', () => {
+      const onSelectionSpy = jest.spyOn(component, 'onSelectionChanged');
+
+      mockGridConfig.getGridOptions.mockClear();
+      component.ngOnInit();
+
+      const [, , , onSelection] = mockGridConfig.getGridOptions.mock.calls[0];
+      const mockEvent = { selectedRowKeys: ['key1', 'key2'] };
+      onSelection(mockEvent);
+
+      expect(onSelectionSpy).toHaveBeenCalledWith(mockEvent);
+    });
+
+    it('should invoke row updating callback with event data', () => {
+      const onRowUpdateSpy = jest.spyOn<any, any>(component, 'onRowUpdating');
+
+      mockGridConfig.getGridOptions.mockClear();
+      component.ngOnInit();
+
+      const [, , , , , , , , onRowUpdate] = mockGridConfig.getGridOptions.mock.calls[0];
+      const mockEvent = { oldData: {}, newData: { allocatedPercentage: 50 } };
+      onRowUpdate(mockEvent);
+
+      expect(onRowUpdateSpy).toHaveBeenCalledWith(mockEvent);
+    });
+  });
+
+  describe('getActiveCategoryId', () => {
+    it('should return null when activeTabId is not set', () => {
+      component.activeTabId.set(null);
+      const result = component['getActiveCategoryId']();
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null when active tab has no matching tree', () => {
+      component.activeTabId.set('nonexistentTab');
+      const result = component['getActiveCategoryId']();
+
+      expect(result).toBeNull();
+    });
+
+    it('should return tree id when active tab matches a tree', () => {
+      component.activeTabId.set('area');
+      const result = component['getActiveCategoryId']();
+
+      expect(result).toBe(mockWbsTrees[0].id);
+    });
+
+    it('should use getWbsDataFieldName to match active tab to tree', () => {
+      const workBreakdownTree = { name: 'Work Breakdown', id: 'wb-1', color: '#000000' };
+
+      component.activeTabId.set('workBreakdown1');
+      // Mock the estimateWbsTreeList to return the work breakdown tree
+      jest.spyOn(mockHcuiEstimatesApi, 'estimateWbsTreeList').mockReturnValue([workBreakdownTree]);
+
+      const result = component['getActiveCategoryId']();
+
+      expect(result).toBe('wb-1');
+    });
+  });
+
+  describe('headerText computed property', () => {
+    it('should return label when no selections exist', () => {
+      fixture.componentRef.setInput('selectedCostAllocations', []);
+      fixture.detectChanges();
+
+      const text = component.headerText();
+      expect(text).toContain('costAllocationHeader');
+    });
+
+    it('should include cost amount for single selection with resolved allocation', () => {
+      const costAllocation: CostAllocation = { id: 'ca-1', cost: 500, wbsCostAllocations: [] } as any;
+      mockCloseoutFacade.costAllocations.mockReturnValue([costAllocation]);
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const text = component.headerText();
+      expect(text).toContain('$500.00');
+    });
+
+    it('should use default symbol when currencySymbol not set', () => {
+      const costAllocation: CostAllocation = { id: 'ca-1', cost: 250, wbsCostAllocations: [] } as any;
+      mockCloseoutFacade.costAllocations.mockReturnValue([costAllocation]);
+      component.currencySymbol.set('$');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const text = component.headerText();
+      expect(text).toContain('$250.00');
+    });
+
+    it('should handle fallback when cost allocation is not resolved', () => {
+      const costAllocation: CostAllocation = { id: 'ca-99', cost: 300, wbsCostAllocations: [] } as any;
+      mockCloseoutFacade.costAllocations.mockReturnValue([]);
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const text = component.headerText();
+      expect(text).toContain('$300.00');
+    });
+  });
+
+  describe('percentageTotalDisplay computed property', () => {
+    it('should return 0% when no selections exist', () => {
+      fixture.componentRef.setInput('selectedCostAllocations', []);
+      fixture.detectChanges();
+
+      const display = component.percentageTotalDisplay();
+      expect(display.value).toBe(0);
+      expect(display.text).toBe('0.000%');
+    });
+
+    it('should return 0% when activeTabId is not set', () => {
+      component.activeTabId.set(null);
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
+      fixture.detectChanges();
+
+      const display = component.percentageTotalDisplay();
+      expect(display.value).toBe(0);
+      expect(display.text).toBe('0.000%');
+    });
+
+    it('should calculate single allocation percentage', () => {
+      const wbsAllocation: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test',
+        categoryId: '1',
+        allocatedPercentage: 75,
+        allocatedCost: 0,
+        containsTakeoffs: false,
+      };
+      const costAllocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 0,
+        wbsCostAllocations: [wbsAllocation],
+      } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([costAllocation]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const display = component.percentageTotalDisplay();
+      expect(display.value).toBe(75);
+      expect(display.text).toBe('75.000%');
+    });
+
+    it('should return "multipleValues" when multiple selections have different percentages', () => {
+      const wbsAllocation1: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test 1',
+        categoryId: '1',
+        allocatedPercentage: 50,
+        allocatedCost: 0,
+        containsTakeoffs: false,
+      };
+      const wbsAllocation2: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test 1',
+        categoryId: '1',
+        allocatedPercentage: 75,
+        allocatedCost: 0,
+        containsTakeoffs: false,
+      };
+      const ca1: CostAllocation = { id: 'ca-1', cost: 0, wbsCostAllocations: [wbsAllocation1] } as any;
+      const ca2: CostAllocation = { id: 'ca-2', cost: 0, wbsCostAllocations: [wbsAllocation2] } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([ca1, ca2]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [ca1, ca2]);
+      fixture.detectChanges();
+
+      const display = component.percentageTotalDisplay();
+      expect(display.value).toBeNull();
+      expect(display.text).toContain('multipleValues');
+    });
+
+    it('should return same percentage when all selections have same percentage', () => {
+      const wbsAllocation1: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test 1',
+        categoryId: '1',
+        allocatedPercentage: 50,
+        allocatedCost: 0,
+        containsTakeoffs: false,
+      };
+      const wbsAllocation2: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test 1',
+        categoryId: '1',
+        allocatedPercentage: 50,
+        allocatedCost: 0,
+        containsTakeoffs: false,
+      };
+      const ca1: CostAllocation = { id: 'ca-1', cost: 0, wbsCostAllocations: [wbsAllocation1] } as any;
+      const ca2: CostAllocation = { id: 'ca-2', cost: 0, wbsCostAllocations: [wbsAllocation2] } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([ca1, ca2]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [ca1, ca2]);
+      fixture.detectChanges();
+
+      const display = component.percentageTotalDisplay();
+      expect(display.value).toBe(50);
+      expect(display.text).toBe('50.000%');
+    });
+  });
+
+  describe('costTotalDisplay computed property', () => {
+    it('should return empty string when selection count is not exactly one', () => {
+      fixture.componentRef.setInput('selectedCostAllocations', []);
+      fixture.detectChanges();
+
+      expect(component.costTotalDisplay()).toBe('');
+    });
+
+    it('should return empty string when activeTabId is not set', () => {
+      component.activeTabId.set(null);
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
+      fixture.detectChanges();
+
+      expect(component.costTotalDisplay()).toBe('');
+    });
+
+    it('should calculate total allocated cost for single selection', () => {
+      const wbsAllocation1: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test 1',
+        categoryId: '1',
+        allocatedPercentage: 0,
+        allocatedCost: 200,
+        containsTakeoffs: false,
+      };
+      const wbsAllocation2: WbsCostAllocation = {
+        tagId: 'tag-2',
+        tagName: 'Test 2',
+        categoryId: '1',
+        allocatedPercentage: 0,
+        allocatedCost: 300,
+        containsTakeoffs: false,
+      };
+      const costAllocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [wbsAllocation1, wbsAllocation2],
+      } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([costAllocation]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const display = component.costTotalDisplay();
+      expect(display).toBe('$500.00');
+    });
+
+    it('should filter allocations by active category ID', () => {
+      const wbsAllocation1: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test 1',
+        categoryId: '1',
+        allocatedPercentage: 0,
+        allocatedCost: 200,
+        containsTakeoffs: false,
+      };
+      const wbsAllocation2: WbsCostAllocation = {
+        tagId: 'tag-2',
+        tagName: 'Test 2',
+        categoryId: '2',
+        allocatedPercentage: 0,
+        allocatedCost: 300,
+        containsTakeoffs: false,
+      };
+      const costAllocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [wbsAllocation1, wbsAllocation2],
+      } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([costAllocation]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const display = component.costTotalDisplay();
+      expect(display).toBe('$200.00');
+    });
+
+    it('should use fallback when allocation is not resolved from store', () => {
+      const wbsAllocation: WbsCostAllocation = {
+        tagId: 'tag-1',
+        tagName: 'Test 1',
+        categoryId: '1',
+        allocatedPercentage: 0,
+        allocatedCost: 150,
+        containsTakeoffs: false,
+      };
+      const costAllocation: CostAllocation = {
+        id: 'ca-99',
+        cost: 1000,
+        wbsCostAllocations: [wbsAllocation],
+      } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const display = component.costTotalDisplay();
+      expect(display).toBe('$150.00');
     });
   });
 });

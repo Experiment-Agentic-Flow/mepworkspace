@@ -1,6 +1,6 @@
 /**
  * Assembly Proposal Service
- * 
+ *
  * Intelligently proposes optimal assembly/spool groupings based on
  * fabrication best practices and domain-specific rules.
  */
@@ -8,12 +8,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { ConnectedElementSelectionService, ShippingConstraints } from './connected-element-selection.service';
 import { ConnectedSelectionConfigService } from './connected-selection-config.service';
-import { 
-  getRulesForDomain, 
-  findMatchingBreakRule, 
-  DomainRuleSet,
-  BreakPointRule,
-} from './fabrication-rules';
+import { getRulesForDomain, findMatchingBreakRule, DomainRuleSet, BreakPointRule } from './fabrication-rules';
 
 /**
  * A proposed assembly with its elements and metadata
@@ -50,12 +45,12 @@ export interface ProposalResult {
  * Scoring weights for assembly proposals
  */
 export interface ProposalScoringConfig {
-  shippingEfficiency: number;   // Weight for how well it uses shipping space
-  logicalGrouping: number;      // Weight for respecting natural breaks
-  handleability: number;        // Weight for reasonable size/weight
-  awkwardBreakPenalty: number;  // Penalty for breaking mid-fitting
-  oversizedPenalty: number;     // Penalty per unit over constraint
-  undersizedPenalty: number;    // Penalty for very small assemblies
+  shippingEfficiency: number; // Weight for how well it uses shipping space
+  logicalGrouping: number; // Weight for respecting natural breaks
+  handleability: number; // Weight for reasonable size/weight
+  awkwardBreakPenalty: number; // Penalty for breaking mid-fitting
+  oversizedPenalty: number; // Penalty per unit over constraint
+  undersizedPenalty: number; // Penalty for very small assemblies
 }
 
 const DEFAULT_SCORING: ProposalScoringConfig = {
@@ -96,23 +91,19 @@ export class AssemblyProposalService {
     referenceElementId: string,
     constraints?: ShippingConstraints
   ): Promise<AssemblyProposal | null> {
-    console.log(`[AssemblyProposal] Proposing assembly around ${referenceElementId}`);
-    
     this._isAnalyzing.set(true);
 
     try {
       // Get auto propose config
       const autoProposeConfig = this.configService.autoPropose();
-      
+
       // Use config constraints if not overridden
       const effectiveConstraints: ShippingConstraints = constraints || {
         maxLength: autoProposeConfig.maxLength,
         maxWidth: autoProposeConfig.maxWidth,
         maxHeight: autoProposeConfig.maxHeight,
       };
-      
-      console.log(`[AssemblyProposal] Using config: direction=${autoProposeConfig.growthDirection}, maxElements=${autoProposeConfig.maxElements}, stopAtBranches=${autoProposeConfig.stopAtBranches}`);
-      
+
       // Detect domain from reference element first
       const domain = await this.detectDomain([referenceElementId]);
       const rules = getRulesForDomain(domain);
@@ -123,21 +114,19 @@ export class AssemblyProposalService {
       // Choose selection method based on growth direction
       if (autoProposeConfig.growthDirection === 'bidirectional') {
         // Legacy bidirectional mode - grows in both directions
-        console.log(`[AssemblyProposal] Using bidirectional selection`);
         const constrainedResult = await this.connectedSelection.selectToFitConstraints(
           [referenceElementId],
           effectiveConstraints
         );
-        
+
         if (!constrainedResult.success || constrainedResult.totalSelected === 0) {
           return null;
         }
 
         selectedElementIds = this.connectedSelection.getChain();
-        
+
         // Apply max elements limit from config
         if (selectedElementIds.length > autoProposeConfig.maxElements) {
-          console.log(`[AssemblyProposal] Limiting to ${autoProposeConfig.maxElements} elements (was ${selectedElementIds.length})`);
           selectedElementIds = selectedElementIds.slice(0, autoProposeConfig.maxElements);
           this.connectedSelection.syncChainWithSelection(selectedElementIds);
           stoppedReason = 'element limit reached';
@@ -147,21 +136,19 @@ export class AssemblyProposalService {
       } else {
         // Linear selection mode - grows in one direction only
         const direction = autoProposeConfig.growthDirection as 'forward' | 'backward' | 'auto';
-        console.log(`[AssemblyProposal] Using linear selection (direction: ${direction}, stopAtBranches: ${autoProposeConfig.stopAtBranches})`);
-        
         const linearResult = await this.connectedSelection.selectLinearRun(
           referenceElementId,
           direction,
           autoProposeConfig.maxElements,
           autoProposeConfig.stopAtBranches
         );
-        
+
         if (!linearResult.success || linearResult.totalSelected === 0) {
           return null;
         }
 
         selectedElementIds = this.connectedSelection.getChain();
-        stoppedReason = linearResult.message.includes('(') 
+        stoppedReason = linearResult.message.includes('(')
           ? linearResult.message.split('(')[1].replace(')', '')
           : 'end of run';
       }
@@ -189,9 +176,8 @@ export class AssemblyProposalService {
 
       proposal.score = this.scoreProposal(proposal, effectiveConstraints);
       this._proposals.set([proposal]);
-      
-      return proposal;
 
+      return proposal;
     } finally {
       this._isAnalyzing.set(false);
     }
@@ -206,8 +192,6 @@ export class AssemblyProposalService {
     systemElementIds: string[],
     constraints?: ShippingConstraints
   ): Promise<ProposalResult> {
-    console.log(`[AssemblyProposal] Proposing assemblies for ${systemElementIds.length} elements`);
-    
     this._isAnalyzing.set(true);
 
     try {
@@ -222,7 +206,7 @@ export class AssemblyProposalService {
 
       // Get auto propose config
       const autoProposeConfig = this.configService.autoPropose();
-      
+
       // Use config constraints if not overridden
       const effectiveConstraints: ShippingConstraints = constraints || {
         maxLength: autoProposeConfig.maxLength,
@@ -236,8 +220,6 @@ export class AssemblyProposalService {
 
       // Find all break points in the system
       const breakPoints = await this.findBreakPoints(systemElementIds, rules);
-      
-      console.log(`[AssemblyProposal] Found ${breakPoints.length} break points`);
 
       // Split system into assemblies at break points
       const proposals = await this.splitAtBreakPoints(
@@ -249,10 +231,12 @@ export class AssemblyProposalService {
       );
 
       // Score and sort proposals
-      const scoredProposals = proposals.map(p => ({
-        ...p,
-        score: this.scoreProposal(p, effectiveConstraints),
-      })).sort((a, b) => b.score - a.score);
+      const scoredProposals = proposals
+        .map((p) => ({
+          ...p,
+          score: this.scoreProposal(p, effectiveConstraints),
+        }))
+        .sort((a, b) => b.score - a.score);
 
       this._proposals.set(scoredProposals);
 
@@ -262,7 +246,6 @@ export class AssemblyProposalService {
         totalElements: systemElementIds.length,
         message: `${scoredProposals.length} assemblies proposed`,
       };
-
     } finally {
       this._isAnalyzing.set(false);
     }
@@ -285,8 +268,9 @@ export class AssemblyProposalService {
   private async detectDomain(elementIds: string[]): Promise<'pipes' | 'conduits' | 'ducts'> {
     // Use the selection service's category cache
     const categories = new Map<string, number>();
-    
-    for (const elementId of elementIds.slice(0, 10)) { // Sample first 10 elements
+
+    for (const elementId of elementIds.slice(0, 10)) {
+      // Sample first 10 elements
       // This is a simplified detection - in production would use actual cache
       const id = elementId.toLowerCase();
       if (id.includes('pipe') || id.includes('fitting')) {
@@ -301,7 +285,7 @@ export class AssemblyProposalService {
     // Default to pipes if no clear winner
     let maxCount = 0;
     let domain: 'pipes' | 'conduits' | 'ducts' = 'pipes';
-    
+
     for (const [d, count] of categories) {
       if (count > maxCount) {
         maxCount = count;
@@ -309,7 +293,6 @@ export class AssemblyProposalService {
       }
     }
 
-    console.log(`[AssemblyProposal] Detected domain: ${domain}`);
     return domain;
   }
 
@@ -326,7 +309,7 @@ export class AssemblyProposalService {
       // In production, would use actual category/type/family from cache
       // For now, using simplified detection based on element ID patterns
       const matchedRule = this.matchElementToRule(elementId, rules);
-      
+
       if (matchedRule && !matchedRule.keepWithAssembly) {
         breakPoints.push({ elementId, rule: matchedRule });
       }
@@ -343,7 +326,7 @@ export class AssemblyProposalService {
    */
   private matchElementToRule(elementId: string, rules: DomainRuleSet): BreakPointRule | null {
     const idLower = elementId.toLowerCase();
-    
+
     for (const rule of rules.breakRules) {
       for (const keyword of rule.keywords) {
         if (idLower.includes(keyword.toLowerCase())) {
@@ -351,7 +334,7 @@ export class AssemblyProposalService {
         }
       }
     }
-    
+
     return null;
   }
 
@@ -367,16 +350,13 @@ export class AssemblyProposalService {
     domain: 'pipes' | 'conduits' | 'ducts'
   ): Promise<AssemblyProposal> {
     // Use the constrained selection to get elements that fit
-    const constrainedResult = await this.connectedSelection.selectToFitConstraints(
-      [referenceId],
-      constraints
-    );
+    const constrainedResult = await this.connectedSelection.selectToFitConstraints([referenceId], constraints);
 
     const selectedIds = this.connectedSelection.getChain();
 
     // Find break reasons
-    const startBreak = breakPoints.find(bp => bp.elementId === selectedIds[0]);
-    const endBreak = breakPoints.find(bp => bp.elementId === selectedIds[selectedIds.length - 1]);
+    const startBreak = breakPoints.find((bp) => bp.elementId === selectedIds[0]);
+    const endBreak = breakPoints.find((bp) => bp.elementId === selectedIds[selectedIds.length - 1]);
 
     const proposal: AssemblyProposal = {
       id: `proposal-${Date.now()}`,
@@ -408,7 +388,7 @@ export class AssemblyProposalService {
     domain: 'pipes' | 'conduits' | 'ducts'
   ): Promise<AssemblyProposal[]> {
     const proposals: AssemblyProposal[] = [];
-    const breakPointIds = new Set(breakPoints.map(bp => bp.elementId));
+    const breakPointIds = new Set(breakPoints.map((bp) => bp.elementId));
     const used = new Set<string>();
 
     // Group elements between break points
@@ -417,14 +397,14 @@ export class AssemblyProposalService {
 
     for (let i = 0; i < elementIds.length; i++) {
       const elementId = elementIds[i];
-      
+
       if (used.has(elementId)) continue;
 
       if (breakPointIds.has(elementId)) {
         // This is a break point
         if (currentGroup.length > 0) {
           // Save current group as proposal
-          const breakPoint = breakPoints.find(bp => bp.elementId === elementId);
+          const breakPoint = breakPoints.find((bp) => bp.elementId === elementId);
           proposals.push({
             id: `proposal-${Date.now()}-${proposals.length}`,
             suggestedName: this.generateName(domain, currentGroup.length, proposals.length + 1),
@@ -440,9 +420,9 @@ export class AssemblyProposalService {
           });
           currentGroup = [];
         }
-        
+
         // Start new group after break point
-        groupStartReason = breakPoints.find(bp => bp.elementId === elementId)?.rule.description || 'Break point';
+        groupStartReason = breakPoints.find((bp) => bp.elementId === elementId)?.rule.description || 'Break point';
         used.add(elementId);
       } else {
         currentGroup.push(elementId);
@@ -483,7 +463,7 @@ export class AssemblyProposalService {
     if (index !== undefined) {
       return `${domainPrefix} ${String.fromCharCode(64 + index)}`; // A, B, C, ...
     }
-    
+
     return `${domainPrefix} (${elementCount} elements)`;
   }
 
@@ -497,9 +477,7 @@ export class AssemblyProposalService {
     const warnings: string[] = [];
 
     // Check for valves included in assembly
-    const valveBreaks = breakPoints.filter(bp => 
-      bp.rule.type === 'valve' && elementIds.includes(bp.elementId)
-    );
+    const valveBreaks = breakPoints.filter((bp) => bp.rule.type === 'valve' && elementIds.includes(bp.elementId));
     if (valveBreaks.length > 0) {
       warnings.push('Contains valve - consider separating');
     }
@@ -523,7 +501,7 @@ export class AssemblyProposalService {
       const usedVolume = proposal.dimensions.length * proposal.dimensions.width * proposal.dimensions.height;
       const maxVolume = constraints.maxLength * constraints.maxWidth * constraints.maxHeight;
       const efficiency = usedVolume / maxVolume;
-      
+
       // Ideal efficiency is 50-80%
       if (efficiency >= 0.5 && efficiency <= 0.8) {
         score += DEFAULT_SCORING.shippingEfficiency;

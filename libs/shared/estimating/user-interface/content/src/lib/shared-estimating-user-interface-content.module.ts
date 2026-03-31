@@ -24,10 +24,10 @@ import { LaborHoursCellTemplateComponent } from './components/labor-hours-cell-t
     NgSelectModule,
     SharedLegacyUiModule,
     MepGridCellComponent,
+    ItemDescriptionComponent,
     LaborHoursCellTemplateComponent
   ],
   declarations: [
-    ItemDescriptionComponent,
     ItemCatalogNumberComponent,
     ItemSizeComponent,
     ItemTypeComponent,

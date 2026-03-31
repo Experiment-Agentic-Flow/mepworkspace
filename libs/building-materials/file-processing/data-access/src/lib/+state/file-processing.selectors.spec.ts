@@ -192,5 +192,66 @@ describe('FileProcessing Selectors', () => {
 
       expect(result).toEqual(manufacturers);
     });
+
+    it('selectFileProcessingJobs() should return null when no jobs are loaded', () => {
+      const stateWithNullJobs: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJobs: null },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJobs(stateWithNullJobs);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectFileProcessingJobs() should return the jobs array when loaded', () => {
+      const fileProcessingJobs = [{ id: '1' }, { id: '2' }] as any[];
+      const stateWithJobs: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJobs },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJobs(stateWithJobs);
+
+      expect(result).toEqual(fileProcessingJobs);
+    });
+
+    it('selectUploadFileError() should return null when no error exists', () => {
+      const stateWithNoError: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadFileError: null },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileError(stateWithNoError);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectUploadFileError() should return the upload error message', () => {
+      const stateWithError: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadFileError: 'Upload failed' },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileError(stateWithError);
+
+      expect(result).toBe('Upload failed');
+    });
+
+    it('selectUploadedFileId() should return null when not set', () => {
+      const stateWithNullId: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadedFileId: null },
+      };
+
+      const result = FileProcessingSelectors.selectUploadedFileId(stateWithNullId);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectUploadedFileId() should return the uploaded file id', () => {
+      const stateWithId: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, uploadedFileId: 'file-abc-123' },
+      };
+
+      const result = FileProcessingSelectors.selectUploadedFileId(stateWithId);
+
+      expect(result).toBe('file-abc-123');
+    });
   });
 });

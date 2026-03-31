@@ -98,6 +98,10 @@ describe('FileProcessing Reducer', () => {
         loaded: true,
         selectedId: 'PRODUCT-AAA',
         uploadFileStatus: null,
+        uploadedFileId: null,
+        manufacturers: [],
+        fileProcessingJobs: null,
+        fileProcessingJob: null,
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -159,7 +163,8 @@ describe('FileProcessing Reducer', () => {
   describe('uploadFile', () => {
     it('should set uploadFileStatus to Uploading', () => {
       const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-      const action = FileProcessingActions.uploadFile({ file });
+      const metadata = { manufacturerId: '1', priceEffectiveAt: '2026-01-01', countries: ['US'], currency: 'USD' };
+      const action = FileProcessingActions.uploadFile({ file, metadata });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
@@ -168,7 +173,8 @@ describe('FileProcessing Reducer', () => {
 
     it('should not change other state properties', () => {
       const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-      const action = FileProcessingActions.uploadFile({ file });
+      const metadata = { manufacturerId: '1', priceEffectiveAt: '2026-01-01', countries: ['US'], currency: 'USD' };
+      const action = FileProcessingActions.uploadFile({ file, metadata });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
@@ -178,21 +184,38 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('uploadFileSuccess', () => {
-    it('should set uploadFileStatus to Done', () => {
+    it('should set uploadFileStatus to Done and store the fileId', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
       };
-      const action = FileProcessingActions.uploadFileSuccess({ response: { id: '1', status: 'Done' } });
+      const action = FileProcessingActions.uploadFileSuccess({ response: { fileId: 'abc-123', status: 'Done' } });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.uploadFileStatus).toBe(UploadFileStatus.Done);
+      expect(result.uploadedFileId).toBe('abc-123');
+    });
+  });
+
+  describe('cancelUpload', () => {
+    it('should reset uploadFileStatus and uploadedFileId to null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        uploadFileStatus: UploadFileStatus.Uploading,
+        uploadedFileId: 'abc-123',
+      };
+      const action = FileProcessingActions.cancelUpload();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.uploadFileStatus).toBeNull();
+      expect(result.uploadedFileId).toBeNull();
     });
   });
 
   describe('uploadFileFailure', () => {
-    it('should set uploadFileStatus to Failed', () => {
+    it('should set uploadFileStatus to Failed and store the error', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
@@ -202,6 +225,8 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.uploadFileStatus).toBe(UploadFileStatus.Failed);
+      expect(result.uploadFileError).toBe('Upload failed');
+      expect(result.uploadedFileId).toBeNull();
     });
   });
 
@@ -235,16 +260,45 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('saveFileMetadataSuccess', () => {
+    const response = { fileId: '99', fileName: 'report.xlsx', status: 'Done' } as any;
+
     it('should reset uploadFileStatus to null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Done,
       };
-      const action = FileProcessingActions.saveFileMetadataSuccess({ response: { id: '1', status: 'Done' } });
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
 
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.uploadFileStatus).toBeNull();
+    });
+
+    it('should append response to empty list when fileProcessingJobs is null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: null,
+      };
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toHaveLength(1);
+      expect(result.fileProcessingJobs![0].fileId).toBe(response.fileId);
+    });
+
+    it('should append response to existing list', () => {
+      const existingJob = { fileId: 'existing' } as any;
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [existingJob],
+      };
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toHaveLength(2);
+      expect(result.fileProcessingJobs![1].fileId).toBe(response.fileId);
     });
   });
 
@@ -255,6 +309,76 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
       expect(result.error).toBe('Save failed');
+    });
+  });
+
+  describe('getFilesSuccess', () => {
+    it('should replace fileProcessingJobs with the returned files', () => {
+      const files = [{ id: '1' }, { id: '2' }] as any[];
+      const action = FileProcessingActions.getFilesSuccess({ files });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileProcessingJobs).toEqual(files);
+    });
+
+    it('should replace existing fileProcessingJobs with new files', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [{ id: 'old' } as any],
+      };
+      const files = [{ id: 'new' }] as any[];
+      const action = FileProcessingActions.getFilesSuccess({ files });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toEqual(files);
+      expect(result.fileProcessingJobs).toHaveLength(1);
+    });
+  });
+
+  describe('getFilesFailure', () => {
+    it('should set error and reset fileProcessingJobs to empty array', () => {
+      const action = FileProcessingActions.getFilesFailure({ error: 'Load failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Load failed');
+      expect(result.fileProcessingJobs).toEqual([]);
+    });
+
+    it('should clear existing fileProcessingJobs on failure', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [{ id: '1' } as any],
+      };
+      const action = FileProcessingActions.getFilesFailure({ error: 'Network error' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toEqual([]);
+      expect(result.error).toBe('Network error');
+    });
+  });
+
+  describe('getFileSuccess', () => {
+    it('should set fileProcessingJob with the returned file', () => {
+      const file = { id: '1' } as any;
+      const action = FileProcessingActions.getFileSuccess({ file });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileProcessingJob).toEqual(file);
+    });
+  });
+
+  describe('getFileFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.getFileFailure({ error: 'Load failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Load failed');
     });
   });
 });

@@ -6,7 +6,7 @@ import {
   MY_TRIMBLE_PROFILE_URL,
   TRIMBLE_CONTACT_SUPPORT_URL,
 } from '@hcworkspace/shared/user-profile/data-access';
-import { UserProfileFeatureConfigService } from '../../config/user-profile-feature.config';
+import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 
 describe('UserProfileLinksComponent', () => {
   let component: UserProfileLinksComponent;
@@ -31,7 +31,7 @@ describe('UserProfileLinksComponent', () => {
         { provide: MY_TRIMBLE_PRODUCTS_URL, useValue: 'https://test.myproducts.trimble.com' },
         { provide: TRIMBLE_CONTACT_SUPPORT_URL, useValue: 'https://test.my.trimble.com/s/contactsupport' },
         {
-          provide: UserProfileFeatureConfigService,
+          provide: UserProfileConfigService,
           useValue: { networkUrl: () => 'https://test.myproducts.trimble.com' },
         },
       ],

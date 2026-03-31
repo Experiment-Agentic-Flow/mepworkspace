@@ -60,24 +60,54 @@ describe('UploadedFileMetadataComponent', () => {
   });
 
   describe('onManufacturerSelect()', () => {
-    it('should set manufacturer control value and mark it dirty', () => {
+    it('should set manufacturerId control value and mark it dirty', () => {
       const event = makeAutocompleteEvent('manufacturer-id', 'Acme');
 
       component.onManufacturerSelect(event as any);
 
-      expect(component.uploadFileMetadataForm.controls.manufacturer.value).toBe('manufacturer-id');
-      expect(component.uploadFileMetadataForm.controls.manufacturer.dirty).toBe(true);
+      expect(component.uploadFileMetadataForm.controls.manufacturerId.value).toBe('manufacturer-id');
+      expect(component.uploadFileMetadataForm.controls.manufacturerId.dirty).toBe(true);
+    });
+  });
+
+  describe('onManufacturerSearch()', () => {
+    it('should not emit when search value length is less than 2', () => {
+      const emitSpy = jest.spyOn(component.manufacturerSearch, 'emit');
+      const event = new CustomEvent('search', { detail: { target: { value: 'a' } } });
+
+      component.onManufacturerSearch(event as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit and set loading when search value length is 2 or more', () => {
+      const emitSpy = jest.spyOn(component.manufacturerSearch, 'emit');
+      const event = new CustomEvent('search', { detail: { target: { value: 'ac' } } });
+
+      component.onManufacturerSearch(event as any);
+
+      expect(emitSpy).toHaveBeenCalledWith('ac');
+      expect(component.manufacturersLoading()).toBe(true);
+    });
+
+    it('should handle missing detail gracefully', () => {
+      const emitSpy = jest.spyOn(component.manufacturerSearch, 'emit');
+      const event = new CustomEvent('search', { detail: null });
+
+      component.onManufacturerSearch(event as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('onManufacturerClear()', () => {
-    it('should reset manufacturer control to null and mark it dirty', () => {
-      component.uploadFileMetadataForm.controls.manufacturer.setValue('some-id');
+    it('should reset manufacturerId control to null and mark it dirty', () => {
+      component.uploadFileMetadataForm.controls.manufacturerId.setValue('some-id');
 
       component.onManufacturerClear();
 
-      expect(component.uploadFileMetadataForm.controls.manufacturer.value).toBeNull();
-      expect(component.uploadFileMetadataForm.controls.manufacturer.dirty).toBe(true);
+      expect(component.uploadFileMetadataForm.controls.manufacturerId.value).toBeNull();
+      expect(component.uploadFileMetadataForm.controls.manufacturerId.dirty).toBe(true);
     });
   });
 
@@ -160,23 +190,23 @@ describe('UploadedFileMetadataComponent', () => {
   });
 
   describe('validatorsUpdate()', () => {
-    it('should make effectiveDate and currency required when hasPricing is true', () => {
+    it('should make priceEffectiveAt and currency required when hasPricing is true', () => {
       component.uploadFileMetadataForm.controls.hasPricing.setValue(true);
 
       component.validatorsUpdate();
 
-      expect(component.uploadFileMetadataForm.controls.effectiveDate.errors).toMatchObject({ required: true });
+      expect(component.uploadFileMetadataForm.controls.priceEffectiveAt.errors).toMatchObject({ required: true });
       expect(component.uploadFileMetadataForm.controls.currency.errors).toMatchObject({ required: true });
     });
 
-    it('should clear validators for effectiveDate and currency when hasPricing is false', () => {
+    it('should clear validators for priceEffectiveAt and currency when hasPricing is false', () => {
       component.uploadFileMetadataForm.controls.hasPricing.setValue(true);
       component.validatorsUpdate();
 
       component.uploadFileMetadataForm.controls.hasPricing.setValue(false);
       component.validatorsUpdate();
 
-      expect(component.uploadFileMetadataForm.controls.effectiveDate.errors).toBeNull();
+      expect(component.uploadFileMetadataForm.controls.priceEffectiveAt.errors).toBeNull();
       expect(component.uploadFileMetadataForm.controls.currency.errors).toBeNull();
     });
   });
@@ -194,7 +224,7 @@ describe('UploadedFileMetadataComponent', () => {
       component.onHasPricingChange(false);
 
       expect(component.uploadFileMetadataForm.controls.hasPricing.value).toBe(false);
-      expect(component.uploadFileMetadataForm.controls.effectiveDate.errors).toBeNull();
+      expect(component.uploadFileMetadataForm.controls.priceEffectiveAt.errors).toBeNull();
     });
 
     it('should trigger currency presetting when hasPricing true and US is selected', () => {
@@ -206,14 +236,14 @@ describe('UploadedFileMetadataComponent', () => {
     });
   });
 
-  describe('onEffectiveDateChange()', () => {
-    it('should set effectiveDate value and mark it dirty', () => {
+  describe('onPriceEffectiveAtChange()', () => {
+    it('should set priceEffectiveAt value and mark it dirty', () => {
       const event = new CustomEvent('inputChange', { detail: { target: { value: '01/15/2026' } } });
 
-      component.onEffectiveDateChange(event as any);
+      component.onPriceEffectiveAtChange(event as any);
 
-      expect(component.uploadFileMetadataForm.controls.effectiveDate.value).toBe('01/15/2026');
-      expect(component.uploadFileMetadataForm.controls.effectiveDate.dirty).toBe(true);
+      expect(component.uploadFileMetadataForm.controls.priceEffectiveAt.value).toBe('01/15/2026');
+      expect(component.uploadFileMetadataForm.controls.priceEffectiveAt.dirty).toBe(true);
     });
   });
 

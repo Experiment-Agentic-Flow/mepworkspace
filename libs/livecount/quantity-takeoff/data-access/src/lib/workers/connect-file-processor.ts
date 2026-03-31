@@ -24,6 +24,7 @@ import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
+import { resolveParentSourceFileId, SOURCE_FILE_ID_KEY } from '../utils/connect-file-processor.utils';
 
 @Injectable({
   providedIn: 'root',
@@ -369,6 +370,7 @@ export class ConnectFileProcessor {
     // Check if all child items have the same origin
     const hasMixedOrigins = childItems.some((item) => item.origin !== firstItem.origin);
     const origin = hasMixedOrigins ? OriginType.varies : firstItem.origin;
+    const resolvedSourceFileId = resolveParentSourceFileId(childItems);
 
     // Create the base header record with aggregated properties
     const headerRecord: ConnectFileItem = {
@@ -380,7 +382,8 @@ export class ConnectFileProcessor {
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
-      ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
+      sourceFileId: resolvedSourceFileId,
+      ...aggregatedResult.aggregatedProperties,
     };
 
     return headerRecord;
@@ -663,6 +666,10 @@ export class ConnectFileProcessor {
     // Step 2: Compute simplified property values for parent update
     const propertyValues = this.aggregatePropertyValues(propertyValuesMap, totalRowCount, false);
 
+    // Step 3: Recompute the source ID from child elements
+    const resolvedSourceFileId = resolveParentSourceFileId(elements);
+    propertyValues[SOURCE_FILE_ID_KEY] = resolvedSourceFileId;
+
     return { propertyValues };
   }
 
@@ -744,9 +751,7 @@ export class ConnectFileProcessor {
     selectedItemTypes: string[] | null | undefined
   ): string[] {
     const itemTypes =
-      ifcClassName && ifcClassToItemTypesMap.has(ifcClassName)
-        ? ifcClassToItemTypesMap.get(ifcClassName)!
-        : ['other'];
+      ifcClassName && ifcClassToItemTypesMap.has(ifcClassName) ? ifcClassToItemTypesMap.get(ifcClassName)! : ['other'];
 
     return selectedItemTypes?.length ? itemTypes.filter((type) => selectedItemTypes.includes(type)) : itemTypes;
   }

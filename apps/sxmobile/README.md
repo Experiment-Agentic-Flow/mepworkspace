@@ -2,9 +2,9 @@
 
 **MepWorkspace Trigger**  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-V2PWTS-latest)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)    
-[![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-V2PWTS)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-3649)  
+[![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-V2PWTS)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)  
 **WorkspaceSXMobile**  
-[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-PCSXM-latest)](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM-latest)  
+[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-PCSXM-latest)](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM/latest)  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-PCSXM)](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM)
 
 SXMobile is an Angular application in the MEP Workspace Monorepo focused on mobile-first workflows for product search, quick list management, and requisition submission.
@@ -98,7 +98,7 @@ npx nx lint sxmobile
 Coverage and test reports are generated under `testreports/sxmobile`:
 
 - HTML test report: `testreports/sxmobile/sxmobile.html`
-- Coverage report (HTML): `testreports/sxmobile/coverage/lcov-report/index.html`
+- Coverage report (HTML): `testreports\sxmobile\coverage/index.html`
 
 ### Build by Environment
 
@@ -154,14 +154,11 @@ For SXMobile, the DevExtreme license is required for production deployments. Loc
 | PROD | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/sxmobile` | `sxmobile/prod/<year>/<week-number>/<deploy-number>` |
 
 **STG merge flow (recommended)**:
-
-```bash
-git checkout develop
-git pull
-git checkout main/sxmobile
-git pull
-git merge develop
-```
+- Go to [Bitbucket](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
+- Create pull request from **develop** branch to **main/sxmobile** branch
+- Merge pull request after it was approved by 2 colleagues
+- Change branch to [main/sxmobile](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse?at=refs%2Fheads%2Fmain%2Fsxmobile)
+- Find your latest commit and add specific tag
 
 **Production policy:** Before any PROD deployment, discuss with [Kathi Oke](mailto:kathi_oke@trimble.com) to decide whether the deployment should proceed. If the deployment is performed, notify her afterward.
 
@@ -193,7 +190,7 @@ Tag format explanation:
 
 - Bamboo Build Plan: [Workspace Trigger](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-3649) | [WorkspaceSupplierXchangeMobile](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM)
 - Spinnaker Pipeline: [SXMobile](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions/01JVCHETKCXDY674C9WC191MJM?pipeline=sxmobile&stage=21&step=0&details=manualJudgment)
-- Mend Security Scan: [View](<ADD_MEND_LINK>)
+- Mend Security Scan: [View](https://saas.whitesourcesoftware.com/app/orgs/Trimble%2C%20Inc./applications/summary?project=edfaa96b-6c82-44f4-a1ab-19a3744de5a3)
 - SonarQube Scan: [Libs](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Alibs%2Fsxmobile) | [Apps](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Aapps%2Fsxmobile)
 
 ### Design

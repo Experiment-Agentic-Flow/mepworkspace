@@ -416,13 +416,6 @@ export const scaleChange = createAction(
   props<{ newScale: Scale; drawing: Drawing; scaleMultiplier: number }>()
 );
 
-export const scaleChangeFailed = createAction('[Drawings] Scale Change Failed', props<{ drawingId: any }>());
-
-export const scaleChangeSuccess = createAction(
-  '[Drawings] Scale Change Success',
-  props<{ drawingId: any; newScale: Scale }>()
-);
-
 export const setDrawingsAutoRenameCheckbox = createAction(
   '[Drawings] Set Drawings Auto Rename Checkbox',
   props<{ isAutoRenameEnabled: boolean }>()

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { AllocationMethod, BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownFacade } from './bid-breakdown.facade';
@@ -12,18 +12,20 @@ describe('BidBreakdownFacade', () => {
 
   const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
+      id: '1',
+      estimateId: 'est-1',
       name: 'System',
-      unallocatedCost: 9999,
-      groupedBy: 'System',
+      groupedBy: ['System'],
       roundTotal: 10,
-      autoAllocationMethod: 'Material',
+      autoAllocationMethod: 'Labour',
     },
     {
+      id: '2',
+      estimateId: 'est-1',
       name: 'Unit',
-      unallocatedCost: 56757,
-      groupedBy: 'Unit',
+      groupedBy: ['UnitPrice'],
       roundTotal: 1000,
-      autoAllocationMethod: 'Labour',
+      autoAllocationMethod: 'Material',
     },
   ];
 
@@ -47,22 +49,22 @@ describe('BidBreakdownFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  describe('loadBidBreakdowns', () => {
-    it('should dispatch loadBidBreakdowns action', () => {
+  describe('loadBidBreakdownDefinitions', () => {
+    it('should dispatch loadBidBreakdownDefinitions action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.loadBidBreakdowns();
+      facade.loadBidBreakdownDefinitions();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdowns());
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdownDefinitions());
     });
   });
 
   describe('selectors', () => {
     it('should select loaded state', () => {
-      store.overrideSelector(bidBreakdownQuery.getLoaded, true);
+      store.overrideSelector(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded, true);
       store.refreshState();
 
-      expect(facade.loaded()).toBe(true);
+      expect(facade.bidBreakdownDefinitionsLoaded()).toBe(true);
     });
 
     it('should select bid breakdowns', () => {
@@ -74,11 +76,12 @@ describe('BidBreakdownFacade', () => {
 
     it('should get currently selected bid breakdown item', () => {
       const selectedItem: BidBreakdownDefinition = {
+        id: '2',
+        estimateId: 'est-1',
         name: 'Unit',
-        unallocatedCost: 56757,
-        groupedBy: 'Unit',
+        groupedBy: ['UnitPrice'],
         roundTotal: 1000,
-        autoAllocationMethod: 'Labour',
+        autoAllocationMethod: 'Material',
       };
       store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownDefinition, selectedItem);
       store.refreshState();
@@ -96,11 +99,12 @@ describe('BidBreakdownFacade', () => {
     it('should dispatch selectedBidBreakdownDefinition action with the provided item', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const bidBreakdownDefinition: BidBreakdownDefinition = {
+        id: '1',
+        estimateId: 'est-1',
         name: 'System',
-        unallocatedCost: 9999,
-        groupedBy: 'System',
+        groupedBy: ['System'],
         roundTotal: 10,
-        autoAllocationMethod: 'Material',
+        autoAllocationMethod: 'Labour' as AllocationMethod,
       };
 
       facade.selectBidBreakdownDefinition(bidBreakdownDefinition);
@@ -109,15 +113,43 @@ describe('BidBreakdownFacade', () => {
         BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition })
       );
     });
+
+    it('should select bidBreakdownsLoaded state as false', () => {
+      store.overrideSelector(bidBreakdownQuery.getBidBreakdownsLoaded, false);
+      store.refreshState();
+
+      expect(facade.bidBreakdownsLoaded()).toBe(false);
+    });
+
+    it('should select bidBreakdowns', () => {
+      const mockBreakdowns = [
+        {
+          id: 'bd-1',
+          description: 'Test Breakdown',
+        },
+      ] as BidBreakdown[];
+      store.overrideSelector(bidBreakdownQuery.getBidBreakdowns, mockBreakdowns);
+      store.refreshState();
+
+      expect(facade.bidBreakdowns()).toEqual(mockBreakdowns);
+    });
+
+    it('should return empty array when no bidBreakdowns exist', () => {
+      store.overrideSelector(bidBreakdownQuery.getBidBreakdowns, []);
+      store.refreshState();
+
+      expect(facade.bidBreakdowns()).toEqual([]);
+    });
   });
 
-  describe('clearSelectedBidBreakdownDefinition', () => {
-    it('should dispatch clearSelectedBidBreakdownDefinition action', () => {
+  describe('loadBidBreakdowns', () => {
+    it('should dispatch loadBidBreakdowns action with the provided bidBreakdownDefinitionId', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const bidBreakdownDefinitionId = 'definition-1';
 
-      facade.clearSelectedBidBreakdownDefinition();
+      facade.loadBidBreakdowns(bidBreakdownDefinitionId);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.clearSelectedBidBreakdownDefinition());
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
     });
   });
 });

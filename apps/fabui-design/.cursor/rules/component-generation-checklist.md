@@ -1,6 +1,7 @@
 # Component Generation Checklist
 
 ## Overview
+
 This checklist ensures all new components in fabui-design (Corsa) follow established patterns and include feature flag integration from the start.
 
 ---
@@ -8,12 +9,14 @@ This checklist ensures all new components in fabui-design (Corsa) follow establi
 ## ✅ Pre-Generation Checklist
 
 ### 1. **Planning Phase**
+
 - [ ] Define component purpose and scope
 - [ ] Identify which area it belongs to (Projects, ProjectDetails, Planner, Settings, etc.)
 - [ ] Determine feature flag name following convention: `Corsa_<Area>_<FeatureName>`
 - [ ] Decide on default flag state (usually `true` for development, `false` for production features)
 
 ### 2. **Naming Convention**
+
 - [ ] Component name follows Angular conventions (PascalCase)
 - [ ] Feature flag follows Corsa naming: `Corsa_<Area>_<FeatureName>`
   - Examples: `Corsa_Projects_StatsCards`, `Corsa_Planner_Timeline`, `Corsa_Settings_Notifications`
@@ -23,6 +26,7 @@ This checklist ensures all new components in fabui-design (Corsa) follow establi
 ## 🚀 Generation Steps
 
 ### Step 1: Generate Component with Nx
+
 ```bash
 # Use Nx generator to create the component
 # Replace <domain> with your feature domain (e.g., projects, settings, shared)
@@ -35,27 +39,32 @@ npx nx g @nx/angular:component <component-name> \
 ```
 
 ### Step 2: Add Feature Flag to Model
+
 **File:** `libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts`
 
 1. Add to `IFeatureToggle` interface:
+
 ```typescript
 // Corsa (FAB UI) Feature Flags - <Area> Area
 Corsa_<Area>_<FeatureName>: boolean;  // <Description of feature>
 ```
 
 2. Add to `FeatureToggleData` class:
+
 ```typescript
 // Corsa (FAB UI) Feature Flags - <Area> Area
 Corsa_<Area>_<FeatureName>: boolean;  // <Description of feature>
 ```
 
 3. Add to `initialFeatureData`:
+
 ```typescript
 // Corsa (FAB UI) Feature Flags - <Area> Area (enabled/disabled by default)
 Corsa_<Area>_<FeatureName>: true,  // <Feature> visible during development
 ```
 
 ### Step 3: Update Component TypeScript
+
 **Pattern to follow:**
 
 ```typescript
@@ -83,16 +92,16 @@ import {
 export class <ComponentName>Component implements OnInit {
   // ===== Feature Flags =====
   private featureFlagsApi = inject(FeatureFlagsApi);
-  
+
   /**
    * Corsa_<Area>_<FeatureName>: Feature flag for <feature description>
    * Controls visibility and availability of <specific functionality>
    */
   showFeature = this.featureFlagsApi.getFlagStatus('Corsa_<Area>_<FeatureName>');
-  
+
   // ===== State =====
   // ... your component state signals
-  
+
   ngOnInit(): void {
     // Initialize component
   }
@@ -100,60 +109,64 @@ export class <ComponentName>Component implements OnInit {
 ```
 
 **Key Requirements:**
+
 - [ ] Import `FeatureFlagsApi` from `@hcworkspace/shared/feature-flags/api`
 - [ ] Inject `FeatureFlagsApi` using `inject()` function
 - [ ] Create feature flag signal with descriptive JSDoc comment
 - [ ] Use exact flag name from feature-flags.model.ts
 
 ### Step 4: Wrap Component Template
+
 **Pattern to follow:**
 
 ```html
 <!-- Corsa_<Area>_<FeatureName>: <Feature description> -->
 @if (showFeature()) {
-  <div class="page-container">
-    <!-- Your component content here -->
-    
-    <!-- Page Header (if this is a page-level component) -->
-    <div class="page-header">
-      <div class="header-content">
-        <div>
-          <h1>{{ 'component.title' | transloco }}</h1>
-          <p class="subtitle">{{ 'component.subtitle' | transloco }}</p>
-        </div>
-        <div class="header-actions">
-          <!-- Action buttons -->
-        </div>
+<div class="page-container">
+  <!-- Your component content here -->
+
+  <!-- Page Header (if this is a page-level component) -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>{{ 'component.title' | transloco }}</h1>
+        <p class="subtitle">{{ 'component.subtitle' | transloco }}</p>
+      </div>
+      <div class="header-actions">
+        <!-- Action buttons -->
       </div>
     </div>
-    
-    <!-- Main Content -->
-    <div class="content">
-      <!-- Component-specific content -->
-    </div>
   </div>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Component-specific content -->
+  </div>
+</div>
 } @else {
-  <!-- Fallback UI when feature is disabled -->
-  <div class="page-container">
-    <div class="page-header">
-      <div class="header-content">
-        <div>
-          <h1>Feature Not Available</h1>
-          <p class="subtitle">This feature is currently disabled.</p>
-        </div>
+<!-- Fallback UI when feature is disabled -->
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Feature Not Available</h1>
+        <p class="subtitle">This feature is currently disabled.</p>
       </div>
     </div>
   </div>
+</div>
 }
 ```
 
 **Key Requirements:**
+
 - [ ] Use `@if (showFeature())` to wrap main content
 - [ ] Include `@else` block with user-friendly fallback message
 - [ ] Add HTML comment at top identifying the feature flag
 - [ ] Follow established page container patterns
 
 ### Step 5: Apply Standard Styling
+
 **File:** `<component-name>.component.scss`
 
 ```scss
@@ -162,7 +175,7 @@ export class <ComponentName>Component implements OnInit {
 
 .page-container {
   background-color: var(--modus-wc-color-base-page, #f9fafb);
-  padding: 0 2rem 3rem 2rem;  // 0 top padding
+  padding: 0 2rem 3rem 2rem; // 0 top padding
   min-height: 100vh;
   box-sizing: border-box;
   width: 100%;
@@ -183,6 +196,7 @@ export class <ComponentName>Component implements OnInit {
 ```
 
 **Key Requirements:**
+
 - [ ] Use Modus design tokens (CSS variables)
 - [ ] Follow page-container pattern for consistency
 - [ ] Include mobile responsive breakpoints
@@ -193,6 +207,7 @@ export class <ComponentName>Component implements OnInit {
 ## 🧪 Testing Checklist
 
 ### Functional Testing
+
 - [ ] Component renders correctly when flag is **enabled** (`true`)
 - [ ] Component shows fallback UI when flag is **disabled** (`false`)
 - [ ] No console errors or warnings
@@ -200,11 +215,13 @@ export class <ComponentName>Component implements OnInit {
 - [ ] Mobile responsive layout works correctly
 
 ### Feature Flag Testing
+
 - [ ] Toggle flag in Statsig/local config - component responds correctly
 - [ ] Flag state change doesn't cause errors or memory leaks
 - [ ] Fallback UI is user-friendly and informative
 
 ### Code Quality
+
 - [ ] No linter errors (`npx nx lint fabui-design-<domain>-feature`)
 - [ ] TypeScript compiles without errors
 - [ ] Follows NgRx facade pattern (if using state management)
@@ -245,20 +262,24 @@ If the component is a routable page, add to `apps/fabui-design/src/app/app.route
 ## 📝 Documentation Checklist
 
 ### Code Documentation
+
 - [ ] JSDoc comments for feature flag explaining purpose
 - [ ] Complex logic has inline comments
 - [ ] Public methods have JSDoc documentation
 
 ### Component README (for complex components)
+
 Create `<component-name>/README.md`:
 
 ```markdown
 # <ComponentName>
 
 ## Purpose
+
 Brief description of what this component does.
 
 ## Feature Flag
+
 - **Flag Name:** `Corsa_<Area>_<FeatureName>`
 - **Default State:** `true` (development) / `false` (production)
 - **Controlled Features:**
@@ -266,21 +287,25 @@ Brief description of what this component does.
   - Feature 2
 
 ## Usage
+
 \`\`\`html
 <fabui-<component-name>></fabui-<component-name>>
 \`\`\`
 
 ## Inputs
-| Input | Type | Description |
-|-------|------|-------------|
+
+| Input  | Type   | Description |
+| ------ | ------ | ----------- |
 | input1 | string | Description |
 
 ## Outputs
-| Output | Type | Description |
-|--------|------|-------------|
+
+| Output  | Type         | Description |
+| ------- | ------------ | ----------- |
 | output1 | EventEmitter | Description |
 
 ## Dependencies
+
 - Modus Web Components
 - NgRx Facade (if applicable)
 ```
@@ -290,6 +315,7 @@ Brief description of what this component does.
 ## ✅ Final Verification
 
 Before committing:
+
 - [ ] All checklist items above are complete
 - [ ] Component follows FAB UI patterns and conventions
 - [ ] Feature flag is properly integrated
@@ -304,6 +330,7 @@ Before committing:
 **Format:** `<ProductName>_<Area>_<FlagName>`
 
 **Examples:**
+
 - `Corsa_Projects_StatsCards`
 - `Corsa_Projects_FiltersToolbar`
 - `Corsa_ProjectDetails_CorsaViews`
@@ -311,6 +338,7 @@ Before committing:
 - `Corsa_Settings_Notifications`
 
 **Benefits:**
+
 - Clear ownership (Product name)
 - Granular control (Area + specific feature)
 - Prevents naming conflicts
@@ -332,6 +360,7 @@ Before committing:
 ## 🚨 Common Pitfalls to Avoid
 
 ❌ **DON'T:**
+
 - Generate component without planning feature flag first
 - Forget to add flag to all three places in feature-flags.model.ts
 - Use generic flag names like `newFeature` or `testFlag`
@@ -339,9 +368,9 @@ Before committing:
 - Mix multiple features under one flag (unless intentional)
 
 ✅ **DO:**
+
 - Follow the three-level naming convention
 - Add descriptive JSDoc comments
 - Test both enabled and disabled states
 - Provide user-friendly fallback UI
 - Break large features into multiple granular flags
-

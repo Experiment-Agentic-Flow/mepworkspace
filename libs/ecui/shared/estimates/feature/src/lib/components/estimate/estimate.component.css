@@ -2,6 +2,65 @@
   height: 100%;
 }
 
+.toolbar-section {
+  min-width: 0;
+}
+
+.find-input-wrapper {
+  margin-right: 8px;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 16px;
+  background-color: #B7B9C3;
+  margin: 0 6px;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.toolbar-buttons {
+  gap: 4px;
+}
+
+.toolbar-buttons ::ng-deep .highlight-square {
+  border-radius: 4px;
+}
+
+/* Find toggle button: blue icon on light-blue background when pressed */
+.toolbar-buttons ::ng-deep #findButton.is-pressed .highlight-square {
+  background-color: #E3F4FC !important;
+}
+
+.toolbar-buttons ::ng-deep #findButton .icon-div {
+  color: #252A2E !important;
+}
+
+.toolbar-buttons ::ng-deep #findButton .icon-container {
+  margin-top: 2px;
+}
+
+.toolbar-buttons ::ng-deep #findButton.is-pressed .icon-div {
+  color: #009AD9 !important;
+}
+
+.find-input-wrapper ::ng-deep #find-text-inputBar:has(input:focus) {
+  border: 2px solid #009AD9;
+  border-radius: 4px;
+}
+
+.toolbar-buttons ::ng-deep #combineLikeItemsButton.is-pressed .highlight-square {
+  background-color: #DCEDF9 !important;
+}
+
+.panel-toolbar ::ng-deep .ptb-chevron {
+  color: #6A6976;
+}
+
+#panelToolbar ::ng-deep .highlight-square {
+  border-radius: 4px;
+}
+
 .showComponent {
     visibility:visible;
 }
