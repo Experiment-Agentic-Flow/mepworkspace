@@ -80,19 +80,21 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     const selectedAllocations = this.selectedCostAllocations();
     if (!selectedAllocations || selectedAllocations.length === 0) return true;
 
-    // Check if any selected row already has a non-zero allocated % (row is already partially allocated)
-    const wbsItems = this.wbsCostItems();
-    const hasNonZeroSelectedRow = selectedKeys.some((tagId) => {
-      const item = wbsItems.find((i) => i.tagId === tagId);
-      return item && (item.allocatedPercentage ?? 0) !== 0;
-    });
+    const activeCategoryId = this.getActiveCategoryId();
+    const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
+
+    // Check if any selected row already has a non-zero allocated % for any selected cost allocation
+    const hasNonZeroSelectedRow = selectedKeys.some((tagId) =>
+      resolvedAllocations.some((resolved) =>
+        (resolved.wbsCostAllocations ?? []).some(
+          (wbs) => wbs.tagId === tagId && wbs.categoryId === activeCategoryId && (wbs.allocatedPercentage ?? 0) !== 0
+        )
+      )
+    );
     if (hasNonZeroSelectedRow) return true;
 
-    const activeCategoryId = this.getActiveCategoryId();
-
-    // Check if there is a remainder (total % < 100%) for each selected cost allocation
-    const hasRemainder = selectedAllocations.some((sa) => {
-      const resolved = this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa;
+    // Check if there is a remainder (total % < 100%) for at least one selected cost allocation
+    const hasRemainder = resolvedAllocations.some((resolved) => {
       const totalAllocated = (resolved.wbsCostAllocations ?? [])
         .filter((wbs) => wbs.categoryId === activeCategoryId)
         .reduce((sum, wbs) => sum + (wbs.allocatedPercentage ?? 0), 0);
@@ -514,9 +516,10 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     if (selectedWbsItems.length === 0) return;
 
     const activeCategoryId = this.getActiveCategoryId();
+    const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
 
-    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((sa) => {
-      const resolved = this.closeoutFacade.costAllocations().find((a) => a.id === sa.id) ?? sa;
+    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((sa, i) => {
+      const resolved = resolvedAllocations[i];
       const totalAllocated = (resolved.wbsCostAllocations ?? [])
         .filter((wbs) => wbs.categoryId === activeCategoryId)
         .reduce((sum, wbs) => sum + (wbs.allocatedPercentage ?? 0), 0);
