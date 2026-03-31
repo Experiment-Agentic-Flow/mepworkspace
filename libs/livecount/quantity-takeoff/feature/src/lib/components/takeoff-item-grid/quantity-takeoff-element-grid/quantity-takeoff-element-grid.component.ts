@@ -62,7 +62,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
 
   private doNotTriggerSelectionChange = signal(false);
   private isGridInitialized = signal(false);
-  private isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
+  private isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -278,9 +278,11 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
           .filter((row) => row.id && row.parentId === this.parentId)
           .map((row) => row.id);
 
-        this.doNotTriggerSelectionChange.set(true);
-        this.elementGrid.dxGrid.instance.selectRows(selectedElementRowKeys, false);
-        this.doNotTriggerSelectionChange.set(false);
+        if (selectedElementRowKeys.length > 0) {
+          this.doNotTriggerSelectionChange.set(true);
+          this.elementGrid.dxGrid.instance.selectRows(selectedElementRowKeys, false);
+          this.doNotTriggerSelectionChange.set(false);
+        }
 
         if (this.isMultiselectEnabled()) {
           const selectedParentRow = selectedRows.filter((row) => row.id && row.id === this.parentId);
