@@ -1,25 +1,44 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingDashboardComponent } from './file-processing-dashboard.component';
+import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 
 describe('FileProcessingDashboardComponent', () => {
   let component: FileProcessingDashboardComponent;
   let fixture: ComponentFixture<FileProcessingDashboardComponent>;
-  let facade: { getFiles: jest.Mock; getManufacturers: jest.Mock };
+  let facade: {
+    getFiles: jest.Mock;
+    getManufacturers: jest.Mock;
+    fileProcessingJobs$: BehaviorSubject<FileJob[]>;
+  };
+  let statusPollingService: { sync: jest.Mock; stopAll: jest.Mock };
 
   beforeEach(async () => {
     facade = {
       uploadFileStatus$: new BehaviorSubject(null),
-      saveFileMetadataSuccess$: new Subject<void>(),
+      uploadFileSuccess$: new Subject<void>(),
+      uploadFileError$: new BehaviorSubject<string | null>(null),
       manufacturers$: new BehaviorSubject([]),
-      fileProcessingJobs$: new BehaviorSubject(null),
+      fileProcessingJobs$: new BehaviorSubject<FileJob[]>([]),
       uploadFile: jest.fn(),
       deleteFile: jest.fn(),
       getManufacturers: jest.fn(),
       saveFileMetadata: jest.fn(),
       getFiles: jest.fn(),
     } as any;
+
+    statusPollingService = {
+      sync: jest.fn(),
+      stopAll: jest.fn(),
+    };
+
+    TestBed.overrideComponent(FileProcessingDashboardComponent, {
+      set: {
+        providers: [{ provide: FileProcessingStatusPollingService, useValue: statusPollingService }],
+      },
+    });
 
     await TestBed.configureTestingModule({
       imports: [FileProcessingDashboardComponent],
@@ -42,6 +61,46 @@ describe('FileProcessingDashboardComponent', () => {
       component.ngOnInit();
 
       expect(facade.getFiles).toHaveBeenCalled();
+    });
+
+    it('should sync status polling from files signal', () => {
+      expect(statusPollingService.sync).toHaveBeenCalled();
+    });
+
+    it('should pass refresh callback to sync that calls getFiles', () => {
+      const refreshCallback = statusPollingService.sync.mock.calls.at(-1)?.[1] as (() => void) | undefined;
+
+      expect(refreshCallback).toBeDefined();
+
+      facade.getFiles.mockClear();
+      refreshCallback?.();
+
+      expect(facade.getFiles).toHaveBeenCalled();
+    });
+
+    it('should re-sync polling when file list updates', () => {
+      const syncCallsBefore = statusPollingService.sync.mock.calls.length;
+      facade.fileProcessingJobs$.next([
+        {
+          fileId: 'f-1',
+          fileNo: 1,
+          fileName: 'job.csv',
+          manufacturerName: 'Acme',
+          status: 'InProgress',
+          activeStep: 'Mapping',
+          steps: [],
+          priority: 'Medium',
+          updatedAt: '2026-01-01',
+          uploadedBy: 'user@test.com',
+          countries: [],
+          manufacturerUccNumber: '123',
+          assignedTo: 'user@test.com',
+          uploadedAt: '2026-01-01',
+        } as any,
+      ]);
+      fixture.detectChanges();
+
+      expect(statusPollingService.sync.mock.calls.length).toBeGreaterThan(syncCallsBefore);
     });
   });
 
@@ -76,6 +135,14 @@ describe('FileProcessingDashboardComponent', () => {
       jest.spyOn(component, 'dashboardGrid').mockReturnValue(undefined);
 
       expect(() => component.expandAll()).not.toThrow();
+    });
+  });
+
+  describe('ngOnDestroy()', () => {
+    it('should stop polling service when component is destroyed', () => {
+      fixture.destroy();
+
+      expect(statusPollingService.stopAll).toHaveBeenCalled();
     });
   });
 });

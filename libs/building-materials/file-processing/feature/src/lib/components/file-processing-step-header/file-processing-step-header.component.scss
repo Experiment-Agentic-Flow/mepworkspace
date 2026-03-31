@@ -22,6 +22,10 @@
         font-size: $font-size-20;
         line-height: 32px;
         color: $col_neutral_gray_8;
+        max-width: 270px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       modus-wc-dropdown-menu.step-dropdown {
@@ -39,21 +43,14 @@
         .modus-wc-menu {
           border: 1px solid $col_neutral_gray_0;
           border-radius: 8px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -2px rgba(0, 0, 0, 0.1);
           min-width: 280px;
-          padding: 8px 0;
+          padding: 8px 16px;
           background: $col_neutral_white;
+          min-width: 220px;
         }
-      }
-
-      modus-wc-menu-item.menu-item-disabled .modus-wc-menu-item.modus-wc-menu-item-disabled.modus-wc-menu-item-md {
-        color: $col_neutral_gray_6;
-        font-weight: $font_weight_semi_bold;
-      }
-
-      modus-wc-menu-item.step.mapping .modus-wc-menu-item:not(.modus-wc-menu-item-selected) {
-        color: $col_trimble_brand_blue_dark;
-        font-weight: $font-weight-bold;
       }
 
       .dropdown-button-content {
@@ -194,6 +191,19 @@
               }
             }
           }
+        }
+      }
+
+      .header-actions {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+
+        ::ng-deep modus-wc-button .modus-wc-btn {
+          height: 40px;
+          min-width: 84px;
+          font-size: $font-size-16;
         }
       }
 

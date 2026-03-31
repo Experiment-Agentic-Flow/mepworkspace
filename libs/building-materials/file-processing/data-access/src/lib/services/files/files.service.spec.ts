@@ -5,14 +5,13 @@ import {
   FileJob,
   FileMetadata,
   FileUploadResponse,
-  ManufacturerResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 
-import { FileUploadService } from './file-upload.service';
+import { FilesService } from './files.service';
 
-describe('FileUploadService', () => {
-  let service: FileUploadService;
+describe('FilesService', () => {
+  let service: FilesService;
   let httpController: HttpTestingController;
 
   const baseUri = 'https://api.example.com';
@@ -21,7 +20,7 @@ describe('FileUploadService', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), { provide: CONTENT_BASE_URI, useValue: baseUri }],
     });
-    service = TestBed.inject(FileUploadService);
+    service = TestBed.inject(FilesService);
     httpController = TestBed.inject(HttpTestingController);
   });
 
@@ -64,40 +63,6 @@ describe('FileUploadService', () => {
     });
   });
 
-  describe('getManufacturers', () => {
-    const mockResponse: ManufacturerResponse = {
-      items: [{ id: '1', name: 'Acme' }],
-      itemCount: 1,
-      pageNumber: 1,
-      pageSize: 100,
-      totalItems: 1,
-      totalPages: 1,
-    };
-
-    it('should GET from /Manufacturers with the provided searchText', () => {
-      let result: ManufacturerResponse | undefined;
-
-      service.getManufacturers('acme').subscribe((res) => (result = res));
-
-      const req = httpController.expectOne((r) => r.url === `${baseUri}/Manufacturers`);
-      expect(req.request.method).toBe('GET');
-      expect(req.request.params.get('searchText')).toBe('acme');
-      expect(req.request.params.get('pageNumber')).toBe('1');
-      expect(req.request.params.get('pageSize')).toBe('100');
-      req.flush(mockResponse);
-
-      expect(result).toEqual(mockResponse);
-    });
-
-    it('should use empty string as default searchText', () => {
-      service.getManufacturers().subscribe();
-
-      const req = httpController.expectOne((r) => r.url === `${baseUri}/Manufacturers`);
-      expect(req.request.params.get('searchText')).toBe('');
-      req.flush(mockResponse);
-    });
-  });
-
   describe('saveFileMetadata', () => {
     it('should PATCH metadata to /Files/{fileId} and return FileJob', () => {
       const fileId = 'file-123';
@@ -118,6 +83,37 @@ describe('FileUploadService', () => {
       req.flush(mockJob);
 
       expect(result).toEqual(mockJob);
+    });
+  });
+
+  describe('getFiles', () => {
+    it('should GET from /Files and return FileJob array', () => {
+      const mockFiles: FileJob[] = [{ fileId: 'abc-123' } as FileJob];
+      let result: FileJob[] | undefined;
+
+      service.getFiles().subscribe((res) => (result = res));
+
+      const req = httpController.expectOne(`${baseUri}/Files`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockFiles);
+
+      expect(result).toEqual(mockFiles);
+    });
+  });
+
+  describe('getFile', () => {
+    it('should GET from /Files/{fileId} and return a FileJob', () => {
+      const fileId = 'abc-123';
+      const mockFile: FileJob = { fileId } as FileJob;
+      let result: FileJob | undefined;
+
+      service.getFile(fileId).subscribe((res) => (result = res));
+
+      const req = httpController.expectOne(`${baseUri}/Files/${fileId}`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockFile);
+
+      expect(result).toEqual(mockFile);
     });
   });
 });

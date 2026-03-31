@@ -101,6 +101,7 @@ describe('FileProcessing Reducer', () => {
         uploadedFileId: null,
         manufacturers: [],
         fileProcessingJobs: null,
+        fileProcessingJob: null,
       };
       const action = FileProcessingActions.updateFileProcessingState({ restoredState });
 
@@ -162,7 +163,8 @@ describe('FileProcessing Reducer', () => {
   describe('uploadFile', () => {
     it('should set uploadFileStatus to Uploading', () => {
       const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-      const action = FileProcessingActions.uploadFile({ file });
+      const metadata = { manufacturerId: '1', priceEffectiveAt: '2026-01-01', countries: ['US'], currency: 'USD' };
+      const action = FileProcessingActions.uploadFile({ file, metadata });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
@@ -171,7 +173,8 @@ describe('FileProcessing Reducer', () => {
 
     it('should not change other state properties', () => {
       const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-      const action = FileProcessingActions.uploadFile({ file });
+      const metadata = { manufacturerId: '1', priceEffectiveAt: '2026-01-01', countries: ['US'], currency: 'USD' };
+      const action = FileProcessingActions.uploadFile({ file, metadata });
 
       const result = fileProcessingReducer(initialFileProcessingState, action);
 
@@ -212,7 +215,7 @@ describe('FileProcessing Reducer', () => {
   });
 
   describe('uploadFileFailure', () => {
-    it('should set uploadFileStatus to Failed', () => {
+    it('should set uploadFileStatus to Failed and store the error', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
@@ -222,6 +225,8 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(previousState, action);
 
       expect(result.uploadFileStatus).toBe(UploadFileStatus.Failed);
+      expect(result.uploadFileError).toBe('Upload failed');
+      expect(result.uploadedFileId).toBeNull();
     });
   });
 
@@ -353,6 +358,27 @@ describe('FileProcessing Reducer', () => {
 
       expect(result.fileProcessingJobs).toEqual([]);
       expect(result.error).toBe('Network error');
+    });
+  });
+
+  describe('getFileSuccess', () => {
+    it('should set fileProcessingJob with the returned file', () => {
+      const file = { id: '1' } as any;
+      const action = FileProcessingActions.getFileSuccess({ file });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.fileProcessingJob).toEqual(file);
+    });
+  });
+
+  describe('getFileFailure', () => {
+    it('should set error in state', () => {
+      const action = FileProcessingActions.getFileFailure({ error: 'Load failed' });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.error).toBe('Load failed');
     });
   });
 });

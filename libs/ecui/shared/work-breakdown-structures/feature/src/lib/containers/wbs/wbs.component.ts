@@ -271,6 +271,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.deleteWbsItemSucceeded(deleted.wbsItemId);
       }
     });
+
+    if (this.wbsHierarchy)
+      this.setBreadcrumbs(this.wbsHierarchy.name); 
   }
 
   deleteWbsItemSucceeded(deletedId: string) {
