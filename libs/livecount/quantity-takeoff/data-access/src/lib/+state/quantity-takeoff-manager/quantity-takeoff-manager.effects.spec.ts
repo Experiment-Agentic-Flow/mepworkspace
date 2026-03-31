@@ -203,6 +203,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
       );
       await Promise.resolve();
+      await Promise.resolve(); // extra tick: firstValueFrom + from(promise) in switchMap(async) need two microtask hops
 
       expect(quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$).toHaveBeenCalledWith('item-1');
       expect(emits[0]).toEqual(
@@ -273,6 +274,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         QuantityTakeoffAction.rowsSelected({ items: [item1, item2], parentId: null, multiselectEnabled: true })
       );
       await Promise.resolve();
+      await Promise.resolve(); // extra tick: firstValueFrom + from(promise) in switchMap(async) need two microtask hops
 
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.setObjects3DIdentifiers({
@@ -281,12 +283,12 @@ describe('QuantityTakeoffManagerEffects', () => {
       );
     });
 
-    it('should dispatch clearObjects3DIdentifiers when no identifiers are produced', async () => {
+    it('should dispatch setObjects3DIdentifiers with empty modelIndices when OPFS returns no indices', async () => {
       const parentItem = {
         id: 'item-1',
         parentId: null,
         origin: OriginType.model3D,
-        referenceId: undefined,
+        referenceId: 'ref-1', // valid referenceId
       } as unknown as QuantityTakeoffItem;
 
       const store = TestBed.inject(MockStore);
@@ -304,8 +306,13 @@ describe('QuantityTakeoffManagerEffects', () => {
         QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
       );
       await Promise.resolve();
+      await Promise.resolve();
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.setObjects3DIdentifiers({
+          identifiers: [{ referenceId: 'ref-1', modelIndices: [] }],
+        })
+      );
     });
   });
 

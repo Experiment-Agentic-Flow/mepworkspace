@@ -120,7 +120,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
-  readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
+  readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
   readonly isAddTakeoffWorkflowActive = signal(false);
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
@@ -593,6 +593,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private onAddTakeoffElementClick() {
     const parentRow = this.quantityTakeoffManagerFacade.selectedRows().filter((row) => !row.parentId)[0];
+
+    if (!parentRow) return;
 
     const gridInstance = this.itemsGrid?.dxGrid?.instance;
     if (!gridInstance) return;

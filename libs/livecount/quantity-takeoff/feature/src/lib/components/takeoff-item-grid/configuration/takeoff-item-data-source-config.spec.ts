@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
@@ -28,6 +29,8 @@ describe('TakeoffItemDataSourceConfig', () => {
   let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
   let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 
+  const selectedRowsSignal = signal<ConnectFileItem[]>([]);
+
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
   });
@@ -49,13 +52,13 @@ describe('TakeoffItemDataSourceConfig', () => {
     getFieldsToProject$: of([]),
     isPropertyChangesetRemoved$: new Subject<boolean>(),
     getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
-    selectedRowItem$: new Subject<ConnectFileItem>(),
     addTakeoffEntryResponse$: new Subject<{ isSuccess: boolean }>(),
     updateTakeoffEntryResponse$: new Subject<{ isSuccess: boolean }>(),
     updateTakeoffEntry: jest.fn(),
     elementResetCompleted: jest.fn(),
     removePropertyChangeset: jest.fn(),
     takeoffManagerLoadedSuccess: jest.fn(),
+    selectedRows: selectedRowsSignal,
   } as any);
 
   const storeMock = {
@@ -122,6 +125,7 @@ describe('TakeoffItemDataSourceConfig', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    selectedRowsSignal.set([]);
   });
 
   describe('getDataSourceConfiguration', () => {
@@ -1267,7 +1271,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     it('should delete element via DataSource API and dispatch deletion action with updated parent', async () => {
       // Arrange - Get DataSource and set selected row
       const ds = config.getDataSourceConfiguration();
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      selectedRowsSignal.set([mockElement]);
       jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteTakeoffEntry');
 
       // Act - Use public API to delete
@@ -1293,7 +1297,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       // Arrange - Parent not found
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(undefined);
       const ds = config.getDataSourceConfiguration();
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      selectedRowsSignal.set([mockElement]);
       jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteTakeoffEntry');
 
       // Act
@@ -1310,7 +1314,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         .spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
         .mockReturnValue(of({ propertyValues: null }));
       const ds = config.getDataSourceConfiguration();
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      selectedRowsSignal.set([mockElement]);
       jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteTakeoffEntry');
 
       // Act
@@ -1327,7 +1331,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         throw new Error('Test error');
       });
       const ds = config.getDataSourceConfiguration();
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      selectedRowsSignal.set([mockElement]);
       jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteTakeoffEntry');
 
       // Act
@@ -1354,7 +1358,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteTakeoffEntry');
 
       // Set selected row to element (different from key we'll pass)
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      selectedRowsSignal.set([mockElement]);
 
       const ds = config.getDataSourceConfiguration();
 
@@ -1375,7 +1379,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       jest.spyOn(quantityTakeoffManagerFacadeStub, 'deleteTakeoffEntry');
 
       // Set selected row to element (different from key we'll pass)
-      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
+      selectedRowsSignal.set([mockElement]);
 
       const ds = config.getDataSourceConfiguration();
 
@@ -1562,7 +1566,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteTakeoffEntry');
 
         // Set selected row item (3D model origin, no parentId)
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(item3D);
+        selectedRowsSignal.set([item3D]);
 
         // Get DataSource instance
         const ds = config.getDataSourceConfiguration();
@@ -1579,7 +1583,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteTakeoffEntry');
 
         // Set selected row item (manual origin, no parentId)
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(manualItem);
+        selectedRowsSignal.set([manualItem]);
 
         // Get DataSource instance
         const ds = config.getDataSourceConfiguration();
@@ -1606,7 +1610,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteTakeoffEntry');
 
         // Set selected row item (3D model origin, has parentId)
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(element3D);
+        selectedRowsSignal.set([element3D]);
 
         const ds = config.getDataSourceConfiguration();
 
@@ -1637,7 +1641,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(quantityTakeoffManagerFacade, 'deleteTakeoffEntry');
 
         // Set selected row item (manual origin, has parentId)
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(manualElement);
+        selectedRowsSignal.set([manualElement]);
 
         const ds = config.getDataSourceConfiguration();
 
@@ -1660,10 +1664,10 @@ describe('TakeoffItemDataSourceConfig', () => {
         });
 
         // Set selected row as a 3D model item (no parent)
-        (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next({
+        selectedRowsSignal.set([{
           id: 'item-to-delete',
           origin: OriginType.model3D,
-        } as any);
+        } as any]);
 
         const ds = config.getDataSourceConfiguration();
 
@@ -1732,7 +1736,6 @@ describe('Property Reset', () => {
     getFieldsToProject$: of([]),
     isPropertyChangesetRemoved$: new Subject<boolean>(),
     getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
-    selectedRowItem$: new Subject<ConnectFileItem>(),
     addTakeoffEntryResponse$: new Subject<{ isSuccess: boolean }>(),
     updateTakeoffEntryResponse$: new Subject<{ isSuccess: boolean }>(),
     updateTakeoffEntry: jest.fn(),
@@ -1740,6 +1743,7 @@ describe('Property Reset', () => {
     removePropertyChangeset: jest.fn(),
     deleteQuantityTakeoffItem: jest.fn(),
     deleteManualTakeoff: jest.fn(),
+    selectedRows: jest.fn().mockReturnValue([]),
   } as any);
 
   beforeEach(() => {
