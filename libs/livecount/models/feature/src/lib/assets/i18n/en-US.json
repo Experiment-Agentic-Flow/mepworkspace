@@ -45,8 +45,8 @@
     "modelConversion": {
       "processingModel": "Processing 3D model"
     },
-    "addModelSuccessMessage": "The Takeoff Items have successfully been created",
-    "addModelFailureMessage": "Failed to create Takeoff Items"
+    "addModelSuccessMessage": "Model successfully added",
+    "addModelFailureMessage": "Failed to add model"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

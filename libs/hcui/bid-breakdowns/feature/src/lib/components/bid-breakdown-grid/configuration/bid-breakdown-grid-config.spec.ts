@@ -5,6 +5,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
@@ -18,43 +19,43 @@ describe('BidBreakdownGridConfig', () => {
   let mockTranslocoService: TranslocoService;
   let mockRouter: Router;
 
-  const mockColumns = [
-    { dataField: 'description', caption: 'Description' },
-    { dataField: 'total', caption: 'Total' },
-    { dataField: 'totalPerQty', caption: 'Total/Qty' },
-    { dataField: 'quantity', caption: 'Quantity' },
-    { dataField: 'totalMaterialAndLabor', caption: 'Total Material & Labor' },
-    { dataField: 'material', caption: 'Material' },
-    { dataField: 'totalLaborHrs', caption: 'Total Labor Hrs' },
-    { dataField: 'totalLabor', caption: 'Total Labor' },
-    { dataField: 'labor', caption: 'Labor' },
-    { dataField: 'laborHrs', caption: 'Labor Hrs' },
-    { dataField: 'laborFact', caption: 'Labor Fact' },
-    { dataField: 'laborFactHrs', caption: 'Labor Fact Hrs' },
-    { dataField: 'indLabor', caption: 'Ind Labor' },
-    { dataField: 'indLaborHrs', caption: 'Ind Labor Hrs' },
-    { dataField: 'equipment', caption: 'Equipment' },
-    { dataField: 'genExp', caption: 'Gen Exp' },
-    { dataField: 'subcontractors', caption: 'Subcontractors' },
-    { dataField: 'quotes', caption: 'Quotes' },
-    { dataField: 'adjustments', caption: 'Adjustments' },
-    { dataField: 'overhead', caption: 'Overhead' },
-    { dataField: 'markup', caption: 'Markup' },
-    { dataField: 'materialPerQty', caption: 'Material/Qty' },
-    { dataField: 'totalLaborPerQty', caption: 'Total Labor/Qty' },
-    { dataField: 'totalMaterialAndLaborPerQty', caption: 'Total Material & Labor/Qty' },
-    { dataField: 'equipmentPerQty', caption: 'Equipment/Qty' },
-    { dataField: 'genExpPerQty', caption: 'Gen Exp/Qty' },
-    { dataField: 'subcontractorsPerQty', caption: 'Subcontractors/Qty' },
-    { dataField: 'quotesPerQty', caption: 'Quotes/Qty' },
-    { dataField: 'overheadPerQty', caption: 'Overhead/Qty' },
-    { dataField: 'markupPerQty', caption: 'Markup/Qty' },
-    { dataField: 'adjustmentsPerQty', caption: 'Adjustments/Qty' },
+  const mockColumns: MEPColumnOptions[] = [
+    { dataField: 'description', caption: 'Description', dataType: 'string' },
+    { dataField: 'total', caption: 'Total', dataType: 'number' },
+    { dataField: 'totalPerQty', caption: 'Total/Qty', dataType: 'number' },
+    { dataField: 'quantity', caption: 'Quantity', dataType: 'number' },
+    { dataField: 'totalMaterialAndLabor', caption: 'Total Material & Labor', dataType: 'number' },
+    { dataField: 'material', caption: 'Material', dataType: 'number' },
+    { dataField: 'totalLaborHrs', caption: 'Total Labor Hrs', dataType: 'number' },
+    { dataField: 'totalLabor', caption: 'Total Labor', dataType: 'number' },
+    { dataField: 'labor', caption: 'Labor', dataType: 'number' },
+    { dataField: 'laborHrs', caption: 'Labor Hrs', dataType: 'number' },
+    { dataField: 'laborFact', caption: 'Labor Fact', dataType: 'number' },
+    { dataField: 'laborFactHrs', caption: 'Labor Fact Hrs', dataType: 'number' },
+    { dataField: 'indLabor', caption: 'Ind Labor', dataType: 'number' },
+    { dataField: 'indLaborHrs', caption: 'Ind Labor Hrs', dataType: 'number' },
+    { dataField: 'equipment', caption: 'Equipment', dataType: 'number' },
+    { dataField: 'genExp', caption: 'Gen Exp', dataType: 'number' },
+    { dataField: 'subcontractors', caption: 'Subcontractors', dataType: 'number' },
+    { dataField: 'quotes', caption: 'Quotes', dataType: 'number' },
+    { dataField: 'adjustments', caption: 'Adjustments', dataType: 'number' },
+    { dataField: 'overhead', caption: 'Overhead', dataType: 'number' },
+    { dataField: 'markup', caption: 'Markup', dataType: 'number' },
+    { dataField: 'materialPerQty', caption: 'Material/Qty', dataType: 'number' },
+    { dataField: 'totalLaborPerQty', caption: 'Total Labor/Qty', dataType: 'number' },
+    { dataField: 'totalMaterialAndLaborPerQty', caption: 'Total Material & Labor/Qty', dataType: 'number' },
+    { dataField: 'equipmentPerQty', caption: 'Equipment/Qty', dataType: 'number' },
+    { dataField: 'genExpPerQty', caption: 'Gen Exp/Qty', dataType: 'number' },
+    { dataField: 'subcontractorsPerQty', caption: 'Subcontractors/Qty', dataType: 'number' },
+    { dataField: 'quotesPerQty', caption: 'Quotes/Qty', dataType: 'number' },
+    { dataField: 'overheadPerQty', caption: 'Overhead/Qty', dataType: 'number' },
+    { dataField: 'markupPerQty', caption: 'Markup/Qty', dataType: 'number' },
+    { dataField: 'adjustmentsPerQty', caption: 'Adjustments/Qty', dataType: 'number' },
   ];
 
   beforeEach(() => {
     mockColumnDefinition = MockService(BidBreakdownGridColumnDefinition, {
-      getColumns: jest.fn(() => mockColumns),
+      getColumns: jest.fn<MEPColumnOptions[], []>(() => mockColumns),
     });
     spyOnAllFunctions(mockColumnDefinition);
 
@@ -190,6 +191,44 @@ describe('BidBreakdownGridConfig', () => {
       expect(mockColumnDefinition.getColumns).toHaveBeenCalled();
       expect(gridOptions.columns).toBeDefined();
       expect(gridOptions.columns).toBe(mockColumns);
+    });
+  });
+
+  describe('summary totals', () => {
+    it('should include summary configuration in grid options', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.summary).toBeDefined();
+      expect(gridOptions.summary.totalItems).toBeDefined();
+    });
+
+    it('should create three summary rows for each numeric column plus three labels', () => {
+      const gridOptions = service.getGridOptions();
+      const numericColumns = mockColumns.filter((column) => column.dataType === 'number');
+      const expectedSummaryItems = numericColumns.length * 3 + 3;
+
+      expect(gridOptions.summary?.totalItems).toHaveLength(expectedSummaryItems);
+    });
+
+    it('should return placeholder zero for all numeric summary values', () => {
+      const gridOptions = service.getGridOptions();
+      const valueItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.includes('_')) ?? [];
+
+      valueItems.forEach((item) => {
+        expect(item.customizeText({ value: 42, valueText: '42' })).toBe('0');
+      });
+    });
+
+    it('should use translated labels for revised totals, remainder and final price', () => {
+      jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: string) => key);
+      const gridOptions = service.getGridOptions();
+
+      const labelItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.endsWith('Label')) ?? [];
+
+      expect(labelItems).toHaveLength(3);
+      expect(labelItems[0].customizeText({})).toBe('bidBreakdownFeature.bidBreakdownGrid.totals.revisedTotals');
+      expect(labelItems[1].customizeText({})).toBe('bidBreakdownFeature.bidBreakdownGrid.totals.remainder');
+      expect(labelItems[2].customizeText({})).toBe('bidBreakdownFeature.bidBreakdownGrid.totals.finalPrice');
     });
   });
 

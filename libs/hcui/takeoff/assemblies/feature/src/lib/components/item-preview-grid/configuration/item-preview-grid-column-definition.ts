@@ -15,7 +15,7 @@ export class ItemPreviewGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'description',
+    dataField: 'itemDescription',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.description'),
     width: '40%',
   });
@@ -61,7 +61,7 @@ export class ItemPreviewGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'price',
+    dataField: 'unitPrice',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.price'),
     width: '15%',
     headerCellTemplate: 'currencyHeaderCell',
