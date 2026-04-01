@@ -181,7 +181,7 @@ describe('WbsItemsRowComponent', () => {
     const spy = jest.spyOn(component.wbsLoadSave, 'clearCreateWbsItemFailed');
     component.wbsRow = wbsRow;
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const failure: {id: string, error: { error: { status: number}}} = { id: wbsRow.wbs.id, error: { error: { status: 404}} }
+    const failure: {wbsItem: WbsItem, error: { error: { status: number}}} = { wbsItem: wbsRow.wbs, error: { error: { status: 404}} }
     jest.spyOn(wbsLoadSaveStub, 'wbsItemCreateFailed$', 'get').mockReturnValue(of(failure) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();

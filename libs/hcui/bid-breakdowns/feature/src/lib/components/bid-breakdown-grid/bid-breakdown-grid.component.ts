@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, input, ViewChild, TemplateRef, computed } from '@angular/core';
 import { BidBreakdown, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -14,6 +14,7 @@ import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-confi
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths';
 
 @Component({
   selector: 'mep-bid-breakdown-grid',
@@ -33,6 +34,7 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly exportService = inject(BidBreakdownExportService);
+  private readonly router = inject(Router);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
   private readonly translocoService = inject(TranslocoService);
@@ -61,6 +63,10 @@ export class BidBreakdownGridComponent implements OnInit {
       bidBreakdownName: this.bidBreakdownName(),
       currencySymbol: this.gridOptions.currencySymbol,
     });
+  }
+
+  onGenerateReportClick(): void {
+    this.router.navigate([`/${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`]);
   }
 
   private toDefinitionView(item: BidBreakdown): BidBreakdownView {

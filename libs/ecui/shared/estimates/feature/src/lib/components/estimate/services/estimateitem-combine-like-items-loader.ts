@@ -46,75 +46,77 @@ export class EstimateItemCombineLikeItemsLoader {
       CostItem.nameof("costAdjustment")
     ];  
 
-    // add all fields for all wbses
-    estimate.wbsTypes.forEach((wbsType) => {
-      copyIfIdenticalFieldNames.push(EstimateItem.composeWbsItemFieldName(wbsType));
-    });
-
     copyIfIdenticalEstimateItemFieldNames.forEach((fieldName) => {
       copyIfIdenticalFieldNames.push(fieldName);
     });
 
-    const laborCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Labor);
-    const equipmentCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Equipment);
-    const materialCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Material);
-    const subcontractorCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Subcontractor);
-    let costItemFieldName;
-
-    // add crew to the copy-same fields
-    if (laborCostTypes?.length) {
-      laborCostTypes.forEach((laborCostType) => {
-        copyIfIdenticalCostItemLaborEquipmentFieldNames.forEach((fieldName) => {
-          costItemFieldName = EstimateItem.composeCostItemFieldName(laborCostType, fieldName);
-          copyIfIdenticalFieldNames.push(costItemFieldName);
-        });
-
-        copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
-          costItemFieldName = EstimateItem.composeCostItemFieldName(laborCostType, fieldName);
-          copyIfIdenticalFieldNames.push(costItemFieldName);
-        });
+    if (estimate) {
+      // add all fields for all wbses
+      estimate.wbsTypes.forEach((wbsType) => {
+        copyIfIdenticalFieldNames.push(EstimateItem.composeWbsItemFieldName(wbsType));
       });
-    }
 
-    if (equipmentCostTypes?.length) {
-      equipmentCostTypes.forEach((equipmentCostType) => {
-        copyIfIdenticalCostItemLaborEquipmentFieldNames.forEach((fieldName) => {
-          costItemFieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, fieldName);
-          copyIfIdenticalFieldNames.push(costItemFieldName);
+      const laborCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Labor);
+      const equipmentCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Equipment);
+      const materialCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Material);
+      const subcontractorCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Subcontractor);
+      let costItemFieldName;
+
+      // add crew to the copy-same fields
+      if (laborCostTypes?.length) {
+        laborCostTypes.forEach((laborCostType) => {
+          copyIfIdenticalCostItemLaborEquipmentFieldNames.forEach((fieldName) => {
+            costItemFieldName = EstimateItem.composeCostItemFieldName(laborCostType, fieldName);
+            copyIfIdenticalFieldNames.push(costItemFieldName);
+          });
+
+          copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
+            costItemFieldName = EstimateItem.composeCostItemFieldName(laborCostType, fieldName);
+            copyIfIdenticalFieldNames.push(costItemFieldName);
+          });
         });
+      }
 
-        copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
-          costItemFieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, fieldName);
-          copyIfIdenticalFieldNames.push(costItemFieldName);
+      if (equipmentCostTypes?.length) {
+        equipmentCostTypes.forEach((equipmentCostType) => {
+          copyIfIdenticalCostItemLaborEquipmentFieldNames.forEach((fieldName) => {
+            costItemFieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, fieldName);
+            copyIfIdenticalFieldNames.push(costItemFieldName);
+          });
+
+          copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
+            costItemFieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, fieldName);
+            copyIfIdenticalFieldNames.push(costItemFieldName);
+          });
         });
-      });
-    }
+      }
 
-    if (subcontractorCostTypes?.length) {
-      subcontractorCostTypes.forEach((subcontractorCostType) => {
-        copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
-          costItemFieldName = EstimateItem.composeCostItemFieldName(subcontractorCostType, fieldName);
-          copyIfIdenticalFieldNames.push(costItemFieldName);
+      if (subcontractorCostTypes?.length) {
+        subcontractorCostTypes.forEach((subcontractorCostType) => {
+          copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
+            costItemFieldName = EstimateItem.composeCostItemFieldName(subcontractorCostType, fieldName);
+            copyIfIdenticalFieldNames.push(costItemFieldName);
+          });
         });
-      });
-    }
+      }
 
-    // add material unit to the criteria fields
-    if (materialCostTypes?.length) {
-      materialCostTypes.forEach((materialCostType) => {
-        const fieldInfo = new FieldInfo(EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof("unit")), "unit", DataType.String);
-        likeItemCriteriaFieldInfos.push(fieldInfo);
+      // add material unit to the criteria fields
+      if (materialCostTypes?.length) {
+        materialCostTypes.forEach((materialCostType) => {
+          const fieldInfo = new FieldInfo(EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof("unit")), "unit", DataType.String);
+          likeItemCriteriaFieldInfos.push(fieldInfo);
 
-        copyIfIdenticalCostItemMaterialFieldNames.forEach((fieldName) => {
-          costItemFieldName = EstimateItem.composeCostItemFieldName(materialCostType, fieldName);
-          copyIfIdenticalFieldNames.push(costItemFieldName);
+          copyIfIdenticalCostItemMaterialFieldNames.forEach((fieldName) => {
+            costItemFieldName = EstimateItem.composeCostItemFieldName(materialCostType, fieldName);
+            copyIfIdenticalFieldNames.push(costItemFieldName);
+          });
+
+          copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
+            costItemFieldName = EstimateItem.composeCostItemFieldName(materialCostType, fieldName);
+            copyIfIdenticalFieldNames.push(costItemFieldName);
+          });
         });
-
-        copyIfIdenticalCostItemFieldNames.forEach((fieldName) => {
-          costItemFieldName = EstimateItem.composeCostItemFieldName(materialCostType, fieldName);
-          copyIfIdenticalFieldNames.push(costItemFieldName);
-        });
-      });
+      }
     }
 
     combineLikeItemsInfo.criteriaFieldInfos = likeItemCriteriaFieldInfos;
