@@ -56,4 +56,8 @@ export class FileProcessingFacade {
   getFile(fileId: string): void {
     this.store.dispatch(FileProcessingActions.getFile({ fileId }));
   }
+
+  getMappingTargetFields(): void {
+    this.store.dispatch(FileProcessingActions.getMappingTargetFields());
+  }
 }
