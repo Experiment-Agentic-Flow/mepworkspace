@@ -77,6 +77,6 @@ export class CreateViewComponent implements OnInit {
 
     this.gridViewsFacade.saveMepGridView(view);
     this.gridViewsFacade.showCreateViewDialog(false);
-    this.gridViewsFacade.setIsGridUpdated(false);   
+    this.gridViewsFacade.setGridEdited(false);      
   }
 }

@@ -1,12 +1,12 @@
 import { Injectable, Signal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
 import { GridViewsPartialState } from './grid-views.reducer';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { Actions, ofType } from "@ngrx/effects";
-import { firstValueFrom, map } from 'rxjs';
+import { filter, firstValueFrom, map, take } from 'rxjs';
 
 @Injectable()
 export class GridViewsFacade {
@@ -32,7 +32,10 @@ export class GridViewsFacade {
 
   loadSelectedViewGridConfig = async (): Promise<any> => {
     return await firstValueFrom(
-      this.store.pipe(select(GridViewsSelectors.getSelectedViewGridConfig))
+      this.store.select(GridViewsSelectors.getSelectedViewGridConfig).pipe(
+        filter((gridConfig) => gridConfig !== undefined),
+        take(1)
+      )
     );
   }
 
