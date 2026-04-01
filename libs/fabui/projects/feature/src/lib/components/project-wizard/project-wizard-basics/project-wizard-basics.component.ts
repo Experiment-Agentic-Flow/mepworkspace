@@ -216,7 +216,7 @@ export class ProjectWizardBasicsComponent {
 			materialType: value.materialType ?? undefined,
 			assignedShop: value.assignedShop ?? undefined,
       color: value.color ?? undefined,
-      projectPhoto: value.projectPhoto ?? undefined,
+      projectPhoto: value.projectPhoto ?? null,
 		};
 	}
 
@@ -245,11 +245,6 @@ export class ProjectWizardBasicsComponent {
 		}));
 	}
 
-
-
-
-
-
 	onPhotoChange(event: CustomEvent<FileList>): void {
 		const files = event.detail;
 		const file = files?.item(0) ?? null;
@@ -274,10 +269,18 @@ export class ProjectWizardBasicsComponent {
 		reader.readAsDataURL(file);
 	}
 
-  onPhotoPreviewClick(): void {
+  onPhotoPreviewClick(event: Event): void {
+    //event.stopPropagation();
+    /*
     if (this.form.get('projectPhoto')?.value) {
       this.form.patchValue({ projectPhoto: null });
     }
+    */
+  }
+
+  onPhotoDeleteClick(event: Event): void {
+    //event.stopPropagation();
+    this.form.patchValue({ projectPhoto: null });
   }
 
 	onColorChange(color: string): void {
