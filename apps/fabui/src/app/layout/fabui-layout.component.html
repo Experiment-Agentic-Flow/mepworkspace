@@ -2,7 +2,7 @@
   <!-- Custom Top Navigation Header -->
   <header class="top-navbar">
     <div class="navbar-left">
-      @if (isSideBarVisible()) {
+      @if (layoutMenuFacade.isSideBarVisible()) {
         <button
           class="hamburger-button"
           (click)="onHamburgerClick()"
@@ -18,7 +18,7 @@
     </div>
 
     <div class="navbar-right">
-      @if (isSideBarVisible()) {
+      @if (layoutMenuFacade.isSideBarVisible()) {
         <div class="profile-dropdown-container">
           <button
             class="profile-button"
@@ -60,7 +60,7 @@
 
   <div class="layout-container">
     <!-- Custom Side Navigation with sub-menus and bottom menu -->
-    @if (isSideBarVisible()) {
+    @if (layoutMenuFacade.isSideBarVisible()) {
       <aside
         class="side-navigation"
         [class.collapsed]="!sideNavExpanded()"

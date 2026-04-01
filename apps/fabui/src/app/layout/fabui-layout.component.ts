@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, inject, OnDestroy, OnInit, signal, Signal } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
@@ -7,6 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 import { filter, map, Subject } from 'rxjs';
+import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { isNavLinkActive } from './navigation-helpers';
 
@@ -35,6 +36,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private readonly navigationFacade = inject(NavigationFacade);
   private readonly authFacade = inject(MepAuthenticateFacade);
   private readonly navStateService = inject(NavigationStateService);
+  readonly layoutMenuFacade = inject(LayoutMenuFacade);
   private readonly router = inject(Router);
 
   // Responsive state
@@ -56,15 +58,16 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   // Profile dropdown state
   showProfileDropdown = signal(false);
 
-  isSideBarVisible: Signal<boolean>;
-
   constructor(private activatedRoute: ActivatedRoute) {
-    this.isSideBarVisible = toSignal(
+    toSignal(
       this.router.events.pipe(
         filter((event: any) => event instanceof NavigationEnd),
-        map((event) => {
-          let child = this.activatedRoute.firstChild;
-          return !!child.snapshot.data['isSidebarShown'];
+        map(() => {
+          setTimeout(() => {
+            const child = this.activatedRoute.firstChild;
+            const isSidebarShown = child?.snapshot.data['isSidebarShown'];
+            this.layoutMenuFacade.setLayoutMenuVisibility(isSidebarShown);
+          });
         })
       )
     );
