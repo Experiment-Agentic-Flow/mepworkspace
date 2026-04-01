@@ -91,6 +91,7 @@ export class ProjectWizardComponent {
 	readonly skipIntegrations = signal(false);
 	readonly projectCreated = signal(false);
 	readonly pendingRedirectAfterUpdate = signal(false);
+	readonly pendingStepAdvanceIndex = signal<number | null>(null);
 	readonly cancelConfirmOpen = signal(false);
 	readonly returnUrl = signal<string | null>(null);
 
@@ -125,6 +126,7 @@ export class ProjectWizardComponent {
 				this.error.set((res instanceof HttpErrorResponse) ? res : null);
 				if (res) {
 					this.pendingRedirectAfterUpdate.set(false);
+					this.pendingStepAdvanceIndex.set(null);
 				}
 			});
 		this.projectsFacade.createProjectSuccess$
@@ -184,6 +186,9 @@ export class ProjectWizardComponent {
 		if (!this.canAdvance()) {
 			return;
 		}
+		if (this.loading()) {
+			return;
+		}
 
 		const currentStepId = this.currentStep().id;
 		if (currentStepId === 'basics' && !this.projectCreated()) {
@@ -191,14 +196,17 @@ export class ProjectWizardComponent {
 			return;
 		}
 
-		if (this.projectCreated()) {
-			this.submitUpdate();
-		}
-
 		const nextIndex = this.findNextIndex(this.currentStepIndex());
 		if (nextIndex === -1) {
 			return;
 		}
+
+		if (this.projectCreated()) {
+			this.pendingStepAdvanceIndex.set(nextIndex);
+			this.submitUpdate();
+			return;
+		}
+
 		this.currentStepIndex.set(nextIndex);
 		this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
 	}
@@ -262,6 +270,7 @@ export class ProjectWizardComponent {
 		this.skipIntegrations.set(false);
 		this.projectCreated.set(false);
 		this.pendingRedirectAfterUpdate.set(false);
+		this.pendingStepAdvanceIndex.set(null);
 		this.onStepValidityChange('home', true);
 	}
 
@@ -339,6 +348,14 @@ export class ProjectWizardComponent {
   //--- redirecting to project details page after last step might be better..
 
 	private handleUpdateSuccess(): void {
+		const pendingStepIndex = this.pendingStepAdvanceIndex();
+		if (pendingStepIndex !== null) {
+			this.pendingStepAdvanceIndex.set(null);
+			this.currentStepIndex.set(pendingStepIndex);
+			this.furthestEnabledIndex.update((furthest) => Math.max(furthest, pendingStepIndex));
+			return;
+		}
+
 		if (!this.pendingRedirectAfterUpdate()) {
 			return;
 		}
