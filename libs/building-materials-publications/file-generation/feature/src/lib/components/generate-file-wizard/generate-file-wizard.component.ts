@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
-import { GenerateFileWizardService } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxMultiViewModule } from 'devextreme-angular';
+import { GenerateFileWizardService } from '../../services';
 import { ExportParametersComponent } from './export-parameters/export-parameters.component';
 import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
 import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
