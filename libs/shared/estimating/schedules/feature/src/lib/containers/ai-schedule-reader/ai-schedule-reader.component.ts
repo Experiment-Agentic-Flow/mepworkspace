@@ -136,7 +136,7 @@ export class AiScheduleReaderComponent {
   onCancelButtonClicked(e) {
     this.resetReader();
     this.onClosePopUp();
-    this.schedulesFacade.cancelAllScannedSchedules(this.schedulesFacade.aiSchedulesPending().map(s => s.id));
+    this.schedulesFacade.cancelAllScannedSchedules();
   }
 
   resetReader() {

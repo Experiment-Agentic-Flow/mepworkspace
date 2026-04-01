@@ -494,9 +494,9 @@ describe('SchedulesFacade', () => {
   describe('cancelAllScannedScehules', () => {
     it('should dispatch cancelAllScannedScehules action', () => {
       const subject = TestBed.inject(SchedulesFacade);
-      subject.cancelAllScannedSchedules( ['item-123', 'item-456']);
+      subject.cancelAllScannedSchedules();
       expect(store.dispatch).toHaveBeenCalledWith(
-        AiDesignationsActions.cancelAllScannedSchedules({ itemIds: ['item-123', 'item-456'] })
+        AiDesignationsActions.cancelAllScannedSchedules()
       );
     });
   });

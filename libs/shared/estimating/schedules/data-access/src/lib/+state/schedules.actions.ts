@@ -103,5 +103,4 @@ export const createSchedulesComplete = createAction(
 
 export const cancelAllScannedSchedules = createAction(
   '[AI Designations] Cancel All Scanned Schedules',
-  props<{ itemIds: string[] }>()
 );

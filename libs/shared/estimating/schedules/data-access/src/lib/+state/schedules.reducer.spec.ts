@@ -713,11 +713,10 @@ describe('Assemblies Reducer', () => {
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
       initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
-      
 
-      const action = SchedulesActions.cancelAllScannedSchedules({ itemIds: ['1','9'] });
+      const action = SchedulesActions.cancelAllScannedSchedules();
       const result: SchedulesState = reducer(initialState, action);
-
+      
       expect(result.aiSchedulesPending.length).toBe(0);
       expect(result.aiSchedulesPending).toEqual([]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);

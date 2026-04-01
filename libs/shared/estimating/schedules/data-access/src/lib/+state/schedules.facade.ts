@@ -118,7 +118,7 @@ export class SchedulesFacade {
     this.store.dispatch(SchedulesActions.createSchedulesComplete());
   }
 
-  cancelAllScannedSchedules(itemIds: string[]) {
-    this.store.dispatch(SchedulesActions.cancelAllScannedSchedules({ itemIds }));
+  cancelAllScannedSchedules() {
+    this.store.dispatch(SchedulesActions.cancelAllScannedSchedules());
   }
 }
