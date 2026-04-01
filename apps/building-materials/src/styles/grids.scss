@@ -1,8 +1,10 @@
 @import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/core/font.scss';
+@import './variables.scss';
 
 .bm-grid {
   .dx-datagrid.dx-gridbase-container {
-    color: #171c1e;
+    color: $col_neutral_gray_10;
 
     div.dx-datagrid-headers {
       &.dx-bordered-top-view {
@@ -27,7 +29,7 @@
 
             .dx-command-edit {
               background: $col_neutral_gray_light;
-              outline: 1px solid #e0e0e0;
+              outline: 1px solid $dev_extreme_gray;
             }
 
             .dx-datagrid-action {
@@ -37,7 +39,7 @@
             .dx-datagrid-text-content {
               background: $col_neutral_gray_light;
               color: $col_neutral_gray_10;
-              font-size: 14px;
+              font-size: $font-size-14;
               font-weight: 700;
               margin-top: 0;
               height: 100%;
@@ -52,12 +54,12 @@
       .dx-datagrid-content {
         .dx-datagrid-table {
           .dx-row {
-            border-left: 1px solid #e0e0e0;
-            border-right: 1px solid #e0e0e0;
+            border-left: 1px solid $dev_extreme_gray;
+            border-right: 1px solid $dev_extreme_gray;
 
             &.dx-group-row {
               .dx-command-edit {
-                border-left: 1px solid #e0e0e0;
+                border-left: 1px solid $dev_extreme_gray;
               }
             }
 
@@ -67,7 +69,7 @@
               }
 
               .dx-command-edit {
-                border-left: 1px solid #e0e0e0;
+                border-left: 1px solid $dev_extreme_gray;
               }
 
               &:hover {
@@ -91,7 +93,7 @@
             }
 
             &.dx-freespace-row {
-              border-bottom: 1px solid #e0e0e0;
+              border-bottom: 1px solid $dev_extreme_gray;
 
               td {
                 border-right: none;
@@ -114,7 +116,7 @@
 
       &::before {
         font-family: 'modus-icons';
-        font-size: 20px;
+        font-size: $font-size-20;
         line-height: 1;
         display: inline-block;
         color: $col_neutral_gray_10;
@@ -155,7 +157,7 @@
 .bm-grid.file-processing-step-grid {
   .dx-datagrid.dx-gridbase-container {
     .dx-header-row {
-      border-bottom: 2px solid #e0e0e0;
+      border-bottom: 2px solid $dev_extreme_gray;
     }
 
     .dx-datagrid-content tr.dx-data-row {
