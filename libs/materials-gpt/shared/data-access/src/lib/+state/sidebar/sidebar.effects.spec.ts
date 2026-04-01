@@ -11,19 +11,20 @@ import { AgenticPlatformSdk } from '@trimble-agentic-external-npm-local/agentic-
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 
 // Mock Agentic SDK
-const mockList = jest.fn();
-const mockDelete = jest.fn();
+const mockListThreads = jest.fn();
+const mockDeleteThread = jest.fn();
 let lastAuthCallback: () => Promise<string>;
 
 jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-ts', () => ({
-  AgenticPlatformSdk: jest.fn().mockImplementation((env, authFn) => {
-    lastAuthCallback = authFn;
+  createAuthProvider: jest.fn().mockImplementation((getAccessToken) => ({
+    getAccessToken,
+  })),
+  AgenticPlatformSdk: jest.fn().mockImplementation((config) => {
+    lastAuthCallback = config.authProvider.getAccessToken;
     return {
       agents: {
-        threads: {
-          list: mockList,
-          delete: mockDelete,
-        },
+        listThreads: mockListThreads,
+        deleteThread: mockDeleteThread,
       },
     };
   }),
@@ -93,7 +94,7 @@ describe('SidebarEffects', () => {
 
   describe('loadThreads$', () => {
     beforeEach(() => {
-      mockList.mockReset();
+      mockListThreads.mockReset();
     });
 
     it('should dispatch loadThreadsSuccess when API returns threads', (done) => {
@@ -106,7 +107,7 @@ describe('SidebarEffects', () => {
         },
       };
 
-      mockList.mockResolvedValue(mockResponse);
+      mockListThreads.mockResolvedValue(mockResponse);
 
       actions$.next(SidebarActions.loadThreads());
 
@@ -114,9 +115,14 @@ describe('SidebarEffects', () => {
         const token = await lastAuthCallback();
         expect(token).toBe('test-token');
 
-        expect(AgenticPlatformSdk).toHaveBeenCalledWith(environment.agentChatFeatures.chatEnv, expect.any(Function));
+        expect(AgenticPlatformSdk).toHaveBeenCalledWith({
+          environment: environment.agentChatFeatures.chatEnv,
+          authProvider: expect.objectContaining({
+            getAccessToken: expect.any(Function),
+          }),
+        });
 
-        expect(mockList).toHaveBeenCalledTimes(1);
+        expect(mockListThreads).toHaveBeenCalledTimes(1);
 
         expect(action).toEqual(
           SidebarActions.loadThreadsSuccess({
@@ -133,7 +139,7 @@ describe('SidebarEffects', () => {
 
     it('should dispatch loadThreadsFailure when API throws error', (done) => {
       const error = new Error('Failed');
-      mockList.mockRejectedValue(error);
+      mockListThreads.mockRejectedValue(error);
 
       actions$.next(SidebarActions.loadThreads());
 
@@ -146,20 +152,25 @@ describe('SidebarEffects', () => {
 
   describe('deleteThread$', () => {
     beforeEach(() => {
-      mockDelete.mockReset();
+      mockDeleteThread.mockReset();
     });
 
     it('should delete thread and dispatch loadThreads()', (done) => {
-      mockDelete.mockResolvedValue(undefined);
+      mockDeleteThread.mockResolvedValue(undefined);
 
       actions$.next(SidebarActions.deleteThread({ id: '123' }));
 
       effects.deleteThread$.subscribe(async (action) => {
         const token = await lastAuthCallback();
         expect(token).toBe('test-token');
-        expect(AgenticPlatformSdk).toHaveBeenCalledWith(environment.agentChatFeatures.chatEnv, expect.any(Function));
+        expect(AgenticPlatformSdk).toHaveBeenCalledWith({
+          environment: environment.agentChatFeatures.chatEnv,
+          authProvider: expect.objectContaining({
+            getAccessToken: expect.any(Function),
+          }),
+        });
 
-        expect(mockDelete).toHaveBeenCalledWith('123');
+        expect(mockDeleteThread).toHaveBeenCalledWith('123');
         expect(action).toEqual(SidebarActions.loadThreads());
         done();
       });
@@ -167,7 +178,7 @@ describe('SidebarEffects', () => {
 
     it('should dispatch loadThreadsFailure on delete error', (done) => {
       const error = new Error('Delete failed');
-      mockDelete.mockRejectedValue(error);
+      mockDeleteThread.mockRejectedValue(error);
 
       actions$.next(SidebarActions.deleteThread({ id: '123' }));
 
