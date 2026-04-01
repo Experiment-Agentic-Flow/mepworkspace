@@ -67,10 +67,10 @@ describe('ProjectWizardBasicsComponent', () => {
 		expect(component.form.controls.projectPhoto.value).toBeNull();
 	});
 
-	it('should clear projectPhoto on preview click', () => {
+	it('should clear projectPhoto on delete click', () => {
 		component.form.controls.projectPhoto.setValue('data:image/png;base64,abc');
 
-		component.onPhotoPreviewClick();
+		component.onPhotoDeleteClick();
 
 		expect(component.form.controls.projectPhoto.value).toBeNull();
 	});

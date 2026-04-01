@@ -6,7 +6,7 @@
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('projectPhoto') }}</span>
-            <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick()">
+            <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick($event)">
               @if (form.get('projectPhoto')?.value; as photoUrl) {
                 <img [src]="photoUrl" alt="Project photo preview" class="wizard-step-form__photo-preview-image" />
               } @else {
@@ -25,6 +25,17 @@
               </modus-wc-file-dropzone>
             </div>
           </label>
+        </div>
+        <div class="wizard-step-form__field-group">
+          <div class="wizard-step-form__field">
+            <button
+              type="button"
+              class="modus-wc-btn modus-wc-btn-tertiary modus-wc-btn-xs modus-wc-btn-filled"
+              (click)="onPhotoDeleteClick($event)"
+            >
+              <span class="">Delete</span>
+            </button>
+          </div>
         </div>
       </div>
     </fieldset>
