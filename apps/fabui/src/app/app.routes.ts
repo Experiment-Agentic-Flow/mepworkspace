@@ -6,6 +6,9 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CustomerResolverService } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { canActivateDetachedBom } from './guards/detached-bom-auth.guard';
+import { canDeactivateDetachedBomStay } from './guards/detached-bom-stay.guard';
+import { canActivateDetachedLoginRedirect } from './guards/detached-login-redirect.guard';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { canActivateAfterSessionValidation } from './guards/session-validation.guard';
 import { menuType } from './menu/menu-type';
@@ -64,6 +67,7 @@ export const appRoutes: Route[] = [
   {
     path: 'login',
     component: LoginComponent,
+    canActivate: [canActivateDetachedLoginRedirect],
     // Note: After successful login, FABUI should redirect to the 'returnUrl' query param if present, otherwise to 'home'.
     // This matches the HCUI pattern and supports deep linking.
     data: {
@@ -79,6 +83,7 @@ export const appRoutes: Route[] = [
   {
     path: 'login/:code',
     component: LoginComponent,
+    canActivate: [canActivateDetachedLoginRedirect],
     // Note: After successful login, FABUI should redirect to the 'returnUrl' query param if present, otherwise to 'home'.
     data: {
       topBarElements: {
@@ -210,8 +215,9 @@ export const appRoutes: Route[] = [
   {
     path: 'detached-bom',
     loadComponent: () => DetachedBOMPanelComponent,
-    // Authentication required but token synced from parent window in background
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    // Detached route uses opener-aware auth to avoid login redirect race in popup windows.
+    canActivate: [canCaptureReturnUrl, canActivateDetachedBom],
+    canDeactivate: [canDeactivateDetachedBomStay],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

@@ -17,6 +17,10 @@ import { FabuiSessionRestoreService } from '../module-services/fabui-session-res
  */
 @Injectable({ providedIn: 'root' })
 export class FabuiSessionPersistenceEffects {
+  private isDetachedPopupWindow(): boolean {
+    return window.location.pathname.includes('/detached-bom') && Boolean(window.opener);
+  }
+
   /**
    * Validate restored session after effects are fully initialized.
    * This avoids dispatching GetSession too early during bootstrap.
@@ -30,10 +34,37 @@ export class FabuiSessionPersistenceEffects {
       ),
       filter(
         ([_, sessionToken, sessionValidationStatus]) =>
-          Boolean(sessionToken?.accessToken) && sessionValidationStatus === 'pending'
+          Boolean(sessionToken?.accessToken) &&
+          sessionValidationStatus === 'pending' &&
+          !this.isDetachedPopupWindow()
       ),
       map(() => new GetSession())
     )
+  );
+
+  /**
+   * Detached popup windows can restore auth from the opener context, so avoid
+   * startup GetSession validation that may race and trigger a login redirect.
+   */
+  skipDetachedPopupValidation$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ROOT_EFFECTS_INIT),
+        withLatestFrom(
+          this.mepAuthenticateFacade.sessionToken$,
+          this.sessionRestore.restoredSessionValidationStatus$
+        ),
+        filter(
+          ([_, sessionToken, sessionValidationStatus]) =>
+            Boolean(sessionToken?.accessToken) &&
+            sessionValidationStatus === 'pending' &&
+            this.isDetachedPopupWindow()
+        ),
+        tap(() => {
+          this.sessionRestore.markRestoredSessionValidationValid();
+        })
+      ),
+    { dispatch: false }
   );
 
   completeRestoredSessionValidation$ = createEffect(

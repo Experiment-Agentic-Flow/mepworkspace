@@ -59,10 +59,17 @@ describe('FabuiSessionPersistenceEffects', () => {
 
     effects = TestBed.inject(FabuiSessionPersistenceEffects);
     sessionRestore = TestBed.inject(FabuiSessionRestoreService) as jest.Mocked<FabuiSessionRestoreService>;
+    Object.defineProperty(window, 'opener', {
+      value: null,
+      configurable: true,
+      writable: true,
+    });
+    window.history.pushState({}, '', '/home');
   });
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   it('should persist token when SetToken action is dispatched', (done) => {
@@ -122,6 +129,42 @@ describe('FabuiSessionPersistenceEffects', () => {
         throw new Error('Expected no action to be emitted');
       },
       complete: () => done(),
+    });
+  });
+
+  it('should not dispatch GetSession on ROOT_EFFECTS_INIT in detached popup window', (done) => {
+    sessionToken$.next(token);
+    sessionValidationStatus$.next('pending');
+    Object.defineProperty(window, 'opener', {
+      value: {} as Window,
+      configurable: true,
+      writable: true,
+    });
+    window.history.pushState({}, '', '/detached-bom');
+    actions$ = of({ type: ROOT_EFFECTS_INIT });
+
+    effects.validateRestoredSessionOnStartup$.subscribe({
+      next: () => {
+        throw new Error('Expected no action to be emitted in detached popup');
+      },
+      complete: () => done(),
+    });
+  });
+
+  it('should mark restored validation as valid on ROOT_EFFECTS_INIT in detached popup window', (done) => {
+    sessionToken$.next(token);
+    sessionValidationStatus$.next('pending');
+    Object.defineProperty(window, 'opener', {
+      value: {} as Window,
+      configurable: true,
+      writable: true,
+    });
+    window.history.pushState({}, '', '/detached-bom');
+    actions$ = of({ type: ROOT_EFFECTS_INIT });
+
+    effects.skipDetachedPopupValidation$.subscribe(() => {
+      expect(sessionRestore.markRestoredSessionValidationValid).toHaveBeenCalled();
+      done();
     });
   });
 
