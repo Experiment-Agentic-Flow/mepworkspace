@@ -44,8 +44,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ColorUtilities } from '../utils/color-utilities';
 import ActiveCanvas from './+state/active-canvas';
@@ -510,8 +510,11 @@ export class CanvasManager {
   }
 
   async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string) {
-    const overlayImage =  await this.drawingCompareProcessor.getManualAlignImage(imagePath);
-   
+    const [overlayImage, activeImage] = await Promise.all([
+      this.drawingCompareProcessor.getManualAlignImage(imagePath),
+      this.waitForBackgroundImage(),
+    ]);
+
     ActiveCanvas.canvas.add(overlayImage);
     ActiveCanvas.canvas.controlsAboveOverlay = true;
 
@@ -519,8 +522,7 @@ export class CanvasManager {
     // can accommodate the full image dimensions.  Applying a filter before
     // this call uses the old (potentially too-small) fabric.textureSize and
     // causes the image to be visually cropped even though its frame is correct.
-    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
+    ActiveCanvas.setCanvasTextureSize(activeImage ? [activeImage, overlayImage] : [overlayImage]);
 
     // Apply color filters and trigger overlay color change before activating the object,
     // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
@@ -542,7 +544,7 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
     //Set the viewport to fit the larger of the two images
-    if (overlayImage.width > activeImage.width) {
+    if (!activeImage || overlayImage.width > activeImage.width) {
       ActiveCanvas.fitImageToViewport(overlayImage);
     } else {
       ActiveCanvas.fitImageToViewport(activeImage);
@@ -563,8 +565,53 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  private async waitForBackgroundImage(): Promise<fabric.Image | null> {
+    await firstValueFrom(
+      this.sharedGraphicalTakeoffFacade.loadedDrawingId$.pipe(
+        filter((id) => !!id),
+      )
+    );
+    return ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image ?? null;
+  }
+
   async setCanvasBackgroundColor(color: string) {
-    await ActiveCanvas.setCanvasBackgroundColor(color);
+    await new Promise<void>((resolve) => {
+      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(async () => {
+        await ActiveCanvas.setCanvasBackgroundColor(color);
+        resolve();
+      });
+    });
+  }
+
+  /**
+   * Returns a {@link TransformMatrix} describing the net transform (translation,
+   * rotation, scale) applied to {@link img} since it was added via
+   * {@link addManualAlignImageToCanvas}.
+   *
+   * The matrix satisfies:  T_initial * result = T_current
+   * (i.e. result = T_initial⁻¹ * T_current)
+   *
+   * This ordering ensures that when applyTransform multiplies the overlay's
+   * default-position matrix (≈ T_initial) by this delta, the result equals
+   * T_current — placing the overlay exactly where the user left it.
+   *
+   * Returns the identity matrix when no initial snapshot is available.
+   */
+  computeManualAlignTransformMatrix(img?: fabric.Image): TransformMatrix {
+    const identity: TransformMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+    const target = img ?? this.manualAlignImage;
+    if (!this.manualAlignInitialTransform || !target) {
+      return identity;
+    }
+
+    const currentMatrix = target.calcTransformMatrix();
+    const invertedInitial = fabric.util.invertTransform(this.manualAlignInitialTransform as [number, number, number, number, number, number]);
+    const delta = fabric.util.multiplyTransformMatrices(
+      invertedInitial,
+      currentMatrix as [number, number, number, number, number, number]
+    );
+    const [a, b, c, d, tx, ty] = delta;
+    return { a, b, c, d, tx, ty };
   }
 
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {

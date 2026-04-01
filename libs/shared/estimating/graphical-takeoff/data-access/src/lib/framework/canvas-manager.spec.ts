@@ -205,6 +205,7 @@ describe('CanvasManager', () => {
       get loadedDrawingId() {
         return signal('drawing-id-1');
       },
+      loadedDrawingId$: of('drawing-id-1'),
       get loadedDrawingScale() {
         return signal({ scaleType: ScaleType.Imperial } as Scale);
       },
@@ -3092,6 +3093,12 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       jest.clearAllMocks();
 
+      // Re-apply spies cleared by jest.clearAllMocks()
+      jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation();
+      jest.spyOn(ActiveCanvas, 'setCanvasTextureSize').mockImplementation();
+      jest.spyOn(ActiveCanvas, 'fitImageToViewport').mockImplementation();
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('drawing-id-1') as any;
+
       overlayImage = Object.assign(new fabric.Image(undefined), {
         width: 2048,
         height: 1024,
@@ -3253,11 +3260,103 @@ describe('CanvasManager', () => {
   describe('setCanvasBackgroundColor()', () => {
     it('should delegate to ActiveCanvas.setCanvasBackgroundColor with the given color', async () => {
       jest.spyOn(ActiveCanvas, 'setCanvasBackgroundColor').mockResolvedValue(true);
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
+        callback();
+      });
       const canvasManager = TestBed.inject(CanvasManager);
 
       await canvasManager.setCanvasBackgroundColor('#123456');
 
       expect(ActiveCanvas.setCanvasBackgroundColor).toHaveBeenCalledWith('#123456');
+    });
+  });
+
+  describe('computeManualAlignTransformMatrix()', () => {
+    let overlayImage: fabric.Image;
+
+    beforeEach(() => {
+      overlayImage = Object.assign(new fabric.Image(undefined), {
+        calcTransformMatrix: jest.fn().mockName('overlayImage.calcTransformMatrix').mockReturnValue([1, 0, 0, 1, 0, 0]),
+      });
+    });
+
+    it('should return the identity matrix when no initial transform snapshot exists', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = null;
+      (canvasManager as any).manualAlignImage = overlayImage;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
+    });
+
+    it('should return the identity matrix when no manual align image exists', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = [1, 0, 0, 1, 0, 0];
+      (canvasManager as any).manualAlignImage = null;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
+    });
+
+    it('should return the identity matrix when the image has not moved from its initial position', () => {
+      const transform = [1, 0, 0, 1, 100, 200];
+      (overlayImage.calcTransformMatrix as jest.Mock).mockReturnValue(transform);
+
+      jest.spyOn(fabric.util, 'invertTransform').mockReturnValue([1, 0, 0, 1, -100, -200] as any);
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue([1, 0, 0, 1, 0, 0] as any);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = transform;
+      (canvasManager as any).manualAlignImage = overlayImage;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
+    });
+
+    it('should compute the delta matrix relative to the initial transform', () => {
+      const initialTransform = [1, 0, 0, 1, 100, 200];
+      const currentTransform = [1, 0, 0, 1, 150, 250];
+      const invertedInitial = [1, 0, 0, 1, -100, -200];
+      const expectedDelta = [1, 0, 0, 1, 50, 50];
+
+      (overlayImage.calcTransformMatrix as jest.Mock).mockReturnValue(currentTransform);
+      jest.spyOn(fabric.util, 'invertTransform').mockReturnValue(invertedInitial as any);
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue(expectedDelta as any);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = initialTransform;
+      (canvasManager as any).manualAlignImage = overlayImage;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(fabric.util.invertTransform).toHaveBeenCalledWith(initialTransform);
+      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith(invertedInitial, currentTransform);
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 50, ty: 50 });
+    });
+
+    it('should use the provided img argument instead of the stored manualAlignImage', () => {
+      const customImage = Object.assign(new fabric.Image(undefined), {
+        calcTransformMatrix: jest.fn().mockReturnValue([2, 0, 0, 2, 10, 20]),
+      });
+      const storedImage = Object.assign(new fabric.Image(undefined), {
+        calcTransformMatrix: jest.fn().mockReturnValue([1, 0, 0, 1, 0, 0]),
+      });
+      const invertedInitial = [1, 0, 0, 1, 0, 0];
+      const delta = [2, 0, 0, 2, 10, 20];
+      jest.spyOn(fabric.util, 'invertTransform').mockReturnValue(invertedInitial as any);
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue(delta as any);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = [1, 0, 0, 1, 0, 0];
+      (canvasManager as any).manualAlignImage = storedImage;
+
+      canvasManager.computeManualAlignTransformMatrix(customImage);
+
+      expect(customImage.calcTransformMatrix).toHaveBeenCalled();
+      expect(storedImage.calcTransformMatrix).not.toHaveBeenCalled();
     });
   });
 
