@@ -81,23 +81,24 @@ export class BidBreakdownGridConfig {
     options.toolbarOptions.items = [
       {
         ...defaultCustomHtmlToolbarItem,
+        id: 'downloadBidBreakdown',
+        location: 'after',
+        dataProductId: 'downloadBidBreakdownButton',
+        htmlTemplateRef: downloadBidBreakdownTemplate,
+        tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
+        disabled: false,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
         id: 'selectView',
-        location: 'before',
+        location: 'after',
         htmlTemplateRef: viewSelectorTemplate,
       },
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'viewMenus',
-        location: 'before',
+        location: 'after',
         htmlTemplateRef: viewOptionsTemplate,
-      },
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'downloadBidBreakdown',
-        dataProductId: 'downloadBidBreakdownButton',
-        htmlTemplateRef: downloadBidBreakdownTemplate,
-        tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
-        disabled: false,
       },
       {
         ...defaultCustomButtonToolbarItem,
