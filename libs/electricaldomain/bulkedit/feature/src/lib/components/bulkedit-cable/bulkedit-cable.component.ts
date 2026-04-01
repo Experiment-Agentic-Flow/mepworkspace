@@ -53,7 +53,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Columns that support multi-edit propagation to other selected rows.
    */
-  private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId','cableNeutralSettingValue', 'length', 'temperature'] as const;
+  private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId','cableNeutralSettingValue', 'length', 'temperature', 'ciMode', 'ciOverride'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -194,6 +194,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       cableNeutralSettingDisplay: this.getCableNeutralInitialDisplay(cable),
       // Whether the neutral setting is available for this cable
       cableNeutralSettingAvailable: cable.cableNeutralSettingDisplayName?.available ?? false,
+
+      // Ci (thermal insulation correction factor)
+      ciAvailable: cable.isCableThermalInsulationAvailable ?? false,
+      ciMode: (cable.isCableThermalInsulationAvailable ?? false)
+        ? (cable.thermalInsulation?.shouldOverrideCi ? 'Manual' : 'Auto')
+        : null,
+      ciOverride: (cable.isCableThermalInsulationAvailable ?? false)
+        ? (cable.thermalInsulation?.overrideCi ?? null)
+        : null,
     }))
   );
 
@@ -240,6 +249,38 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           displayExpr: 'description',
         },
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData),
+      },
+      {
+        dataField: 'ciMode',
+        caption: 'Ci Mode',
+        allowEditing: true,
+        width: 120,
+        minWidth: 100,
+        lookup: {
+          dataSource: [
+            { value: 'Auto', description: 'Auto' },
+            { value: 'Manual', description: 'Manual' },
+          ],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.ciAvailable) return '';
+          return rowData.ciMode ?? '';
+        },
+      },
+      {
+        dataField: 'ciOverride',
+        caption: 'Ci',
+        allowEditing: true,
+        width: 100,
+        minWidth: 80,
+        dataType: 'number',
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.ciAvailable) return '';
+          if (rowData.ciMode !== 'Manual') return '';  // Auto → blank for now
+          return rowData.ciOverride != null ? rowData.ciOverride : '';
+        },
       },
       {
         dataField: 'cableNeutralSettingValue',
@@ -365,15 +406,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     const cableId = event.data?.id as string;
     if (!cableId) return;
 
-    // Block editing the neutral column if not available for this row
-    if (event.column?.dataField === 'cableNeutralSettingValue') {
-      const available = this.isCableNeutralAvailable(cableId, event.data?.cableNeutralSettingAvailable);
-      if (!available) {
-        event.cancel = true;
-        return;
-      }
-    }
-
     this.ensureRowOptionsLoaded(cableId, event.data);
   }
 
@@ -455,6 +487,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         displayExpr: 'description',
         searchEnabled: true,
       };
+    }
+
+    if (event.dataField === 'ciMode' || event.dataField === 'ciOverride') {
+      const available = this.isCiAvailable(cableId, event.row?.data?.ciAvailable);
+      if (!available) {
+        event.cancel = true;
+        return;
+      }
+    }
+    
+    if (event.dataField === 'ciOverride') {
+      if (event.row?.data?.ciMode !== 'Manual') {
+        event.cancel = true;
+        return;
+      }
     }
   }
 
@@ -578,6 +625,39 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Ci Mode
+    if ('ciMode' in newData) {
+      const isManual = newData.ciMode === 'Manual';
+      patch.thermalInsulation = {
+        shouldOverrideCi: isManual,
+        // Remark: one could argue that this could be a feature,
+        //         basically changing the Ci Mode in MultiEdit would have consequences for the Ci Override.
+        //         but for now we are avoiding this part, in order to not cause confusion to the user.
+        // When switching to Auto, clear the override; when switching to Manual, keep existing
+        //overrideCi: isManual ? (originalCable?.thermalInsulation?.overrideCi ?? null) : null,
+      };
+    
+      localChanges['thermalInsulation'] = {
+        ...originalCable?.thermalInsulation,
+        shouldOverrideCi: isManual,
+      };
+    }
+    
+    // Ci Override
+    if ('ciOverride' in newData) {
+      patch.thermalInsulation = {
+        ...(patch.thermalInsulation ?? {}),
+        shouldOverrideCi: true,
+        overrideCi: newData.ciOverride,
+      };
+    
+      localChanges['thermalInsulation'] = {
+        ...originalCable?.thermalInsulation,
+        shouldOverrideCi: true,
+        overrideCi: newData.ciOverride,
+      };
+    }
+
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
@@ -610,6 +690,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             const otherAvailable = this.isCableNeutralAvailable(
               otherKey,
               (otherCable as any).cableNeutralSettingDisplayName?.available ?? false
+            );
+            if (!otherAvailable) continue;
+          }
+
+          // Skip rows where Ci is not available
+          if ('ciMode' in newData || 'ciOverride' in newData) {
+            const otherAvailable = this.isCiAvailable(
+              otherKey,
+              (otherCable as any).isCableThermalInsulationAvailable ?? false
             );
             if (!otherAvailable) continue;
           }
@@ -705,8 +794,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // TODO
     const relevantFields = {
       cableTypeId: rowData['cableTypeId'] ?? null,
-      installationMethodId: rowData['installationMethodId'] ?? null,
-      cableNeutralSettingValue: rowData['cableNeutralSettingValue'] ?? null,
+      installationMethodId: rowData['installationMethodId'] ?? null
     };
     return JSON.stringify(relevantFields);
   }
@@ -866,7 +954,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       complianceRules: originalCable?.complianceRules,
       deratingOverrides: originalCable?.deratingOverrides,
       inGroundProperties: originalCable?.inGroundProperties,
-      thermalInsulation: originalCable?.thermalInsulation,
+      thermalInsulation: (rowData['ciMode'] != null || rowData['ciOverride'] != null)
+        ? {
+            ...originalCable?.thermalInsulation,
+            shouldOverrideCi: rowData['ciMode'] === 'Manual',
+            overrideCi: rowData['ciOverride'] ?? originalCable?.thermalInsulation?.overrideCi ?? 0,
+          } as any
+        : originalCable?.thermalInsulation,
       cableNeutralSetting: rowData['cableNeutralSettingValue'] != null
         ? (() => {
             const decoded = this.decodeCableNeutralValue(rowData['cableNeutralSettingValue']);
@@ -937,6 +1031,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (proposedStates.length === 0) return;
 
     this.bulkEditFacade.batchApplyCables(projectId, proposedStates);
+  }
+
+  private isCiAvailable(cableId: string, fallbackAvailable: boolean): boolean {
+    const opts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.thermalInsulation;
+    if (opts) {
+      return opts.distance?.available ?? false;
+    }
+    
+    return fallbackAvailable;
   }
 
   //
