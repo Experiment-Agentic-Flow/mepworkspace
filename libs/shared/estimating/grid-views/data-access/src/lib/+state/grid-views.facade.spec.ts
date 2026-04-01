@@ -2,24 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of } from 'rxjs';
+import { Observable, of, ReplaySubject } from 'rxjs';
 import * as GridViewsActions from './grid-views.actions';
+import * as GridViewsSelectors from './grid-views.selectors';
 import { GridViewsFacade } from './grid-views.facade';
 import { GridViewsPartialState } from './grid-views.reducer';
-import { Actions } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('GridViewsFacade', () => {
   let store: MockStore<GridViewsPartialState>;
-  let actions$: Actions;
+  let actions$: Observable<any>;
+  let actionsSubject: ReplaySubject<any>;
 
   beforeEach(() => {
+    actionsSubject = new ReplaySubject<any>(1);
+    actions$ = actionsSubject.asObservable();
+
     TestBed.configureTestingModule({
-      providers: [
-        GridViewsFacade,
-        provideMockStore({}),
-        provideMockActions(() => actions$),
-      ],
+      providers: [GridViewsFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<GridViewsPartialState>;
@@ -28,10 +28,18 @@ describe('GridViewsFacade', () => {
   });
 
   it('should load selected view grid config', async () => {
-    const facade = TestBed.inject(GridViewsFacade);
     const mockGridConfig = [{ id: 'testId', name: 'testName', type: 'testType' }];
-    jest.spyOn(store, 'pipe').mockReturnValue(of(mockGridConfig));
+    jest.spyOn(store, 'select').mockImplementation((selector: any) => {
+      if (selector === GridViewsSelectors.getSelectedViewGridConfig) {
+        return of(mockGridConfig);
+      }
+
+      return of({});
+    });
+
+    const facade = TestBed.inject(GridViewsFacade);
     const result = await facade.loadSelectedViewGridConfig();
+
     expect(result).toEqual(mockGridConfig);
   });
 
@@ -69,9 +77,7 @@ describe('GridViewsFacade', () => {
     const propertyPath = 'testPropertyPath';
     const value = 'testValue';
     facade.updateMepGridView(id, propertyPath, value);
-    expect(store.dispatch).toHaveBeenCalledWith(
-      GridViewsActions.updateMepGridView({ id, propertyPath, value })
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.updateMepGridView({ id, propertyPath, value }));
   });
 
   it('should dispatch deleteMepGridView action', () => {
@@ -91,9 +97,7 @@ describe('GridViewsFacade', () => {
   it('should dispatch checkAppSettingsGroupExists action', () => {
     const facade = TestBed.inject(GridViewsFacade);
     facade.checkApplicationSettingsGroupExists();
-    expect(store.dispatch).toHaveBeenCalledWith(
-      GridViewsActions.checkAppSettingsGroupExists()
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.checkAppSettingsGroupExists());
   });
 
   it('should dispatch setIsGridUpdated action', () => {
@@ -106,7 +110,7 @@ describe('GridViewsFacade', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const mockView: View = { id: 'testId', name: 'testName', gridConfig: [] };
     const mockAction = GridViewsActions.saveMepGridViewSuccess({ view: mockView });
-    actions$ = of(mockAction);
+    actionsSubject.next(mockAction);
 
     facade.saveMepGridViewSuccessEvent$.subscribe((action) => {
       expect(action).toEqual(mockAction.view);
@@ -117,7 +121,7 @@ describe('GridViewsFacade', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const mockView: View = { id: 'testId', name: 'testName', gridConfig: [] };
     const mockAction = GridViewsActions.deleteMepGridViewSuccess({ deletedView: mockView });
-    actions$ = of(mockAction);
+    actionsSubject.next(mockAction);
 
     facade.deleteMepGridViewSuccessEvent$.subscribe((action) => {
       expect(action).toEqual(mockAction.deletedView);
@@ -129,9 +133,17 @@ describe('GridViewsFacade', () => {
       const facade = TestBed.inject(GridViewsFacade);
       const defaultView: View = { id: '1', name: 'default', gridConfig: [], isDefaultView: true };
       facade.setDefaultView(defaultView);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        GridViewsActions.setDefaultView({ defaultView })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.setDefaultView({ defaultView }));
+    });
+  });
+
+  describe('setGridEdited', () => {
+    it('should update isGridEdited signal', () => {
+      const facade = TestBed.inject(GridViewsFacade);
+
+      expect(facade.isGridEdited()).toBe(false);
+      facade.setGridEdited(true);
+      expect(facade.isGridEdited()).toBe(true);
     });
   });
 });

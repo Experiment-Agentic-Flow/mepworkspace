@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -7,7 +8,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ViewOptionsComponent } from './view-options.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
@@ -16,7 +16,7 @@ describe('ViewOptionsComponent', () => {
   let fixture: ComponentFixture<ViewOptionsComponent>;
   let toastService: MepToastService;
   let mepDialogService: MepDialogService;
-  let stateService: StateService;
+  let isGridEditedSignal: WritableSignal<boolean>;
   let gridViewsFacade: GridViewsFacade;
 
   beforeEach(async () => {
@@ -26,17 +26,15 @@ describe('ViewOptionsComponent', () => {
     mepDialogService = MockService(MepDialogService);
     spyOnAllFunctions(mepDialogService);
 
-    stateService = MockService(StateService, {
-      isGridEdited$: EMPTY,
-      setGridEdited: () => {},
-    });
-    spyOnAllFunctions(stateService);
+    isGridEditedSignal = signal(false);
 
     gridViewsFacade = MockService(GridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
       saveMepGridViewSuccessEvent$: EMPTY,
       deleteMepGridViewSuccessEvent$: EMPTY,
+      setGridEdited: (isEdited: boolean) => isGridEditedSignal.set(isEdited),
+      isGridEdited: isGridEditedSignal,
     });
     spyOnAllFunctions(gridViewsFacade);
 
@@ -52,7 +50,6 @@ describe('ViewOptionsComponent', () => {
         }),
       ],
       providers: [
-        { provide: StateService, useValue: stateService },
         { provide: GridViewsFacade, useValue: gridViewsFacade },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
@@ -103,22 +100,22 @@ describe('ViewOptionsComponent', () => {
 
     component.onItemClick({ itemData: { id: component.optionsIds.discardChanges } });
 
-    expect(stateService.setGridEdited).toHaveBeenCalledWith(false);
+    expect(gridViewsFacade.setGridEdited).toHaveBeenCalledWith(false);
     expect(discardChangesSpy).toHaveBeenCalled();
   });
 
   it('should set enable save as flag accordingly on grid edit change', () => {
-    stateService.isGridEdited$ = of(true);
+    isGridEditedSignal.set(true);
 
     createComponent();
-    expect(component.disableSaveAndDiscard).toBeFalsy();
+    expect(component.disableSaveAndDiscard()).toBeFalsy();
   });
 
   it('should set disable save as flag accordingly on grid edit change', () => {
-    stateService.isGridEdited$ = of(false);
+    isGridEditedSignal.set(false);
 
     createComponent();
-    expect(component.disableSaveAndDiscard).toBeTruthy();
+    expect(component.disableSaveAndDiscard()).toBeTruthy();
   });
 
   it('should assign selected view from grid view service and set current view', () => {
@@ -144,7 +141,7 @@ describe('ViewOptionsComponent', () => {
 
     createComponent();
 
-    expect(stateService.setGridEdited).toHaveBeenCalledWith(false);
+    expect(gridViewsFacade.setGridEdited).toHaveBeenCalledWith(false);
     expect(toastService.success).toHaveBeenCalledWith('gridViewsFeature.deleteDialog.viewDeleted');
   });
 

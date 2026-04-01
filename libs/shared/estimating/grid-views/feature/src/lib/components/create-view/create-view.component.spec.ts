@@ -5,7 +5,6 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -19,9 +18,6 @@ describe('CreateViewComponent', () => {
     views$: EMPTY,
     showCreateViewDialog: () => {},
     saveMepGridView: () => {},
-  });
-
-  const stateServiceStub = MockService(StateService, {
     setGridEdited: () => {},
   });
 
@@ -43,7 +39,6 @@ describe('CreateViewComponent', () => {
       ],
       providers: [
         { provide: GridViewsFacade, useValue: gridViewsFacadeStub },
-        { provide: StateService, useValue: stateServiceStub },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -89,7 +84,7 @@ describe('CreateViewComponent', () => {
   it('should save view when save button is clicked', () => {
     const saveMepGridViewSpy = jest.spyOn(gridViewsFacadeStub, 'saveMepGridView');
     const showCreateViewDialogSpy = jest.spyOn(gridViewsFacadeStub, 'showCreateViewDialog');
-    const setGridEditedSpy = jest.spyOn(stateServiceStub, 'setGridEdited');
+    const setGridEditedSpy = jest.spyOn(gridViewsFacadeStub, 'setGridEdited');
 
     createComponent();
 
@@ -110,7 +105,7 @@ describe('CreateViewComponent', () => {
   it('should not save view when form is invalid', () => {
     const saveMepGridViewSpy = jest.spyOn(gridViewsFacadeStub, 'saveMepGridView');
     const showCreateViewDialogSpy = jest.spyOn(gridViewsFacadeStub, 'showCreateViewDialog');
-    const setGridEditedSpy = jest.spyOn(stateServiceStub, 'setGridEdited');
+    const setGridEditedSpy = jest.spyOn(gridViewsFacadeStub, 'setGridEdited');
 
     createComponent();
 

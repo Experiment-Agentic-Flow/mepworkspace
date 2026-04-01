@@ -1,7 +1,7 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
-import { firstValueFrom, Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import * as GridViewsActions from './grid-views.actions';
 import { GridViewsEffects } from './grid-views.effects';
@@ -9,9 +9,7 @@ import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { HttpClientModule } from '@angular/common/http';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { Store } from '@ngrx/store';
@@ -19,157 +17,120 @@ import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
-import { GRID_VIEWS_FEATURE_KEY } from './grid-views.reducer';
+import { GRID_VIEWS_CONFIG } from '../config/grid-views.config';
+import { USER_SELECTED_VIEW } from '@hcworkspace/shared/estimating/grid-views/model';
 
 describe('GridViewsEffects', () => {
   let actions$: Observable<any>;
+  let actionsSubject: ReplaySubject<any>;
   let effects: GridViewsEffects;
-  let applicationSettingsGroupServiceStub: ApplicationSettingsGroupService;
+  let applicationSettingsGroupService: ApplicationSettingsGroupService;
   let sessionStorageService: jest.Mocked<SessionStorageService>;
-  const storeSelectSpy = jest.fn();
-  const storeSpy: Partial<Store> = {
-    select: storeSelectSpy
-  }
-
-  const mockEstimateApi = {
-    selectedEstimateId$: new ReplaySubject<string>(1)
-  };
-
-  const mockAuthenticateApi = {
-    userId$: new ReplaySubject<string>(1)
-  };
-
-  const mockLicenseApi = {
-    licenseAccountId$: new ReplaySubject<string>(1)
-  };
+  let storeSelectSpy: jest.Mock;
+  let mockEstimateApi: { selectedEstimateId$: ReplaySubject<string> };
+  let mockAuthenticateApi: { userId$: ReplaySubject<string> };
+  let mockLicenseApi: { licenseAccountId$: ReplaySubject<string> };
 
   const mockApplicationId = 'test-app-id';
+  const customerId = 'test-customer-id';
+  const userId = 'test-user-id';
+  const estimateId = 'test-estimate-id';
+  const estimateScopeGroupKey = `${customerId}.${mockApplicationId}.${userId}.${estimateId}.mepGridViews`;
+  const userScopeGroupKey = `${customerId}.${mockApplicationId}.${userId}.mepGridViews`;
 
-  beforeEach(() => {
+  const createStore = (): Partial<Store> => ({
+    select: storeSelectSpy,
+  });
+
+  const setup = (saveScope: 'estimate' | 'user' = 'estimate') => {
+    TestBed.resetTestingModule();
+    actionsSubject = new ReplaySubject<any>(1);
+    actions$ = actionsSubject.asObservable();
+    mockEstimateApi = { selectedEstimateId$: new ReplaySubject<string>(1) };
+    mockAuthenticateApi = { userId$: new ReplaySubject<string>(1) };
+    mockLicenseApi = { licenseAccountId$: new ReplaySubject<string>(1) };
+    storeSelectSpy = jest.fn().mockReturnValue(of(undefined));
+
     const sessionStorageSpy = {
-      'get': jest.fn(),
-      'set': jest.fn()
+      get: jest.fn(),
+      set: jest.fn(),
     };
-    applicationSettingsGroupServiceStub = MockService(ApplicationSettingsGroupService);
+
+    applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
+
     TestBed.configureTestingModule({
-      imports: [HttpClientModule],
       providers: [
         GridViewsEffects,
         provideMockActions(() => actions$),
-        provideMockStore(),
-        { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupServiceStub },
+        { provide: ApplicationSettingsGroupService, useValue: applicationSettingsGroupService },
         { provide: ENVIRONMENT_APPLICATION_ID, useValue: mockApplicationId },
         { provide: SessionStorageService, useValue: sessionStorageSpy },
         { provide: LicenseApi, useValue: mockLicenseApi },
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: EstimatesApi, useValue: mockEstimateApi },
-        { provide: Store, useValue: storeSpy }
+        { provide: Store, useValue: createStore() },
+        { provide: GRID_VIEWS_CONFIG, useValue: { saveScope } },
       ],
     });
 
     effects = TestBed.inject(GridViewsEffects);
     sessionStorageService = TestBed.inject(SessionStorageService) as jest.Mocked<SessionStorageService>;
-    storeSelectSpy.mockClear();
-    storeSelectSpy.mockReturnValue(of());
-  });
+  };
 
-  describe('constructor', () => {
-    it('should set viewSettingsGroupKey when all required values are present', fakeAsync(() => {
-      // Arrange
-      const estimateId = 'test-estimate-id';
-      const userId = 'test-user-id';
-      const customerId = 'test-customer-id';
-      const expectedKey = `${customerId}.${mockApplicationId}.${userId}.${estimateId}.${GRID_VIEWS_FEATURE_KEY}`;
+  const emitEstimateContext = () => {
+    mockAuthenticateApi.userId$.next(userId);
+    mockLicenseApi.licenseAccountId$.next(customerId);
+    mockEstimateApi.selectedEstimateId$.next(estimateId);
+  };
 
-      // Act - emit values in the correct order to trigger the pipe execution
-      mockAuthenticateApi.userId$.next(userId);
-      mockLicenseApi.licenseAccountId$.next(customerId);
-      mockEstimateApi.selectedEstimateId$.next(estimateId);
+  const emitUserContext = () => {
+    mockAuthenticateApi.userId$.next(userId);
+    mockLicenseApi.licenseAccountId$.next(customerId);
+  };
 
-      tick();
-
-      // Assert
-      expect(effects.viewSettingsGroupKey).toBe(expectedKey);
-    }));
-
-    it('should not set viewSettingsGroupKey when estimateId is missing', fakeAsync(() => {
-      // Arrange
-      const userId = 'test-user-id';
-      const customerId = 'test-customer-id';
-
-      effects.viewSettingsGroupKey = undefined;
-
-      // Act
-      mockAuthenticateApi.userId$.next(userId);
-      mockLicenseApi.licenseAccountId$.next(customerId);
-      mockEstimateApi.selectedEstimateId$.next(null);
-
-      tick();
-
-      // Assert
-      expect(effects.viewSettingsGroupKey).toBeUndefined();
-    }));
-
-    it.each([
-      {
-        scenario: 'userId is missing',
-        userId: null,
-        customerId: 'test-customer-id',
-      },
-      {
-        scenario: 'customerId is missing',
-        userId: 'test-user-id',
-        customerId: null,
-      },
-    ])(
-      'should not set viewSettingsGroupKey when $scenario',
-      fakeAsync(({ userId, customerId }) => {
-        const estimateId = 'test-estimate-id';
-
-        mockAuthenticateApi.userId$.next(userId);
-        mockLicenseApi.licenseAccountId$.next(customerId);
-        mockEstimateApi.selectedEstimateId$.next(estimateId);
-
-        tick();
-
-        expect(effects.viewSettingsGroupKey).toBeUndefined();
-      })
-    );
+  beforeEach(() => {
+    setup('estimate');
   });
 
   describe('getAllMepGridViews$', () => {
-    it('should return getAllMepGridViewsSuccess action on success', () => {
-      const applicationSettingsGroupServiceStub = TestBed.inject(ApplicationSettingsGroupService);
-      const groupKey = 'testGroupKey';
-      const data: ApplicationSettingsGroup[] = [{ id: '1', settingName: 'test', value: { gridConfig: {} } }];
-      const views: View[] = data.map((group) => effects.settingsGroupToView(group));
-      const completion = GridViewsActions.getAllMepGridViewsSuccess({ views });
+    it('should return success and filter default views', async () => {
+      const data: ApplicationSettingsGroup[] = [
+        { id: '1', settingName: 'default', value: { gridConfig: {}, isDefaultView: true } },
+        { id: '2', settingName: 'custom', value: { gridConfig: {}, isDefaultView: false } },
+      ];
+      jest
+        .spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups')
+        .mockReturnValue(of(data));
 
-      jest.spyOn(applicationSettingsGroupServiceStub, 'getAllApplicationSettingsGroups').mockReturnValue(of(data));
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.getAllMepGridViews({ groupKey: 'ignored' }));
+      const result = await firstValueFrom(effects.getAllMepGridViews$);
 
-      actions$ = hot('-a-|', { a: GridViewsActions.getAllMepGridViews({ groupKey }) });
-
-      const expected = hot('-a-|', {
-        a: completion,
-      });
-      expect(effects.getAllMepGridViews$).toBeObservable(expected);
+      expect(applicationSettingsGroupService.getAllApplicationSettingsGroups).toHaveBeenCalledWith(
+        estimateScopeGroupKey
+      );
+      expect(result).toEqual(
+        GridViewsActions.getAllMepGridViewsSuccess({
+          views: [{ id: '2', name: 'custom', gridConfig: {}, isDefaultView: false, inactiveColumnsInfo: [] }],
+        })
+      );
     });
 
-    it('should return getAllMepGridViewsFailure action on error', () => {
+    it('should return failure on error', async () => {
       const error = new Error('Error');
-      const action = GridViewsActions.getAllMepGridViews({ groupKey: 'key' });
-      const completion = GridViewsActions.getAllMepGridViewsFailure({ error });
-      actions$ = hot('-a|-', { a: action });
-      const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      jest.spyOn(serviceStub, 'getAllApplicationSettingsGroups').mockReturnValue(throwError('Error'));
-      effects.getAllMepGridViews$.subscribe((data) => {
-        expect(data.type).toEqual(completion.type);
-      });
+      jest
+        .spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups')
+        .mockReturnValue(throwError(() => error));
+
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.getAllMepGridViews({ groupKey: 'ignored' }));
+      const result = await firstValueFrom(effects.getAllMepGridViews$);
+
+      expect(result).toEqual(GridViewsActions.getAllMepGridViewsFailure({ error }));
     });
   });
 
   describe('saveMepGridView$', () => {
-    const groupKey = 'testGroupKey';
     const view: View = { id: '1', name: 'test', gridConfig: {} };
     const settingsGroup: ApplicationSettingsGroup = {
       id: '1',
@@ -177,174 +138,209 @@ describe('GridViewsEffects', () => {
       value: { gridConfig: {}, isDefaultView: false },
     };
 
-    describe('when saveApplicationSettingsGroup succeeds', () => {
-      beforeEach(() => {
-        jest.spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').mockReturnValue(of(settingsGroup));
-      });
+    it('should return success when save call succeeds', async () => {
+      jest
+        .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
+        .mockReturnValue(of(settingsGroup));
 
-      it('should return saveMepGridViewSuccess action', () => {
-        const action = GridViewsActions.saveMepGridView({ view });
-        const completion = GridViewsActions.saveMepGridViewSuccess({
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.saveMepGridView({ view }));
+      const result = await firstValueFrom(effects.saveMepGridView$);
+
+      expect(applicationSettingsGroupService.saveApplicationSettingsGroup).toHaveBeenCalledWith(
+        estimateScopeGroupKey,
+        effects.viewToSettingsGroup(view)
+      );
+      expect(result).toEqual(
+        GridViewsActions.saveMepGridViewSuccess({
           view: effects.settingsGroupToView(settingsGroup),
-        });
-
-        actions$ = hot('-a-|', { a: action });
-        const expected = hot('-b-|', { b: completion });
-
-        expect(effects.saveMepGridView$).toBeObservable(expected);
-      });
+        })
+      );
     });
 
-    describe('when saveApplicationSettingsGroup fails', () => {
-      it('should return saveMepGridViewFailure action', () => {
-        const error = new Error('Error');
-        const action = GridViewsActions.saveMepGridView({ view });
-        const completion = GridViewsActions.saveMepGridViewFailure({ error });
-        jest.spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').mockReturnValue(throwError(error));
-        actions$ = hot('-a-|', { a: action });
-        const expected = hot('-b-|', { b: completion });
+    it('should return failure when save call fails', async () => {
+      const error = new Error('Error');
+      jest
+        .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
+        .mockReturnValue(throwError(() => error));
 
-        expect(effects.saveMepGridView$).toBeObservable(expected);
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.saveMepGridView({ view }));
+      const result = await firstValueFrom(effects.saveMepGridView$);
+
+      expect(result).toEqual(GridViewsActions.saveMepGridViewFailure({ error }));
+    });
+
+    it('should ignore default views', async () => {
+      const saveSpy = jest.spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup');
+
+      emitEstimateContext();
+      actionsSubject.next(
+        GridViewsActions.saveMepGridView({
+          view: { id: 'default', name: 'Default', isDefaultView: true },
+        })
+      );
+
+      let emitted = false;
+      effects.saveMepGridView$.subscribe(() => {
+        emitted = true;
       });
+
+      await Promise.resolve();
+      expect(emitted).toBe(false);
+      expect(saveSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('getMepGridViewById$', () => {
-    it('should return getMepGridViewByIdSuccess action on success', () => {
+    it('should return success when fetch by id succeeds', async () => {
       const id = '1';
-      const inactiveColumnsInfo = ['origin'];
-
       const data: ApplicationSettingsGroup = {
-        id: '1',
-        settingName: 'test',
-        value: { gridConfig: {}, isDefaultView: false, inactiveColumnsInfo },
+        id,
+        settingName: 'ById',
+        value: { gridConfig: { columns: [] }, isDefaultView: false, inactiveColumnsInfo: ['a'] },
       };
-      const completion = GridViewsActions.getMepGridViewByIdSuccess({
-        view: { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, inactiveColumnsInfo },
-      });
-      jest.spyOn(applicationSettingsGroupServiceStub, 'getApplicationSettingById').mockReturnValue(of(data));
-      actions$ = hot('-a-|', { a: GridViewsActions.getMepGridViewById({ id }) });
 
-      const expected = hot('-a-|', {
-        a: completion,
-      });
-      expect(effects.getMepGridViewById$).toBeObservable(expected);
+      jest.spyOn(applicationSettingsGroupService, 'getApplicationSettingById').mockReturnValue(of(data));
+
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.getMepGridViewById({ id }));
+      const result = await firstValueFrom(effects.getMepGridViewById$);
+
+      expect(applicationSettingsGroupService.getApplicationSettingById).toHaveBeenCalledWith(
+        estimateScopeGroupKey,
+        id
+      );
+      expect(result).toEqual(
+        GridViewsActions.getMepGridViewByIdSuccess({
+          view: { id, name: 'ById', gridConfig: { columns: [] }, isDefaultView: false, inactiveColumnsInfo: ['a'] },
+        })
+      );
     });
 
-    it('should return getMepGridViewByIdFailure action on error', () => {
-      const error = new Error('Error');
-      const id = '1';
-      const action = GridViewsActions.getMepGridViewById({ id });
-      const completion = GridViewsActions.getMepGridViewByIdFailure({ error });
-      actions$ = hot('-a|-', { a: action });
-      const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      jest.spyOn(serviceStub, 'getApplicationSettingById').mockReturnValue(throwError('Error'));
-      effects.getMepGridViewById$.subscribe((data) => {
-        expect(data.type).toEqual(completion.type);
-      });
+    it('should return failure when fetch by id fails', async () => {
+      const error = new Error('id-failure');
+      jest.spyOn(applicationSettingsGroupService, 'getApplicationSettingById').mockReturnValue(throwError(() => error));
+
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.getMepGridViewById({ id: '1' }));
+      const result = await firstValueFrom(effects.getMepGridViewById$);
+
+      expect(result).toEqual(GridViewsActions.getMepGridViewByIdFailure({ error }));
     });
   });
 
   describe('updateMepGridView$', () => {
-    const id = '1';
-    const propertyPath = 'testPropertyPath';
-    const value = 'testValue';
-
-    it('should return updateMepGridViewSuccess action when updateApplicationSettingById succeeds', () => {
-      const inactiveColumnsInfo = ['origin'];
-
+    it('should return success when update succeeds', async () => {
       const data: ApplicationSettingsGroup = {
         id: '1',
-        settingName: 'test',
-        value: { gridConfig: {}, isDefaultView: false, inactiveColumnsInfo },
+        settingName: 'Updated',
+        value: { gridConfig: { columns: ['x'] }, isDefaultView: false, inactiveColumnsInfo: [] },
       };
-      const view: View = { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, inactiveColumnsInfo };
-      const action = GridViewsActions.updateMepGridView({ id, propertyPath, value });
-      const completion = GridViewsActions.updateMepGridViewSuccess({ view });
-      jest.spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').mockReturnValue(of(data));
-      actions$ = hot('-a-|', { a: action });
-      const expected = hot('-b-|', { b: completion });
-      expect(effects.updateMepGridView$).toBeObservable(expected);
+      jest.spyOn(applicationSettingsGroupService, 'updateApplicationSettingById').mockReturnValue(of(data));
+
+      emitEstimateContext();
+      actionsSubject.next(
+        GridViewsActions.updateMepGridView({ id: '1', propertyPath: 'Value', value: { test: true } })
+      );
+      const result = await firstValueFrom(effects.updateMepGridView$);
+
+      expect(result).toEqual(
+        GridViewsActions.updateMepGridViewSuccess({
+          view: {
+            id: '1',
+            name: 'Updated',
+            gridConfig: { columns: ['x'] },
+            isDefaultView: false,
+            inactiveColumnsInfo: [],
+          },
+        })
+      );
     });
 
-    it('should return updateMepGridViewFailure action when updateApplicationSettingById fails', () => {
-      const error = new Error('Error');
-      const action = GridViewsActions.updateMepGridView({ id, propertyPath, value });
-      const completion = GridViewsActions.updateMepGridViewFailure({ error });
-      jest.spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').mockReturnValue(throwError(error));
-      actions$ = hot('-a-|', { a: action });
-      const expected = hot('-b-|', { b: completion });
-      expect(effects.updateMepGridView$).toBeObservable(expected);
+    it('should return failure when update fails', async () => {
+      const error = new Error('update-failure');
+      jest
+        .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
+        .mockReturnValue(throwError(() => error));
+
+      emitEstimateContext();
+      actionsSubject.next(
+        GridViewsActions.updateMepGridView({ id: '1', propertyPath: 'Value', value: { test: true } })
+      );
+      const result = await firstValueFrom(effects.updateMepGridView$);
+
+      expect(result).toEqual(GridViewsActions.updateMepGridViewFailure({ error }));
     });
   });
 
   describe('deleteMepGridView$', () => {
-    const id = '1';
+    it('should return success with deleted view from selector', async () => {
+      const deletedView: View = { id: '1', name: 'Deleted', gridConfig: {} };
+      storeSelectSpy.mockReturnValue(of(deletedView));
+      jest.spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById').mockReturnValue(of(true));
 
-    it('should return deleteMepGridViewSuccess action when deleteApplicationSettingById succeeds', () => {
-      const viewToDelete: Partial<View> = { id: 'idDelete', name: 'Deleted' };
-      storeSelectSpy.mockReturnValue(of(viewToDelete));
-      const action = GridViewsActions.deleteMepGridView({ id });
-      const completion = GridViewsActions.deleteMepGridViewSuccess({ deletedView: viewToDelete as View });
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.deleteMepGridView({ id: '1' }));
+      const result = await firstValueFrom(effects.deleteMepGridView$);
 
-      actions$ = hot('-a-|', { a: action });
-      const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      jest.spyOn(serviceStub, 'deleteApplicationSettingById').mockReturnValue(of(true));
-
-      const expected = hot('-b-|', { b: completion });
-      expect(effects.deleteMepGridView$).toBeObservable(expected);
+      expect(result).toEqual(GridViewsActions.deleteMepGridViewSuccess({ deletedView }));
     });
 
-    it('should return deleteMepGridViewFailure action when deleteApplicationSettingById fails', () => {
-      const error = new Error('Error');
-      const action = GridViewsActions.deleteMepGridView({ id });
-      const completion = GridViewsActions.deleteMepGridViewFailure({ error });
+    it('should return failure when delete fails', async () => {
+      const error = new Error('delete-failure');
+      jest.spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById').mockReturnValue(throwError(() => error));
 
-      actions$ = hot('-a-|', { a: action });
-      const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      jest.spyOn(serviceStub, 'deleteApplicationSettingById').mockReturnValue(throwError(error));
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.deleteMepGridView({ id: '1' }));
+      const result = await firstValueFrom(effects.deleteMepGridView$);
 
-      const expected = hot('-b-|', { b: completion });
-      expect(effects.deleteMepGridView$).toBeObservable(expected);
+      expect(result).toEqual(GridViewsActions.deleteMepGridViewFailure({ error }));
     });
   });
 
-  describe('checkIsApplicationSettingsGroupExists$', () => {
-    it('should return checkIsApplicationSettingsGroupExistsSuccess action with true value on success', () => {
-      const action = GridViewsActions.checkAppSettingsGroupExists();
-      const completion = GridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: true });
-      const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(of(true));
-      actions$ = hot('-a-|', { a: action });
-      const expected = hot('-b-|', { b: completion });
+  describe('checkAppSettingsGroupExists$', () => {
+    it('should use estimate scope group key', async () => {
+      jest
+        .spyOn(applicationSettingsGroupService, 'isApplicationSettingsGroupExists')
+        .mockReturnValue(of(true));
 
-      expect(effects.checkAppSettingsGroupExists$).toBeObservable(expected);
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
+      const result = await firstValueFrom(effects.checkAppSettingsGroupExists$);
+
+      expect(applicationSettingsGroupService.isApplicationSettingsGroupExists).toHaveBeenCalledWith(
+        estimateScopeGroupKey
+      );
+      expect(result).toEqual(GridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: true }));
     });
 
-    it('should return checkAppSettingsGroupExistsSuccess action with false value on success', () => {
-      const action = GridViewsActions.checkAppSettingsGroupExists();
-      const completion = GridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: false });
+    it('should use user scope group key when configured', async () => {
+      setup('user');
+      jest
+        .spyOn(applicationSettingsGroupService, 'isApplicationSettingsGroupExists')
+        .mockReturnValue(of(true));
 
-      const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(of(false));
+      emitUserContext();
+      actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
+      await firstValueFrom(effects.checkAppSettingsGroupExists$);
 
-      actions$ = hot('-a-|', { a: action });
-      const expected = hot('-b-|', { b: completion });
-
-      expect(effects.checkAppSettingsGroupExists$).toBeObservable(expected);
+      expect(applicationSettingsGroupService.isApplicationSettingsGroupExists).toHaveBeenCalledWith(
+        userScopeGroupKey
+      );
     });
 
-    it('should return checkAppSettingsGroupExistsFailure action on error', () => {
-      const action = GridViewsActions.checkAppSettingsGroupExists();
+    it('should return failure action on service error', async () => {
       const error = new Error('Error');
-      const completion = GridViewsActions.applicationSettingsGroupCheckFailure({ error });
-      const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(throwError(error));
+      jest
+        .spyOn(applicationSettingsGroupService, 'isApplicationSettingsGroupExists')
+        .mockReturnValue(throwError(() => error));
 
-      actions$ = hot('-a-|', { a: action });
-      const expected = hot('-b-|', { b: completion });
+      emitEstimateContext();
+      actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
+      const result = await firstValueFrom(effects.checkAppSettingsGroupExists$);
 
-      expect(effects.checkAppSettingsGroupExists$).toBeObservable(expected);
+      expect(result).toEqual(GridViewsActions.applicationSettingsGroupCheckFailure({ error }));
     });
   });
 
@@ -352,43 +348,99 @@ describe('GridViewsEffects', () => {
     const view1: View = { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false };
     const defaultView = { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true };
 
-    it('should set the session storage view if it is present', () => {
+    it('should set the session storage view if it is present', async () => {
       storeSelectSpy.mockReturnValue(of(defaultView));
       sessionStorageService.get.mockReturnValue(view1.name);
-      const action = GridViewsActions.getAllMepGridViewsSuccess({ views: [view1] });
-      const completion = GridViewsActions.setSelectedView({ view: view1 });
+      actionsSubject.next(GridViewsActions.getAllMepGridViewsSuccess({ views: [view1] }));
+      const result = await firstValueFrom(effects.setSelectedView$);
 
-      actions$ = hot('-a-', { a: action });
-      const expected = hot('-b-', { b: completion });
-
-      expect(effects.setSelectedView$).toBeObservable(expected);
+      expect(sessionStorageService.get).toHaveBeenCalledWith(USER_SELECTED_VIEW);
+      expect(result).toEqual(GridViewsActions.setSelectedView({ view: view1 }));
     });
 
-    it('should set the default view if the session storage view is not present', () => {
+    it('should set the default view if the session storage view is not present', async () => {
       storeSelectSpy.mockReturnValue(of(defaultView));
-      const action = GridViewsActions.getAllMepGridViewsSuccess({ views: [view1] });
-      const completion = GridViewsActions.setSelectedView({ view: defaultView });
-
       sessionStorageService.get.mockReturnValue('NonExistentView');
+      actionsSubject.next(GridViewsActions.getAllMepGridViewsSuccess({ views: [view1] }));
+      const result = await firstValueFrom(effects.setSelectedView$);
 
-      actions$ = hot('-a-', { a: action });
-      const expected = hot('-b-', { b: completion });
-
-      expect(effects.setSelectedView$).toBeObservable(expected);
+      expect(result).toEqual(GridViewsActions.setSelectedView({ view: defaultView }));
     });
 
-    it('should set the first index of the views array if both default view and session storage view is not present', () => {
-      const noDefaultView = undefined;
-      storeSelectSpy.mockReturnValue(of(noDefaultView));
-      const action = GridViewsActions.getAllMepGridViewsSuccess({ views: [view1] });
-      const completion = GridViewsActions.setSelectedView({ view: view1 });
-
+    it('should set the first view when session and default are not present', async () => {
+      storeSelectSpy.mockReturnValue(of(undefined));
       sessionStorageService.get.mockReturnValue('NonExistentView');
+      actionsSubject.next(GridViewsActions.getAllMepGridViewsSuccess({ views: [view1] }));
+      const result = await firstValueFrom(effects.setSelectedView$);
 
-      actions$ = hot('-a-', { a: action });
-      const expected = hot('-b-', { b: completion });
+      expect(result).toEqual(GridViewsActions.setSelectedView({ view: view1 }));
+    });
 
-      expect(effects.setSelectedView$).toBeObservable(expected);
+    it('should emit nothing when there are no views and no default view', async () => {
+      storeSelectSpy.mockReturnValue(of(undefined));
+      sessionStorageService.get.mockReturnValue(undefined);
+
+      let emitted = false;
+      effects.setSelectedView$.subscribe(() => {
+        emitted = true;
+      });
+
+      actionsSubject.next(GridViewsActions.getAllMepGridViewsSuccess({ views: [] }));
+      await Promise.resolve();
+
+      expect(emitted).toBe(false);
+    });
+  });
+
+  describe('group key filtering', () => {
+    it('should skip service call until estimate scope values are complete', async () => {
+      const existsSpy = jest
+        .spyOn(applicationSettingsGroupService, 'isApplicationSettingsGroupExists')
+        .mockReturnValue(of(true));
+
+      actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
+      mockAuthenticateApi.userId$.next(undefined as unknown as string);
+      mockLicenseApi.licenseAccountId$.next(customerId);
+      mockEstimateApi.selectedEstimateId$.next(estimateId);
+      await Promise.resolve();
+      expect(existsSpy).not.toHaveBeenCalled();
+
+      mockAuthenticateApi.userId$.next(userId);
+      mockLicenseApi.licenseAccountId$.next(undefined as unknown as string);
+      mockEstimateApi.selectedEstimateId$.next(estimateId);
+      await Promise.resolve();
+      expect(existsSpy).not.toHaveBeenCalled();
+
+      mockAuthenticateApi.userId$.next(userId);
+      mockLicenseApi.licenseAccountId$.next(customerId);
+      mockEstimateApi.selectedEstimateId$.next(estimateId);
+      await firstValueFrom(effects.checkAppSettingsGroupExists$);
+
+      expect(existsSpy).toHaveBeenCalledWith(estimateScopeGroupKey);
+    });
+
+    it('should skip service call until user scope values are complete', async () => {
+      setup('user');
+      const existsSpy = jest
+        .spyOn(applicationSettingsGroupService, 'isApplicationSettingsGroupExists')
+        .mockReturnValue(of(true));
+
+      actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
+      mockAuthenticateApi.userId$.next(undefined as unknown as string);
+      mockLicenseApi.licenseAccountId$.next(customerId);
+      await Promise.resolve();
+      expect(existsSpy).not.toHaveBeenCalled();
+
+      mockAuthenticateApi.userId$.next(userId);
+      mockLicenseApi.licenseAccountId$.next(undefined as unknown as string);
+      await Promise.resolve();
+      expect(existsSpy).not.toHaveBeenCalled();
+
+      mockAuthenticateApi.userId$.next(userId);
+      mockLicenseApi.licenseAccountId$.next(customerId);
+      await firstValueFrom(effects.checkAppSettingsGroupExists$);
+
+      expect(existsSpy).toHaveBeenCalledWith(userScopeGroupKey);
     });
   });
 });

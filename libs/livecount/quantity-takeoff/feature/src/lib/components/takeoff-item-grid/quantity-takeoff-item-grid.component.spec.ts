@@ -62,7 +62,8 @@ let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFaca
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
 let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
-let mepGridViewsApiService: jest.Mocked<Partial<GridViewsApi>>;
+let mepGridViewsApiService: Partial<GridViewsApi>;
+let isGridEditedSignal = signal(false);
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 let modelsFacade: jest.Mocked<Partial<ModelsFacade>>;
 let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
@@ -110,7 +111,6 @@ describe(TakeoffItemGridComponent.name, () => {
       isTakeoffItemDeleted$: new Subject<boolean>(),
       loadTakeoffManager$: new Subject<any>(),
       takeoffManagerLoadedSuccess$: new Subject<any>(),
-      isGridEdited$: new Subject<boolean>(),
       isPropertyChangesetRemoved$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
       publishTakeoffDataResponse$: new Subject<{
@@ -124,7 +124,6 @@ describe(TakeoffItemGridComponent.name, () => {
       }>(),
       getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
       isElementResetting$: new Subject<boolean>(),
-      setGridEdited: jest.fn(),
       elementResetCompleted: jest.fn(),
       resetIsTakeoffItemDeleted: jest.fn(),
       rowSelected: jest.fn(),
@@ -193,6 +192,7 @@ describe(TakeoffItemGridComponent.name, () => {
     sessionStorage = {
       set: jest.fn(),
     };
+    isGridEditedSignal = signal(false);
     mepGridViewsApiService = {
       setDefaultView: jest.fn(),
       setSelectedView: jest.fn(),
@@ -203,6 +203,8 @@ describe(TakeoffItemGridComponent.name, () => {
       isGridViewUpdated$: new Subject<boolean>(),
       setIsGridUpdated: jest.fn(),
       loadSelectedViewGridConfig: jest.fn(),
+      isGridEdited: isGridEditedSignal,
+      setGridEdited: jest.fn((isEdited: boolean) => isGridEditedSignal.set(isEdited)),
     };
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
 
@@ -271,7 +273,7 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should set grid edited to false', () => {
       component.ngOnInit();
 
-      expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(false);
+      expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
     });
 
     describe('initializeGridWithEstimateData', () => {
@@ -1077,11 +1079,11 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set isGridEdited flag accordingly on facade flag change', () => {
-          (quantityTakeoffManagerFacade.isGridEdited$ as Subject<boolean>).next(true);
-          expect(component.isGridEdited).toBeTruthy();
+          (mepGridViewsApiService.setGridEdited as jest.Mock)(true);
+          expect(component.isGridEdited()).toBeTruthy();
 
-          (quantityTakeoffManagerFacade.isGridEdited$ as Subject<boolean>).next(false);
-          expect(component.isGridEdited).toBeFalsy();
+          (mepGridViewsApiService.setGridEdited as jest.Mock)(false);
+          expect(component.isGridEdited()).toBeFalsy();
         });
 
         it('should set the current grid state on custom view save', () => {
@@ -1208,15 +1210,15 @@ describe(TakeoffItemGridComponent.name, () => {
           describe('on Editing Grid ', () => {
             beforeEach(() => {
               component.isGridLoaded = true;
-              component.isGridEdited = false;
+              (mepGridViewsApiService.setGridEdited as jest.Mock)(false);
             });
 
             it('should not show edited tag on unwanted mouse and edit events', () => {
               component.gridOptions.onOptionChanged({ fullName: 'hoveredElement' } as any);
-              expect(component.isGridEdited).toBeFalse();
+              expect(component.isGridEdited()).toBeFalse();
 
               component.gridOptions.onOptionChanged({ fullName: 'paging.pageIndex' } as any);
-              expect(component.isGridEdited).toBeFalsy();
+              expect(component.isGridEdited()).toBeFalsy();
             });
 
             it('should show edited tag on column width change', async () => {
@@ -1229,7 +1231,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
               component.gridOptions.onOptionChanged(optionChangedArgs);
 
-              expect(component.isGridEdited).toBeTruthy();
+              expect(component.isGridEdited()).toBeTruthy();
             });
           });
 
@@ -1245,7 +1247,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should save the current grid state on save changes', () => {
-          component.isGridEdited = true;
+          (mepGridViewsApiService.setGridEdited as jest.Mock)(true);
           component.currentGridStateInfo = { columns: [] };
           component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
           component.inactiveColumnsList = [{ id: 'origin', name: 'Origin' } as any];
@@ -1256,7 +1258,7 @@ describe(TakeoffItemGridComponent.name, () => {
             gridConfig: { columns: [] },
             inactiveColumnsInfo: ['origin'],
           });
-          expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(false);
+          expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
         });
 
         describe('manage properties', () => {
