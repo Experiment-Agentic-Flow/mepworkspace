@@ -12,7 +12,10 @@ import { MockService } from 'ng-mocks';
     mepTimeFormattedTooltip
       [cellValue]="cellValue"
       [unitPropertyPath]="unitPropertyPath"
-      [gridRowData]="gridRowData">
+      [gridRowData]="gridRowData"
+      [useUnit]="useUnit"
+      >
+      
       Test Content
     </div>
   `,
@@ -22,6 +25,7 @@ class TestHostComponent {
   cellValue: string | undefined;
   unitPropertyPath: string | undefined;
   gridRowData: any;
+  useUnit: boolean = true;
 }
 
 describe('MEPTimeFormattedTooltipDirective', () => {
@@ -63,7 +67,7 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).not.toHaveBeenCalled();
   });
 
-  it('should set tooltip with only decimal format when cell value is 0', () => {
+  it('should set tooltip with only decimal format when cell value is 0 and useUnit is true', () => {
     component.cellValue = '0';
     fixture.detectChanges();
 
@@ -71,7 +75,7 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).not.toHaveBeenCalled();
   });
 
-  it('should set tooltip with only decimal format when unitPropertyPath is not provided', () => {
+  it('should set tooltip with only decimal format when unitPropertyPath is not provided and useUnit', () => {
     component.cellValue = '10.5';
     component.unitPropertyPath = undefined;
     component.gridRowData = { someProperty: 2 };
@@ -81,7 +85,7 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).not.toHaveBeenCalled();
   });
 
-  it('should set tooltip with only decimal format when gridRowData is not provided', () => {
+  it('should set tooltip with only decimal format when gridRowData is not provided and useUnit', () => {
     component.cellValue = '10.5';
     component.unitPropertyPath = 'laborQuantity';
     component.gridRowData = undefined;
@@ -95,9 +99,10 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     component.cellValue = '10.5';
     component.unitPropertyPath = 'laborQuantity';
     component.gridRowData = { laborQuantity: 2 };
+    component.useUnit = true;
     fixture.detectChanges();
 
-    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 2);
+    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 2, true);
     expect(directiveElement.nativeElement.getAttribute('title')).toBe('10.5 formatted for 2');
   });
 
@@ -106,9 +111,10 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     component.cellValue = '10.5';
     component.unitPropertyPath = 'laborQuantity';
     component.gridRowData = { laborQuantity: unitTestValue };
+    component.useUnit = true;
     fixture.detectChanges();
 
-    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 1);
+    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 1, true);
     expect(directiveElement.nativeElement.getAttribute('title')).toBe('10.5 formatted for 1');
   });
 });
@@ -121,9 +127,10 @@ describe('MEPTimeFormattedTooltipDirective', () => {
         laborQuantity: 3
       }
     };
+    component.useUnit = true;
     fixture.detectChanges();
 
-    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 3);
+    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 3, true);
     expect(directiveElement.nativeElement.getAttribute('title')).toBe('10.5 formatted for 3');
   });
 
@@ -143,16 +150,18 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     component.cellValue = '10.5';
     component.unitPropertyPath = 'laborQuantity';
     component.gridRowData = { laborQuantity: 2 };
+    component.useUnit = true;
     fixture.detectChanges();
 
-    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 2);
+    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 2, true);
     expect(directiveElement.nativeElement.getAttribute('title')).toBe('10.5 formatted for 2');
 
     component.cellValue = '20.25';
     component.gridRowData = { laborQuantity: 4 };
+    component.useUnit = true;
     fixture.detectChanges();
 
-    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(20.25, 4);
+    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(20.25, 4, true);
     expect(directiveElement.nativeElement.getAttribute('title')).toBe('20.25 formatted for 4');
   });
 });
