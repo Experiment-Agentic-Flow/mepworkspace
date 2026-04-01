@@ -7,41 +7,25 @@
   }
 }
 :host #takeoff-item-element-container {
-  position: relative;
   height: 100%;
   margin-left: 31.5px;
-  overflow: visible;
-
-  /* The blue vertical line overlay */
-  &::before {
-    content: '';
-    position: absolute;
-    /* Aligns exactly with the vertical grid line at the start of the nested container */
-    left: 0; 
-    /* Bridges the gap to the master row and covers the full height of the child container */
-    top: -1px;     
-    bottom: 0;
-    width: 2px;
-    background-color: #217CBB;
-    border-radius: 1px;
-    z-index: 10;
-    pointer-events: none;
-  }
-
-  ::ng-deep {
-    .dx-datagrid-rowsview {
+ 
+  ::ng-deep .dx-datagrid-rowsview {
       margin-top: -2px;
       border: none;
       width: 100%;
-    }
+  }
 
-    dx-data-grid#mepGrid {
+  ::ng-deep .dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
       height: auto;
       max-height: 450px;
+  }
 
-      .dx-scrollbar-horizontal {
+  ::ng-deep .dx-command-select {
+    border-left: 2px solid #217cbb;
+  }
+
+  ::ng-deep .dx-data-grid#mepGrid .dx-scrollbar-horizontal {
         visibility: hidden;
-      }
-    }
   }
 }
