@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { GenerateFileWizardService } from '../../services';
 import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { IStepperItem } from '@trimble-oss/moduswebcomponents';
+import { GenerateFileWizardService } from '../../services';
 import { GenerateFileWizardComponent } from './generate-file-wizard.component';
 
 describe('GenerateFileWizardComponent', () => {
