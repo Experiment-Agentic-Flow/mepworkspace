@@ -3,6 +3,7 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { FabuiLayoutComponent } from './fabui-layout.component';
 
@@ -22,6 +23,7 @@ describe('FabuiLayoutComponent', () => {
   let mockRouter: jest.Mocked<Router> & { url: string; events: any };
   let mockNavigationFacade: { isSidebarExpanded$: any; setIsSidebarExpanded: jest.Mock };
   let mockAuthFacade: { userName$: any; logout: jest.Mock };
+  let mockLayoutMenuFacade: { setLayoutMenuVisibility: jest.Mock };
   let mockNavigationStateService: { menuOptions$: any };
   let mockActivatedRoute: any;
 
@@ -92,6 +94,10 @@ describe('FabuiLayoutComponent', () => {
       logout: jest.fn(),
     };
 
+    mockLayoutMenuFacade = {
+      setLayoutMenuVisibility: jest.fn(),
+    };
+
     mockNavigationStateService = {
       menuOptions$: menuOptions$.asObservable(),
     };
@@ -110,6 +116,7 @@ describe('FabuiLayoutComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
+        { provide: LayoutMenuFacade, useValue: mockLayoutMenuFacade },
         { provide: NavigationStateService, useValue: mockNavigationStateService },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
@@ -331,12 +338,18 @@ describe('FabuiLayoutComponent', () => {
     expect(mockNavigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(true);
   });
 
-  it('should expose sidebar visibility from router navigation events', () => {
+  it('should forward sidebar visibility from router navigation events to layout menu facade', () => {
+    jest.useFakeTimers();
+
     routerEvents$.next(new NavigationEnd(1, '/home', '/home'));
-    expect(component.isSideBarVisible()).toBe(true);
+    jest.runOnlyPendingTimers();
+    expect(mockLayoutMenuFacade.setLayoutMenuVisibility).toHaveBeenCalledWith(true);
 
     mockActivatedRoute.firstChild.snapshot.data.isSidebarShown = false;
     routerEvents$.next(new NavigationEnd(2, '/login', '/login'));
-    expect(component.isSideBarVisible()).toBe(false);
+    jest.runOnlyPendingTimers();
+    expect(mockLayoutMenuFacade.setLayoutMenuVisibility).toHaveBeenNthCalledWith(2, false);
+
+    jest.useRealTimers();
   });
 });

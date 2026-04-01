@@ -3,13 +3,15 @@ import { Router } from '@angular/router';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { type Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { firstValueFrom, Observable, of } from 'rxjs';
+import { firstValueFrom, Observable, of, Subject } from 'rxjs';
+import { LayoutMenuFacade } from './layout-menu.facade';
 import { FabuiLoginLicenseOrchestrationEffects } from './login-license-orchestration.effects';
 
 describe('FabuiLoginLicenseOrchestrationEffects', () => {
   let effects: FabuiLoginLicenseOrchestrationEffects;
   let actions$: Observable<any>;
   let mockRouter: jest.Mocked<Router>;
+  let mockLayoutMenuFacade: jest.Mocked<LayoutMenuFacade>;
 
   const createCustomer = (overrides: Partial<Customer> = {}): Customer => ({
     accountId: 'ACC-1',
@@ -24,6 +26,11 @@ describe('FabuiLoginLicenseOrchestrationEffects', () => {
   beforeEach(() => {
     mockRouter = {
       navigate: jest.fn().mockResolvedValue(true),
+      navigateByUrl: jest.fn().mockResolvedValue(true),
+    } as any;
+
+    mockLayoutMenuFacade = {
+      setLayoutMenuVisibility: jest.fn(),
     } as any;
 
     TestBed.configureTestingModule({
@@ -31,6 +38,7 @@ describe('FabuiLoginLicenseOrchestrationEffects', () => {
         FabuiLoginLicenseOrchestrationEffects,
         provideMockActions(() => actions$),
         { provide: Router, useValue: mockRouter },
+        { provide: LayoutMenuFacade, useValue: mockLayoutMenuFacade },
       ],
     });
 
@@ -94,5 +102,31 @@ describe('FabuiLoginLicenseOrchestrationEffects', () => {
 
     await firstValueFrom(effects.loginLicenseFailure$);
     expect(mockRouter.navigate).toHaveBeenCalledWith(['apiError']);
+  });
+
+  it('should set layout menu visibility when AutoSelectCustomer flow ends with loadLicenseSuccess', () => {
+    const customer = createCustomer({ accountId: 'ACC-400' });
+    const actionStream = new Subject<any>();
+    actions$ = actionStream.asObservable();
+
+    const subscription = effects.autoSelectCustomerRedirect$.subscribe();
+    actionStream.next(CustomerActions.AutoSelectCustomer({ customer }));
+    actionStream.next(LicenseActions.loadLicenseSuccess({ license: {} as any }));
+
+    expect(mockLayoutMenuFacade.setLayoutMenuVisibility).toHaveBeenCalledWith(true);
+    subscription.unsubscribe();
+  });
+
+  it('should not set layout menu visibility when AutoSelectCustomer flow ends with loadLicenseFailure', () => {
+    const customer = createCustomer({ accountId: 'ACC-500' });
+    const actionStream = new Subject<any>();
+    actions$ = actionStream.asObservable();
+
+    const subscription = effects.autoSelectCustomerRedirect$.subscribe();
+    actionStream.next(CustomerActions.AutoSelectCustomer({ customer }));
+    actionStream.next(LicenseActions.loadLicenseFailure({ error: new Error('license failed') }));
+
+    expect(mockLayoutMenuFacade.setLayoutMenuVisibility).not.toHaveBeenCalled();
+    subscription.unsubscribe();
   });
 });
