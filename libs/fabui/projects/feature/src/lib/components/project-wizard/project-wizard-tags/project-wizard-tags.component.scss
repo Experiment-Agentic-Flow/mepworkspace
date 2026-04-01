@@ -138,6 +138,8 @@
   color: var(--fab-color-text-primary);
   padding: 0.5rem 0.75rem;
   cursor: pointer;
+  display: flex;
+  align-items: center;
 
   &:hover,
   &:focus-visible {
@@ -145,12 +147,37 @@
     outline: none;
   }
 
+  & .wizard-step-form__suggestion-icon {
+    font-size: 1rem;
+    line-height: 1.25rem;
+    color: var(--fab-color-text-primary);
+    margin-right: 0.5rem;
+    &.add {
+      color: var(--fab-color-interactive-primary);
+    }
+  }
+  & .wizard-step-form__suggestion-text {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    &.add {
+      color: var(--fab-color-interactive-primary);
+    }
+  }
+
   &.add-new {
     color: var(--fab-color-interactive-primary);
-    font-size: 0.875rem;
-
     & .wizard-step-form__tag-query {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
       font-weight: 600;
+      font-style: italic;
+      color: var(--fab-color-text-primary);
+      margin-left: 0.5rem;
     }
   }
 }
