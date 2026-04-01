@@ -139,6 +139,8 @@ export class CanvasManager {
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
+  private manualAlignInitialTransform: number[] | null = null;
+  private manualAlignImage: fabric.Image | null = null;
 
   constructor() {
     inject(FabricExtensionsService).initialize();
@@ -368,6 +370,9 @@ export class CanvasManager {
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
 
+    this.manualAlignInitialTransform = null;
+    this.manualAlignImage = null;
+
     this.cancelRun(false);
     ActiveCanvas.canvas?.discardActiveObject();
 
@@ -503,10 +508,58 @@ export class CanvasManager {
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage]);
   }
- 
+
+  async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string) {
+    const overlayImage =  await this.drawingCompareProcessor.getManualAlignImage(imagePath);
+   
+    ActiveCanvas.canvas.add(overlayImage);
+    ActiveCanvas.canvas.controlsAboveOverlay = true;
+
+    // Set the texture size BEFORE applying any colour filters so that WebGL
+    // can accommodate the full image dimensions.  Applying a filter before
+    // this call uses the old (potentially too-small) fabric.textureSize and
+    // causes the image to be visually cropped even though its frame is correct.
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
+
+    // Apply color filters and trigger overlay color change before activating the object,
+    // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
+    // activeOverlayColorSubject$) do not clear the active selection.
+    ActiveCanvas.applyColorToImage(overlayImage, revisedImageBackgroundColor);
+    this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+
+    // bringToFront, then setActiveObject + setCoords last so the active state
+    // is set after all side-effecting calls that might discard it.
+    overlayImage.bringToFront();
+    overlayImage.setCoords();
+
+    // Snapshot the initial transform so computeManualAlignTransformMatrix can
+    // later return the delta (move / rotate / scale) relative to this placement.
+    this.manualAlignInitialTransform = overlayImage.calcTransformMatrix();
+    this.manualAlignImage = overlayImage;
+    ActiveCanvas.canvas.setActiveObject(overlayImage);
+
+    this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
+
+    //Set the viewport to fit the larger of the two images
+    if (overlayImage.width > activeImage.width) {
+      ActiveCanvas.fitImageToViewport(overlayImage);
+    } else {
+      ActiveCanvas.fitImageToViewport(activeImage);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();       
+  }
 
   removeManualAlignImage() {
-   //more code to add, but at the moment just need to trigger renderAll
+   if (this.manualAlignImage) {
+      ActiveCanvas.canvas.remove(this.manualAlignImage);
+      this.manualAlignImage.dispose();
+      this.manualAlignImage = null;
+    }
+
+    this.manualAlignInitialTransform = null;
+    this.activeOverlayColorSubject$.next(null);
     ActiveCanvas.canvas.requestRenderAll();
   }
 

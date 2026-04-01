@@ -63,6 +63,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       setOverlayImage: jest.fn().mockResolvedValue(undefined),
       setBackgroundImageColor: jest.fn(),
       setCanvasTextureSize: jest.fn(),
+      addManualAlignImageToCanvas: jest.fn().mockResolvedValue(undefined),
     } as any;
 
     annotationsFacade = MockService(AnnotationsFacade);
@@ -516,48 +517,6 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     });
   });
 
-  describe('configureManualAlignView()', () => {
-    it('should remove the overlay image and set mode to manual', fakeAsync(() => {
-      createComponent();
-      component.configureManualAlignView();
-      tick(0);
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
-      expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
-      tick(1000);
-    }));
-
-    it('should set isInManualAlignMode to true after a tick', fakeAsync(() => {
-      createComponent();
-      component.isInManualAlignMode = false;
-      component.configureManualAlignView();
-      expect(component.isInManualAlignMode).toBe(false);
-      tick(0);
-      expect(component.isInManualAlignMode).toBe(true);
-      tick(1000);
-    }));
-
-    it('should hide all snackbars', fakeAsync(() => {
-      createComponent();
-      const calls = (drawingCompareSnackbarService.hideAllSnackbars as jest.Mock).mock.calls.length;
-      component.configureManualAlignView();
-      tick(0);
-      expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalledTimes(calls + 1);
-      tick(1000);
-    }));
-
-    it('should set canvas background color and background image color after 1 second', fakeAsync(async () => {
-      createComponent();
-      component.configureManualAlignView();
-      tick(0);
-      expect(canvasManager.setCanvasBackgroundColor).not.toHaveBeenCalledWith('#E0E1E9');
-      tick(1000);
-      await fixture.whenStable();
-      expect(canvasManager.setCanvasBackgroundColor).toHaveBeenCalledWith('#E0E1E9');
-      expect(canvasManager.setBackgroundImageColor).toHaveBeenCalledWith('#A10000');
-      expect(canvasManager.setCanvasTextureSize).toHaveBeenCalled();
-    }));
-  });
-
   describe('onCancelDrawingCompareMode()', () => {
     it('should call deactivateDrawingCompareMode with null and realignDrawingDeactivated', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
@@ -904,6 +863,85 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       expect(() => component.onManualAlignComplete()).not.toThrow();
     });
+  });
+
+  describe('configureManualAlignView()', () => {
+    it('should call removeOverlayImage on the canvas manager', () => {
+      createComponent();
+      component.configureManualAlignView();
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+    });
+
+    it('should hide all snackbars', () => {
+      createComponent();
+      const callCount = (drawingCompareSnackbarService.hideAllSnackbars as jest.Mock).mock.calls.length;
+      component.configureManualAlignView();
+      expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalledTimes(callCount + 1);
+    });
+
+    it('should set drawingCompareMode to manual', () => {
+      createComponent();
+      component.drawingCompareMode = DrawingCompareMode.auto;
+      component.configureManualAlignView();
+      expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
+    });
+
+    it('should set isInManualAlignMode to true after a tick', fakeAsync(() => {
+      createComponent();
+      component.isInManualAlignMode = false;
+      component.configureManualAlignView();
+      expect(component.isInManualAlignMode).toBe(false);
+      tick(0);
+      expect(component.isInManualAlignMode).toBe(true);
+      tick(1000);
+    }));
+
+    it('should call setCanvasBackgroundColor with the manual align background color after 1000ms', fakeAsync(() => {
+      createComponent();
+      (canvasManager.setCanvasBackgroundColor as jest.Mock).mockClear();
+      component.configureManualAlignView();
+      tick(1000);
+      expect(canvasManager.setCanvasBackgroundColor).toHaveBeenCalledWith('#E0E1E9');
+    }));
+
+    it('should call setBackgroundImageColor with the active drawing color after background color is set', fakeAsync(() => {
+      createComponent();
+      component.configureManualAlignView();
+      tick(1000);
+      expect(canvasManager.setBackgroundImageColor).toHaveBeenCalledWith('#A10000');
+    }));
+
+    it('should call addManualAlignImageToCanvas with revised drawing pngPath when imagePath is not set', fakeAsync(() => {
+      const facade = TestBed.inject(DrawingCompareFacade);
+      facade.drawingCompareConfig = signal({
+        originalDrawing: { name: 'abc' },
+        revisedDrawing: { pngPath: 'revised.png' },
+      } as DrawingCompareConfig);
+      createComponent();
+      component.configureManualAlignView();
+      tick(1000);
+      expect(canvasManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised.png', '#012394', '#A10000');
+    }));
+
+    it('should call addManualAlignImageToCanvas with imagePath when it is available', fakeAsync(() => {
+      const facade = TestBed.inject(DrawingCompareFacade);
+      facade.drawingCompareConfig = signal({
+        originalDrawing: { name: 'abc' },
+        revisedDrawing: { imagePath: 'revised-image.png', pngPath: 'revised.png' },
+      } as DrawingCompareConfig);
+      createComponent();
+      component.configureManualAlignView();
+      tick(1000);
+      expect(canvasManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised-image.png', '#012394', '#A10000');
+    }));
+
+    it('should emit toggleSpinner false after addManualAlignImageToCanvas resolves', fakeAsync(() => {
+      createComponent();
+      jest.spyOn(component.toggleSpinner, 'emit');
+      component.configureManualAlignView();
+      tick(1000);
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
+    }));
   });
 
   describe('ngOnDestroy()', () => {
