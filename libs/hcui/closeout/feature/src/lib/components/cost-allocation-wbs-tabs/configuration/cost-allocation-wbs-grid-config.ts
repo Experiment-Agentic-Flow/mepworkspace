@@ -78,7 +78,7 @@ export class CostAllocationWbsGridConfig {
             templateCssClass: 'theme-btn-text-primary btn-clear-selection',
             text: this.translocoService.translate('closeoutFeature.wbsCostAllocation.clear'),
             isDisabled: computed(() => selectedItemKeys().length === 0),
-            locateInMenu: 'never',
+            location: 'after',
             tooltip: computed(() =>
               selectedItemKeys().length > 0
                 ? this.translocoService.translate('closeoutFeature.wbsCostAllocation.clearValuesTooltip')
@@ -91,7 +91,7 @@ export class CostAllocationWbsGridConfig {
             templateCssClass: 'theme-button-primary-outline-small btn-fill-balance',
             text: this.translocoService.translate('closeoutFeature.wbsCostAllocation.fillBalance'),
             isDisabled: isFillBalanceDisabled,
-            locateInMenu: 'never',
+            location: 'after',
             tooltip: computed(() =>
               isFillBalanceDisabled()
                 ? this.translocoService.translate('closeoutFeature.wbsCostAllocation.fillBalanceTooltipDisabled')
