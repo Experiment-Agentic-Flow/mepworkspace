@@ -274,12 +274,12 @@ describe('BidBreakdownGridConfig', () => {
       expect(Array.isArray(gridOptions.toolbarOptions.items)).toBe(true);
     });
 
-    it('should order items as selectView, viewMenus, downloadBidBreakdown, allocateCost', () => {
+    it('should order items as downloadBidBreakdown, selectView, viewMenus, allocateCost', () => {
       const gridOptions = service.getGridOptions();
 
-      expect(gridOptions.toolbarOptions.items[0].id).toBe('selectView');
-      expect(gridOptions.toolbarOptions.items[1].id).toBe('viewMenus');
-      expect(gridOptions.toolbarOptions.items[2].id).toBe('downloadBidBreakdown');
+      expect(gridOptions.toolbarOptions.items[0].id).toBe('downloadBidBreakdown');
+      expect(gridOptions.toolbarOptions.items[1].id).toBe('selectView');
+      expect(gridOptions.toolbarOptions.items[2].id).toBe('viewMenus');
       expect(gridOptions.toolbarOptions.items[3].id).toBe('allocateCost');
     });
 
