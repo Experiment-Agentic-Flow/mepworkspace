@@ -9,7 +9,7 @@ import { Signal } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { DxTooltipModule } from 'devextreme-angular';
-import { featureScopeFactory } from '../../transloco.scope';
+import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-view-selector',
@@ -46,12 +46,12 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
       .subscribe((views) => {
         this.viewGroups = [
           {
-            headerName: this.translocoService.translate('gridViewsFeature.viewSelector.systemViews'),
+            headerName: this.translocoService.translate('viewSelector.systemViews', {}, featureScopeName),
             childItems: views.filter((view) => view.isDefaultView),
             expanded: true,
           },
           {
-            headerName: this.translocoService.translate('gridViewsFeature.viewSelector.myViews'),
+            headerName: this.translocoService.translate('viewSelector.myViews', {}, featureScopeName),
             childItems: views.filter((view) => !view.isDefaultView).sort((a, b) => a.name.localeCompare(b.name)),
             expanded: true,
           },
