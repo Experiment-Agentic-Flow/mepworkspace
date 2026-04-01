@@ -9,12 +9,15 @@ describe('ProjectWizardTagsComponent', () => {
 	let component: ProjectWizardTagsComponent;
 	let fixture: ComponentFixture<ProjectWizardTagsComponent>;
 	let tagsSubject: BehaviorSubject<string[]>;
-	let tagsFacadeMock: { tags$: BehaviorSubject<string[]>; getTags: jest.Mock };
+	let loadingSubject: BehaviorSubject<boolean>;
+	let tagsFacadeMock: { tags$: BehaviorSubject<string[]>; loading$: BehaviorSubject<boolean>; getTags: jest.Mock };
 
 	beforeEach(async () => {
 		tagsSubject = new BehaviorSubject<string[]>([]);
+		loadingSubject = new BehaviorSubject<boolean>(false);
 		tagsFacadeMock = {
 			tags$: tagsSubject,
+			loading$: loadingSubject,
 			getTags: jest.fn(),
 		};
 

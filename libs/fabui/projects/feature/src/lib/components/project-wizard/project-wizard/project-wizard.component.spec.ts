@@ -12,11 +12,13 @@ describe('ProjectWizardComponent', () => {
 	let component: ProjectWizardComponent;
 	let fixture: ComponentFixture<ProjectWizardComponent>;
 	let createProjectSuccess$: Subject<{ project: Project | null }>;
+	let updateProjectSuccess$: Subject<void>;
 	let projectsFacade: { createProject: jest.Mock; updateProject: jest.Mock };
 	let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
 	beforeEach(async () => {
 		createProjectSuccess$ = new Subject<{ project: Project | null }>();
+		updateProjectSuccess$ = new Subject<void>();
 		queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
 
 		await TestBed.configureTestingModule({
@@ -45,6 +47,7 @@ describe('ProjectWizardComponent', () => {
 						loading$: of(false),
 						error$: of(null),
 						createProjectSuccess$: createProjectSuccess$.asObservable(),
+						updateProjectSuccess$: updateProjectSuccess$.asObservable(),
 						createProject: jest.fn(),
 						updateProject: jest.fn(),
 					},
@@ -128,6 +131,10 @@ describe('ProjectWizardComponent', () => {
 			expect.any(Object),
 			'projects.project-update'
 		);
+		expect(component.currentStepIndex()).toBe(3);
+
+		updateProjectSuccess$.next();
+
 		expect(component.currentStepIndex()).toBe(4);
 	});
 
@@ -166,6 +173,6 @@ describe('ProjectWizardComponent', () => {
 
 		expect(component.isStepDisabled('home')).toBe(true);
 		expect(component.isStepDisabled('integrations')).toBe(true);
-		expect(component.isStepDisabled('basics')).toBe(true);
+		expect(component.isStepDisabled('basics')).toBe(false);
 	});
 });

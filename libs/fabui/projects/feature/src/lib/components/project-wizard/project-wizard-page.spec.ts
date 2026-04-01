@@ -42,6 +42,7 @@ describe('ProjectWizardPageComponent', () => {
 						loading$: of(false),
 						error$: of(null),
 						createProjectSuccess$: of(null),
+						updateProjectSuccess$: of(null),
 						createProject: jest.fn(),
 						updateProject: jest.fn(),
 					},
