@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -82,6 +82,7 @@ export interface BulkEditGridOptions {
   allowColumnReordering?: boolean;
   allowColumnFiltering?: boolean;
   allowColumnSorting?: boolean;
+  columnMinWidth?: number;
   columnAutoWidth?: boolean;
   wordWrapEnabled?: boolean;
   height?: string | number;
@@ -178,6 +179,7 @@ export interface DisplayableEarthFaultDisconnectionTime {
 export interface DisplayableCableNeutral {
   reducedNeutralDisplayName?: string;
   reducedNeutralSizeIdDisplayName?: string;
+  available?: boolean;
 }
 
 export interface DisplayableGroupedCablesSettings {
@@ -221,6 +223,7 @@ export interface ViewCablePatch {
   conduitTrunkingMaterial?: number | null;
   cableLength?: { length?: number | null } | null;
   cableThermalSettings?: { temperature?: number | null } | null;
+  cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -264,4 +267,10 @@ export interface ApplyResponseForMultipleCables {
 
   // Cable IDs that failed to update.
   failedCableIds: string[];
+}
+
+// The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
+export interface BulkEditFilter {
+  include? : any;
+  exclude? : any;
 }

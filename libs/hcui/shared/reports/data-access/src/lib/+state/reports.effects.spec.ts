@@ -17,6 +17,7 @@ describe('ReportsEffects', () => {
   let reportsFacade: ReportsFacade;
   let toastService: MepToastService;
   let translocoService: TranslocoService;
+  let consoleErrorSpy: jest.SpyInstance;
 
   beforeEach(() => {
     reportsService = MockService(ReportsService, {
@@ -50,6 +51,14 @@ describe('ReportsEffects', () => {
   });
 
   describe('getReportEmbedConfig$', () => {
+    beforeEach(() => {
+      consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+    });
+
     it('should dispatch getReportEmbedConfigSuccess when getReportEmbedConfig is successful', (done) => {
       const endpoint = '/quotation/quotationEmbedConfig';
       const action = ReportsActions.getReportEmbedConfig({ endpoint });
@@ -75,8 +84,13 @@ describe('ReportsEffects', () => {
       actions$ = of(action);
 
       jest.spyOn(reportsService, 'getEmbedConfig').mockReturnValue(throwError(() => new Error('error')));
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Failed to create report');
+      const toastSpy = jest.spyOn(toastService, 'error');
+
       effects.getReportEmbedConfig$.subscribe((result) => {
         expect(result).toEqual(output);
+        expect(translocoService.translate).toHaveBeenCalledWith('quotation.createReportFailure');
+        expect(toastSpy).toHaveBeenCalledWith('Failed to create report');
         done();
       });
     });
@@ -85,10 +99,12 @@ describe('ReportsEffects', () => {
   describe('refreshToken$', () => {
     const expiration = new Date();
     beforeEach(() => {
+      consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       expiration.setMinutes(expiration.getMinutes() + 4);
     });
 
     afterEach(() => {
+      consoleErrorSpy.mockRestore();
       jest.clearAllTimers();
       jest.useRealTimers();
     });
