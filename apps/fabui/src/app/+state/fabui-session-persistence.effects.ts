@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   SetToken,
@@ -15,6 +15,8 @@ import { FabuiSessionRestoreService } from '../module-services/fabui-session-res
  */
 @Injectable({ providedIn: 'root' })
 export class FabuiSessionPersistenceEffects {
+  private actions$ = inject(Actions);
+  private sessionRestore = inject(FabuiSessionRestoreService);
   /**
    * Persist session token to sessionStorage when SetToken action is dispatched
    * This allows the token to survive page refresh while remaining secure
@@ -41,9 +43,4 @@ export class FabuiSessionPersistenceEffects {
     ),
     { dispatch: false }
   );
-
-  constructor(
-    private actions$: Actions,
-    private sessionRestore: FabuiSessionRestoreService
-  ) {}
 }
