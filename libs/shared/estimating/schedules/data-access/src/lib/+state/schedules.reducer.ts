@@ -247,12 +247,10 @@ const schedulesReducer = createReducer(
       aiSchedulesCreated: [],
     };
   }),
-  on(SchedulesActions.cancelAllScannedSchedules, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedulesPending.filter((schedule) => !action.itemIds.includes(schedule.id));
-    
+  on(SchedulesActions.cancelAllScannedSchedules, (state) => {
     return {
       ...state,
-      aiSchedulesPending: [...aiSchedulesFiltered],
+      aiSchedulesPending: [],
     };
   })
 );

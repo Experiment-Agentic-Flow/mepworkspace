@@ -749,25 +749,13 @@ describe('AiScheduleReaderComponent ', () => {
     it('should collect pending schedule IDs for the selected drawing and call facade.createAiDesignationCancelled', () => {
       initComponent();
       
-      const mockSchedules = [
-        { id: 'sched-1', drawingId: 'drawing-123' },
-        { id: 'sched-2', drawingId: 'drawing-123' },
-        { id: 'sched-3', drawingId: 'other-drawing' }
-      ] as AISchedule[];
-
-      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(mockSchedules);
-      
       jest.spyOn(schedulesFacade, 'cancelAllScannedSchedules');
       jest.spyOn(component, 'resetReader').mockReturnValue();
       jest.spyOn(component.cancelButtonClicked, 'emit');
 
       component.onCancelButtonClicked(new Event('click'));
-
-      const expectedIds = ['sched-1', 'sched-2', 'sched-3'];
       
-      expect(schedulesFacade.cancelAllScannedSchedules).toHaveBeenCalledWith(
-        expectedIds
-      );
+      expect(schedulesFacade.cancelAllScannedSchedules).toHaveBeenCalled();
       expect(component.resetReader).toHaveBeenCalled();
       expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
     });
