@@ -8,6 +8,8 @@
     "footerMaterial": "Material",
     "priceColumnCaption": "Preis pro Einheit",
     "laborColumnCaption": "Arbeitsleistung pro Einheit",
+    "accessoriesTitle": "Zubehör",
+    "workBreakdownTitle": "Arbeitsstrukturen",
     "parallelRuns": "Parallelläufe",
     "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
   },

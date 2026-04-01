@@ -9,7 +9,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, filter, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -177,8 +177,9 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           width: 200,
-          allowSorting: true,
+          allowSorting: false,
           allowFiltering: true,
+          filterOperations: ['=', '!=', 'contains', 'notcontains'],
         },
       },
       {

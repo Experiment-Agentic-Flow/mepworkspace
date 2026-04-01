@@ -214,6 +214,8 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('summary.grid.quoteRequest'),
       width: 200,
       allowFiltering: true,
+      filterOperations: ['=', '!=', 'contains', 'notcontains'],
+      allowSorting: false,
     });
   }
 

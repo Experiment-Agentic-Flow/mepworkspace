@@ -1,6 +1,8 @@
 import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BID_BREAKDOWN_ROUTE_PATHS } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -53,6 +55,7 @@ describe('BidBreakdownGridComponent', () => {
   let mockExportService: BidBreakdownExportService;
   let mockEstimatesApi: EstimatesApi;
   let mockBidBreakdownFacade: BidBreakdownFacade;
+  let mockRouter: Router;
   let translocoService: TranslocoService;
 
   const mockBidBreakdownData: BidBreakdown[] = [
@@ -83,6 +86,11 @@ describe('BidBreakdownGridComponent', () => {
       selectedBidBreakdownDefinition: signal({ name: 'Test Breakdown' } as BidBreakdownDefinition),
     });
 
+
+    mockRouter = MockService(Router, {
+      navigate: jest.fn(),
+    });
+
     translocoService = MockService(TranslocoService, {
       translate: jest.fn().mockImplementation((key: string) => key),
     });
@@ -103,6 +111,7 @@ describe('BidBreakdownGridComponent', () => {
         { provide: BidBreakdownExportService, useValue: mockExportService },
         { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: BidBreakdownFacade, useValue: mockBidBreakdownFacade },
+        { provide: Router, useValue: mockRouter },
         { provide: TranslocoService, useValue: translocoService },
       ],
     })
@@ -725,6 +734,14 @@ describe('BidBreakdownGridComponent', () => {
         component.ngOnInit();
         expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(component.noDataMessageTemplate);
       });
+    });
+  });
+
+  describe('onGenerateReportClick', () => {
+    it(`should navigate to /${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`, () => {
+      component.onGenerateReportClick();
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith([`/${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`]);
     });
   });
 });

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, signal, viewChild } from '@angular/core';
-import { mepClaims, tidAccessToken, tidIdToken } from '../utils/access';
 import { FormsModule } from '@angular/forms';
+import { mepClaims, tidAccessToken } from '../utils/access';
 import { storedSignal } from '../utils/stored-signal';
-import { patternServiceUrl, patternServiceUrls } from '../utils/studio-env';
+import { deleteServiceRootUrl, deleteServiceRootUrls } from '../utils/studio-env';
 
 @Component({
   selector: 'lcs-customer-data',
@@ -14,16 +14,20 @@ import { patternServiceUrl, patternServiceUrls } from '../utils/studio-env';
       <label>Customer ID: <input type="text" placeholder="Customer ID" [(ngModel)]="customerId" /></label>
 
       <hr />
-      <select [(ngModel)]="patternUrl">
-        @for (url of patternUrls; track url) {
+      <select [(ngModel)]="deleteServiceRootUrl">
+        @for (url of deleteServiceRootUrls; track url) {
           <option [value]="url">{{ url }}</option>
         }
       </select>
-      <button (click)="deletePatternData()" [disabled]="inProgress()">DELETE {{ patternServiceDeleteUrl() }}</button>
+      <button (click)="deleteCustomerData()" [disabled]="inProgress()">DELETE {{ deleteServiceUrl() }}</button>
     </dialog>
   `,
   styles: `
     dialog {
+      select {
+        margin-right: 10px;
+      }
+
       button {
         padding: 10px;
         font-weight: bolder;
@@ -42,16 +46,16 @@ export class CustomerDataComponent {
 
   protected readonly customerId = storedSignal('customerId', '');
 
-  protected readonly patternUrls = patternServiceUrls;
-  protected readonly patternUrl = patternServiceUrl;
-  protected readonly patternServiceDeleteUrl = computed(
-    () => `${this.patternUrl()}/customer-data/${this.customerId()}`
+  protected readonly deleteServiceRootUrls = deleteServiceRootUrls;
+  protected readonly deleteServiceRootUrl = deleteServiceRootUrl;
+  protected readonly deleteServiceUrl = computed(
+    () => `${this.deleteServiceRootUrl()}/customer-data/${this.customerId()}`
   );
 
   protected readonly inProgress = signal(false);
 
-  protected async deletePatternData() {
-    const url = this.patternServiceDeleteUrl();
+  protected async deleteCustomerData() {
+    const url = this.deleteServiceUrl();
     try {
       this.inProgress.set(true);
 

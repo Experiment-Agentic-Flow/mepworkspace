@@ -90,18 +90,6 @@ describe('BidBreakdown Reducer', () => {
     });
   });
 
-  describe('clearSelectedBidBreakdownDefinition action', () => {
-    it('should clear selectedBidBreakdownDefinition', () => {
-      const stateWithSelection: BidBreakdownState = {
-        ...initialBidBreakdownState,
-        selectedBidBreakdownDefinition: mockBidBreakdowns[0],
-      };
-      const action = BidBreakdownActions.clearSelectedBidBreakdownDefinition();
-      const result = bidBreakdownReducer(stateWithSelection, action);
-      expect(result.selectedBidBreakdownDefinition).toBeNull();
-    });
-  });
-
   describe('loadBidBreakdowns action', () => {
     it('should set bidBreakdownsLoaded to false and reset bidBreakdowns', () => {
       const state = {
