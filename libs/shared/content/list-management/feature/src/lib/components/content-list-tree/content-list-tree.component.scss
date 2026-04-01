@@ -78,6 +78,18 @@
   .dx-toolbar-before {
     width: 0%;
 
+    #importDropdownButton {
+      .dx-button-content {
+        font-size: $font-size-14;
+      }
+      .dx-button-mode-outlined {
+        border-color: $col_neutral_gray_10;
+      }
+      .dx-button-text {
+        color: $col_neutral_gray_10;
+      }
+    }
+
     #sanitizedItemsButton.santitized-items-active {
       background-color: $col_blue_pale !important;
     }
