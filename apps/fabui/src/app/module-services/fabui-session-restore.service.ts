@@ -3,6 +3,8 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { BehaviorSubject, Observable } from 'rxjs';
 
 const SESSION_STORAGE_KEY = 'fabui_session_token';
+const SESSION_TOKEN_HANDOFF_STORAGE_KEY = 'fabui_session_token_handoff';
+const SESSION_TOKEN_HANDOFF_TTL_MS = 30000;
 
 export type RestoredSessionValidationStatus = 'not-required' | 'pending' | 'valid' | 'invalid';
 
@@ -79,6 +81,13 @@ export class FabuiSessionRestoreService {
       }
 
       if (!stored) {
+        stored = this.consumeSessionTokenHandoff();
+        if (stored) {
+          sessionStorage.setItem(SESSION_STORAGE_KEY, stored);
+        }
+      }
+
+      if (!stored) {
         this.setRestoredSessionValidationStatus('not-required');
         return null;
       }
@@ -140,5 +149,30 @@ export class FabuiSessionRestoreService {
     const expiresAt = new Date(token.expires);
     const now = new Date();
     return expiresAt <= now;
+  }
+
+  private consumeSessionTokenHandoff(): string | null {
+    try {
+      const rawHandoff = localStorage.getItem(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+      if (!rawHandoff) {
+        return null;
+      }
+
+      localStorage.removeItem(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+
+      const parsed = JSON.parse(rawHandoff) as { token?: string; createdAt?: number };
+      if (!parsed?.token || typeof parsed.createdAt !== 'number') {
+        return null;
+      }
+
+      if (Date.now() - parsed.createdAt > SESSION_TOKEN_HANDOFF_TTL_MS) {
+        return null;
+      }
+
+      return parsed.token;
+    } catch {
+      localStorage.removeItem(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+      return null;
+    }
   }
 }

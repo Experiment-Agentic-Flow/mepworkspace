@@ -2,6 +2,7 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { FabuiSessionRestoreService } from './fabui-session-restore.service';
 
 const SESSION_STORAGE_KEY = 'fabui_session_token';
+const SESSION_TOKEN_HANDOFF_STORAGE_KEY = 'fabui_session_token_handoff';
 
 describe('FabuiSessionRestoreService', () => {
   const setNavigationType = (type: 'navigate' | 'reload') => {
@@ -25,6 +26,7 @@ describe('FabuiSessionRestoreService', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
+    localStorage.clear();
     jest.restoreAllMocks();
     setNavigationType('reload');
     Object.defineProperty(window, 'opener', {
@@ -82,6 +84,46 @@ describe('FabuiSessionRestoreService', () => {
 
     expect(service.restoreSessionToken()).toEqual(token);
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(JSON.stringify(token));
+  });
+
+  it('should restore token from localStorage handoff when opener is unavailable', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    setNavigationType('reload');
+    const handoffPayload = JSON.stringify({ token: JSON.stringify(token), createdAt: Date.now() });
+    jest.spyOn(localStorage, 'getItem').mockImplementation((key: string) => {
+      if (key === SESSION_TOKEN_HANDOFF_STORAGE_KEY) {
+        return handoffPayload;
+      }
+
+      return sessionStorage.getItem(key);
+    });
+    jest.spyOn(localStorage, 'removeItem').mockImplementation(() => undefined);
+
+    const service = new FabuiSessionRestoreService();
+
+    expect(service.restoreSessionToken()).toEqual(token);
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(JSON.stringify(token));
+    expect(localStorage.removeItem).toHaveBeenCalledWith(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+  });
+
+  it('should ignore expired localStorage handoff token', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    setNavigationType('reload');
+    const handoffPayload = JSON.stringify({ token: JSON.stringify(token), createdAt: Date.now() - 60000 });
+    jest.spyOn(localStorage, 'getItem').mockImplementation((key: string) => {
+      if (key === SESSION_TOKEN_HANDOFF_STORAGE_KEY) {
+        return handoffPayload;
+      }
+
+      return sessionStorage.getItem(key);
+    });
+    jest.spyOn(localStorage, 'removeItem').mockImplementation(() => undefined);
+
+    const service = new FabuiSessionRestoreService();
+
+    expect(service.restoreSessionToken()).toBeNull();
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(localStorage.removeItem).toHaveBeenCalledWith(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
   });
 
   it('should return null and clear token when expired', () => {
