@@ -13,13 +13,14 @@ import { USER_SELECTED_VIEW, View } from '@hcworkspace/shared/estimating/grid-vi
 import { Store } from '@ngrx/store';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { GRID_VIEWS_FEATURE_KEY } from './grid-views.reducer';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 @Injectable()
 export class GridViewsEffects {
+  // Must match LC existing DB GroupKey records to retrieve existing views
+  private readonly GRID_VIEWS_SETTINGS_GROUP_SUFFIX = 'mepGridViews';
   private readonly viewSettingsGroupKey$: Observable<string>;
 
   constructor(
@@ -40,7 +41,7 @@ export class GridViewsEffects {
       ]).pipe(
         map(([userId, customerId]) =>
           customerId && userId
-            ? `${customerId}.${this.applicationId}.${userId}.${GRID_VIEWS_FEATURE_KEY}`
+            ? `${customerId}.${this.applicationId}.${userId}.${this.GRID_VIEWS_SETTINGS_GROUP_SUFFIX}`
             : undefined
         ),
         filter(Boolean)
@@ -50,7 +51,7 @@ export class GridViewsEffects {
         withLatestFrom(this.authenticateApi.userId$, this.licenseApi.licenseAccountId$),
         map(([estimateId, userId, customerId]) =>
           customerId && userId && estimateId
-            ? `${customerId}.${this.applicationId}.${userId}.${estimateId}.${GRID_VIEWS_FEATURE_KEY}`
+            ? `${customerId}.${this.applicationId}.${userId}.${estimateId}.${this.GRID_VIEWS_SETTINGS_GROUP_SUFFIX}`
             : undefined
         ),
         filter(Boolean)

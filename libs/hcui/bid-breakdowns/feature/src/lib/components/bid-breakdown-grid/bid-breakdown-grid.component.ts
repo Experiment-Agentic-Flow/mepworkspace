@@ -30,6 +30,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { filter, take } from 'rxjs/operators';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
@@ -168,9 +169,22 @@ export class BidBreakdownGridComponent implements OnInit {
   }
 
   private initGridViews(): void {
-    this.gridViewsApi.setDefaultView(this.gridConfig.getDefaultView());
+    const defaultView = this.gridConfig.getDefaultView();
+    this.gridViewsApi.setDefaultView(defaultView);
     this.gridViewsApi.checkApplicationSettingsGroupExists();
-    this.gridViewsApi.getAllMepGridViews();
+
+    this.gridViewsApi.isApplicationSettingsGroupExists$
+      .pipe(
+        filter((exists): exists is boolean => exists !== undefined),
+        take(1)
+      )
+      .subscribe((exists) => {
+        if (exists) {
+          this.gridViewsApi.getAllMepGridViews();
+        } else {
+          this.gridViewsApi.setSelectedView(defaultView);
+        }
+      });
   }
 
   private applyViewToGrid(view: View, grid: MEPGridComponent): void {
