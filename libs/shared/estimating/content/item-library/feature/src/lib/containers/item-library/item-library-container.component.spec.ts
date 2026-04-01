@@ -97,7 +97,7 @@ describe('ItemLibraryContainerComponent', () => {
           provide: MepToastService,
           useFactory: () => toastService,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -206,14 +206,12 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     [
-      { isUKLicense: false, isImportEnabled: true },
-      { isUKLicense: true, isImportEnabled: false },
-      { isUKLicense: false, isImportEnabled: true },
-      { isUKLicense: true, isImportEnabled: false },
+      { isUKLicense: false, isImportAccubidClassicEnabled: true },
+      { isUKLicense: true, isImportAccubidClassicEnabled: false },
     ].forEach((testData) => {
       it(`should ${
-        testData.isImportEnabled ? '' : 'not'
-      } enable Migrate Legacy Items if ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
+        testData.isImportAccubidClassicEnabled ? '' : 'not'
+      } enable Accubid Classic import if ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
         featureFlagsApi.getFlagStatus = (flag) => {
           return signal(flag === 'TruEst_UKLicense' ? testData.isUKLicense : false);
         };
@@ -224,7 +222,27 @@ describe('ItemLibraryContainerComponent', () => {
 
         const contentListContainer = contentListContainerQuery();
 
-        expect(contentListContainer.options.isImportEnabled).toEqual(testData.isImportEnabled);
+        expect(contentListContainer.options.isImportAccubidClassicEnabled).toEqual(
+          testData.isImportAccubidClassicEnabled
+        );
+      });
+    });
+
+    [{ isImportCsvFileEnabled: true }, { isImportCsvFileEnabled: false }].forEach((testData) => {
+      it(`should ${
+        testData.isImportCsvFileEnabled ? '' : 'not'
+      } enable CSV file import based on TruEst_ImportCsvFile feature flag`, () => {
+        featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(flag === 'TruEst_ImportCsvFile' ? testData.isImportCsvFileEnabled : false);
+        };
+
+        initComponent();
+        component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+        fixture.detectChanges();
+
+        const contentListContainer = contentListContainerQuery();
+
+        expect(contentListContainer.options.isImportCsvFileEnabled).toEqual(testData.isImportCsvFileEnabled);
       });
     });
   });
