@@ -27,6 +27,8 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
 export class GenerateFileWizardComponent {
   private generateFileWizardService = inject(GenerateFileWizardService);
 
+  protected wizardModel = this.generateFileWizardService.wizardModel;
+
   get currentStepIndex() {
     return this.generateFileWizardService.currentStepIndex;
   }

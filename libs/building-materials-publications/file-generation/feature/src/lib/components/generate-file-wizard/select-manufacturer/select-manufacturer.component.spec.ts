@@ -52,13 +52,13 @@ describe('SelectManufacturerComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.selectManufacturer);
+    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.manufacturer);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.select-manufacturer-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.selectManufacturer);
+    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.manufacturer);
   });
 
   it('should request manufacturers on init', () => {
