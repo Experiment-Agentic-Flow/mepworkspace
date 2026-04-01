@@ -180,7 +180,10 @@ export class AssemblyTakeoffEffects {
             );
           }),
           map((response: { id: string }) => {
-            return CoreTakeoffAction.takeoffEditSuccess({ id: response.id });
+            return CoreTakeoffAction.takeoffEditSuccess({
+              id: response.id,
+              description: coreTakeoff.description,
+            });
           }),
           catchError((error) => {
             if (error.status !== 409) {
