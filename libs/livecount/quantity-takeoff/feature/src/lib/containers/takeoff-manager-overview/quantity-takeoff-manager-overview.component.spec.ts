@@ -1,6 +1,6 @@
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ManageViewComponent } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -13,6 +13,16 @@ import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-over
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
+
+@Component({
+  selector: 'mep-manage-view',
+  template: '',
+})
+class MockManageViewWithGroupInfoComponent {
+  @Input() gridState: unknown;
+  @Input() groupInfo: string[];
+  @Input() inactiveColumnsInfo: string[];
+}
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -61,7 +71,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         TakeoffManagerOverviewComponent,
         MockComponent(MEPGridComponent),
         MockComponent(TakeoffItemGridComponent),
-        MockComponent(ManageViewComponent),
+        MockManageViewWithGroupInfoComponent,
       ],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },

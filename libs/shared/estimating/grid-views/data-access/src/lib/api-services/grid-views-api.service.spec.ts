@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { GridViewsApiService } from './grid-views-api.service';
 import { GridViewsFacade } from '../+state/grid-views.facade';
 import { of } from 'rxjs';
@@ -7,6 +8,7 @@ import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 describe('GridViewsApiService', () => {
   let service: GridViewsApiService;
   let gridViewsFacadeMock: jest.Mocked<GridViewsFacade>;
+  let isGridEditedSignal = signal(false);
   const mockView: View = {
     id: 'test-view-id',
     name: 'Test View',
@@ -15,6 +17,8 @@ describe('GridViewsApiService', () => {
   };
 
   beforeEach(() => {
+    isGridEditedSignal = signal(false);
+
     gridViewsFacadeMock = {
       isApplicationSettingsGroupExists$: of(true),
       setDefaultView: jest.fn(),
@@ -27,6 +31,8 @@ describe('GridViewsApiService', () => {
       checkApplicationSettingsGroupExists: jest.fn(),
       isGridViewUpdated$: of(false),
       selectedView$: of(mockView),
+      setGridEdited: jest.fn((isEdited: boolean) => isGridEditedSignal.set(isEdited)),
+      isGridEdited: isGridEditedSignal,
     } as unknown as jest.Mocked<GridViewsFacade>;
 
     TestBed.configureTestingModule({
@@ -181,6 +187,21 @@ describe('GridViewsApiService', () => {
 
       expect(gridViewsFacadeMock.loadSelectedViewGridConfig).toHaveBeenCalledTimes(1);
       expect(result).toEqual(mockGridConfig);
+    });
+  });
+
+  describe('grid edited state', () => {
+    it('should expose isGridEdited signal from facade', () => {
+      expect(service.isGridEdited()).toBe(false);
+      isGridEditedSignal.set(true);
+      expect(service.isGridEdited()).toBe(true);
+    });
+
+    it('should call setGridEdited on facade', () => {
+      service.setGridEdited(true);
+
+      expect(gridViewsFacadeMock.setGridEdited).toHaveBeenCalledWith(true);
+      expect(service.isGridEdited()).toBe(true);
     });
   });
 });

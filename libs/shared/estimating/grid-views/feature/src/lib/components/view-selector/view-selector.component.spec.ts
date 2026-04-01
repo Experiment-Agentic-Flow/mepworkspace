@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { ViewSelectorComponent } from './view-selector.component';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
@@ -12,20 +12,18 @@ describe('ViewSelectorComponent', () => {
   let component: ViewSelectorComponent;
   let fixture: ComponentFixture<ViewSelectorComponent>;
   let gridViewsFacade: GridViewsFacade;
-  let stateService: StateService;
+  let isGridEditedSignal: WritableSignal<boolean>;
 
   beforeEach(async () => {
+    isGridEditedSignal = signal(false);
+
     gridViewsFacade = MockService(GridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
+      setGridEdited: (isEdited: boolean) => isGridEditedSignal.set(isEdited),
+      isGridEdited: isGridEditedSignal,
     });
     spyOnAllFunctions(gridViewsFacade);
-
-    stateService = MockService(StateService, {
-      isGridEdited$: EMPTY,
-      setGridEdited: () => {},
-    });
-    spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -40,7 +38,6 @@ describe('ViewSelectorComponent', () => {
       ],
       providers: [
         { provide: GridViewsFacade, useValue: gridViewsFacade },
-        { provide: StateService, useValue: stateService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -113,15 +110,12 @@ describe('ViewSelectorComponent', () => {
     expect(component.selectedView).toEqual(view);
   });
 
-  it('should return isGridEdited$ from state', (done) => {
-    stateService.isGridEdited$ = of(true);
+  it('should expose isGridEdited signal from facade', () => {
+    isGridEditedSignal.set(true);
 
     createComponent();
 
-    component.isGridEdited$.subscribe((isGridEdited) => {
-      expect(isGridEdited).toBe(true);
-      done();
-    });
+    expect(component.isGridEdited()).toBe(true);
   });
 
   it('should set selected view and set grid edited to false when the view is changed', () => {
@@ -136,7 +130,7 @@ describe('ViewSelectorComponent', () => {
     component.viewSelectionChange(view);
 
     expect(gridViewsFacade.setSelectedView).toHaveBeenCalledWith(view);
-    expect(stateService.setGridEdited).toHaveBeenCalledWith(false);
+    expect(gridViewsFacade.setGridEdited).toHaveBeenCalledWith(false);
   });
 
   it('should toggle view group', () => {
