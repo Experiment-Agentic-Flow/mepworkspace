@@ -153,7 +153,7 @@ export class BidBreakdownGridComponent implements OnInit {
     if (selectedView && !selectedView.isDefaultView && this.currentGridState() != null) {
       this.gridViewsApi.updateMepGridView(selectedView.id, 'Value', {
         gridConfig: this.currentGridState(),
-        hiddenColumnsInfo: selectedView.inactiveColumnsInfo ?? [],
+        inactiveColumnsInfo: selectedView.inactiveColumnsInfo ?? [],
       });
     }
   }
