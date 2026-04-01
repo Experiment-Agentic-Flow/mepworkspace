@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
@@ -28,10 +38,15 @@ export class SelectPublicationTypeComponent implements OnInit {
     name: `${PUBLICATION_TYPE_SHORT_NAME.electricalDistributor} + ${PUBLICATION_TYPE_SHORT_NAME.electricalSupplies}`,
   };
 
-  protected title = FILE_GENERATION_WIZARD_STEPS.selectPublicationType;
+  protected title = FILE_GENERATION_WIZARD_STEPS.publicationTypes;
   readonly publicationTypes = signal<PublicationType[]>([]);
+  readonly selectedValue = input<PublicationType[]>();
   readonly publicationTypeSelected = output<PublicationType[]>();
   readonly loading = signal(false);
+
+  readonly fomattedSelectedValue = computed<PublicationType | null>(() =>
+    this.selectedValue()?.length === 2 ? this.customPublicationType : this.selectedValue()?.[0]
+  );
 
   ngOnInit(): void {
     this.loading.set(true);
@@ -45,6 +60,14 @@ export class SelectPublicationTypeComponent implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  isSelected(publicationType: PublicationType): boolean {
+    if (!this.selectedValue()) {
+      return false;
+    }
+
+    return publicationType.publicationKey === this.fomattedSelectedValue()?.publicationKey;
   }
 
   buildRadioButtonLabel(publicationType: PublicationType): string {

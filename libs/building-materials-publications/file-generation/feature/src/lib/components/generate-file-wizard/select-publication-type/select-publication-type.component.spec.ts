@@ -56,13 +56,13 @@ describe('SelectPublicationTypeComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.selectPublicationType);
+    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.publicationTypes);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.select-publication-type-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.selectPublicationType);
+    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.publicationTypes);
   });
 
   it('should request publication types on init', () => {
@@ -112,5 +112,33 @@ describe('SelectPublicationTypeComponent', () => {
     component.publicationTypeChanged(customPublicationType);
 
     expect(emitSpy).toHaveBeenCalledWith([edType, esType]);
+  });
+
+  it('fomattedSelectedValue should return customPublicationType when selectedValue input has 2 items', () => {
+    fixture.componentRef.setInput('selectedValue', [edType, esType]);
+    fixture.detectChanges();
+
+    expect(component.fomattedSelectedValue()).toEqual(customPublicationType);
+  });
+
+  it('isSelected should return false when selectedValue input is not set', () => {
+    fixture.componentRef.setInput('selectedValue', undefined);
+    fixture.detectChanges();
+
+    expect(component.isSelected(edType)).toBe(false);
+  });
+
+  it('isSelected should return true when publication type matches selectedValue input', () => {
+    fixture.componentRef.setInput('selectedValue', [edType]);
+    fixture.detectChanges();
+
+    expect(component.isSelected(edType)).toBe(true);
+  });
+
+  it('isSelected should return false when publication type does not match selectedValue input', () => {
+    fixture.componentRef.setInput('selectedValue', [edType]);
+    fixture.detectChanges();
+
+    expect(component.isSelected(esType)).toBe(false);
   });
 });

@@ -9,6 +9,7 @@
             name="publication-types-radio-group"
             [aria-label]="`${publicationType.name} radio button`"
             [label]="buildRadioButtonLabel(publicationType)"
+            [value]="isSelected(publicationType)"
             (inputChange)="publicationTypeChanged(publicationType)"
           ></modus-wc-radio>
         }

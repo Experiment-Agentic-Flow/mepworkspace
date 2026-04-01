@@ -57,6 +57,25 @@ describe('GenerateFileWizardService', () => {
     expect(service.isNextButtonDisabled()).toBe(true);
   });
 
+  it('should expose wizardModel as a readonly signal with initial null values', () => {
+    const model = service.wizardModel();
+
+    expect(model.publicationTypes).toBeNull();
+    expect(model.manufacturer).toBeNull();
+  });
+
+  it('should update wizard model when publication types are changed', () => {
+    service.updatePublicationTypes(mockPublicationTypes);
+
+    expect(service.wizardModel().publicationTypes).toEqual(mockPublicationTypes);
+  });
+
+  it('should update wizard model when manufacturer is changed', () => {
+    service.updateManufacturer(mockManufacturer);
+
+    expect(service.wizardModel().manufacturer).toEqual(mockManufacturer);
+  });
+
   it('should enable next on step 0 when publication types are selected', () => {
     service.updatePublicationTypes(mockPublicationTypes);
 
@@ -94,7 +113,7 @@ describe('GenerateFileWizardService', () => {
     expect(service.isNextButtonDisabled()).toBe(true);
   });
 
-  it('should go to previous step and reactivate prior step', () => {
+  it('should go to previous step, reactivate prior step and reset wizard model for step', () => {
     service.updatePublicationTypes(mockPublicationTypes);
     service.goToNextStep();
 
@@ -103,6 +122,8 @@ describe('GenerateFileWizardService', () => {
     expect(service.currentStepIndex).toBe(0);
     expect(service.stepperConfig[0].customClass).toBe('active');
     expect(service.stepperConfig[1].customClass).toBeUndefined();
+    expect(service.wizardModel().publicationTypes).toBeNull();
+    expect(service.isNextButtonDisabled()).toBe(true);
   });
 
   it('should not go below first step', () => {

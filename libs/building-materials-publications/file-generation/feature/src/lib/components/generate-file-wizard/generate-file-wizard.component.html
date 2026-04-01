@@ -49,6 +49,7 @@
       <dxi-item>
         <div *dxTemplate>
           <mep-select-publication-type
+            [selectedValue]="wizardModel().publicationTypes"
             (publicationTypeSelected)="handlePublicationTypeSelected($event)"
           ></mep-select-publication-type>
         </div>
@@ -57,6 +58,7 @@
       <dxi-item>
         <div *dxTemplate>
           <mep-select-manufacturer
+            [selectedValue]="wizardModel().manufacturer"
             (manufacturerSelected)="handleManufacturerSelected($event)"
           ></mep-select-manufacturer>
         </div>

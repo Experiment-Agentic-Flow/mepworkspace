@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
@@ -28,8 +28,9 @@ export class SelectManufacturerComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
-  protected title = FILE_GENERATION_WIZARD_STEPS.selectManufacturer;
+  protected title = FILE_GENERATION_WIZARD_STEPS.manufacturer;
   readonly manufacturers = signal<Manufacturer[]>(null);
+  readonly selectedValue = input<Manufacturer>(null);
   readonly manufacturerSelected = output<Manufacturer>();
   readonly loading = signal(false);
 

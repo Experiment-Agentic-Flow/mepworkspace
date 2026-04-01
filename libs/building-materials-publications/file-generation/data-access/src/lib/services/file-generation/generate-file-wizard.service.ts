@@ -1,6 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
+  FILE_GENERATION_WIZARD_STEPS,
   GenerateFileWizardModel,
   INITIAL_STEPPER_CONFIG,
   Manufacturer,
@@ -16,7 +17,8 @@ export class GenerateFileWizardService {
 
   private _currentStepIndex: number = 0;
   private _stepperConfig: IStepperItem[] = this.createInitialStepperConfig();
-  private wizardModel: GenerateFileWizardModel = this.createInitialWizardModel();
+  private _wizardModel = signal<GenerateFileWizardModel>(this.createInitialWizardModel());
+  private wizardStepsKeys = Object.keys(FILE_GENERATION_WIZARD_STEPS);
 
   get stepperConfig(): IStepperItem[] {
     return this._stepperConfig.map((step) => ({ ...step }));
@@ -26,12 +28,16 @@ export class GenerateFileWizardService {
     return this._currentStepIndex;
   }
 
+  get wizardModel() {
+    return this._wizardModel.asReadonly();
+  }
+
   updatePublicationTypes(publicationTypes: PublicationType[]): void {
-    this.wizardModel.publicationTypes = publicationTypes;
+    this._wizardModel.update((model) => ({ ...model, publicationTypes }));
   }
 
   updateManufacturer(manufacturer: Manufacturer): void {
-    this.wizardModel.manufacturer = manufacturer;
+    this._wizardModel.update((model) => ({ ...model, manufacturer }));
   }
 
   goToNextStep(): void {
@@ -50,7 +56,9 @@ export class GenerateFileWizardService {
     if (this._currentStepIndex > 0) {
       this.markStepAsCompleted(this._currentStepIndex, false);
       this.markStepAsActive(this._currentStepIndex, false);
+      this.resetStepModel(this._currentStepIndex);
       this._currentStepIndex--;
+      this.resetStepModel(this._currentStepIndex);
       this.markStepAsCompleted(this._currentStepIndex, false);
       this.markStepAsActive(this._currentStepIndex, true);
     }
@@ -62,15 +70,7 @@ export class GenerateFileWizardService {
   }
 
   isNextButtonDisabled(): boolean {
-    if (this._currentStepIndex === 0) {
-      return !this.wizardModel.publicationTypes?.length;
-    }
-
-    if (this._currentStepIndex === 1) {
-      return !this.wizardModel.manufacturer;
-    }
-
-    return true;
+    return !this._wizardModel()[this.wizardStepsKeys[this._currentStepIndex]];
   }
 
   private markStepAsCompleted(stepIndex: number, completed: boolean): void {
@@ -89,10 +89,14 @@ export class GenerateFileWizardService {
     }
   }
 
+  private resetStepModel(stepIndex: number): void {
+    this._wizardModel.update((model) => ({ ...model, [this.wizardStepsKeys[stepIndex]]: null }));
+  }
+
   private resetWizardState(): void {
     this._currentStepIndex = 0;
     this._stepperConfig = this.createInitialStepperConfig();
-    this.wizardModel = this.createInitialWizardModel();
+    this._wizardModel.set(this.createInitialWizardModel());
   }
 
   private createInitialStepperConfig(): IStepperItem[] {

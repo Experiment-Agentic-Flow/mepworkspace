@@ -13,6 +13,7 @@
           [columnAutoWidth]="true"
           [showBorders]="true"
           [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+          [selectedRowKeys]="[selectedValue()?.id]"
           (onSelectionChanged)="manufacturerChanged($event)"
         >
           <dxo-scrolling mode="virtual"></dxo-scrolling>
