@@ -87,6 +87,23 @@
   @media (max-width: 768px) {
     flex-direction: column;
   }
+
+
+  &.photo-grid {
+    position: relative;
+    & .photo-action-group {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      padding: 0.5rem;
+      & .wizard-step-form__field {
+        display: flex;
+        flex-direction: row;
+        gap: 0.5rem;
+        justify-content: flex-end;
+      }
+    }
+  }
 }
 
 /*
@@ -140,6 +157,7 @@
   width: 100%;
   height: 9rem;
   margin: 0;
+  padding: 1px;
   text-align: center;
   display: flex;
   align-items: center;
@@ -149,7 +167,6 @@
   border-radius: var(--fab-radius-lg);
   background-color: var(--fab-color-surface-primary);
   transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
-
 }
 
 .wizard-step-form__photo-preview:hover {

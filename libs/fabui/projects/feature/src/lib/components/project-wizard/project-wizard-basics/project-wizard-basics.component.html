@@ -2,7 +2,7 @@
   <div class="wizard-step-form__col1">
     <fieldset class="wizard-step-form__fieldset">
       <legend class="wizard-step-form__legend">Project Photo</legend>
-      <div class="wizard-step-form__grid">
+      <div class="wizard-step-form__grid photo-grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('projectPhoto') }}</span>
@@ -26,17 +26,19 @@
             </div>
           </label>
         </div>
-        <div class="wizard-step-form__field-group">
+        @if (form.get('projectPhoto')?.value) {
+        <div class="wizard-step-form__field-group photo-action-group">
           <div class="wizard-step-form__field">
             <button
               type="button"
-              class="modus-wc-btn modus-wc-btn-tertiary modus-wc-btn-xs modus-wc-btn-filled"
+              class="modus-wc-btn modus-wc-btn-xs modus-wc-btn-filled"
               (click)="onPhotoDeleteClick($event)"
             >
-              <span class="">Delete</span>
+              <span class="">Remove</span>
             </button>
           </div>
         </div>
+        }
       </div>
     </fieldset>
     <fieldset class="wizard-step-form__fieldset">
