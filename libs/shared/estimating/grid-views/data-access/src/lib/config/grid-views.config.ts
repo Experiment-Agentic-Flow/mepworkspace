@@ -1,6 +1,11 @@
 import { InjectionToken } from '@angular/core';
 
-export type GridViewsSaveScope = 'estimate' | 'user';
+export const GRID_VIEWS_SAVE_SCOPE = {
+  USER: 'user',
+  ESTIMATE: 'estimate',
+} as const;
+
+export type GridViewsSaveScope = (typeof GRID_VIEWS_SAVE_SCOPE)[keyof typeof GRID_VIEWS_SAVE_SCOPE];
 
 export interface GridViewsConfig {
   saveScope: GridViewsSaveScope;
@@ -8,5 +13,5 @@ export interface GridViewsConfig {
 
 export const GRID_VIEWS_CONFIG = new InjectionToken<GridViewsConfig>('GridViewsConfig', {
   providedIn: 'root',
-  factory: () => ({ saveScope: 'estimate' }),
+  factory: () => ({ saveScope: GRID_VIEWS_SAVE_SCOPE.ESTIMATE }),
 });

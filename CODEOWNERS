@@ -113,7 +113,6 @@ libs/hcui/wbs/                                      @@Quantum
 libs/livecount/                                     @@PinkPanther @@BlackPanthers @@Phoenix
 libs/livecount/connect-viewer/                      @@BlackPanthers
 libs/livecount/jobs/                                @@PinkPanther
-libs/livecount/mep-grid-views/                      @@BlackPanthers
 libs/livecount/message/                             @@PinkPanther
 libs/livecount/models/                              @@BlackPanthers
 libs/livecount/projects/                            @@PinkPanther
@@ -138,9 +137,10 @@ libs/shared/estimating/autorename/                  @@Willow
 libs/shared/estimating/custom-assemblies/           @@Beethoven
 libs/shared/estimating/drawing-compare/             @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
+libs/shared/estimating/grid-views/                  @@BlackPanthers
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
-libs/shared/estimating/user-company-settings/  @@PinkPanther
+libs/shared/estimating/user-company-settings/       @@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
 libs/shared/estimating/measurements/                @@PinkPanther

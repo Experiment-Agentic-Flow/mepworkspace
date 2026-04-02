@@ -32,8 +32,8 @@
   .ng-select .ng-dropdown-panel {
     width: 292px;
     border-radius: 2px;
-    border: 1px solid var(--neutral-gray-2, #b7b9c3);
-    background: var(--neutral-white, #fff);
+    border: 1px solid var(--neutral-gray-2, $col_neutral_gray_2);
+    background: var(--neutral-white, $col_neutral_white);
     box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.3);
 
     .dropdown-menu[aria-labelledby='downloadBidBreakdownButton'] {
