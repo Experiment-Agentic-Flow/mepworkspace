@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, UrlTree, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, Subject, of } from 'rxjs';
@@ -15,6 +15,8 @@ describe('ProjectWizardComponent', () => {
 	let updateProjectSuccess$: Subject<void>;
 	let projectsFacade: { createProject: jest.Mock; updateProject: jest.Mock };
 	let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+	let router: Router;
+	let activatedRoute: ActivatedRoute;
 
 	beforeEach(async () => {
 		createProjectSuccess$ = new Subject<{ project: Project | null }>();
@@ -63,6 +65,8 @@ describe('ProjectWizardComponent', () => {
 		fixture = TestBed.createComponent(ProjectWizardComponent);
 		component = fixture.componentInstance;
 		projectsFacade = TestBed.inject(ProjectsFacade) as { createProject: jest.Mock; updateProject: jest.Mock };
+		router = TestBed.inject(Router);
+		activatedRoute = TestBed.inject(ActivatedRoute);
 		fixture.detectChanges();
 	});
 
@@ -174,5 +178,144 @@ describe('ProjectWizardComponent', () => {
 		expect(component.isStepDisabled('home')).toBe(true);
 		expect(component.isStepDisabled('integrations')).toBe(true);
 		expect(component.isStepDisabled('basics')).toBe(false);
+	});
+
+	it('should update draft when step value changes', () => {
+		const before = component.draft();
+
+		component.onStepValueChange('basics', null as unknown as Partial<Project>);
+		component.onStepValueChange('basics', { name: 'Project X' } as Partial<Project>);
+
+		expect(component.draft()).toEqual({ ...before, name: 'Project X' });
+	});
+
+	it('should ignore step validity changes when step is skipped', () => {
+		component.skipIntegrations.set(true);
+		const before = component.stepValidity();
+
+		component.onStepValidityChange('integrations', true);
+
+		expect(component.stepValidity()).toEqual(before);
+	});
+
+	it('should move back to home when home becomes invalid', () => {
+		component.currentStepIndex.set(2);
+		component.stepValidity.update((state) => ({ ...state, home: true }));
+
+		component.onStepValidityChange('home', false);
+
+		expect(component.currentStepIndex()).toBe(0);
+		expect(component.furthestEnabledIndex()).toBe(0);
+	});
+
+	it('should not advance when loading', () => {
+		component.loading.set(true);
+		component.stepValidity.update((state) => ({ ...state, basics: true }));
+		component.currentStepIndex.set(2);
+
+		component.next();
+
+		expect(component.currentStepIndex()).toBe(2);
+	});
+
+	it('should keep step when next index is unavailable', () => {
+		component.stepValidity.set({
+			home: true,
+			integrations: true,
+			basics: true,
+			tags: true,
+			location: true,
+		});
+		component.currentStepIndex.set(4);
+
+		component.next();
+
+		expect(component.currentStepIndex()).toBe(4);
+	});
+
+	it('should move to previous step when available', () => {
+		component.currentStepIndex.set(2);
+
+		component.previous();
+
+		expect(component.currentStepIndex()).toBe(1);
+	});
+
+	it('should stay on current step when there is no previous step', () => {
+		component.currentStepIndex.set(0);
+
+		component.previous();
+
+		expect(component.currentStepIndex()).toBe(0);
+	});
+
+	it('should submit update and set redirect when project is created and can submit', () => {
+		createProjectSuccess$.next({ project: { id: '1', tags: [] } as Project });
+		component.stepValidity.set({
+			home: true,
+			integrations: true,
+			basics: true,
+			tags: true,
+			location: true,
+		});
+		component.draft.update((current) => ({ ...current, id: '1' }));
+
+		component.submit();
+
+		expect(component.pendingRedirectAfterUpdate()).toBe(true);
+		expect(projectsFacade.updateProject).toHaveBeenCalledWith(
+			'1',
+			expect.any(Object),
+			'projects.project-update'
+		);
+	});
+
+	it('should confirm cancel and navigate with fallback array', () => {
+		const navigateSpy = jest.spyOn(router, 'navigate');
+		component.returnUrl.set(null);
+		component.cancelWizard();
+
+		component.confirmCancel();
+
+		expect(navigateSpy).toHaveBeenCalledWith(['/projects']);
+	});
+
+	it('should confirm cancel and navigate by url when returnUrl is set', () => {
+		const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl');
+		component.returnUrl.set('/projects/123');
+		component.cancelWizard();
+
+		component.confirmCancel();
+
+		expect(navigateByUrlSpy).toHaveBeenCalledWith(expect.any(UrlTree));
+	});
+
+	it('should apply step from query params when valid', () => {
+		queryParamMap$.next(convertToParamMap({ step: 'tags' }));
+
+		expect(component.currentStepIndex()).toBe(3);
+		expect(component.furthestEnabledIndex()).toBe(3);
+	});
+
+	it('should ignore invalid or skipped step params', () => {
+		component.skipIntegrations.set(true);
+		component.currentStepIndex.set(0);
+		queryParamMap$.next(convertToParamMap({ step: 'integrations' }));
+		queryParamMap$.next(convertToParamMap({ step: 'unknown' }));
+
+		expect(component.currentStepIndex()).toBe(0);
+	});
+
+	it('should update step query params only when different', () => {
+		const navigateSpy = jest.spyOn(router, 'navigate');
+		(activatedRoute.snapshot as { queryParamMap: ReturnType<typeof convertToParamMap> }).queryParamMap =
+			convertToParamMap({ step: 'home' });
+
+		(component as unknown as { updateStepQueryParam: (stepId: 'home') => void }).updateStepQueryParam('home');
+		(component as unknown as { updateStepQueryParam: (stepId: 'tags') => void }).updateStepQueryParam('tags');
+
+		expect(navigateSpy).toHaveBeenCalledWith([], expect.objectContaining({
+			queryParams: { step: 'tags' },
+		}));
 	});
 });
