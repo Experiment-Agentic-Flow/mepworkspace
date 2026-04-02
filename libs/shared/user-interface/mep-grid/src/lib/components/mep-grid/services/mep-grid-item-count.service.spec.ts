@@ -70,6 +70,32 @@ describe('MepGridItemCountService', () => {
     subscription.unsubscribe();
   });
 
+  it('should subscribe to DataSource store loaded event and emit data count if it contains array', () => {
+    let loadedHandler: (result?: { totalCount?: number }) => void = () => undefined;
+    const storeMock = {
+      on: jest.fn().mockImplementation((eventName, eventCallback) => {
+        if (eventName === 'loaded') {
+          loadedHandler = eventCallback;
+        }
+      }),
+    };
+    const dataSource = new DataSource([]);
+    jest.spyOn(dataSource, 'store').mockReturnValue(storeMock as any);
+
+    let latestCount = -1;
+    const subscription = service.totalCount$.subscribe((count) => {
+      latestCount = count;
+    });
+
+    service.attach(dataSource);
+    loadedHandler([{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }] as any);
+
+    expect(storeMock.on).toHaveBeenCalledWith('loaded', expect.any(Function));
+    expect(latestCount).toBe(4);
+
+    subscription.unsubscribe();
+  });
+
   it('should subscribe to CustomStore loaded event and emit totalCount', () => {
     let loadedHandler: (result?: { totalCount?: number }) => void = () => undefined;
     const customStore = new CustomStore({
