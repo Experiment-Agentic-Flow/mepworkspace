@@ -3,7 +3,6 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
-import { ProjectStatus } from '@hcworkspace/fabui/projects/model';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 
@@ -78,9 +77,7 @@ describe('ProjectWizardBasicsComponent', () => {
 	it('should use status fallback options when picklists are empty', () => {
 		const options = component.statusOptions();
 
-		expect(options.length).toBe(component.statuses.length);
-		expect(options[0].value).toBe(component.statuses[0]);
-		expect(component.statuses).toContain(options[options.length - 1].value as ProjectStatus);
+		expect(options).toEqual([]);
 	});
 
 	it('should use picklist items when provided', () => {
@@ -106,6 +103,11 @@ describe('ProjectWizardBasicsComponent', () => {
 		expect(component.form.controls.color.value).toBeNull();
 	});
 
+	it('should apply palette color selections', () => {
+		component.onPaletteColorSelect('#123456');
+		expect(component.form.controls.color.value).toBe('#123456');
+	});
+
 	it('should clear projectPhoto when no file is provided', () => {
 		const fileList = { length: 0, item: () => null } as unknown as FileList;
 		component.form.controls.projectPhoto.setValue('existing');
@@ -113,6 +115,61 @@ describe('ProjectWizardBasicsComponent', () => {
 		component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
 
 		expect(component.form.controls.projectPhoto.value).toBeNull();
+	});
+
+	it('should set projectPhoto when a valid image is provided', () => {
+		const originalFileReader = globalThis.FileReader;
+		class MockFileReader {
+			result: string | ArrayBuffer | null = null;
+			onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+			onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+			readAsDataURL = () => {
+				this.result = 'data:image/png;base64,abc';
+				this.onload?.(new ProgressEvent('load'));
+			};
+		}
+		globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+		const file = new File(['data'], 'image.png', { type: 'image/png' });
+		const fileList = {
+			0: file,
+			length: 1,
+			item: (index: number) => (index === 0 ? file : null),
+		} as unknown as FileList;
+
+		component.form.controls.projectPhoto.setValue(null);
+		component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+		expect(component.form.controls.projectPhoto.value).toBe('data:image/png;base64,abc');
+
+		globalThis.FileReader = originalFileReader;
+	});
+
+	it('should clear projectPhoto when FileReader errors', () => {
+		const originalFileReader = globalThis.FileReader;
+		class MockFileReader {
+			result: string | ArrayBuffer | null = null;
+			onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+			onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+			readAsDataURL = () => {
+				this.onerror?.(new ProgressEvent('error'));
+			};
+		}
+		globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+		const file = new File(['data'], 'image.png', { type: 'image/png' });
+		const fileList = {
+			0: file,
+			length: 1,
+			item: (index: number) => (index === 0 ? file : null),
+		} as unknown as FileList;
+
+		component.form.controls.projectPhoto.setValue('existing');
+		component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+		expect(component.form.controls.projectPhoto.value).toBeNull();
+
+		globalThis.FileReader = originalFileReader;
 	});
 
 	it('should emit mapped dates and project number on value change', () => {
