@@ -17,7 +17,7 @@ import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
-import { GRID_VIEWS_CONFIG } from '../config/grid-views.config';
+import { GRID_VIEWS_CONFIG, GRID_VIEWS_SAVE_SCOPE, GridViewsSaveScope } from '../config/grid-views.config';
 import { USER_SELECTED_VIEW } from '@hcworkspace/shared/estimating/grid-views/model';
 
 describe('GridViewsEffects', () => {
@@ -42,7 +42,7 @@ describe('GridViewsEffects', () => {
     select: storeSelectSpy,
   });
 
-  const setup = (saveScope: 'estimate' | 'user' = 'estimate') => {
+  const setup = (saveScope: GridViewsSaveScope = GRID_VIEWS_SAVE_SCOPE.ESTIMATE) => {
     TestBed.resetTestingModule();
     actionsSubject = new ReplaySubject<any>(1);
     actions$ = actionsSubject.asObservable();
@@ -441,6 +441,56 @@ describe('GridViewsEffects', () => {
       await firstValueFrom(effects.checkAppSettingsGroupExists$);
 
       expect(existsSpy).toHaveBeenCalledWith(userScopeGroupKey);
+    });
+
+    it('should filter out undefined group key while estimate context is incomplete', async () => {
+      const existsSpy = jest
+        .spyOn(applicationSettingsGroupService, 'isApplicationSettingsGroupExists')
+        .mockReturnValue(of(true));
+
+      let emitted = false;
+      const sub = effects.checkAppSettingsGroupExists$.subscribe(() => {
+        emitted = true;
+      });
+
+      actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
+
+      // userId is undefined → withLatestFrom emits [estimateId, undefined, customerId]
+      // → map returns undefined (falsy branch) → filter(Boolean) drops it
+      mockAuthenticateApi.userId$.next(undefined as unknown as string);
+      mockLicenseApi.licenseAccountId$.next(customerId);
+      mockEstimateApi.selectedEstimateId$.next(estimateId);
+
+      await Promise.resolve();
+      expect(existsSpy).not.toHaveBeenCalled();
+      expect(emitted).toBe(false);
+
+      sub.unsubscribe();
+    });
+
+    it('should filter out undefined group key while user context is incomplete', async () => {
+      setup('user');
+      const existsSpy = jest
+        .spyOn(applicationSettingsGroupService, 'isApplicationSettingsGroupExists')
+        .mockReturnValue(of(true));
+
+      let emitted = false;
+      const sub = effects.checkAppSettingsGroupExists$.subscribe(() => {
+        emitted = true;
+      });
+
+      actionsSubject.next(GridViewsActions.checkAppSettingsGroupExists());
+
+      // userId is undefined → combineLatest emits [undefined, customerId]
+      // → map returns undefined (falsy branch) → filter(Boolean) drops it
+      mockAuthenticateApi.userId$.next(undefined as unknown as string);
+      mockLicenseApi.licenseAccountId$.next(customerId);
+
+      await Promise.resolve();
+      expect(existsSpy).not.toHaveBeenCalled();
+      expect(emitted).toBe(false);
+
+      sub.unsubscribe();
     });
   });
 });

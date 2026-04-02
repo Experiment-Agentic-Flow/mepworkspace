@@ -2,7 +2,7 @@ import { Inject, Injectable, Optional } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { combineLatest, EMPTY, Observable, of } from 'rxjs';
 import { switchMap, catchError, filter, withLatestFrom, map, mergeMap, take } from 'rxjs/operators';
-import { GRID_VIEWS_CONFIG, GridViewsConfig } from '../config/grid-views.config';
+import { GRID_VIEWS_CONFIG, GRID_VIEWS_SAVE_SCOPE, GridViewsConfig } from '../config/grid-views.config';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
 import {
@@ -34,29 +34,7 @@ export class GridViewsEffects {
     private readonly store: Store,
     @Inject(GRID_VIEWS_CONFIG) private readonly config: GridViewsConfig
   ) {
-    if (this.config.saveScope === 'user') {
-      this.viewSettingsGroupKey$ = combineLatest([
-        this.authenticateApi.userId$,
-        this.licenseApi.licenseAccountId$,
-      ]).pipe(
-        map(([userId, customerId]) =>
-          customerId && userId
-            ? `${customerId}.${this.applicationId}.${userId}.${this.GRID_VIEWS_SETTINGS_GROUP_SUFFIX}`
-            : undefined
-        ),
-        filter(Boolean)
-      );
-    } else {
-      this.viewSettingsGroupKey$ = this.estimateApi.selectedEstimateId$.pipe(
-        withLatestFrom(this.authenticateApi.userId$, this.licenseApi.licenseAccountId$),
-        map(([estimateId, userId, customerId]) =>
-          customerId && userId && estimateId
-            ? `${customerId}.${this.applicationId}.${userId}.${estimateId}.${this.GRID_VIEWS_SETTINGS_GROUP_SUFFIX}`
-            : undefined
-        ),
-        filter(Boolean)
-      );
-    }
+    this.viewSettingsGroupKey$ = this.buildViewSettingsGroupKey();
   }
 
   getAllMepGridViews$ = createEffect(() =>
@@ -123,14 +101,12 @@ export class GridViewsEffects {
         this.viewSettingsGroupKey$.pipe(
           take(1),
           switchMap((groupKey) =>
-            this.applicationSettingsGroupService
-              .getApplicationSettingById(groupKey, action.id)
-              .pipe(
-                switchMap((data) =>
-                  of(GridViewsActions.getMepGridViewByIdSuccess({ view: this.settingsGroupToView(data) }))
-                ),
-                catchError((error) => of(GridViewsActions.getMepGridViewByIdFailure({ error })))
-              )
+            this.applicationSettingsGroupService.getApplicationSettingById(groupKey, action.id).pipe(
+              switchMap((data) =>
+                of(GridViewsActions.getMepGridViewByIdSuccess({ view: this.settingsGroupToView(data) }))
+              ),
+              catchError((error) => of(GridViewsActions.getMepGridViewByIdFailure({ error })))
+            )
           )
         )
       )
@@ -165,15 +141,11 @@ export class GridViewsEffects {
         this.viewSettingsGroupKey$.pipe(
           take(1),
           switchMap((groupKey) =>
-            this.applicationSettingsGroupService
-              .deleteApplicationSettingById(groupKey, action.id)
-              .pipe(
-                withLatestFrom(this.store.select(GridViewsSelectors.getViewById(action.id))),
-                switchMap(([_, deletedView]) =>
-                  of(GridViewsActions.deleteMepGridViewSuccess({ deletedView }))
-                ),
-                catchError((error) => of(GridViewsActions.deleteMepGridViewFailure({ error })))
-              )
+            this.applicationSettingsGroupService.deleteApplicationSettingById(groupKey, action.id).pipe(
+              withLatestFrom(this.store.select(GridViewsSelectors.getViewById(action.id))),
+              switchMap(([_, deletedView]) => of(GridViewsActions.deleteMepGridViewSuccess({ deletedView }))),
+              catchError((error) => of(GridViewsActions.deleteMepGridViewFailure({ error })))
+            )
           )
         )
       )
@@ -188,18 +160,37 @@ export class GridViewsEffects {
           take(1),
           switchMap((groupKey) =>
             this.applicationSettingsGroupService.isApplicationSettingsGroupExists(groupKey).pipe(
-              switchMap((result) =>
-                of(GridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: result }))
-              ),
-              catchError((error) =>
-                of(GridViewsActions.applicationSettingsGroupCheckFailure({ error }))
-              )
+              switchMap((result) => of(GridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: result }))),
+              catchError((error) => of(GridViewsActions.applicationSettingsGroupCheckFailure({ error })))
             )
           )
         )
       )
     )
   );
+
+  private buildViewSettingsGroupKey(): Observable<string> {
+    if (this.config.saveScope === GRID_VIEWS_SAVE_SCOPE.USER) {
+      return combineLatest([this.authenticateApi.userId$, this.licenseApi.licenseAccountId$]).pipe(
+        map(([userId, customerId]) =>
+          customerId && userId
+            ? `${customerId}.${this.applicationId}.${userId}.${this.GRID_VIEWS_SETTINGS_GROUP_SUFFIX}`
+            : undefined
+        ),
+        filter(Boolean)
+      );
+    }
+
+    return this.estimateApi.selectedEstimateId$.pipe(
+      withLatestFrom(this.authenticateApi.userId$, this.licenseApi.licenseAccountId$),
+      map(([estimateId, userId, customerId]) =>
+        customerId && userId && estimateId
+          ? `${customerId}.${this.applicationId}.${userId}.${estimateId}.${this.GRID_VIEWS_SETTINGS_GROUP_SUFFIX}`
+          : undefined
+      ),
+      filter(Boolean)
+    );
+  }
 
   //#region Helper Methods
   settingsGroupToView(settingsGroup: ApplicationSettingsGroup): View {
