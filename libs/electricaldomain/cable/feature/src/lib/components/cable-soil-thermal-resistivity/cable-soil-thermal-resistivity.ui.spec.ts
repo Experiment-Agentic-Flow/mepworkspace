@@ -5,7 +5,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
-import { defNumberOptions } from '../../../test-setup';
+import { defNumberOptions, soilThermalResistivityNumberOptions } from '../../../test-setup';
 import { CableSoilThermalResistivityUi } from './cable-soil-thermal-resistivity.ui';
 import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
@@ -154,6 +154,105 @@ describe('CableSoilThermalResistivityUi', () => {
         IsSoilThermalResistivityManual: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, validationGroup, csInputName);
       expect(cableFacade.updateShouldOverrideCs).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('checkIfSoilThermalResistivityValid', () => {
+
+    it('should return true when value is within range and not dropdown mode', () => {
+      expect(component.checkIfSoilThermalResistivityValid(1.5, soilThermalResistivityNumberOptions, false)).toBe(true);
+    });
+
+    it('should return false when value exceeds max and not dropdown mode', () => {
+      expect(component.checkIfSoilThermalResistivityValid(3, soilThermalResistivityNumberOptions, false)).toBe(false);
+    });
+
+    it('should return false when value is below min and not dropdown mode', () => {
+      expect(component.checkIfSoilThermalResistivityValid(0.5, soilThermalResistivityNumberOptions, false)).toBe(false);
+    });
+
+    it('should return false when value is null and not dropdown mode', () => {
+      expect(component.checkIfSoilThermalResistivityValid(null, soilThermalResistivityNumberOptions, false)).toBe(false);
+    });
+
+    it('should return true when value exceeds max but is dropdown mode', () => {
+      expect(component.checkIfSoilThermalResistivityValid(3, soilThermalResistivityNumberOptions, true)).toBe(true);
+    });
+
+    it('should return true when value is below min but is dropdown mode', () => {
+      expect(component.checkIfSoilThermalResistivityValid(0.5, soilThermalResistivityNumberOptions, true)).toBe(true);
+    });
+
+    it('should return false when value is null in dropdown mode', () => {
+      expect(component.checkIfSoilThermalResistivityValid(null, soilThermalResistivityNumberOptions, true)).toBe(false);
+    });
+  });
+
+  describe('ngOnInit with dropdown mode', () => {
+    it('should skip min/max validation when showSoilResistivityDropDown is true', async () => {
+      const dropdownOpts: InGroundPropertiesOptions = {
+        ...inGrdOpts,
+        showSoilResistivityDropDown: true,
+        soilThermalResistivity: soilThermalResistivityNumberOptions
+      };
+
+      const dropdownFacade: Partial<CableFacade> = {
+        ...cableFacade,
+        fetchedInGroundPropertiesOptions$: of(dropdownOpts),
+        soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
+          value: 3,
+          options: dropdownOpts.soilThermalResistivity
+        }),
+        updateDetailsValidationErrors: jest.fn(),
+      };
+
+      await TestBed.resetTestingModule().configureTestingModule({
+        imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        })],
+        providers: [
+          { provide: CableFacade, useValue: dropdownFacade },
+          { provide: AptrinsicService, useValue: aptrinsicService },
+          provideZoneChangeDetection()
+        ]
+      }).compileComponents();
+
+      const dropdownFixture = TestBed.createComponent(CableSoilThermalResistivityUi);
+      dropdownFixture.detectChanges();
+
+      expect(dropdownFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(
+        true, validationGroup, 'soilThermalResistivity'
+      );
+    });
+
+    it('should report validation error when not dropdown and value exceeds max', async () => {
+      const inputFacade: Partial<CableFacade> = {
+        ...cableFacade,
+        fetchedInGroundPropertiesOptions$: of({ ...inGrdOpts, showSoilResistivityDropDown: false }),
+        soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
+          value: 3,
+          options: soilThermalResistivityNumberOptions
+        }),
+        updateDetailsValidationErrors: jest.fn(),
+      };
+
+      await TestBed.resetTestingModule().configureTestingModule({
+        imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        })],
+        providers: [
+          { provide: CableFacade, useValue: inputFacade },
+          { provide: AptrinsicService, useValue: aptrinsicService },
+          provideZoneChangeDetection()
+        ]
+      }).compileComponents();
+
+      const inputFixture = TestBed.createComponent(CableSoilThermalResistivityUi);
+      inputFixture.detectChanges();
+
+      expect(inputFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(
+        false, validationGroup, 'soilThermalResistivity'
+      );
     });
   });
 });

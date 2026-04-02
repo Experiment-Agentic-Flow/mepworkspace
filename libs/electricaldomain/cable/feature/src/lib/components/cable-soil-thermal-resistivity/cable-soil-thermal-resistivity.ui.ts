@@ -29,6 +29,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
 
   private isSoilThermalResistivityValid: boolean;
   private isOverrideCsValid: boolean;
+  private isDropDown: boolean;
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly cableFacade: CableFacade = inject(CableFacade);
 
@@ -41,6 +42,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
     this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
 
     this.cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
+    this.inGroudPropertiesOptions$.pipe(takeUntilDestroyed()).subscribe(opts => this.isDropDown = opts?.showSoilResistivityDropDown ?? false);
   }
 
   static validationGroup = 'SoilThermalResistivity';
@@ -55,7 +57,8 @@ export class CableSoilThermalResistivityUi implements OnInit {
 
         const isValid = this.checkIfSoilThermalResistivityValid(
           soilThermalResistivityWithOptions.value, 
-          soilThermalResistivityWithOptions.options
+          soilThermalResistivityWithOptions.options,
+          this.isDropDown
         );
  
         this.cableFacade.updateDetailsValidationErrors(
@@ -83,8 +86,8 @@ export class CableSoilThermalResistivityUi implements OnInit {
       }
   }
 
-  checkIfSoilThermalResistivityValid(str: number | null, opts: NumberOptions): boolean {
-    this.isSoilThermalResistivityValid = (str !== null) && isNumberValid(str, opts);
+  checkIfSoilThermalResistivityValid(str: number | null, opts: NumberOptions, isDropDown: boolean = false): boolean {
+    this.isSoilThermalResistivityValid = isDropDown ? (str !== null) : (str !== null) && isNumberValid(str, opts);
     return this.isSoilThermalResistivityValid;
   }
 
