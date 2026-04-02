@@ -4,12 +4,14 @@ import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
+import { MappingService } from '../services/mapping/mapping.service';
 
 @Injectable()
 export class FileProcessingEffects {
   private actions$ = inject(Actions);
   private filesService = inject(FilesService);
   private manufacturersService = inject(ManufacturersService);
+  private mappingService = inject(MappingService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -113,6 +115,24 @@ export class FileProcessingEffects {
           map((file) => FileProcessingActions.getFileSuccess({ file })),
           catchError((error) =>
             of(FileProcessingActions.getFileFailure({ error: error?.message ?? 'Failed to get file' }))
+          )
+        )
+      )
+    )
+  );
+
+  getMappingTargetFields$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getMappingTargetFields),
+      switchMap(() =>
+        this.mappingService.getMappingTargetFields().pipe(
+          map((targetFields) => FileProcessingActions.getMappingTargetFieldsSuccess({ targetFields })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getMappingTargetFieldsFailure({
+                error: error?.message ?? 'Failed to get mapping target fields',
+              })
+            )
           )
         )
       )

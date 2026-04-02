@@ -21,7 +21,7 @@ export class BulkEditFilterProviderService {
   private readonly route = inject(ActivatedRoute);
   private bulkEditFacade = inject(BulkEditFacade);
 
-  private waitForFilter: boolean = false;
+  shouldWaitForFilter: boolean = false;
 
   private filterBehaviorSubject = new BehaviorSubject<BulkEditFilter | undefined>(undefined);
   public filter$ = this.filterBehaviorSubject.asObservable();
@@ -34,11 +34,11 @@ export class BulkEditFilterProviderService {
   constructor() {
     this.route.queryParams.subscribe((params) => {
       if (params['waitForFilter'] === 'true') {
-        this.waitForFilter = true;
+        this.shouldWaitForFilter = true;
         this.bulkEditFacade.waitForFilter();
         this.subscribeToFilterProvider();
       } else {
-        this.waitForFilter = false; // Refresh the flag in case the query params change
+        this.shouldWaitForFilter = false; // Refresh the flag in case the query params change
       }
     });    
   }
@@ -49,7 +49,7 @@ export class BulkEditFilterProviderService {
    * @returns 
    */
   requestFilter(discriminator: string) {
-    if(!this.waitForFilter) { return; }
+    if(!this.shouldWaitForFilter) { return; }
     this.bulkEditFacade.waitForFilter();
     this.webViewService.postMessage({ type: 'getfilter', data: discriminator });
   }
@@ -59,7 +59,7 @@ export class BulkEditFilterProviderService {
    * @returns 
    */
   subscribeToFilterProvider() {
-    if(!this.waitForFilter) { return; }
+    if(!this.shouldWaitForFilter) { return; }
     this.webViewSubscription?.unsubscribe();
     this.webViewSubscription = this.webViewService.webViewMessage.subscribe((message) => {
       if (message.type.toLowerCase() !== 'providefilter') {
