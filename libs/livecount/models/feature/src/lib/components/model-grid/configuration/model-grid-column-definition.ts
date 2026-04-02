@@ -52,7 +52,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '38%',
+      width: '25%',
       validationRules: [
         createRequiredRule({
           type: 'required',
@@ -67,7 +67,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
     dataField: 'activeVersion.versionText',
     caption: this.translocoService.translate('modelsFeature.newModelList.version'),
     cssClass: 'read-only-cell',
-    width: '10%',
+    width: '5%',
     customCellTemplate: {
       templateName: 'versionTemplate',
       component: VersionCellTemplateComponent,

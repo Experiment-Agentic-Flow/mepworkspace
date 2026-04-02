@@ -39,7 +39,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '38%',
+          width: '25%',
           validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
@@ -50,7 +50,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           allowEditing: true,
-          width: '10%',
+          width: '5%',
           cssClass: 'read-only-cell',
         },
       }
