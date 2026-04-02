@@ -49,7 +49,7 @@ describe('ModelGridColumnDefinition', () => {
           dataField: 'activeVersion.versionText',
           alignment: 'left',
           allowSorting: true,
-          allowEditing: true,
+          allowEditing: false,
           width: '5%',
           cssClass: 'read-only-cell',
         },

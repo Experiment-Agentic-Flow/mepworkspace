@@ -73,7 +73,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       component: VersionCellTemplateComponent,
     },
     allowSorting: true,
-    allowEditing: true,
+    allowEditing: false,
   });
 }
 
