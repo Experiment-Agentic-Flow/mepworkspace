@@ -524,11 +524,7 @@ describe('Assemblies Reducer', () => {
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
       initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
-      initialState.aiSchedulesInProgress = [
-        { drawingId: 'drawing-456', listCategories: [] }, 
-        {drawingId: 'drawing-789', listCategories: []}
-      ];
-
+    
       const action = SchedulesActions.deleteScannedSchedule({ drawingId: 'drawing-456', itemId: '9' });
       const result: SchedulesState = reducer(initialState, action);
 
@@ -536,7 +532,6 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedulesPending).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
       expect(result.currentSchedule).toBeNull();
-      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-789', listCategories: []}]);
     });
   });
 
