@@ -293,7 +293,7 @@ export class EstimateTakeoffEffects {
     () =>
       this.actions$.pipe(
         ofType(CoreTakeoffAction.takeoffEditSuccess),
-        filter((action) => !!action.id && !!action.description?.trim()),
+        filter((action) => !!action.id && !!action.description.trim()),
         tap((action) => {
           const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
             {

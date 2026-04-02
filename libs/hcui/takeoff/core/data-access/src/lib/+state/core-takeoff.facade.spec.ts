@@ -156,7 +156,7 @@ describe('CoreTakeoffFacade', () => {
 
         subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
 
-        actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123' }));
+        actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123', description: 'desc' }));
 
         expect(emits.length).toEqual(1);
       });
@@ -218,7 +218,7 @@ describe('CoreTakeoffFacade', () => {
 
       subject.takeoffSaved$.subscribe((emit) => emits.push(emit));
 
-      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123' }));
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123', description: 'desc' }));
 
       expect(emits.length).toEqual(1);
     });
