@@ -966,6 +966,41 @@ describe('CostAllocationWbsTabsComponent', () => {
         expect(result.allocatedPercentage).toBeNull();
       });
 
+      it('should return shared percentage when difference is within floating-point tolerance', () => {
+        const alloc1: CostAllocation = {
+          id: 'ca-1',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        const alloc2: CostAllocation = {
+          id: 'ca-2',
+          wbsCostAllocations: [
+            {
+              tagId: 'node-1',
+              allocatedPercentage: 25.004,
+              allocatedCost: 0,
+              tagName: '',
+              categoryId: '',
+              containsTakeoffs: false,
+            },
+          ],
+        } as any;
+        fixture.componentRef.setInput('selectedCostAllocations', [alloc1, alloc2]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([alloc1, alloc2]);
+
+        const result = mapNode();
+
+        expect(result.allocatedPercentage).toBe(25);
+      });
+
       it('should default missing percentage to 0 when an allocation has no matching wbs entry', () => {
         const alloc1: CostAllocation = {
           id: 'ca-1',
@@ -1217,6 +1252,23 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(component.isFillBalanceDisabled()).toBe(true);
     });
 
+    it('should return false when selected row allocation is within floating-point tolerance of zero', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          { tagId: 'node-1', allocatedPercentage: 0.004, allocatedCost: 0.04, tagName: 'First Floor', categoryId: '1', containsTakeoffs: false },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(false);
+    });
+
     it('should return false when there is remainder and no selected row has non-zero allocation', () => {
       const allocation: CostAllocation = {
         id: 'ca-1',
@@ -1238,6 +1290,23 @@ describe('CostAllocationWbsTabsComponent', () => {
         cost: 1000,
         wbsCostAllocations: [
           { tagId: 'node-2', allocatedPercentage: 100, allocatedCost: 1000, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
+        ],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      expect(component.isFillBalanceDisabled()).toBe(true);
+    });
+
+    it('should return true when total allocated percentage is within floating-point tolerance of 100%', () => {
+      const allocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 1000,
+        wbsCostAllocations: [
+          { tagId: 'node-2', allocatedPercentage: 99.996, allocatedCost: 999.96, tagName: 'Second Floor', categoryId: '1', containsTakeoffs: false },
         ],
       } as any;
       fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
