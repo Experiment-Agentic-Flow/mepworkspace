@@ -32,7 +32,6 @@ import {
 } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
-import { DrawingCompareService } from '../services/drawing-compare.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -45,7 +44,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsFacade: AnnotationsFacade,
     private annotationsService: AnnotationsService,
-    private drawingCompareService: DrawingCompareService,
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
     private stateService: StateService,
@@ -487,53 +485,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             return of(AnnotationActions.setAnnotationsVisibilityByGroupIdsError());
           })
         );
-      })
-    )
-  );
-
-  manualAlignDrawings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.manuallyAlignDrawings),
-      concatMap((action) => {
-        return this.drawingCompareService.manuallyAlignDrawings(action.drawingPoints).pipe(
-          map((matrix: []) => {
-            return AnnotationActions.manuallyAlignDrawingsSuccess(matrix);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
-            );
-            return of(AnnotationActions.manuallyAlignDrawingsError());
-          })
-        );
-      })
-    )
-  );
-
-  automaticAlignDrawings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.automaticallyAlignDrawings),
-      concatMap((action) => {
-        return this.drawingCompareService
-          .automaticallyAlignDrawings(
-            action.image1Url,
-            action.image2Url,
-            action.features,
-            action.percent,
-            action.baseMatrix,
-            action.rotation
-          )
-          .pipe(
-            map((matrix: []) => {
-              return AnnotationActions.automaticallyAlignDrawingsSuccess(matrix);
-            }),
-            catchError((_) => {
-              this.toastService.error(
-                this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
-              );
-              return of(AnnotationActions.automaticallyAlignDrawingsError());
-            })
-          );
       })
     )
   );

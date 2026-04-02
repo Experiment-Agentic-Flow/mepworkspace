@@ -6,7 +6,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CreateComponentLineItemRequest, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -48,10 +48,10 @@ export class EstimateLineItemService {
     );
   }
 
-  createComponentLineItem(estimateLineItem: EstimateLineItem) {
+  createComponentLineItem(createComponentLineItemRequest: CreateComponentLineItemRequest) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/createcomponentlineitem`,
-      estimateLineItem
+      `${this.estimateLineItemBaseURI}/v1/${createComponentLineItemRequest.estimateId}/components/create`,
+      createComponentLineItemRequest
     );
   }
 
@@ -64,8 +64,8 @@ export class EstimateLineItemService {
     return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, formData);
   }
 
-  replaceEstimateLineItem(request) {
-    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/components/replace`, request).pipe(
+  replaceEstimateLineItem(estimateId: string, request) {
+    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v1/${estimateId}/components/replace`, request).pipe(
       tap(() => {
         // Notify when an item was replaced
         if (request && request.existingItemId) {
@@ -105,7 +105,7 @@ export class EstimateLineItemService {
     let loadUrl: string;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl = `${this.estimateLineItemBaseURI}/customlineitem/records/custom-items`;
+      loadUrl = `${this.estimateLineItemBaseURI}/v1/${requestOptions.filterOptions.estimateId}/components`;
     } else {
       loadUrl = `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`;
     }

@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { DrawingCompareConfig, ImageName } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationType, DrawingCompareConfig, ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
+import Config from '../config/config';
 import { DrawingCompareProcessor } from './drawing-compare.processor';
 
 describe('DrawingCompareProcessor', () => {
@@ -478,6 +479,59 @@ describe('DrawingCompareProcessor', () => {
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.revised);
       expect(centerSpy).not.toHaveBeenCalled();
       expect(transformSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getManualAlignImage()', () => {
+    beforeEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should resolve with an image configured with properties and background image center when background image exists', async () => {
+      const imagePath = 'blah://location/of/manual.svg';
+      const mockImg = new fabric.Image(undefined);
+      const fromURLSpy = jest.spyOn(fabric.Image, 'fromURL').mockImplementation((url: any, callback: any, options: any) => {
+        callback(mockImg);
+      });
+      ActiveCanvas.backgroundCanvas.backgroundImage = { top: 200, left: 300 } as fabric.Image;
+
+      const result = await drawingCompareProcessor.getManualAlignImage(imagePath);
+
+      expect(fromURLSpy).toHaveBeenCalledWith(imagePath, expect.any(Function), { crossOrigin: 'anonymous' });
+      expect(result.opacity).toBe(0.6);
+      expect(result.top).toBe(200);
+      expect(result.left).toBe(300);
+      expect(result.originX).toBe('center');
+      expect(result.originY).toBe('center');
+      expect((result as any).globalCompositeOperation).toBe('multiply');
+      expect(result.selectable).toBe(true);
+      expect((result as any).hasBorders).toBe(true);
+      expect(result.lockRotation).toBe(false);
+      expect((result as any).hasRotatingPoint).toBe(true);
+      expect((result as any).type).toBe(AnnotationType.connectImage);
+    });
+
+    it('should use default center values when no background image exists', async () => {
+      const imagePath = 'blah://location/of/manual.svg';
+      const mockImg = new fabric.Image(undefined);
+      jest.spyOn(fabric.Image, 'fromURL').mockImplementation((url: any, callback: any, options: any) => {
+        callback(mockImg);
+      });
+      ActiveCanvas.backgroundCanvas.backgroundImage = null;
+
+      const result = await drawingCompareProcessor.getManualAlignImage(imagePath);
+
+      expect(result.top).toBe(Config.DEFAULT_CENTER_TOP);
+      expect(result.left).toBe(Config.DEFAULT_CENTER_LEFT);
+    });
+
+    it('should reject with an error when the image fails to load', async () => {
+      const imagePath = 'blah://location/of/failing.svg';
+      jest.spyOn(fabric.Image, 'fromURL').mockImplementation((url: any, callback: any, options: any) => {
+        callback(null);
+      });
+
+      await expect(drawingCompareProcessor.getManualAlignImage(imagePath)).rejects.toThrow('Image failed to load');
     });
   });
 });

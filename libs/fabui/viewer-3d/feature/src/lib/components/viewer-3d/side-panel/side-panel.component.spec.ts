@@ -427,6 +427,62 @@ describe('SidePanelComponent', () => {
     expect(closeSpy).toHaveBeenCalled();
   }));
 
+  it('should hide column chooser when toggleToolbar collapses panel', () => {
+    const hideColumnChooser = jest.fn();
+    (component as unknown as { bomGrid: unknown }).bomGrid = { hideColumnChooser };
+
+    component.toolbarCollapsed.set(false);
+    component.toggleToolbar();
+
+    expect(component.toolbarCollapsed()).toBe(true);
+    expect(hideColumnChooser).toHaveBeenCalled();
+  });
+
+  it('should skip broadcast when channel is unavailable', () => {
+    (component as unknown as { broadcastChannel?: BroadcastChannel }).broadcastChannel = undefined;
+
+    expect(() =>
+      (component as unknown as { sendBroadcastMessage: (message: unknown) => void }).sendBroadcastMessage({
+        type: 'DATA_UPDATE',
+        timestamp: Date.now(),
+      })
+    ).not.toThrow();
+  });
+
+  it('should ignore GRID_STATE_CHANGE when payload is missing', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    const applyGridState = jest.fn();
+    (component as unknown as { bomGrid: unknown }).bomGrid = { applyGridState, hideColumnChooser: jest.fn() };
+
+    channel.emitMessage({
+      type: 'GRID_STATE_CHANGE',
+      timestamp: Date.now(),
+    });
+
+    expect(applyGridState).not.toHaveBeenCalled();
+  });
+
+  it('should not schedule grid state broadcast when bomGrid is unavailable', () => {
+    (component as unknown as { bomGrid?: unknown }).bomGrid = undefined;
+
+    expect(() =>
+      (component as unknown as { scheduleGridStateBroadcast: () => void }).scheduleGridStateBroadcast()
+    ).not.toThrow();
+  });
+
+  it('should clear pending grid state broadcast timeout before scheduling new one', () => {
+    const clearTimeoutSpy = jest.spyOn(globalThis, 'clearTimeout');
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      getGridState: jest.fn().mockReturnValue({ columns: [] }),
+      hideColumnChooser: jest.fn(),
+    };
+    (component as unknown as { pendingStateBroadcastId: number | null }).pendingStateBroadcastId = 123;
+
+    (component as unknown as { scheduleGridStateBroadcast: () => void }).scheduleGridStateBroadcast();
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(123);
+  });
+
   it('should handle detach errors without throwing', () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     routerMock.createUrlTree.mockImplementationOnce(() => {
