@@ -503,12 +503,13 @@ describe('Estimate Line Item Summary Service', () => {
 
       const subject = TestBed.inject(EstimateLineItemSummaryService);
       const replaceId = 'replace-id-1';
+      const estimateId = 'estimateId';
 
       let data: ReplacedItemDetail;
-      subject.getReplacedItemDetail(replaceId).subscribe((details) => (data = details));
+      subject.getReplacedItemDetail(estimateId, replaceId).subscribe((details) => (data = details));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = `${estimateLineItemURI}/ReplacedItemDetail/${replaceId}`;
+      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/components/replacement/${replaceId}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');

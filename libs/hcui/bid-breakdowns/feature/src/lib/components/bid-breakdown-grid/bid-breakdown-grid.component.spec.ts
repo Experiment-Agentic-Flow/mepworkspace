@@ -5,7 +5,6 @@ import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworks
 import { BID_BREAKDOWN_ROUTE_PATHS } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -62,10 +61,12 @@ describe('BidBreakdownGridComponent', () => {
     {
       description: 'Test Item 1',
       id: 'bd-1',
+      materialCost: 100,
     },
     {
       description: 'Test Item 2',
       id: 'bd-2',
+      materialCost: 200,
     },
   ];
 
@@ -150,7 +151,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -183,7 +184,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -227,12 +228,14 @@ describe('BidBreakdownGridComponent', () => {
         {
           description: undefined,
           id: 'bd-1',
+          materialCost: 10,
         },
         {
           description: '',
           id: 'bd-2',
+          materialCost: 20,
         },
-      ];
+      ] as BidBreakdown[];
       fixture.componentRef.setInput('bidBreakdowns', mockData);
 
       component.ngOnInit();
@@ -244,7 +247,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 10,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -277,7 +280,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 20,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -361,7 +364,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -394,7 +397,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -428,6 +431,7 @@ describe('BidBreakdownGridComponent', () => {
         {
           description: 'Test Item 3',
           id: 'bd-3',
+          materialCost: 200,
         },
       ];
       const newExpectedDataSource = [
@@ -437,7 +441,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -483,7 +487,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -516,7 +520,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
