@@ -17,6 +17,21 @@ export interface BulkEditEntity {
   name: string;
 }
 
+export type BulkEditFilterOperation =
+  | '='
+  | '<>'
+  | '<'
+  | '<='
+  | '>'
+  | '>='
+  | 'between'
+  | 'contains'
+  | 'notcontains'
+  | 'startswith'
+  | 'endswith'
+  | 'anyof'
+  | 'noneof';
+
 export interface BulkEditColumnOptions {
   dataField: string;
   caption?: string;
@@ -26,7 +41,7 @@ export interface BulkEditColumnOptions {
   allowEditing?: boolean;
   allowFiltering?: boolean;
   allowHeaderFiltering?: boolean;
-  filterOperations?: any[];
+  filterOperations?: BulkEditFilterOperation[];
   allowSorting?: boolean;
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
