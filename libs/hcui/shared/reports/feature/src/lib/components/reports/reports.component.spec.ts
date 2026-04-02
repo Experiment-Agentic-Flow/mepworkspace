@@ -1,10 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import {
-  ReportEmbedSetupService,
-  ReportsFacade,
-} from '@hcworkspace/hcui/shared/reports/data-access';
+import { ReportEmbedSetupService, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -27,6 +24,9 @@ describe('ReportsComponent', () => {
   let embedConfigSubject: Subject<IPaginatedReportLoadConfiguration>;
   let refreshTokenSuccessSubject: Subject<{ embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>>;
   let tokenRefreshSubject: Subject<void>;
+  let createQuotationReportFailureSubject: Subject<
+    { error: unknown } & Action<'[Reports] Get Report Embed Config Failure'>
+  >;
 
   const buildCompanyDetails = (overrides: Partial<CompanyDetails> = {}): CompanyDetails =>
     ({
@@ -41,7 +41,7 @@ describe('ReportsComponent', () => {
       postalCode: '',
       companyLogoDetails: { fileId: '' },
       ...overrides,
-    } as CompanyDetails);
+    }) as CompanyDetails;
 
   const buildEmbedConfig = (
     overrides: Partial<IPaginatedReportLoadConfiguration> = {}
@@ -57,7 +57,7 @@ describe('ReportsComponent', () => {
         { name: 'AccessToken', value: 'old-access-token' },
       ],
       ...overrides,
-    } as IPaginatedReportLoadConfiguration);
+    }) as IPaginatedReportLoadConfiguration;
 
   function configureComponent(companyDetails: CompanyDetails | null | undefined = buildCompanyDetails()): void {
     TestBed.resetTestingModule();
@@ -65,9 +65,13 @@ describe('ReportsComponent', () => {
     embedConfigSubject = new Subject<IPaginatedReportLoadConfiguration>();
     refreshTokenSuccessSubject = new Subject<{ embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>>();
     tokenRefreshSubject = new Subject<void>();
+    createQuotationReportFailureSubject = new Subject<
+      { error: unknown } & Action<'[Reports] Get Report Embed Config Failure'>
+    >();
 
     reportsFacade = MockService(ReportsFacade, {
       refreshTokenSuccess$: refreshTokenSuccessSubject.asObservable(),
+      createQuotationReportFailure$: createQuotationReportFailureSubject.asObservable(),
       resetReportConfiguration: jest.fn(),
     });
 
@@ -114,7 +118,9 @@ describe('ReportsComponent', () => {
       get: jest.fn().mockReturnValue({ reset, embed }),
     });
 
-    document.getElementById = jest.fn().mockReturnValue(containerExists ? ({ id: 'embedPaginatedReport' } as any) : null);
+    document.getElementById = jest
+      .fn()
+      .mockReturnValue(containerExists ? ({ id: 'embedPaginatedReport' } as any) : null);
 
     return { reset, embed };
   }
@@ -211,6 +217,19 @@ describe('ReportsComponent', () => {
 
     expect(powerBi.reset).toHaveBeenCalledTimes(1);
     expect(powerBi.embed).toHaveBeenCalledTimes(1);
+  });
+
+  it('should handle createQuotationReportFailure by logging error and hiding spinner', () => {
+    component.isSpinnerVisible = true;
+    const mockError = { message: 'failed' };
+
+    createQuotationReportFailureSubject.next({
+      error: mockError,
+      type: '[Reports] Get Report Embed Config Failure',
+    });
+
+    expect(console.error).toHaveBeenCalledWith('Error creating report:', mockError);
+    expect(component.isSpinnerVisible).toBe(false);
   });
 
   it('should call reset report configuration and setup cleanup on destroy', () => {

@@ -43,8 +43,11 @@ export class FileProcessingDashboardGridComponent {
     this.dataGrid()?.instance.expandAll(0);
   }
 
-  openStep(fileId: string): void {
-    this.router.navigate(['/file-processing', fileId]);
+  openStep(file: FileJob): void {
+    if (this.isOpenDisabled(file)) {
+      return;
+    }
+    this.router.navigate(['/file-processing', file.fileId]);
   }
 
   isOpenDisabled(file: FileJob): boolean {
@@ -61,8 +64,8 @@ export class FileProcessingDashboardGridComponent {
       return;
     }
 
-    const groupData = event.data as unknown as { items: FileJob[]; collapsedItems: FileJob[] };
-    const jobs = groupData.items?.length ? groupData.items : groupData.collapsedItems;
+    const groupData = event.data as unknown as { key: string };
+    const jobs = this.files().filter((file) => file.manufacturerName === groupData.key);
     const status = this.resolveManufacturerStatus(jobs);
 
     const container = (event.cellElement.querySelector('.dx-datagrid-summary-item') ??

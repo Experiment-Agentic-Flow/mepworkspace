@@ -34,6 +34,10 @@
     <mep-snackbar [config]="snackbarService.realignSuccessConfig"></mep-snackbar>
   }
 
+  @if (snackbarService.manualAlignSuccessConfig) {
+    <mep-snackbar [config]="snackbarService.manualAlignSuccessConfig"></mep-snackbar>
+  }
+
   <dx-popup
     #saveOverlayModal
     id="saveOverlayModal"

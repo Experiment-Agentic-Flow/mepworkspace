@@ -187,12 +187,12 @@ export class CloseoutFacade {
     this.store.dispatch(new CloseoutActions.ResetFinalPricing());
   }
 
-  resetQuotationReport() {
-    this.store.dispatch(new CloseoutActions.ResetQuotationReport());
+  captureQuotationSnapshot() {
+    this.store.dispatch(new CloseoutActions.CaptureQuotationSnapshot());
   }
 
-  prepareQuotationReport() {
-    this.store.dispatch(new CloseoutActions.PrepareQuotationReport());
+  discardQuotationSnapshot() {
+    this.store.dispatch(new CloseoutActions.DiscardQuotationSnapshot());
   }
 
   updateTotals(data: FinalPricingPayloadModel) {

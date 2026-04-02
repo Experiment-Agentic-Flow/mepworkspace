@@ -24,6 +24,7 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
         mepTimeFormattedTooltip
         [cellValue]="cell.value"
         [unitPropertyPath]="computeLaborUnitPath(cell.column.dataField)"
+        [useUnit]="true"
         [gridRowData]="cell.data"
       ></mep-grid-cell>
     </div>
