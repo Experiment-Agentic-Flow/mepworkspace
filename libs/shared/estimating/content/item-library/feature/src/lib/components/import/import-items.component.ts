@@ -26,6 +26,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
+  @Input() isCsvImportSelected: boolean;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 

@@ -62,7 +62,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   entityId = input<string | undefined>(undefined);
   categories = input<string[]>([]);
 
-  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
   @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
   @ViewChild('importDropdownTemplate', { static: true }) importDropdownTemplate: TemplateRef<any>;
@@ -390,8 +390,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
   }
 
-  onImportOptionClicked() {
-    this.importItemsClicked.emit();
+  onImportOptionClicked(importOptionSelected: DropDownButtonItem) {
+    console.log('Import option clicked', importOptionSelected);
+    this.importItemsClicked.emit(importOptionSelected.id === this.csvImportId ? true : false);
   }
 
   private setupToolbarItems() {

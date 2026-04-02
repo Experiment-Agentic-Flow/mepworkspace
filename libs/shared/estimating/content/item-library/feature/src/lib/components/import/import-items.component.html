@@ -1,8 +1,10 @@
 <div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
   @if (!selectedFile()) {
-    <div class="description-area">
-      {{ t('description') }}
-    </div>
+     @if (isCsvImportSelected) {
+      <div class="description-area">{{ t('csvImportOption.description') }}</div>
+    } @else {
+       <div class="description-area">{{ t('zipImportOption.description') }}</div>
+    }
   }
   @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
     <div class="upload-area">

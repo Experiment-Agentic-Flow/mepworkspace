@@ -11,6 +11,7 @@ import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { featureScopeName } from '../../transloco.scope';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -22,6 +23,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
   isImportItemsPopupVisible = false;
+  isCsvImportSelected: boolean;
   activeToolbarItem: ItemLibraryToolbarOptions = ItemLibraryToolbarOptions.TrimbleLibrary;
   showBusy: Signal<boolean>;
   private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
@@ -73,8 +75,9 @@ export class ItemLibraryContainerComponent {
     return this.contentListOptions.listItemOptions.canComponentDeactivate?.() ?? true;
   }
 
-  openPopup() {
+  openPopup(isImportCsvSelected: boolean) {
     this.isImportItemsPopupVisible = true;
+    this.isCsvImportSelected = isImportCsvSelected;
   }
 
   onImportPopupHiding() {
