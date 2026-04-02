@@ -210,7 +210,6 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block from that skill. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 ## Required Deliverables
-## Required Deliverables
 
 - `Technical Context` (Markdown) that includes:
   - **Issue Type**: Story/Epic/Spike (detected from Requirement Brief)

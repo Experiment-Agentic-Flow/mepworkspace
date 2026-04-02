@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
@@ -47,7 +48,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   let fixture: ComponentFixture<DrawingCompareAlignContainerComponent>;
   let resetMatrixSpy;
   let drawingCompareSnackbarService: DrawingCompareSnackbarService;
-  let annotationsConfig: AnnotationsConfig;
+  let drawingCompareServiceConfig: DrawingCompareServiceConfig;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
   let dialogService: MepDialogService;
@@ -70,18 +71,16 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     } as any;
 
     annotationsFacade = MockService(AnnotationsFacade);
-    annotationsConfig = {
+    drawingCompareServiceConfig = {
       drawingCompareSettings: {
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2,
       },
-    } as AnnotationsConfig;
+    } as DrawingCompareServiceConfig;
 
     estimatesApi = MockService(EstimatesApiService, {
       selectedEstimateId$: of('selectedEstimate'),
     });
-
-    resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
     drawingsApi = MockService(DrawingsApiService, {
       drawingsRealigned$: of(false),
@@ -127,7 +126,12 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       manualAlignStep1() {},
       manualAlignStep2() {},
       realignDrawingDeactivated() {},
+      automaticallyAlignDrawings: jest.fn(),
+      manuallyAlignDrawings: jest.fn(),
+      resetDrawingCompareMatrix: jest.fn(),
     });
+
+    resetMatrixSpy = jest.spyOn(drawingCompareFacade, 'resetDrawingCompareMatrix');
 
     await TestBed.configureTestingModule({
       imports: [
@@ -151,7 +155,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       providers: [
         DrawingCompareSnackbarService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationsConfig, useValue: annotationsConfig },
+        { provide: DrawingCompareServiceConfig, useValue: drawingCompareServiceConfig },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
@@ -167,8 +171,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   });
 
   beforeEach(() => {
-    annotationsFacade.drawingCompareMatrix$ = of();
-    annotationsFacade.isDrawingAlignError$ = of(false);
+    drawingCompareFacade.drawingCompareMatrix$ = of();
+    drawingCompareFacade.isDrawingAlignError$ = of(false);
 
     fixture = undefined;
     component = undefined;
@@ -211,7 +215,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       const cancelRunSuccess$ = new Subject<CancelRunData>();
       jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
       jest.spyOn(canvasManager, 'resetDrawingCompare');
-      jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      jest.spyOn(drawingCompareFacade, 'automaticallyAlignDrawings');
       jest.spyOn(drawingCompareFacade, 'closeContext');
 
       createComponent();
@@ -227,11 +231,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.manualAlignStep2Points).toEqual([]);
       expect(component.isNextBtnDisabled).toEqual(true);
       expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
-      expect(annotationsFacade.automaticallyAlignDrawings).toHaveBeenCalledWith(
+      expect(drawingCompareFacade.automaticallyAlignDrawings).toHaveBeenCalledWith(
         component.drawingCompareConfig().originalDrawing.pngPath,
         component.drawingCompareConfig().revisedDrawing.pngPath,
-        annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
-        annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
+        drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeatureCount,
+        drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeaturePercent,
         null,
         -component.drawingCompareConfig().originalDrawing.rotation
       );
@@ -591,7 +595,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     describe('drawingCompareMatrix$ subscribe', () => {
       it('should call loadDrawingsForCompare when the matrix in state changes', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
@@ -618,7 +621,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           revisedDrawing: { id: '5779877' },
         } as DrawingCompareConfig;
 
-        annotationsFacade.drawingCompareMatrix$ = of({}, drawingCompareMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, drawingCompareMatrix);
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
 
         createComponent();
@@ -632,7 +635,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
@@ -659,7 +661,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           revisedDrawing: { id: '5779877' },
         } as DrawingCompareConfig;
 
-        annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
 
         createComponent();
@@ -673,7 +675,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       it('should not invert the positive and negative skews of thh returned matrix if the drawing compare mode is automatic', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
@@ -691,7 +692,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           revisedDrawing: { id: '5779877' },
         } as DrawingCompareConfig;
 
-        annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
 
         createComponent();
@@ -705,7 +706,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       it('should set the current matrix to default (no transformation) if the matrix in state is a blank object', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
@@ -716,7 +716,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           revisedDrawing: { id: '5779877' },
         } as DrawingCompareConfig;
 
-        annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
 
         createComponent();
@@ -737,7 +737,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       it('should display a snackbar for automatic alignment success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
@@ -748,7 +747,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           revisedDrawing: { id: '5779877' },
         } as DrawingCompareConfig;
 
-        annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
         createComponent();
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
         component.drawingCompareMode = DrawingCompareMode.auto;
@@ -760,7 +759,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       it('should display a snackbar for manual alignment success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
@@ -772,7 +770,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           realignMode: false,
         } as DrawingCompareConfig;
 
-        annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
         createComponent();
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
         component.drawingCompareMode = DrawingCompareMode.manual;
@@ -785,7 +783,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       it('should display a snackbar for realign success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
 
         const returnedMatrix = {};
@@ -797,7 +794,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         } as DrawingCompareConfig;
 
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
-        annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.manual;
@@ -810,7 +807,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       it('should NOT display a snackbar if not valid drawing compare mode', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
         const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(true));
 
@@ -822,7 +818,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         } as DrawingCompareConfig;
 
         createComponent();
-        annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
         drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
         component.drawingCompareMode = null;
 
@@ -836,7 +832,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     it('should NOT display a snackbar if isDrawingAlignError is true', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
@@ -847,8 +842,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         revisedDrawing: { id: '5779877' },
       } as DrawingCompareConfig;
 
-      annotationsFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
-      annotationsFacade.isDrawingAlignError$ = of(true);
+      drawingCompareFacade.drawingCompareMatrix$ = of({}, returnedMatrix);
+      drawingCompareFacade.isDrawingAlignError$ = of(true);
       createComponent();
       drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
       component.drawingCompareMode = DrawingCompareMode.auto;
@@ -860,12 +855,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(drawingCompareSnackbarService.toggleRealignSuccess).not.toHaveBeenCalled();
     });
 
-    it('should call automaticallyAlignDrawing on annotationsFacade', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    it('should call automaticallyAlignDrawing on drawingCompareFacade', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      const alignSpy = jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
-      const annotationsConfig = TestBed.inject(AnnotationsConfig);
-      annotationsConfig.drawingCompareSettings = {
+      const alignSpy = jest.spyOn(drawingCompareFacade, 'automaticallyAlignDrawings');
+      const drawingCompareServiceConfig = TestBed.inject(DrawingCompareServiceConfig);
+      drawingCompareServiceConfig.drawingCompareSettings = {
         drawingCompareAutoURI: 'testAuto',
         drawingCompareManualURI: 'testManual',
         drawingCompareFeatureCount: 1,
@@ -892,9 +886,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     });
 
     it('should set realign matrix and activate manual align mode if realignMode is true', fakeAsync(() => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      const autoAlignSpy = jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      const autoAlignSpy = jest.spyOn(drawingCompareFacade, 'automaticallyAlignDrawings');
       const drawingCompareConfig = {
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
@@ -1194,7 +1187,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     });
 
     it('should call manuallyAlignDrawing with the 4 points that were set', () => {
-      jest.spyOn(annotationsFacade, 'manuallyAlignDrawings');
+      jest.spyOn(drawingCompareFacade, 'manuallyAlignDrawings');
 
       createComponent();
       component.manualAlignStep1Points = [
@@ -1219,12 +1212,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       component.onManualAlignmentComplete();
 
-      expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledWith(result);
+      expect(drawingCompareFacade.manuallyAlignDrawings).toHaveBeenCalledWith(result);
     });
 
     it('should call canvasManager.endRun after manuallyAlignDrawing', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const manualAlignSpy = jest.spyOn(annotationsFacade, 'manuallyAlignDrawings');
+      const manualAlignSpy = jest.spyOn(drawingCompareFacade, 'manuallyAlignDrawings');
       const endRunSpy = jest.spyOn(canvasManager, 'endRun');
 
       createComponent();

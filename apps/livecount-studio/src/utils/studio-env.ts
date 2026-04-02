@@ -48,9 +48,10 @@ export const lcInternalApiUrl = storedSignalOption('lcInternalApiUrl', lcInterna
 export const deleteServiceRootUrls = isProdEnv()
   ? (['http://localhost:60088/autocount'] as const)
   : ([
-      'https://dev-services.trimbleplatform.ninja/autocount',
-      'https://dev-services.trimbleplatform.ninja/symbolpoint',
       'http://localhost:60088/autocount',
+      'https://dev-services.trimbleplatform.ninja/autocount',
+      'http://localhost:7966/symbolpoint',
+      'https://dev-services.trimbleplatform.ninja/symbolpoint',
     ] as const);
 
 export const deleteServiceRootUrl = storedSignalOption('deleteServiceRootUrl', deleteServiceRootUrls);

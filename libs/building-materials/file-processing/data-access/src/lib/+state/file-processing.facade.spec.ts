@@ -412,4 +412,14 @@ describe('FileProcessingFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getFile({ fileId: 'file-123' }));
     });
   });
+
+  describe('getMappingTargetFields()', () => {
+    it('should dispatch getMappingTargetFields action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getMappingTargetFields();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getMappingTargetFields());
+    });
+  });
 });

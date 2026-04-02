@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AnnotationsConfig } from '../config/annotations.config';
+import { DrawingCompareServiceConfig } from '../config/drawing-compare-service.config';
 import { DrawingCompareService } from './drawing-compare.service';
 import { DRAWING_COMPARE_BASE_URI } from '@hcworkspace/shared/estimating/drawing-compare/tokens';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 
 describe('DrawingCompareService', () => {
-  const config: AnnotationsConfig = <any>{
+  const config: DrawingCompareServiceConfig = <any>{
     drawingCompareSettings: {
       drawingCompareManualURI: '',
       drawingCompareAutoURI: '',
@@ -27,7 +27,7 @@ describe('DrawingCompareService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         DrawingCompareService,
-        { provide: AnnotationsConfig, useFactory: () => config },
+        { provide: DrawingCompareServiceConfig, useFactory: () => config },
         { provide: DRAWING_COMPARE_BASE_URI, useValue: mockDrawingCompareBaseUri },
         { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi }
       ],
@@ -46,7 +46,7 @@ describe('DrawingCompareService', () => {
       });
 
       it('should call the serverless URI with the manually chosen points', () => {
-        const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+        const config: DrawingCompareServiceConfig = TestBed.inject(DrawingCompareServiceConfig);
         const uri = 'http://annotations.service/drawingcompare';
         config.drawingCompareSettings.drawingCompareManualURI = uri;
 
@@ -137,7 +137,7 @@ describe('DrawingCompareService', () => {
       });
 
       it('should call the serverless URI', () => {
-        const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+        const config: DrawingCompareServiceConfig = TestBed.inject(DrawingCompareServiceConfig);
         const uri = 'http://annotations.service/drawingcompare';
         config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
@@ -153,7 +153,7 @@ describe('DrawingCompareService', () => {
       });
 
       it('should call the serverless URI with a matrix', () => {
-        const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+        const config: DrawingCompareServiceConfig = TestBed.inject(DrawingCompareServiceConfig);
         const uri = 'http://annotations.service/drawingcompare';
         config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
@@ -169,7 +169,7 @@ describe('DrawingCompareService', () => {
       });
 
       it('should call the serverless URI with a rotation', () => {
-        const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+        const config: DrawingCompareServiceConfig = TestBed.inject(DrawingCompareServiceConfig);
         const uri = 'http://annotations.service/drawingcompare';
         config.drawingCompareSettings.drawingCompareAutoURI = uri;
 
