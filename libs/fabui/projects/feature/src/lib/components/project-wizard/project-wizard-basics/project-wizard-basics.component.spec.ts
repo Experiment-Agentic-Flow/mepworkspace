@@ -52,6 +52,15 @@ describe('ProjectWizardBasicsComponent', () => {
 		expect(component.form.controls.number.value).toBe('AB-12-CD');
 	});
 
+	it('should compose project number using current form value by default', () => {
+		component.form.controls.prefix.setValue('xy');
+		component.form.controls.sequence.setValue('34');
+
+		const result = (component as unknown as { composeProjectNumber: () => string | null }).composeProjectNumber();
+
+		expect(result).toBe('XY-34');
+	});
+
 	it('should clear projectPhoto for non-image files', () => {
 		const file = new File(['data'], 'notes.txt', { type: 'text/plain' });
 		const fileList = {
@@ -93,6 +102,9 @@ describe('ProjectWizardBasicsComponent', () => {
 
 		component.onColorChange('   ');
 		expect(component.form.controls.color.value).toBeNull();
+
+		(component as unknown as { onColorChange: (color: string | null) => void }).onColorChange(null);
+		expect(component.form.controls.color.value).toBeNull();
 	});
 
 	it('should normalize color input events', () => {
@@ -100,6 +112,9 @@ describe('ProjectWizardBasicsComponent', () => {
 		expect(component.form.controls.color.value).toBe('#abc');
 
 		component.onColorInput({ target: { value: '  ' } } as Event);
+		expect(component.form.controls.color.value).toBeNull();
+
+		component.onColorInput({ target: null } as Event);
 		expect(component.form.controls.color.value).toBeNull();
 	});
 
@@ -115,6 +130,42 @@ describe('ProjectWizardBasicsComponent', () => {
 		component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
 
 		expect(component.form.controls.projectPhoto.value).toBeNull();
+	});
+
+	it('should set projectPhoto to null when file reader result is not a string', () => {
+		const originalFileReader = globalThis.FileReader;
+		class MockFileReader {
+			result: string | ArrayBuffer | null = null;
+			onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+			onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null;
+			readAsDataURL = () => {
+				this.result = new ArrayBuffer(8);
+				this.onload?.(new ProgressEvent('load'));
+			};
+		}
+		globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+		const file = new File(['data'], 'image.png', { type: 'image/png' });
+		const fileList = {
+			0: file,
+			length: 1,
+			item: (index: number) => (index === 0 ? file : null),
+		} as unknown as FileList;
+
+		component.form.controls.projectPhoto.setValue('existing');
+		component.onPhotoChange({ detail: fileList } as CustomEvent<FileList>);
+
+		expect(component.form.controls.projectPhoto.value).toBeNull();
+
+		globalThis.FileReader = originalFileReader;
+	});
+
+	it('should no-op on photo preview click', () => {
+		component.form.controls.projectPhoto.setValue('data:image/png;base64,abc');
+
+		component.onPhotoPreviewClick(new Event('click'));
+
+		expect(component.form.controls.projectPhoto.value).toBe('data:image/png;base64,abc');
 	});
 
 	it('should set projectPhoto when a valid image is provided', () => {
