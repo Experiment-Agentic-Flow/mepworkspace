@@ -77,6 +77,7 @@ import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
+import { ManualAlignKeyboardEventsHandler } from './events/manual-align-keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { TouchEventsHandler } from './events/touch-events.handler';
@@ -106,6 +107,7 @@ describe('CanvasManager', () => {
   let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let manualAlignKeyboardEventsHandler: ManualAlignKeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
@@ -182,6 +184,9 @@ describe('CanvasManager', () => {
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
 
+    manualAlignKeyboardEventsHandler = MockService(ManualAlignKeyboardEventsHandler);
+    spyOnAllFunctions(manualAlignKeyboardEventsHandler);
+
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
 
@@ -205,6 +210,7 @@ describe('CanvasManager', () => {
       get loadedDrawingId() {
         return signal('drawing-id-1');
       },
+      loadedDrawingId$: of('drawing-id-1'),
       get loadedDrawingScale() {
         return signal({ scaleType: ScaleType.Imperial } as Scale);
       },
@@ -355,6 +361,7 @@ describe('CanvasManager', () => {
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: ManualAlignKeyboardEventsHandler, useValue: manualAlignKeyboardEventsHandler },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
@@ -3092,6 +3099,12 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       jest.clearAllMocks();
 
+      // Re-apply spies cleared by jest.clearAllMocks()
+      jest.spyOn(ActiveCanvas, 'applyColorToImage').mockImplementation();
+      jest.spyOn(ActiveCanvas, 'setCanvasTextureSize').mockImplementation();
+      jest.spyOn(ActiveCanvas, 'fitImageToViewport').mockImplementation();
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = of('drawing-id-1') as any;
+
       overlayImage = Object.assign(new fabric.Image(undefined), {
         width: 2048,
         height: 1024,
@@ -3198,9 +3211,55 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
+
+    it('should bind manual align keyboard events', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(manualAlignKeyboardEventsHandler.bind).toHaveBeenCalled();
+    });
+
+    it('should enable listening to keyboard events after binding manual align keyboard handler', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('removeManualAlignImage()', () => {
+    it('should unbind manual align keyboard events', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.removeManualAlignImage();
+
+      expect(manualAlignKeyboardEventsHandler.unbind).toHaveBeenCalled();
+    });
+
+    it('should disable listening to keyboard events', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.removeManualAlignImage();
+
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(false);
+    });
+
+    it('should call unbind() before remove() and dispose() so no key:down event fires on a disposed image', () => {
+      const callOrder: string[] = [];
+
+      const manualAlignImage = Object.assign(new fabric.Image(undefined), {
+        dispose: jest.fn().mockImplementation(() => callOrder.push('dispose')),
+      });
+      (ActiveCanvas.canvas.remove as jest.Mock).mockImplementation(() => callOrder.push('remove'));
+      (manualAlignKeyboardEventsHandler.unbind as jest.Mock).mockImplementation(() => callOrder.push('unbind'));
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignImage = manualAlignImage;
+
+      canvasManager.removeManualAlignImage();
+
+      expect(callOrder.indexOf('unbind')).toBeLessThan(callOrder.indexOf('remove'));
+      expect(callOrder.indexOf('unbind')).toBeLessThan(callOrder.indexOf('dispose'));
+    });
+
     it('should request a render on the canvas', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.removeManualAlignImage();
@@ -3253,11 +3312,103 @@ describe('CanvasManager', () => {
   describe('setCanvasBackgroundColor()', () => {
     it('should delegate to ActiveCanvas.setCanvasBackgroundColor with the given color', async () => {
       jest.spyOn(ActiveCanvas, 'setCanvasBackgroundColor').mockResolvedValue(true);
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
+        callback();
+      });
       const canvasManager = TestBed.inject(CanvasManager);
 
       await canvasManager.setCanvasBackgroundColor('#123456');
 
       expect(ActiveCanvas.setCanvasBackgroundColor).toHaveBeenCalledWith('#123456');
+    });
+  });
+
+  describe('computeManualAlignTransformMatrix()', () => {
+    let overlayImage: fabric.Image;
+
+    beforeEach(() => {
+      overlayImage = Object.assign(new fabric.Image(undefined), {
+        calcTransformMatrix: jest.fn().mockName('overlayImage.calcTransformMatrix').mockReturnValue([1, 0, 0, 1, 0, 0]),
+      });
+    });
+
+    it('should return the identity matrix when no initial transform snapshot exists', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = null;
+      (canvasManager as any).manualAlignImage = overlayImage;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
+    });
+
+    it('should return the identity matrix when no manual align image exists', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = [1, 0, 0, 1, 0, 0];
+      (canvasManager as any).manualAlignImage = null;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
+    });
+
+    it('should return the identity matrix when the image has not moved from its initial position', () => {
+      const transform = [1, 0, 0, 1, 100, 200];
+      (overlayImage.calcTransformMatrix as jest.Mock).mockReturnValue(transform);
+
+      jest.spyOn(fabric.util, 'invertTransform').mockReturnValue([1, 0, 0, 1, -100, -200] as any);
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue([1, 0, 0, 1, 0, 0] as any);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = transform;
+      (canvasManager as any).manualAlignImage = overlayImage;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
+    });
+
+    it('should compute the delta matrix relative to the initial transform', () => {
+      const initialTransform = [1, 0, 0, 1, 100, 200];
+      const currentTransform = [1, 0, 0, 1, 150, 250];
+      const invertedInitial = [1, 0, 0, 1, -100, -200];
+      const expectedDelta = [1, 0, 0, 1, 50, 50];
+
+      (overlayImage.calcTransformMatrix as jest.Mock).mockReturnValue(currentTransform);
+      jest.spyOn(fabric.util, 'invertTransform').mockReturnValue(invertedInitial as any);
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue(expectedDelta as any);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = initialTransform;
+      (canvasManager as any).manualAlignImage = overlayImage;
+
+      const result = canvasManager.computeManualAlignTransformMatrix();
+
+      expect(fabric.util.invertTransform).toHaveBeenCalledWith(initialTransform);
+      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith(invertedInitial, currentTransform);
+      expect(result).toEqual({ a: 1, b: 0, c: 0, d: 1, tx: 50, ty: 50 });
+    });
+
+    it('should use the provided img argument instead of the stored manualAlignImage', () => {
+      const customImage = Object.assign(new fabric.Image(undefined), {
+        calcTransformMatrix: jest.fn().mockReturnValue([2, 0, 0, 2, 10, 20]),
+      });
+      const storedImage = Object.assign(new fabric.Image(undefined), {
+        calcTransformMatrix: jest.fn().mockReturnValue([1, 0, 0, 1, 0, 0]),
+      });
+      const invertedInitial = [1, 0, 0, 1, 0, 0];
+      const delta = [2, 0, 0, 2, 10, 20];
+      jest.spyOn(fabric.util, 'invertTransform').mockReturnValue(invertedInitial as any);
+      jest.spyOn(fabric.util, 'multiplyTransformMatrices').mockReturnValue(delta as any);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignInitialTransform = [1, 0, 0, 1, 0, 0];
+      (canvasManager as any).manualAlignImage = storedImage;
+
+      canvasManager.computeManualAlignTransformMatrix(customImage);
+
+      expect(customImage.calcTransformMatrix).toHaveBeenCalled();
+      expect(storedImage.calcTransformMatrix).not.toHaveBeenCalled();
     });
   });
 

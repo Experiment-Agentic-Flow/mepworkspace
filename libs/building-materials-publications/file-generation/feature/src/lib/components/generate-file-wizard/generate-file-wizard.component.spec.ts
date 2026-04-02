@@ -1,131 +1,88 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { IStepperItem } from '@trimble-oss/moduswebcomponents';
+import { GenerateFileWizardService } from '../../services';
 import { GenerateFileWizardComponent } from './generate-file-wizard.component';
 
 describe('GenerateFileWizardComponent', () => {
   let component: GenerateFileWizardComponent;
-  let router: { navigate: jest.Mock };
+  let generateFileWizardService: {
+    currentStepIndex: number;
+    stepperConfig: IStepperItem[];
+    goToNextStep: jest.Mock;
+    goToPreviousStep: jest.Mock;
+    cancelWizard: jest.Mock;
+    isNextButtonDisabled: jest.Mock<boolean, []>;
+    updatePublicationTypes: jest.Mock;
+    updateManufacturer: jest.Mock;
+  };
 
   beforeEach(() => {
-    router = {
-      navigate: jest.fn(),
+    generateFileWizardService = {
+      currentStepIndex: 0,
+      stepperConfig: [{ label: 'Step 0', customClass: 'active' }] as IStepperItem[],
+      goToNextStep: jest.fn(),
+      goToPreviousStep: jest.fn(),
+      cancelWizard: jest.fn(),
+      isNextButtonDisabled: jest.fn().mockReturnValue(true),
+      updatePublicationTypes: jest.fn(),
+      updateManufacturer: jest.fn(),
     };
 
     TestBed.configureTestingModule({
-      providers: [{ provide: Router, useValue: router }],
+      providers: [{ provide: GenerateFileWizardService, useValue: generateFileWizardService }],
     });
 
     component = TestBed.runInInjectionContext(() => new GenerateFileWizardComponent());
   });
 
-  it('should initialize on first step with the first step active', () => {
-    expect((component as any).currentStepIndex).toBe(0);
-    expect((component as any).stepperConfig()[0].customClass).toBe('active');
-    expect((component as any).stepperConfig()[1].customClass).toBeUndefined();
-    expect((component as any).stepperConfig()[2].customClass).toBeUndefined();
+  it('should create the component', () => {
+    expect(component).toBeTruthy();
   });
 
-  it('should move to the next step and update step styles', () => {
-    component.goToNextStep();
-
-    expect((component as any).currentStepIndex).toBe(1);
-    expect((component as any).stepperConfig()[0].customClass).toBe('completed');
-    expect((component as any).stepperConfig()[1].customClass).toBe('active');
-    expect(router.navigate).not.toHaveBeenCalled();
+  it('should expose currentStepIndex from the service', () => {
+    expect(component.currentStepIndex).toBe(0);
   });
 
-  it('should navigate to dashboard when going next from last step', () => {
-    (component as any).currentStepIndex = 2;
-
-    component.goToNextStep();
-
-    expect((component as any).stepperConfig()[2].customClass).toBe('completed');
-    expect(router.navigate).toHaveBeenCalledWith(['/file-generation/dashboard']);
+  it('should expose stepperConfig from the service', () => {
+    expect(component.stepperConfig).toEqual([{ label: 'Step 0', customClass: 'active' }]);
   });
 
-  it('should move to the previous step and reactivate it', () => {
-    component.goToNextStep();
+  it('should delegate goToNextStep to the service', () => {
     component.goToNextStep();
 
+    expect(generateFileWizardService.goToNextStep).toHaveBeenCalled();
+  });
+
+  it('should delegate goToPreviousStep to the service', () => {
     component.goToPreviousStep();
 
-    expect((component as any).currentStepIndex).toBe(1);
-    expect((component as any).stepperConfig()[2].customClass).toBeUndefined();
-    expect((component as any).stepperConfig()[1].customClass).toBe('active');
+    expect(generateFileWizardService.goToPreviousStep).toHaveBeenCalled();
   });
 
-  it('should do nothing when going previous from first step', () => {
-    component.goToPreviousStep();
-
-    expect((component as any).currentStepIndex).toBe(0);
-    expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('should navigate to dashboard when canceling wizard', () => {
+  it('should delegate cancelWizard to the service', () => {
     component.cancelWizard();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/file-generation/dashboard']);
+    expect(generateFileWizardService.cancelWizard).toHaveBeenCalled();
   });
 
-  it('should disable next button on first step when no publication types are selected', () => {
-    expect((component as any).currentStepIndex).toBe(0);
+  it('should return disabled state from the service', () => {
     expect(component.isNextButtonDisabled()).toBe(true);
+    expect(generateFileWizardService.isNextButtonDisabled).toHaveBeenCalled();
   });
 
-  it('should enable next button on first step when publication types are selected', () => {
-    component.handlePublicationTypeSelected([
+  it('should delegate selected publication types to the service', () => {
+    const publicationTypes: PublicationType[] = [
       { publicationKey: 1, shortName: 'ED', name: 'Electrical Distributor Price Directory' },
-    ]);
-
-    expect((component as any).currentStepIndex).toBe(0);
-    expect(component.isNextButtonDisabled()).toBe(false);
-  });
-
-  it('should enable next button on second step when manufacturer is selected', () => {
-    component.goToNextStep();
-    component.handleManufacturerSelected({
-      id: '0',
-      publicationType: 'ED',
-      formatName: 'Format A',
-      fieldSetName: 'Field Set A',
-      section: 'A',
-      page: 1,
-      manufacturerName: 'Test Manufacturer',
-      manufacturerUCC: '12345',
-      tscZone: 'T1',
-      manufacturerZone: 'M1',
-      issueDate: '2026-03-24',
-    });
-
-    expect((component as any).currentStepIndex).toBe(1);
-    expect(component.isNextButtonDisabled()).toBe(false);
-  });
-
-  it('should disable next button on second step when manufacturer is not selected', () => {
-    component.goToNextStep();
-
-    expect((component as any).currentStepIndex).toBe(1);
-    expect(component.isNextButtonDisabled()).toBe(true);
-  });
-
-  it('should disable next button on third step', () => {
-    component.goToNextStep();
-    component.goToNextStep();
-
-    expect((component as any).currentStepIndex).toBe(2);
-    expect(component.isNextButtonDisabled()).toBe(true);
-  });
-
-  it('should store selected publication types in wizard model', () => {
-    const publicationTypes = [{ publicationKey: 1, shortName: 'ED', name: 'Electrical Distributor Price Directory' }];
+    ];
 
     component.handlePublicationTypeSelected(publicationTypes);
 
-    expect((component as any).wizardModel.publicationTypes).toBe(publicationTypes);
+    expect(generateFileWizardService.updatePublicationTypes).toHaveBeenCalledWith(publicationTypes);
   });
 
-  it('should store selected manufacturer in wizard model', () => {
-    const manufacturer = {
+  it('should delegate selected manufacturer to the service', () => {
+    const manufacturer: Manufacturer = {
       id: '0',
       publicationType: 'ED',
       formatName: 'Format A',
@@ -136,27 +93,11 @@ describe('GenerateFileWizardComponent', () => {
       manufacturerUCC: '12345',
       tscZone: 'T1',
       manufacturerZone: 'M1',
-      issueDate: '2026-03-24',
+      issueDate: '03/30/2026',
     };
 
     component.handleManufacturerSelected(manufacturer);
 
-    expect((component as any).wizardModel.manufacturer).toBe(manufacturer);
-  });
-
-  it('should not update steps when marking completion with invalid index', () => {
-    const initialConfig = (component as any).stepperConfig();
-
-    (component as any).markStepAsCompleted(-1, true);
-
-    expect((component as any).stepperConfig()).toEqual(initialConfig);
-  });
-
-  it('should not update steps when marking active with invalid index', () => {
-    const initialConfig = (component as any).stepperConfig();
-
-    (component as any).markStepAsActive(-1, true);
-
-    expect((component as any).stepperConfig()).toEqual(initialConfig);
+    expect(generateFileWizardService.updateManufacturer).toHaveBeenCalledWith(manufacturer);
   });
 });
