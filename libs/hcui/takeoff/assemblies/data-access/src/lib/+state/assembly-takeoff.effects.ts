@@ -143,6 +143,7 @@ export class AssemblyTakeoffEffects {
       map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> = {
+          itemDescription: assemblyTakeoff.key ? `${assemblyTakeoff.key} - ${coreTakeoff.description}` : coreTakeoff.description,
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
