@@ -2,7 +2,7 @@
   <div class="generate-file-wizard-header">
     <h1 class="generate-file-wizard-title">Generate New File</h1>
     <div class="generate-file-wizard-stepper">
-      <modus-wc-stepper orientation="horizontal" [steps]="stepperConfig()"></modus-wc-stepper>
+      <modus-wc-stepper orientation="horizontal" [steps]="stepperConfig"></modus-wc-stepper>
     </div>
     <div class="generate-file-wizard-actions">
       <modus-wc-button
@@ -18,7 +18,7 @@
         color="tertiary"
         variant="outlined"
         size="md"
-        [disabled]="currentStepIndex === 0"
+        [hidden]="currentStepIndex === 0"
         (buttonClick)="goToPreviousStep()"
       >
         <modus-wc-icon name="chevron_left" size="xs"></modus-wc-icon>Back
@@ -44,11 +44,12 @@
       [focusStateEnabled]="false"
       [swipeEnabled]="false"
       [deferRendering]="true"
-      [(selectedIndex)]="currentStepIndex"
+      [selectedIndex]="currentStepIndex"
     >
       <dxi-item>
         <div *dxTemplate>
           <mep-select-publication-type
+            [selectedValue]="wizardModel().publicationTypes"
             (publicationTypeSelected)="handlePublicationTypeSelected($event)"
           ></mep-select-publication-type>
         </div>
@@ -57,6 +58,7 @@
       <dxi-item>
         <div *dxTemplate>
           <mep-select-manufacturer
+            [selectedValue]="wizardModel().manufacturer"
             (manufacturerSelected)="handleManufacturerSelected($event)"
           ></mep-select-manufacturer>
         </div>
