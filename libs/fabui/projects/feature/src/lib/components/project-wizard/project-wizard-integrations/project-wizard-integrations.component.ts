@@ -231,11 +231,11 @@ export class ProjectWizardIntegrationsComponent {
 	private mapFormValueToProject(value: IntegrationsFormGroup['value']): Partial<ProjectWizardDraft> {
 		return {
 			projectSightMode: value.projectSightMode ?? 'create',
-			projectSightPortfolio: value.projectSightPortfolio ?? undefined,
+			projectSightPortfolio: value.projectSightPortfolio ?? null,
 			trimbleConnectMode: value.trimbleConnectMode ?? 'create',
 			autoSyncAccess: !!value.autoSyncAccess,
-			trimbleConnectLinkedWorkspaceId: value.trimbleConnectLinkedWorkspaceId ?? undefined,
-			projectSightLinkedProjectId: value.projectSightLinkedProjectId ?? undefined,
+			trimbleConnectLinkedWorkspaceId: value.trimbleConnectLinkedWorkspaceId ?? null,
+			projectSightLinkedProjectId: value.projectSightLinkedProjectId ?? null,
 		};
 	}
 }

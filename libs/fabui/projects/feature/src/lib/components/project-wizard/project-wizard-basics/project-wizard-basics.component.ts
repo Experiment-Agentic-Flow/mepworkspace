@@ -203,28 +203,28 @@ export class ProjectWizardBasicsComponent {
 		}
 		return {
 			name: value.name ?? '',
-			prefix: value.prefix ?? undefined,
-			sequence: value.sequence ?? undefined,
-			suffix: value.suffix ?? undefined,
-			number: this.composeProjectNumber(value),
-			description: value.description ?? undefined,
+			prefix: value.prefix ?? null,
+			sequence: value.sequence ?? null,
+			suffix: value.suffix ?? null,
+			number: this.composeProjectNumber(value) ?? null,
+			description: value.description ?? null,
 			status: value.status ?? ProjectStatus.Planning,
 			priority: value.priority ?? ProjectPriority.Medium,
 			startDate: utcStartDate,
 			estimatedCompletion: utcEstimatedCompletion,
-			projectType: value.projectType ?? undefined,
-			materialType: value.materialType ?? undefined,
-			assignedShop: value.assignedShop ?? undefined,
-      color: value.color ?? undefined,
+			projectType: value.projectType ?? null,
+			materialType: value.materialType ?? null,
+			assignedShop: value.assignedShop ?? null,
+      color: value.color ?? null,
       projectPhoto: value.projectPhoto ?? null,
 		};
 	}
 
-	private composeProjectNumber(formValue: BasicsFormGroup['value'] = this.form.value): string | undefined {
+	private composeProjectNumber(formValue: BasicsFormGroup['value'] = this.form.value): string | null {
 		const parts = [formValue.prefix?.trim() ?? '', formValue.sequence?.trim() ?? '', formValue.suffix?.trim() ?? '']
 			.filter((part) => part !== '')
 			.map((part) => part.toUpperCase());
-		return parts.length > 0 ? parts.join('-') : undefined;
+		return parts.length > 0 ? parts.join('-') : null;
 	}
 
 	private buildOptions(name: PickListName, fallback: PickListItem[] = []): PickListItem[] {
