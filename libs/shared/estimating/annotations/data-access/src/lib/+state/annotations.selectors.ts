@@ -285,11 +285,6 @@ export class AnnotationsSelectors {
     return adders;
   });
 
-  readonly getDrawingCompareMatrix = createSelector(
-    this.getAnnotationsState,
-    (state) => state.currentDrawingCompareMatrix
-  );
-
   /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationHasAdderOrElevation = createSelector(
     this.getSelectedConnectedLineCircleAnnotation,
@@ -375,10 +370,6 @@ export class AnnotationsSelectors {
     this.getAnnotationsState,
     (state) => state.currentAdderOrElevationValue
   );
-
-  readonly getIsAutoAlignComplete = createSelector(this.getAnnotationsState, (state) => state.isAutoAlignComplete);
-
-  readonly getIsDrawingAlignError = createSelector(this.getAnnotationsState, (state) => state.isDrawingAlignError);
 
   readonly getFilterTakeoffIds = createSelector(this.getAnnotationsState, (state) => state.filterTakeoffIds);
 

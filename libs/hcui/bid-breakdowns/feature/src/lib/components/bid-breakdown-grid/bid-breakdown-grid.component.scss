@@ -16,6 +16,13 @@
     align-items: center;
   }
 
+  .dropdown-menu[aria-labelledby='downloadBidBreakdownButton'] {
+    .dropdown-item:focus,
+    .dropdown-item:active {
+      color: $col_neutral_gray_10;
+    }
+  }
+
   #bidBreakdownGrid {
     .summary-row-label {
       margin-left: $spacing-02;

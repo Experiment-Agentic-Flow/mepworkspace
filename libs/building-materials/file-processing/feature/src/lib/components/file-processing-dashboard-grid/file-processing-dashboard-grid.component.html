@@ -2,15 +2,15 @@
   <p class="file-number">{{ files().length }} files</p>
   <dx-data-grid
     #dataGrid
-    class="file-processing-dashboard-grid"
+    class="bm-grid file-processing-dashboard-grid"
     id="product-grid-container"
     noDataText="No results found"
-    [columnAutoWidth]="true"
     [columnMinWidth]="120"
     [dataSource]="files()"
     [height]="'calc(100vh - 160px)'"
     [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
-    [showBorders]="false"
+    [showRowLines]="true"
+    [showColumnLines]="false"
     (onCellPrepared)="onGroupCellPrepared($event)"
   >
     <dxo-paging [pageSize]="20" />
@@ -50,10 +50,10 @@
     </dxo-summary>
 
     <dxi-column alignment="left" caption="Job No" dataField="fileNo" [minWidth]="80" />
-    <dxi-column caption="File Name" dataField="fileName" />
-    <dxi-column caption="Manufacturer" dataField="manufacturerName" />
+    <dxi-column caption="File Name" dataField="fileName" [minWidth]="300" />
+    <dxi-column caption="Manufacturer" dataField="manufacturerName" [minWidth]="200" />
     <dxi-column alignment="left" caption="UCC" dataField="manufacturerUccNumber" />
-    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" />
+    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="200" />
     <div *dxTemplate="let cell of 'statusTemplate'">
       <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')" [id]="'file-name-' + cell.data.fileId">
         <modus-wc-icon
@@ -139,8 +139,8 @@
         color="tertiary"
         custom-class="open-btn"
         size="sm"
-        [attr.disabled]="isOpenDisabled(cell.data)"
-        (click)="openStep(cell.data.fileId)"
+        [disabled]="isOpenDisabled(cell.data)"
+        (click)="openStep(cell.data)"
       >
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >
