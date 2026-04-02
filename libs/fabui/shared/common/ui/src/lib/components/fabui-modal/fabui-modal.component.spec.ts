@@ -143,6 +143,27 @@ describe('FabuiModalComponent', () => {
     expect(dialog.close).toHaveBeenCalledWith('confirmed');
   });
 
+  it('closes without a return value when none is provided', () => {
+    fixture.componentRef.setInput('returnValue', undefined);
+    fixture.detectChanges();
+
+    dialog.open = true;
+    (dialog.close as jest.Mock).mockClear();
+    component.closeDialog();
+
+    expect(dialog.close).toHaveBeenCalledWith();
+  });
+
+  it('closes with the explicit value when provided', () => {
+    fixture.componentRef.setInput('returnValue', 'confirmed');
+    fixture.detectChanges();
+
+    dialog.open = true;
+    component.closeDialog('override');
+
+    expect(dialog.close).toHaveBeenCalledWith('override');
+  });
+
   it('closes when open input is set to false', () => {
     fixture.componentRef.setInput('open', true);
     fixture.detectChanges();
@@ -165,5 +186,73 @@ describe('FabuiModalComponent', () => {
 
     expect(closedSpy).toHaveBeenCalledWith('done');
     expect(openChangeSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('emits undefined when dialog returnValue is empty', () => {
+    const closedSpy = jest.spyOn(component.closed, 'emit');
+
+    (dialog as any).returnValue = '';
+    const event = new Event('close');
+    Object.defineProperty(event, 'currentTarget', { value: dialog });
+
+    component.onDialogClose(event);
+
+    expect(closedSpy).toHaveBeenCalledWith(undefined);
+  });
+
+  it('emits undefined when dialog close event has no target', () => {
+    const closedSpy = jest.spyOn(component.closed, 'emit');
+
+    const event = new Event('close');
+    Object.defineProperty(event, 'currentTarget', { value: null });
+
+    component.onDialogClose(event);
+
+    expect(closedSpy).toHaveBeenCalledWith(undefined);
+  });
+
+  it('opens when toggleDialog is called while closed', () => {
+    dialog.open = false;
+    (dialog.showModal as jest.Mock).mockClear();
+
+    component.toggleDialog();
+
+    expect(dialog.showModal).toHaveBeenCalled();
+  });
+
+  it('closes when toggleDialog is called while open', () => {
+    dialog.open = true;
+    (dialog.close as jest.Mock).mockClear();
+
+    component.toggleDialog();
+
+    expect(dialog.close).toHaveBeenCalled();
+  });
+
+  it('does not reopen when already open', () => {
+    dialog.open = true;
+    (dialog.showModal as jest.Mock).mockClear();
+
+    component.openDialog();
+
+    expect(dialog.showModal).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when dialog reference is missing', () => {
+    (component as any).dialogRef = undefined;
+
+    const openedSpy = jest.spyOn(component.opened, 'emit');
+    const openChangeSpy = jest.spyOn(component.openChange, 'emit');
+    const backdropSpy = jest.spyOn(component.backdropClick, 'emit');
+
+    component.openDialog();
+    component.closeDialog();
+    component.toggleDialog();
+    component.onBackdropClick(new MouseEvent('click'));
+    (component as any).applyOpenState(true);
+
+    expect(openedSpy).not.toHaveBeenCalled();
+    expect(openChangeSpy).not.toHaveBeenCalled();
+    expect(backdropSpy).not.toHaveBeenCalled();
   });
 });

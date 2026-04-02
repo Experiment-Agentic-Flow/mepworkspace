@@ -23,7 +23,7 @@ type FabuiModalVerticalPosition = 'bottom' | 'center' | 'top';
 })
 export class FabuiModalComponent implements AfterViewInit {
 	@ViewChild('dialog', { static: true })
-	private dialogRef!: ElementRef<HTMLDialogElement>;
+	private dialogRef?: ElementRef<HTMLDialogElement>;
 
 	open = input(false);
 	mode = input<FabuiModalMode>('modal');
@@ -60,12 +60,18 @@ export class FabuiModalComponent implements AfterViewInit {
 	}
 
 	openDialog(): void {
+		if (!this.getDialog()) {
+			return;
+		}
 		this.applyOpenState(true);
 		this.openChange.emit(true);
 	}
 
 	closeDialog(value?: string): void {
-		const dialog = this.dialogRef.nativeElement;
+		const dialog = this.getDialog();
+		if (!dialog) {
+			return;
+		}
 		if (!dialog.open) {
 			return;
 		}
@@ -79,7 +85,11 @@ export class FabuiModalComponent implements AfterViewInit {
 	}
 
 	toggleDialog(): void {
-		if (this.dialogRef.nativeElement.open) {
+		const dialog = this.getDialog();
+		if (!dialog) {
+			return;
+		}
+		if (dialog.open) {
 			this.closeDialog();
 		} else {
 			this.openDialog();
@@ -102,7 +112,10 @@ export class FabuiModalComponent implements AfterViewInit {
 	}
 
 	onBackdropClick(event: MouseEvent): void {
-		const dialog = this.dialogRef.nativeElement;
+		const dialog = this.getDialog();
+		if (!dialog) {
+			return;
+		}
 		if (event.target !== dialog) {
 			return;
 		}
@@ -114,7 +127,10 @@ export class FabuiModalComponent implements AfterViewInit {
 	}
 
 	private applyOpenState(shouldOpen: boolean): void {
-		const dialog = this.dialogRef.nativeElement;
+		const dialog = this.getDialog();
+		if (!dialog) {
+			return;
+		}
 
 		if (shouldOpen && !dialog.open) {
 			if (this.mode() === 'modal') {
@@ -129,5 +145,9 @@ export class FabuiModalComponent implements AfterViewInit {
 		if (!shouldOpen && dialog.open) {
 			this.closeDialog();
 		}
+	}
+
+	private getDialog(): HTMLDialogElement | null {
+		return this.dialogRef?.nativeElement ?? null;
 	}
 }
