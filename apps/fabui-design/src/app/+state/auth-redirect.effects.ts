@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 /** Key used to store the return URL in sessionStorage during auth flow */
 const AUTH_RETURN_URL_KEY = 'auth_return_url';
@@ -23,7 +24,7 @@ export class AuthRedirectEffects {
   loginSuccessRedirect$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.SetToken, MepAuthenticateActionTypes.LoginIsValid),
+        ofType(LicenseActions.loadLicenseSuccess),
         tap(() => {
           const currentRouterUrl = this.router.url;
           // Use browser's actual URL as well, since router URL might not be set yet
@@ -57,12 +58,14 @@ export class AuthRedirectEffects {
               currentRouterUrl === '/' ||
               currentRouterUrl.includes('/login') ||
               currentRouterUrl.includes('/logout') ||
+              currentRouterUrl.includes('/customers') ||
               currentRouterUrl.includes('/externalRedirect');
             // Also check browser URL to avoid redirecting when navigating directly to a valid route
             const browserIsOnAuthPage =
               browserUrl === '/' ||
               browserUrl.includes('/login') ||
               browserUrl.includes('/logout') ||
+              browserUrl.includes('/customers') ||
               browserUrl.includes('/externalRedirect');
             if (isOnAuthPage && browserIsOnAuthPage) {
               this.router.navigateByUrl('/home');
