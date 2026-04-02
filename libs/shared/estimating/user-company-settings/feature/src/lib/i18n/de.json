@@ -116,5 +116,12 @@
     "holdKeys": "Hold Keys",
     "pressKeys": "Press Keys"
   },
-  "takeoff": "2D-Mengenermittlung"
+  "takeoff": "2D-Mengenermittlung",
+  "symbolsLibrary": {
+    "editSymbols": "[Edit symbols]",
+    "editing": "[Editing]",
+    "symbols": "[symbols]",
+    "cancel": "[Cancel]",
+    "saveChanges": "[Save changes]"
+  }
 }

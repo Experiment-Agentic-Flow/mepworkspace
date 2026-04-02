@@ -43,7 +43,7 @@ export class UploadedFileMetadataComponent {
 
   countryItems: IAutocompleteItem[] = COUNTRIES.map((country) => ({
     label: country.country,
-    value: country.country,
+    value: country.shortCountry,
     visibleInMenu: true,
     checkbox: true,
   }));

@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
@@ -8,10 +8,11 @@ describe('UploadFileModalComponent', () => {
   let component: UploadFileModalComponent;
   let fixture: ComponentFixture<UploadFileModalComponent>;
   let facade: jest.Mocked<
-    Pick<FileProcessingFacade, 'uploadFile' | 'cancelUpload' | 'deleteFile' | 'getManufacturers' | 'saveFileMetadata'>
+    Pick<FileProcessingFacade, 'uploadFile' | 'cancelUpload' | 'deleteFile' | 'getManufacturers'>
   >;
   let uploadFileStatus$: BehaviorSubject<UploadFileStatus | null>;
-  let saveFileMetadataSuccess$: Subject<{ response: { fileName: string | null } }>;
+  let uploadFileSuccess$: Subject<{ response: { fileName: string | null } }>;
+  let uploadFileError$: BehaviorSubject<string | null>;
 
   const createFile = (name: string, sizeBytes = 1024): File =>
     Object.defineProperty(new File([''], name), 'size', { value: sizeBytes });
@@ -21,17 +22,18 @@ describe('UploadFileModalComponent', () => {
 
   beforeEach(async () => {
     uploadFileStatus$ = new BehaviorSubject<UploadFileStatus | null>(null);
-    saveFileMetadataSuccess$ = new Subject<{ response: { fileName: string | null } }>();
+    uploadFileSuccess$ = new Subject<{ response: { fileName: string | null } }>();
+    uploadFileError$ = new BehaviorSubject<string | null>(null);
 
     const facadeStub = {
       uploadFileStatus$,
-      saveFileMetadataSuccess$,
+      uploadFileSuccess$,
+      uploadFileError$,
       manufacturers$: new BehaviorSubject([]),
       uploadFile: jest.fn(),
       cancelUpload: jest.fn(),
       deleteFile: jest.fn(),
       getManufacturers: jest.fn(),
-      saveFileMetadata: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -73,7 +75,7 @@ describe('UploadFileModalComponent', () => {
     });
   });
 
-  describe('ngOnInit() — saveFileMetadataSuccess$ subscription', () => {
+  describe('ngOnInit() — uploadFileSuccess$ subscription', () => {
     it('should show success toast with file name, reset form and close modal on save success', fakeAsync(() => {
       const mockDropzone = { reset: jest.fn() };
       const mockUploadModal = { close: jest.fn() };
@@ -83,7 +85,7 @@ describe('UploadFileModalComponent', () => {
         return null;
       });
 
-      saveFileMetadataSuccess$.next({ response: { fileName: 'report.xlsx' } });
+      uploadFileSuccess$.next({ response: { fileName: 'report.xlsx' } });
       fixture.detectChanges();
 
       expect(component.showFileToast()).toBe(true);
@@ -102,7 +104,7 @@ describe('UploadFileModalComponent', () => {
         return null;
       });
 
-      saveFileMetadataSuccess$.next({ response: { fileName: null } });
+      uploadFileSuccess$.next({ response: { fileName: null } });
       fixture.detectChanges();
 
       expect(component.showFileToast()).toBe(true);
@@ -113,24 +115,14 @@ describe('UploadFileModalComponent', () => {
   });
 
   describe('showMetadata effect', () => {
-    it('should set showMetadata to true when file is selected and status is Done', () => {
+    it('should set showMetadata to true when a file is selected', () => {
       component.selectedFile.set(createFile('report.xlsx'));
-      uploadFileStatus$.next(UploadFileStatus.Done);
       fixture.detectChanges();
 
       expect(component.showMetadata()).toBe(true);
     });
 
-    it('should not set showMetadata to true when file is selected but status is not Done', () => {
-      component.selectedFile.set(createFile('report.xlsx'));
-      uploadFileStatus$.next(UploadFileStatus.Uploading);
-      fixture.detectChanges();
-
-      expect(component.showMetadata()).toBe(false);
-    });
-
-    it('should not set showMetadata to true when status is Done but no file is selected', () => {
-      uploadFileStatus$.next(UploadFileStatus.Done);
+    it('should not set showMetadata to true when no file is selected', () => {
       fixture.detectChanges();
 
       expect(component.showMetadata()).toBe(false);
@@ -175,14 +167,14 @@ describe('UploadFileModalComponent', () => {
       expect(facade.uploadFile).not.toHaveBeenCalled();
     });
 
-    it('should call uploadFile when a valid xlsx file is selected', () => {
+    it('should set selectedFile and fileInfoStatus to Done when a valid xlsx file is selected', () => {
       const file = createFile('report.xlsx');
       const event = createFileSelectEvent([file]);
 
       component.onFileSelect(event);
 
       expect(component.selectedFile()).toBe(file);
-      expect(facade.uploadFile).toHaveBeenCalledWith(file);
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
     });
 
     it('should show invalid format error and not upload for a non-xlsx file', fakeAsync(() => {
@@ -246,13 +238,23 @@ describe('UploadFileModalComponent', () => {
 
       component.onFileSelect(event);
 
-      expect(facade.uploadFile).toHaveBeenCalledWith(file);
+      expect(component.selectedFile()).toBe(file);
       expect(component.showFileToast()).toBe(false);
     });
   });
 
   describe('closeModal()', () => {
-    it('should close the upload modal, reset showMetadata and clear selectedFile when status is not Done', () => {
+    it('should show the discard modal when a file is selected and status is not Done', () => {
+      const mockDiscardModal = { showModal: jest.fn() };
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDiscardModal as any);
+      component.selectedFile.set(createFile('test.xlsx'));
+
+      component.closeModal();
+
+      expect(mockDiscardModal.showModal).toHaveBeenCalled();
+    });
+
+    it('should close the upload modal when file is selected and status is Done', () => {
       const mockDropzone = { reset: jest.fn() };
       const mockUploadModal = { close: jest.fn() };
       jest.spyOn(document, 'querySelector').mockImplementation((selector: string) => {
@@ -260,26 +262,13 @@ describe('UploadFileModalComponent', () => {
         if (selector === '#upload-file-modal') return mockUploadModal as any;
         return null;
       });
-      component.selectedFile.set(createFile('test.xlsx'));
-      component.showMetadata.set(true);
-
-      component.closeModal();
-
-      expect(mockUploadModal.close).toHaveBeenCalled();
-      expect(component.showMetadata()).toBe(false);
-      expect(component.selectedFile()).toBeNull();
-    });
-
-    it('should open the discard modal when file is selected and upload status is Done', () => {
-      const mockDiscardModal = { showModal: jest.fn() };
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockDiscardModal as any);
       uploadFileStatus$.next(UploadFileStatus.Done);
       fixture.detectChanges();
       component.selectedFile.set(createFile('test.xlsx'));
 
       component.closeModal();
 
-      expect(mockDiscardModal.showModal).toHaveBeenCalled();
+      expect(mockUploadModal.close).toHaveBeenCalled();
     });
 
     it('should close the upload modal when no file is selected even if status is Done', () => {
@@ -372,7 +361,7 @@ describe('UploadFileModalComponent', () => {
     it('should do nothing when uploadedFileMetadataComponent is not available', () => {
       component.onSave();
 
-      expect(facade.saveFileMetadata).not.toHaveBeenCalled();
+      expect(facade.uploadFile).not.toHaveBeenCalled();
     });
 
     it('should mark form as touched and not save when form is invalid', () => {
@@ -388,10 +377,12 @@ describe('UploadFileModalComponent', () => {
       component.onSave();
 
       expect(mockForm.markAllAsTouched).toHaveBeenCalled();
-      expect(facade.saveFileMetadata).not.toHaveBeenCalled();
+      expect(facade.uploadFile).not.toHaveBeenCalled();
     });
 
-    it('should mark form as touched and save when form is valid', () => {
+    it('should call uploadFile with the selected file and formatted metadata when form is valid', () => {
+      const file = createFile('report.xlsx');
+      component.selectedFile.set(file);
       const formValue = { manufacturerId: 'Acme', countries: ['US'], priceEffectiveAt: '01/15/2026', currency: 'USD' };
       const mockForm = {
         markAllAsTouched: jest.fn(),
@@ -405,10 +396,126 @@ describe('UploadFileModalComponent', () => {
       component.onSave();
 
       expect(mockForm.markAllAsTouched).toHaveBeenCalled();
-      expect(facade.saveFileMetadata).toHaveBeenCalledWith({
+      expect(facade.uploadFile).toHaveBeenCalledWith(file, {
         ...formValue,
         priceEffectiveAt: '2026-01-15 00:00:00Z',
       });
+    });
+
+    it('should pass null priceEffectiveAt unchanged when not provided', () => {
+      const file = createFile('report.xlsx');
+      component.selectedFile.set(file);
+      const formValue = { manufacturerId: 'Acme', countries: ['US'], priceEffectiveAt: null, currency: 'USD' };
+      const mockForm = {
+        markAllAsTouched: jest.fn(),
+        valid: true,
+        getRawValue: jest.fn().mockReturnValue(formValue),
+      };
+      jest.spyOn(component, 'uploadedFileMetadataComponent').mockReturnValue({
+        uploadFileMetadataForm: mockForm,
+      } as any);
+
+      component.onSave();
+
+      expect(facade.uploadFile).toHaveBeenCalledWith(file, {
+        ...formValue,
+        priceEffectiveAt: null,
+      });
+    });
+  });
+
+  describe('fileInfoStatus', () => {
+    it('should start as undefined before any status emission', () => {
+      expect(component.fileInfoStatus()).toBeUndefined();
+    });
+
+    it('should update to Done when uploadFileStatus emits Done', () => {
+      uploadFileStatus$.next(UploadFileStatus.Done);
+      fixture.detectChanges();
+
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
+    });
+
+    it('should update to Failed when uploadFileStatus emits Failed', () => {
+      uploadFileStatus$.next(UploadFileStatus.Failed);
+      fixture.detectChanges();
+
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Failed);
+    });
+
+    it('should remain undefined when uploadFileStatus emits Uploading with no previous value', () => {
+      uploadFileStatus$.next(UploadFileStatus.Uploading);
+      fixture.detectChanges();
+
+      expect(component.fileInfoStatus()).toBeUndefined();
+    });
+
+    it('should retain the previous value through a subsequent Uploading emission', () => {
+      uploadFileStatus$.next(UploadFileStatus.Done);
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
+      uploadFileStatus$.next(UploadFileStatus.Uploading);
+
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
+    });
+
+    it('should set fileInfoStatus to Done when a valid file is selected via onFileSelect', () => {
+      const file = createFile('report.xlsx');
+      component.onFileSelect(createFileSelectEvent([file]));
+
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
+    });
+
+    it('should allow manual override via .set()', () => {
+      component.fileInfoStatus.set(UploadFileStatus.Failed);
+
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Failed);
+    });
+  });
+
+  describe('uploadFileError$ effect', () => {
+    it('should show an error toast when uploadFileError$ emits a message', fakeAsync(() => {
+      uploadFileError$.next('Upload failed due to server error.');
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(true);
+      expect(component.toastInfo()).toEqual({
+        message: 'Upload failed due to server error.',
+        type: 'error',
+      });
+
+      discardPeriodicTasks();
+    }));
+
+    it('should use fallback message when uploadFileError$ emits null after a truthy value', fakeAsync(() => {
+      uploadFileError$.next('first error');
+      fixture.detectChanges();
+      uploadFileError$.next(null);
+      fixture.detectChanges();
+
+      expect(component.toastInfo()?.message).toBe('first error');
+
+      tick(5000);
+    }));
+
+    it('should not show a toast when uploadFileError$ emits null initially', () => {
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(false);
+      expect(component.toastInfo()).toBeNull();
+    });
+
+    it('should auto-dismiss the error toast after toastDismissDelay', () => {
+      jest.useFakeTimers();
+
+      uploadFileError$.next('Some error');
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(true);
+
+      jest.advanceTimersByTime(component.toastDismissDelay);
+      expect(component.showFileToast()).toBe(false);
+
+      jest.useRealTimers();
     });
   });
 });

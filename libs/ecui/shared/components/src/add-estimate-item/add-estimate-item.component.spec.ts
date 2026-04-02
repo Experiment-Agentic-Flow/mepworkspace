@@ -1517,7 +1517,7 @@ describe('AddEstimateItemComponent', () => {
     component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
     component.onBrowseForAssemblies();
 
-    component.selectedWbsItem = new BrowserListWbsItem();
+    component.selectedWbsItem = new BrowserListWbsItem(); 
     component.onBrowseForAssemblies();
     expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Assembly);
 

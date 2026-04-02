@@ -100,6 +100,8 @@
     "clear": "Clear",
     "clearValuesTooltip": "Clear values from selected breakdowns",
     "clearValuesTooltipDisabled": "To clear values, select one or more breakdowns",
-    "multipleValues": "< Multiple values >"
+    "multipleValues": "< Multiple values >",
+    "costAllocationHeader": "Cost allocation",
+    "amountDistributed": "Amount distributed"
   }
 }

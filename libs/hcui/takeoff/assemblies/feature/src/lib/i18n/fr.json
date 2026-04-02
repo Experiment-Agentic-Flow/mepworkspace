@@ -8,6 +8,8 @@
     "footerMaterial": "Matériel",
     "priceColumnCaption": "Prix par unité",
     "laborColumnCaption": "Main d'œuvre par unité",
+    "accessoriesTitle": "Accessoires",
+    "workBreakdownTitle": "Subdivisions",
     "parallelRuns": "Runs parallèles",
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
   },

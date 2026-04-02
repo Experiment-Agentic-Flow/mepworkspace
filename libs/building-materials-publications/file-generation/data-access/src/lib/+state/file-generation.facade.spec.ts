@@ -225,9 +225,9 @@ describe('FileGenerationFacade', () => {
       expect(selected?.id).toBe('AAA');
     });
 
-    it('publicationTypes$ should return publication types after loadPublicationTypesSuccess', async () => {
+    it('publicationTypes$ should return null before publication types are loaded and then emit the loaded list', async () => {
       let result = await firstValueFrom(facade.publicationTypes$);
-      expect(result).toEqual([]);
+      expect(result).toBeNull();
 
       store.dispatch(FileGenerationActions.loadPublicationTypesSuccess({ publicationTypes }));
 
@@ -247,9 +247,9 @@ describe('FileGenerationFacade', () => {
       expect(result).toEqual([]);
     });
 
-    it('manufacturers$ should return manufacturers after loadManufacturersSuccess', async () => {
+    it('manufacturers$ should return null before manufacturers are loaded and then emit the loaded list', async () => {
       let result = await firstValueFrom(facade.manufacturers$);
-      expect(result).toEqual([]);
+      expect(result).toBeNull();
 
       store.dispatch(FileGenerationActions.loadManufacturersSuccess({ manufacturers }));
 

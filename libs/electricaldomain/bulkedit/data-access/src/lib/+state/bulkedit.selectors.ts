@@ -15,6 +15,8 @@ export const selectEntity = createSelector(selectBulkEditEntities, selectSelecte
   selectedId ? entities[selectedId] : undefined
 );
 
+export const selectWaitForFilter = createSelector(selectBulkEditState, (state: BulkEditState) => state.waitForFilter);
+
 // Bulk cables selectors
 export const selectBulkCables = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkCables);
 export const selectBulkCablesLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkCablesLoaded);
