@@ -36,9 +36,14 @@ const WIZARD_STEPS: readonly WizardStep[] = [
 ] as const;
 
 const INITIAL_PROJECT_DRAFT: Partial<ProjectWizardDraft> = {
+  //--- some initial values to make it easier to fill out the form
+  color: '#006699',
 	status: ProjectStatus.Planning,
 	priority: ProjectPriority.Medium,
-	tags: [],
+  startDate: new Date().toISOString().split('T')[0],
+	projectType: '',
+  materialType: '',
+  tags: [],
 };
 
 

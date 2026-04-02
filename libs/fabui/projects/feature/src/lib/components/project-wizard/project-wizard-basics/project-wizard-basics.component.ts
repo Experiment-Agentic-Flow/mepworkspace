@@ -27,14 +27,14 @@ import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 
 type BasicsFormGroup = FormGroup<{
-	name: FormControl<string>;
+	name: FormControl<string | null>;
 	prefix: FormControl<string | null>;
 	sequence: FormControl<string | null>;
 	suffix: FormControl<string | null>;
   number: FormControl<string | null>;
 	description: FormControl<string | null>;
-	status: FormControl<string>;
-	priority: FormControl<string>;
+	status: FormControl<string | null>;
+	priority: FormControl<string | null>;
 	startDate: FormControl<TDateISODate | null>;
 	estimatedCompletion: FormControl<TDateISODate | null>;
 	projectType: FormControl<string | null>;
@@ -71,7 +71,7 @@ export class ProjectWizardBasicsComponent {
 	readonly priorities = Object.values(ProjectPriority);
 	readonly picklists = signal<Record<string, PickListItem[]>>({});
 	readonly form: BasicsFormGroup = this.formBuilder.group({
-		name: this.formBuilder.control<string>('', {
+		name: this.formBuilder.control<string | null>(null, {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(2)]
     }),
@@ -82,11 +82,11 @@ export class ProjectWizardBasicsComponent {
 		description: this.formBuilder.control<string | null>(null, {
 			validators: [Validators.required],
 		}),
-		status: this.formBuilder.control<string>(ProjectStatus.Planning, {
+		status: this.formBuilder.control<string | null>(null, {
 			nonNullable: true,
 			validators: [Validators.required],
 		}),
-		priority: this.formBuilder.control<string>(ProjectPriority.Medium, {
+		priority: this.formBuilder.control<string | null>(null, {
 			nonNullable: true,
 			validators: [Validators.required],
 		}),
@@ -103,8 +103,8 @@ export class ProjectWizardBasicsComponent {
     projectPhoto: this.formBuilder.control<string | null>(null),
 	});
 
-	readonly statusOptions = computed(() => this.buildOptions('status', this.buildStatusFallback()));
-	readonly priorityOptions = computed(() => this.buildOptions('priority', this.buildPriorityFallback()));
+	readonly statusOptions = computed(() => this.buildOptions('status'));
+	readonly priorityOptions = computed(() => this.buildOptions('priority'));
 	readonly projectTypeOptions = computed(() => this.buildOptions('projectType'));
 	readonly materialTypeOptions = computed(() => this.buildOptions('materialType'));
 	readonly shopOptions = computed(() => this.buildOptions('shopOption'));
@@ -156,14 +156,14 @@ export class ProjectWizardBasicsComponent {
 			}) ?? null;
 			this.form.patchValue(
 				{
-					name: draft.name ?? '',
+					name: draft.name ?? null,
 					prefix,
 					sequence,
 					suffix,
 					number,
 					description: draft.description ?? null,
-					status: draft.status ?? ProjectStatus.Planning,
-					priority: draft.priority ?? ProjectPriority.Medium,
+					status: draft.status ?? null,
+					priority: draft.priority ?? null,
 					startDate: localISOStartDate,
 					estimatedCompletion: localISOEstimatedCompletion,
 					projectType: draft.projectType ?? null,
@@ -202,14 +202,14 @@ export class ProjectWizardBasicsComponent {
 			utcEstimatedCompletion = dateObject.toISOString() as TDateISODateTime;
 		}
 		return {
-			name: value.name ?? '',
+			name: value.name ?? null,
 			prefix: value.prefix ?? null,
 			sequence: value.sequence ?? null,
 			suffix: value.suffix ?? null,
 			number: this.composeProjectNumber(value) ?? null,
 			description: value.description ?? null,
-			status: value.status ?? ProjectStatus.Planning,
-			priority: value.priority ?? ProjectPriority.Medium,
+			status: value.status ?? null,
+			priority: value.priority ?? null,
 			startDate: utcStartDate,
 			estimatedCompletion: utcEstimatedCompletion,
 			projectType: value.projectType ?? null,
@@ -231,18 +231,6 @@ export class ProjectWizardBasicsComponent {
 		const key = name.toLowerCase();
 		const items = this.picklists()[key] ?? [];
 		return items.length > 0 ? items : fallback;
-	}
-
-	private buildStatusFallback(): PickListItem[] {
-		return this.statuses.map((status) => ({
-			value: status,
-		}));
-	}
-
-	private buildPriorityFallback(): PickListItem[] {
-		return this.priorities.map((priority) => ({
-			value: priority,
-		}));
 	}
 
 	onPhotoChange(event: CustomEvent<FileList>): void {
@@ -279,7 +267,6 @@ export class ProjectWizardBasicsComponent {
   }
 
   onPhotoDeleteClick(event: Event): void {
-    //event.stopPropagation();
     this.form.patchValue({ projectPhoto: null });
   }
 
