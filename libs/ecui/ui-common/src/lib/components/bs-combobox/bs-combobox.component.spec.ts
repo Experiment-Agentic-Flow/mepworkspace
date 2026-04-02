@@ -323,30 +323,36 @@ describe(BsComboBoxComponent.name, () => {
 
     document.getElementById(component.id + "List").classList.add('show');
     component.toggleExpandCollapse();
+    tick(20);
     component.collapse();
     tick(20);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
+
     component.toggleExpandCollapse();
+    tick(20);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+
     document.getElementById(component.id + "List").classList.add('show');
     document.createElement('div').focus();
     fixture.detectChanges();
-
     component.collapse();
     tick(20);
     expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
     
   }));
 
-  it('toggle dropdown, collapse and expand else case',()=>{
+  it('toggle dropdown, collapse and expand else case', fakeAsync(()=>{
     document.getElementById(component.id + "List").id = "List";
     fixture.detectChanges();
     component.toggleExpandCollapse();
-    component.collapse();
-    component.expand();
-    expect(document.getElementById(component.id + "List")).toBeNull();
+    tick(20);
 
-  })
+    component.collapse();
+    tick(20);
+    component.expand();
+    tick(20);
+    expect(document.getElementById(component.id + "List")).toBeNull();
+  }));
 
   it('Editable text on Focus and blur ',()=>{
     component.editable = false;
@@ -376,6 +382,32 @@ describe(BsComboBoxComponent.name, () => {
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, item);
     expect(component.visibleItems.length).toBe(2);
   })
+
+  it('should select choice when arrow up and down and revert when cancel', fakeAsync(() => {
+    const item1 = {disabled: false, key: "A Substructure", text: "A Substructure", visible: true } as BsBaseItem;
+    const item2 = {disabled: false, key: "B Shell", text: "B Shell", visible: true } as BsBaseItem;
+    component.items = [item1, item2];
+    component.id = "123";
+    component.editable = false;
+    component.focused = true;
+    fixture.detectChanges();
+
+    component.expand();
+    tick(20);
+    fixture.detectChanges();
+
+    component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item1);
+    fixture.detectChanges();
+    expect(component.selectedItem.text).toBe(item2.text);
+
+    component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, item2);
+    fixture.detectChanges();
+    expect(component.selectedItem.text).toBe(item1.text);
+
+    component.onKeyDownItem({ key: KeyboardEventKey.Escape } as KeyboardEvent, item1);
+    fixture.detectChanges();
+    expect(component.selectedItem).toBe(undefined);
+  }))
 
   it('should close dropdown while pressing esc',()=>{
     const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;

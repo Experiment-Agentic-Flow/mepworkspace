@@ -69,6 +69,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   public _selectedItem: any;
   public _selectedValue: string;
   public _childSelectedItem: any;
+  private originalSelectedItem: any;
 
   get selectedItem() {
     return this._selectedItem;
@@ -82,7 +83,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     return this._childSelectedItem;
   }
   get selectedText() {
-    const selected = this._selectedItem.text + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
+    const selected = this._selectedItem?.text + (this._childSelectedItem ? ' (' + this._childSelectedItem?.text + ')' : '');
     return selected;
   }
 
@@ -138,6 +139,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   ngOnInit() {
     this.iconClass = 'combo-icon';
     this.useTemplate = this.itemTemplate !== undefined;
+    this.originalSelectedItem = this._selectedItem;
   //  this._selectedItem = undefined;
     //this.editText = "";
     //DW: TEST
@@ -347,7 +349,19 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     const list = document.getElementById(this.id + "List");
     if (list) {
       if (!list.classList.contains('show')) {
-        list.classList.add('show');
+        setTimeout(() => {
+          list.classList.add('show');
+          let text = this.selectedText;
+          list.querySelectorAll('.dropdown-Row').forEach(row => {
+            if (row.textContent.includes(text)) {
+              const choice = row.firstElementChild as HTMLElement;
+              if (choice) {
+                this.skipBlur = true;
+                choice.focus();
+              }
+            }
+          });
+        }, 1);
       }
       else {
         setTimeout(() => {
@@ -358,7 +372,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   onKeyDownItem(event: KeyboardEvent, item: any) {
-    if (event.key === KeyboardEventKey.ArrowDown && this.editable) {
+    if (event.key === KeyboardEventKey.ArrowDown) {
         let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
         if (index < this.visibleItems.length - 1) {
             //move down
@@ -366,10 +380,11 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
             const suggestion = document.getElementById(this.id + "Suggestion" + index);
             if (suggestion) {
                 suggestion.focus();
+                this._selectedItem = this.visibleItems[index];
             }
         }
     }
-    else if (event.key === KeyboardEventKey.ArrowUp && this.editable) {
+    else if (event.key === KeyboardEventKey.ArrowUp) {
         let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
         if (index > 0) {
             //move up
@@ -377,20 +392,41 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
             const suggestion = document.getElementById(this.id + "Suggestion" + index);
             if (suggestion) {
                 suggestion.focus();
+                this._selectedItem = this.visibleItems[index];
             }
         }
     }
-}
+    else if (event.key === KeyboardEventKey.Tab) {
+      if (this.onItem) {
+        this.onItem.next(item.key);
+      }
+    }
+    else if (event.key === KeyboardEventKey.Escape) {
+      this._selectedItem = this.originalSelectedItem;
+    }
+  }
 
   expand() {
     setTimeout(() => {
-    const list = document.getElementById(this.id + "List");
-    if (list) {
-      if (!list.classList.contains('show')) {
-        list.classList.add('show');
+      const list = document.getElementById(this.id + "List");
+      if (list) {
+        if (!list.classList.contains('show')) {
+          setTimeout(() => {
+            list.classList.add('show');
+            let text = this.selectedText;
+            list.querySelectorAll('.dropdown-Row').forEach(row => {
+              if (row.textContent.includes(text)) {
+                const choice = row.firstElementChild as HTMLElement;
+                if (choice) {
+                  this.skipBlur = true;
+                  choice.focus();
+                }
+              }
+            });
+          }, 1);
+        }
       }
-    }
-   }, 1);
+    }, 1);
   }
 
   collapse() {
