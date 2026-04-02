@@ -20,6 +20,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -913,7 +914,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const serviceSpy = jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(of(
         { message:
-          { assemblyHeaderIds:['assembly-id-1'], 
+          { assemblyHeaderIds:['assembly-id-1'],
             newDescription: selectedReplacementAssembly.itemDescription
           }
         }
@@ -1068,5 +1069,61 @@ describe('EstimateTakeoffEffects', () => {
       ]);
     });
   });
-   
+
+
+  describe('syncAnnotationDescriptionOnAssemblyEditSuccess$', () => {
+    it('should call updateDescriptionsByTakeoffIds when action has valid id and description', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      const apiSpy = jest.spyOn(annotationsApi, 'updateDescriptionsByTakeoffIds');
+
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-1', description: 'Updated Description' }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.syncAnnotationDescriptionOnAssemblyEditSuccess$.subscribe();
+
+      expect(apiSpy).toHaveBeenCalledTimes(1);
+      expect(apiSpy).toHaveBeenCalledWith([
+        {
+          takeoffIds: ['takeoff-1'],
+          description: 'Updated Description',
+        },
+      ]);
+    });
+
+    it('should not call updateDescriptionsByTakeoffIds when description is undefined', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      const apiSpy = jest.spyOn(annotationsApi, 'updateDescriptionsByTakeoffIds');
+
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-1' }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.syncAnnotationDescriptionOnAssemblyEditSuccess$.subscribe();
+
+      expect(apiSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call updateDescriptionsByTakeoffIds when description is whitespace only', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      const apiSpy = jest.spyOn(annotationsApi, 'updateDescriptionsByTakeoffIds');
+
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-1', description: '   ' }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.syncAnnotationDescriptionOnAssemblyEditSuccess$.subscribe();
+
+      expect(apiSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call updateDescriptionsByTakeoffIds when id is falsy', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      const apiSpy = jest.spyOn(annotationsApi, 'updateDescriptionsByTakeoffIds');
+
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: '', description: 'Valid Description' }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      effect.syncAnnotationDescriptionOnAssemblyEditSuccess$.subscribe();
+
+      expect(apiSpy).not.toHaveBeenCalled();
+    });
+  });
 });
