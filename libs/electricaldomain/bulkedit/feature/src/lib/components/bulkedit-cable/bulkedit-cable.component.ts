@@ -73,8 +73,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     this.filterProvider.requestFilter("cable");
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as string[] | undefined;
-      // Only when the filter is received we should call the API to get the cables.
-      if (this.projectId && !this.isWaitingForFilterSignal()) {
+      // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit). 
+      // If shouldWaitForFilter is true but we haven't received the filter signal yet, we should not call the API until we receive the signal to avoid calling the API with an incomplete filter.
+      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
@@ -324,7 +325,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const projectId = this.projectId;
-    if (projectId && !this.isWaitingForFilterSignal()) {
+    // If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init. 
+    // If shouldWaitForFilter is true, we should wait for the filter signal before calling the API, which is handled in the filter$ subscription in the constructor.
+    if (projectId && !this.filterProvider.shouldWaitForFilter) {
       this.bulkEditFacade.getBulkCables(projectId);
     }
 
