@@ -222,8 +222,38 @@ export class ProjectEditorComponent {
   }
 
   private buildUpdateRequest(base: Project | null, draft: Partial<ProjectWizardDraft>): UpdateProjectRequest {
+
+    const payload = {
+      description: draft.description ?? null,
+      materialType: draft.materialType ?? null,
+      name: draft.name ?? null,
+      priority: draft.priority ?? null,
+      startDate: draft.startDate ?? null,
+      status: draft.status ?? null,
+      assignedShop: draft.assignedShop ?? null,
+      color: draft.color ?? null,
+      company: draft.company ?? null,
+      jobsiteAddress: draft.jobsiteAddress ?? null,
+      notes: draft.notes ?? null,
+      number: draft.number ?? null,
+      prefix: draft.prefix ?? null,
+      primaryMaterial: draft.primaryMaterial ?? null,
+      projectPhoto: draft.projectPhoto ?? null,
+      projectType: draft.projectType ?? null,
+      sequence: draft.sequence ?? null,
+      estimatedCompletion: draft.estimatedCompletion ?? null,
+      actualCompletion: draft.actualCompletion ?? null,
+      suffix: draft.suffix ?? null,
+      tags: draft.tags ?? null,
+      trimbleConnect: draft.trimbleConnect ?? null,
+      projectManagement: draft.projectManagement ?? null,
+    };
+
+    return payload;
+
+    /*
     const pick = (value: string | null | undefined, fallback: string | null | undefined): string =>
-      (value ?? fallback ?? '').toString();
+    (value ?? fallback ?? '').toString();
 
     return {
       description: pick(draft.description ?? null, base?.description ?? null),
@@ -250,6 +280,7 @@ export class ProjectEditorComponent {
       trimbleConnect: draft.trimbleConnect ?? base?.trimbleConnect,
       projectManagement: draft.projectManagement ?? base?.projectManagement,
     };
+    */
   }
 
   private isTabId(value: string | null): value is ProjectEditorTabId {
