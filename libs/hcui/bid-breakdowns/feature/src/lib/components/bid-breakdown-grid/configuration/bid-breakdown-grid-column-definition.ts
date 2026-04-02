@@ -53,7 +53,7 @@ export class BidBreakdownGridColumnDefinition {
       allowReordering: false,
       allowHiding: false,
       sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2)
-      
+
     });
   }
 
@@ -157,7 +157,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getLaborColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'labor',
+      dataField: 'laborCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.labor'),
       dataType: 'number',
       allowSorting: true,
