@@ -153,7 +153,7 @@ describe('CustomItemsTakeoffReducer', () => {
     it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
       const result = customItemsTakeoffReducer(
         state,
-        TakeoffActions.CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123' })
+        TakeoffActions.CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-123', description: 'desc' })
       );
       expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);

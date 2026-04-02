@@ -1090,18 +1090,6 @@ describe('EstimateTakeoffEffects', () => {
       ]);
     });
 
-    it('should not call updateDescriptionsByTakeoffIds when description is undefined', () => {
-      const annotationsApi = TestBed.inject(AnnotationsApi);
-      const apiSpy = jest.spyOn(annotationsApi, 'updateDescriptionsByTakeoffIds');
-
-      actions$.next(CoreTakeoffAction.takeoffEditSuccess({ id: 'takeoff-1' }));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      effect.syncAnnotationDescriptionOnAssemblyEditSuccess$.subscribe();
-
-      expect(apiSpy).not.toHaveBeenCalled();
-    });
-
     it('should not call updateDescriptionsByTakeoffIds when description is whitespace only', () => {
       const annotationsApi = TestBed.inject(AnnotationsApi);
       const apiSpy = jest.spyOn(annotationsApi, 'updateDescriptionsByTakeoffIds');

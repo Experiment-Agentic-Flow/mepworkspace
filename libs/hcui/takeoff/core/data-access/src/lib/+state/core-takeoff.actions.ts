@@ -27,7 +27,7 @@ export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit 
 
 export const takeoffEditSuccess = createAction(
   '[Core Takeoff] Takeoff Edit Success',
-  props<{ id: string; description?: string }>()
+  props<{ id: string; description: string }>()
 );
 
 export const takeoffEditFailure = createAction('[Core Takeoff] Takeoff Edit Failure');
