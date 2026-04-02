@@ -180,18 +180,13 @@ const schedulesReducer = createReducer(
       aiSchedulesPending: [...updatedSchedules],
     };
   }),
-  on(SchedulesActions.createAiDesignationCancelled, (state, action) => {
+  on(SchedulesActions.deleteScannedSchedule, (state, action) => {
     const aiSchedulesFiltered = state.aiSchedulesPending.filter((schedule) => schedule.id !== action.itemId);
-
-    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
-      (schedule) => schedule.drawingId !== action.drawingId
-    );
-
+    
     return {
       ...state,
       aiSchedulesPending: [...aiSchedulesFiltered],
       currentSchedule: null,
-      aiSchedulesInProgress: [...schedulesInProgressFiltered],
     };
   }),
 
@@ -246,6 +241,12 @@ const schedulesReducer = createReducer(
       ...state,
       aiSchedulesPending: [],
       aiSchedulesCreated: [],
+    };
+  }),
+  on(SchedulesActions.cancelAllScannedSchedules, (state) => {
+    return {
+      ...state,
+      aiSchedulesPending: [],
     };
   })
 );
