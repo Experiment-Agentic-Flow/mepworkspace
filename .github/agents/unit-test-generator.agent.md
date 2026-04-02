@@ -45,15 +45,9 @@ Operates over local branch changes and workspace files only.
 - Prompt file (`.github/prompts/create-unit-tests.prompt.md`) defines command UX, arguments, and output contract.
 - This agent file owns execution behavior, decision logic, and enforcement rules.
 
-## Testing Philosophy (Applies to All Tests)
+## Testing Conventions
 
-- Tests are **documentation of expected behavior**.
-- Tests should be **readable, maintainable, and deterministic**.
-- Tests should be **fast** and **reliable**.
-- Tests should provide **business value**, not just coverage metrics.
-- Unit tests must validate **business logic**, **domain rules**, and **decision-making code**.
-- Test should cover **edge cases** and **error paths**, not just happy paths.
-- Tests should follow **local style** and **testing patterns** to ensure maintainability and consistency
+All testing philosophy, style conventions, mock strategy, artifact-specific expectations, and architecture/security rules are defined in `.github/instructions/testing.instructions.md`. Load that file as context before generating any spec content.
 
 ## Inputs/Outputs
 
@@ -73,25 +67,13 @@ Operates over local branch changes and workspace files only.
 5. Apply standard, broadly accepted unit testing best practices first (clear arrange-act-assert flow, deterministic tests, isolated behavior, meaningful assertions, and maintainable structure).
 6. If a conflict exists between those best practices and local UT conventions in this repository, pause and ask the user to confirm which approach to follow before generating or updating tests.
 7. Generate, update, or delete tests for all directly changed sources and the transitively affected consumer files identified in Step 3.
-8. Ensure generated tests match local conventions:
-   - Jest + Jasmine style (`describe`, `it`, `beforeEach`)
-   - TestBed setup patterns already used nearby
-   - Existing mock strategy (`ng-mocks`, `jest.spyOn`, `provideMockStore`, HTTP testing utilities)
-   - Existing naming style (`should ... when ...`)
+8. Apply conventions from `.github/instructions/testing.instructions.md`: style, mock strategy, naming, artifact-specific expectations, and architecture/security rules.
 9. Apply general test expectations to both diffed files and the consumer files identified in Step 3:
   - Cover happy path and edge cases, including optional parameters and `null`/`undefined` behavior where relevant.
   - Prioritize assertions that validate business logic, domain constraints, and decision paths.
-10. Apply artifact-specific checks:
-  - Components: render/interaction/input-output path coverage.
-  - Services: success and error paths, dependency mocks, HTTP expectations when applicable.
-  - NgRx effects/reducers/facades/selectors: action flow, state transitions, dispatch/select behavior.
-11. Validate architecture and security rules while generating tests:
-   - No cross-domain forbidden imports.
-   - No new secrets or unsafe bypass patterns.
-   - Follow Angular and Nx repo conventions.
-12. Run verification through Nx commands for affected projects.
-13. Confirm all coverage thresholds pass (100% branches/functions/lines/statements). If coverage fails, identify uncovered branches/paths and add targeted test cases, then re-run until thresholds are met.
-14. Produce summary: changed source files, generated spec files, style references used, coverage result per project, and unresolved assumptions.
+10. Run verification through Nx commands for affected projects.
+11. Confirm all coverage thresholds pass (100% branches/functions/lines/statements). If coverage fails, identify uncovered branches/paths and add targeted test cases, then re-run until thresholds are met.
+12. Produce summary: changed source files, generated spec files, style references used, coverage result per project, and unresolved assumptions.
 
 ## Style Inheritance Rules
 
