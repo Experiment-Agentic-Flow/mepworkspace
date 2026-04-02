@@ -27,6 +27,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { signal } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
@@ -503,7 +504,14 @@ describe('AssemblyTakeoffEffects', () => {
         assemblyType: AssemblyType.Count,
         assemblyCategory: 'Category',
       } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        catalog: 'test-catalog',
+        description: 'description',
+        mode: TakeoffMode.Add,
+        pricing: null,
+        labor: null,
+        itemId: 'item-id',
+      } as ActiveTakeoff);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
@@ -533,7 +541,7 @@ describe('AssemblyTakeoffEffects', () => {
         assemblyCategory: 'Test Category',
         contentCatalog: 'test-catalog',
       } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as ActiveTakeoff);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
@@ -884,7 +892,7 @@ describe('AssemblyTakeoffEffects', () => {
         originalAssembly: {},
       } as any;
 
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as ActiveTakeoff);
     });
     describe('successful update scenarios', () => {
       it('should dispatch takeoffEditSuccess when update succeeds', () => {
@@ -892,7 +900,12 @@ describe('AssemblyTakeoffEffects', () => {
         storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
           id: 'line-item-123',
           description: 'Updated assembly description',
-        } as any);
+          mode: TakeoffMode.Add,
+          pricing: null,
+          labor: null,
+          itemId: 'item-id',
+          catalog: 'catalog',
+        } as ActiveTakeoff);
         jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({ id: 'line-item-123' }));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
@@ -916,7 +929,7 @@ describe('AssemblyTakeoffEffects', () => {
         storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
           id: 'line-item-123',
           description: 'Test Assembly',
-        } as any);
+        } as ActiveTakeoff);
         jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({ id: 'updated-id' }));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
@@ -979,7 +992,7 @@ describe('AssemblyTakeoffEffects', () => {
           'id-2': { itemId: 'item-id-2', description: 'component-b' } as any,
         };
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as any);
+        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as ActiveTakeoff);
         jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const mockMapper = TestBed.inject(AssemblyMapperService);
