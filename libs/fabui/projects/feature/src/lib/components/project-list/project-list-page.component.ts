@@ -15,6 +15,11 @@ import {
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
+import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import {
+  PROJECT_LIST_FILTER_CONTEXT,
+  ProjectListFilterState,
+} from '@hcworkspace/fabui/shared/web-storage/model';
 
 @Component({
   selector: 'fabui-project-list-page',
@@ -41,6 +46,7 @@ export class ProjectListPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly webStorage = inject(WebStorageService);
   private readonly syncingFromUrl = signal(false);
 
   readonly viewMode = signal<'grid' | 'list' | 'table'>('grid');
@@ -56,25 +62,31 @@ export class ProjectListPageComponent {
   readonly paginationTotal = signal(0);
 
   constructor() {
+    const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.syncingFromUrl.set(true);
 
       const viewMode = params.get('view');
-      const searchTerm = params.get('q') ?? '';
+      const searchTerm = params.get('q');
       const searchFields = params.get('fields');
       const sortField = params.get('sort');
       const sortOrder = params.get('order');
 
-      const nextViewMode = this.isViewMode(viewMode) ? viewMode : 'grid';
+      const nextViewMode = this.isViewMode(viewMode)
+        ? viewMode
+        : (storedState?.viewMode ?? 'grid');
       if (this.viewMode() !== nextViewMode) {
         this.viewMode.set(nextViewMode);
       }
 
-      if (this.searchTerm() !== searchTerm) {
-        this.searchTerm.set(searchTerm);
+      const nextSearchTerm = searchTerm !== null ? searchTerm : (storedState?.searchTerm ?? '');
+      if (this.searchTerm() !== nextSearchTerm) {
+        this.searchTerm.set(nextSearchTerm);
       }
 
-      const tags = this.parseSearchTags(params.get('tags'));
+      const tagsFromStorage = storedState?.searchTags?.join(',') ?? null;
+      const tags = this.parseSearchTags(params.get('tags') ?? tagsFromStorage);
       if (!this.arraysEqual(this.searchTags(), tags)) {
         this.searchTags.set(tags);
       }
@@ -82,21 +94,27 @@ export class ProjectListPageComponent {
         this.debouncedSearchTags.set(tags);
       }
 
-      if (this.debouncedSearchTerm() !== searchTerm) {
-        this.debouncedSearchTerm.set(searchTerm);
+      if (this.debouncedSearchTerm() !== nextSearchTerm) {
+        this.debouncedSearchTerm.set(nextSearchTerm);
       }
 
-      const nextSearchFields = this.parseSearchFields(searchFields);
+      const nextSearchFields = searchFields
+        ? this.parseSearchFields(searchFields)
+        : this.resolveStoredSearchFields(storedState);
       if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
         this.searchFields.set(nextSearchFields);
       }
 
-      const nextSortField = this.isSortField(sortField) ? sortField : 'name';
+      const nextSortField = this.isSortField(sortField)
+        ? sortField
+        : (storedState?.sortField ?? 'name');
       if (this.sortField() !== nextSortField) {
         this.sortField.set(nextSortField);
       }
 
-      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : 'asc';
+      const nextSortOrder = this.isSortOrder(sortOrder)
+        ? sortOrder
+        : (storedState?.sortOrder ?? 'asc');
       if (this.sortOrder() !== nextSortOrder) {
         this.sortOrder.set(nextSortOrder);
       }
@@ -144,6 +162,23 @@ export class ProjectListPageComponent {
         replaceUrl: true,
       });
     });
+
+    effect(() => {
+      if (this.syncingFromUrl()) {
+        return;
+      }
+
+      const state: ProjectListFilterState = {
+        viewMode: this.viewMode(),
+        searchTerm: this.searchTerm(),
+        searchTags: this.searchTags(),
+        searchFields: this.searchFields(),
+        sortField: this.sortField(),
+        sortOrder: this.sortOrder(),
+      };
+
+      this.webStorage.set(PROJECT_LIST_FILTER_CONTEXT, state);
+    });
   }
 
   resetControls(): void {
@@ -187,6 +222,16 @@ export class ProjectListPageComponent {
       .filter(isKeywordSearchField);
 
     return fields.length > 0 ? fields : [...this.defaultSearchFields];
+  }
+
+  private resolveStoredSearchFields(
+    storedState: ProjectListFilterState | undefined
+  ): KeywordSearchField[] {
+    if (storedState?.searchFields && storedState.searchFields.length > 0) {
+      return storedState.searchFields;
+    }
+
+    return [...this.defaultSearchFields];
   }
 
   private parseSearchTags(value: string | null): string[] {

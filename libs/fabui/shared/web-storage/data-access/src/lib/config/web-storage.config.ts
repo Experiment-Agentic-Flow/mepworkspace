@@ -4,5 +4,5 @@ import { WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
 @Injectable()
 export class WebStorageDataAccessConfig {
   contexts: WebStorageContext<unknown>[] = [];
-  keyPrefix: string = 'mep.';
+  keyPrefix: string = 'fabui.';
 }

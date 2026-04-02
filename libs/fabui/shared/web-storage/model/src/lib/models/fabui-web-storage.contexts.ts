@@ -1,0 +1,33 @@
+import { WebStorageBehavior, WebStorageContext } from './web-storage.model';
+import { KeywordSearchField, Project, SortFieldKey, SortOrder } from '@hcworkspace/fabui/projects/model';
+
+type ProjectSightMode = 'none' | 'create' | 'link';
+type TrimbleConnectMode = 'create' | 'link';
+
+export interface ProjectWizardFormData extends Partial<Project> {
+  projectSightMode?: ProjectSightMode;
+  projectSightPortfolio?: string | null;
+  trimbleConnectMode?: TrimbleConnectMode;
+  autoSyncAccess?: boolean;
+  trimbleConnectLinkedWorkspaceId?: string | null;
+  projectSightLinkedProjectId?: string | null;
+}
+
+export interface ProjectListFilterState {
+  viewMode: 'grid' | 'list' | 'table';
+  searchTerm: string;
+  searchTags: string[];
+  searchFields: KeywordSearchField[];
+  sortField: SortFieldKey;
+  sortOrder: SortOrder;
+}
+
+export const PROJECT_WIZARD_FORM_DATA_CONTEXT: WebStorageContext<ProjectWizardFormData> = {
+  key: 'projects.project-wizard.form-data',
+  behavior: WebStorageBehavior.Session,
+};
+
+export const PROJECT_LIST_FILTER_CONTEXT: WebStorageContext<ProjectListFilterState> = {
+  key: 'projects.project-list.filter',
+  behavior: WebStorageBehavior.Hybrid,
+};
