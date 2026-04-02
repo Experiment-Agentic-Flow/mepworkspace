@@ -466,17 +466,17 @@ export class ProjectWizardComponent {
 	private buildCreatePayload(): CreateProjectRequest {
 		const currentDraft = this.draft();
 		return {
-			description: currentDraft.description ?? '',
-			materialType: currentDraft.materialType ?? '',
-			name: currentDraft.name ?? '',
-			priority: currentDraft.priority ?? '',
-			projectType: currentDraft.projectType ?? '',
-			startDate: currentDraft.startDate ?? '',
-			status: currentDraft.status ?? '',
+			description: currentDraft.description ?? null,
+			materialType: currentDraft.materialType ?? null,
+			name: currentDraft.name ?? null,
+			priority: currentDraft.priority ?? null,
+			projectType: currentDraft.projectType ?? null,
+			startDate: currentDraft.startDate ?? null,
+			status: currentDraft.status ?? null,
 			assignedShop: currentDraft.assignedShop ?? null,
 			color: currentDraft.color ?? null,
 			company: currentDraft.company ?? null,
-			jobsiteAddress: currentDraft.jobsiteAddress,
+			jobsiteAddress: currentDraft.jobsiteAddress ?? null,
 			notes: currentDraft.notes ?? null,
 			number: currentDraft.number ?? null,
 			prefix: currentDraft.prefix ?? null,
@@ -487,24 +487,24 @@ export class ProjectWizardComponent {
 			actualCompletion: currentDraft.actualCompletion ?? null,
 			suffix: currentDraft.suffix ?? null,
 			tags: currentDraft.tags ? [...currentDraft.tags] : null,
-			trimbleConnect: currentDraft.trimbleConnect,
-			projectManagement: currentDraft.projectManagement,
+			trimbleConnect: currentDraft.trimbleConnect ?? null,
+			projectManagement: currentDraft.projectManagement ?? null,
 		};
 	}
 
 	private buildUpdatePayload(): UpdateProjectRequest {
 		const currentDraft = this.draft();
 		return {
-			description: currentDraft.description ?? '',
-			materialType: currentDraft.materialType ?? '',
-			name: currentDraft.name ?? '',
-			priority: currentDraft.priority ?? '',
-			startDate: currentDraft.startDate ?? '',
-			status: currentDraft.status ?? '',
+			description: currentDraft.description ?? null,
+			materialType: currentDraft.materialType ?? null,
+			name: currentDraft.name ?? null,
+			priority: currentDraft.priority ?? null,
+			startDate: currentDraft.startDate ?? null,
+			status: currentDraft.status ?? null,
 			assignedShop: currentDraft.assignedShop ?? null,
 			color: currentDraft.color ?? null,
 			company: currentDraft.company ?? null,
-			jobsiteAddress: currentDraft.jobsiteAddress,
+			jobsiteAddress: currentDraft.jobsiteAddress ?? null,
 			notes: currentDraft.notes ?? null,
 			number: currentDraft.number ?? null,
 			prefix: currentDraft.prefix ?? null,
@@ -516,8 +516,8 @@ export class ProjectWizardComponent {
 			actualCompletion: currentDraft.actualCompletion ?? null,
 			suffix: currentDraft.suffix ?? null,
 			tags: currentDraft.tags ? [...currentDraft.tags] : null,
-			trimbleConnect: currentDraft.trimbleConnect,
-			projectManagement: currentDraft.projectManagement,
+			trimbleConnect: currentDraft.trimbleConnect ?? null,
+			projectManagement: currentDraft.projectManagement ?? null,
 		};
 	}
 
