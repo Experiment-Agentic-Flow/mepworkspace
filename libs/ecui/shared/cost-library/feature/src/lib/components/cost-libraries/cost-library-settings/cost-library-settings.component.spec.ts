@@ -267,6 +267,9 @@ describe(CostLibrarySettingsComponent.name, () => {
   });
 
   it('Should be able to enable Pricing', () => {
+    mockFeatureFlagSignal.set(true);
+    fixture.detectChanges();
+
     let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.onKeyUpPricing(event);
 
@@ -392,6 +395,9 @@ describe(CostLibrarySettingsComponent.name, () => {
   });
 
   it('Should disable the warning', () => {
+    mockFeatureFlagSignal.set(true);
+    fixture.detectChanges();
+
     const input = document.getElementById('togglePricingSwitch') as HTMLInputElement;
     component.cantDisableWarned();
     expect(input.checked).toBeTruthy();

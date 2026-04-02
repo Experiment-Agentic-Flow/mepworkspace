@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { map, take } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import {
@@ -11,6 +11,8 @@ import {
   createCustomRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
+import { ValidationCallbackData } from 'devextreme-angular/common';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -40,7 +42,7 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          validationCallback: this.validateItemUnique.bind(this),
           reevaluate: false,
         }),
       ],
@@ -84,7 +86,7 @@ export class CustomItemGridColumnDefinition {
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemDescriptionUnique.bind(this),
+          validationCallback: this.validateItemUnique.bind(this),
           reevaluate: true,
         }),
       ],
@@ -145,15 +147,30 @@ export class CustomItemGridColumnDefinition {
     });
   }
 
-  private validateItemDescriptionUnique(event) {
-    if (event.data.itemDescription === '') {
+  private validateItemUnique(event: ValidationCallbackData): Promise<boolean> {
+    const originalDescription = event.data[`${this.itemDescription.dataField}Original`];
+    const currentDescription = event.data[`${this.itemDescription.dataField}`];
+
+    const originalSizes = event.data[`${this.size.dataField}Original`];
+    const currentSizes = event.data[`${this.size.dataField}`];
+    
+    // We want to skip the API call if the description has not changed from the original (un-edited) value or it is empty (required validator covers this case),
+    // as well as when sizes have not changed from original value, to avoid unnecessary validation calls.
+    if (event.column.dataField === this.itemDescription.dataField && (currentDescription === originalDescription || currentDescription === '')) {
       return Promise.resolve(true);
     }
-
-    return this.customItemValidationService
-      .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
-      .pipe(map((result) => !result))
-      .toPromise();
+    if (event.column.dataField === this.size.dataField && 
+        currentSizes.length === originalSizes.length && currentSizes.every((value: string, i: number) => value == originalSizes[i])) {
+      return Promise.resolve(true);
+    }
+    
+    // Call API to check if item with same description and size already exists for the estimate. 
+    // Validation should fail if it does exist, and pass if it does not exist.
+    return lastValueFrom(
+      this.customItemValidationService
+        .customItemExists(event.data.estimateId, event.data.itemDescription, event.data.sizeString)
+        .pipe(map((exists) => !exists))
+    );
   }
 
   private validateSize(event) {

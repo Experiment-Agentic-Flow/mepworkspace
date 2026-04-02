@@ -18,6 +18,7 @@ import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { distinctUntilChanged, filter, map } from 'rxjs';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-specialized-takeoff-panel',
@@ -48,23 +49,28 @@ export class SpecializedTakeoffPanelComponent {
   visible = model<boolean>(true);
   currency = this.estimatesApi.currency;
   currencySymbol = computed(() => {
-    var symbol = Intl.NumberFormat('en', { style: 'currency', currency: this.currency() })
+    const currency = this.currency();
+    if(!currency) return;
+    
+    var symbol = Intl.NumberFormat('en', { style: 'currency', currency })
       .formatToParts()
       .find((part) => part.type === 'currency').value;
     return symbol;
   });
   panelWidth = computed(() => `calc(100% - ${this.navigationApi.sidebarWidth()})`);
-  footerLaborValue: number = 0;
-  footerMaterialValue: number = 0;
+  footerLaborValue = this.assemblyFacade.previewTotalLabor;
+  footerMaterialValue = this.assemblyFacade.previewTotalPrice;
   isAssemblyItemSearchVisible = false;
 
   readonly specializedAssemblyDescriptionControlName = 'specializedAssemblyDescription';
   readonly specializedAssemblyCategory = AssemblyCategory.Specialized;
+  readonly accessoriesTitle = `${featureScopeName}.takeoffPanel.accessoriesTitle`;
   readonly accordionItems: { title: string }[] = [
     { title: '' }, // dynamic: set from active takeoff description
+    { title: this.accessoriesTitle },
   ];
-  readonly accordionSelectedItems = [this.accordionItems[0]];
-  readonly wbsAccordionItems: { title: string }[] = [{ title: 'Work Breakdowns' }];
+  accordionSelectedItems = [this.accordionItems[0]];
+  readonly wbsAccordionItems: { title: string }[] = [{ title: `${featureScopeName}.takeoffPanel.workBreakdownTitle` }];
   readonly wbsAccordionSelectedItems = [this.wbsAccordionItems[0]];
 
   readonly specializedAssemblyDescriptionControl = new FormControl(
@@ -98,6 +104,11 @@ export class SpecializedTakeoffPanelComponent {
 
   onTakeoffCommitted() {
     this.assemblyFacade.takeoffCommitted();
+  }
+
+  onAddBaseAssemblyClicked() {
+    this.assemblyFacade.assemblyItemsAddedToPreview();
+    this.accordionSelectedItems = [this.accordionItems[1]]; // Expand Accessories
   }
 
   onAddAssemblyItemClicked() {

@@ -8,3 +8,4 @@ export * from './lib/services/bulkedit-service';
 export * from './lib/electricaldomain-bulkedit-data-access.module';
 export * from './lib/config/bulkedit.config';
 export * from './lib/services/bulkedit-apply-service';
+export * from './lib/services/bulkedit-filter-provider-service';

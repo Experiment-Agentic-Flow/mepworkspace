@@ -64,7 +64,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemGridFacade: CustomItemGridFacade,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -118,6 +118,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   setUpGridOptions() {
+    this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
     this.gridOptions.remoteOperations = true;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.selectTextOnEditStart = true;
@@ -129,7 +130,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-    this.gridOptions.onEditingStart = this.onEditingStart;
     this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
       this.selectedRows.next(e.selectedRowsData);
       this.selectionChanged.emit(e.selectedRowsData);
@@ -185,9 +185,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     };
   }
 
-  onEditingStart(event) {
-    if (event.column.dataField === 'sizes') {
-      event.data.previousSize = Object.assign([], event.data.sizes);
+  onRowPrepared(e) {
+    if (e.rowType === 'data') {
+      e.data.sizesOriginal = Object.assign([], e.data.sizes);
+      e.data.itemDescriptionOriginal = e.data.itemDescription;
     }
   }
 

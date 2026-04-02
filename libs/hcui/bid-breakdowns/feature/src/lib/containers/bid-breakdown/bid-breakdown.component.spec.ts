@@ -1,10 +1,11 @@
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { provideZoneChangeDetection, signal, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownComponent } from './bid-breakdown.component';
 import { AllocationMethod, BidBreakdown } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { BidBreakdownGridComponent } from '../../components/bid-breakdown-grid/bid-breakdown-grid.component';
 
 describe('BidBreakdownComponent', () => {
   let component: BidBreakdownComponent;
@@ -17,7 +18,6 @@ describe('BidBreakdownComponent', () => {
   ] as BidBreakdown[];
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
-      clearSelectedBidBreakdownDefinition: jest.fn(),
       loadBidBreakdowns: jest.fn(),
       selectedBidBreakdownDefinition: signal({
         id: '123',
@@ -36,7 +36,12 @@ describe('BidBreakdownComponent', () => {
     await TestBed.configureTestingModule({
       imports: [BidBreakdownComponent],
       providers: [provideZoneChangeDetection(), { provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
-    }).compileComponents();
+    })
+      .overrideComponent(BidBreakdownComponent, {
+        remove: { imports: [BidBreakdownGridComponent] },
+        add: { schemas: [NO_ERRORS_SCHEMA] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(BidBreakdownComponent);
     component = fixture.componentInstance;
@@ -44,11 +49,6 @@ describe('BidBreakdownComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should clear selected bid breakdown on canDeactivate', () => {
-    component.canDeactivate();
-    expect(bidBreakdownFacade.clearSelectedBidBreakdownDefinition).toHaveBeenCalledTimes(1);
   });
 
   describe('ngOnInit', () => {
