@@ -10,6 +10,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   selectedId?: string | number; // which BulkEdit record has been selected
   loaded: boolean; // has the BulkEdit list been loaded
   error?: string | null; // last known error (if any)
+  waitForFilter?: boolean; // whether we're waiting for the filter to be provided
 
   bulkCables: DisplayableViewCable[];
   bulkCablesLoaded: boolean;
@@ -208,6 +209,16 @@ const reducer = createReducer(
     ...state,
     batchApplying: false,
     batchApplyError: error,
+  })),
+  on(BulkEditActions.waitForFilter, (state) => ({
+    ...state,
+    waitForFilter: true,
+    loaded: false,
+  })),
+  on(BulkEditActions.waitForFilterCompleted, (state) => ({
+    ...state,
+    waitForFilter: false,  
+    loaded: true,
   })),
 );
 

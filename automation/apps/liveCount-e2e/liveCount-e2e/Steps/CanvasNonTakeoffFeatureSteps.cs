@@ -139,6 +139,7 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       _canvasLayerPage.ClearNewLayerNameField();
       _canvasLayerPage.SendKeysNewLayerNameField("EDITED - LCN Auto Layer");
       _canvasLayerPage.ClickDefaultStyleDropdown();
+      _actionsHelper.PressDownArrowKey();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("Demolition");
       _canvasLayerPage.ClickCreateLayerButton();
       _canvasLayerPage.WaitUntilEditedCustomLayerIsVisible();
