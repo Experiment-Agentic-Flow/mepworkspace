@@ -50,8 +50,9 @@
 
   <dxo-header-filter
     [visible]="gridOptions().headerFilter?.visible ?? true"
-    [allowSearch]="true"
-  ></dxo-header-filter>
+  >
+    <dxo-search [enabled]="true"></dxo-search>
+  </dxo-header-filter>
 
   <dxo-sorting
     [mode]="gridOptions().sorting?.mode ?? 'multiple'"

@@ -34,13 +34,13 @@ export interface BulkEditColumnOptions {
   cellTemplate?: string;
   editCellTemplate?: string;
   lookup?: {
-    dataSource: any[];
+    dataSource: any[] | (() => any[]);
     valueExpr: string;
     displayExpr: string;
   };
   headerFilter?: {
     dataSource?: any;
-    allowSearch?: boolean;
+    search?: { enabled?: boolean };
   };
   validationRules?: any[];
   calculateCellValue?: (rowData: any) => any;

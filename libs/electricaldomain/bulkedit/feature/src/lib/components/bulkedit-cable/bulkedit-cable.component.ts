@@ -161,6 +161,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return lookupMap;
   });
 
+  // Stable function references for lookup dataSources used inside gridOptions.
+  // Using a function reference (instead of calling the signal directly) prevents gridOptions
+  // from registering a reactive dependency on rowOptionsSignal — which would cause the entire
+  // columns array to be recreated on every options load and reset DevExtreme's filter state.
+  private readonly cableTypeDataSourceFn = () => this.cableTypeFilterDataSource();
+  private readonly installationMethodDataSourceFn = () => this.installationMethodFilterDataSource();
+  private readonly cableNeutralDataSourceFn = () => this.cableNeutralFilterDataSource();
+
   //#region Filter DataSources
 
   /**
@@ -283,7 +291,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 250,
         minWidth: 350,
         lookup: {
-          dataSource: this.cableTypeFilterDataSource(),
+          dataSource: this.cableTypeDataSourceFn,
           valueExpr: 'value',
           displayExpr: 'description',
         },
@@ -301,7 +309,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 300,
         minWidth: 250,
         lookup: {
-          dataSource: this.installationMethodFilterDataSource(),
+          dataSource: this.installationMethodDataSourceFn,
           valueExpr: 'value',
           displayExpr: 'description',
         },
@@ -317,7 +325,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 250,
         minWidth: 200,
         lookup: {
-          dataSource: this.cableNeutralFilterDataSource(),
+          dataSource: this.cableNeutralDataSourceFn,
           valueExpr: 'value',
           displayExpr: 'description',
         },
