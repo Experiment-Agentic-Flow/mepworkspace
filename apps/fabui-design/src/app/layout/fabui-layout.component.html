@@ -18,41 +18,43 @@
   <div class="layout-container" [class.mobile-nav-open]="sideNavExpanded() && isMobileView()">
     <!-- Modus 2.0 Side Navigation -->
     <!-- target-content prevents querySelector error, collapseOnClickOutside disabled -->
-    <modus-wc-side-navigation
-      [expanded]="sideNavExpanded()"
-      [collapseOnClickOutside]="false"
-      target-content=".main-content"
-      max-width="256px"
-      [class.is-mobile]="isMobileView()"
-      [class.is-expanded]="sideNavExpanded()"
-      (expandedChange)="onExpandedChange($event)"
-    >
-      <modus-wc-menu size="md">
-        <!-- Top menu items (flattened) -->
-        @for (item of flattenedTopMenuItems(); track item.id) {
-          <modus-wc-menu-item
-            [label]="item.label"
-            [value]="item.id"
-            [selected]="isLinkActive(item.href)"
-            (click)="onMenuItemClick($event, item)"
-          >
-            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-          </modus-wc-menu-item>
-        }
+    @if (layoutMenuFacade.isSideBarVisible()) {
+      <modus-wc-side-navigation
+        [expanded]="sideNavExpanded()"
+        [collapseOnClickOutside]="false"
+        target-content=".main-content"
+        max-width="256px"
+        [class.is-mobile]="isMobileView()"
+        [class.is-expanded]="sideNavExpanded()"
+        (expandedChange)="onExpandedChange($event)"
+      >
+        <modus-wc-menu size="md">
+          <!-- Top menu items (flattened) -->
+          @for (item of flattenedTopMenuItems(); track item.id) {
+            <modus-wc-menu-item
+              [label]="item.label"
+              [value]="item.id"
+              [selected]="isLinkActive(item.href)"
+              (click)="onMenuItemClick($event, item)"
+            >
+              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+            </modus-wc-menu-item>
+          }
 
-        <!-- Bottom menu items (flattened) -->
-        @for (item of flattenedBottomMenuItems(); track item.id) {
-          <modus-wc-menu-item
-            [label]="item.label"
-            [value]="item.id"
-            [selected]="isLinkActive(item.href)"
-            (click)="onMenuItemClick($event, item)"
-          >
-            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-          </modus-wc-menu-item>
-        }
-      </modus-wc-menu>
-    </modus-wc-side-navigation>
+          <!-- Bottom menu items (flattened) -->
+          @for (item of flattenedBottomMenuItems(); track item.id) {
+            <modus-wc-menu-item
+              [label]="item.label"
+              [value]="item.id"
+              [selected]="isLinkActive(item.href)"
+              (click)="onMenuItemClick($event, item)"
+            >
+              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+            </modus-wc-menu-item>
+          }
+        </modus-wc-menu>
+      </modus-wc-side-navigation>
+    }
 
     <!-- Mobile backdrop (for closing nav on mobile) -->
     @if (sideNavExpanded() && isMobileView()) {
