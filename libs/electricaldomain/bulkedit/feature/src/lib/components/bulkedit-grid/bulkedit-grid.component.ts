@@ -60,9 +60,11 @@ export class BulkEditGridComponent {
               ? previousPostProcess(results)
               : results;
 
-            return (processed ?? []).filter(
-              (item: any) => item?.value !== null && item?.value !== undefined && item?.text !== '(Blanks)'
-            );
+            // Keep '(Blanks)' visible for now. Preserve old logic below for potential future reuse.
+            return processed;
+            // return (processed ?? []).filter(
+            //   (item: any) => item?.value !== null && item?.value !== undefined && item?.text !== '(Blanks)'
+            // );
           };
         },
       },
