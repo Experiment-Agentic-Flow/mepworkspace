@@ -39,6 +39,7 @@ export class ProjectWizardHomeComponent {
 	readonly advance = output<void>();
 
 	private readonly formBuilder = inject(FormBuilder);
+	private isResetting = false;
 
 	readonly options: readonly HomeOption[] = [
 		{
@@ -81,7 +82,14 @@ export class ProjectWizardHomeComponent {
 
 		effect(() => {
 			if (this.isActive()) {
+				if (this.isResetting) {
+					return;
+				}
+				this.isResetting = true;
 				this.resetSelection();
+				queueMicrotask(() => {
+					this.isResetting = false;
+				});
 				return;
 			}
 			const shouldSkip = this.skipIntegrations();
