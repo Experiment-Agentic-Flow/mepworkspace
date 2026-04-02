@@ -5,6 +5,7 @@ import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
   FileJobStatus,
+  FileJobStepName,
   FileJobStepStatus,
   FILE_JOB_STATUS_ICON,
   FILE_JOB_STATUS_LABEL,
@@ -13,10 +14,11 @@ import {
   FILE_JOB_STEP_STATUS_ICON,
   FILE_JOB_STEP_NAME_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
+import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
-  imports: [DxDataGridModule, DxTooltipModule],
+  imports: [DxDataGridModule, DxTooltipModule, FileJobStatusIconPipe],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -37,23 +39,33 @@ export class FileProcessingDashboardGridComponent {
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
 
-  openMapping(): void {
-    this.router.navigate(['/mapping']);
-  }
-
   expandAll(): void {
     this.dataGrid()?.instance.expandAll(0);
   }
 
-  openStep(fileId: string = '1'): void {
-    this.router.navigate(['/file-processing', fileId, 'mapping']);
+  openStep(file: FileJob): void {
+    if (this.isOpenDisabled(file)) {
+      return;
+    }
+    this.router.navigate(['/file-processing', file.fileId]);
+  }
+
+  isOpenDisabled(file: FileJob): boolean {
+    if (!file.activeStep) {
+      return true;
+    }
+
+    const activeStepStatus = file.steps.find((step) => step.name === file.activeStep)?.status;
+    return !(file.activeStep === FileJobStepName.Mapping && activeStepStatus === FileJobStepStatus.InProgress);
   }
 
   onGroupCellPrepared(event: CellPreparedEvent<FileJob>): void {
-    if (event.rowType !== 'group' || event.column.dataField !== 'status') return;
+    if (event.rowType !== 'group' || event.column.dataField !== 'status') {
+      return;
+    }
 
-    const groupData = event.data as unknown as { items: FileJob[]; collapsedItems: FileJob[] };
-    const jobs = groupData.items?.length ? groupData.items : groupData.collapsedItems;
+    const groupData = event.data as unknown as { key: string };
+    const jobs = this.files().filter((file) => file.manufacturerName === groupData.key);
     const status = this.resolveManufacturerStatus(jobs);
 
     const container = (event.cellElement.querySelector('.dx-datagrid-summary-item') ??

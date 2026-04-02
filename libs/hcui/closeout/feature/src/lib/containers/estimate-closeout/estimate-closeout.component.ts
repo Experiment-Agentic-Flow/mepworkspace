@@ -22,7 +22,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly hcuiEstimateExportApi = inject(HcuiEstimateExportApi);
-  public readonly closeoutFacade = inject(CloseoutFacade);
+  private readonly closeoutFacade = inject(CloseoutFacade);
 
   isBusy$: Observable<boolean>;
   labor$ = this.closeoutFacade.labor$;
@@ -86,8 +86,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   generateQuotation(wbsCategory: string) {
-    // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
-    this.closeoutFacade.prepareQuotationReport();
+    this.closeoutFacade.captureQuotationSnapshot();
     this.router.navigate(['/quotation'], { queryParams: { type: wbsCategory } });
   }
 

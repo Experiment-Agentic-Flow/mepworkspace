@@ -79,6 +79,10 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   showColumnHeaderTooltips: false,
   disableCellEditor: undefined,
   filterRow: createFilterOptions(),
+  /**
+   * When true, displays a "selected / total" item count label above the grid.
+   * Total reflects the paginated response count if pagination is enabled, or the local row count if not.
+   **/
   showSelectedItemsCount: false,
   showFiltersCount: false,
   showContextMenu: false,

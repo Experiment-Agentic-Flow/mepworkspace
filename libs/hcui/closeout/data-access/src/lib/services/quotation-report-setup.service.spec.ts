@@ -23,9 +23,9 @@ describe('QuotationReportSetupService', () => {
   let translocoService: TranslocoService;
 
   let reportConfiguration$: BehaviorSubject<ReportConfiguration | null>;
-  let selectedEstimate$: BehaviorSubject<Estimate | null>;
+  let selectedEstimateSignal: WritableSignal<Estimate | null>;
   let finalPricingTotal: WritableSignal<number | null>;
-  let routeQueryParams: BehaviorSubject<{ type?: string }>;
+  let snapshotQueryParams: { type?: string };
 
   const mockReportConfig = {
     id: 'report-id',
@@ -42,9 +42,9 @@ describe('QuotationReportSetupService', () => {
 
   beforeEach(() => {
     reportConfiguration$ = new BehaviorSubject<ReportConfiguration | null>(null);
-    selectedEstimate$ = new BehaviorSubject<Estimate | null>(null);
+    selectedEstimateSignal = signal<Estimate | null>(null);
     finalPricingTotal = signal<number | null>(null);
-    routeQueryParams = new BehaviorSubject<{ type?: string }>({ type: 'WorkBreakdown4' });
+    snapshotQueryParams = { type: 'WorkBreakdown4' };
 
     reportsFacade = MockService(ReportsFacade, {
       reportConfiguration$: reportConfiguration$.asObservable(),
@@ -52,10 +52,10 @@ describe('QuotationReportSetupService', () => {
     });
     closeoutFacade = MockService(CloseoutFacade, {
       quotationReportFinalPricingTotal: finalPricingTotal,
-      resetQuotationReport: jest.fn(),
+      discardQuotationSnapshot: jest.fn(),
     });
     estimatesApi = MockService(EstimatesApi, {
-      selectedEstimate$: selectedEstimate$.asObservable(),
+      selectedEstimate: selectedEstimateSignal,
     });
     mepAuthenticateApi = MockService(AuthenticateApi, {
       accessToken: signal('access-token-value'),
@@ -76,7 +76,7 @@ describe('QuotationReportSetupService', () => {
         { provide: AuthenticateApi, useValue: mepAuthenticateApi },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: ActivatedRoute, useValue: { queryParams: routeQueryParams.asObservable() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParams: snapshotQueryParams } } },
       ],
     });
     service = TestBed.inject(QuotationReportSetupService);
@@ -91,14 +91,14 @@ describe('QuotationReportSetupService', () => {
     expect(reportsFacade.getReportEmbedConfig).toHaveBeenCalledWith('/quotation/quotationEmbedConfig');
   });
 
-  it('cleanup() should call closeoutFacade.resetQuotationReport', () => {
+  it('cleanup() should call closeoutFacade.discardQuotationSnapshot', () => {
     service.cleanup();
-    expect(closeoutFacade.resetQuotationReport).toHaveBeenCalled();
+    expect(closeoutFacade.discardQuotationSnapshot).toHaveBeenCalled();
   });
 
   it('embedConfig$ should emit configuration when reportConfiguration, estimate, and finalPricingTotal are present', (done) => {
     finalPricingTotal.set(4500);
-    selectedEstimate$.next(mockEstimate);
+    selectedEstimateSignal.set(mockEstimate);
 
     service.embedConfig$.subscribe((config) => {
       expect(config.embedUrl).toEqual(mockReportConfig.embedUrl);
@@ -114,13 +114,12 @@ describe('QuotationReportSetupService', () => {
       done();
     });
 
-    // Emit reportConfiguration last so withLatestFrom has latest values from other streams
     reportConfiguration$.next(mockReportConfig);
   });
 
   it('embedConfig$ should not emit when quotationReportFinalPricingTotal signal is null', () => {
     // finalPricingTotal is null (default)
-    selectedEstimate$.next(mockEstimate);
+    selectedEstimateSignal.set(mockEstimate);
     reportConfiguration$.next(mockReportConfig);
 
     const emits: any[] = [];
@@ -132,7 +131,7 @@ describe('QuotationReportSetupService', () => {
 
   it('embedConfig$ should not emit when selectedEstimate is null', () => {
     finalPricingTotal.set(4500);
-    // selectedEstimate$ is null (default BehaviorSubject value)
+    // selectedEstimateSignal stays null (default)
     reportConfiguration$.next(mockReportConfig);
 
     const emits: any[] = [];
@@ -143,9 +142,9 @@ describe('QuotationReportSetupService', () => {
   });
 
   it('embedConfig$ should set WbsCategory value to null when route type is not a valid BreakdownType', (done) => {
-    routeQueryParams.next({ type: 'NotAValidBreakdownType' });
+    snapshotQueryParams.type = 'NotAValidBreakdownType';
     finalPricingTotal.set(4500);
-    selectedEstimate$.next(mockEstimate);
+    selectedEstimateSignal.set(mockEstimate);
 
     service.embedConfig$.subscribe((config) => {
       const wbsParam = config.parameterValues.find((p) => p.name === 'WbsCategory');
@@ -157,12 +156,12 @@ describe('QuotationReportSetupService', () => {
   });
 
   it('embedConfig$ should use empty string for currency symbol when no currency part is found', (done) => {
-    jest.spyOn(Intl.NumberFormat.prototype, 'formatToParts').mockReturnValue([
-      { type: 'integer', value: '0' },
-    ] as Intl.NumberFormatPart[]);
+    jest
+      .spyOn(Intl.NumberFormat.prototype, 'formatToParts')
+      .mockReturnValue([{ type: 'integer', value: '0' }] as Intl.NumberFormatPart[]);
 
     finalPricingTotal.set(4500);
-    selectedEstimate$.next(mockEstimate);
+    selectedEstimateSignal.set(mockEstimate);
 
     service.embedConfig$.subscribe((config) => {
       const currencyParam = config.parameterValues.find((p) => p.name === 'Currency');
@@ -175,14 +174,14 @@ describe('QuotationReportSetupService', () => {
   });
 
   it('embedConfig$ TotalPrice should default to 0 when quotationReportFinalPricingTotal returns null inside map', (done) => {
-    // The signal is called once in filter (returns 4500 → passes) and again in map (returns null → ?? 0 fallback)
+    // Signal returns 4500 in filter (passes), then null in map (triggers ?? 0 fallback)
     let callCount = 0;
     (closeoutFacade as any).quotationReportFinalPricingTotal = jest.fn().mockImplementation(() => {
       callCount++;
       return callCount === 1 ? 4500 : null;
     });
 
-    selectedEstimate$.next(mockEstimate);
+    selectedEstimateSignal.set(mockEstimate);
 
     service.embedConfig$.subscribe((config) => {
       const totalParam = config.parameterValues.find((p) => p.name === 'TotalPrice');

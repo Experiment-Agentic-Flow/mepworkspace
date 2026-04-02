@@ -5,6 +5,8 @@ import {
   FILE_JOB_STATUS_LABEL,
   FileJob,
   FileJobPriority,
+  FileJobStepName,
+  FileJobStepStatus,
   FileJobStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import dxTooltip from 'devextreme/ui/tooltip';
@@ -58,14 +60,6 @@ describe('FileProcessingDashboardGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('openMapping()', () => {
-    it('should navigate to /mapping', () => {
-      component.openMapping();
-
-      expect(router.navigate).toHaveBeenCalledWith(['/mapping']);
-    });
-  });
-
   describe('expandAll()', () => {
     it('should call instance.expandAll(0) on the data grid', () => {
       const mockInstance = { expandAll: jest.fn() };
@@ -84,16 +78,87 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('openStep()', () => {
-    it('should navigate to /file-processing/:fileId/mapping with the given fileId', () => {
-      component.openStep('abc-123');
+    it('should navigate to /file-processing/:fileId when not disabled', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        fileId: 'abc-123',
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      });
+      component.openStep(file);
 
-      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'abc-123', 'mapping']);
+      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', 'abc-123']);
     });
 
-    it('should default to fileId "1" when no argument is provided', () => {
-      component.openStep();
+    it('should not navigate when disabled', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'abc-123', activeStep: undefined, steps: [] });
+      component.openStep(file);
 
-      expect(router.navigate).toHaveBeenCalledWith(['/file-processing', '1', 'mapping']);
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('isOpenDisabled()', () => {
+    it('returns false only when active step is Mapping with InProgress status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns true when active step is Mapping with NotStarted status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns true when active step is Mapping with Processing status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns true when active step is Mapping with Completed status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns true when file has no activeStep', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: null,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns true when activeStep is not Mapping', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns true when activeStep is not found in steps', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
     });
   });
 
@@ -162,9 +227,9 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('onGroupCellPrepared()', () => {
-    const buildEvent = (rowType: string, dataField: string, items: FileJob[] = [], collapsedItems: FileJob[] = []) => {
+    const buildEvent = (rowType: string, dataField: string, key = 'Acme') => {
       const cellElement = document.createElement('div');
-      return { rowType, column: { dataField }, data: { items, collapsedItems }, cellElement } as any;
+      return { rowType, column: { dataField }, data: { key }, cellElement } as any;
     };
 
     it('returns early when rowType is not group', () => {
@@ -193,7 +258,7 @@ describe('FileProcessingDashboardGridComponent', () => {
       const event = {
         rowType: 'group',
         column: { dataField: 'status' },
-        data: { items: [makeJob(FileJobStatus.Completed)] },
+        data: { key: 'Acme' },
         cellElement,
       } as any;
 
@@ -209,7 +274,7 @@ describe('FileProcessingDashboardGridComponent', () => {
       const event = {
         rowType: 'group',
         column: { dataField: 'status' },
-        data: { items: [makeJob(FileJobStatus.Completed)], collapsedItems: [] },
+        data: { key: 'Acme' },
         cellElement,
       } as any;
 
@@ -218,13 +283,15 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(replaceChildrenSpy).toHaveBeenCalled();
     });
 
-    it('uses collapsedItems when items is empty (group is collapsed)', () => {
+    it('calls resolveManufacturerStatus with files matching the group key', () => {
       const spy = jest.spyOn(component as any, 'resolveManufacturerStatus');
-      const collapsedJob = makeJob(FileJobStatus.Failed);
+      const acmeJob = makeJob(FileJobStatus.Failed, { manufacturerName: 'Acme' });
+      const otherJob = makeJob(FileJobStatus.Completed, { manufacturerName: 'Other' });
+      fixture.componentRef.setInput('files', [acmeJob, otherJob]);
 
-      component.onGroupCellPrepared(buildEvent('group', 'status', [], [collapsedJob]));
+      component.onGroupCellPrepared(buildEvent('group', 'status', 'Acme'));
 
-      expect(spy).toHaveBeenCalledWith([collapsedJob]);
+      expect(spy).toHaveBeenCalledWith([acmeJob]);
     });
   });
 

@@ -37,6 +37,11 @@ export const selectUploadFileStatus = createSelector(
   (state: FileProcessingState) => state.uploadFileStatus
 );
 
+export const selectUploadFileError = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.uploadFileError
+);
+
 export const selectManufacturers = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.manufacturers
@@ -50,4 +55,9 @@ export const selectFileProcessingJobs = createSelector(
 export const selectUploadedFileId = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.uploadedFileId
+);
+
+export const selectMappingTargetFields = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.mappingTargetFields
 );

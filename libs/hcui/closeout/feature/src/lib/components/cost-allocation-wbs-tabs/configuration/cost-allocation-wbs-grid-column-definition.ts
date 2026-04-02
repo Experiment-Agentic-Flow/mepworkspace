@@ -57,7 +57,7 @@ export class CostAllocationWbsGridColumnDefinition {
   private getTagNameColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'tagName',
-      caption: 'Breakdown', //todo: translation
+      caption: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.columns.breakdown`),
       allowEditing: false,
       allowFiltering: false,
       allowSorting: false,
@@ -137,7 +137,7 @@ export class CostAllocationWbsGridColumnDefinition {
             const value = options.value;
             if (value === null || value === undefined) return true;
             const allocations = selectedCostAllocations();
-            const costAmount = allocations.length === 1 ? (allocations[0].cost ?? 0) : 0;
+            const costAmount = allocations.length === 1 ? allocations[0].cost ?? 0 : 0;
             options.rule.message = this.translocoService.translate(
               `${featureScopeName}.wbsCostAllocation.validationCostAmount`,
               { max: costAmount.toFixed(2) }
@@ -156,7 +156,7 @@ export class CostAllocationWbsGridColumnDefinition {
   private getContainsTakeoffsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'containsTakeoffs',
-      caption: 'Contains Takeoffs', //todo: translation
+      caption: this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.columns.containsTakeoffs`),
       dataType: 'string',
       allowEditing: false,
       alignment: 'center',
