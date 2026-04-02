@@ -65,6 +65,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
   private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
   private readonly estimatesApi = inject(EstimatesApi);
+  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
+  private readonly FLOATING_POINT_TOLERANCE = 0.005;
 
   tabs = signal<WbsCategoryTab[]>([]);
   activeTabId = signal<string | null>(null);
@@ -84,10 +86,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
 
     // Check if any selected row already has a non-zero allocated % for any selected cost allocation
+    // Use tolerance for floating-point comparison
     const hasNonZeroSelectedRow = selectedKeys.some((tagId) =>
       resolvedAllocations.some((resolved) =>
         (resolved.wbsCostAllocations ?? []).some(
-          (wbs) => wbs.tagId === tagId && wbs.categoryId === activeCategoryId && (wbs.allocatedPercentage ?? 0) !== 0
+          (wbs) => wbs.tagId === tagId && wbs.categoryId === activeCategoryId && Math.abs(wbs.allocatedPercentage ?? 0) > this.FLOATING_POINT_TOLERANCE
         )
       )
     );
@@ -98,7 +101,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       const totalAllocated = (resolved.wbsCostAllocations ?? [])
         .filter((wbs) => wbs.categoryId === activeCategoryId)
         .reduce((sum, wbs) => sum + (wbs.allocatedPercentage ?? 0), 0);
-      return totalAllocated < 100;
+      // Use tolerance to account for floating-point precision errors
+      return totalAllocated < 100 - this.FLOATING_POINT_TOLERANCE;
     });
 
     return !hasRemainder;
@@ -396,7 +400,9 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       (allocation) => allocation.wbsCostAllocations?.find((wbs) => wbs.tagId === tagId)?.allocatedPercentage ?? 0
     );
 
-    return percentages.every((percentage) => percentage === percentages[0]) ? percentages[0] : null;
+    // Use tolerance for floating-point comparison
+    const allEqual = percentages.every((percentage) => Math.abs(percentage - percentages[0]) < this.FLOATING_POINT_TOLERANCE);
+    return allEqual ? percentages[0] : null;
   }
 
   /**
