@@ -49,4 +49,12 @@ export class ToolbarTemplatesComponent {
   onShowing(e) {
     //Do not remove, added so the tooltip text appears first time its hovered over
   }
+
+  resolveTooltipTarget(action: MEPToolbarItem, fallbackTarget: Element | string): Element | string {
+    if (!action?.tooltipTargetSelector || typeof document === 'undefined') {
+      return fallbackTarget;
+    }
+
+    return document.querySelector(action.tooltipTargetSelector) ?? fallbackTarget;
+  }
 }

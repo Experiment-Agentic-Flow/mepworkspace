@@ -20,6 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
+import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
   spyOnAllFunctions(customItemDataSourceBuilderService);
@@ -85,12 +86,22 @@ describe('CustomItemGridComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemGridFacade, { useFactory: () => customItemGridFacade });
   });
+
+  function createComponent() {
+    const stateservice = TestBed.inject(StateService);
+    stateservice.contentViewType$ = of(ContentViewType.UK);
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+    return { fixture, component };
+  }
 
   it('should create', () => {
     const stateservice = TestBed.inject(StateService);
@@ -580,37 +591,43 @@ describe('CustomItemGridComponent', () => {
     });
   });
 
-  describe('onEditingStart()', () => {
-    it('onEditingStart() of Sizes column should set sizes to previousSize value', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = {} as DataSource;
-      component.deselectRow = of(false);
+  describe('Original (unedited) value tracking', () => {
+    it('should initialize original description and size values when a row is prepared', () => {
+      const { fixture, component } = createComponent();
       fixture.detectChanges();
 
-      const event: any = { column: { dataField: 'sizes' }, data: { sizes: ['1', '2', '3'] } };
+      // Act
+      const event: any = { rowType: 'data', data: { sizes: ['1', '2', '3'], itemDescription: 'custom-item' } };
+      component.onRowPrepared(event);
 
-      component.onEditingStart(event);
-
-      expect(event.data.previousSize).toEqual(['1', '2', '3']);
+      // Assert
+      expect(event.data.sizesOriginal).toEqual(['1', '2', '3']);
+      expect(event.data.itemDescriptionOriginal).toEqual('custom-item');
     });
 
-    it('onEditingStart() of other than Sizes column should not set previousSize value', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = {} as DataSource;
-      component.deselectRow = of(false);
+    it('should initialize original sizes as a copy to prevent reference equality issues', () => {
+      const { fixture, component } = createComponent();
       fixture.detectChanges();
 
-      const event: any = { column: { dataField: 'differentColumn' }, data: { sizes: ['1', '2', '3'] } };
+      // Act
+      const event: any = { rowType: 'data', data: { sizes: ['1', '2', '3'], itemDescription: 'custom-item' } };
+      component.onRowPrepared(event);
 
-      component.onEditingStart(event);
+      // Assert
+      expect(event.data.previousSizes).not.toBe(event.data.sizes);
+    });
 
-      expect(event.data.previousSize).toBeUndefined();
+    it('should not initialize original values for non-data rows', () => {
+      const { fixture, component } = createComponent();
+      fixture.detectChanges();
+
+      // Act
+      const event: any = { rowType: 'filter', data: { sizes: ['1', '2', '3'], itemDescription: 'custom-item' } };
+      component.onRowPrepared(event);
+
+      // Assert
+      expect(event.data.previousSizes).toBeUndefined();
+      expect(event.data.previousItemDescription).toBeUndefined();
     });
   });
 

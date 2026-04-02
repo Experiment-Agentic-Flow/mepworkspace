@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
+  FILE_JOB_STEP_NAME_LABEL,
+  FILE_JOB_STEP_STATUS_ICON,
   FileJob,
   FileJobPriority,
   FileJobStatus,
@@ -48,5 +50,26 @@ describe('FileStatusPopupContentComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should expose the FileJobStepStatus enum', () => {
+    fixture.componentRef.setInput('file', makeFile());
+    fixture.detectChanges();
+
+    expect(component.FileJobStepStatus).toBe(FileJobStepStatus);
+  });
+
+  it('should expose fileJobStepNameLabel constants', () => {
+    fixture.componentRef.setInput('file', makeFile());
+    fixture.detectChanges();
+
+    expect(component.fileJobStepNameLabel).toBe(FILE_JOB_STEP_NAME_LABEL);
+  });
+
+  it('should expose fileJobStepStatusIcon constants', () => {
+    fixture.componentRef.setInput('file', makeFile());
+    fixture.detectChanges();
+
+    expect(component.fileJobStepStatusIcon).toBe(FILE_JOB_STEP_STATUS_ICON);
   });
 });

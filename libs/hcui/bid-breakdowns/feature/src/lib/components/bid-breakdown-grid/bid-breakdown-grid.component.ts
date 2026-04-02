@@ -12,7 +12,6 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { RouterLink } from '@angular/router';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import {
   ManageViewComponent,
@@ -20,9 +19,10 @@ import {
   ViewSelectorComponent,
 } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
-import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { BidBreakdown, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Router, RouterLink } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -34,6 +34,8 @@ import { filter, take } from 'rxjs/operators';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths';
 
 @Component({
   selector: 'mep-bid-breakdown-grid',
@@ -52,7 +54,7 @@ import { BidBreakdownExportService } from '../../services/bid-breakdown-export.s
   providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
 export class BidBreakdownGridComponent implements OnInit {
-  data = input<BidBreakdownView[]>([]);
+  bidBreakdowns = input<BidBreakdown[]>([]);
 
   private readonly mepGrid = viewChild(MEPGridComponent);
 
@@ -67,8 +69,10 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
+  private readonly authenticateApi = inject(AuthenticateApi);
   private readonly gridViewsApi = inject(GridViewsApi);
-
+  private readonly router = inject(Router);
+  
   private readonly selectedEstimateName = computed(() => this.estimatesApi.selectedEstimate()?.name ?? '');
   private readonly bidBreakdownName = computed(
     () => this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.name ?? ''
@@ -132,8 +136,8 @@ export class BidBreakdownGridComponent implements OnInit {
         this.gridViewsApi.setGridEdited(true);
       }
     };
-    this.gridOptions.dataSource = this.data();
     this.initGridViews();
+    this.gridOptions.dataSource = this.bidBreakdowns().map((bidBreakdown) => this.toDefinitionView(bidBreakdown));
   }
 
   onExportClick(): void {
@@ -198,5 +202,49 @@ export class BidBreakdownGridComponent implements OnInit {
 
   private isAppliedViewUnchanged(view: View, grid: MEPGridComponent): boolean {
     return this.appliedViewId === view.id && this.appliedGrid === grid && this.appliedGridConfig === view.gridConfig;
+  }
+
+  onGenerateReportClick(): void {
+    this.router.navigate([`/${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`]);
+  }
+
+  private toDefinitionView(item: BidBreakdown): BidBreakdownView {
+    const bidBreakdownView: BidBreakdownView = {
+      description: !item.description?.trim()
+        ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
+        : item.description,
+      total: 0,
+      totalPerQty: 0,
+      quantity: 0,
+      totalMaterialAndLabor: 0,
+      materialCost: item.materialCost,
+      totalLaborHrs: 0,
+      totalLabor: 0,
+      labor: 0,
+      laborHrs: 0,
+      laborFact: 0,
+      laborFactHrs: 0,
+      indLabor: 0,
+      indLaborHrs: 0,
+      equipment: 0,
+      genExp: 0,
+      subcontractors: 0,
+      quotes: 0,
+      adjustments: 0,
+      overhead: 0,
+      markup: 0,
+      materialPerQty: 0,
+      totalLaborPerQty: 0,
+      totalMaterialAndLaborPerQty: 0,
+      equipmentPerQty: 0,
+      genExpPerQty: 0,
+      subcontractorsPerQty: 0,
+      quotesPerQty: 0,
+      overheadPerQty: 0,
+      markupPerQty: 0,
+      adjustmentsPerQty: 0,
+    };
+
+    return bidBreakdownView;
   }
 }

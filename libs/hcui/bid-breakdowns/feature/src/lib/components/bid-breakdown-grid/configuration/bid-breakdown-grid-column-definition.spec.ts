@@ -92,6 +92,32 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(descriptionColumn?.alignment).toBe('left');
       expect(descriptionColumn?.cellTemplate).toBe('defaultCell');
       expect(descriptionColumn?.headerCellTemplate).toBe('defaultHeaderCell');
+      expect(descriptionColumn?.sortingMethod).toBeDefined();
+      expect(descriptionColumn?.allowReordering).toBe(false);
+      expect(descriptionColumn?.allowHiding).toBe(false);
+      
+    });
+
+    it('should sort null/empty values before non-empty values', () => {
+      const columns = service.getColumns();
+      const descriptionColumn = columns.find((col) => col.dataField === 'description');
+      const sorter = descriptionColumn.sortingMethod as (a: unknown, b: unknown) => number;
+
+      expect(sorter(null, 'A100')).toBe(-1);
+      expect(sorter('', 'A100')).toBe(-1);
+      expect(sorter(null, undefined)).toBe(0);
+      expect(sorter('A100', null)).toBe(1);
+    });
+
+    it('should sort alphanumeric strings using numeric and case-insensitive compare', () => {
+      const columns = service.getColumns();
+      const descriptionColumn = columns.find((col) => col.dataField === 'description');
+
+      const sorter = descriptionColumn.sortingMethod as (a: unknown, b: unknown) => number;
+
+      expect(sorter('item2', 'item10')).toBeLessThan(0);
+      expect(sorter('item10', 'item2')).toBeGreaterThan(0);
+      expect(sorter('ABC', 'abc')).toBe(0);
     });
   });
 
@@ -100,7 +126,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
       'total',
       'totalPerQty',
       'totalMaterialAndLabor',
-      'material',
+      'materialCost',
       'totalLabor',
       'labor',
       'laborFact',
@@ -184,7 +210,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'totalPerQty',
         'quantity',
         'totalMaterialAndLabor',
-        'material',
+        'materialCost',
         'totalLaborHrs',
         'totalLabor',
         'labor',

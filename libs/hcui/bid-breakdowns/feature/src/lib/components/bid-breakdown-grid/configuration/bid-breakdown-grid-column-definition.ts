@@ -50,7 +50,27 @@ export class BidBreakdownGridColumnDefinition {
       allowSorting: true,
       sortOrder: 'asc',
       alignment: 'left',
+      allowReordering: false,
+      allowHiding: false,
+      sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2)
+      
     });
+  }
+
+  private descriptionSorter(value1, value2) {
+    // Handling null values
+    if (!value1 && value2) {
+      return -1;
+    }
+    if (!value1 && !value2) {
+      return 0;
+    }
+    if (value1 && !value2) {
+      return 1;
+    }
+
+    // Compare alphanumeric strings
+    return value1.toString().localeCompare(value2.toString(), undefined, { numeric: true, sensitivity: 'base' });
   }
 
   private getTotalColumn(): MEPColumnOptions {
@@ -102,7 +122,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getMaterialColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'material',
+      dataField: 'materialCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.material'),
       dataType: 'number',
       allowSorting: true,

@@ -1,7 +1,10 @@
-import { signal, TemplateRef } from '@angular/core';
+﻿import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BID_BREAKDOWN_ROUTE_PATHS } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
@@ -30,15 +33,16 @@ class MockBidBreakdownGridConfig {
   getGridOptions = jest.fn(
     (
       messageTemplate?: TemplateRef<unknown>,
-      downloadTemplate?: TemplateRef<unknown>,
-      viewSelectorTemplate?: TemplateRef<unknown>,
-      viewOptionsTemplate?: TemplateRef<unknown>,
+      _downloadTemplate?: TemplateRef<unknown>,
+      _viewSelectorTemplate?: TemplateRef<unknown>,
+      _viewOptionsTemplate?: TemplateRef<unknown>,
       customLoad?: () => Promise<unknown>,
       customSave?: (state: unknown) => void
     ) =>
       ({
         keyExpr: 'description',
         columns: [],
+        dataSource: [],
         stateStoring:
           customLoad && customSave
             ? { enabled: true, type: 'custom', customLoad, customSave }
@@ -47,7 +51,7 @@ class MockBidBreakdownGridConfig {
           visible: true,
           showColumnGrouping: true,
           showColumnPicker: true,
-          items: [downloadTemplate, viewSelectorTemplate, viewOptionsTemplate],
+          items: [],
         },
         noDataInfoGraphic: {
           imageSrc: '',
@@ -70,46 +74,16 @@ describe('BidBreakdownGridComponent', () => {
   let mockGridViewsApi: GridViewsApi;
   let mockToastService: MepToastService;
   let mockTranslocoService: TranslocoService;
+  let mockRouter: Router;
 
   let selectedViewSignal = signal<View | null>(null);
   let isGridViewUpdatedSignal = signal(false);
   let isGridEditedSignal = signal(false);
   let appSettingsGroupExists$: Subject<boolean>;
 
-  const mockBidBreakdownViewData: BidBreakdownView[] = [
-    {
-      description: 'Test Item',
-      total: 1000,
-      totalPerQty: 10,
-      quantity: 100,
-      totalMaterialAndLabor: 800,
-      material: 500,
-      totalLaborHrs: 10,
-      totalLabor: 300,
-      labor: 250,
-      laborHrs: 8,
-      laborFact: 25,
-      laborFactHrs: 1,
-      indLabor: 25,
-      indLaborHrs: 1,
-      equipment: 50,
-      genExp: 50,
-      subcontractors: 0,
-      quotes: 0,
-      adjustments: 0,
-      overhead: 50,
-      markup: 100,
-      materialPerQty: 5,
-      totalLaborPerQty: 3,
-      totalMaterialAndLaborPerQty: 8,
-      equipmentPerQty: 0.5,
-      genExpPerQty: 0.5,
-      subcontractorsPerQty: 0,
-      quotesPerQty: 0,
-      overheadPerQty: 0.5,
-      markupPerQty: 1,
-      adjustmentsPerQty: 0,
-    },
+  const mockBidBreakdownData: BidBreakdown[] = [
+    { description: 'Test Item 1', id: 'bd-1', materialCost: 100 },
+    { description: 'Test Item 2', id: 'bd-2', materialCost: 200 },
   ];
 
   const createMockGrid = () => {
@@ -118,15 +92,15 @@ describe('BidBreakdownGridComponent', () => {
       state,
       grid: {
         dxGrid: {
-          instance: {
-            state,
-          },
+          instance: { state },
         },
       },
     };
   };
 
-  const setMepGridSignalValue = (grid: { dxGrid: { instance: { state: jest.Mock } } } | undefined) => {
+  const setMepGridSignalValue = (
+    grid: { dxGrid: { instance: { state: jest.Mock } } } | undefined
+  ) => {
     Object.defineProperty(component, 'mepGrid', {
       value: () => grid,
       configurable: true,
@@ -174,7 +148,11 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     mockTranslocoService = MockService(TranslocoService, {
-      translate: jest.fn().mockReturnValue('View updated'),
+      translate: jest.fn().mockImplementation((key: string) => key),
+    });
+
+    mockRouter = MockService(Router, {
+      navigate: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -182,19 +160,18 @@ describe('BidBreakdownGridComponent', () => {
         BidBreakdownGridComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
       providers: [
+        { provide: AuthenticateApi, useValue: MockService(AuthenticateApi) },
         { provide: BidBreakdownExportService, useValue: mockExportService },
         { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: BidBreakdownFacade, useValue: mockBidBreakdownFacade },
         { provide: GridViewsApi, useValue: mockGridViewsApi },
         { provide: MepToastService, useValue: mockToastService },
         { provide: TranslocoService, useValue: mockTranslocoService },
+        { provide: Router, useValue: mockRouter },
       ],
     })
       .overrideComponent(BidBreakdownGridComponent, {
@@ -211,7 +188,7 @@ describe('BidBreakdownGridComponent', () => {
       BidBreakdownGridConfig
     ) as unknown as MockBidBreakdownGridConfig;
 
-    fixture.componentRef.setInput('data', mockBidBreakdownViewData);
+    fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
     component.ngOnInit();
   });
 
@@ -225,26 +202,26 @@ describe('BidBreakdownGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialize grid options and bind datasource', () => {
-      expect(component.gridOptions.dataSource).toBe(mockBidBreakdownViewData);
+    it('should initialize grid options and set dataSource from mapped bid breakdowns', () => {
+      expect(component.gridOptions).toBeDefined();
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.stateStoring?.type).toBe('custom');
+      expect(component.gridOptions.dataSource).toHaveLength(2);
     });
 
-    it('should pass templates and grid view callbacks to grid config', async () => {
+    it('should pass templates and grid-view callbacks as all 6 arguments to grid config', async () => {
       const configCall = mockGridConfig.getGridOptions.mock.calls[0];
-
       expect(configCall).toHaveLength(6);
 
-      const loadedConfig = await configCall[4]();
+      const loadResult = await configCall[4]();
       configCall[5]({ id: 'grid-state' });
 
-      expect(loadedConfig).toBeNull();
+      expect(loadResult).toBeNull();
       expect(mockGridViewsApi.loadSelectedViewGridConfig).toHaveBeenCalled();
       expect(component.currentGridState()).toEqual({ id: 'grid-state' });
     });
 
-    it('should initialize grid views and load saved views when app settings group exists', () => {
+    it('should call getAllMepGridViews when app settings group exists', () => {
       appSettingsGroupExists$.next(true);
 
       expect(mockGridViewsApi.setDefaultView).toHaveBeenCalledWith(mockGridConfig.getDefaultView());
@@ -252,40 +229,85 @@ describe('BidBreakdownGridComponent', () => {
       expect(mockGridViewsApi.getAllMepGridViews).toHaveBeenCalled();
     });
 
-    it('should set default view when app settings group does not exist', () => {
+    it('should call setSelectedView with default view when group does not exist', () => {
       appSettingsGroupExists$.next(false);
 
       expect(mockGridViewsApi.setSelectedView).toHaveBeenCalledWith(mockGridConfig.getDefaultView());
       expect(mockGridViewsApi.getAllMepGridViews).not.toHaveBeenCalled();
     });
 
-    it('should set grid edited true when columns change and not applying view', () => {
+    it('should only react once to isApplicationSettingsGroupExists$ (take(1))', () => {
+      appSettingsGroupExists$.next(true);
+      appSettingsGroupExists$.next(true);
+
+      expect(mockGridViewsApi.getAllMepGridViews).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set gridEdited to true when columns option changes and not applying a view', () => {
       component.gridOptions.onOptionChanged?.({ name: 'columns' } as any);
 
       expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(true);
     });
 
-    it('should not set grid edited when columns change while applying a view', () => {
-      const internalComponent = component as unknown as { isApplyingView: boolean };
-      internalComponent.isApplyingView = true;
+    it('should not set gridEdited when a non-columns option changes', () => {
+      component.gridOptions.onOptionChanged?.({ name: 'sorting' } as any);
 
+      expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalled();
+    });
+
+    it('should not set gridEdited when columns change while a view is being applied', () => {
+      (component as unknown as { isApplyingView: boolean }).isApplyingView = true;
       component.gridOptions.onOptionChanged?.({ name: 'columns' } as any);
 
       expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalledWith(true);
     });
 
-    it('should set applying view false on content ready', () => {
-      const internalComponent = component as unknown as { isApplyingView: boolean };
-      internalComponent.isApplyingView = true;
-
+    it('should reset isApplyingView to false on onContentReady', () => {
+      (component as unknown as { isApplyingView: boolean }).isApplyingView = true;
       component.gridOptions.onContentReady?.({} as any);
 
-      expect(internalComponent.isApplyingView).toBe(false);
+      expect((component as unknown as { isApplyingView: boolean }).isApplyingView).toBe(false);
+    });
+
+    it('should produce empty dataSource when bidBreakdowns input is empty', () => {
+      fixture.componentRef.setInput('bidBreakdowns', []);
+      component.ngOnInit();
+
+      expect(component.gridOptions.dataSource).toHaveLength(0);
+    });
+
+    it('should translate empty description to noSystem key', () => {
+      const emptyDescData: BidBreakdown[] = [
+        { description: '', id: 'bd-1', materialCost: 10 },
+        { description: undefined, id: 'bd-2', materialCost: 20 },
+      ];
+      fixture.componentRef.setInput('bidBreakdowns', emptyDescData);
+      component.ngOnInit();
+
+      const dataSource = component.gridOptions.dataSource as BidBreakdownView[];
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownGrid.noSystem'
+      );
+      expect(dataSource[0].description).toBe('bidBreakdownFeature.bidBreakdownGrid.noSystem');
+      expect(dataSource[1].description).toBe('bidBreakdownFeature.bidBreakdownGrid.noSystem');
+    });
+
+    it('should preserve description when it has a non-empty value', () => {
+      const dataSource = component.gridOptions.dataSource as BidBreakdownView[];
+
+      expect(dataSource[0].description).toBe('Test Item 1');
+      expect(dataSource[1].description).toBe('Test Item 2');
+    });
+
+    it('should pass noDataMessageTemplate to grid noDataInfoGraphic', () => {
+      expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(
+        component.noDataMessageTemplate
+      );
     });
   });
 
   describe('view actions', () => {
-    it('should save current grid state for non-default selected view', () => {
+    it('should save current grid state for a non-default selected view', () => {
       const selectedView: View = {
         id: 'view-1',
         name: 'Custom View',
@@ -304,7 +326,24 @@ describe('BidBreakdownGridComponent', () => {
       });
     });
 
-    it('should not save view changes when selected view is default', () => {
+    it('should default inactiveColumnsInfo to empty array when not set on view', () => {
+      selectedViewSignal.set({
+        id: 'view-no-inactive',
+        name: 'Custom View',
+        gridConfig: {},
+        isDefaultView: false,
+      });
+      component.currentGridState.set({ columns: ['description'] });
+
+      component.onSaveViewChanges();
+
+      expect(mockGridViewsApi.updateMepGridView).toHaveBeenCalledWith('view-no-inactive', 'Value', {
+        gridConfig: { columns: ['description'] },
+        inactiveColumnsInfo: [],
+      });
+    });
+
+    it('should not save view changes when selected view is the default view', () => {
       selectedViewSignal.set({
         id: 'default-view',
         name: 'All Columns',
@@ -318,9 +357,9 @@ describe('BidBreakdownGridComponent', () => {
       expect(mockGridViewsApi.updateMepGridView).not.toHaveBeenCalled();
     });
 
-    it('should not save view changes when current grid state is null', () => {
+    it('should not save view changes when currentGridState is null', () => {
       selectedViewSignal.set({
-        id: 'view-3',
+        id: 'view-1',
         name: 'Custom View',
         gridConfig: null,
         isDefaultView: false,
@@ -332,24 +371,16 @@ describe('BidBreakdownGridComponent', () => {
       expect(mockGridViewsApi.updateMepGridView).not.toHaveBeenCalled();
     });
 
-    it('should save view changes with empty inactive columns when not provided', () => {
-      selectedViewSignal.set({
-        id: 'view-no-inactive-columns',
-        name: 'Custom View',
-        gridConfig: { columns: [] },
-        isDefaultView: false,
-      });
-      component.currentGridState.set({ columns: ['description'] });
+    it('should not save view changes when no view is selected', () => {
+      selectedViewSignal.set(null);
+      component.currentGridState.set({ columns: [] });
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateMepGridView).toHaveBeenCalledWith('view-no-inactive-columns', 'Value', {
-        gridConfig: { columns: ['description'] },
-        inactiveColumnsInfo: [],
-      });
+      expect(mockGridViewsApi.updateMepGridView).not.toHaveBeenCalled();
     });
 
-    it('should discard view changes by applying selected view state to grid', () => {
+    it('should discard view changes by applying the selected view state to the grid', () => {
       const selectedView: View = {
         id: 'view-2',
         name: 'Saved View',
@@ -357,7 +388,6 @@ describe('BidBreakdownGridComponent', () => {
         isDefaultView: false,
       };
       const mockGrid = createMockGrid();
-
       setMepGridSignalValue(mockGrid.grid);
       selectedViewSignal.set(selectedView);
       fixture.detectChanges();
@@ -368,15 +398,14 @@ describe('BidBreakdownGridComponent', () => {
       expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(false);
     });
 
-    it('should discard view changes with null state when selected view has no grid config', () => {
+    it('should call state(null) when selected view has no gridConfig', () => {
       const selectedView: View = {
-        id: 'view-null-state',
+        id: 'view-null-config',
         name: 'Saved View',
         gridConfig: undefined as unknown as View['gridConfig'],
         isDefaultView: false,
       };
       const mockGrid = createMockGrid();
-
       setMepGridSignalValue(mockGrid.grid);
       selectedViewSignal.set(selectedView);
       fixture.detectChanges();
@@ -386,9 +415,8 @@ describe('BidBreakdownGridComponent', () => {
       expect(mockGrid.state).toHaveBeenCalledWith(null);
     });
 
-    it('should not discard view changes when selected view is missing', () => {
+    it('should not discard view changes when no view is selected', () => {
       const applyViewToGridSpy = jest.spyOn(component as any, 'applyViewToGrid');
-
       selectedViewSignal.set(null);
       setMepGridSignalValue(undefined);
 
@@ -396,72 +424,159 @@ describe('BidBreakdownGridComponent', () => {
 
       expect(applyViewToGridSpy).not.toHaveBeenCalled();
     });
+
+    it('should not discard view changes when grid is not available', () => {
+      selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: {}, isDefaultView: false });
+      setMepGridSignalValue(undefined);
+
+      expect(() => component.onDiscardViewChanges()).not.toThrow();
+      expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalled();
+    });
   });
 
   describe('constructor effects', () => {
-    it('should not reapply unchanged selected view to same grid instance', () => {
-      const sharedConfig = { columns: [{ dataField: 'labor' }] };
-      const mockGrid = createMockGrid();
+    describe('apply-view effect', () => {
+      it('should apply view to grid when selectedView changes and grid instance is available', () => {
+        const mockGrid = createMockGrid();
+        setMepGridSignalValue(mockGrid.grid);
 
-      setMepGridSignalValue(mockGrid.grid);
+        selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: { columns: [] } });
+        fixture.detectChanges();
 
-      selectedViewSignal.set({
-        id: 'view-4',
-        name: 'Labor View',
-        gridConfig: sharedConfig,
-        isDefaultView: false,
+        expect(mockGrid.state).toHaveBeenCalledWith({ columns: [] });
+        expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(false);
       });
-      fixture.detectChanges();
-      mockGrid.state.mockClear();
 
-      selectedViewSignal.set({
-        id: 'view-4',
-        name: 'Labor View (same state)',
-        gridConfig: sharedConfig,
-        isDefaultView: false,
+      it('should call state(null) when view gridConfig is null', () => {
+        const mockGrid = createMockGrid();
+        setMepGridSignalValue(mockGrid.grid);
+
+        selectedViewSignal.set({ id: 'v-null', name: 'Null Config', gridConfig: null });
+        fixture.detectChanges();
+
+        expect(mockGrid.state).toHaveBeenCalledWith(null);
       });
-      fixture.detectChanges();
 
-      expect(mockGrid.state).not.toHaveBeenCalled();
+      it('should not apply view when selectedView is null', () => {
+        const mockGrid = createMockGrid();
+        setMepGridSignalValue(mockGrid.grid);
+        selectedViewSignal.set(null);
+        fixture.detectChanges();
+
+        expect(mockGrid.state).not.toHaveBeenCalled();
+      });
+
+      it('should not apply view when grid instance is not available', () => {
+        setMepGridSignalValue(undefined);
+        selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: {} });
+        fixture.detectChanges();
+
+        expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalled();
+      });
+
+      it('should not reapply view when view, grid, and gridConfig are all unchanged', () => {
+        const sharedConfig = { columns: [{ dataField: 'labor' }] };
+        const mockGrid = createMockGrid();
+        setMepGridSignalValue(mockGrid.grid);
+
+        selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: sharedConfig });
+        fixture.detectChanges();
+        mockGrid.state.mockClear();
+
+        selectedViewSignal.set({ id: 'v1', name: 'View (same config ref)', gridConfig: sharedConfig });
+        fixture.detectChanges();
+
+        expect(mockGrid.state).not.toHaveBeenCalled();
+      });
+
+      it('should reapply view when gridConfig reference changes for same view id', () => {
+        const config1 = { columns: [{ dataField: 'col1' }] };
+        const config2 = { columns: [{ dataField: 'col2' }] };
+        const mockGrid = createMockGrid();
+        setMepGridSignalValue(mockGrid.grid);
+
+        selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: config1 });
+        fixture.detectChanges();
+
+        selectedViewSignal.set(null);
+        fixture.detectChanges();
+
+        selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: config2 });
+        fixture.detectChanges();
+
+        expect(mockGrid.state).toHaveBeenCalledTimes(2);
+      });
+
+      it('should reapply view when grid reference changes for same view id and config', () => {
+        const sharedConfig = { columns: [] };
+        const mockGrid1 = createMockGrid();
+        const mockGrid2 = createMockGrid();
+
+        setMepGridSignalValue(mockGrid1.grid);
+        selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: sharedConfig });
+        fixture.detectChanges();
+
+        selectedViewSignal.set(null);
+        fixture.detectChanges();
+
+        setMepGridSignalValue(mockGrid2.grid);
+        selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: sharedConfig });
+        fixture.detectChanges();
+
+        expect(mockGrid2.state).toHaveBeenCalledWith(sharedConfig);
+      });
     });
 
-    it('should show success toast when grid view update completes for custom view', () => {
-      selectedViewSignal.set({
-        id: 'view-5',
-        name: 'My View',
-        gridConfig: null,
-        isDefaultView: false,
+    describe('grid-view-updated effect', () => {
+      it('should show success toast when a non-default view update completes', () => {
+        selectedViewSignal.set({ id: 'v1', name: 'My View', gridConfig: null, isDefaultView: false });
+        isGridViewUpdatedSignal.set(true);
+        fixture.detectChanges();
+
+        expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+          'gridViewsFeature.createView.successMessage',
+          { viewName: 'My View' }
+        );
+        expect(mockToastService.success).toHaveBeenCalled();
+        expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(false);
+        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
       });
 
-      isGridViewUpdatedSignal.set(true);
-      fixture.detectChanges();
+      it('should reset the updated flag without a toast when the default view is selected', () => {
+        selectedViewSignal.set({
+          id: 'bid-breakdown-default',
+          name: 'All Columns',
+          gridConfig: null,
+          isDefaultView: true,
+        });
+        isGridViewUpdatedSignal.set(true);
+        fixture.detectChanges();
 
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith('gridViewsFeature.createView.successMessage', {
-        viewName: 'My View',
-      });
-      expect(mockToastService.success).toHaveBeenCalledWith('View updated');
-      expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(false);
-      expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
-    });
-
-    it('should reset updated flag without toast for default selected view', () => {
-      selectedViewSignal.set({
-        id: 'bid-breakdown-default',
-        name: 'All Columns',
-        gridConfig: null,
-        isDefaultView: true,
+        expect(mockToastService.success).not.toHaveBeenCalled();
+        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
       });
 
-      isGridViewUpdatedSignal.set(true);
-      fixture.detectChanges();
+      it('should reset the updated flag without a toast when no view is selected', () => {
+        selectedViewSignal.set(null);
+        isGridViewUpdatedSignal.set(true);
+        fixture.detectChanges();
 
-      expect(mockToastService.success).not.toHaveBeenCalled();
-      expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
+        expect(mockToastService.success).not.toHaveBeenCalled();
+        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
+      });
+
+      it('should not show toast when isGridViewUpdated is false', () => {
+        selectedViewSignal.set({ id: 'v1', name: 'My View', gridConfig: null, isDefaultView: false });
+        isGridViewUpdatedSignal.set(false);
+        fixture.detectChanges();
+
+        expect(mockToastService.success).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('onExportClick', () => {
-    it('should call export service when grid instance exists', () => {
+    it('should call export service with grid instance, estimate name and breakdown name', () => {
       const mockGrid = createMockGrid();
       setMepGridSignalValue(mockGrid.grid);
 
@@ -475,7 +590,7 @@ describe('BidBreakdownGridComponent', () => {
       });
     });
 
-    it('should not call export service when grid instance is unavailable', () => {
+    it('should not call export service when grid is not available', () => {
       setMepGridSignalValue(undefined);
 
       component.onExportClick();
@@ -483,22 +598,55 @@ describe('BidBreakdownGridComponent', () => {
       expect(mockExportService.exportGrid).not.toHaveBeenCalled();
     });
 
-    it('should export with empty names when estimate and bid breakdown are unavailable', () => {
+    it('should export with empty names when estimate and breakdown are unavailable', () => {
       const mockGrid = createMockGrid();
       setMepGridSignalValue(mockGrid.grid);
-      (mockEstimatesApi.selectedEstimate as unknown as { set: (value: unknown) => void }).set(undefined);
-      (mockBidBreakdownFacade.selectedBidBreakdownDefinition as unknown as { set: (value: unknown) => void }).set(
-        undefined
-      );
+      jest.spyOn(mockEstimatesApi, 'selectedEstimate').mockReturnValue(null as unknown as Estimate);
+      jest
+        .spyOn(mockBidBreakdownFacade, 'selectedBidBreakdownDefinition')
+        .mockReturnValue(null as unknown as BidBreakdownDefinition);
 
       component.onExportClick();
 
-      expect(mockExportService.exportGrid).toHaveBeenCalledWith({
-        gridInstance: mockGrid.grid.dxGrid.instance,
-        estimateName: '',
-        bidBreakdownName: '',
-        currencySymbol: undefined,
-      });
+      expect(mockExportService.exportGrid).toHaveBeenCalledWith(
+        expect.objectContaining({ estimateName: '', bidBreakdownName: '' })
+      );
+    });
+
+    it('should reflect updated estimate name from EstimatesApi', () => {
+      const mockGrid = createMockGrid();
+      setMepGridSignalValue(mockGrid.grid);
+      jest
+        .spyOn(mockEstimatesApi, 'selectedEstimate')
+        .mockReturnValue({ id: '2', name: 'Updated Estimate' } as Estimate);
+
+      component.onExportClick();
+
+      expect(mockExportService.exportGrid).toHaveBeenCalledWith(
+        expect.objectContaining({ estimateName: 'Updated Estimate' })
+      );
+    });
+
+    it('should reflect updated breakdown name from BidBreakdownFacade', () => {
+      const mockGrid = createMockGrid();
+      setMepGridSignalValue(mockGrid.grid);
+      jest
+        .spyOn(mockBidBreakdownFacade, 'selectedBidBreakdownDefinition')
+        .mockReturnValue({ name: 'Updated Breakdown' } as BidBreakdownDefinition);
+
+      component.onExportClick();
+
+      expect(mockExportService.exportGrid).toHaveBeenCalledWith(
+        expect.objectContaining({ bidBreakdownName: 'Updated Breakdown' })
+      );
+    });
+  });
+
+  describe('onGenerateReportClick', () => {
+    it(`should navigate to /${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`, () => {
+      component.onGenerateReportClick();
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith([`/${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`]);
     });
   });
 });
