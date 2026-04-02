@@ -1,4 +1,8 @@
-import { FileProcessingEntity, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileProcessingEntity,
+  TargetField,
+  UploadFileStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 import {
   fileProcessingAdapter,
   FileProcessingPartialState,
@@ -252,6 +256,30 @@ describe('FileProcessing Selectors', () => {
       const result = FileProcessingSelectors.selectUploadedFileId(stateWithId);
 
       expect(result).toBe('file-abc-123');
+    });
+
+    it('selectMappingTargetFields() should return empty array initially', () => {
+      const stateWithNoFields: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, mappingTargetFields: [] },
+      };
+
+      const result = FileProcessingSelectors.selectMappingTargetFields(stateWithNoFields);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectMappingTargetFields() should return the mapping target fields', () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', dataType: 'string', required: true },
+        { name: 'Price', dataType: 'number', required: false },
+      ];
+      const stateWithFields: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, mappingTargetFields: targetFields },
+      };
+
+      const result = FileProcessingSelectors.selectMappingTargetFields(stateWithFields);
+
+      expect(result).toEqual(targetFields);
     });
   });
 });
