@@ -1,9 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { CreateProjectRequest, Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
+import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
+import {
+	PROJECT_WIZARD_FORM_DATA_CONTEXT,
+	ProjectWizardFormData,
+} from '@hcworkspace/fabui/shared/web-storage/model';
 import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizard-home.component';
 import { ProjectWizardBasicsComponent } from '../project-wizard-basics/project-wizard-basics.component';
 import { ProjectWizardIntegrationsComponent } from '../project-wizard-integrations/project-wizard-integrations.component';
@@ -67,6 +72,7 @@ export class ProjectWizardComponent {
   readonly wizardDescription = 'Follow the steps to set up your new project with the necessary details and configurations.';
 
 	private readonly projectsFacade = inject(ProjectsFacade);
+	private readonly webStorage = inject(WebStorageService);
 
 	readonly draft: WritableSignal<Partial<ProjectWizardDraft>> = signal({ ...INITIAL_PROJECT_DRAFT });
 	readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
@@ -86,11 +92,24 @@ export class ProjectWizardComponent {
 	readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
 
 	constructor() {
+		const storedDraft = this.webStorage.get(PROJECT_WIZARD_FORM_DATA_CONTEXT);
+		if (storedDraft) {
+			this.draft.set({ ...INITIAL_PROJECT_DRAFT, ...storedDraft });
+		}
+
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
 		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set((res instanceof HttpErrorResponse) ? res : null));
 		this.projectsFacade.createProjectSuccess$
 			.pipe(takeUntilDestroyed())
 			.subscribe((action) => this.handleCreateSuccess(action?.project));
+		this.projectsFacade.updateProjectSuccess$
+			.pipe(takeUntilDestroyed())
+			.subscribe(() => this.clearStoredDraft());
+
+		effect(() => {
+			const draft = this.draft() as ProjectWizardFormData;
+			this.webStorage.set(PROJECT_WIZARD_FORM_DATA_CONTEXT, draft);
+		});
 	}
 
 	onStepValueChange(stepId: WizardStepId, partial: Partial<ProjectWizardDraft>): void {
@@ -207,6 +226,7 @@ export class ProjectWizardComponent {
 		this.furthestEnabledIndex.set(0);
 		this.skipIntegrations.set(false);
 		this.projectCreated.set(false);
+		this.clearStoredDraft();
 		this.onStepValidityChange('home', true);
 	}
 
@@ -282,6 +302,10 @@ export class ProjectWizardComponent {
 
 	private isCreationLockedStep(stepId: WizardStepId): boolean {
 		return (CREATION_LOCKED_STEPS as readonly WizardStepId[]).includes(stepId);
+	}
+
+	private clearStoredDraft(): void {
+		this.webStorage.remove(PROJECT_WIZARD_FORM_DATA_CONTEXT);
 	}
 
 	private submitCreate(): void {

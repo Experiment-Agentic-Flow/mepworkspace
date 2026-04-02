@@ -37,6 +37,7 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
+import { webStorageConfig } from './module-configs/web-storage.config';
 import { FabuiSessionRestoreService } from './module-services/fabui-session-restore.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
@@ -53,6 +54,7 @@ import { projectsConfig } from './module-configs/projects.config';
 
 import { FabuiProjectsDataAccessModule, ProjectsDataAccessConfig } from '@hcworkspace/fabui/projects/data-access';
 import { FabuiApiMessagesDataAccessModule } from '@hcworkspace/fabui/shared/api-messages/data-access';
+import { FabuiWebStorageDataAccessModule } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import {
   FabuiPickListDataAccessModule,
   PickListDataAccessConfig,
@@ -103,6 +105,7 @@ import { API_SERVICE_BASE_URI } from './tokens';
     ConnectionInterruptedComponent,
 
     FabuiApiMessagesDataAccessModule.forRoot(apiMessagesConfig),
+    FabuiWebStorageDataAccessModule.forRoot(webStorageConfig),
     FabuiProjectsDataAccessModule,
     FabuiPickListDataAccessModule,
     FabuiViewer3DDataAccessModule,

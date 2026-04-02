@@ -49,7 +49,7 @@ const CONTEXTS: WebStorageContext<unknown>[] = [
   imports: [
     FabuiWebStorageDataAccessModule.forRoot({
       contexts: CONTEXTS,
-      keyPrefix: 'mep.'
+      keyPrefix: 'fabui.'
     })
   ]
 })

@@ -74,7 +74,7 @@ describe('WebStorageService', () => {
           provide: WebStorageDataAccessConfig,
           useValue: {
             contexts: [sessionContext, localContext, hybridContext],
-            keyPrefix: 'mep.',
+            keyPrefix: 'fabui.',
           } as WebStorageDataAccessConfig,
         },
       ],
@@ -87,7 +87,7 @@ describe('WebStorageService', () => {
     service.set(sessionContext, { search: 'alpha' });
 
     expect(sessionStorageMock.setItem).toHaveBeenCalledWith(
-      'mep.session-key',
+      'fabui.session-key',
       JSON.stringify({ search: 'alpha' })
     );
     expect(localStorageMock.setItem).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('WebStorageService', () => {
     service.set(localContext, { page: 2 });
 
     expect(localStorageMock.setItem).toHaveBeenCalledWith(
-      'mep.local-key',
+      'fabui.local-key',
       JSON.stringify({ page: 2 })
     );
     expect(sessionStorageMock.setItem).not.toHaveBeenCalled();
@@ -113,29 +113,29 @@ describe('WebStorageService', () => {
     service.set(hybridContext, { name: 'primary' });
 
     expect(sessionStorageMock.setItem).toHaveBeenCalledWith(
-      'mep.hybrid-key',
+      'fabui.hybrid-key',
       JSON.stringify({ name: 'primary' })
     );
     expect(localStorageMock.setItem).toHaveBeenCalledWith(
-      'mep.hybrid-key',
+      'fabui.hybrid-key',
       JSON.stringify({ name: 'primary' })
     );
 
-    localStorageMock.__setStoreValue?.('mep.hybrid-key', JSON.stringify({ name: 'fallback' }));
+    localStorageMock.__setStoreValue?.('fabui.hybrid-key', JSON.stringify({ name: 'fallback' }));
 
     const result = service.get(hybridContext);
     expect(result).toEqual({ name: 'primary' });
   });
 
   it('should fall back to local storage when session is missing and behavior is hybrid', () => {
-    localStorageMock.__setStoreValue?.('mep.hybrid-key', JSON.stringify({ name: 'fallback' }));
+    localStorageMock.__setStoreValue?.('fabui.hybrid-key', JSON.stringify({ name: 'fallback' }));
 
     const result = service.get(hybridContext);
     expect(result).toEqual({ name: 'fallback' });
   });
 
   it('should return undefined when stored JSON is corrupted', () => {
-    sessionStorageMock.__setStoreValue?.('mep.session-key', 'not-json');
+    sessionStorageMock.__setStoreValue?.('fabui.session-key', 'not-json');
 
     const result = service.get(sessionContext);
     expect(result).toBeUndefined();
@@ -146,8 +146,8 @@ describe('WebStorageService', () => {
 
     service.remove(hybridContext);
 
-    expect(sessionStorageMock.removeItem).toHaveBeenCalledWith('mep.hybrid-key');
-    expect(localStorageMock.removeItem).toHaveBeenCalledWith('mep.hybrid-key');
+    expect(sessionStorageMock.removeItem).toHaveBeenCalledWith('fabui.hybrid-key');
+    expect(localStorageMock.removeItem).toHaveBeenCalledWith('fabui.hybrid-key');
   });
 
   it('should clear all registered contexts when no context is provided', () => {
@@ -156,8 +156,8 @@ describe('WebStorageService', () => {
 
     service.clear();
 
-    expect(sessionStorageMock.removeItem).toHaveBeenCalledWith('mep.session-key');
-    expect(localStorageMock.removeItem).toHaveBeenCalledWith('mep.local-key');
+    expect(sessionStorageMock.removeItem).toHaveBeenCalledWith('fabui.session-key');
+    expect(localStorageMock.removeItem).toHaveBeenCalledWith('fabui.local-key');
   });
 
   it('should emit watch updates when matching context changes', done => {
