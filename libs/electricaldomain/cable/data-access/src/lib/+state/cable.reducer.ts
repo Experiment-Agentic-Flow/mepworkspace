@@ -38,22 +38,6 @@ export const initialCableState: CableState = {
 const reducer = createReducer(
   initialCableState,
 
-    on(CableActions.getBulkCables, (state) => ({
-    ...state,
-    bulkCablesLoaded: false,
-    error: null,
-  })),
-  on(CableActions.getBulkCablesSuccess, (state, { cables }) => ({
-    ...state,
-    bulkCables: cables,
-    bulkCablesLoaded: true,
-  })),
-  on(CableActions.getBulkCablesFailure, (state, { error }) => ({
-    ...state,
-    error,
-    bulkCablesLoaded: true,
-  })),
-
   on(CableActions.getCableOptions,
     (state) => ({
       ...state,
