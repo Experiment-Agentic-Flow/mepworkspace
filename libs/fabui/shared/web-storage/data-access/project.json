@@ -1,0 +1,23 @@
+{
+  "name": "fabui-shared-web-storage-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/shared/web-storage/data-access/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:data-access", "scope:fabui-shared-web-storage"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/shared/web-storage/data-access/**/*.ts", "libs/fabui/shared/web-storage/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/shared/web-storage/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-shared-web-storage-data-access"]
+    }
+  }
+}
