@@ -7,12 +7,15 @@ import { delay, filter } from 'rxjs/operators';
 import { ReportsService } from '../services/reports.service';
 import { RefreshTokenFailureAction, RefreshTokenSuccessAction, ReportsActions } from './reports.actions';
 import { ReportsFacade } from './reports.facade';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class ReportsEffects {
   private actions$ = inject(Actions);
   private reportsService = inject(ReportsService);
   private reportsFacade = inject(ReportsFacade);
+  private toastService = inject(MepToastService);
+  private translocoService = inject(TranslocoService);
 
   getReportEmbedConfig$ = createEffect(() =>
     this.actions$.pipe(
@@ -20,7 +23,10 @@ export class ReportsEffects {
       switchMap(({ endpoint }) =>
         this.reportsService.getEmbedConfig(endpoint).pipe(
           map((reportConfiguration) => ReportsActions.getReportEmbedConfigSuccess({ reportConfiguration })),
-          catchError((error) => of(ReportsActions.getReportEmbedConfigFailure({ error })))
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('quotation.createReportFailure'));
+            return of(ReportsActions.getReportEmbedConfigFailure({ error }));
+          })
         )
       )
     )

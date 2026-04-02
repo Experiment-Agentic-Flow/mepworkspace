@@ -13,15 +13,14 @@ const updateConfigMock = jest.fn();
 
 jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript', () => ({
   listenToChatUi: (...args: any[]) => listenToChatUiMock(...args),
-  ChatUiVariants: { Minimal: 'Minimal' },
-  ContentVariants: { Chat: 'Chat' },
-}));
-
-jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript', () => ({
-  listenToChatUi: (...args: any[]) => listenToChatUiMock(...args),
   updateConfig: (...args: any[]) => updateConfigMock(...args),
   ChatUiVariants: { Minimal: 'Minimal' },
   ContentVariants: { Chat: 'Chat' },
+  CHAT_UI_URLS: {
+    development: 'https://embed.dev.trimble-ai.com',
+    stage: 'https://embed.stage.trimble-ai.com',
+    prod: 'https://embed.ai.trimble.com',
+  },
 }));
 
 class MepAuthenticateFacadeMock {
@@ -101,10 +100,14 @@ describe('HomePageComponent', () => {
     const cfg = component.provideConfig();
 
     expect(cfg).toMatchObject({
-      initialContentVariant: 'Chat',
-      variant: 'Minimal',
-      theme: 'light',
-      hideModelSelection: true,
+      uiConfig: {
+        contentVariant: 'Chat',
+        variant: 'Minimal',
+        theme: 'light',
+        chatInput: {
+          hideModelSelection: true,
+        },
+      },
     });
 
     expect(component.loading).toBe(false);
