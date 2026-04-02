@@ -60,6 +60,13 @@ export class UploadFileModalComponent implements OnInit {
         this.showMetadata.set(true);
       }
     });
+
+    effect(() => {
+      const error = this.uploadFileError();
+      if (error) {
+        this.showToast(error, 'error');
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -79,7 +86,9 @@ export class UploadFileModalComponent implements OnInit {
     const files = (event as CustomEvent<FileList>).detail;
     const file = files?.[0] ?? null;
 
-    if (!file) return;
+    if (!file) {
+      return;
+    }
 
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!this.validFileTypes.includes(ext)) {

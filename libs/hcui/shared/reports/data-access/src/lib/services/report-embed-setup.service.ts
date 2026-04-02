@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { ReportsFacade } from '../+state/reports.facade';
 import { Observable } from 'rxjs';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 
@@ -6,11 +8,26 @@ import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
  * Each domain lib provides a concrete implementation for its report type.
  */
 export abstract class ReportEmbedSetupService {
+  private readonly reportsFacade = inject(ReportsFacade);
+
+  /**
+   * The domain-specific API endpoint for fetching the embed config.
+   * Each concrete class declares this as a constant.
+   */
+  protected abstract readonly endpoint: string;
+
+  /**
+   * Stream of the current report configuration from the store.
+   */
+  protected readonly reportConfiguration$ = this.reportsFacade.reportConfiguration$;
+
   /**
    * Called once by ReportsComponent on init.
-   * Implementations dispatch getReportEmbedConfig with their domain endpoint.
+   * Dispatches getReportEmbedConfig using the concrete class's endpoint.
    */
-  abstract initialize(): void;
+  initialize(): void {
+    this.reportsFacade.getReportEmbedConfig(this.endpoint);
+  }
 
   /**
    * Called by ReportsComponent.ngOnDestroy().
@@ -18,6 +35,22 @@ export abstract class ReportEmbedSetupService {
    * Default is a no-op.
    */
   cleanup(): void {}
+
+  /**
+   * Builds a narrow currency symbol (e.g. "$") from a language tag and ISO currency code.
+   * Returns an empty string when the Intl formatter produces no currency part.
+   */
+  protected buildCurrencySymbol(language: string, currency: unknown): string {
+    return (
+      Intl.NumberFormat(language, {
+        style: 'currency',
+        currency: currency.toString(),
+        currencyDisplay: 'narrowSymbol',
+      })
+        .formatToParts()
+        .find((part) => part.type === 'currency')?.value ?? ''
+    );
+  }
 
   /**
    * Emits exactly once with the fully constructed IPaginatedReportLoadConfiguration

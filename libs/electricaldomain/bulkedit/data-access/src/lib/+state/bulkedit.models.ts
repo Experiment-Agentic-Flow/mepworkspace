@@ -10,7 +10,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -82,6 +82,7 @@ export interface BulkEditGridOptions {
   allowColumnReordering?: boolean;
   allowColumnFiltering?: boolean;
   allowColumnSorting?: boolean;
+  columnMinWidth?: number;
   columnAutoWidth?: boolean;
   wordWrapEnabled?: boolean;
   height?: string | number;
@@ -138,54 +139,56 @@ export interface BulkEditChangeEvent {
 
 /** Mirrors the backend DisplayableViewCable (extends ViewCable with display names). */
 export interface DisplayableViewCable extends ViewCable {
-  connectionTypeDisplayName?: string;
-  cableTypeDisplayName?: DisplayableCableType;
-  sizeDisplayName?: string;
-  installationMethodDisplayName?: string;
-  configurationDisplayName?: string;
-  cableMaterialDisplayName?: string;
-  conduitTrunkingMaterialDisplayName?: string;
-  cableLengthDisplayName?: DisplayableCableLength;
-  euroClassificationDisplayName?: DisplayableCableEuroClassification;
-  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime;
-  cableNeutralSettingDisplayName?: DisplayableCableNeutral;
-  groupedCablesSettingsDisplayName?: DisplayableGroupedCablesSettings;
-  cpcDisplayName?: DisplayableCpc;
-  lastVerifiedDateTimeUtcDisplayName?: string;
+  connectionTypeDisplayName?: string  | null;
+  cableTypeDisplayName?: DisplayableCableType | null;
+  sizeDisplayName?: string | null;
+  installationMethodDisplayName?: string | null;
+  configurationDisplayName?: string | null;
+  cableMaterialDisplayName?: string | null;
+  conduitTrunkingMaterialDisplayName?: string | null;
+  cableLengthDisplayName?: DisplayableCableLength | null;
+  euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
+  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
+  cableNeutralSettingDisplayName?: DisplayableCableNeutral | null;
+  groupedCablesSettingsDisplayName?: DisplayableGroupedCablesSettings | null;
+  cpcDisplayName?: DisplayableCpc | null;
+  lastVerifiedDateTimeUtcDisplayName?: string | null;
+  isCableThermalInsulationAvailable?: boolean | null;
 }
 
 export interface DisplayableCableType {
-  descriptionDisplayName?: string;
-  materialDisplayName?: string;
-  codesDisplayName?: string;
+  descriptionDisplayName?: string | null;
+  materialDisplayName?: string | null;
+  codesDisplayName?: string | null;
 }
 
 export interface DisplayableCableLength {
-  overrideDesignAllowanceTypeDisplayName?: string;
+  overrideDesignAllowanceTypeDisplayName?: string | null;
 }
 
 export interface DisplayableCableEuroClassification {
-  euroClassDisplayName?: string;
-  smokeProductionDisplayName?: string;
-  acidityDisplayName?: string;
-  flamingDropletsDisplayName?: string;
+  euroClassDisplayName?: string | null;
+  smokeProductionDisplayName?: string | null;
+  acidityDisplayName?: string | null;
+  flamingDropletsDisplayName?: string | null;
 }
 
 export interface DisplayableEarthFaultDisconnectionTime {
-  maxDisconnectionTimeModeDisplayName?: string;
+  maxDisconnectionTimeModeDisplayName?: string | null;
 }
 
 export interface DisplayableCableNeutral {
-  reducedNeutralDisplayName?: string;
-  reducedNeutralSizeIdDisplayName?: string;
+  reducedNeutralDisplayName?: string | null;
+  reducedNeutralSizeIdDisplayName?: string | null;
+  available?: boolean | null;
 }
 
 export interface DisplayableGroupedCablesSettings {
-  groupingArrangementDisplayName?: string;
+  groupingArrangementDisplayName?: string | null;
 }
 
 export interface DisplayableCpc {
-  separateConductorSizeDisplayName?: string;
+  separateConductorSizeDisplayName?: string | null;
 }
 
 /**
@@ -221,6 +224,8 @@ export interface ViewCablePatch {
   conduitTrunkingMaterial?: number | null;
   cableLength?: { length?: number | null } | null;
   cableThermalSettings?: { temperature?: number | null } | null;
+  cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
+  thermalInsulation?: { shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -264,4 +269,10 @@ export interface ApplyResponseForMultipleCables {
 
   // Cable IDs that failed to update.
   failedCableIds: string[];
+}
+
+// The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
+export interface BulkEditFilter {
+  include? : any;
+  exclude? : any;
 }
