@@ -132,10 +132,6 @@ export class TakeoffItemDataSourceConfig {
   private createDataSourceConfiguration(parentId?: string): DataSource {
     return new DataSource({
       onChanged: () => {
-        if (parentId) {
-          console.log(`DataSource for parentId ${parentId} changed, refreshing element data...`);
-        }
-
         this.quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess(parentId); // Refresh data on any change
       },
       store: new CustomStore({

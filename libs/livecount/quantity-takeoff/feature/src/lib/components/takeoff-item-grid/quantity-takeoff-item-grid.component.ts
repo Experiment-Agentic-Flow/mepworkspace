@@ -733,7 +733,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
               // Only include visible columns (not marked as hidden)
               !col.isHidden &&
               // Exclude documentName
-              col.id !== 'documentName'
+              col.id !== 'documentName' &&
+              // In single-select mode, rowSelector exists in activeColumnsList and must be excluded
+              // from fieldsToProject. When multiselect is enabled, rowSelector is never added.
+              // The below rowSelector check should be removed once the LC_3DQTO_Multiselect flag is removed.
+              (this.isMultiselectEnabled() || col.id !== this.gridConfig.rowSelector)
           )
           .map((col) => col.id);
 
