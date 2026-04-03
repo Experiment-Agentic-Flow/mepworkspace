@@ -1,7 +1,8 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, SimpleChanges, computed, effect } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, OnDestroy, SimpleChanges, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -18,13 +19,13 @@ import {
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule],
+  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   standalone: true
 })
-export class BulkEditGridComponent {
+export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[]>();
   gridOptions = input.required<BulkEditGridOptions>();
   columns = computed<BulkEditColumnOptions[]>(() =>
@@ -87,6 +88,7 @@ export class BulkEditGridComponent {
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
 
   selectedRowKeys = signal<(string | number)[]>([]);
 
@@ -96,6 +98,10 @@ export class BulkEditGridComponent {
 
   get selectedRows() {
     return this.gridInstance?.getSelectedRowsData() || [];
+  }
+
+  ngOnDestroy(): void {
+    this.filterBtnDir?.cleanup();
   }
 
   refresh(): void {
@@ -160,14 +166,16 @@ export class BulkEditGridComponent {
   }
 
   handleContentReady(event: ContentReadyEvent): void {
-    this.syncFilterRowHeaderFilterButtons();
+    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+    if (gridElement) this.filterBtnDir?.sync(gridElement);
     this.gridOptions()?.onContentReady?.(event);
     this.onContentReady.emit(event);
   }
 
   handleOptionChanged(event: OptionChangedEvent): void {
     if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
-      this.syncFilterRowHeaderFilterButtons();
+      const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+      if (gridElement) this.filterBtnDir?.sync(gridElement);
     }
     this.gridOptions()?.onOptionChanged?.(event);
     this.onOptionChanged.emit(event);
@@ -181,56 +189,6 @@ export class BulkEditGridComponent {
   handleFocusedCellChanged(event: FocusedCellChangedEvent): void {
     this.gridOptions()?.onFocusedCellChanged?.(event);
     this.onFocusedCellChanged.emit(event);
-  }
-
-  /**
-   * DevExtreme's filter row doesn't natively support header filters, 
-   * so we add custom buttons to the filter row cells that trigger the corresponding header filter when clicked. 
-   * This method syncs those buttons with the current grid configuration and ensures they are added/removed as needed 
-   * when columns or filter options change.
-   */
-  private syncFilterRowHeaderFilterButtons(): void {
-    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-    if (!gridElement) return;
-
-    const filterCells = gridElement.querySelectorAll(
-      '.dx-datagrid-filter-row > td:not(.dx-command-select):not(.dx-datagrid-group-space)'
-    );
-
-    filterCells.forEach((cell) => {
-      const cellElement = cell as HTMLElement;
-      const ariaColIndex = cellElement.getAttribute('aria-colindex');
-      if (!ariaColIndex) return;
-
-      let trigger = cellElement.querySelector('.bulkedit-filter-header-btn') as HTMLSpanElement | null;
-      if (!trigger) {
-        trigger = document.createElement('span');
-        trigger.className = 'dx-header-filter bulkedit-filter-header-btn';
-        trigger.setAttribute('role', 'button');
-        trigger.setAttribute('tabindex', '0');
-        cellElement.appendChild(trigger);
-      }
-
-      const openHeaderFilter = (ev: Event) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-
-        const headerCell = gridElement.querySelector(
-          `.dx-header-row > td[aria-colindex="${ariaColIndex}"]`
-        ) as HTMLElement | null;
-        const headerFilterButton = headerCell?.querySelector('.dx-header-filter') as HTMLElement | null;
-        headerFilterButton?.dispatchEvent(
-          new MouseEvent('click', { bubbles: true, cancelable: true, view: window })
-        );
-      };
-
-      trigger.onclick = openHeaderFilter;
-      trigger.onkeydown = (ev: KeyboardEvent) => {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          openHeaderFilter(ev);
-        }
-      };
-    });
   }
 
   //

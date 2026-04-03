@@ -1,5 +1,6 @@
 <div class="bulkedit-grid">
   <dx-data-grid
+  bulkeditFilterHeaderBtn
   [dataSource]="dataSource()"
   [keyExpr]="gridOptions().keyExpr ?? 'id'"
   [columns]="columns()"
@@ -53,10 +54,6 @@
   >
     <dxo-search [enabled]="true"></dxo-search>
   </dxo-header-filter>
-
-  <dxo-sorting
-    [mode]="gridOptions().sorting?.mode ?? 'multiple'"
-  ></dxo-sorting>
 
   <dxo-paging
     [enabled]="false"
