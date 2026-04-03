@@ -164,18 +164,21 @@ describe(TakeoffItemGridComponent.name, () => {
         {
           id: 'modelID',
           estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
+          customerId: 'CustomerId',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
-          customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
-          isModelConverted: false,
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: '',
+            name: '3D Model File Name',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
         },
       ]),
     };
@@ -354,7 +357,10 @@ describe(TakeoffItemGridComponent.name, () => {
 
         it('should call processModelUpdates with models if groupingDefinitionsChanged is true', () => {
           component.groupingDefinitionsChanged = true;
-          const models = [{ id: 'model1' }, { id: 'model2' }];
+          const models = [
+            { id: 'model1', activeVersion: { connectFileId: 'cf1', connectVersionId: 'v1' } },
+            { id: 'model2', activeVersion: { connectFileId: 'cf2', connectVersionId: 'v2' } },
+          ];
 
           modelsSubject.next(models);
 
@@ -363,7 +369,10 @@ describe(TakeoffItemGridComponent.name, () => {
 
         it('should not call processModelUpdates if groupingDefinitionsChanged is false', () => {
           component.groupingDefinitionsChanged = false;
-          const models = [{ id: 'model1' }, { id: 'model2' }];
+          const models = [
+            { id: 'model1', activeVersion: { connectFileId: 'cf1', connectVersionId: 'v1' } },
+            { id: 'model2', activeVersion: { connectFileId: 'cf2', connectVersionId: 'v2' } },
+          ];
 
           modelsSubject.next(models);
 
@@ -376,6 +385,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcRectangleProfile',
@@ -410,8 +420,7 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const result = (component as any).convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, {
             id: 'model1',
-            connectFileId: 'file-1',
-            name: 'Model 1',
+            activeVersion: { connectFileId: 'file-1', name: 'Model 1' },
           } as Model3D);
 
           expect(result).toEqual(expectedResult);
@@ -424,7 +433,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(result).toEqual([]);
         });
         it('should return empty array if psetDefinitions is null or undefined', () => {
-          const model = { id: 'model1', connectFileId: '1001', name: 'Model 1' } as Model3D;
+          const model = { id: 'model1', activeVersion: { connectFileId: '1001', name: 'Model 1' } } as Model3D;
 
           // Test with null
           let result = (component as any).convertModelPSetDefinitionsToPropertyInfos(null, model);
@@ -435,14 +444,16 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(result).toEqual([]);
         });
         it('should handle connect file definitions with no pSetDefinitions', () => {
-          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
+          const model = { id: 'model1', activeVersion: { connectFileId: 'file-2', name: 'Model 1' } } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
+              connectVersionId: '1',
               pSetDefinitions: [],
             },
             {
               connectFileId: 'file-2',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -467,14 +478,16 @@ describe(TakeoffItemGridComponent.name, () => {
           ]);
         });
         it('should handle connect file definitions with undefined pSetDefinitions', () => {
-          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
+          const model = { id: 'model1', activeVersion: { connectFileId: 'file-1', name: 'Model 1' } } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
+              connectVersionId: '1',
               pSetDefinitions: undefined,
             },
             {
               connectFileId: 'file-2',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -491,10 +504,11 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should handle different property types (string and number)', () => {
-          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
+          const model = { id: 'model1', activeVersion: { connectFileId: 'file-1', name: 'Model 1' } } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -532,10 +546,11 @@ describe(TakeoffItemGridComponent.name, () => {
           ]);
         });
         it('should return empty array if psetDefinitionsForModel?.pSetDefinitions is empty', () => {
-          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
+          const model = { id: 'model1', activeVersion: { connectFileId: 'file-1', name: 'Model 1' } } as Model3D;
           const psetDefinitionsResponse: ConnectFilePsetDefinition[] = [
             {
               connectFileId: 'file-1',
+              connectVersionId: '1',
               pSetDefinitions: [],
             },
           ];
@@ -548,10 +563,11 @@ describe(TakeoffItemGridComponent.name, () => {
 
       describe('convertModelPSetDefinitionsToPropertyInfosType', () => {
         it('should convert the psetDefinitions to the PropertyInfoType', () => {
-          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
+          const model = { id: 'model1', activeVersion: { connectFileId: 'file-1', name: 'Model 1' } } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcRectangleProfile',
@@ -593,6 +609,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
+              connectVersionId: '1',
               pSetDefinitions: [
                 {
                   pSetName: 'IfcMaterial',
@@ -2054,6 +2071,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const models: Model3D[] = [
         {
           id: 'model1',
+          activeVersion: {},
           activeProperties: [
             { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
             { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
@@ -2061,6 +2079,7 @@ describe(TakeoffItemGridComponent.name, () => {
         } as Model3D,
         {
           id: 'model2',
+          activeVersion: {},
           activeProperties: [
             { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
           ],
@@ -2070,6 +2089,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const psetDefinitions: ConnectFilePsetDefinition[] = [
         {
           connectFileId: 'model1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
             { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
@@ -2078,6 +2098,7 @@ describe(TakeoffItemGridComponent.name, () => {
         },
         {
           connectFileId: 'model2',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
             { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue },
@@ -2297,6 +2318,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const models: Model3D[] = [
         {
           id: 'model1',
+          activeVersion: {},
           activeProperties: [
             { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
             { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
@@ -2304,6 +2326,7 @@ describe(TakeoffItemGridComponent.name, () => {
         } as Model3D,
         {
           id: 'model2',
+          activeVersion: {},
           activeProperties: [
             { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
           ],
@@ -2314,6 +2337,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const psetDefinitions: ConnectFilePsetDefinition[] = [
         {
           connectFileId: 'model1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
             { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
@@ -2322,6 +2346,7 @@ describe(TakeoffItemGridComponent.name, () => {
         },
         {
           connectFileId: 'model2',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
             { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
@@ -2465,6 +2490,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const models: Model3D[] = [
         {
           id: 'model1',
+          activeVersion: {},
           activeProperties: undefined,
         } as Model3D,
       ];
@@ -2472,6 +2498,7 @@ describe(TakeoffItemGridComponent.name, () => {
       const psetDefinitions: ConnectFilePsetDefinition[] = [
         {
           connectFileId: 'model1',
+          connectVersionId: '1',
           pSetDefinitions: [
             { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
           ],

@@ -15,8 +15,11 @@ export interface ContentListOptions {
   /** Categories associated with the managed lists */
   categories: string[];
 
-  //** Allow the user to import items */
-  isImportEnabled: boolean;
+  /** Allow the user to import items from Accubid Classic */
+  isImportAccubidClassicEnabled: boolean;
+
+  /** Allow the user to import items from CSV files */
+  isImportCsvFileEnabled: boolean;
 
   /** Options for list item functionality */
   listItemOptions: ListItemOptions;
@@ -34,7 +37,8 @@ type PartialContentListOptions = Partial<Omit<ContentListOptions, 'listItemOptio
 export const defaultContentListOptions: ContentListOptions = {
   scope: '',
   categories: [],
-  isImportEnabled: false,
+  isImportAccubidClassicEnabled: false,
+  isImportCsvFileEnabled: false,
   refresh: new EventEmitter<void>(),
   listItemOptions: {
     isCreateItemEnabled: signal(true),

@@ -129,7 +129,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
   describe('set3DObjectsToHighlight', () => {
     it('should set 3D objects to highlight', () => {
       const value: Objects3DIdentifier = {
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         modelIndices: [1, 2, 3],
       };
       const result = quantityTakeoffManagerReducer(

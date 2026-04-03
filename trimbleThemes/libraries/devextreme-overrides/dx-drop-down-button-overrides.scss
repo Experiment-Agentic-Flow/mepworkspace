@@ -1,0 +1,21 @@
+@use '../../core/font.scss' as font;
+@use '../../core/colors.scss' as colors;
+
+::ng-deep .dx-dropdownbutton {
+  .dx-button-content {
+    font-size: font.$font-size-14;
+  }
+
+  .dx-button-mode-outlined {
+    border-color: colors.$col_neutral_gray_10;
+  }
+
+  .dx-button-mode-outlined.dx-state-focused,
+  .dx-button-mode-outlined.dx-state-hover {
+    background-color: colors.$col_neutral_gray_0;
+  }
+
+  .dx-button-text {
+    color: colors.$col_neutral_gray_10;
+  }
+}
