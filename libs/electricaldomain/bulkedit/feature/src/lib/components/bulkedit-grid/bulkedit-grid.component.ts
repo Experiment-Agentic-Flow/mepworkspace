@@ -61,7 +61,12 @@ export class BulkEditGridComponent implements OnDestroy {
               ? previousPostProcess(results)
               : results;
 
-            // Keep '(Blanks)' visible for now. Preserve old logic below for potential future reuse.
+            /**
+             * INTENTIONAL BEHAVIOR: '(Blanks)' option is kept visible in header filters.
+             *
+             * Future enhancement: If product requirements explicitly call for removing the '(Blanks)'
+             * option, uncomment the filter logic below and add comprehensive test coverage.
+             */
             return processed;
             // return (processed ?? []).filter(
             //   (item: any) => item?.value !== null && item?.value !== undefined && item?.text !== '(Blanks)'
