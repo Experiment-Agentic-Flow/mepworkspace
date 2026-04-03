@@ -34,9 +34,6 @@ export const PROJECT_LIST_FILTER_CONTEXT: WebStorageContext<ProjectListFilterSta
 };
 
 export const projectsWebStorageScopeProviders: Provider[] = [
-  {
-    provide: WEB_STORAGE_SCOPE,
-    useValue: [PROJECT_WIZARD_FORM_DATA_CONTEXT, PROJECT_LIST_FILTER_CONTEXT],
-    multi: true,
-  },
+  { provide: WEB_STORAGE_SCOPE, useValue: PROJECT_WIZARD_FORM_DATA_CONTEXT, multi: true },
+  { provide: WEB_STORAGE_SCOPE, useValue: PROJECT_LIST_FILTER_CONTEXT, multi: true },
 ];

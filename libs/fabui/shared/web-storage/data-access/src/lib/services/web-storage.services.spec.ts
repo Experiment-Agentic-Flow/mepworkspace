@@ -76,7 +76,17 @@ describe('WebStorageService', () => {
         },
         {
           provide: WEB_STORAGE_SCOPE,
-          useValue: [sessionContext, localContext, hybridContext],
+          useValue: sessionContext,
+          multi: true,
+        },
+        {
+          provide: WEB_STORAGE_SCOPE,
+          useValue: localContext,
+          multi: true,
+        },
+        {
+          provide: WEB_STORAGE_SCOPE,
+          useValue: hybridContext,
           multi: true,
         },
       ],
@@ -162,14 +172,36 @@ describe('WebStorageService', () => {
     expect(localStorageMock.removeItem).toHaveBeenCalledWith('fabui.local-key');
   });
 
-  it('should emit watch updates when matching context changes', done => {
-    service.watch(sessionContext).subscribe(value => {
-      if (value?.search === 'beta') {
-        expect(value).toEqual({ search: 'beta' });
-        done();
-      }
-    });
+  it('should remove only the given context when clear is called with a context', () => {
+    service.set(sessionContext, { search: 'alpha' });
+    service.set(localContext, { page: 2 });
+
+    service.clear(sessionContext);
+
+    expect(sessionStorageMock.removeItem).toHaveBeenCalledWith('fabui.session-key');
+    expect(localStorageMock.removeItem).not.toHaveBeenCalled();
+  });
+
+  it('should not throw when storage setItem throws', () => {
+    sessionStorageMock.setItem = jest.fn(() => { throw new Error('quota exceeded'); });
+
+    expect(() => service.set(sessionContext, { search: 'throws' })).not.toThrow();
+  });
+
+  it('should not throw when storage removeItem throws', () => {
+    sessionStorageMock.removeItem = jest.fn(() => { throw new Error('security error'); });
+
+    expect(() => service.remove(sessionContext)).not.toThrow();
+  });
+
+  it('should reflect updates in watch signal when context changes', () => {
+    const sig = service.watch(sessionContext);
+    expect(sig()).toBeUndefined();
 
     service.set(sessionContext, { search: 'beta' });
+    expect(sig()).toEqual({ search: 'beta' });
+
+    service.remove(sessionContext);
+    expect(sig()).toBeUndefined();
   });
 });
