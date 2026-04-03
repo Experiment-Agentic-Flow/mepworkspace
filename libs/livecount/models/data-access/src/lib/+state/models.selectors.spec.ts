@@ -1,7 +1,6 @@
 import { cloneDeep } from 'lodash';
 import { MODELS_FEATURE_KEY, ModelsState, initialState } from './models.reducer';
 import { ModelsQuery } from './models.selectors';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('models selectors', () => {
   let modelsState: ModelsState;
@@ -93,14 +92,6 @@ describe('models selectors', () => {
     modelsState.isModelsOperationInProgress = true;
     const results = ModelsQuery.getIsModelsOperationInProgress(storeState);
     expect(results).toBe(true);
-  });
-  it('getModel3DProperties() should return the model3DProperties', () => {
-    modelsState.properties = [
-      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue },
-      { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: PropertyType.IntValue },
-    ];
-    const results = ModelsQuery.getModel3DProperties(storeState);
-    expect(results).toEqual(modelsState.properties);
   });
 
   it('getModelOrchestratorState() should return the modelsOrchestratorState', () => {

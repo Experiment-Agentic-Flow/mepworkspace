@@ -105,7 +105,7 @@ describe('ContentListTreeComponent', () => {
           provide: ContextFacade,
           useFactory: () => contextFacade,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -212,11 +212,11 @@ describe('ContentListTreeComponent', () => {
       it('should use an addDropDownButton with the addAction in the drop down aswell as any custom actions, if any custom add actions have been set', () => {
         initComponent();
         component.customAddActions = [
-           {
+          {
             id: 'addListFromSchedules',
-            text: "Add List From Schedules",
+            text: 'Add List From Schedules',
           },
-        ]
+        ];
 
         component.ngOnInit();
 
@@ -257,9 +257,9 @@ describe('ContentListTreeComponent', () => {
               }),
               expect.objectContaining({
                 id: 'addListFromSchedules',
-                text: "Add List From Schedules",
+                text: 'Add List From Schedules',
               }),
-            ]
+            ],
           })
         );
       });
@@ -277,14 +277,14 @@ describe('ContentListTreeComponent', () => {
         const queryImportItemsButton = () => component.toolbarItems.find((item) => item.id === 'importItems');
 
         [
-          { isImportEnabled: true, isVisible: true },
-          { isImportEnabled: false, isVisible: false },
+          { isImportAccubidClassicEnabled: true, isVisible: true },
+          { isImportAccubidClassicEnabled: false, isVisible: false },
         ].forEach((testCase) => {
           it('should show / hide the import items button based on the import items configuration option', () => {
             fixture = TestBed.createComponent(ContentListTreeComponent);
             component = fixture.componentInstance;
             component.scope = 'TestScope';
-            fixture.componentRef.setInput('isImportEnabled', testCase.isImportEnabled);
+            fixture.componentRef.setInput('isImportAccubidClassicEnabled', testCase.isImportAccubidClassicEnabled);
             fixture.detectChanges();
 
             const importItemsButton = queryImportItemsButton();
@@ -321,21 +321,126 @@ describe('ContentListTreeComponent', () => {
           const importItemsButton = queryImportItemsButton();
           expect(importItemsButton.isDisabled()).toBeTruthy();
         });
+
+        it('should not render the import dropdown when isImportCsvFileEnabled is false', () => {
+          fixture = TestBed.createComponent(ContentListTreeComponent);
+          component = fixture.componentInstance;
+          component.scope = 'TestScope';
+          fixture.componentRef.setInput('isImportCsvFileEnabled', false);
+          fixture.detectChanges();
+
+          const importDropdown = component.toolbarItems.find((item) => item.id === 'importDropdown');
+          expect(importDropdown).toBeUndefined();
+        });
+      });
+
+      describe('Import dropdown', () => {
+        const queryImportDropdown = () => component.toolbarItems.find((item) => item.id === 'importDropdown');
+
+        beforeEach(() => {
+          fixture = TestBed.createComponent(ContentListTreeComponent);
+          component = fixture.componentInstance;
+          component.scope = 'TestScope';
+          fixture.componentRef.setInput('isImportCsvFileEnabled', true);
+          fixture.detectChanges();
+        });
+
+        it('should render the import dropdown instead of the import button when isImportCsvFileEnabled is true', () => {
+          const importDropdown = queryImportDropdown();
+          const importButton = component.toolbarItems.find((item) => item.id === 'importItems');
+
+          expect(importDropdown).toBeDefined();
+          expect(importButton).toBeUndefined();
+        });
+
+        it('should be always visible', () => {
+          const importDropdown = queryImportDropdown();
+
+          expect(importDropdown.isVisible()).toBeTruthy();
+        });
+
+        it('should contain only csvImport when isImportAccubidClassicEnabled is false', () => {
+          fixture.componentRef.setInput('isImportAccubidClassicEnabled', false);
+          fixture.detectChanges();
+
+          const items = component.importDropdownItems();
+
+          expect(items.length).toBe(1);
+          expect(items[0].id).toBe('csvImport');
+        });
+
+        it('should contain accubidClassicImport first when isImportAccubidClassicEnabled is true', () => {
+          fixture.componentRef.setInput('isImportAccubidClassicEnabled', true);
+          fixture.detectChanges();
+
+          const items = component.importDropdownItems();
+
+          expect(items.length).toBe(2);
+          expect(items[0].id).toBe('accubidClassicImport');
+          expect(items[1].id).toBe('csvImport');
+        });
+
+        it('should emit importItemsClicked when an item is clicked', () => {
+          jest.spyOn(component.importItemsClicked, 'emit');
+
+          component.onImportOptionClicked();
+
+          expect(component.importItemsClicked.emit).toHaveBeenCalled();
+        });
       });
 
       describe('Notification button', () => {
         const queryNotificationButton = () => component.toolbarItems.find((item) => item.id === 'sanitizedItemsButton');
 
         [
-          { isImportEnabled: true, sanitizedItemsCount: signal(0), isVisible: false },
-          { isImportEnabled: false, sanitizedItemsCount: signal(1), isVisible: false },
-          { isImportEnabled: false, sanitizedItemsCount: signal(0), isVisible: false },
-          { isImportEnabled: true, sanitizedItemsCount: signal(1), isVisible: true },
+          {
+            isImportAccubidClassicEnabled: true,
+            isImportCsvFileEnabled: false,
+            sanitizedItemsCount: signal(0),
+            isVisible: false,
+          },
+          {
+            isImportAccubidClassicEnabled: false,
+            isImportCsvFileEnabled: false,
+            sanitizedItemsCount: signal(1),
+            isVisible: false,
+          },
+          {
+            isImportAccubidClassicEnabled: false,
+            isImportCsvFileEnabled: false,
+            sanitizedItemsCount: signal(0),
+            isVisible: false,
+          },
+          {
+            isImportAccubidClassicEnabled: true,
+            isImportCsvFileEnabled: false,
+            sanitizedItemsCount: signal(1),
+            isVisible: true,
+          },
+          {
+            isImportAccubidClassicEnabled: false,
+            isImportCsvFileEnabled: true,
+            sanitizedItemsCount: signal(1),
+            isVisible: true,
+          },
+          {
+            isImportAccubidClassicEnabled: true,
+            isImportCsvFileEnabled: true,
+            sanitizedItemsCount: signal(1),
+            isVisible: true,
+          },
+          {
+            isImportAccubidClassicEnabled: false,
+            isImportCsvFileEnabled: true,
+            sanitizedItemsCount: signal(0),
+            isVisible: false,
+          },
         ].forEach((testCase) => {
           it('should show / hide the sanitized items notification button based on the configuration ', () => {
             contentListItemFacade.sanitizedItemsCount = testCase.sanitizedItemsCount;
             component.sanitizedItemsCount = testCase.sanitizedItemsCount;
-            fixture.componentRef.setInput('isImportEnabled', testCase.isImportEnabled);
+            fixture.componentRef.setInput('isImportAccubidClassicEnabled', testCase.isImportAccubidClassicEnabled);
+            fixture.componentRef.setInput('isImportCsvFileEnabled', testCase.isImportCsvFileEnabled);
             fixture.detectChanges();
 
             const notificationButton = queryNotificationButton();
@@ -883,10 +988,7 @@ describe('ContentListTreeComponent', () => {
       initComponent();
       const componentStub = {
         getVisibleRows() {
-          return [
-            { data: { id: 'root', parentId: null, isSeeded: true } },
-            { data: { id: 'root1', parentId: null } },
-          ];
+          return [{ data: { id: 'root', parentId: null, isSeeded: true } }, { data: { id: 'root1', parentId: null } }];
         },
         getKeyByRowIndex(index: number) {
           return ['root', 'root1'][index];

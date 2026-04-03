@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   modelsOrchestratorInitialState,
   modelsOrchestratorReducer,
@@ -16,7 +16,6 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   isModelsOperationInProgress: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  properties: PropertyInfo[];
   modelsOrchestratorState: ModelsOrchestratorState;
   modelConversionInProgress?: number;
 }
@@ -27,7 +26,6 @@ export const initialState: ModelsState = {
   selectedConnectFileId: undefined,
   isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
-  properties: undefined,
   modelConversionInProgress: undefined,
   modelsOrchestratorState: modelsOrchestratorInitialState,
 };
@@ -66,8 +64,8 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
-    model3DTakeoffItemsAdded: action.model.isModelConverted === true ? true : undefined,
-    modelConversionInProgress: action.model.isModelConverted ? 100 : state.modelConversionInProgress,
+    model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
+    modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
@@ -113,7 +111,16 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.updateJobModelFileDownloadUrl, (state, action) => ({
     ...state,
     modelsList: state.modelsList.map((model) =>
-      model.id === action.jobModelId ? { ...model, fileDownloadUrl: action.downloadUrl } : model
+      model.id === action.jobModelId
+        ? {
+            ...model,
+            activeVersion: {
+              ...model.activeVersion,
+              fileDownloadUrl: action.downloadUrl,
+              isModelConverted: true,
+            },
+          }
+        : model
     ),
     model3DTakeoffItemsAdded: true,
     isModelsOperationInProgress: false,

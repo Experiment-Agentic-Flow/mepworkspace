@@ -1,9 +1,25 @@
 .version-cell-container {
-  justify-content: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+.version-cell-inner {
   display: flex;
   align-items: center;
   width: 100%;
   height: 100%;
+}
+
+.version-number-label {
+  font-size: 13px;
+  line-height: 1;
+  color: inherit;
+  white-space: nowrap;
+  flex: 1;
 }
 
 .version-add-icon-button {
@@ -12,7 +28,9 @@
   padding: 0;
   border: none;
   background: transparent;
+  display: flex;
   align-items: center;
+  justify-content: center;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;

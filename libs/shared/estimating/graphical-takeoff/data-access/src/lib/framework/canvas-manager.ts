@@ -70,6 +70,7 @@ import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
+import { ManualAlignKeyboardEventsHandler } from './events/manual-align-keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { TouchEventsHandler } from './events/touch-events.handler';
@@ -102,6 +103,7 @@ export class CanvasManager {
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
   private readonly keyboardEventsHandler = inject(KeyboardEventsHandler);
+  private readonly manualAlignKeyboardEventsHandler = inject(ManualAlignKeyboardEventsHandler);
   private readonly logger = inject(Logger);
   private readonly objectEventsHandler = inject(ObjectEventsHandler);
   private readonly objectFactory = inject(ObjectFactory);
@@ -540,6 +542,8 @@ export class CanvasManager {
     this.manualAlignInitialTransform = overlayImage.calcTransformMatrix();
     this.manualAlignImage = overlayImage;
     ActiveCanvas.canvas.setActiveObject(overlayImage);
+    this.manualAlignKeyboardEventsHandler.bind();
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
 
     this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
@@ -554,7 +558,9 @@ export class CanvasManager {
   }
 
   removeManualAlignImage() {
-   if (this.manualAlignImage) {
+    this.manualAlignKeyboardEventsHandler.unbind();
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(false);
+    if (this.manualAlignImage) {
       ActiveCanvas.canvas.remove(this.manualAlignImage);
       this.manualAlignImage.dispose();
       this.manualAlignImage = null;
