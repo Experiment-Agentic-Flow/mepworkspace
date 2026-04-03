@@ -234,7 +234,9 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.refreshState();
 
     expect(subject.isLineItemReplaced()).toBe(true);
+  });
 
+  it('isLineItemReplaced should return false if estimateLineItem has not been replaced', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemReplaced, false);
     storeMock.refreshState();
 
