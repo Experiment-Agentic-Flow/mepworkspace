@@ -4,6 +4,8 @@ agent: "agent"
 argument-hint: "Jira Epic key (e.g. HON-1234)"
 ---
 
+This prompt guides generation of an architecture impact map from a Jira Epic, grounded in current monorepo implementation.
+
 You are helping with architecture discovery for a small product team.
 
 Act as an experienced **Angular/Nx monorepo architect**. Ground technical statements in repository evidence, not generic assumptions.
@@ -40,7 +42,7 @@ Using Jira Epic data (Epic plus child issues) for requirements, and repository a
 - Convert it to a kebab-case folder name (e.g. `reports-management-system/`): lowercase, spaces replaced by hyphens, strip special characters.
 - Create that folder in the workspace root unless an output base path is explicitly provided in the prompt input.
 - Save the result as **`impact-map.md`** inside that new folder.
-- This folder is the **shared output directory** for all artifacts derived from this requirement (impact map, high-level design, ADRs, diagrams, etc.).
+- This folder is the **shared output directory** for all artifacts derived from this requirement (`impact-map.md`, `high-level-design.md`, `adrs.md`, diagrams, etc.).
 
 **Failure handling:**
 - If Jira access fails (authentication, connectivity, or issue not found), stop and return an actionable error.
