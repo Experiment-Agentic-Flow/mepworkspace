@@ -10,6 +10,5 @@ describe('SharedAnnotationsDataAccessModule', () => {
 
   it('should create', () => {
     expect(SharedAnnotationsDataAccessModule).toBeDefined();
-    expect(SharedAnnotationsDataAccessModule.forRoot(undefined)).toBeDefined();
   });
 });

@@ -21,6 +21,12 @@ import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config'
 import { TranslocoService } from '@jsverse/transloco';
 import { ConnectFilePsetDefinition, PsetDefinition, OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
+  ConnectFilePsetDefinition,
+  ConnectFileVersion,
+  PsetDefinition,
+  OriginType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -806,9 +812,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           }
         }),
         switchMap((models) => {
-          const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
+          // Build unique connectFileId/versionId pairs for fetching pset definitions
+          const connectFileVersionMap = new Map<string, string>();
+          models.forEach((model) => {
+            connectFileVersionMap.set(model.activeVersion.connectFileId, model.activeVersion.connectVersionId);
+          });
+          const connectFileVersions = Array.from(connectFileVersionMap, ([connectFileId, versionId]) => ({
+            connectFileId,
+            versionId,
+          }));
           return this.quantityTakeoffService
-            .getPsetDefinitions(uniqueConnectFileIds)
+            .getPsetDefinitions(connectFileVersions)
             .pipe(map((response) => ({ models, response })));
         })
       )
@@ -958,7 +972,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (!psetDefinitionsResponse?.length || !model) {
       return [];
     }
-    const connectFileId = String(model.connectFileId);
+    const connectFileId = String(model.activeVersion.connectFileId);
     const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
 
     if (!psetDefinitionsForModel?.pSetDefinitions?.length) {
@@ -977,7 +991,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       name: definition.propertyName,
       setName: definition.pSetName,
       type: definition.propertyType,
-      modelName: model?.name ?? undefined,
+      modelName: model?.activeVersion?.name ?? undefined,
       modelId: model?.id ?? undefined,
       activatedDate: definition.activatedDate,
     };
