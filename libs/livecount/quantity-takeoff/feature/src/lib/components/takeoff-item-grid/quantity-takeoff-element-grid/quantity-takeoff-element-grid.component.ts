@@ -20,7 +20,7 @@ import {
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { filter, pairwise } from 'rxjs/operators';
+import { filter, map, pairwise } from 'rxjs/operators';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
@@ -97,24 +97,20 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
         this.doNotTriggerSelectionChange.set(false);
       });
 
-    this.quantityTakeoffGridsCoordinatorService.itemsSelected$
-      .pipe(
-        filter((selectedParents) => {
-          const isParentSelected = selectedParents.some((parent) => parent.itemId === this.parentId);
-          return isParentSelected;
-        }),
-        takeUntilDestroyed()
-      )
-      .subscribe((selectedParents) => {
-        const currentParentSelection = selectedParents.find((parent) => parent.itemId === this.parentId);
-
-        if (currentParentSelection.isSelected) {
-          this.elementGrid.dxGrid.instance.selectAll();
-        } else {
-          this.elementGrid.dxGrid.instance.deselectAll();
-        }
-      });
-  }
+      this.quantityTakeoffGridsCoordinatorService.itemsSelected$
+        .pipe(
+          map((selectedParents) => selectedParents.find((parent) => parent.itemId === this.parentId)),
+          filter((currentParentSelection): currentParentSelection is ItemSelection => !!currentParentSelection),
+          takeUntilDestroyed()
+        )
+        .subscribe((currentParentSelection) => {
+          if (currentParentSelection.isSelected) {
+            this.elementGrid.dxGrid.instance.selectAll();
+          } else {
+            this.elementGrid.dxGrid.instance.deselectAll();
+          }
+        });
+    }
 
   ngOnInit(): void {
     this.setUpGridOptions();
