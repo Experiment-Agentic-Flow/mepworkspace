@@ -165,4 +165,50 @@ describe('AssemblyFacade', () => {
       );
     });
   });
+
+  describe('assemblyItemsAddedToPreview', () => {
+    it('should dispatch the assemblyItemsAddedToPreview action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.assemblyItemsAddedToPreview();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyItemsAddedToPreview());
+    });
+  });
+
+  describe('previewAssemblyItems', () => {
+    it('should provide the preview assembly items signal from state', () => {
+      const previewItems = <any>[{ assemblyItemId: 'item-1' }];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewAssemblyItems, previewItems);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewAssemblyItems()).toEqual(previewItems);
+    });
+  });
+
+  describe('previewTotalPrice', () => {
+    it('should provide the preview total price signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewTotalPrice, 123.45);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewTotalPrice()).toEqual(123.45);
+    });
+  });
+
+  describe('previewTotalLabor', () => {
+    it('should provide the preview total labor signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewTotalLabor, 5.5);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewTotalLabor()).toEqual(5.5);
+    });
+  });
 });

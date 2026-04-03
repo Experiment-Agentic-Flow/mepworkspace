@@ -1,5 +1,4 @@
 import { inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, CanActivateFn, Router, UrlTree } from '@angular/router';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -18,6 +17,5 @@ export const QuotationReportsGuard: CanActivateFn = (route: ActivatedRouteSnapsh
     return of(true);
   }
 
-  const selectedEstimate = toSignal(estimatesApi.selectedEstimate$);
-  return selectedEstimate() === null ? of(router.parseUrl('')) : of(router.parseUrl(redirectTo));
+  return estimatesApi.selectedEstimate() === null ? of(router.parseUrl('')) : of(router.parseUrl(redirectTo));
 };

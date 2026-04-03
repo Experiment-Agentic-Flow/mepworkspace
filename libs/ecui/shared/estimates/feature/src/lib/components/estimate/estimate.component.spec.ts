@@ -12,6 +12,7 @@ import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
+import { WbsHierarchy as WbsHierarchyForService, WbsItem as WbsItemForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   Variable,
   Formula,
@@ -155,6 +156,7 @@ function addPassWithAnnotationId(item: EstimateItem, annotationId: string): void
   // Create pass model with the value containing the annotation ID
   const pass: PassModel = {
     passNumber: 1,
+    formulaId: '',
     type: 'test',
     remark: '',
     values: [passValue],
@@ -773,6 +775,32 @@ describe('EstimateComponent', () => {
       expect(getByIdSpy).toHaveBeenCalledWith('2');
       expect((component as any).deleted).toBeTrue();
     });
+
+    it('should wbsItemsCreateFailed$', () => {
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsItemsFailed');
+      const failure: {wbsItems: WbsItemForService[], error: HttpErrorResponse } = { wbsItems: [], error: { error: { status: 404}} as HttpErrorResponse }
+      spyOnProperty(wbsLoadSaveStub, 'wbsItemsCreateFailed$').and.returnValue(of(failure) as any);
+      let comp = TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalledTimes(0); // no estimate
+    });
+
+    it('should wbsHierarchiesCreateFailed$', () => {
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsHierarchiesFailed');
+      const failure: {wbsHierarchies: WbsHierarchyForService[], error: HttpErrorResponse} = { wbsHierarchies: [], error: { error: { status: 404}} as HttpErrorResponse };
+      spyOnProperty(wbsLoadSaveStub, 'wbsHierarchiesCreateFailed$').and.returnValue(of(failure) as any);
+      let comp = TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalledTimes(0); // no estimate
+    });
+
+    it('should showServiceFailureSnackBar', () => {
+      const spy = spyOn(component, 'showSnackbar');
+      const translation = { translate: (key: string, params?: any) => key } as TranslocoService;
+      const httpErrorResponse = { status: 404 } as HttpErrorResponse;
+      component.showServiceFailureSnackBar(translation, "key", { count: 0}, httpErrorResponse);
+      expect(spy).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.key : httpStatus.404", SnackbarEntryMessageType.Error);
+    });  
   });
 
   it('should return combinedTotalItemChildrenCheck appropriately', () => {

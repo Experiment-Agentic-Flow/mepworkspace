@@ -192,7 +192,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       [OriginType.varies, 'ref-varies-1', [10, 20]],
     ])(
       'should dispatch set3DObjectsToHighlight when origin is %s and service returns indices',
-      (origin, referenceId, returnedIndices) => {
+      (origin, connectFileId, returnedIndices) => {
         const effect = TestBed.inject(QuantityTakeoffManagerEffects);
         const emits: any[] = [];
 
@@ -207,14 +207,14 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'parent-param',
           parentId: null,
           origin,
-          referenceId,
+          connectFileId,
         } as unknown as QuantityTakeoffItem;
 
         actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
 
         expect(emits[0]).toEqual(
           QuantityTakeoffAction.set3DObjectsToHighlight({
-            value: { referenceId, modelIndices: returnedIndices },
+            value: { connectFileId, modelIndices: returnedIndices },
           })
         );
       }
@@ -238,7 +238,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: 'parent-clear',
         parentId: null,
         origin: OriginType.model3D,
-        referenceId: 'ref-clear',
+        connectFileId: 'ref-clear',
       } as unknown as QuantityTakeoffItem;
 
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
@@ -260,7 +260,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: 'child-1',
         parentId: 'parent-1',
         origin: OriginType.model3D,
-        referenceId: 'ref-child',
+        connectFileId: 'ref-child',
         model3DItemIdIndex: { idx: 3 },
       } as unknown as QuantityTakeoffItem;
 
@@ -268,7 +268,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.set3DObjectsToHighlight({
-          value: { referenceId: 'ref-child', modelIndices: [3] },
+          value: { connectFileId: 'ref-child', modelIndices: [3] },
         })
       );
     });
@@ -283,7 +283,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: 'child-3',
         parentId: 'parent-1',
         origin: OriginType.manual,
-        referenceId: 'ref-manual',
+        connectFileId: 'ref-manual',
         model3DItemIdIndex: { idx: 1 },
       } as unknown as QuantityTakeoffItem;
 
@@ -640,7 +640,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       itemType: 'Object',
       origin: 'Manual',
       count: { value: 2 },
-      referenceId: 'ref-123',
+      connectFileId: 'ref-123',
       estimateId: 'mock-estimate-id'
     };
     
@@ -650,7 +650,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       itemType: 'Object',
       origin: 'Manual',
       count: { value: 2 },
-      referenceId: 'ref-123',
+      connectFileId: 'ref-123',
       parentId: 'mock-guid-123',
       estimateId: 'mock-estimate-id'
     };
@@ -789,7 +789,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           itemType: 'Object',
           origin: 'Manual',
           count: { value: 5 },
-          referenceId: 'ref-parent',
+          connectFileId: 'ref-parent',
           estimateId: 'mock-estimate-id'
         } as ConnectFileItem;
 
@@ -799,7 +799,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           itemType: 'Object',
           origin: 'Manual',
           count: { value: 1 },
-          referenceId: 'ref-parent',
+          connectFileId: 'ref-parent',
           parentId: 'parent-existing',
           estimateId: 'mock-estimate-id'
         } as ConnectFileItem;

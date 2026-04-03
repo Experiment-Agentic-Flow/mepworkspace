@@ -1,10 +1,23 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  signal,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
+import { Router } from '@angular/router';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxResizableModule } from 'devextreme-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { Router } from '@angular/router';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 
 // Storage keys for detached functionality
@@ -13,7 +26,11 @@ const STORAGE_KEYS = {
   PANEL_WIDTH: 'bom-panel-width',
   GRID_STATE: 'dataGridStorage',
   IS_DETACHED: 'bom-panel-is-detached',
+  SESSION_TOKEN: 'fabui_session_token',
+  SESSION_TOKEN_HANDOFF: 'fabui_session_token_handoff',
 } as const;
+
+const SESSION_TOKEN_HANDOFF_TTL_MS = 30000;
 
 type BOMDataRequestPayload = { request: 'current-data' };
 
@@ -128,16 +145,14 @@ export class SidePanelComponent implements OnInit, OnChanges {
         localStorage.setItem(STORAGE_KEYS.GRID_STATE, JSON.stringify(currentState));
       }
 
+      this.seedDetachedWindowSessionToken();
+
       // Create the route URL for the detached window
       const routeUrl = this.router.createUrlTree(['/detached-bom']).toString();
       const fullUrl = `${window.location.origin}${routeUrl}`;
 
       // Open the new window
-      this.detachedWindow = window.open(
-        fullUrl,
-        'bomPanel',
-        'scrollbars=yes,resizable=yes'
-      );
+      this.detachedWindow = window.open(fullUrl, 'bomPanel', 'scrollbars=yes,resizable=yes');
 
       if (this.detachedWindow) {
         this.setDetachedWindowState(true);
@@ -274,18 +289,57 @@ export class SidePanelComponent implements OnInit, OnChanges {
     }
   }
 
+  private seedDetachedWindowSessionToken(): void {
+    try {
+      const token = sessionStorage.getItem(STORAGE_KEYS.SESSION_TOKEN);
+      if (!token) return;
+
+      const handoffPayload = JSON.stringify({
+        token,
+        createdAt: Date.now(),
+      });
+
+      localStorage.setItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF, handoffPayload);
+
+      window.setTimeout(() => {
+        const current = localStorage.getItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF);
+        if (!current) return;
+
+        try {
+          const parsed = JSON.parse(current) as { token?: string; createdAt?: number };
+          if (parsed?.token === token) {
+            localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF);
+          }
+        } catch {
+          localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF);
+        }
+      }, SESSION_TOKEN_HANDOFF_TTL_MS);
+    } catch (error) {
+      console.warn('Failed to seed detached window auth token:', this.getErrorMessage(error));
+    }
+  }
+
   private isGridStateChange(event: DxDataGridTypes.OptionChangedEvent): boolean {
     const fullName = event.fullName;
     if (!fullName) return false;
 
     const stateChangePatterns = [
-      'columns', 'sorting', 'searchPanel', 'grouping',
-      'filterRow', 'headerFilter', '.visible', '.visibleIndex',
-      '.width', '.sortOrder', '.sortIndex', '.groupIndex',
-      'selectedRowKeys'
+      'columns',
+      'sorting',
+      'searchPanel',
+      'grouping',
+      'filterRow',
+      'headerFilter',
+      '.visible',
+      '.visibleIndex',
+      '.width',
+      '.sortOrder',
+      '.sortIndex',
+      '.groupIndex',
+      'selectedRowKeys',
     ];
 
-    return stateChangePatterns.some(pattern => fullName.includes(pattern));
+    return stateChangePatterns.some((pattern) => fullName.includes(pattern));
   }
 
   private scheduleGridStateBroadcast(): void {
@@ -333,5 +387,4 @@ export class SidePanelComponent implements OnInit, OnChanges {
       this.detachedWindowMonitorId = null;
     }
   }
-
 }

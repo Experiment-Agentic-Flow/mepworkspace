@@ -375,6 +375,7 @@ describe('SchedulesFacade', () => {
       subject.loadSchedules("est_1234", ["Category1", "Category2"]);
 
       expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.loadSchedules({listCategories: ["Category1", "Category2"], estimateId:"est_1234" }));
+    });
   });
 
   describe('updateScheduleCategory', () => {
@@ -430,14 +431,14 @@ describe('SchedulesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.showAISchedulesPreviewPanel());
   });
 
-  describe('createAiDesignationCancelled', () => {
-    it('should dispatch createAiDesignationCancelled action', () => {
+  describe('deleteScannedSchedule', () => {
+    it('should dispatch deleteScannedSchedule action', () => {
       const subject = TestBed.inject(SchedulesFacade);
 
-      subject.createAiDesignationCancelled('drawing-123', 'item-123');
+      subject.deleteScannedSchedule('drawing-123', 'item-123');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AiDesignationsActions.createAiDesignationCancelled({ drawingId: 'drawing-123', itemId: 'item-123' })
+        AiDesignationsActions.deleteScannedSchedule({ drawingId: 'drawing-123', itemId: 'item-123' })
       );
     });
   });
@@ -486,6 +487,16 @@ describe('SchedulesFacade', () => {
           hubName: 'aiDesignationsHub',
           url: 'http://assembly.service?userId=user_6789&estimateId=12345',
         })
+      );
+    });
+  });
+
+  describe('cancelAllScannedScehules', () => {
+    it('should dispatch cancelAllScannedScehules action', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      subject.cancelAllScannedSchedules();
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AiDesignationsActions.cancelAllScannedSchedules()
       );
     });
   });
