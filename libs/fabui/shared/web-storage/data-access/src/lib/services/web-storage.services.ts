@@ -1,4 +1,4 @@
-import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
+import { DestroyRef, inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 
@@ -9,6 +9,11 @@ export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
   private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
   private readonly contextSignals = new Map<string, WritableSignal<unknown>>();
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.initStorageEventListener();
+  }
 
   get<T>(context: WebStorageContext<T>): T | undefined {
     const key = this.buildKey(context.key);
@@ -74,6 +79,47 @@ export class WebStorageService {
     const sig = signal<T | undefined>(this.get(context));
     this.contextSignals.set(context.key, sig as WritableSignal<unknown>);
     return sig;
+  }
+
+  private initStorageEventListener(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const localStorage = this.getLocalStorage();
+    if (!localStorage) {
+      return;
+    }
+
+    const handler = (event: StorageEvent): void => {
+      if (event.storageArea !== localStorage) {
+        return;
+      }
+
+      const prefix = this.dataAccessConfig.keyPrefix ?? '';
+      if (event.key === null || !event.key.startsWith(prefix)) {
+        return;
+      }
+
+      const contextKey = event.key.slice(prefix.length);
+      const sig = this.contextSignals.get(contextKey);
+      if (!sig) {
+        return;
+      }
+
+      if (event.newValue === null) {
+        sig.set(undefined);
+      } else {
+        try {
+          sig.set(JSON.parse(event.newValue));
+        } catch {
+          sig.set(undefined);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handler);
+    this.destroyRef.onDestroy(() => window.removeEventListener('storage', handler));
   }
 
   private getRegisteredContexts(): WebStorageContext<unknown>[] {
