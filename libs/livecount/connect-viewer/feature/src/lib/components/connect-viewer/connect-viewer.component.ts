@@ -61,7 +61,8 @@ export class ConnectViewerComponent implements OnInit {
           (model) => model.estimateId === selectedEstimateId && model.activeVersion.connectFileId === modelConnectFileId
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
-        this.versionId = selectedModelIndex === -1 ? undefined : allModels[selectedModelIndex].activeVersion.connectVersionId;
+        this.versionId =
+          selectedModelIndex === -1 ? undefined : allModels[selectedModelIndex].activeVersion.connectVersionId;
         if (!this.wsApi) {
           this.connectViewer();
         }
@@ -95,22 +96,16 @@ export class ConnectViewerComponent implements OnInit {
         });
     }
   }
+
   async highlight3DElement(objects3DIdentifiers: Array<Objects3DIdentifier>) {
-    const modelObjectIds: { modelId: string| undefined; objectRuntimeIds: number[] }[] = [];
-
-    objects3DIdentifiers.forEach((identifier) => {
-      modelObjectIds.push({
-        modelId: identifier.connectFileId || this.modelId,
+    const modelObjectIds = objects3DIdentifiers
+      .filter((identifier) => (identifier.connectFileId ?? this.modelId) === this.modelId)
+      .map((identifier) => ({
+        modelId: this.modelId,
         objectRuntimeIds: identifier.modelIndices || [],
-      });
-    });
+      }));
 
-    await this.wsApi.viewer.setSelection(
-      {
-        modelObjectIds,
-      },
-      'set'
-    );
+    await this.wsApi.viewer.setSelection({ modelObjectIds }, 'set');
   }
 }
 type ConnectEnvironment = 'int' | 'qa' | 'stage' | 'prod';

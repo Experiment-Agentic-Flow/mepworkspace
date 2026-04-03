@@ -194,6 +194,25 @@ describe('ConnectViewerComponent', () => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jest.fn().mockName('connectViewer');
+    stateService.selectedConnectFileId$ = of('reference-id');
+    stateService.allModels$ = of([{  
+    id: 'modelId',
+    estimateId: 'estimateId',
+    status: '1',
+    groupingDefinition: [],
+    selectedItemTypes: [],
+    activeProperties: [],
+    activeVersion: {
+      connectVersionId: '1',
+      connectFileId: 'reference-id', 
+      name: 'name',
+      versionNumber: 1,
+      isModelConverted: false,
+      uploadedAt: '1/1/21',
+      thumbnailPath: 'thumbnailPath',
+    },
+    versions: [],
+  }]);
     quantityTakeoffApiStub.objects3DIdentifiers$ = of([{
       connectFileId: 'reference-id',
       modelIndices: [1, 2, 3],
@@ -269,6 +288,25 @@ describe('ConnectViewerComponent', () => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jest.fn().mockName('connectViewer');
+    stateService.selectedConnectFileId$ = of('reference-id');
+    stateService.allModels$ = of([{
+    id: 'modelId',
+    estimateId: 'estimateId',
+    status: '1',
+    groupingDefinition: [],
+    selectedItemTypes: [],
+    activeProperties: [],
+    activeVersion: {
+      connectVersionId: '1',
+      connectFileId: 'reference-id',
+      name: 'name',
+      versionNumber: 1,
+      isModelConverted: false,
+      uploadedAt: '1/1/21',
+      thumbnailPath: 'thumbnailPath',
+    },
+    versions: [],
+  }]);
     quantityTakeoffApiStub.objects3DIdentifiers$ = of([{
       connectFileId: 'reference-id',
       modelIndices: undefined,
@@ -304,6 +342,7 @@ describe('ConnectViewerComponent', () => {
     it('should set the highlight parameters from objects3DIdentifiers', async () => {
       expect.hasAssertions();
       const expectedConnectFileId = 'RefId';
+      component.modelId = expectedConnectFileId;
 
       await component.highlight3DElement([{ connectFileId: expectedConnectFileId, modelIndices: [1, 2] }]);
 
