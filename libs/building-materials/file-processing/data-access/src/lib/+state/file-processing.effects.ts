@@ -4,14 +4,14 @@ import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
-import { MappingService } from '../services/mapping/mapping.service';
+import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 
 @Injectable()
 export class FileProcessingEffects {
   private actions$ = inject(Actions);
   private filesService = inject(FilesService);
   private manufacturersService = inject(ManufacturersService);
-  private mappingService = inject(MappingService);
+  private targetFieldsService = inject(TargetFieldsService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -121,16 +121,16 @@ export class FileProcessingEffects {
     )
   );
 
-  getMappingTargetFields$ = createEffect(() =>
+  getTargetFields$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.getMappingTargetFields),
+      ofType(FileProcessingActions.getTargetFields),
       switchMap(() =>
-        this.mappingService.getMappingTargetFields().pipe(
-          map((targetFields) => FileProcessingActions.getMappingTargetFieldsSuccess({ targetFields })),
+        this.targetFieldsService.getTargetFields().pipe(
+          map((targetFields) => FileProcessingActions.getTargetFieldsSuccess({ targetFields })),
           catchError((error) =>
             of(
-              FileProcessingActions.getMappingTargetFieldsFailure({
-                error: error?.message ?? 'Failed to get mapping target fields',
+              FileProcessingActions.getTargetFieldsFailure({
+                error: error?.message ?? 'Failed to get target fields',
               })
             )
           )

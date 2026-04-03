@@ -1,10 +1,14 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
+  IGNORE_TARGET_FIELD,
   MAPPING_STEP_SOURCE_ICON,
   MappingSource,
   MappingStepStatus,
+  TargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-mapping-step',
@@ -14,16 +18,19 @@ import {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MappingStepComponent {
+  private readonly fileProcessingFacade = inject(FileProcessingFacade);
+
+  readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
+
   readonly mappingSource = MappingSource;
   readonly MAPPING_STEP_SOURCE_ICON = MAPPING_STEP_SOURCE_ICON;
   readonly mappingStepStatus = MappingStepStatus;
-  readonly IGNORE_FIELD = 'Ignore field';
+  readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
-  mockedTargetFields = [
-    { key: '', items: ['Ignore field'] },
-    { key: 'Suggested', items: ['SuggestedField1', 'SuggestedField2'] },
-    { key: '', items: ['TargetField1', 'TargetField2', 'TargetField3'] },
-  ];
+  readonly targetFields = computed(() => [
+    { key: '', items: [IGNORE_TARGET_FIELD] },
+    { key: '', items: this.defaultTargetFields() },
+  ]);
 
   gridStore = [
     {
@@ -67,8 +74,12 @@ export class MappingStepComponent {
     },
   ];
 
+  ngOnInit(): void {
+    this.fileProcessingFacade.getTargetFields();
+  }
+
   getStatus = (rowData: { ignored: boolean; targetFields: string[] }): string => {
-    if (rowData.ignored || rowData.targetFields?.includes(this.IGNORE_FIELD)) {
+    if (rowData.ignored || rowData.targetFields?.includes(IGNORE_TARGET_FIELD.name)) {
       return MappingStepStatus.Ignored;
     }
     return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;

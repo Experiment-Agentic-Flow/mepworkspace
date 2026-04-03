@@ -7,12 +7,12 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class MappingService {
+export class TargetFieldsService {
   private readonly httpClient = inject(HttpClient);
 
   private readonly baseUri = inject(CONTENT_BASE_URI);
 
-  getMappingTargetFields(): Observable<TargetField[]> {
-    return this.httpClient.get<TargetField[]>(`${this.baseUri}/Mapping/TargetFields`);
+  getTargetFields(): Observable<TargetField[]> {
+    return this.httpClient.get<TargetField[]>(`${this.baseUri}/targetfields`);
   }
 }
