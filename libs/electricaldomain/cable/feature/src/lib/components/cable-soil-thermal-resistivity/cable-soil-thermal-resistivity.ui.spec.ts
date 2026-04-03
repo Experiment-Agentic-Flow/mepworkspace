@@ -104,26 +104,31 @@ describe('CableSoilThermalResistivityUi', () => {
   const validationGroup = 'SoilThermalResistivity';
   const csInputName: string = 'cs';
 
+  async function configureTestBed(facade: Partial<CableFacade>): Promise<ComponentFixture<CableSoilThermalResistivityUi>> {
+    await TestBed.resetTestingModule().configureTestingModule({
+      imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
+        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+      })],
+      providers: [
+        { provide: CableFacade, useValue: facade },
+        { provide: AptrinsicService, useValue: aptrinsicService },
+        provideZoneChangeDetection()
+      ]
+    }).compileComponents();
+
+    const f = TestBed.createComponent(CableSoilThermalResistivityUi);
+    f.detectChanges();
+    return f;
+  }
+
   beforeEach(async () => {
 
     aptrinsicService = {
       aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
 
-    await TestBed.configureTestingModule({
-      imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
-      providers : [
-        {provide: CableFacade, useValue: cableFacade},
-        {provide: AptrinsicService, useValue: aptrinsicService},
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(CableSoilThermalResistivityUi);
+    fixture = await configureTestBed(cableFacade);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   afterEach(() => {
@@ -206,19 +211,7 @@ describe('CableSoilThermalResistivityUi', () => {
         updateDetailsValidationErrors: jest.fn(),
       };
 
-      await TestBed.resetTestingModule().configureTestingModule({
-        imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })],
-        providers: [
-          { provide: CableFacade, useValue: dropdownFacade },
-          { provide: AptrinsicService, useValue: aptrinsicService },
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-
-      const dropdownFixture = TestBed.createComponent(CableSoilThermalResistivityUi);
-      dropdownFixture.detectChanges();
+      await configureTestBed(dropdownFacade);
 
       expect(dropdownFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(
         true, validationGroup, 'soilThermalResistivity'
@@ -236,19 +229,7 @@ describe('CableSoilThermalResistivityUi', () => {
         updateDetailsValidationErrors: jest.fn(),
       };
 
-      await TestBed.resetTestingModule().configureTestingModule({
-        imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })],
-        providers: [
-          { provide: CableFacade, useValue: inputFacade },
-          { provide: AptrinsicService, useValue: aptrinsicService },
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-
-      const inputFixture = TestBed.createComponent(CableSoilThermalResistivityUi);
-      inputFixture.detectChanges();
+      await configureTestBed(inputFacade);
 
       expect(inputFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(
         false, validationGroup, 'soilThermalResistivity'
