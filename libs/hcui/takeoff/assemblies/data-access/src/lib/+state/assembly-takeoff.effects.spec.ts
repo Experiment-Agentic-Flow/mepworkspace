@@ -27,6 +27,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { signal } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
@@ -503,7 +504,14 @@ describe('AssemblyTakeoffEffects', () => {
         assemblyType: AssemblyType.Count,
         assemblyCategory: 'Category',
       } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        catalog: 'test-catalog',
+        description: 'description',
+        mode: TakeoffMode.Add,
+        pricing: null,
+        labor: null,
+        itemId: 'item-id',
+      } as ActiveTakeoff);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
@@ -533,7 +541,7 @@ describe('AssemblyTakeoffEffects', () => {
         assemblyCategory: 'Test Category',
         contentCatalog: 'test-catalog',
       } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as ActiveTakeoff);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
@@ -873,23 +881,32 @@ describe('AssemblyTakeoffEffects', () => {
 
   describe('updateAssemblyTakeoff$', () => {
     let mockAssemblyState: AssemblyTakeoffState;
-      beforeEach(() => {
-        mockAssemblyState = {
-          assemblyChanges: {
-            headerUpdates: {},
-            newComponents: {},
-            componentUpdates: {},
-            deletedComponentIds: [],
-          },
-          originalAssembly: {},
-        } as any;
+    beforeEach(() => {
+      mockAssemblyState = {
+        assemblyChanges: {
+          headerUpdates: {},
+          newComponents: {},
+          componentUpdates: {},
+          deletedComponentIds: [],
+        },
+        originalAssembly: {},
+      } as any;
 
-        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as any);
-      });
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as ActiveTakeoff);
+    });
     describe('successful update scenarios', () => {
       it('should dispatch takeoffEditSuccess when update succeeds', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+          id: 'line-item-123',
+          description: 'Updated assembly description',
+          mode: TakeoffMode.Add,
+          pricing: null,
+          labor: null,
+          itemId: 'item-id',
+          catalog: 'catalog',
+        } as ActiveTakeoff);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({ id: 'line-item-123' }));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
@@ -899,12 +916,40 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
 
         // Assert
-        expect(emits[0]).toEqual(CoreTakeoffAction.takeoffEditSuccess());
+        expect(emits[0]).toEqual(
+          CoreTakeoffAction.takeoffEditSuccess({
+            id: 'line-item-123',
+            description: 'Updated assembly description',
+          })
+        );
       });
 
+      it('should pass description from coreTakeoff to takeoffEditSuccess action', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+          id: 'line-item-123',
+          description: 'Test Assembly',
+        } as ActiveTakeoff);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({ id: 'updated-id' }));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.updateAssemblyTakeoff$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(emits[0]).toEqual(
+          CoreTakeoffAction.takeoffEditSuccess({
+            id: 'updated-id',
+            description: 'Test Assembly',
+          })
+        );
+      });
       it('should toast on success', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({ id: 'line-item-123' }));
         const mockToastService = TestBed.inject(MepToastService);
         jest.spyOn(mockToastService, 'success');
         const effects = TestBed.inject(AssemblyTakeoffEffects);
@@ -921,7 +966,7 @@ describe('AssemblyTakeoffEffects', () => {
       it('should include header updates in the request', () => {
         mockAssemblyState.assemblyChanges.headerUpdates = { description: 'Updated Description', count: 10, length: 5 };
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({ id: 'line-item-123' }));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         effects.updateAssemblyTakeoff$.subscribe();
@@ -947,7 +992,7 @@ describe('AssemblyTakeoffEffects', () => {
           'id-2': { itemId: 'item-id-2', description: 'component-b' } as any,
         };
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as any);
+        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as ActiveTakeoff);
         jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const mockMapper = TestBed.inject(AssemblyMapperService);
@@ -1112,7 +1157,9 @@ describe('AssemblyTakeoffEffects', () => {
     describe('error handling scenarios', () => {
       it('should dispatch takeoffEditFailure when API call fails', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(throwError(() => new Error('test')));
+        jest
+          .spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
+          .mockReturnValue(throwError(() => new Error('test')));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
@@ -1129,7 +1176,8 @@ describe('AssemblyTakeoffEffects', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
         const mockToastService = TestBed.inject(MepToastService);
         jest.spyOn(mockToastService, 'error');
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
+        jest
+          .spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
           .mockReturnValue(throwError(() => new Error('test')));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
@@ -1147,8 +1195,9 @@ describe('AssemblyTakeoffEffects', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
         const mockToastService = TestBed.inject(MepToastService);
         jest.spyOn(mockToastService, 'error');
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
-          .mockReturnValue(throwError(() => ({ status: 409})));
+        jest
+          .spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
+          .mockReturnValue(throwError(() => ({ status: 409 })));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
@@ -1213,9 +1262,7 @@ describe('AssemblyTakeoffEffects', () => {
       actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
       tick(100);
 
-      expect(emits[0]).toEqual(
-        AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 50, totalLabor: 25 })
-      );
+      expect(emits[0]).toEqual(AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 50, totalLabor: 25 }));
     }));
 
     it('should dispatch previewPriceAndLaborCalculationFailure when an error occurs', fakeAsync(() => {

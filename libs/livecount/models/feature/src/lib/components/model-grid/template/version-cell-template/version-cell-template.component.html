@@ -1,5 +1,6 @@
 <div *dxTemplate="let cell of 'versionTemplate'" class="version-cell-container">
-  <ng-container *transloco="let t; read: 'modelsFeature.newModelList'">
+  <div *transloco="let t; read: 'modelsFeature.newModelList'" class="version-cell-inner">
+    <span class="version-number-label">{{ cell.text }}</span>
     <button
       #addNewVersionBtn
       mepRowHoverInit
@@ -24,5 +25,5 @@
         {{ t('addNewVersionTooltip') }}
       </div>
     </dx-tooltip>
-  </ng-container>
+  </div>
 </div>

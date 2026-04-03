@@ -29,4 +29,6 @@
 ## Code Generation & Snippets
 
 - Reference `.github/prompts/snippet-ts.prompt.md` for curated Angular templates (`/snippet component`, `/snippet service`, `/snippet test`).
+- Reference `.github/prompts/create-impact-map.prompt.md` and `.github/prompts/create-high-level-design.prompt.md` for architecture discovery and high-level design workflows.
+- Reference `.github/prompts/create-unit-tests.prompt.md` for branch-delta unit test generation and validation workflow.
 - Ensure tags (`domain:*`, `type:*`, `scope:lib`) are set when generating new libraries.
