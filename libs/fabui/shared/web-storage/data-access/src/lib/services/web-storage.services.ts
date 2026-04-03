@@ -1,6 +1,4 @@
-import { inject, Inject, Injectable, Optional } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
-import { filter, map, startWith } from 'rxjs/operators';
+import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 
@@ -9,8 +7,8 @@ import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 })
 export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
-  @Optional() @Inject(WEB_STORAGE_SCOPE) private readonly scopeContexts: WebStorageContext<unknown>[][] | null = null;
-  private readonly changes$ = new Subject<{ key: string; value: unknown | undefined }>();
+  private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
+  private readonly contextSignals = new Map<string, WritableSignal<unknown>>();
 
   get<T>(context: WebStorageContext<T>): T | undefined {
     const key = this.buildKey(context.key);
@@ -39,7 +37,7 @@ export class WebStorageService {
       this.writeToStorage(this.getLocalStorage(), key, value);
     }
 
-    this.changes$.next({ key: context.key, value });
+    (this.contextSignals.get(context.key) as WritableSignal<T> | undefined)?.set(value);
   }
 
   remove<T>(context: WebStorageContext<T>): void {
@@ -54,7 +52,7 @@ export class WebStorageService {
       this.removeFromStorage(this.getLocalStorage(), key);
     }
 
-    this.changes$.next({ key: context.key, value: undefined });
+    this.contextSignals.get(context.key)?.set(undefined);
   }
 
   clear(context?: WebStorageContext<unknown>): void {
@@ -68,16 +66,18 @@ export class WebStorageService {
     }
   }
 
-  watch<T>(context: WebStorageContext<T>): Observable<T | undefined> {
-    return this.changes$.pipe(
-      filter(change => change.key === context.key),
-      map(change => change.value as T | undefined),
-      startWith(this.get(context))
-    );
+  watch<T>(context: WebStorageContext<T>): Signal<T | undefined> {
+    const existing = this.contextSignals.get(context.key);
+    if (existing) {
+      return existing as Signal<T | undefined>;
+    }
+    const sig = signal<T | undefined>(this.get(context));
+    this.contextSignals.set(context.key, sig as WritableSignal<unknown>);
+    return sig;
   }
 
   private getRegisteredContexts(): WebStorageContext<unknown>[] {
-    return (this.scopeContexts ?? []).flat();
+    return this.scopeContexts ?? [];
   }
 
   private getSessionStorage(): Storage | null {
