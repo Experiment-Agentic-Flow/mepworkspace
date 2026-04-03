@@ -2028,6 +2028,45 @@ describe(TakeoffItemGridComponent.name, () => {
       // Verify data source is reloaded
       expect(reloadSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should exclude rowSelector column from fieldsToProject when multiselect is disabled (single-select mode)', () => {
+      const dataSource = new DataSource({ load: () => Promise.resolve([]) });
+
+      component.itemsGrid = { dxGrid: null } as any;
+      component.itemsGrid.dxGrid = {
+        dataSource: dataSource,
+        instance: {
+          getVisibleColumns: jest.fn().mockReturnValue([]),
+        },
+      } as any;
+
+      // Set the rowSelector id on gridConfig
+      (component as any).gridConfig.rowSelector = 'rowSelectorColumn';
+
+      // isMultiselectEnabled() is already false by default (FeatureFlagsApi mock returns () => false)
+      // rowSelector is visible (isHidden: false) but must be excluded in single-select mode
+      const activeColumnsList = [
+        { id: 'itemDescription', name: 'Item Description', isHidden: false },
+        { id: 'rowSelectorColumn', name: 'Row Selector', isHidden: false }, // visible but excluded in single-select
+        { id: 'count', name: 'Count', isHidden: false },
+      ];
+
+      const setFieldsToProjectSpy = jest.spyOn(quantityTakeoffManagerFacade, 'setFieldsToProject');
+      const reloadSpy = jest.spyOn(dataSource, 'reload');
+
+      const expectedFieldsToProject = [
+        ...CORE_CONNECT_FILE_ITEM_ATTRIBUTES,
+        'itemDescription',
+        'count',
+        // 'rowSelectorColumn' must NOT appear — excluded because isMultiselectEnabled() is false
+      ];
+
+      component['initializeSubscriptions']();
+      component['activeColumnsListChange$'].next(activeColumnsList);
+
+      expect(setFieldsToProjectSpy).toHaveBeenCalledWith(expectedFieldsToProject);
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('generateActiveInactiveColumns', () => {
