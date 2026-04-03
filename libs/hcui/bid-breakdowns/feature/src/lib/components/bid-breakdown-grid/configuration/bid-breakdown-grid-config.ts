@@ -1,7 +1,7 @@
 import { inject, Injectable, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
@@ -47,12 +47,50 @@ export class BidBreakdownGridConfig {
         messageTemplate: messageTemplate,
         showOnlyOnInitialLoad: false,
       },
+      summary: {
+        totalItems: this.getTotalSummaryItems(),
+      },
       showContextMenu: true,
       showSortMenuItems: true,
     });
 
     this.setupToolbarOptions(options, downloadBidBreakdownTemplate);
     return options;
+  }
+
+  private getTotalSummaryItems() {
+    const columns = this.columnDefinitions.getColumns();
+    const numericColumns = columns.filter((column) => column.dataField && column.dataType === 'number');
+
+    return [
+      ...this.buildSummaryRow('revisedTotals', numericColumns),
+      ...this.buildSummaryRow('remainder', numericColumns),
+      ...this.buildSummaryRow('finalPrice', numericColumns),
+    ];
+  }
+
+  private buildSummaryRow(
+    summaryRowKey: 'revisedTotals' | 'remainder' | 'finalPrice',
+    numericColumns: MEPColumnOptions[]
+  ) {
+    const labelItem = {
+      column: 'description',
+      showInColumn: 'description',
+      summaryType: 'sum' as const,
+      name: `${summaryRowKey}Label`,
+      cssClass: 'summary-row-label',
+      customizeText: () => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownGrid.totals.${summaryRowKey}`),
+    };
+
+    const valueItems = numericColumns.map((column) => ({
+      column: column.dataField,
+      showInColumn: column.dataField,
+      summaryType: 'sum' as const,
+      name: `${summaryRowKey}_${column.dataField}`,
+      customizeText: () => '0',
+    }));
+
+    return [labelItem, ...valueItems];
   }
 
   private setupToolbarOptions(
@@ -70,6 +108,7 @@ export class BidBreakdownGridConfig {
         dataProductId: 'downloadBidBreakdownButton',
         htmlTemplateRef: downloadBidBreakdownTemplate,
         tooltipText: this.translocoService.translate(`${featureScopeName}.export.downloadTooltip`),
+        tooltipTargetSelector: '#downloadBidBreakdownButton',
         disabled: false,
       },
       {

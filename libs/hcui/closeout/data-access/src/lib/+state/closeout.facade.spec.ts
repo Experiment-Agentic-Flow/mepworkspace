@@ -560,16 +560,16 @@ describe('CloseoutFacade', () => {
     expect(spy).toHaveBeenCalledWith(CloseoutActions.updateTotalsUsingLineItem({ data: finalPricingPayload }));
   });
 
-  it('resetQuotationReport() should dispatch ResetQuotationReport', () => {
+  it('discardQuotationSnapshot() should dispatch DiscardQuotationSnapshot', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.resetQuotationReport();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.ResetQuotationReport());
+    facade.discardQuotationSnapshot();
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.DiscardQuotationSnapshot());
   });
 
-  it('prepareQuotationReport() should dispatch PrepareQuotationReport', () => {
+  it('captureQuotationSnapshot() should dispatch CaptureQuotationSnapshot', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.prepareQuotationReport();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.PrepareQuotationReport());
+    facade.captureQuotationSnapshot();
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.CaptureQuotationSnapshot());
   });
 
   it('sectionStartedUsingLineItemData() should dispatch startLaborUsingLineItem', () => {

@@ -1534,48 +1534,161 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.isAutoFormulaLoaded()).toBeTruthy();
   });
 
-  it('should do pass ops', () => {
-    expect(component.passTable.currentPass.type).toBe(PassType.New);
+  describe('passNextPrev', () => {
+    it('should move between passes through the pass navigation buttons', () => {
+      expect(component.passTable.currentPass.type).toBe(PassType.New);
 
-    component.onPassPreviousClicked();
-    component.onPassNextClicked();
+      component.onPassPreviousClicked();
+      component.onPassNextClicked();
 
-    component.passTable.passes = [new Pass(PassType.Add, 1), new Pass(PassType.Add, 2), new Pass(PassType.Add, 3)];
+      component.passTable.passes = [new Pass(PassType.Add, 1), new Pass(PassType.Add, 2), new Pass(PassType.Add, 3)];
 
-    component.passTable.currentPassIndex = 1;
-    component.onPassPreviousClicked();
-    expect(component.passTable.currentPassIndex).toBe(0);
-    component.onPassNextClicked();
-    expect(component.passTable.currentPassIndex).toBe(1);
-  });
+      component.passTable.currentPassIndex = 1;
+      component.onPassPreviousClicked();
+      expect(component.passTable.currentPassIndex).toBe(0);
+      component.onPassNextClicked();
+      expect(component.passTable.currentPassIndex).toBe(1);
+    });
 
-  it('should passNextPrev', () => {
-    let getByIdFormula: Formula;
-    let formula1 = new Formula();
-    formula1.id = "1";
-    let formula2 = new Formula();
-    formula2.id = "2";
+    it('should restore the active formula after moving to another saved pass', () => {
+      let getByIdFormula: Formula;
+      let formula1 = new Formula();
+      formula1.id = "1";
+      formula1.name = 'formula 1';
+      formula1.variables = [new Variable('v1', 'Length', 'ft')];
+      formula1.unit = 'ft';
+      let formula2 = new Formula();
+      formula2.id = "2";
+      formula2.name = 'formula 2';
+      formula2.variables = [new Variable('v2', 'Width', 'ft')];
+      formula2.unit = 'ft';
 
-    component.formula = formula2;
+      component.formula = formula2;
+      component.variablesList = [new TakeoffVariable(new Variable('v2', 'Width', 'ft'))];
+      component.takeoffCalculatorValues = [new VariableValue('Width', 20, 'ft')];
 
-    getByIdFormula = formula1;
-    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(getByIdFormula) as any);
+      getByIdFormula = formula1;
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(getByIdFormula) as any);
 
-    component.passTable = new PassTable();
-    component.passTable.addPass(PassType.Add, "", [], {name: "west", unit: "ft", value: 10});
-    component.passTable.addPass(PassType.Add, "", [], {name: "east", unit: "ft", value: 20});
-    component.passTable.addPass(PassType.New, "", [], {name: "", unit: "ft", value: 30});
-    
-    component.passTable.currentPassIndex = 0;
-    let pass = component.passTable.currentPass;
-    pass.formulaId = formula1.id;
-    component.passTable.currentPassIndex = 1;
-    pass = component.passTable.currentPass;
-    pass.formulaId = formula2.id;
+      component.passTable = new PassTable();
+      component.passTable.addPass(PassType.Add, "", [], {name: "west", unit: "ft", value: 10});
+      component.passTable.addPass(PassType.Add, "", [], {name: "east", unit: "ft", value: 20});
+      component.passTable.addPass(PassType.New, "", [], {name: "", unit: "ft", value: 30});
 
-    component.passTable.currentPassIndex = 0;
-    component.passNextPrev(true);
-    expect(component.formula.id).toBe(formula2.id);
+      component.passTable.currentPassIndex = 0;
+      let pass = component.passTable.currentPass;
+      pass.formulaId = formula1.id;
+      component.passTable.currentPassIndex = 1;
+      pass = component.passTable.currentPass;
+      pass.formulaId = formula2.id;
+
+      component.passTable.currentPassIndex = 0;
+      component.passNextPrev(true);
+      expect(component.formula.id).toBe(formula2.id);
+    });
+
+    it('should restore the destination pass formula when passNextPrev lands on a pass with formulaId', () => {
+      const formula1 = new Formula();
+      formula1.id = 'formula-1';
+      formula1.name = 'Formula 1';
+      formula1.variables = [new Variable('v1', 'Length', 'ft')];
+      formula1.unit = 'ft';
+
+      const formula2 = new Formula();
+      formula2.id = 'formula-2';
+      formula2.name = 'Formula 2';
+      formula2.variables = [new Variable('v2', 'Width', 'ft')];
+      formula2.unit = 'ft';
+
+      component.variablesList = [new TakeoffVariable(new Variable('v1', 'Length', 'ft'))];
+      component.takeoffCalculatorValues = [new VariableValue('Length', 10, 'ft')];
+      component.passTable = new PassTable();
+      component.passTable.addPass(PassType.Add, '', [new PassValue('Length', 'ft', 10)], { name: '', unit: 'ft', value: 10 });
+      component.passTable.addPass(PassType.Add, '', [new PassValue('Length', 'ft', 20)], { name: '', unit: 'ft', value: 20 });
+      component.passTable.addPass(PassType.New, '', [], { name: '', unit: 'ft', value: 0 });
+      component.passTable.passes[0].formulaId = formula1.id;
+      component.passTable.passes[1].formulaId = formula2.id;
+      component.passTable.currentPassIndex = 0;
+
+      const getFormulaByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById').and.callFake((formulaId: string) => of(formulaId === formula2.id ? formula2 : formula1));
+
+      component.passNextPrev(true);
+
+      expect(getFormulaByIdSpy).toHaveBeenCalledWith(formula2.id);
+      expect(component.passTable.currentPass).toBe(component.passTable.passes[1]);
+      expect(component.formulaId).toBe(formula2.id);
+      expect(component.formulaName).toBe(formula2.name);
+    });
+
+    it('should bypass formula restoration when passNextPrev lands on a pass without formulaId', () => {
+      const pass1 = new Pass(PassType.Add, 1);
+      pass1.formulaId = 'formula-1';
+      pass1.values = [new PassValue('Length', 'ft', 10)];
+      pass1.result = new PassValue('', 'ft', 10);
+
+      const pass2 = new Pass(PassType.Add, 2);
+      pass2.formulaId = '';
+      pass2.values = [new PassValue('Length', 'ft', 20)];
+      pass2.result = new PassValue('', 'ft', 20);
+
+      const newPass = new Pass(PassType.New, 3);
+
+      component.variablesList = [new TakeoffVariable(new Variable('v1', 'Length', 'ft'))];
+      component.takeoffCalculatorValues = [new VariableValue('Length', 10, 'ft')];
+      component.passTable = new PassTable();
+      component.passTable.passes = [pass1, pass2, newPass];
+      component.passTable.currentPassIndex = 0;
+
+      const getFormulaByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById');
+
+      component.passNextPrev(true);
+
+      expect(getFormulaByIdSpy).not.toHaveBeenCalled();
+      expect(component.passTable.currentPassIndex).toBe(1);
+      expect(component.passTable.currentPass).toBe(pass2);
+    });
+
+    it('should reload the new pass through changedCurrentPass when passNextPrev lands on the last pass', () => {
+      const formula = new Formula();
+      formula.id = 'formula-1';
+      formula.name = 'Formula 1';
+      formula.variables = [new Variable('v1', 'Length', 'ft')];
+      formula.unit = 'ft';
+
+      const estimateItem = new EstimateItem('estimate-id', 'estimate-item-1');
+      estimateItem.description = 'Estimate item';
+      estimateItem.takeoffUnit = 'ft';
+      estimateItem.formulaId = formula.id;
+      estimateItem.passesByNumber = {};
+
+      const savedPass = new Pass(PassType.Add, 1);
+      savedPass.formulaId = formula.id;
+      savedPass.values = [new PassValue('Length', 'ft', 10)];
+      savedPass.result = new PassValue('', 'ft', 10);
+
+      const newPass = new Pass(PassType.New, 2);
+      newPass.values = [new PassValue('Length', 'ft', 20)];
+      newPass.result = new PassValue('', 'ft', 20);
+
+      component.enableTakeoff2D = false;
+      component.takeoffCalculatorEstimateItem = estimateItem;
+      component.variablesList = [new TakeoffVariable(new Variable('v1', 'Length', 'ft'))];
+      component.takeoffCalculatorValues = [new VariableValue('Length', 10, 'ft')];
+      component.passTable = new PassTable();
+      component.passTable.passes = [savedPass, newPass];
+      component.passTable.currentPassIndex = 0;
+      component.takeoffQuantityLogic.setValueDirect(999);
+
+      const getByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+
+      component.passNextPrev(true);
+
+      expect(getByIdSpy).toHaveBeenCalledWith(formula.id);
+      expect(component.passTable.currentPassIndex).toBe(1);
+      expect(component.passTable.currentPass).toBe(newPass);
+      expect(component.passTable.passes).toEqual([savedPass, newPass]);
+      expect(component.takeoffQuantityLogic.value).toBe('10');
+    });
   });
 
 
@@ -1667,52 +1780,191 @@ describe('TakeoffCalculatorComponent', () => {
     // Setup
     component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
     const mockTotal = 10.5;
-    let passesArray: Pass[] = [
-      new Pass(PassType.Add, 1),
-    ];
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.result = new PassValue('', 'sqft', mockTotal);
+    let passesArray: Pass[] = [existingPass];
     
     component.passTable = new PassTable();
     component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
-
-    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
     
     // Act
-    component.passesLoaded(passesArray);
+    component.passesLoaded(passesArray, component.getExistingNewPass(), true);
     
     // Assert
     expect(component.passTable.passes.last().values[0].value).toEqual(5);
     expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
-    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
   });
 
   it('should set takeoffQuantityLogic when passesLoaded is called and empty takeoffUnit', () => {
     // Setup
     component.takeoffCalculatorEstimateItem.takeoffUnit = '';
     const mockTotal = 10.5;
-    let passesArray: Pass[] = [
-      new Pass(PassType.Add, 1),
-    ];
-    
-    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.result = new PassValue('', '', mockTotal);
+    let passesArray: Pass[] = [existingPass];
     
     // Act
-    component.passesLoaded(passesArray);
+    component.passesLoaded(passesArray, null, true);
     
     // Assert
     expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
-    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('', jasmine.any(Function));
   });
 
-  it('should set_formula', () => {
-    component.formulaId = undefined;
-    component.formula = undefined;
-    component.set_formula = undefined;
-    expect(component.formulaId).toBeFalsy();
+  describe('passesLoaded', () => {
+    it('should preserve an existing new pass and recalculate the total when setPasses rebuilds the pass table', () => {
+      const existingNewPass = new Pass(PassType.New, 2);
+      existingNewPass.values = [new PassValue('saved', 'sqft', 5)];
+      existingNewPass.result = new PassValue('', 'sqft', 8);
 
-    let formula = new Formula();
-    formula.id = '1234';
-    component.set_formula = formula;
-    expect(component.formulaId).toBe('1234');
+      var firstPass = new Pass(PassType.Add, 1);
+      firstPass.values = [new PassValue('first', 'sqft', 3)];
+      firstPass.result = new PassValue('', 'sqft', 3);
+      component.passTable = new PassTable();
+      component.passTable.passes = [new Pass(PassType.Add, 1), existingNewPass];
+      component.passTable.currentPassIndex = 1;
+      component.resultUnit = 'sqft';
+
+      component.setPasses([new Pass(PassType.Add, 1)]);
+
+      expect(component.passTable.passes.last().type).toBe(PassType.New);
+      expect(component.passTable.passes.last().values[0].value).toBe(5);
+      expect(component.passTable.passes.last().result.value).toBe(8);
+      expect(component.takeoffQuantityLogic.value).toBe('');
+      expect(component.calculationResultLogic.value).toBe('8');
+    });
+
+    it('should load the current pass formula when the selected pass has a formulaId', () => {
+      const formula = new Formula();
+      formula.id = 'formula-1';
+      formula.name = 'Formula One';
+      formula.variables = [new Variable('v1', 'Length', 'ft')];
+      formula.unit = 'sqft';
+      const pass = new Pass(PassType.Add, 1);
+      pass.formulaId = formula.id;
+      component.initialPassIndex = 0;
+
+      const getFormulaSpy = spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+
+      component.passesLoaded([pass], null, false);
+
+      expect(getFormulaSpy).toHaveBeenCalledWith(formula.id);
+      expect(component.formulaId).toBe(formula.id);
+    });
+
+    it('should restore pass values into variablesList and takeoffCalculatorValues after loading a pass formula', () => {
+      const formula = new Formula();
+      formula.id = 'formula-restore';
+      formula.name = 'Formula Restore';
+      formula.unit = 'ft';
+      formula.variables = [new Variable('v1', 'Length', 'ft')];
+      formula.variables[0].order = 0;
+
+      const pass = new Pass(PassType.Add, 1);
+      pass.formulaId = formula.id;
+      pass.values = [new PassValue('Length', 'ft', 42, 'Length label', 'drawing-1', 'annotation-1')];
+      pass.result = new PassValue('', 'ft', 42);
+
+      component.initialPassIndex = 0;
+      component.variablesList = [];
+      component.takeoffCalculatorValues = [];
+      component.resultUnit = 'ft';
+      component.takeoffCalculatorEstimateItem = new EstimateItem('estimate-id', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = 'ft';
+
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+      spyOn(component.takeoffCalculatorState, 'formulaLoaded').and.callFake(() => {
+        component.takeoffCalculatorState.variablesList = [new Variable('v1', 'Length', 'ft')];
+      });
+
+      component.passesLoaded([pass], null, false);
+
+      expect(component.formulaName).toBe(formula.name);
+      expect(component.variablesList[0].textInputLogic.floatingPointValue).toBe(42);
+      expect(component.variablesList[0].drawingId).toBe('drawing-1');
+      expect(component.variablesList[0].annotationId).toBe('annotation-1');
+      expect(component.takeoffCalculatorValues[0].value).toBe(42);
+      expect(component.takeoffCalculatorValues[0].valueName).toBe('Length label');
+      expect(component.takeoffCalculatorValues[0].drawingId).toBe('drawing-1');
+      expect(component.takeoffCalculatorValues[0].annotationId).toBe('annotation-1');
+      expect(component.takeoffQuantityLogic.value).toBe('42');
+    });
+
+    it('should fall back to variable initialization when the selected pass formula is missing', () => {
+      const pass = new Pass(PassType.Add, 1);
+      pass.formulaId = 'missing-formula';
+      pass.result = new PassValue('', 'ft', 7);
+      component.initialPassIndex = 0;
+
+      const variable = new Variable('v1', 'Length', 'ft');
+      variable.initialValue = 7;
+      const takeoffVariable = new TakeoffVariable(variable);
+      takeoffVariable.textInputLogic = new TextInputLogic();
+      component.variablesList = [takeoffVariable];
+
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined));
+
+      component.passesLoaded([pass], null, false);
+
+      expect(component.takeoffCalculatorValues.length).toBe(1);
+      expect(component.takeoffCalculatorValues[0].value).toBe(7);
+      expect(component.variablesList[0].textInputLogic.floatingPointValue).toBe(7);
+      expect(component.takeoffQuantityLogic.value).toBe('');
+    });
+
+    it('should load the estimate item formula when the current pass is new without a formulaId', () => {
+      component.takeoffCalculatorEstimateItem = new EstimateItem('estimate-id', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+
+      const getFormulaByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById');
+
+      component.passesLoaded([], null, false);
+
+      expect(getFormulaByIdSpy).not.toHaveBeenCalled();
+      expect(component.passTable.currentPass).toBe(component.passTable.passes.last());
+      expect(component.passTable.currentPass.type).toBe(PassType.New);
+      expect(component.formulaId).toBe(Formula.composeAutoFormulaId('sqft'));
+    });
+
+    it('should fall back when the current pass is new and there is no estimate item', () => {
+      const variable = new Variable('v1', 'Length', 'ft');
+      variable.initialValue = 9;
+      const takeoffVariable = new TakeoffVariable(variable);
+      takeoffVariable.textInputLogic = new TextInputLogic();
+      component.variablesList = [takeoffVariable];
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.result = new PassValue('', 'ft', 9);
+
+      component.takeoffCalculatorEstimateItem = undefined;
+      component.passesLoaded([existingPass], null, false);
+
+      expect(component.takeoffCalculatorValues.length).toBe(1);
+      expect(component.takeoffCalculatorValues[0].value).toBe(9);
+      expect(component.passTable.currentPass.type).toBe(PassType.New);
+      expect(component.takeoffQuantityLogic.value).toBe('');
+    });
+
+    it('should skip formula loading for a non-new pass without formulaId', () => {
+      const pass = new Pass(PassType.Add, 1);
+      pass.result = new PassValue('', 'ft', 11);
+      component.initialPassIndex = 0;
+
+      const variable = new Variable('v1', 'Length', 'ft');
+      variable.initialValue = 11;
+      const takeoffVariable = new TakeoffVariable(variable);
+      takeoffVariable.textInputLogic = new TextInputLogic();
+      component.variablesList = [takeoffVariable];
+
+      const getFormulaSpy = spyOn(TestBed.inject(FormulaRepository), 'getById');
+
+      component.passesLoaded([pass], null, false);
+
+      expect(getFormulaSpy).not.toHaveBeenCalled();
+      expect(component.takeoffCalculatorValues.length).toBe(1);
+      expect(component.takeoffCalculatorValues[0].value).toBe(11);
+      expect(component.passTable.currentPass).toBe(pass);
+      expect(component.takeoffQuantityLogic.value).toBe('');
+    });
   });
 
   describe('onFormulaSelectSelected and onFormulaSelectEntered and updateAllFormulas', () => {
@@ -1725,6 +1977,15 @@ describe('TakeoffCalculatorComponent', () => {
     formula2.name = "test2";
     formula3.id = Formula.autoformulaIdPrefix;
     formula3.name = "test3";
+
+    beforeEach(() => {
+      component.passTable = new PassTable();
+      component.passTable.createNewPass(PassType.New, '', [], new PassValue('', 'sqft', 0));
+      component.passTable.currentPassIndex = 0;
+      component.resultUnit = 'sqft';
+      component.takeoffCalculatorValues = [new VariableValue('Length', 12, 'ft')];
+      spyOn(component.takeoffCalculatorState, 'calculateQuantityResult');
+    });
 
     it('should onFormulaSelectSelected', () => {
 
@@ -1741,34 +2002,38 @@ describe('TakeoffCalculatorComponent', () => {
       component.useSelectedFormula = false;
       component.onFormulaSelectSelected(selected);
       expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula1.id);
 
       selected.suggestion = new FormulaSearchType(formula3, formula3.name);
-      component.useSelectedFormula = true;
+      component.useSelectedFormula = false;
       component.onFormulaSelectSelected(selected);
-      expect(component.useSelectedFormula).toBe(false);
+      expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula3.id);
+      expect(component.passTable.passes.last().values).toEqual(component.takeoffCalculatorValues);
+      expect(component.passTable.passes.last().result.unit).toBe('sqft');
     });
 
 
     it('should onFormulaSelectEntered', () => {
-      component.allFormulas = [formula1, formula2, formula3];
-      
       component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
       component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
       component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
 
-      component.updateFormulaSelect(formula1, component.createAutoFormulaFromEstItem(component.takeoffCalculatorEstimateItem), false);
+      component.formulasForSelect = [formula1, formula2, formula3];
 
-      component.formulaSelectLogic.setInitialValue(formula1.name);
+      component.formulaSelectLogic.value = formula1.name;
       component.useSelectedFormula = false;
       component.onFormulaSelectEntered();
-      expect(component.useSelectedFormula).toBe(false);
+      expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula1.id);
 
-      component.formulaSelectLogic.setInitialValue(formula3.name);
+      component.formulaSelectLogic.value = formula3.name;
       component.useSelectedFormula = false;
       component.onFormulaSelectEntered();
-      expect(component.useSelectedFormula).toBe(false);
+      expect(component.useSelectedFormula).toBe(true);
+      expect(component.passTable.passes.last().formulaId).toBe(formula3.id);
 
-      component.formulaSelectLogic.setInitialValue("not a name");
+      component.formulaSelectLogic.value = "not a name";
       component.onFormulaSelectEntered();
       expect(component.formulaSelectLogic.errorCode).toBe("noMatchesFound");
     });
@@ -2114,6 +2379,39 @@ describe('TakeoffCalculatorComponent', () => {
 
     takeoffVariableLength.annotationId = "";
     expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(!component.autoLinkEnabled);
+  });
+
+  describe('changedCurrentPass', () => {
+    it('should recalculate takeoff quantity from the current passes when 2D takeoff is disabled', () => {
+      const pass = new Pass(PassType.Add, 1);
+      pass.result = new PassValue('', 'sqft', 4);
+      component.passTable = new PassTable();
+      component.passTable.passes = [pass];
+      component.passTable.currentPassIndex = 0;
+      component.takeoffCalculatorEstimateItem = new EstimateItem('estimate-id', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+      component.enableTakeoff2D = false;
+
+      component.changedCurrentPass();
+
+      expect(component.takeoffQuantityLogic.value).toBe('4');
+    });
+
+    it('should not recalculate takeoff quantity when 2D takeoff is enabled', () => {
+      const pass = new Pass(PassType.Add, 1);
+      pass.result = new PassValue('', 'sqft', 4);
+      component.passTable = new PassTable();
+      component.passTable.passes = [pass];
+      component.passTable.currentPassIndex = 0;
+      component.takeoffCalculatorEstimateItem = new EstimateItem('estimate-id', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+      component.enableTakeoff2D = true;
+      component.takeoffQuantityLogic.setValueDirect(7);
+
+      component.changedCurrentPass();
+
+      expect(component.takeoffQuantityLogic.value).toBe('7');
+    });
   });
 
   it('should coverage', () => {

@@ -66,7 +66,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
       });
       this.modelIdNameList = modelsList.map((model) => ({
         id: model.id,
-        name: model.name,
+        name: model.activeVersion.name,
         selected: true,
       }));
     });

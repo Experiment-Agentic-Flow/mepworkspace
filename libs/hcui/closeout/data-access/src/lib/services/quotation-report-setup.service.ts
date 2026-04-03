@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ReportEmbedSetupService, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { ReportEmbedSetupService } from '@hcworkspace/hcui/shared/reports/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -8,40 +8,39 @@ import { TranslocoService } from '@jsverse/transloco';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { Observable } from 'rxjs';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { CloseoutFacade } from '../+state/closeout.facade';
 import { BreakdownType } from '../models/breakdown';
 
-const QUOTATION_REPORT_ENDPOINT = '/quotation/quotationEmbedConfig';
 /**
  * Concrete ReportEmbedSetupService for the quotation report.
- * NOT providedIn root — provided per-route via app-routing providers[]. 
+ * NOT providedIn root — provided per-route via app-routing providers[].
  */
 @Injectable()
 export class QuotationReportSetupService extends ReportEmbedSetupService {
-  private reportsFacade = inject(ReportsFacade);
-  private closeoutFacade = inject(CloseoutFacade);
-  private estimatesApi = inject(EstimatesApi);
-  private mepAuthenticateApi = inject(AuthenticateApi);
-  private applicationSettingsApi = inject(ApplicationSettingsApi);
-  private translocoService = inject(TranslocoService);
-  private route = inject(ActivatedRoute);
+  protected readonly endpoint = '/quotation/quotationEmbedConfig';
 
-  initialize(): void {
-    this.reportsFacade.getReportEmbedConfig(QUOTATION_REPORT_ENDPOINT);
-  }
+  private readonly closeoutFacade = inject(CloseoutFacade);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly mepAuthenticateApi = inject(AuthenticateApi);
+  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly route = inject(ActivatedRoute);
 
-  readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportsFacade.reportConfiguration$.pipe(
-    withLatestFrom(this.estimatesApi.selectedEstimate$, this.route.queryParams.pipe(take(1))),
+  readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
     filter(
-      ([config, estimate]) => !!config && !!estimate && this.closeoutFacade.quotationReportFinalPricingTotal() !== null
+      (config) =>
+        !!config &&
+        !!this.estimatesApi.selectedEstimate() &&
+        this.closeoutFacade.quotationReportFinalPricingTotal() !== null
     ),
     take(1),
-    map(([config, estimate, params]) => {
+    map((config) => {
+      const estimate = this.estimatesApi.selectedEstimate();
       const finalPricingTotal = this.closeoutFacade.quotationReportFinalPricingTotal();
       const language = this.translocoService.getActiveLang();
       const currencySymbol = this.buildCurrencySymbol(language, estimate.currency);
-      const wbsCategory = this.resolveWbsCategory(params['type']);
+      const wbsCategory = this.resolveWbsCategory(this.route.snapshot.queryParams['type']);
 
       const accessToken = this.mepAuthenticateApi.accessToken();
       const customerId = this.applicationSettingsApi.applicationSettings().tenant;
@@ -69,23 +68,11 @@ export class QuotationReportSetupService extends ReportEmbedSetupService {
     })
   );
 
-  private buildCurrencySymbol(language: string, currency: unknown): string {
-    return (
-      Intl.NumberFormat(language, {
-        style: 'currency',
-        currency: currency.toString(),
-        currencyDisplay: 'narrowSymbol',
-      })
-        .formatToParts()
-        .find((part) => part.type === 'currency')?.value ?? ''
-    );
-  }
-
   private resolveWbsCategory(categoryName: string): string | null {
     return Object.values(BreakdownType).includes(categoryName as BreakdownType) ? categoryName : null;
   }
 
   override cleanup(): void {
-    this.closeoutFacade.resetQuotationReport();
+    this.closeoutFacade.discardQuotationSnapshot();
   }
 }

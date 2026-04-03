@@ -92,6 +92,10 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(descriptionColumn?.alignment).toBe('left');
       expect(descriptionColumn?.cellTemplate).toBe('defaultCell');
       expect(descriptionColumn?.headerCellTemplate).toBe('defaultHeaderCell');
+      expect(descriptionColumn?.sortingMethod).toBeDefined();
+      expect(descriptionColumn?.allowReordering).toBe(false);
+      expect(descriptionColumn?.allowHiding).toBe(false);
+      
     });
 
     it('should sort null/empty values before non-empty values', () => {
@@ -115,8 +119,6 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(sorter('item10', 'item2')).toBeGreaterThan(0);
       expect(sorter('ABC', 'abc')).toBe(0);
     });
-
-
   });
 
   describe('currency columns', () => {
@@ -124,7 +126,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
       'total',
       'totalPerQty',
       'totalMaterialAndLabor',
-      'material',
+      'materialCost',
       'totalLabor',
       'labor',
       'laborFact',
@@ -208,7 +210,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'totalPerQty',
         'quantity',
         'totalMaterialAndLabor',
-        'material',
+        'materialCost',
         'totalLaborHrs',
         'totalLabor',
         'labor',
