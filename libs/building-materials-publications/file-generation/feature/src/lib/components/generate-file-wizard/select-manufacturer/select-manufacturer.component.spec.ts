@@ -52,13 +52,13 @@ describe('SelectManufacturerComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.selectManufacturer);
+    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.manufacturer);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.select-manufacturer-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.selectManufacturer);
+    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.manufacturer);
   });
 
   it('should request manufacturers on init', () => {
@@ -69,6 +69,13 @@ describe('SelectManufacturerComponent', () => {
     manufacturersSubject.next([manufacturer]);
 
     expect(component.manufacturers()).toEqual([manufacturer]);
+  });
+
+  it('should ignore null manufacturers emission', () => {
+    manufacturersSubject.next(null as unknown as Manufacturer[]);
+
+    expect(component.manufacturers()).toBeNull();
+    expect(component.loading()).toBe(true);
   });
 
   it('should emit selected manufacturer on grid selection change', () => {

@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
@@ -12,6 +12,7 @@ describe('UploadFileModalComponent', () => {
   >;
   let uploadFileStatus$: BehaviorSubject<UploadFileStatus | null>;
   let uploadFileSuccess$: Subject<{ response: { fileName: string | null } }>;
+  let uploadFileError$: BehaviorSubject<string | null>;
 
   const createFile = (name: string, sizeBytes = 1024): File =>
     Object.defineProperty(new File([''], name), 'size', { value: sizeBytes });
@@ -22,11 +23,12 @@ describe('UploadFileModalComponent', () => {
   beforeEach(async () => {
     uploadFileStatus$ = new BehaviorSubject<UploadFileStatus | null>(null);
     uploadFileSuccess$ = new Subject<{ response: { fileName: string | null } }>();
+    uploadFileError$ = new BehaviorSubject<string | null>(null);
 
     const facadeStub = {
       uploadFileStatus$,
       uploadFileSuccess$,
-      uploadFileError$: new BehaviorSubject<string | null>(null),
+      uploadFileError$,
       manufacturers$: new BehaviorSubject([]),
       uploadFile: jest.fn(),
       cancelUpload: jest.fn(),
@@ -246,7 +248,6 @@ describe('UploadFileModalComponent', () => {
       const mockDiscardModal = { showModal: jest.fn() };
       jest.spyOn(document, 'querySelector').mockReturnValue(mockDiscardModal as any);
       component.selectedFile.set(createFile('test.xlsx'));
-      // uploadFileStatus$ remains null (not Done)
 
       component.closeModal();
 
@@ -451,7 +452,7 @@ describe('UploadFileModalComponent', () => {
 
     it('should retain the previous value through a subsequent Uploading emission', () => {
       uploadFileStatus$.next(UploadFileStatus.Done);
-      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done); // force computation before source changes
+      expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
       uploadFileStatus$.next(UploadFileStatus.Uploading);
 
       expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
@@ -468,6 +469,53 @@ describe('UploadFileModalComponent', () => {
       component.fileInfoStatus.set(UploadFileStatus.Failed);
 
       expect(component.fileInfoStatus()).toBe(UploadFileStatus.Failed);
+    });
+  });
+
+  describe('uploadFileError$ effect', () => {
+    it('should show an error toast when uploadFileError$ emits a message', fakeAsync(() => {
+      uploadFileError$.next('Upload failed due to server error.');
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(true);
+      expect(component.toastInfo()).toEqual({
+        message: 'Upload failed due to server error.',
+        type: 'error',
+      });
+
+      discardPeriodicTasks();
+    }));
+
+    it('should use fallback message when uploadFileError$ emits null after a truthy value', fakeAsync(() => {
+      uploadFileError$.next('first error');
+      fixture.detectChanges();
+      uploadFileError$.next(null);
+      fixture.detectChanges();
+
+      expect(component.toastInfo()?.message).toBe('first error');
+
+      tick(5000);
+    }));
+
+    it('should not show a toast when uploadFileError$ emits null initially', () => {
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(false);
+      expect(component.toastInfo()).toBeNull();
+    });
+
+    it('should auto-dismiss the error toast after toastDismissDelay', () => {
+      jest.useFakeTimers();
+
+      uploadFileError$.next('Some error');
+      fixture.detectChanges();
+
+      expect(component.showFileToast()).toBe(true);
+
+      jest.advanceTimersByTime(component.toastDismissDelay);
+      expect(component.showFileToast()).toBe(false);
+
+      jest.useRealTimers();
     });
   });
 });

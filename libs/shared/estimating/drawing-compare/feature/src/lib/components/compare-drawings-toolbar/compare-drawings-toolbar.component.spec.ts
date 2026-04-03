@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -20,10 +19,6 @@ describe('CompareDrawingsToolbarComponent', () => {
   let drawingCompareFacade: DrawingCompareFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
-  let annotationsFacade = MockService(AnnotationsFacade, {
-    isAutoAlignComplete$: of(false),
-  });
-
   drawingCompareFacade = MockService(DrawingCompareFacade, {
     activeContext: signal({ type: DrawingCompareContextType.None }),
     drawingCompareConfig: signal<DrawingCompareConfig>({
@@ -35,6 +30,7 @@ describe('CompareDrawingsToolbarComponent', () => {
     manualAlignStep1: jest.fn(),
     manualAlignStep2: jest.fn(),
     startManualAlignment: jest.fn(),
+    isAutoAlignComplete$: of(false),
   });
 
   featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: () => signal(false) });
@@ -61,7 +57,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       ],
       declarations: [CompareDrawingsToolbarComponent],
       providers: [
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection()

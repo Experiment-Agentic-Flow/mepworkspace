@@ -237,17 +237,21 @@ describe('QuantityTakeoffFeatureStateService', () => {
     let model3D: Model3D = {
       id: 'modelID',
       estimateId: '',
-      connectFileId: '',
-      name: '3D Model File Name',
-      thumbnailPath: '',
-      createdDate: '',
-      status: '',
-      groupProperties: [],
-      itemTypes: [],
-      modelProperties: [],
       customerId: 'CustomerId',
-      projectId: 'ProjectId',
-      versionId: '1',
+      status: '',
+      groupingDefinition: [],
+      selectedItemTypes: [],
+      activeProperties: [],
+      activeVersion: {
+        connectVersionId: '1',
+        connectFileId: '',
+        name: '3D Model File Name',
+        versionNumber: 1,
+        isModelConverted: false,
+        uploadedAt: '',
+        thumbnailPath: '',
+      },
+      versions: [],
     };
     it('should set activeDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
       drawingsFacadeStub.selectedDrawing$ = of(drawing);

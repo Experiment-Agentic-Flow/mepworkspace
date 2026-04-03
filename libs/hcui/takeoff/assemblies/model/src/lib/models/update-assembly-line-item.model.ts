@@ -1,5 +1,5 @@
 import { WbsFieldUpdate } from "@hcworkspace/hcui/wbs/model";
-import { ComponentDefinition } from "./component";
+import { ComponentDefinition } from '@hcworkspace/takeoff/estimate/model';
 import { CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
 
 

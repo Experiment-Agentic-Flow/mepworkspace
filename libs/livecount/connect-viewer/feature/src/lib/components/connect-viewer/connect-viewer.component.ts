@@ -20,6 +20,7 @@ export class ConnectViewerComponent implements OnInit {
   public connectToken: string;
   public projectId: string;
   public modelId: string;
+  public versionId: string;
   public wsApi: any;
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -57,9 +58,10 @@ export class ConnectViewerComponent implements OnInit {
 
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
         const selectedModelIndex = allModels.findIndex(
-          (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
+          (model) => model.estimateId === selectedEstimateId && model.activeVersion.connectFileId === modelConnectFileId
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
+        this.versionId = selectedModelIndex === -1 ? undefined : allModels[selectedModelIndex].activeVersion.connectVersionId;
         if (!this.wsApi) {
           this.connectViewer();
         }
@@ -87,7 +89,7 @@ export class ConnectViewerComponent implements OnInit {
         .then(async (API) => {
           this.wsApi = API;
           await API.embed.setTokens({ accessToken: this.connectToken });
-          await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId });
+          await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId, versionId: this.versionId });
           await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
           await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });
         });

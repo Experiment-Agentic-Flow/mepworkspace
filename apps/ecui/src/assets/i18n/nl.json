@@ -1912,7 +1912,7 @@
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
       "spreadsheetRowCell.ModifyCells": "nl - Modify cells",
       "spreadsheetRowCell.CombineLikeItems": "nl - Combine like items",
-      "spreadsheetRowCell.Refresh": "nl - Refresh",
+      "spreadsheetRowCell.Refresh": "nl - Rebuild Current View",
       "spreadsheetRowCell.ExportView": "nl - Export view",
       "spreadsheetRowCell.PrintView": "nl - Print view",
       "spreadsheetRowCell.Undo": "nl - Undo",
