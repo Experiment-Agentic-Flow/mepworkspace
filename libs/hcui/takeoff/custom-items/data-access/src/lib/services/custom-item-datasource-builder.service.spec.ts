@@ -95,7 +95,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     ];
 
     testProperties.forEach((propertyName) => {
-      it(`should append estimateId and itemId when updating ${propertyName} property`, () => {
+      it(`should append itemId when updating ${propertyName} property`, () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimateId$ = of('123');
 
@@ -140,7 +140,6 @@ describe('CustomItemDataSourceBuilderService', () => {
 
         createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
 
-        expect(beforeSendOptions.data.estimateId).toEqual('123');
         expect(beforeSendOptions.data.itemId).toEqual('item-123');
         expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
       });

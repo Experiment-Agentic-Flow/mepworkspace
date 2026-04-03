@@ -104,6 +104,21 @@ describe('ReportsFacade', () => {
     expect(emits[0]).toEqual(ReportsActions.refreshTokenSuccess(props));
   });
 
+  it('should catch getReportEmbedConfigFailure action via createQuotationReportFailure$', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+    const props = { error: new Error('create report failed') };
+
+    const emits: ReturnType<typeof ReportsActions.getReportEmbedConfigFailure>[] = [];
+    facade.createQuotationReportFailure$.subscribe((response) => {
+      emits.push(response);
+      done();
+    });
+
+    actions$.next(ReportsActions.getReportEmbedConfigFailure(props));
+
+    expect(emits[0]).toEqual(ReportsActions.getReportEmbedConfigFailure(props));
+  });
+
   it('should select embedToken', (done) => {
     facade = TestBed.inject(ReportsFacade);
 

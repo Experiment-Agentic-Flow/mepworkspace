@@ -8,7 +8,8 @@
             [isListManagementDisabled]="isEditingItem || isSanitizedContentShown()"
             [isSelectionChangeDisabled]="isEditingItem"
             [categories]="options.categories"
-            [isImportEnabled]="options.isImportEnabled"
+            [isImportAccubidClassicEnabled]="options.isImportAccubidClassicEnabled"
+            [isImportCsvFileEnabled]="options.isImportCsvFileEnabled"
             (importItemsClicked)="onImportItemsClicked()"
             [scope]="options.scope"
           >

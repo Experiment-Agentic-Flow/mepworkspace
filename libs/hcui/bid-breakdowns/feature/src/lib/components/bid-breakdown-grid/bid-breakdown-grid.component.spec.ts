@@ -1,9 +1,10 @@
 import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BID_BREAKDOWN_ROUTE_PATHS } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -53,16 +54,19 @@ describe('BidBreakdownGridComponent', () => {
   let mockExportService: BidBreakdownExportService;
   let mockEstimatesApi: EstimatesApi;
   let mockBidBreakdownFacade: BidBreakdownFacade;
+  let mockRouter: Router;
   let translocoService: TranslocoService;
 
   const mockBidBreakdownData: BidBreakdown[] = [
     {
       description: 'Test Item 1',
       id: 'bd-1',
+      materialCost: 100,
     },
     {
       description: 'Test Item 2',
       id: 'bd-2',
+      materialCost: 200,
     },
   ];
 
@@ -81,6 +85,11 @@ describe('BidBreakdownGridComponent', () => {
 
     mockBidBreakdownFacade = MockService(BidBreakdownFacade, {
       selectedBidBreakdownDefinition: signal({ name: 'Test Breakdown' } as BidBreakdownDefinition),
+    });
+
+
+    mockRouter = MockService(Router, {
+      navigate: jest.fn(),
     });
 
     translocoService = MockService(TranslocoService, {
@@ -103,6 +112,7 @@ describe('BidBreakdownGridComponent', () => {
         { provide: BidBreakdownExportService, useValue: mockExportService },
         { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: BidBreakdownFacade, useValue: mockBidBreakdownFacade },
+        { provide: Router, useValue: mockRouter },
         { provide: TranslocoService, useValue: translocoService },
       ],
     })
@@ -141,7 +151,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -174,7 +184,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -218,12 +228,14 @@ describe('BidBreakdownGridComponent', () => {
         {
           description: undefined,
           id: 'bd-1',
+          materialCost: 10,
         },
         {
           description: '',
           id: 'bd-2',
+          materialCost: 20,
         },
-      ];
+      ] as BidBreakdown[];
       fixture.componentRef.setInput('bidBreakdowns', mockData);
 
       component.ngOnInit();
@@ -235,7 +247,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 10,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -268,7 +280,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 20,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -352,7 +364,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -385,7 +397,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -419,6 +431,7 @@ describe('BidBreakdownGridComponent', () => {
         {
           description: 'Test Item 3',
           id: 'bd-3',
+          materialCost: 200,
         },
       ];
       const newExpectedDataSource = [
@@ -428,7 +441,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -474,7 +487,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 100,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -507,7 +520,7 @@ describe('BidBreakdownGridComponent', () => {
           totalPerQty: 0,
           quantity: 0,
           totalMaterialAndLabor: 0,
-          material: 0,
+          materialCost: 200,
           totalLaborHrs: 0,
           totalLabor: 0,
           labor: 0,
@@ -725,6 +738,14 @@ describe('BidBreakdownGridComponent', () => {
         component.ngOnInit();
         expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(component.noDataMessageTemplate);
       });
+    });
+  });
+
+  describe('onGenerateReportClick', () => {
+    it(`should navigate to /${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`, () => {
+      component.onGenerateReportClick();
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith([`/${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`]);
     });
   });
 });

@@ -13,6 +13,10 @@ export type ConnectFileOrFolderItem = {
   isAdded: boolean;
   icon: string;
   expanded: boolean;
+  /** Trimble Connect version identifier (FSObject.vid) */
+  versionId?: string;
+  /** Trimble Connect revision number (FSObject.rv) */
+  revision?: number;
   selectionDisabled$?: Observable<FileOrFolderSelectionDisabledInfo>
 };
 

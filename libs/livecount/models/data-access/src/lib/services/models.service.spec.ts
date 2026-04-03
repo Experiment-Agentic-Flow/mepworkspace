@@ -61,9 +61,9 @@ describe('ModelsService', () => {
         status: '1',
         createdDate: '21/06/23',
         estimateId: 'estimateId',
-        projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
+        versionId: '1',
         selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
@@ -74,18 +74,19 @@ describe('ModelsService', () => {
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toMatchObject({
-        referenceId: 'connectFileId',
-        modelVersionId: undefined,
+        id: 'id1',
+        status: '1',
+        connectFileId: 'connectFileId',
+        versionId: '1',
         estimateId: 'estimateId',
         name: '3DModel1',
         groupProperties: ['Class,Tekla Common'],
         selectedItemTypes: ['other', 'beam', 'column'],
+        activeProperties: [],
         thumbnailPath: 'mode1.png',
         createdDate: '21/06/23',
-        id: 'id1',
-        status: '1',
-        connectFileId: 'connectFileId',
-        activeProperties: [],
+        notificationGroupId: '',
+        transactionId: '',
       });
     });
   });
@@ -155,9 +156,9 @@ describe('ModelsService', () => {
         status: '1',
         createdDate: '21/06/23',
         estimateId: 'estimateId',
-        projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
+        versionId: '1',
         selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],

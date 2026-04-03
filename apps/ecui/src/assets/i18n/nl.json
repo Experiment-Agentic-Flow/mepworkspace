@@ -1912,7 +1912,7 @@
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
       "spreadsheetRowCell.ModifyCells": "nl - Modify cells",
       "spreadsheetRowCell.CombineLikeItems": "nl - Combine like items",
-      "spreadsheetRowCell.Refresh": "nl - Refresh",
+      "spreadsheetRowCell.Refresh": "nl - Rebuild Current View",
       "spreadsheetRowCell.ExportView": "nl - Export view",
       "spreadsheetRowCell.PrintView": "nl - Print view",
       "spreadsheetRowCell.Undo": "nl - Undo",
@@ -2023,6 +2023,12 @@
       "message": "nl - If you copy text from a different program, Firefox won't let you paste it into Estimation Construct unless you enable a special Firefox setting.",
       "buttonText": "nl - Resolve..."
     },
+    "clipboardErrors": {
+      "pasteCompletedButWithSomeIssuesTitle": "nl - The Paste completed but with some issues",
+      "wbsItemsSkippedOnPaste": "nl - WBS Items from one or more Estimate-specific WBS Hierarchies could not be merged on paste because the source Estimate and destination Estimate WBS hierarchies have different numbers of levels:",
+      "pasteFailedCreatingWbsHierarchies": "nl - Paste failed, because creating estimate-specific WBS Hierarchy failed",
+      "pasteFailedCreatingWbsItems": "nl - Paste failed, because creating estimate-specific WBS Item failed"
+    },    
     "clipboardInstruction": {
       "title": "nl - Instructions",
       "line1": "nl - 1) Open a new Tab or new Window in FireFox",
@@ -2100,9 +2106,15 @@
     "updatingByMethod": "nl - Updates ({{count}}) made {{method}} were not successfully saved",
     "creatingItem": "nl - Failed to create item",
     "deletingItem": "nl - Failed to delete item",
+    "updatingItems": "nl - Failed to update items",
+    "creatingItems": "nl - Failed to create items",
+    "deletingItems": "nl - Failed to delete items",
+    "creatingWbsItems": "nl - Failed to create {{count}} WBS items",
+    "creatingWbsHierarchies": "nl - Failed to create {{count}} WBS Hierarchies",
+    "createUpdateDeleteItems": "nl - Failed to create, update, and or delete items",
     "restoringItem": "nl - Failed to restore item",
     "manipulateData": "nl - Failed to manipulate assembly data",
-    "fileNameMax": " nl- Filename must be no more than 165 characters long",
+    "fileNameMax": "nl -  Filename must be no more than 165 characters long",
     "projects": "nl - Failed to get the list of projects",
     "projectDetatils": "nl - Failed to get the project details"
   },
