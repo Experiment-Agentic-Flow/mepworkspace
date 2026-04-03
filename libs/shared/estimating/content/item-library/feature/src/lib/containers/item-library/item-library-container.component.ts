@@ -23,7 +23,7 @@ import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolb
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
   isImportItemsPopupVisible = false;
-  isCsvImportSelected: boolean;
+  isCsvImportSelected = false;
   activeToolbarItem: ItemLibraryToolbarOptions = ItemLibraryToolbarOptions.TrimbleLibrary;
   showBusy: Signal<boolean>;
   private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);

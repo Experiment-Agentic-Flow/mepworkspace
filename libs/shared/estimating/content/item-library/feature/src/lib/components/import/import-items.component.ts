@@ -140,4 +140,8 @@ export class ImportItemsComponent implements OnChanges {
   onExportToolDownloadClicked() {
     window.open(this.exportToolLink, '_blank');
   }
+
+  onDownloadCsvTemplateClicked() {
+   //TODO: Replace with actual CSV template download link when available
+  }
 }

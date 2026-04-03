@@ -282,8 +282,8 @@ describe('ContentListContainerComponent', () => {
       fixture.detectChanges();
 
       const emitSpy = jest.spyOn(component.importItemsClicked, 'emit');
-      component.onImportItemsClicked();
-      expect(emitSpy).toHaveBeenCalled();
+      component.onImportItemsClicked(true);
+      expect(emitSpy).toHaveBeenCalledWith(true);
     });
   });
 
