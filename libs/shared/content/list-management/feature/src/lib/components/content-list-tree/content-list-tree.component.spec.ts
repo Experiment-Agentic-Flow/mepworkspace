@@ -11,7 +11,7 @@ import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/share
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DropDownButtonItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTreeListComponent } from 'devextreme-angular';
 import { DxiColumnComponent, DxoRowDraggingComponent, DxoSelectionComponent } from 'devextreme-angular/ui/nested';
@@ -380,12 +380,20 @@ describe('ContentListTreeComponent', () => {
           expect(items[1].id).toBe('csvImport');
         });
 
-        it('should emit importItemsClicked when an item is clicked', () => {
+        it('should emit importItemsClicked with true when csv import item is clicked', () => {
           jest.spyOn(component.importItemsClicked, 'emit');
 
-          component.onImportOptionClicked();
+          component.onImportOptionClicked({ id: 'csvImport' } as DropDownButtonItem);
 
-          expect(component.importItemsClicked.emit).toHaveBeenCalled();
+          expect(component.importItemsClicked.emit).toHaveBeenCalledWith(true);
+        });
+
+        it('should emit importItemsClicked with false when other import is clicked', () => {
+          jest.spyOn(component.importItemsClicked, 'emit');
+
+          component.onImportOptionClicked({ id: 'accubidClassicImport' } as DropDownButtonItem);
+
+          expect(component.importItemsClicked.emit).toHaveBeenCalledWith(false);
         });
       });
 

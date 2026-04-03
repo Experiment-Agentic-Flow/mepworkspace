@@ -15,7 +15,7 @@ import { Subject, takeUntil } from 'rxjs';
 })
 export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Input() options: ContentListOptions;
-  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<boolean> = new EventEmitter();
   isAddListItemOpened = false;
   isEditingItem = false;
   isSanitizedContentShown: Signal<boolean> = signal(false);
@@ -53,8 +53,8 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
     this.isEditingItem = isEditingItem;
   }
 
-  onImportItemsClicked() {
-    this.importItemsClicked.emit();
+  onImportItemsClicked(isImportCsvSelected: boolean) {
+    this.importItemsClicked.emit(isImportCsvSelected);
   }
 
   ngOnDestroy(): void {

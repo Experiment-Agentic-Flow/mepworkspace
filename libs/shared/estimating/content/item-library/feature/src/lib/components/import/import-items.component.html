@@ -1,9 +1,9 @@
 <div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
   @if (!selectedFile()) {
-     @if (isCsvImportSelected) {
+    @if (isCsvImportSelected) {
       <div class="description-area">{{ t('csvImportOption.description') }}</div>
     } @else {
-       <div class="description-area">{{ t('zipImportOption.description') }}</div>
+      <div class="description-area">{{ t('zipImportOption.description') }}</div>
     }
   }
   @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
@@ -136,14 +136,25 @@
   }
   <div class="buttons-area">
     @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
-      <button
-        id="exportToolDownload"
-        data-test-button="export-tool-download"
-        class="theme-button-primary-outline"
-        (click)="onExportToolDownloadClicked()"
-      >
-        {{ t('exportTool') }}
-      </button>
+      @if (isCsvImportSelected) {
+        <button
+          id="downloadCsvTemplateButton"
+          data-test-button="download-csv-template-button"
+          class="theme-button-primary-outline"
+          (click)="onDownloadCsvTemplateClicked()"
+        >
+          {{ t('csvImportOption.downloadCsvTemplate') }}
+        </button>
+      } @else {
+        <button
+          id="exportToolDownload"
+          data-test-button="export-tool-download"
+          class="theme-button-primary-outline"
+          (click)="onExportToolDownloadClicked()"
+        >
+          {{ t('zipImportOption.exportTool') }}
+        </button>
+      }
     }
     <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
       {{ t('cancel') }}

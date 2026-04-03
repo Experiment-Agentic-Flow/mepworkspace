@@ -3,7 +3,7 @@
     "csvImportOption": {
       "title": "Import file",
       "description": "Import external items to the item library.",
-      "exportTool": "Download CSV template"
+      "downloadCsvTemplate": "Download CSV template"
     },
     "zipImportOption": {
       "title": "Import Items",

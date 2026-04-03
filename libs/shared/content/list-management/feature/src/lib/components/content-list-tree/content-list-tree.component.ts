@@ -391,7 +391,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onImportOptionClicked(importOptionSelected: DropDownButtonItem) {
-    console.log('Import option clicked', importOptionSelected);
     this.importItemsClicked.emit(importOptionSelected.id === this.csvImportId ? true : false);
   }
 
