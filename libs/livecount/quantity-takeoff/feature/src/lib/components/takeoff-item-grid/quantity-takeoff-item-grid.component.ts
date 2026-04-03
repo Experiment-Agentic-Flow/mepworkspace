@@ -19,7 +19,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@jsverse/transloco';
-import { ConnectFilePsetDefinition, PsetDefinition, OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   ConnectFilePsetDefinition,
   ConnectFileVersion,

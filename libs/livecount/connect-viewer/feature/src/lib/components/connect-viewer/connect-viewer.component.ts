@@ -17,10 +17,10 @@ export const workspaceAPI = {
   standalone: false,
 })
 export class ConnectViewerComponent implements OnInit {
-  public connectToken: string;
-  public projectId: string;
-  public modelId: string;
-  public versionId: string;
+  public connectToken: string | undefined;
+  public projectId: string | undefined;
+  public modelId: string | undefined;
+  public versionId: string | undefined;
   public wsApi: any;
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -96,11 +96,11 @@ export class ConnectViewerComponent implements OnInit {
     }
   }
   async highlight3DElement(objects3DIdentifiers: Array<Objects3DIdentifier>) {
-    const modelObjectIds = [];
+    const modelObjectIds: { modelId: string| undefined; objectRuntimeIds: number[] }[] = [];
 
     objects3DIdentifiers.forEach((identifier) => {
       modelObjectIds.push({
-        modelId: identifier.referenceId || this.modelId,
+        modelId: identifier.connectFileId || this.modelId,
         objectRuntimeIds: identifier.modelIndices || [],
       });
     });
