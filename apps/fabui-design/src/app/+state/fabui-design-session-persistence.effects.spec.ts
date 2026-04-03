@@ -72,6 +72,10 @@ describe('FabuiDesignSessionPersistenceEffects', () => {
     jest.restoreAllMocks();
   });
 
+  it('should be created', () => {
+    expect(effects).toBeTruthy();
+  });
+
   it('should persist token when SetToken action is dispatched', (done) => {
     const action = {
       type: MepAuthenticateActionTypes.SetToken,
@@ -92,6 +96,28 @@ describe('FabuiDesignSessionPersistenceEffects', () => {
     effects.clearSessionToken$.subscribe(() => {
       expect(sessionRestore.clearSessionToken).toHaveBeenCalled();
       done();
+    });
+  });
+
+  it('should ignore unrelated actions for persistSessionToken$', (done) => {
+    actions$ = of({ type: '[Test] Unrelated Action' });
+
+    effects.persistSessionToken$.subscribe({
+      complete: () => {
+        expect(sessionRestore.saveSessionToken).not.toHaveBeenCalled();
+        done();
+      },
+    });
+  });
+
+  it('should ignore unrelated actions for clearSessionToken$', (done) => {
+    actions$ = of({ type: '[Test] Unrelated Action' });
+
+    effects.clearSessionToken$.subscribe({
+      complete: () => {
+        expect(sessionRestore.clearSessionToken).not.toHaveBeenCalled();
+        done();
+      },
     });
   });
 
@@ -185,17 +211,6 @@ describe('FabuiDesignSessionPersistenceEffects', () => {
       expect(sessionRestore.markRestoredSessionValidationInvalid).toHaveBeenCalled();
       expect(sessionRestore.markRestoredSessionValidationValid).not.toHaveBeenCalled();
       done();
-    });
-  });
-
-  it('should ignore unrelated actions', (done) => {
-    actions$ = of({ type: '[Test] Unrelated Action' });
-
-    effects.persistSessionToken$.subscribe({
-      complete: () => {
-        expect(sessionRestore.saveSessionToken).not.toHaveBeenCalled();
-        done();
-      },
     });
   });
 });

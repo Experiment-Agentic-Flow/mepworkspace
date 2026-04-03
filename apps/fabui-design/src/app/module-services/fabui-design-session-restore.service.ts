@@ -17,7 +17,7 @@ export type RestoredSessionValidationStatus = 'not-required' | 'pending' | 'vali
  * - NOT accessible cross-origin, protecting against XSS from external domains
  * - Token expiration validated server-side on every request
  *
- * ⚠️  sessionStorage is vulnerable to same-origin XSS. Do NOT store highly sensitive tokens here
+ *   sessionStorage is vulnerable to same-origin XSS. Do NOT store highly sensitive tokens here
  * without proper input sanitization and CSP headers in place. Consider HttpOnly cookies as primary auth method.
  *
  * Combined with HttpOnly refresh tokens and server-side validation, this provides defense-in-depth.
@@ -62,7 +62,9 @@ export class FabuiDesignSessionRestoreService {
   }
 
   /**
-   * Restore session token from sessionStorage
+   * Restore session token from sessionStorage.
+   * Detached windows (bom-detached) copy the token from the opener window when local storage is empty.
+   * New tab/window handoff uses a short-lived localStorage entry.
    */
   restoreSessionToken(): SessionToken | null {
     try {

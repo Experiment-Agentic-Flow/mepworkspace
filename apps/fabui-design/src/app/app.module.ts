@@ -2,7 +2,7 @@ import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common
 import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule, inject, provideAppInitializer } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
 import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
 import {
@@ -38,7 +38,7 @@ import {
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
-import { provideTransloco, TRANSLOCO_LOADER, TranslocoLoader, TranslocoModule, Translation } from '@jsverse/transloco';
+import { provideTransloco, TranslocoLoader, TranslocoModule, Translation } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -134,7 +134,6 @@ class TranslocoHttpLoader implements TranslocoLoader {
     }),
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: ProjectsConfig, useValue: projectsConfig },
-    // Minimal Transloco config required by shared libraries (navigation, legacy-ui)
     provideTransloco({
       config: {
         availableLangs: ['en-US'],

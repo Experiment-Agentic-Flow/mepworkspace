@@ -136,7 +136,7 @@ export class ModelsEffects {
             const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
 
             // If model already converted, clear progress after showing 100%
-            if (addModelResponse?.isModelConverted === true) {
+            if (addModelResponse?.activeVersion?.isModelConverted === true) {
               return concat(
                 of(addSuccessAction),
                 of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))

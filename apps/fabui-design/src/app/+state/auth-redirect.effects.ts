@@ -44,8 +44,11 @@ export class AuthRedirectEffects {
           const storedReturnUrl = sessionStorage.getItem(AUTH_RETURN_URL_KEY);
           if (storedReturnUrl) {
             sessionStorage.removeItem(AUTH_RETURN_URL_KEY); // Clear it after use
-            this.router.navigateByUrl(storedReturnUrl);
-            return;
+            if (!storedReturnUrl.includes('/bom-detached')) {
+              this.router.navigateByUrl(storedReturnUrl);
+              return;
+            }
+            // bom-detached stored URL is ignored; fall through to normal redirect logic
           }
 
           // Check for returnUrl in query params (fallback)

@@ -36,6 +36,11 @@ describe('FabuiDesignSessionRestoreService', () => {
     });
   });
 
+  afterEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
   it('should clear token on startup when navigation type is not reload', () => {
     const token = createToken('2099-01-01T00:00:00.000Z');
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
@@ -84,6 +89,25 @@ describe('FabuiDesignSessionRestoreService', () => {
 
     expect(service.restoreSessionToken()).toEqual(token);
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(JSON.stringify(token));
+  });
+
+  it('should return null when opener access throws', () => {
+    setNavigationType('reload');
+    Object.defineProperty(window, 'opener', {
+      value: {
+        sessionStorage: {
+          getItem: jest.fn().mockImplementation(() => {
+            throw new Error('cross-origin blocked');
+          }),
+        },
+      },
+      configurable: true,
+      writable: true,
+    });
+
+    const service = new FabuiDesignSessionRestoreService();
+
+    expect(service.restoreSessionToken()).toBeNull();
   });
 
   it('should restore token from localStorage handoff when opener is unavailable', () => {
@@ -137,6 +161,23 @@ describe('FabuiDesignSessionRestoreService', () => {
     expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
   });
 
+  it('should return token when expires is not set', () => {
+    const token = { uuid: 'token-1', accessToken: 'access-token' } as unknown as SessionToken;
+    setNavigationType('reload');
+    const service = new FabuiDesignSessionRestoreService();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
+
+    expect(service.restoreSessionToken()).toEqual(token);
+  });
+
+  it('should return null gracefully when sessionStorage contains invalid JSON', () => {
+    setNavigationType('reload');
+    const service = new FabuiDesignSessionRestoreService();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, 'not-valid-json{{{');
+
+    expect(service.restoreSessionToken()).toBeNull();
+  });
+
   it('should clear token explicitly', () => {
     const token = createToken('2099-01-01T00:00:00.000Z');
     setNavigationType('reload');
@@ -146,6 +187,24 @@ describe('FabuiDesignSessionRestoreService', () => {
     service.clearSessionToken();
 
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
+  });
+
+  it('should save token to sessionStorage', () => {
+    const token = createToken('2099-01-01T00:00:00.000Z');
+    setNavigationType('reload');
+    const service = new FabuiDesignSessionRestoreService();
+
+    service.saveSessionToken(token);
+
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(JSON.stringify(token));
+  });
+
+  it('should return null when sessionStorage is empty', () => {
+    setNavigationType('reload');
+    const service = new FabuiDesignSessionRestoreService();
+
+    expect(service.restoreSessionToken()).toBeNull();
     expect(service.getRestoredSessionValidationStatus()).toBe('not-required');
   });
 
