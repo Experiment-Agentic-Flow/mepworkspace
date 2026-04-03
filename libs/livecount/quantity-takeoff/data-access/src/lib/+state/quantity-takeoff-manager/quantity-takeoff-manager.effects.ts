@@ -155,24 +155,24 @@ export class QuantityTakeoffManagerEffects {
         )
       );
       results.forEach((modelIndices, index) =>
-        this.mapModelIndices(takeoffItems[index].referenceId, modelIndices, modelIndicesMap)
+        this.mapModelIndices(takeoffItems[index].connectFileId, modelIndices, modelIndicesMap)
       );
     }
 
-    takeoffElements.forEach(({ referenceId, model3DItemIdIndex }) =>
-      this.mapModelIndices(referenceId, [model3DItemIdIndex.idx], modelIndicesMap)
+    takeoffElements.forEach(({ connectFileId, model3DItemIdIndex }) =>
+      this.mapModelIndices(connectFileId, [model3DItemIdIndex.idx], modelIndicesMap)
     );
 
     return modelIndicesMap;
   }
 
   /**
-   * Converts the referenceId → modelIndices map into the Objects3DIdentifier
+   * Converts the connectFileId → modelIndices map into the Objects3DIdentifier
    * array shape expected by the setObjects3DIdentifiers action.
    */
   private buildIdentifiers(modelIndicesMap: Record<string, number[]>): Objects3DIdentifier[] {
-    return Object.entries(modelIndicesMap).map(([referenceId, modelIndices]) => ({
-      referenceId,
+    return Object.entries(modelIndicesMap).map(([connectFileId, modelIndices]) => ({
+      connectFileId,
       modelIndices,
     }));
   }

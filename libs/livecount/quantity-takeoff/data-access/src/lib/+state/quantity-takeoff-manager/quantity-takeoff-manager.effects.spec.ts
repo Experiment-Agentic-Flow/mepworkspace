@@ -162,7 +162,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: 'manual-1',
         parentId: null,
         origin: OriginType.manual,
-        referenceId: 'ref-1',
+        connectFileId: 'ref-1',
       } as unknown as QuantityTakeoffItem;
 
       const store = TestBed.inject(MockStore);
@@ -186,7 +186,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: 'item-1',
         parentId: null,
         origin: OriginType.model3D,
-        referenceId: 'ref-1',
+        connectFileId: 'ref-1',
       } as unknown as QuantityTakeoffItem;
 
       const store = TestBed.inject(MockStore);
@@ -210,7 +210,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       expect(quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$).toHaveBeenCalledWith('item-1');
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.setObjects3DIdentifiers({
-          identifiers: [{ referenceId: 'ref-1', modelIndices: [1, 2, 3] }],
+          identifiers: [{ connectFileId: 'ref-1', modelIndices: [1, 2, 3] }],
         })
       );
     });
@@ -220,7 +220,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: 'element-1',
         parentId: 'parent-1',
         origin: OriginType.model3D,
-        referenceId: 'ref-child',
+        connectFileId: 'ref-child',
         model3DItemIdIndex: { idx: 5 },
       } as unknown as QuantityTakeoffItem;
 
@@ -239,23 +239,23 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.setObjects3DIdentifiers({
-          identifiers: [{ referenceId: 'ref-child', modelIndices: [5] }],
+          identifiers: [{ connectFileId: 'ref-child', modelIndices: [5] }],
         })
       );
     });
 
-    it('should merge indices for multiple items sharing the same referenceId', async () => {
+    it('should merge indices for multiple items sharing the same connectFileId', async () => {
       const item1 = {
         id: 'item-1',
         parentId: null,
         origin: OriginType.model3D,
-        connectFileId: 'ref-clear',
+        connectFileId: 'ref-shared',
       } as unknown as QuantityTakeoffItem;
       const item2 = {
         id: 'item-2',
         parentId: null,
         origin: OriginType.model3D,
-        referenceId: 'ref-shared',
+        connectFileId: 'ref-shared',
       } as unknown as QuantityTakeoffItem;
 
       const store = TestBed.inject(MockStore);
@@ -288,7 +288,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: 'item-1',
         parentId: null,
         origin: OriginType.model3D,
-        referenceId: 'ref-1', // valid referenceId
+        connectFileId: 'ref-1',
       } as unknown as QuantityTakeoffItem;
 
       const store = TestBed.inject(MockStore);
@@ -309,7 +309,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.setObjects3DIdentifiers({
-          identifiers: [{ referenceId: 'ref-1', modelIndices: [] }],
+          identifiers: [{ connectFileId: 'ref-1', modelIndices: [] }],
         })
       );
     });
