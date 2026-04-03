@@ -23,6 +23,7 @@ import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-c
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { AllocationStatus, CostAllocation, CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
@@ -44,6 +45,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private readonly translocoService = inject(TranslocoService);
   private readonly elementRef = inject(ElementRef);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
@@ -55,6 +57,9 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     // Reactively update grid data when cost allocations change (e.g., after WBS allocation updates)
     effect(() => {
       const allocations = this.costAllocations();
+      // Track both signals before the guard so the effect re-runs when either updates.
+      this.hcuiEstimatesApi.estimateWbsTreeList();
+      this.hcuiWbsApi.wbsNodesList();
       if (!this.mepGrid?.dxGrid?.instance) {
         return;
       }
@@ -265,11 +270,15 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         cost: allocation.cost,
       };
 
-      // Aggregate allocated percentages by WBS category
+      // Resolve tagId → treeId via WBS nodes (stable across duplications; categoryId may be stale).
+      const nodes = this.hcuiWbsApi.wbsNodesList();
+      const tagToTreeId = new Map(nodes.map(n => [n.id, n.treeId]));
+
       const percentageByCategory = new Map<string, number>();
       (allocation.wbsCostAllocations || []).forEach(wbs => {
-        const current = percentageByCategory.get(wbs.categoryId) || 0;
-        percentageByCategory.set(wbs.categoryId, current + (wbs.allocatedPercentage || 0));
+        const resolvedTreeId = tagToTreeId.get(wbs.tagId) ?? wbs.categoryId;
+        const current = percentageByCategory.get(resolvedTreeId) || 0;
+        percentageByCategory.set(resolvedTreeId, current + (wbs.allocatedPercentage || 0));
       });
 
       // Derive allocation status per WBS tree
