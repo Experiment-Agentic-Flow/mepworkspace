@@ -37,6 +37,11 @@ describe('WebStorageService', () => {
   let service: WebStorageService;
   let sessionStorageMock: StorageMock;
   let localStorageMock: StorageMock;
+  let storageHandler: ((event: StorageEvent) => void) | undefined;
+
+  const fireStorageEvent = (overrides: Partial<{ key: string | null; newValue: string | null; storageArea: Storage | null }> = {}): void => {
+    storageHandler!({ storageArea: localStorageMock, key: null, newValue: null, ...overrides } as unknown as StorageEvent);
+  };
 
   const sessionContext: WebStorageContext<{ search: string }> = {
     key: 'session-key',
@@ -92,7 +97,14 @@ describe('WebStorageService', () => {
       ],
     });
 
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
     service = TestBed.inject(WebStorageService);
+    const found = addEventListenerSpy.mock.calls.find(args => args[0] === 'storage');
+    storageHandler = found ? found[1] as unknown as (event: StorageEvent) => void : undefined;
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should read and write session storage when behavior is session', () => {
@@ -203,5 +215,91 @@ describe('WebStorageService', () => {
 
     service.remove(sessionContext);
     expect(sig()).toBeUndefined();
+  });
+
+  it('should return the same signal instance when watch is called twice with the same context', () => {
+    const sig1 = service.watch(localContext);
+    const sig2 = service.watch(localContext);
+
+    expect(sig1).toBe(sig2);
+  });
+
+  it('should update watch signal when a cross-tab StorageEvent fires with a valid new value', () => {
+    const sig = service.watch(localContext);
+
+    fireStorageEvent({ key: 'fabui.local-key', newValue: JSON.stringify({ page: 7 }) });
+
+    expect(sig()).toEqual({ page: 7 });
+  });
+
+  it('should set watch signal to undefined when a cross-tab StorageEvent fires with a null new value', () => {
+    service.set(localContext, { page: 1 });
+    const sig = service.watch(localContext);
+
+    fireStorageEvent({ key: 'fabui.local-key', newValue: null });
+
+    expect(sig()).toBeUndefined();
+  });
+
+  it('should set watch signal to undefined when a cross-tab StorageEvent fires with corrupted JSON', () => {
+    service.set(localContext, { page: 1 });
+    const sig = service.watch(localContext);
+
+    fireStorageEvent({ key: 'fabui.local-key', newValue: 'not-json' });
+
+    expect(sig()).toBeUndefined();
+  });
+
+  it('should ignore StorageEvent when storageArea does not match localStorage', () => {
+    const sig = service.watch(localContext);
+
+    fireStorageEvent({ key: 'fabui.local-key', newValue: JSON.stringify({ page: 7 }), storageArea: sessionStorageMock });
+
+    expect(sig()).toBeUndefined();
+  });
+
+  it('should ignore StorageEvent when key is null', () => {
+    const sig = service.watch(localContext);
+
+    fireStorageEvent({ key: null, newValue: JSON.stringify({ page: 7 }) });
+
+    expect(sig()).toBeUndefined();
+  });
+
+  it('should ignore StorageEvent when key does not start with the configured prefix', () => {
+    const sig = service.watch(localContext);
+
+    fireStorageEvent({ key: 'other.local-key', newValue: JSON.stringify({ page: 7 }) });
+
+    expect(sig()).toBeUndefined();
+  });
+
+  it('should not throw when StorageEvent fires for a key without a registered watch signal', () => {
+    expect(() => fireStorageEvent({ key: 'fabui.hybrid-key', newValue: JSON.stringify({ name: 'cross-tab' }) })).not.toThrow();
+  });
+
+  it('should not register storage listener when localStorage is unavailable', () => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new Error('localStorage unavailable'); },
+      configurable: true,
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        WebStorageService,
+        { provide: WebStorageDataAccessConfig, useValue: { keyPrefix: 'fabui.' } as WebStorageDataAccessConfig },
+      ],
+    });
+
+    expect(() => TestBed.inject(WebStorageService)).not.toThrow();
+  });
+
+  it('should remove the storage event listener when the service is destroyed', () => {
+    const removeListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+    TestBed.resetTestingModule();
+
+    expect(removeListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
 });
