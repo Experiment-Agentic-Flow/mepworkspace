@@ -15,4 +15,9 @@ export class TargetFieldsService {
   getTargetFields(): Observable<TargetField[]> {
     return this.httpClient.get<TargetField[]>(`${this.baseUri}/targetfields`);
   }
+
+  getSuggestedTargetFields(): Observable<TargetField[]> {
+    //mocked until the API is ready, currently returns the same target fields as getTargetFields
+    return this.httpClient.get<TargetField[]>(`${this.baseUri}/targetfields`);
+  }
 }

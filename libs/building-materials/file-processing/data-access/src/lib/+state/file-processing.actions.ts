@@ -82,3 +82,13 @@ export const getTargetFieldsFailure = createAction(
   '[FileProcessing Mapping Step Page] Get Target Fields Failure',
   props<{ error: string }>()
 );
+
+export const getSuggestedTargetFields = createAction('[FileProcessing Mapping Step Page] Get Suggested Target Fields');
+export const getSuggestedTargetFieldsSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get Suggested Target Fields Success',
+  props<{ suggestedTargetFields: TargetField[] }>()
+);
+export const getSuggestedTargetFieldsFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get Suggested Target Fields Failure',
+  props<{ error: string }>()
+);
