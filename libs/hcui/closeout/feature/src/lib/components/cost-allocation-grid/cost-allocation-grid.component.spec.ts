@@ -889,8 +889,8 @@ describe('CostAllocationGridComponent', () => {
       mockWbsApi.wbsNodesList.set([
         { id: 'tag-1', nodeName: 'Tag 1', treeId: 'tree-1', forestId: 'forest-1' },
         { id: 'tag-2', nodeName: 'Tag 2', treeId: 'tree-1', forestId: 'forest-1' },
-        { id: 'tag-3', nodeName: 'Tag A', treeId: 'tree-2', forestId: 'forest-1' },
-        { id: 'tag-4', nodeName: 'Tag B', treeId: 'tree-2', forestId: 'forest-1' },
+        { id: 'tag-3', nodeName: 'Phase A', treeId: 'tree-2', forestId: 'forest-1' },
+        { id: 'tag-4', nodeName: 'Phase B', treeId: 'tree-2', forestId: 'forest-1' },
       ] as any);
     });
 
@@ -943,7 +943,7 @@ describe('CostAllocationGridComponent', () => {
           cost: 1000,
           wbsCostAllocations: [
             { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
-            { tagId: 'tag-3', tagName: 'Tag A', categoryId: 'tree-2', allocatedPercentage: 30, allocatedCost: 300 },
+            { tagId: 'tag-3', tagName: 'Phase A', categoryId: 'tree-2', allocatedPercentage: 30, allocatedCost: 300 },
           ],
         } as any,
       ];
@@ -961,8 +961,8 @@ describe('CostAllocationGridComponent', () => {
           costGroupName: 'IndirectLabor',
           cost: 1000,
           wbsCostAllocations: [
-            { tagId: 'tag-3', tagName: 'Tag A', categoryId: 'tree-2', allocatedPercentage: 25, allocatedCost: 250 },
-            { tagId: 'tag-4', tagName: 'Tag B', categoryId: 'tree-2', allocatedPercentage: 75, allocatedCost: 750 },
+            { tagId: 'tag-3', tagName: 'Phase A', categoryId: 'tree-2', allocatedPercentage: 25, allocatedCost: 250 },
+            { tagId: 'tag-4', tagName: 'Phase B', categoryId: 'tree-2', allocatedPercentage: 75, allocatedCost: 750 },
           ],
         } as any,
       ];
