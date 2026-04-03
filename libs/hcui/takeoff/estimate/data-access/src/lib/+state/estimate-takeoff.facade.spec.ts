@@ -140,13 +140,16 @@ describe('EstimateTakeoffFacade', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isLineItemError$ should return true if an error occurs', () => {
+  it('isLineItemError should return true if an error occurs', () => {
     storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemError, true);
+    storeMock.refreshState();
 
-    const emits = [];
-    subject.isLineItemError$.subscribe((result) => emits.push(result));
+    expect(subject.isLineItemError()).toBe(true);
 
-    expect(emits[0]).toBeTruthy();
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemError, false);
+    storeMock.refreshState();
+
+    expect(subject.isLineItemError()).toBe(false);
   });
 
   it('setAvailableLineItemSizes should dispatch an action to set the available sizes', () => {
@@ -224,6 +227,18 @@ describe('EstimateTakeoffFacade', () => {
     subject.isLineItemReplaced$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('isLineItemReplaced should return true if estimateLineItem has been replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemReplaced, true);
+    storeMock.refreshState();
+
+    expect(subject.isLineItemReplaced()).toBe(true);
+
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemReplaced, false);
+    storeMock.refreshState();
+
+    expect(subject.isLineItemReplaced()).toBe(false);
   });
 
   describe('linkAnnotation', () => {
