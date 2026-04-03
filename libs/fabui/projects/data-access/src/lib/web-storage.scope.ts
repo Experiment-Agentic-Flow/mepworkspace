@@ -1,4 +1,5 @@
-import { WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
+import { Provider } from '@angular/core';
+import { WEB_STORAGE_SCOPE, WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
 import { KeywordSearchField, Project, SortFieldKey, SortOrder } from '@hcworkspace/fabui/projects/model';
 
 type ProjectSightMode = 'none' | 'create' | 'link';
@@ -31,3 +32,11 @@ export const PROJECT_LIST_FILTER_CONTEXT: WebStorageContext<ProjectListFilterSta
   key: 'projects.project-list.filter',
   behavior: WebStorageBehavior.Hybrid,
 };
+
+export const projectsWebStorageScopeProviders: Provider[] = [
+  {
+    provide: WEB_STORAGE_SCOPE,
+    useValue: [PROJECT_WIZARD_FORM_DATA_CONTEXT, PROJECT_LIST_FILTER_CONTEXT],
+    multi: true,
+  },
+];

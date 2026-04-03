@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
+import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 import { WebStorageService } from './web-storage.services';
 
@@ -72,10 +72,12 @@ describe('WebStorageService', () => {
         WebStorageService,
         {
           provide: WebStorageDataAccessConfig,
-          useValue: {
-            contexts: [sessionContext, localContext, hybridContext],
-            keyPrefix: 'fabui.',
-          } as WebStorageDataAccessConfig,
+          useValue: { keyPrefix: 'fabui.' } as WebStorageDataAccessConfig,
+        },
+        {
+          provide: WEB_STORAGE_SCOPE,
+          useValue: [sessionContext, localContext, hybridContext],
+          multi: true,
         },
       ],
     });

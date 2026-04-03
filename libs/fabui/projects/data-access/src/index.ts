@@ -7,4 +7,5 @@ export {
   ProjectListFilterState,
   PROJECT_WIZARD_FORM_DATA_CONTEXT,
   PROJECT_LIST_FILTER_CONTEXT,
+  projectsWebStorageScopeProviders,
 } from './lib/web-storage.scope';

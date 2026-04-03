@@ -1,7 +1,7 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Inject, Injectable, Optional } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, startWith } from 'rxjs/operators';
-import { WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
+import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 
 @Injectable({
@@ -9,6 +9,7 @@ import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 })
 export class WebStorageService {
   private readonly dataAccessConfig: WebStorageDataAccessConfig = inject(WebStorageDataAccessConfig);
+  @Optional() @Inject(WEB_STORAGE_SCOPE) private readonly scopeContexts: WebStorageContext<unknown>[][] | null = null;
   private readonly changes$ = new Subject<{ key: string; value: unknown | undefined }>();
 
   get<T>(context: WebStorageContext<T>): T | undefined {
@@ -76,7 +77,7 @@ export class WebStorageService {
   }
 
   private getRegisteredContexts(): WebStorageContext<unknown>[] {
-    return this.dataAccessConfig?.contexts ?? [];
+    return (this.scopeContexts ?? []).flat();
   }
 
   private getSessionStorage(): Storage | null {
