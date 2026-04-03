@@ -32,3 +32,14 @@ export const specializedAssemblyDescriptionChanged = createAction(
   '[Assembly Takeoff] Specialized Assembly Description Changed',
   props<{ description: string }>()
 );
+
+export const assemblyItemsAddedToPreview = createAction('[Assembly Takeoff] Assembly Items Added To Preview');
+
+export const previewPriceAndLaborCalculated = createAction(
+  '[Assembly Takeoff] Preview Price And Labor Calculated',
+  props<{ totalPrice: number; totalLabor: number }>()
+);
+
+export const previewPriceAndLaborCalculationFailure = createAction(
+  '[Assembly Takeoff] Preview Price And Labor Calculation Failure'
+);

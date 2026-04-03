@@ -1,9 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, Inject, Signal } from '@angular/core';
-import { AnnotationsConfig } from '../config/annotations.config';
+import { DrawingCompareServiceConfig } from '../config/drawing-compare-service.config';
 import { DRAWING_COMPARE_BASE_URI } from '@hcworkspace/shared/estimating/drawing-compare/tokens';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../annotations-flags';
+import { FeatureFlags } from '../../../../drawing-compare-flags';
 import { GetMatrixAutomaticRequest, GetMatrixManualRequest } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
@@ -15,7 +15,7 @@ export class DrawingCompareService {
   );
 
   constructor(
-    @Inject(AnnotationsConfig) private annotationsConfig: AnnotationsConfig,
+    @Inject(DrawingCompareServiceConfig) private drawingCompareConfig: DrawingCompareServiceConfig,
     @Inject(DRAWING_COMPARE_BASE_URI) private drawingCompareBaseUri: string,
     private httpClient: HttpClient,
     private featureFlagsApi: FeatureFlagsApi
@@ -38,7 +38,7 @@ export class DrawingCompareService {
         parameters = parameters.set(point.key, point.value);
       });
 
-      return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareManualURI}`, {
+      return this.httpClient.get(`${this.drawingCompareConfig.drawingCompareSettings.drawingCompareManualURI}`, {
         params: parameters,
       });    
     }
@@ -62,7 +62,7 @@ export class DrawingCompareService {
         paramString += `&matrix=${baseMatrix}`;
       }
       
-      return this.httpClient.get(`${this.annotationsConfig.drawingCompareSettings.drawingCompareAutoURI}${paramString}`);
+      return this.httpClient.get(`${this.drawingCompareConfig.drawingCompareSettings.drawingCompareAutoURI}${paramString}`);
     }
   }
 }

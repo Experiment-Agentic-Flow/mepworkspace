@@ -50,7 +50,10 @@ export class BidBreakdownGridColumnDefinition {
       allowSorting: true,
       sortOrder: 'asc',
       alignment: 'left',
-      sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2),
+      allowReordering: false,
+      allowHiding: false,
+      sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2)
+      
     });
   }
 
@@ -119,7 +122,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getMaterialColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'material',
+      dataField: 'materialCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.material'),
       dataType: 'number',
       allowSorting: true,

@@ -546,6 +546,8 @@ Scoring thresholds that produce `qualityBucket` are centralized in `.github/skil
 
 ### COMMIT → COMPLETE Transition
 
+**Required** User confirmation, without it do not proceed to commit, return error prompting user to confirm commit.
+
 **Required State**:
 - `artifacts.branchName != null`
 - `artifacts.commitHash != null`

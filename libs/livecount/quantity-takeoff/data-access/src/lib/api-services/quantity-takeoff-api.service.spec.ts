@@ -18,7 +18,7 @@ describe('QuantityTakeoffApiService', () => {
     it('should provide the currently selected objects 3D to highlight', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(quantityTakeoffManagerQuery.getObjects3DToHighlight, {
-        referenceId: 'reference-id',
+        connectFileId: 'reference-id',
         modelIndices: [1, 2, 3],
       });
 
@@ -26,7 +26,7 @@ describe('QuantityTakeoffApiService', () => {
       let objects3DToHighlight;
       subject.objects3DToHighlight$.subscribe((objects3D) => (objects3DToHighlight = objects3D));
 
-      expect(objects3DToHighlight).toEqual({ referenceId: 'reference-id', modelIndices: [1, 2, 3] });
+      expect(objects3DToHighlight).toEqual({ connectFileId: 'reference-id', modelIndices: [1, 2, 3] });
     });
   });
 });

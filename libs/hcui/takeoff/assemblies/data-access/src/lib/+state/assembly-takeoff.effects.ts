@@ -179,8 +179,11 @@ export class AssemblyTakeoffEffects {
               this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.success')
             );
           }),
-          map((response: { id: string}) => {
-            return CoreTakeoffAction.takeoffEditSuccess({id: response.id});
+          map((response: { id: string }) => {
+            return CoreTakeoffAction.takeoffEditSuccess({
+              id: response.id,
+              description: coreTakeoff.description,
+            });
           }),
           catchError((error) => {
             if (error.status !== 409) {
@@ -248,6 +251,31 @@ export class AssemblyTakeoffEffects {
             ),
             catchError(() => {
               return of(CoreTakeoffAction.priceAndLaborCalculatedFailure());
+            })
+          );
+      })
+    )
+  );
+
+  calculatePreviewItemsPriceLabor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.assemblyItemsAddedToPreview),
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
+      debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
+      filter(([_, state]) => state.previewItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
+      switchMap(([_, state]) => {
+        return this.assemblyTakeoffService
+          .calculateLengthCountAssemblyPriceLabor(state.assemblyLength, state.assemblyCount, state.previewItems)
+          .pipe(
+            map((response) =>
+              AssemblyAction.previewPriceAndLaborCalculated({
+                totalPrice: response.totalPrice,
+                totalLabor: response.totalLabor,
+              })
+            ),
+            catchError(() => {
+              return of(AssemblyAction.previewPriceAndLaborCalculationFailure());
             })
           );
       })
