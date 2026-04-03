@@ -87,13 +87,17 @@ export class CableSoilThermalResistivityUi implements OnInit {
   }
 
   checkIfSoilThermalResistivityValid(str: number | null, opts: NumberOptions, isDropDown: boolean = false): boolean {
-    this.isSoilThermalResistivityValid = isDropDown ? (str !== null) : (str !== null) && isNumberValid(str, opts);
+    if (isDropDown) {
+      this.isSoilThermalResistivityValid = (str !== null);
+    } else {
+      this.isSoilThermalResistivityValid = (str !== null) && isNumberValid(str, opts);
+    }
     return this.isSoilThermalResistivityValid;
   }
 
   onSoilThermalResistivityEditing(model: NgModel, opts: NumberOptions): void {
  
-    const isValid = this.checkIfSoilThermalResistivityValid(model.value, opts);
+    const isValid = this.checkIfSoilThermalResistivityValid(model.value, opts, this.isDropDown);
  
     this.cableFacade.updateDetailsValidationErrors(
       isValid,
