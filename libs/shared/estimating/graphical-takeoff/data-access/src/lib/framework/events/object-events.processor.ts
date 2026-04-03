@@ -439,13 +439,15 @@ export class ObjectEventsProcessor {
     const objects = ObjectUtils.getObjectsOfObject(e.target);
     objects.forEach((o) => this.onObjectMoving(o));
 
-    const firstSelectedObject = objects[0];
-    if (
-      firstSelectedObject.groupType === AnnotationGroupType.areaTakeoff || 
-      firstSelectedObject.groupType === AnnotationGroupType.polygon
-    ) {
-      this.calculate.setAndRenderPolygonArea(firstSelectedObject);
-      this.calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
+    if (objects.length) {
+      const firstSelectedObject = objects[0];
+      if (
+        firstSelectedObject.groupType === AnnotationGroupType.areaTakeoff || 
+        firstSelectedObject.groupType === AnnotationGroupType.polygon
+      ) {
+        this.calculate.setAndRenderPolygonArea(firstSelectedObject);
+        this.calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
+      }
     }
   }
 
