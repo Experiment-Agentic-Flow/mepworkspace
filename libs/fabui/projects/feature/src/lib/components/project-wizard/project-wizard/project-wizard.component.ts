@@ -8,7 +8,7 @@ import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-ac
 import {
 	PROJECT_WIZARD_FORM_DATA_CONTEXT,
 	ProjectWizardFormData,
-} from '@hcworkspace/fabui/shared/web-storage/model';
+} from '@hcworkspace/fabui/projects/data-access';
 import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizard-home.component';
 import { ProjectWizardBasicsComponent } from '../project-wizard-basics/project-wizard-basics.component';
 import { ProjectWizardIntegrationsComponent } from '../project-wizard-integrations/project-wizard-integrations.component';

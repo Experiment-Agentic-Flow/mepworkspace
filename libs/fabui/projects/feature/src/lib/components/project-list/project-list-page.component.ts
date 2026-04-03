@@ -19,7 +19,7 @@ import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-ac
 import {
   PROJECT_LIST_FILTER_CONTEXT,
   ProjectListFilterState,
-} from '@hcworkspace/fabui/shared/web-storage/model';
+} from '@hcworkspace/fabui/projects/data-access';
 
 @Component({
   selector: 'fabui-project-list-page',

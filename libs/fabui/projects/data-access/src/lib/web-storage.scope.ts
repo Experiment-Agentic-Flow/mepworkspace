@@ -1,4 +1,4 @@
-import { WebStorageBehavior, WebStorageContext } from './web-storage.model';
+import { WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
 import { KeywordSearchField, Project, SortFieldKey, SortOrder } from '@hcworkspace/fabui/projects/model';
 
 type ProjectSightMode = 'none' | 'create' | 'link';
