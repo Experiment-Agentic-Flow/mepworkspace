@@ -2,16 +2,14 @@ using liveCount_e2e.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.drawingCompare.Helper;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using TechTalk.SpecFlow;
-using System.Threading;
-using Xunit;
-using MEP.automation.drawingCompare.Helper;
 using MEP.automation.settings.Pages;
+using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.Blazemeter
 {
@@ -189,7 +187,7 @@ namespace liveCount_e2e.Steps.Blazemeter
       RectangleCoords moveCoords = new(100, 100, 300, 100);
       
 
-      _rectangularWorkspaceHelper.DrawRectangleWorkspaceOnLayerStyle(drawWsCoords, "default");
+      _rectangularWorkspaceHelper.DrawRectangleWorkspaceOnLayerStyle(drawWsCoords, "custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveCoords);
     }
@@ -417,6 +415,7 @@ namespace liveCount_e2e.Steps.Blazemeter
     public void WhenTheTesterCreatesANewSymbolPointAndVerifiesItIsDisplayedInSettings()
     {
       PointCoords[] singlePointCoords = { new(75, 75) };
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(singlePointCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(singlePointCoords);
       _symbolPointsHelper.CreateCustomSymbolPointFromDrawing();
@@ -425,6 +424,5 @@ namespace liveCount_e2e.Steps.Blazemeter
       _symbolPointsPage.ClickSymbolPointsLink(3);
       _symbolPointsHelper.DeleteAllCompanySymbolPoints();
     }
-
   }
 }
