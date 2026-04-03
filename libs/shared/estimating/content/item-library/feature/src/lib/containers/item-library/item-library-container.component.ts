@@ -11,7 +11,6 @@ import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { featureScopeName } from '../../transloco.scope';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-item-library-container',
