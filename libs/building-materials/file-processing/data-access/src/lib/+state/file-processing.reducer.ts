@@ -23,6 +23,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileProcessingJobs: FileJob[] | null;
   fileProcessingJob: FileJob | null;
   targetFields: TargetField[];
+  suggestedTargetFields: TargetField[];
 }
 
 export interface FileProcessingPartialState {
@@ -40,6 +41,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileProcessingJobs: null,
   fileProcessingJob: null,
   targetFields: [],
+  suggestedTargetFields: [],
 });
 
 const reducer = createReducer(
@@ -121,6 +123,18 @@ const reducer = createReducer(
   on(FileProcessingActions.getTargetFieldsSuccess, (state, { targetFields }) => ({
     ...state,
     targetFields: targetFields,
+  })),
+  on(FileProcessingActions.getTargetFieldsFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getTargetFields, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.getTargetFieldsSuccess, (state, { targetFields }) => ({
+    ...state,
+    suggestedTargetFields: targetFields,
   })),
   on(FileProcessingActions.getTargetFieldsFailure, (state, { error }) => ({
     ...state,

@@ -22,6 +22,7 @@ export class FileProcessingFacade {
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
   uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
   targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
+  suggestedTargetFields$ = this.store.pipe(select(FileProcessingSelectors.selectSuggestedTargetFields));
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -59,5 +60,9 @@ export class FileProcessingFacade {
 
   getTargetFields(): void {
     this.store.dispatch(FileProcessingActions.getTargetFields());
+  }
+
+  getSuggestedTargetFields(): void {
+    this.store.dispatch(FileProcessingActions.getSuggestedTargetFields());
   }
 }

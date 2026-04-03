@@ -21,6 +21,7 @@ export class MappingStepComponent {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
 
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
+  readonly suggestedTargetFields = toSignal(this.fileProcessingFacade.suggestedTargetFields$, { initialValue: [] });
 
   readonly mappingSource = MappingSource;
   readonly MAPPING_STEP_SOURCE_ICON = MAPPING_STEP_SOURCE_ICON;
@@ -29,6 +30,7 @@ export class MappingStepComponent {
 
   readonly targetFields = computed(() => [
     { key: '', items: [IGNORE_TARGET_FIELD] },
+    ...(this.suggestedTargetFields().length > 0 ? [{ key: 'Suggested', items: this.suggestedTargetFields() }] : []),
     { key: '', items: this.defaultTargetFields() },
   ]);
 
