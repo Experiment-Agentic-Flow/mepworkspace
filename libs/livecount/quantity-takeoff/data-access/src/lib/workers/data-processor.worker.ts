@@ -24,7 +24,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
 
@@ -227,7 +227,8 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
 
   modelsList.forEach((model) => {
     modelProcessingConfigMap[model.id] = {
-      connectFileId: model.connectFileId,
+      connectFileId: model.activeVersion.connectFileId,
+      activeVersionId: model.activeVersion.connectVersionId,
       groupingDefinition: model.groupingDefinition || [],
       selectedItemTypes: model.selectedItemTypes || [],
     };
@@ -295,10 +296,10 @@ function processAllModels(
 
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
-    const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
-    const items = request.connectFilesData ? request.connectFilesData[connectFileId] : [];
+    const { activeVersionId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
+    const items = request.connectFilesData ? request.connectFilesData[activeVersionId] : [];
     const psetDefinitions =
-      request.psetDefinitionsForConnectFileIds?.find((def) => def.connectFileId === connectFileId)?.pSetDefinitions ||
+      (request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions) ||
       [];
 
     if (!items?.length) return;
@@ -427,11 +428,17 @@ async function loadAndProcessConnectFiles(
   opfsService: OPFSService
 ): Promise<boolean> {
   try {
-    const { connectFileIds, modelsList, isMetricJob, estimateId, estimateIndustry } = request;
-
+    const { modelsList, isMetricJob, estimateId, estimateIndustry } = request;
+    
+    // Build connectFileVersions from modelsList for version-aware OPFS loading
+    const connectFileVersions: ConnectFileVersion[] = modelsList.map((model) => ({
+      connectFileId: model.activeVersion.connectFileId,
+      versionId: model.activeVersion.connectVersionId,
+    }));
+    
     // Step 1: Load all required data from OPFS in parallel
-    const fileData = await loadRequiredFileData(connectFileIds, estimateId, opfsService);
-
+    const fileData = await loadRequiredFileData(connectFileVersions, estimateId, opfsService);
+    
     // Step 2: Process the data directly using the loaded file data
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
@@ -439,7 +446,7 @@ async function loadAndProcessConnectFiles(
       estimateId,
       estimateIndustry,
       connectFilesData: fileData.connectFilesData,
-      psetDefinitionsForConnectFileIds: fileData.psetDefinitionsForConnectFileIds,
+      psetDefinitions: fileData.psetDefinitions,
       changeSetDetails: fileData.changeSetDetails,
       manualTakeoffData: fileData.manualTakeoffData,
     };
@@ -456,50 +463,55 @@ async function loadAndProcessConnectFiles(
 
 /**
  * Loads all required file data from OPFS storage
- *
- * @param connectFileIds Array of connect file IDs to load data for
+ * 
+ * @param connectFileVersions Array of connect file IDs with their version IDs
  * @param estimateId The estimate ID to load data for
  * @param opfsService The OPFS service to use for file access
  * @returns Promise resolving to an object containing all loaded data
  */
 async function loadRequiredFileData(
-  connectFileIds: string[],
+  connectFileVersions: ConnectFileVersion[],
   estimateId: string,
   opfsService: OPFSService
 ): Promise<{
   connectFilesData: Record<string, ConnectFileItem[]>;
-  psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[];
+  psetDefinitions: ConnectFilePsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
 }> {
   // Load all data in parallel for maximum efficiency
-  const [connectFilesEntries, pSetDefinitions, changeSetDetails = [], manualTakeoffData = []] = await Promise.all([
-    // Load connect files data
-    Promise.all(
-      connectFileIds.map(async (id) => {
-        const data = await opfsService.loadConnectFileData(id);
-        return [id, data] as [string, ConnectFileItem[]];
-      })
-    ),
-    // Load PSet definitions
-    opfsService.loadPSetDefinitions(connectFileIds),
+  const [
+    connectFilesEntries,
+    pSetDefinitions,
+    changeSetDetails = [],
+    manualTakeoffData = []
+  ] = await Promise.all([
+    // Load connect files data — keyed by versionId since it's globally unique
+    Promise.all(connectFileVersions.map(async ({ connectFileId, versionId }) => {
+      const data = await opfsService.loadConnectFileData(connectFileId, versionId);
+      return [versionId, data] as [string, ConnectFileItem[]];
+    })),
+    
+    // Load PSet definitions with versioning
+    opfsService.loadPSetDefinitions(connectFileVersions),
+    
     // Load change sets
     opfsService.loadChangesets(estimateId),
     // Load manual takeoff data
     opfsService.loadManualTakeoffData(estimateId),
   ]);
-  // Convert connect files entries to a record manually instead of using Object.fromEntries
-  // which is not available in older TypeScript target libraries
+  
+  // Convert entries to a record keyed by versionId
   const connectFilesData: Record<string, ConnectFileItem[]> = connectFilesEntries.reduce(
-    (acc, [id, data]) => {
-      acc[id] = data;
+    (acc, [versionId, data]) => {
+      acc[versionId] = data;
       return acc;
     },
     {} as Record<string, ConnectFileItem[]>
   );
   return {
     connectFilesData,
-    psetDefinitionsForConnectFileIds: pSetDefinitions,
+    psetDefinitions: pSetDefinitions,
     changeSetDetails,
     manualTakeoffData
   };
