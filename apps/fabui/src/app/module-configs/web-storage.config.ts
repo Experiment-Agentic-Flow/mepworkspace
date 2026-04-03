@@ -4,8 +4,8 @@ import {
   PROJECT_WIZARD_FORM_DATA_CONTEXT,
   ProjectListFilterState,
   ProjectWizardFormData,
-  WebStorageContext,
-} from '@hcworkspace/fabui/shared/web-storage/model';
+} from '@hcworkspace/fabui/projects/data-access';
+import { WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
 
 const contexts: WebStorageContext<unknown>[] = [
   PROJECT_WIZARD_FORM_DATA_CONTEXT,
@@ -15,11 +15,4 @@ const contexts: WebStorageContext<unknown>[] = [
 export const webStorageConfig: WebStorageDataAccessConfig = {
   contexts,
   keyPrefix: 'fabui.',
-};
-
-export {
-  PROJECT_LIST_FILTER_CONTEXT,
-  PROJECT_WIZARD_FORM_DATA_CONTEXT,
-  ProjectListFilterState,
-  ProjectWizardFormData,
 };
