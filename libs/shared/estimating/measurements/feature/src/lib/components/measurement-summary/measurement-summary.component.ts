@@ -352,6 +352,9 @@ export class MeasurementSummaryComponent {
     gridOptions.scrolling.mode = 'virtual';
     gridOptions.filterRow.visible = true;
     gridOptions.filterRow.showOperationChooser = true;
+    gridOptions.showContextMenu = true;
+    gridOptions.showSortMenuItems = true;
+
     // keep grid translations for filtering
     gridOptions.filterRow = { ...(this.filterRowOptions || {}), ...gridOptions.filterRow };
     this.filterRowOptions = gridOptions.filterRow;
