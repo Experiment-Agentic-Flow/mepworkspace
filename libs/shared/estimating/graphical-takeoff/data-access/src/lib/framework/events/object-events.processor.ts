@@ -186,6 +186,7 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.avoidanceArea: {
         this.polygonUtils.recalculateAndSetPolygonPositionBasedOnPoints(object);
 
+        this.buildPolygonCircles(object);
         ActiveCanvas.canvas.requestRenderAll();
 
         objectsToSave.add(object);
@@ -437,6 +438,15 @@ export class ObjectEventsProcessor {
 
     const objects = ObjectUtils.getObjectsOfObject(e.target);
     objects.forEach((o) => this.onObjectMoving(o));
+
+    const firstSelectedObject = objects[0];
+    if (
+      firstSelectedObject.groupType === AnnotationGroupType.areaTakeoff || 
+      firstSelectedObject.groupType === AnnotationGroupType.polygon
+    ) {
+      this.calculate.setAndRenderPolygonArea(firstSelectedObject);
+      this.calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
+    }
   }
 
   private onObjectMoving(fabricObject: FabricObject) {
@@ -491,13 +501,7 @@ export class ObjectEventsProcessor {
       case AnnotationType.polygon:
       case AnnotationType.polygonWorkspace:
       case AnnotationType.avoidanceArea: {
-        this.repositionPolygonCircles(
-          fabricObject as
-            | FabricPolygonAnnotation
-            | FabricAreaTakeoffAnnotation
-            | FabricPolygonWorkspaceAnnotation
-            | FabricAvoidanceAreaAnnotation
-        );
+        this.clearObjectsToRemove();
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
@@ -557,32 +561,6 @@ export class ObjectEventsProcessor {
       this.objectsToRemove.forEach((toRemove) => ActiveCanvas.canvas.remove(toRemove));
       this.objectsToRemove.length = 0;
     }
-  }
-
-  private repositionPolygonCircles(
-    polygon:
-      | FabricPolygonAnnotation
-      | FabricAreaTakeoffAnnotation
-      | FabricPolygonWorkspaceAnnotation
-      | FabricAvoidanceAreaAnnotation
-  ) {
-    const matrix = polygon.calcTransformMatrix();
-    this.objectsToRemove.forEach((circle) => {
-      const pointIndex = circle.id;
-      const point = polygon.points[pointIndex];
-      if (!point) {
-        return;
-      }
-      const transformed = fabric.util.transformPoint(
-        new fabric.Point(point.x - polygon.pathOffset.x, point.y - polygon.pathOffset.y),
-        matrix
-      );
-      circle.set({ left: transformed.x, top: transformed.y });
-      circle.setCoords();
-    });
-
-     this.calculate.setAndRenderPolygonPerimeter(polygon);
-     this.calculate.setAndRenderPolygonArea(polygon);
   }
 
   private buildPolygonCircles(
