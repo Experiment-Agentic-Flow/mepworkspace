@@ -63,7 +63,9 @@
             itemTemplate="customItemTemplate"
             tagTemplate="customTagTemplate"
             [value]="cellData.data.targetFields"
-            [items]="mockedTargetFields"
+            [items]="targetFields()"
+            valueExpr="name"
+            displayExpr="name"
             [showSelectionControls]="false"
             [multiline]="false"
             [showDropDownButton]="true"
@@ -77,19 +79,19 @@
             </div>
 
             <div *dxTemplate="let item of 'customItemTemplate'" class="tag-box-item">
-              @if (item === IGNORE_FIELD) {
+              @if (item.name === IGNORE_TARGET_FIELD.name) {
                 <span class="ignore-field-icon"></span>
               }
-              <span>{{ item }}</span>
+              <span>{{ item.name }}</span>
             </div>
 
             <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
-              <span>{{ tag?.name ?? tag }}</span>
+              <span>{{ tag }}</span>
               <modus-wc-icon
                 class="tag-close-icon"
                 name="close"
                 size="xs"
-                (click)="removeTag(cellData.data, tag?.name ?? tag, $event)"
+                (click)="removeTag(cellData.data, tag, $event)"
               ></modus-wc-icon>
             </div>
           </dx-tag-box>

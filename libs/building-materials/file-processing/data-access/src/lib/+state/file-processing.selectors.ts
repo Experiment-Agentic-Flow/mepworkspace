@@ -57,7 +57,7 @@ export const selectUploadedFileId = createSelector(
   (state: FileProcessingState) => state.uploadedFileId
 );
 
-export const selectMappingTargetFields = createSelector(
+export const selectTargetFields = createSelector(
   selectFileProcessingState,
-  (state: FileProcessingState) => state.mappingTargetFields
+  (state: FileProcessingState) => state.targetFields
 );

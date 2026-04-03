@@ -19,9 +19,9 @@ export class FileProcessingFacade {
   uploadedFileId$ = this.store.pipe(select(FileProcessingSelectors.selectUploadedFileId));
   manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
   fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
-
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
   uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
+  targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -57,7 +57,7 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.getFile({ fileId }));
   }
 
-  getMappingTargetFields(): void {
-    this.store.dispatch(FileProcessingActions.getMappingTargetFields());
+  getTargetFields(): void {
+    this.store.dispatch(FileProcessingActions.getTargetFields());
   }
 }

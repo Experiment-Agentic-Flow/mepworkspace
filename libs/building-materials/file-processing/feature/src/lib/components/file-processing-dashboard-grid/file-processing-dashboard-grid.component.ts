@@ -44,9 +44,9 @@ export class FileProcessingDashboardGridComponent {
   }
 
   openStep(file: FileJob): void {
-    if (this.isOpenDisabled(file)) {
-      return;
-    }
+    // if (this.isOpenDisabled(file)) {
+    //   return;
+    // }
     this.router.navigate(['/file-processing', file.fileId]);
   }
 
