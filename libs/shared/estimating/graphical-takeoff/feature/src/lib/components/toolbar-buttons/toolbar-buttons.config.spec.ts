@@ -2923,7 +2923,6 @@ describe('ToolbarButtonsConfig', () => {
       config.measurementSummary.onClick();
 
       expect(measurementsApi.downloadSummary).toHaveBeenCalled();
-      expect(measurementsApi.setIsSummaryOpen).not.toHaveBeenCalled();
     });
 
     it('should be disabled when isDigitalDrawingLoaded is true', async () => {
@@ -2979,20 +2978,12 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.measurementSummary.isDisabled$)).toBeFalse();
     });
 
-    it('should be active when isSummaryOpen is true', async () => {
-      jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(true);
-
+    it('should not be active', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.measurementSummary.isActive$)).toBeTrue();
+      config.measurementSummary.isActive$.subscribe((isActive) => {
+        expect(isActive).toBeFalse();
+        done();
     });
-
-    it('should not be active when isSummaryOpen is false', async () => {
-      jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.measurementSummary.isActive$)).toBeFalse();
     });
 
     it('should have the correct tooltip', async () => {
