@@ -36,7 +36,7 @@ export class GenerateFileWizardService {
   updatePublicationType(publicationType: PublicationType): void {
     this._wizardModel.update((model) => ({
       ...model,
-      publicationType: publicationType,
+      publicationType,
       exportParameters: {
         ...model.exportParameters,
         publicationType: publicationType.shortName,
@@ -58,7 +58,8 @@ export class GenerateFileWizardService {
         fieldSetId: manufacturer?.fieldSetId,
         section: manufacturer?.section,
         page: manufacturer?.page,
-        issueDate: manufacturer?.issueDate,
+        issueDate: '',
+        cancelDate: manufacturer?.issueDate,
         tscZone: manufacturer?.tscZone,
         manufacturerZone: manufacturer?.manufacturerZone,
         manufacturerUCC: manufacturer?.manufacturerUCC,
@@ -108,7 +109,7 @@ export class GenerateFileWizardService {
   }
 
   isGenerateButtonDisabled(): boolean {
-    const requiredFields = ['publicationType', 'formatId', 'fieldSetId'];
+    const requiredFields = ['publicationType', 'formatId', 'fieldSetId', 'cancelDate'];
 
     return requiredFields.some((field) => !this._wizardModel().exportParameters[field]);
   }
