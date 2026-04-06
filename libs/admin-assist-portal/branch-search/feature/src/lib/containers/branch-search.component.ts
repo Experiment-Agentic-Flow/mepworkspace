@@ -89,6 +89,7 @@ export class BranchSearchComponent implements OnInit {
   checkAccess() {
     const isNotInternalDeveloper = JSON.parse(localStorage.getItem('isNotInternalDeveloper')!);
     if (isNotInternalDeveloper) {
+      localStorage.removeItem('isNotInternalDeveloper');
       this.openAccessDeclinedModalEvent.emit();
     }
   }
