@@ -95,7 +95,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(descriptionColumn?.sortingMethod).toBeDefined();
       expect(descriptionColumn?.allowReordering).toBe(false);
       expect(descriptionColumn?.allowHiding).toBe(false);
-      
+
     });
 
     it('should sort null/empty values before non-empty values', () => {
@@ -127,7 +127,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
       'totalPerQty',
       'totalMaterialAndLabor',
       'materialCost',
-      'totalLabor',
+      'totalLaborCost',
       'laborCost',
       'laborFact',
       'indLabor',
@@ -212,7 +212,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'totalMaterialAndLabor',
         'materialCost',
         'totalLaborHrs',
-        'totalLabor',
+        'totalLaborCost',
         'laborCost',
         'laborHrs',
         'laborFact',
