@@ -5,6 +5,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from "@angular
 describe('InfoModalComponent', () => {
   let component: InfoModalComponent;
   let fixture: ComponentFixture<InfoModalComponent>;
+  let modalElement: EleemntRef;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -20,7 +21,7 @@ describe('InfoModalComponent', () => {
     component.submitEvent = new EventEmitter<any>();
     component.cancelEvent = new EventEmitter<any>();
     component.openModalEvent = new EventEmitter<void>();
-    
+
     fixture.detectChanges();
   });
 
@@ -28,13 +29,20 @@ describe('InfoModalComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should open the modal when openModalEvent is emitted', () => {
+  it('should open the modal when openModalEvent is emitted', async () => {
     const dialog = document.createElement('dialog');
     dialog.id = 'infoModal';
     dialog.showModal = jest.fn();
     document.body.appendChild(dialog);
 
+    component['modalElement'] = {
+      nativeElement: {
+        componentOnReady: jest.fn().mockResolvedValue(true)
+      }
+    } as any;
+
     component.openModalEvent.emit();
+    await fixture.whenStable();
 
     expect(dialog.showModal).toHaveBeenCalled();
     dialog.remove();
@@ -47,7 +55,7 @@ describe('InfoModalComponent', () => {
     document.body.appendChild(dialog);
 
     const submitEventSpy = jest.spyOn(component.submitEvent, 'emit');
-    component.primaryBtnClick();  
+    component.primaryBtnClick();
 
     expect(submitEventSpy).toHaveBeenCalled();
     expect(dialog.close).toHaveBeenCalled();
@@ -61,7 +69,7 @@ describe('InfoModalComponent', () => {
     document.body.appendChild(dialog);
 
     const cancelEventSpy = jest.spyOn(component.cancelEvent, 'emit');
-    component.secondaryBtnClick();  
+    component.secondaryBtnClick();
 
     expect(cancelEventSpy).toHaveBeenCalled();
     expect(dialog.close).toHaveBeenCalled();

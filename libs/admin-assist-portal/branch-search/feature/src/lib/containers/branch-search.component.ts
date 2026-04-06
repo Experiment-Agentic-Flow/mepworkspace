@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   SearchDistributorBranches,
@@ -15,7 +15,7 @@ import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 import { StatusEnum } from '../enums/status.enum';
 import { BranchSearchGridComponent } from '../components/branch-search-grid/branch-search-grid.component';
 import { Router } from '@angular/router';
-import { Subscription, take } from 'rxjs';
+import { take } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
 
@@ -25,8 +25,13 @@ import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared
   styleUrl: './branch-search.component.scss',
   standalone: false
 })
-export class BranchSearchComponent implements OnInit, OnDestroy {
+export class BranchSearchComponent implements OnInit {
   @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
+  @ViewChild('accessModal') set modalReady(modal: any) {
+    if (modal) {
+      this.checkAccess();
+    }
+  }
 
   openAccessDeclinedModalEvent: EventEmitter<void> = new EventEmitter();
 
@@ -35,7 +40,6 @@ export class BranchSearchComponent implements OnInit, OnDestroy {
   branchTypes = Object.values(HierarchyLevelEnum);
   statuses = Object.values(StatusEnum);
   requiredRole: string;
-  subscription: Subscription = new Subscription();
 
   get distributorControl() {
     return this.searchFormGroup?.get("distributor");
@@ -80,18 +84,6 @@ export class BranchSearchComponent implements OnInit, OnDestroy {
     } else {
       this.populateForm();
     }
-
-    this.subscription.add(
-      this.translocoService.selectTranslation().pipe(take(1)).subscribe(() => {
-        setTimeout(() => {
-          this.checkAccess();
-        });
-      })
-    );
-  }
-
-  ngOnDestroy() {
-    this.subscription.unsubscribe();
   }
 
   checkAccess() {

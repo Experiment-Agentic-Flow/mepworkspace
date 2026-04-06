@@ -83,17 +83,23 @@ describe('BranchSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    it('should call checkAccess after translation resolves', async () => {
-      jest.useFakeTimers();
-      jest.spyOn(translocoServiceStub, 'selectTranslation').mockReturnValue(of({}));
-
+  describe('ViewChild setter: modalReady', () => {
+    it('should call checkAccess when the modal is initialized', () => {
       const checkAccessSpy = jest.spyOn(component, 'checkAccess');
 
-      await component.ngOnInit();
-      jest.runAllTimers();
+      component.modalReady = { type: 'modal-element' };
 
       expect(checkAccessSpy).toHaveBeenCalled();
+    });
+
+    [ null, undefined ].forEach((modalValue) => {
+      it(`should not call checkAccess if the modal is ${modalValue}`, () => {
+        const checkAccessSpy = jest.spyOn(component, 'checkAccess');
+
+        component.modalReady = modalValue as any;
+
+        expect(checkAccessSpy).not.toHaveBeenCalled();
+      });
     });
   });
 
