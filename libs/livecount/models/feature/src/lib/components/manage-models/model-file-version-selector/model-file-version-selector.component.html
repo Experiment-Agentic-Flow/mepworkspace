@@ -1,0 +1,87 @@
+<div class="add-from-file-tab" *transloco="let t; read: 'modelsFeature'">
+  <div id="tree-view-container">
+    <mep-tree-view-folders
+      [filesOrFolders]="filesOrFolders$ | async"
+      [selectedFileIds]="selectedFileIds"
+      [rootFolderId]="rootFolderId"
+      [showCheckboxes]="true"
+      (onFolderIdActivated)="activateFolder($event)"
+    ></mep-tree-view-folders>
+  </div>
+
+  <div id="file-list-container">
+    <div id="files-table">
+      <label id="all-files-label">{{ t('newModelList.modelName') }}</label>
+
+      @if (projectIsEmpty$ | async) {
+        <div id="file-view-container" *transloco="let tf; read: 'projectFilesFeature'">
+          <mep-infographic-compact
+            imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
+            title="{{ tf('newFileList.projectIsEmpty.title') }}"
+          >
+            {{ tf('newFileList.projectIsEmpty.messageBeforeLink')
+            }}<a [routerLink]="documentManagerRouteLink">{{ tf('newFileList.projectIsEmpty.messageLink') }}</a
+            >{{ tf('newFileList.projectIsEmpty.messageAfterLink') }}
+          </mep-infographic-compact>
+        </div>
+      } @else {
+        <dx-tree-view
+          [items]="treeItems$ | async"
+          itemTemplate="fileVersionTemplate"
+          [selectNodesRecursive]="false"
+          [focusStateEnabled]="false"
+          [selectByClick]="false"
+          [noDataText]="''"
+        >
+          <div *dxTemplate="let node of 'fileVersionTemplate'" class="tree-item-wrapper">
+            @if (node?.nodeType === 'version') {
+              <label class="version-item-label">
+                <input
+                  class="file-item-selector"
+                  type="radio"
+                  name="fileSelectionRadioGroup"
+                  [value]="node?.id"
+                  (change)="onVersionSelected(node?.parentFile, node?.version)"
+                />
+                <span>{{ node?.text }} v{{ node?.version?.revision }}</span>
+              </label>
+            } @else if (node?.nodeType === 'file-leaf') {
+              <label class="file-item-label">
+                <input
+                  class="file-item-selector"
+                  type="radio"
+                  name="fileSelectionRadioGroup"
+                  [id]="node?.id"
+                  [value]="node?.id"
+                  (change)="onModelSelected(node?.file)"
+                />
+                <span class="activeFileName">{{ node?.text }}</span>
+              </label>
+            } @else if (node?.nodeType === 'file-parent') {
+              <span class="activeFileName parent-text">{{ node?.text }}</span>
+            }
+
+            @if (node?.file?.selectionDisabled$ | async; as disabledData) {
+              @if (disabledData?.disabled && disabledData?.disabledReason) {
+                <div>
+                  <i id="warning-icon-{{ node?.id }}" class="modus-icons">alert_outlined</i>
+                  <dx-tooltip
+                    target="#warning-icon-{{ node?.id }}"
+                    showEvent="mouseenter"
+                    hideEvent="mouseleave"
+                    [hideOnOutsideClick]="false"
+                    position="top"
+                  >
+                    <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
+                      <span>{{ disabledData.disabledReason }}</span>
+                    </div>
+                  </dx-tooltip>
+                </div>
+              }
+            }
+          </div>
+        </dx-tree-view>
+      }
+    </div>
+  </div>
+</div>

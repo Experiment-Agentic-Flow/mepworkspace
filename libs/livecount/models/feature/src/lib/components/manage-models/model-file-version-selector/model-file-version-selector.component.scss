@@ -1,0 +1,200 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.add-from-file-tab {
+  height: 100%;
+  display: flex;
+  border: 1px solid $col_neutral_gray_2;
+}
+
+#tree-view-container {
+  width: 300px;
+  padding-left: 4px;
+}
+
+#file-list-container {
+  flex: 1;
+  margin-bottom: -1px;
+}
+
+#files-table {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid $col_neutral_gray_2;
+  height: 100%;
+
+  dx-scroll-view {
+    flex: 1;
+    max-width: 500px;
+  }
+}
+
+#file-view-container {
+  height: 100%;
+  display: flex;
+
+  mep-infographic-compact {
+    margin: auto;
+  }
+}
+
+#all-files-label {
+  font-size: $font-size-14;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: $spacing-05;
+  border-bottom: 1px solid $col_neutral_gray_2;
+  margin: 0;
+  background-color: $col_neutral_gray_light;
+  padding: 14px 16px;
+}
+
+#loading-container {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spin-icon {
+  font-size: 32px;
+  color: $col_neutral_gray_6;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#tree-view-container ::ng-deep .check-icon {
+  display: none;
+}
+
+// Hide DX checkboxes — we use showCheckboxes=true for multiselection mode (avoids
+// DX single-selection state tracking that causes the dark-grey flash on 2nd+ clicks)
+// but we don't want the checkbox UI visible.
+#tree-view-container ::ng-deep .dx-checkbox {
+  display: none;
+}
+
+// Remove background on click/active/focused states — hover background is fine but should
+// not persist after the folder is clicked.
+#tree-view-container ::ng-deep {
+  .dx-treeview-item.dx-state-active,
+  .dx-treeview-item.dx-state-focused,
+  .dx-treeview-node.dx-state-active > .dx-treeview-item,
+  .dx-treeview-node.dx-state-focused > .dx-treeview-item {
+    background-color: transparent !important;
+  }
+}
+
+#file-list-container ::ng-deep dx-tree-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+
+  .dx-treeview-item {
+    border-bottom: 1px solid $col_neutral_gray_2;
+    padding: 14px 16px;
+  }
+
+  // Make the DX content wrapper fill the full row width so the <label> inside
+  // covers all horizontal dead space and clicking anywhere in the row works.
+  .dx-treeview-item-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  // Remove the blank placeholder that DX reserves for the expander on leaf nodes
+  .dx-treeview-node-is-leaf .dx-treeview-expander-icon-stub {
+    display: none;
+  }
+
+  // Remove DX default 15px inline-start padding on child node containers
+  .dx-treeview-node {
+    padding-inline-start: 0 !important;
+  }
+}
+
+.tree-item-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.file-item-selector {
+  accent-color: #217cbb;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+}
+
+.file-item-label {
+  font-size: $font-size-14;
+  display: flex;
+  align-items: center;
+  gap: $spacing-05;
+  margin: -14px -16px;
+  padding: 14px 16px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.version-item-label {
+  font-size: $font-size-14;
+  display: flex;
+  align-items: center;
+  gap: $spacing-05;
+
+  // Indent version-child radio buttons so they start past the parent text
+  .file-item-selector {
+    margin-left: 30px;
+  }
+
+  margin: -14px -16px;
+  padding: 14px 16px 14px 48px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+.activeFileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+  font-size: $font-size-14;
+  line-height: 1.2;
+  min-width: 0;
+  flex: 1;
+}
+
+.parent-text {
+  margin-left: 19px;
+}
+
+.tooltip-wrapper {
+  max-width: 300px;
+  text-align: start;
+
+  span {
+    text-align: start;
+    text-wrap-mode: wrap;
+  }
+}

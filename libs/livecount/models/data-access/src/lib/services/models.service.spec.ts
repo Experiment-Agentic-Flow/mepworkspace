@@ -98,21 +98,22 @@ describe('ModelsService', () => {
       window.fetch = fetchMock;
 
       const fileId = 'file-Id';
+      const versionId = 'version-Id';
       const mockFile = {
         id: fileId,
-        version: '1.0',
+        versionId: versionId,
         thumbnailUrl: ['thumbnail-url'],
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ModelsService = TestBed.inject(ModelsService);
 
-      subject.loadConnectFileThumbnail(fileId);
+      subject.loadConnectFileThumbnail(fileId, versionId);
 
-      const req = httpTestingController.expectOne(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
+      const req = httpTestingController.expectOne(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true&versionId=${versionId}`);
 
       expect(req.request.method).toBe('GET');
-      expect(req.request.url).toEqual(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
+      expect(req.request.url).toEqual(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true&versionId=${versionId}`);
 
       req.flush(mockFile);
 

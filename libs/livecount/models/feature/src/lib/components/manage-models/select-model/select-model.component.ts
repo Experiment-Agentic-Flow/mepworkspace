@@ -1,11 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StateService } from '../../../application-services/state.service';
-import { BehaviorSubject, combineLatest, concat, Observable, of } from 'rxjs';
+import { combineLatest, concat, Observable, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, take } from 'rxjs/operators';
 import {
   ConnectFileOrFolderItem,
-  FILE_TYPE,
   FileOrFolderSelectionDisabledInfo,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -20,22 +19,20 @@ import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { FileProcessingStatus, ProcessedStatusCode } from '@hcworkspace/shared/platform/projects/model';
-import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FileWithVersions } from '@hcworkspace/livecount/models/model';
+import { ModelFileVersionSelectorComponent } from '../model-file-version-selector/model-file-version-selector.component';
 
 @Component({
   selector: 'mep-select-model',
   standalone: true,
   templateUrl: './select-model.component.html',
   styleUrls: ['./select-model.component.scss'],
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    SharedPlatformProjectFilesFeatureModule,
-  ],
+  imports: [CommonModule, TranslocoDirective, ModelFileVersionSelectorComponent],
 })
 export class SelectModelComponent {
   @Input() isAddNewVersion = false;
-  @Input() modelName: string;
+  @Input() modelName!: string;
   @Output() modelSelected = new EventEmitter<{
     allFilesPromises: Promise<{
       blob: Blob;
@@ -48,19 +45,18 @@ export class SelectModelComponent {
     selectedCustomerId: string;
   }>();
 
-  readonly activeFolderId$ = new BehaviorSubject<string>('');
+  readonly isVersioningEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions');
   readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
   selectedEstimateId: string;
   selectedEstimateName: string;
   selectedProjectId: string;
   selectedCustomerId: string;
   rootFolderId: string;
-  fileName: string;
   private readonly modelSelectionDisabledFileTooltip = this.translocoService.translate(
     `${featureScopeName}.modelSelectionDisabledFileTooltip`
   );
 
-  readonly modelsFilesOrFolders$ = combineLatest([
+  readonly modelsFilesOrFolders$: Observable<FileWithVersions[]> = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
   ]).pipe(
@@ -71,7 +67,7 @@ export class SelectModelComponent {
         []
       );
 
-      const rootFolder = <ConnectFileOrFolderItem>{
+      const rootFolder: ConnectFileOrFolderItem = {
         id: selectedProject.rootId,
         name: selectedProject.name,
         parentId: undefined,
@@ -83,22 +79,25 @@ export class SelectModelComponent {
       };
       fileOrFolderItems.push(rootFolder);
 
-      const itemsFilteredByExtension = fileOrFolderItems.reduce((acc, fileOrFolder) => {
+      const itemsWithObservables = fileOrFolderItems.reduce((acc, fileOrFolder) => {
         if (fileOrFolder.type === FOLDER_TYPE) {
-          acc.push(fileOrFolder);
+          acc.push(fileOrFolder as FileWithVersions);
         } else {
           const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
           if (MODEL_3D_ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile)) {
             acc.push({
               ...fileOrFolder,
               selectionDisabled$: this.initializeSelectionDisabledObservable(fileOrFolder),
-            });
+              ...(this.isVersioningEnabled()
+                ? { versionsLoaded$: this.initializeVersionsObservable(fileOrFolder) }
+                : {}),
+            } as FileWithVersions);
           }
         }
         return acc;
-      }, [] as ConnectFileOrFolderItem[]);
+      }, [] as FileWithVersions[]);
 
-      return excludeFilesAndEmptyFoldersAndSortByName(itemsFilteredByExtension);
+      return excludeFilesAndEmptyFoldersAndSortByName(itemsWithObservables) as FileWithVersions[];
     })
   );
 
@@ -107,10 +106,9 @@ export class SelectModelComponent {
     private readonly modelsService: ModelsService,
     private translocoService: TranslocoService,
     private modelsFacade: ModelsFacade,
-    private readonly projectsApi: ProjectsApi
+    private readonly projectsApi: ProjectsApi,
+    private readonly featureFlagsApi: FeatureFlagsApi
   ) {
-    this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
-
     this.stateService.customerId$.pipe(take(1)).subscribe((customerId) => {
       this.selectedCustomerId = customerId;
     });
@@ -127,11 +125,24 @@ export class SelectModelComponent {
     });
   }
 
+  private initializeVersionsObservable(file: ConnectFileOrFolderItem): Observable<FileWithVersions> {
+    return concat(
+      of(file as FileWithVersions), //emits immediately with no versions
+      this.projectsApi.getFileVersions(file.id).pipe(
+        //API call fires, emits the enriched file with versions when ready
+        map((versions) =>
+          versions?.length > 1 ? ({ ...file, versions } as FileWithVersions) : (file as FileWithVersions)
+        ),
+        catchError(() => of(file as FileWithVersions))
+      )
+    ).pipe(shareReplay(1));
+  }
+
   private initializeSelectionDisabledObservable(
     fileOrFolder: ConnectFileOrFolderItem
   ): Observable<FileOrFolderSelectionDisabledInfo> {
     return concat(
-      of({ disabled: true }),
+      of({ disabled: true }), //emits immediately with disabled state
       this.projectsApi.getFileProcessingStatus(fileOrFolder.id, 'trb').pipe(
         catchError(() => of({ fileId: fileOrFolder.id, status: -1 } as FileProcessingStatus)),
         map((fileStatusInfo) => {
@@ -145,9 +156,8 @@ export class SelectModelComponent {
       )
     ).pipe(shareReplay(1));
   }
-  onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {
-    const selectedFile = files.find((file) => file.type === FILE_TYPE);
 
+  onModelVersionSelected({ file: selectedFile }: { file: FileWithVersions; versionId: string }): void {
     if (selectedFile) {
       this.modelsFilesOrFolders$
         .pipe(
@@ -156,7 +166,7 @@ export class SelectModelComponent {
           filter((file): file is ConnectFileOrFolderItem => !!file)
         )
         .subscribe((file) => {
-          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => ({
+          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id, file.versionId).then((blob) => ({
             blob,
             fileName: file.name,
             connectFileId: file.id,
@@ -170,7 +180,9 @@ export class SelectModelComponent {
     }
   }
 
-  private emitModelSelection(allFilesPromises: Promise<{ blob: Blob; fileName: string; connectFileId: string; versionId: string }>[]) {
+  private emitModelSelection(
+    allFilesPromises: Promise<{ blob: Blob; fileName: string; connectFileId: string; versionId: string }>[]
+  ) {
     this.modelSelected.emit({
       allFilesPromises,
       selectedCustomerId: this.selectedCustomerId,

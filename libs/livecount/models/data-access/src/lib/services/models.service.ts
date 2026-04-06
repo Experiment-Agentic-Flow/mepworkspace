@@ -81,11 +81,11 @@ export class ModelsService {
     );
   }
 
-  loadConnectFileThumbnail(fileId: string): Promise<Blob> {
+  loadConnectFileThumbnail(fileId: string, versionId: string): Promise<Blob> {
+    const url = `${this.models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true&versionId=${versionId}`;
+
     return this.httpClient
-      .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
-        `${this.models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`
-      )
+      .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(url)
       .pipe(
         switchMap((file) => {
           return fetch(file.thumbnailUrl[0]).then((response) => response.blob());

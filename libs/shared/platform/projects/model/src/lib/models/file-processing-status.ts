@@ -24,14 +24,22 @@ export const ProcessedStatusCode = 100
  * Represents a single version of a file in Trimble Connect.
  * Based on the FileEntry response from GET /files/{fileId}/versions
  * https://app.swaggerhub.com/apis/Trimble-Connect/tcps-int/2.0#/Files/GetversionsofaFile
+ * Fetch thumbnail separately via GET /files/{fileId}?versionId=...&include=thumbnailUrl
  */
 export interface ConnectFileVersion {
   /** The file id (same for all versions of the same file) */
   id: string;
   /** The unique identifier for this specific version */
   versionId: string;
+  /** The file name for this version */
+  name: string;
   /** The revision number (1-based, most recent first in API response) */
   revision?: number;
-  /** The file name */
-  name: string;
-}
+  /** The revision identifier */
+  revisionId?: string;
+  /** The parent folder id */
+  parentId?: string;
+  /** The parent type (e.g. 'FOLDER') */
+  parentType?: string;
+
+} 

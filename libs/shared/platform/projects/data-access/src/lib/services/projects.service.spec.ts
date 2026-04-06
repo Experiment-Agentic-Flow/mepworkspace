@@ -346,4 +346,30 @@ describe('ProjectsService', () => {
       expect(request.request.url).toEqual(expectedURI);
     });
   });
+
+  describe('getFileVersions', () => {
+    it('should return the versions for the specified file', () => {
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const expectedFileId = 'fileId123';
+      const expectedURI = `http://projects.service/files/${expectedFileId}/versions`;
+      const expectedVersions = [
+        { id: expectedFileId, versionId: 'v1', name: 'file.ifc', revision: 1 },
+        { id: expectedFileId, versionId: 'v2', name: 'file.ifc', revision: 2 },
+      ];
+
+      const results = [];
+      subject.getFileVersions(expectedFileId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(expectedURI);
+      request.flush(expectedVersions);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedVersions);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(expectedURI);
+    });
+  });
 });
