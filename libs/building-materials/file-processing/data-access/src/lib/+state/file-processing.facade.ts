@@ -6,6 +6,7 @@ import { take } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
 import { FileMetadata } from '@hcworkspace/building-materials/file-processing/model';
+import { MappingStatusCounts } from '@hcworkspace/building-materials/file-processing/model';
 
 @Injectable()
 export class FileProcessingFacade {
@@ -24,6 +25,7 @@ export class FileProcessingFacade {
   targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
   suggestedTargetFields$ = this.store.pipe(select(FileProcessingSelectors.selectSuggestedTargetFields));
   fileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectFileMapping));
+  mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -69,5 +71,9 @@ export class FileProcessingFacade {
 
   getFileMapping(fileId: string): void {
     this.store.dispatch(FileProcessingActions.getFileMapping({ fileId }));
+  }
+
+  updateMappingStatusCounts(counts: MappingStatusCounts): void {
+    this.store.dispatch(FileProcessingActions.updateMappingStatusCounts({ counts }));
   }
 }

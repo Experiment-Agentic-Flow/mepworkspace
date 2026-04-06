@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, linkedSignal, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, linkedSignal, OnInit } from '@angular/core';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
   IGNORE_TARGET_FIELD,
@@ -35,6 +35,19 @@ export class MappingStepComponent implements OnInit {
     ...(this.suggestedTargetFields().length > 0 ? [{ key: 'Suggested', items: this.suggestedTargetFields() }] : []),
     { key: '', items: this.defaultTargetFields() },
   ]);
+
+  readonly statusCounts = computed(() => {
+    const rows = this.mappingRows();
+    return {
+      mapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Mapped).length,
+      unmapped: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Unmapped).length,
+      ignored: rows.filter((r) => this.getStatus(r) === MappingStepStatus.Ignored).length,
+    };
+  });
+
+  constructor() {
+    effect(() => this.fileProcessingFacade.updateMappingStatusCounts(this.statusCounts()));
+  }
 
   ngOnInit(): void {
     this.fileProcessingFacade.getTargetFields();
