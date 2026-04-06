@@ -9,6 +9,7 @@
   box-shadow: $box-shadow;
   display: inline-flex;
   align-items: center;
+  width: 528px;
 }
 
 .search-text-section {
@@ -17,17 +18,19 @@
 }
 
 .search-text-navigation-section {
-  gap: 2px;
+  margin-left: 8px;
+  margin-right: 8px;
 }
 
 .search-input-wrapper {
   position: relative;
   display: inline-flex;
   align-items: center;
+  margin-left: 8px;
 }
 
 .search-text-input {
-  width: 200px;
+  width: 344px;
   height: 32px;
   padding: 4px 32px 4px 32px;
   border: 1px solid $col_neutral_gray_2;
@@ -49,6 +52,7 @@
 .search-text-icon {
   position: absolute;
   left: 10px;
+  bottom: 7px;
   pointer-events: none;
 }
 
@@ -108,6 +112,8 @@
     justify-content: center;
     width: 20px;
     height: 20px;
+    margin-left: 8px;
+    margin-right: 8px;
   }
 }
 
@@ -125,6 +131,7 @@
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
+  margin-left: 7px;
 
   &::before {
     font-size: 24px;
