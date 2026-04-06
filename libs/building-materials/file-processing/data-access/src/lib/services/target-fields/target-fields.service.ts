@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { TargetField } from '@hcworkspace/building-materials/file-processing/model';
+import { SuggestedTargetField, TargetField } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 import { Observable, of } from 'rxjs';
 
@@ -16,9 +16,11 @@ export class TargetFieldsService {
     return this.httpClient.get<TargetField[]>(`${this.baseUri}/TargetFields`);
   }
 
-  getSuggestedTargetFields(): Observable<TargetField[]> {
+  getSuggestedTargetFields(): Observable<SuggestedTargetField[]> {
     //mocked until the API is ready, currently returns the same target fields as getTargetFields
-    return of([]);
-    return this.httpClient.get<TargetField[]>(`${this.baseUri}/TargetFields`);
+    return of([
+      { name: 'ProductName', confidence: 0.95 },
+      { name: 'Manufacturer', confidence: 0.87 },
+    ]);
   }
 }
