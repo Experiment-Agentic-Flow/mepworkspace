@@ -56,13 +56,13 @@ describe('SelectPublicationTypeComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.publicationTypes);
+    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.publicationType);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.select-publication-type-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.publicationTypes);
+    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.publicationType);
   });
 
   it('should request publication types on init', () => {

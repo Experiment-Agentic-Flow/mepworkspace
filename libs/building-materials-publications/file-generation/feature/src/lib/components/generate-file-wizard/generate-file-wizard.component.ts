@@ -65,8 +65,8 @@ export class GenerateFileWizardComponent {
     return this.generateFileWizardService.isGenerateButtonDisabled();
   }
 
-  handlePublicationTypeSelected(publicationTypes: PublicationType[]): void {
-    this.generateFileWizardService.updatePublicationTypes(publicationTypes);
+  handlePublicationTypeSelected(publicationType: PublicationType): void {
+    this.generateFileWizardService.updatePublicationType(publicationType);
   }
 
   handleManufacturerSelected(manufacturer: Manufacturer): void {
