@@ -44,8 +44,6 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
       this.setupBreadcrumbs();
       this.stateService.userProfile$.subscribe((userProfile: UserProfile) => {
         const isInternalDeveloper = userProfile?.userRoleTypes?.includes(UserRoleTypeEnum.InternalCompanyDeveloper);
-        console.log('DevMode:', this.devMode);
-        console.log('IsInternalDeveloper:', isInternalDeveloper);
         if (this.devMode && !isInternalDeveloper) {
           localStorage.setItem('isNotInternalDeveloper', JSON.stringify(true));
           this.router.navigate(['/', AdminAssistPortalRoutes.BranchSearch]);

@@ -19,7 +19,7 @@ import { PhoneCellTemplateComponent } from './components/branch-search-grid/temp
 import { UserNameCellTemplateComponent } from './components/branch-search-grid/templates/user-name-cell-template.component';
 import { EmailAddressCellTemplateComponent } from './components/branch-search-grid/templates/email-address-cell-template.component';
 import { NewIntegrationModal } from './components/new-integration-modal/new-integration.modal';
-import { UserRoleTypeDisplayPipe } from 'libs/admin-assist-portal/shared/feature/src/lib/pipes/user-role-type-display.pipe';
+import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
 
 export const branchSearchFeatureRoutes: Routes = [
   {
