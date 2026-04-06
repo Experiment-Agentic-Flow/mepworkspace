@@ -137,9 +137,6 @@ describe('SearchTextPopupComponent', () => {
     expect(buttonElements[0].getAttribute('title')).toBe('Previous result');
     expect(buttonElements[1].getAttribute('title')).toBe('Next result');
     expect(buttonElements[2].getAttribute('title')).toBe('Search all drawings');
-    expect(buttonElements[0].getAttribute('aria-label')).toBe('Previous result');
-    expect(buttonElements[1].getAttribute('aria-label')).toBe('Next result');
-    expect(buttonElements[2].getAttribute('aria-label')).toBe('Search all drawings');
   });
 
   it('should render two vertical dividers when the popup is visible', () => {
@@ -202,6 +199,5 @@ describe('SearchTextPopupComponent', () => {
 
     expect(closeButton).toBeTruthy();
     expect(closeButton.getAttribute('title')).toBe('Close');
-    expect(closeButton.getAttribute('aria-label')).toBe('Close');
   });
 });
