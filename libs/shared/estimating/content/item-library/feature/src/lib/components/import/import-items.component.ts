@@ -17,6 +17,7 @@ import {
 import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-import-items',
@@ -26,7 +27,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Input() isCsvImportSelected: boolean;
+  @Input() importOptionSelected: ImportOption;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
