@@ -7,6 +7,108 @@
   white-space: nowrap;
   border-radius: 8px;
   box-shadow: $box-shadow;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-text-section {
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-text-navigation-section {
+  gap: 2px;
+}
+
+.search-input-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-text-input {
+  width: 200px;
+  height: 32px;
+  padding: 4px 32px 4px 32px;
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 4px;
+  outline: none;
+  font-size: 14px;
+  color: $col_neutral_gray_8;
+  background: $col_neutral_white;
+
+  &::placeholder {
+    color: $col_neutral_gray_4;
+  }
+
+  &:focus {
+    border: 2px solid $col_blue_light;
+  }
+}
+
+.search-text-icon {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+}
+
+#btnClear.ticons-clear {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+
+  &::before {
+    font-size: 16px;
+    line-height: 16px;
+  }
+}
+
+.search-text-divider {
+  width: 1px;
+  height: 24px;
+  background: $col_neutral_gray_2;
+  margin: 0 2px;
+}
+
+.search-text-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  outline: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+
+  .search-text-nav-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  &:hover:not(:disabled) {
+    background: $col_neutral_gray_0;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.3;
+  }
+}
+
+.search-all-drawings-btn {
+  .search-all-drawings-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .search-text-close-btn {
@@ -21,6 +123,13 @@
   background: transparent;
   color: $col_neutral_gray_8;
   cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+
+  &::before {
+    font-size: 24px;
+    line-height: 24px;
+  }
 
   &:hover {
     background: $col_neutral_gray_0;
