@@ -56,4 +56,40 @@ export class FileGenerationEffects {
       )
     )
   );
+
+  loadFormats$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadFormats),
+      switchMap(() =>
+        this.fileGenerationService.getFormats().pipe(
+          map((formats) => FileGenerationActions.loadFormatsSuccess({ formats })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadFormatsFailure({
+                error: error?.message ?? 'Failed to load formats',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  loadFieldSets$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadFieldSets),
+      switchMap(() =>
+        this.fileGenerationService.getFieldSets().pipe(
+          map((fieldSets) => FileGenerationActions.loadFieldSetsSuccess({ fieldSets })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadFieldSetsFailure({
+                error: error?.message ?? 'Failed to load field sets',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
 }
