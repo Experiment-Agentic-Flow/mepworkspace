@@ -33,13 +33,13 @@ export class GenerateFileWizardService {
     return this._wizardModel.asReadonly();
   }
 
-  updatePublicationTypes(publicationTypes: PublicationType[]): void {
+  updatePublicationType(publicationType: PublicationType): void {
     this._wizardModel.update((model) => ({
       ...model,
-      publicationTypes,
+      publicationType: publicationType,
       exportParameters: {
         ...model.exportParameters,
-        publicationType: publicationTypes.map((type) => type.shortName).join(' + '),
+        publicationType: publicationType.shortName,
       },
     }));
   }
@@ -155,7 +155,7 @@ export class GenerateFileWizardService {
 
   private createInitialWizardModel(): GenerateFileWizardModel {
     return {
-      publicationTypes: null,
+      publicationType: null,
       manufacturer: null,
       exportParameters: null,
     };
