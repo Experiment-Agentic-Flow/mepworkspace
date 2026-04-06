@@ -17,7 +17,7 @@ import { BranchSearchGridComponent } from '../components/branch-search-grid/bran
 import { Router } from '@angular/router';
 import { Subscription, take } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
-import { UserRoleTypeDisplayPipe } from '../../../../../shared/feature/src/lib/pipes/user-role-type-display.pipe';
+import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
 
 @Component({
   selector: 'mep-branch-search',
