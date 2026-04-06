@@ -156,7 +156,7 @@ export class BidBreakdownGridComponent implements OnInit {
   onSaveViewChanges(): void {
     const selectedView = this.gridViewsApi.selectedView();
     if (selectedView && !selectedView.isDefaultView && this.currentGridState() != null) {
-      this.gridViewsApi.updateMepGridView(selectedView.id, 'Value', {
+      this.gridViewsApi.updateGridView(selectedView.id, 'Value', {
         gridConfig: this.currentGridState(),
         inactiveColumnsInfo: selectedView.inactiveColumnsInfo ?? [],
       });
@@ -184,7 +184,7 @@ export class BidBreakdownGridComponent implements OnInit {
       )
       .subscribe((exists) => {
         if (exists) {
-          this.gridViewsApi.getAllMepGridViews();
+          this.gridViewsApi.getAllGridViews();
         } else {
           this.gridViewsApi.setSelectedView(defaultView);
         }

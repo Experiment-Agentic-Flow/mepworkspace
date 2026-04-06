@@ -60,7 +60,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.currentView = selectedView;
       });
 
-    this.gridViewsFacade.deleteMepGridViewSuccessEvent$
+    this.gridViewsFacade.deleteGridViewSuccessEvent$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((deletedView) => !!deletedView)
@@ -74,7 +74,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.toastService.success(message);
       });
 
-    this.gridViewsFacade.saveMepGridViewSuccessEvent$
+    this.gridViewsFacade.saveGridViewSuccessEvent$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((view) => !view.isDefaultView)
@@ -150,7 +150,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
     confirmDialog.afterClosed$.subscribe((confirmed) => {
       if (confirmed) {
-        this.gridViewsFacade.deleteMepGridView(this.currentView.id);
+        this.gridViewsFacade.deleteGridView(this.currentView.id);
       }
     });
   }

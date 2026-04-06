@@ -405,7 +405,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   saveCurrentGridState() {
-    this.gridViewsApi.updateMepGridView(this.selectedView.id, 'Value', {
+    this.gridViewsApi.updateGridView(this.selectedView.id, 'Value', {
       gridConfig: this.currentGridStateInfo,
       inactiveColumnsInfo: this.inactiveColumnsList?.map((col) => col.id),
     });
@@ -717,7 +717,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe((exists) => {
         if (exists) {
-          this.gridViewsApi.getAllMepGridViews();
+          this.gridViewsApi.getAllGridViews();
         } else {
           this.gridViewsApi.setSelectedView(this.allActivePropertiesView);
         }

@@ -17,7 +17,7 @@ describe('CreateViewComponent', () => {
   const gridViewsFacadeStub = MockService(GridViewsFacade, {
     views$: EMPTY,
     showCreateViewDialog: () => {},
-    saveMepGridView: () => {},
+    saveGridView: () => {},
     setGridEdited: () => {},
   });
 
@@ -82,7 +82,7 @@ describe('CreateViewComponent', () => {
   });
 
   it('should save view when save button is clicked', () => {
-    const saveMepGridViewSpy = jest.spyOn(gridViewsFacadeStub, 'saveMepGridView');
+    const saveGridViewSpy = jest.spyOn(gridViewsFacadeStub, 'saveGridView');
     const showCreateViewDialogSpy = jest.spyOn(gridViewsFacadeStub, 'showCreateViewDialog');
     const setGridEditedSpy = jest.spyOn(gridViewsFacadeStub, 'setGridEdited');
 
@@ -97,13 +97,13 @@ describe('CreateViewComponent', () => {
     const expectedView = { id: null, name: 'test', gridConfig: {}, inactiveColumnsInfo: undefined };
 
     component.onSaveView();
-    expect(saveMepGridViewSpy).toHaveBeenCalledWith(expectedView);
+    expect(saveGridViewSpy).toHaveBeenCalledWith(expectedView);
     expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
 
   it('should not save view when form is invalid', () => {
-    const saveMepGridViewSpy = jest.spyOn(gridViewsFacadeStub, 'saveMepGridView');
+    const saveGridViewSpy = jest.spyOn(gridViewsFacadeStub, 'saveGridView');
     const showCreateViewDialogSpy = jest.spyOn(gridViewsFacadeStub, 'showCreateViewDialog');
     const setGridEditedSpy = jest.spyOn(gridViewsFacadeStub, 'setGridEdited');
 
@@ -116,7 +116,7 @@ describe('CreateViewComponent', () => {
     expect(component.createViewForm.invalid).toBeTruthy();
 
     component.onSaveView();
-    expect(saveMepGridViewSpy).not.toHaveBeenCalled();
+    expect(saveGridViewSpy).not.toHaveBeenCalled();
     expect(showCreateViewDialogSpy).not.toHaveBeenCalled();
     expect(setGridEditedSpy).not.toHaveBeenCalled();
   });

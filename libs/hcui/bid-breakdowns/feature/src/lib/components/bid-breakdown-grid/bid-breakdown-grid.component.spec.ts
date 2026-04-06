@@ -132,9 +132,9 @@ describe('BidBreakdownGridComponent', () => {
       isGridViewUpdated: isGridViewUpdatedSignal,
       selectedView$: appSettingsGroupExists$.asObservable(),
       selectedView: selectedViewSignal,
-      getAllMepGridViews: jest.fn(),
-      saveMepGridView: jest.fn(),
-      updateMepGridView: jest.fn(),
+      getAllGridViews: jest.fn(),
+      saveGridView: jest.fn(),
+      updateGridView: jest.fn(),
       setSelectedView: jest.fn((view: View) => selectedViewSignal.set(view)),
       checkApplicationSettingsGroupExists: jest.fn(),
       setIsGridUpdated: jest.fn((isUpdated: boolean) => isGridViewUpdatedSignal.set(isUpdated)),
@@ -226,21 +226,21 @@ describe('BidBreakdownGridComponent', () => {
 
       expect(mockGridViewsApi.setDefaultView).toHaveBeenCalledWith(mockGridConfig.getDefaultView());
       expect(mockGridViewsApi.checkApplicationSettingsGroupExists).toHaveBeenCalled();
-      expect(mockGridViewsApi.getAllMepGridViews).toHaveBeenCalled();
+      expect(mockGridViewsApi.getAllGridViews).toHaveBeenCalled();
     });
 
     it('should call setSelectedView with default view when group does not exist', () => {
       appSettingsGroupExists$.next(false);
 
       expect(mockGridViewsApi.setSelectedView).toHaveBeenCalledWith(mockGridConfig.getDefaultView());
-      expect(mockGridViewsApi.getAllMepGridViews).not.toHaveBeenCalled();
+      expect(mockGridViewsApi.getAllGridViews).not.toHaveBeenCalled();
     });
 
     it('should only react once to isApplicationSettingsGroupExists$ (take(1))', () => {
       appSettingsGroupExists$.next(true);
       appSettingsGroupExists$.next(true);
 
-      expect(mockGridViewsApi.getAllMepGridViews).toHaveBeenCalledTimes(1);
+      expect(mockGridViewsApi.getAllGridViews).toHaveBeenCalledTimes(1);
     });
 
     it('should set gridEdited to true when columns option changes and not applying a view', () => {
@@ -320,7 +320,7 @@ describe('BidBreakdownGridComponent', () => {
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateMepGridView).toHaveBeenCalledWith('view-1', 'Value', {
+      expect(mockGridViewsApi.updateGridView).toHaveBeenCalledWith('view-1', 'Value', {
         gridConfig: { columns: ['description'] },
         inactiveColumnsInfo: ['total'],
       });
@@ -337,7 +337,7 @@ describe('BidBreakdownGridComponent', () => {
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateMepGridView).toHaveBeenCalledWith('view-no-inactive', 'Value', {
+      expect(mockGridViewsApi.updateGridView).toHaveBeenCalledWith('view-no-inactive', 'Value', {
         gridConfig: { columns: ['description'] },
         inactiveColumnsInfo: [],
       });
@@ -354,7 +354,7 @@ describe('BidBreakdownGridComponent', () => {
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateMepGridView).not.toHaveBeenCalled();
+      expect(mockGridViewsApi.updateGridView).not.toHaveBeenCalled();
     });
 
     it('should not save view changes when currentGridState is null', () => {
@@ -368,7 +368,7 @@ describe('BidBreakdownGridComponent', () => {
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateMepGridView).not.toHaveBeenCalled();
+      expect(mockGridViewsApi.updateGridView).not.toHaveBeenCalled();
     });
 
     it('should not save view changes when no view is selected', () => {
@@ -377,7 +377,7 @@ describe('BidBreakdownGridComponent', () => {
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateMepGridView).not.toHaveBeenCalled();
+      expect(mockGridViewsApi.updateGridView).not.toHaveBeenCalled();
     });
 
     it('should discard view changes by applying the selected view state to the grid', () => {

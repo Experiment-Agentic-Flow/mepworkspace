@@ -199,8 +199,8 @@ describe(TakeoffItemGridComponent.name, () => {
     mepGridViewsApiService = {
       setDefaultView: jest.fn(),
       setSelectedView: jest.fn(),
-      updateMepGridView: jest.fn(),
-      getAllMepGridViews: jest.fn(),
+      updateGridView: jest.fn(),
+      getAllGridViews: jest.fn(),
       isApplicationSettingsGroupExists$: new Subject<boolean>(),
       selectedView$: new Subject<View>(),
       isGridViewUpdated$: new Subject<boolean>(),
@@ -1086,7 +1086,7 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should get Application Settings Group if exists', () => {
           (mepGridViewsApiService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(true);
 
-          expect(mepGridViewsApiService.getAllMepGridViews).toHaveBeenCalled();
+          expect(mepGridViewsApiService.getAllGridViews).toHaveBeenCalled();
         });
 
         it('should set default view as selected view if there are NO application settings available', () => {
@@ -1271,7 +1271,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           component.saveCurrentGridState();
 
-          expect(mepGridViewsApiService.updateMepGridView).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
+          expect(mepGridViewsApiService.updateGridView).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
             gridConfig: { columns: [] },
             inactiveColumnsInfo: ['origin'],
           });

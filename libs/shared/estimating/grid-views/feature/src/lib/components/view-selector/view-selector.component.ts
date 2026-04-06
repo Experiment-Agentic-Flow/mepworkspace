@@ -3,7 +3,7 @@ import { AsyncPipe } from '@angular/common';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { View, ViewGroup } from '@hcworkspace/shared/estimating/grid-views/model';
 import { TranslocoModule, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Signal } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -27,8 +27,8 @@ import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 })
 export class ViewSelectorComponent implements OnInit, OnDestroy {
   viewGroups: ViewGroup[] = [];
-  selectedView: View;
-  isGridEdited: Signal<boolean>;
+  selectedView: View | undefined = undefined;
+  isGridEdited!: Signal<boolean>;
   private unsubscribe$ = new Subject<void>();
   @Input() disabled = false;
 
@@ -38,20 +38,21 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.gridViewsFacade.views$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((views) => views.length > 0)
-      )
-      .subscribe((views) => {
+    combineLatest([
+      this.gridViewsFacade.views$.pipe(filter((views) => views.length > 0)),
+      this.translocoService.selectTranslate('viewSelector.systemViews', {}, featureScopeName),
+      this.translocoService.selectTranslate('viewSelector.myViews', {}, featureScopeName),
+    ])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([views, systemViewsLabel, myViewsLabel]) => {
         this.viewGroups = [
           {
-            headerName: this.translocoService.translate('viewSelector.systemViews', {}, featureScopeName),
+            headerName: systemViewsLabel,
             childItems: views.filter((view) => view.isDefaultView),
             expanded: true,
           },
           {
-            headerName: this.translocoService.translate('viewSelector.myViews', {}, featureScopeName),
+            headerName: myViewsLabel,
             childItems: views.filter((view) => !view.isDefaultView).sort((a, b) => a.name.localeCompare(b.name)),
             expanded: true,
           },

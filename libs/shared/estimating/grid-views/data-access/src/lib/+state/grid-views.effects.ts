@@ -34,20 +34,25 @@ export class GridViewsEffects {
     private readonly store: Store,
     @Inject(GRID_VIEWS_CONFIG) private readonly config: GridViewsConfig
   ) {
+    if (config.saveScope !== GRID_VIEWS_SAVE_SCOPE.USER && !estimateApi) {
+      throw new Error(
+        `GridViewsEffects: 'EstimatesApi' must be provided when saveScope is '${config.saveScope}'.` 
+      );
+    }
     this.viewSettingsGroupKey$ = this.buildViewSettingsGroupKey();
   }
 
-  getAllMepGridViews$ = createEffect(() =>
+  getAllGridViews$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GridViewsActions.getAllMepGridViews),
+      ofType(GridViewsActions.getAllGridViews),
       switchMap(() =>
         this.viewSettingsGroupKey$.pipe(
           take(1),
           switchMap((groupKey) =>
             this.applicationSettingsGroupService.getAllApplicationSettingsGroups(groupKey).pipe(
               map((data) => data.map((group) => this.settingsGroupToView(group)).filter((view) => !view.isDefaultView)),
-              switchMap((views) => of(GridViewsActions.getAllMepGridViewsSuccess({ views }))),
-              catchError((error) => of(GridViewsActions.getAllMepGridViewsFailure({ error })))
+              switchMap((views) => of(GridViewsActions.getAllGridViewsSuccess({ views }))),
+              catchError((error) => of(GridViewsActions.getAllGridViewsFailure({ error })))
             )
           )
         )
@@ -57,7 +62,7 @@ export class GridViewsEffects {
 
   setSelectedView$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GridViewsActions.getAllMepGridViewsSuccess),
+      ofType(GridViewsActions.getAllGridViewsSuccess),
       switchMap((action) =>
         this.store.select(GridViewsSelectors.getDefaultView).pipe(
           take(1),
@@ -72,9 +77,9 @@ export class GridViewsEffects {
     )
   );
 
-  saveMepGridView$ = createEffect(() =>
+  saveGridView$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GridViewsActions.saveMepGridView),
+      ofType(GridViewsActions.saveGridView),
       filter((action) => !action.view?.isDefaultView),
       switchMap((action) =>
         this.viewSettingsGroupKey$.pipe(
@@ -84,9 +89,9 @@ export class GridViewsEffects {
               .saveApplicationSettingsGroup(groupKey, this.viewToSettingsGroup(action.view))
               .pipe(
                 switchMap((data: any) =>
-                  of(GridViewsActions.saveMepGridViewSuccess({ view: this.settingsGroupToView(data) }))
+                  of(GridViewsActions.saveGridViewSuccess({ view: this.settingsGroupToView(data) }))
                 ),
-                catchError((error) => of(GridViewsActions.saveMepGridViewFailure({ error })))
+                catchError((error) => of(GridViewsActions.saveGridViewFailure({ error })))
               )
           )
         )
@@ -94,18 +99,18 @@ export class GridViewsEffects {
     )
   );
 
-  getMepGridViewById$ = createEffect(() =>
+  getGridViewById$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GridViewsActions.getMepGridViewById),
+      ofType(GridViewsActions.getGridViewById),
       switchMap((action) =>
         this.viewSettingsGroupKey$.pipe(
           take(1),
           switchMap((groupKey) =>
             this.applicationSettingsGroupService.getApplicationSettingById(groupKey, action.id).pipe(
               switchMap((data) =>
-                of(GridViewsActions.getMepGridViewByIdSuccess({ view: this.settingsGroupToView(data) }))
+                of(GridViewsActions.getGridViewByIdSuccess({ view: this.settingsGroupToView(data) }))
               ),
-              catchError((error) => of(GridViewsActions.getMepGridViewByIdFailure({ error })))
+              catchError((error) => of(GridViewsActions.getGridViewByIdFailure({ error })))
             )
           )
         )
@@ -113,9 +118,9 @@ export class GridViewsEffects {
     )
   );
 
-  updateMepGridView$ = createEffect(() =>
+  updateGridView$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GridViewsActions.updateMepGridView),
+      ofType(GridViewsActions.updateGridView),
       switchMap((action) =>
         this.viewSettingsGroupKey$.pipe(
           take(1),
@@ -124,9 +129,9 @@ export class GridViewsEffects {
               .updateApplicationSettingById(groupKey, action.id, action.propertyPath, action.value)
               .pipe(
                 switchMap((data) =>
-                  of(GridViewsActions.updateMepGridViewSuccess({ view: this.settingsGroupToView(data) }))
+                  of(GridViewsActions.updateGridViewSuccess({ view: this.settingsGroupToView(data) }))
                 ),
-                catchError((error) => of(GridViewsActions.updateMepGridViewFailure({ error })))
+                catchError((error) => of(GridViewsActions.updateGridViewFailure({ error })))
               )
           )
         )
@@ -134,17 +139,17 @@ export class GridViewsEffects {
     )
   );
 
-  deleteMepGridView$ = createEffect(() =>
+  deleteGridView$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GridViewsActions.deleteMepGridView),
+      ofType(GridViewsActions.deleteGridView),
       switchMap((action) =>
         this.viewSettingsGroupKey$.pipe(
           take(1),
           switchMap((groupKey) =>
             this.applicationSettingsGroupService.deleteApplicationSettingById(groupKey, action.id).pipe(
               withLatestFrom(this.store.select(GridViewsSelectors.getViewById(action.id))),
-              switchMap(([_, deletedView]) => of(GridViewsActions.deleteMepGridViewSuccess({ deletedView }))),
-              catchError((error) => of(GridViewsActions.deleteMepGridViewFailure({ error })))
+              switchMap(([_, deletedView]) => of(GridViewsActions.deleteGridViewSuccess({ deletedView }))),
+              catchError((error) => of(GridViewsActions.deleteGridViewFailure({ error })))
             )
           )
         )

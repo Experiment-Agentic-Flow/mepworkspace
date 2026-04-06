@@ -31,8 +31,8 @@ describe('ViewOptionsComponent', () => {
     gridViewsFacade = MockService(GridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
-      saveMepGridViewSuccessEvent$: EMPTY,
-      deleteMepGridViewSuccessEvent$: EMPTY,
+      saveGridViewSuccessEvent$: EMPTY,
+      deleteGridViewSuccessEvent$: EMPTY,
       setGridEdited: (isEdited: boolean) => isGridEditedSignal.set(isEdited),
       isGridEdited: isGridEditedSignal,
     });
@@ -137,7 +137,7 @@ describe('ViewOptionsComponent', () => {
 
   it('deletedView$ should remove edited tag from views selector and display success toast message', () => {
     const deletedView = { id: 'view-id', name: 'view-name' };
-    gridViewsFacade.deleteMepGridViewSuccessEvent$ = of(deletedView);
+    gridViewsFacade.deleteGridViewSuccessEvent$ = of(deletedView);
 
     createComponent();
 
@@ -152,13 +152,13 @@ describe('ViewOptionsComponent', () => {
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
     component.onItemClick({ itemData: { id: component.optionsIds.deleteView } });
 
-    expect(gridViewsFacade.deleteMepGridView).toHaveBeenCalledWith(component.currentView.id);
+    expect(gridViewsFacade.deleteGridView).toHaveBeenCalledWith(component.currentView.id);
   });
 
   describe('Save view event', () => {
     it('should show toast message when view is saved', () => {
       const view = { name: 'User View' } as View;
-      gridViewsFacade.saveMepGridViewSuccessEvent$ = of(view);
+      gridViewsFacade.saveGridViewSuccessEvent$ = of(view);
 
       createComponent();
 
@@ -167,7 +167,7 @@ describe('ViewOptionsComponent', () => {
 
     it('should NOT show toast message when the default view is saved', () => {
       const view = { name: 'User View', isDefaultView: true } as View;
-      gridViewsFacade.saveMepGridViewSuccessEvent$ = of(view);
+      gridViewsFacade.saveGridViewSuccessEvent$ = of(view);
 
       createComponent();
 

@@ -5,13 +5,14 @@ import { ViewSelectorComponent } from './view-selector.component';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ViewSelectorComponent', () => {
   let component: ViewSelectorComponent;
   let fixture: ComponentFixture<ViewSelectorComponent>;
   let gridViewsFacade: GridViewsFacade;
+  let translocoService: TranslocoService;
   let isGridEditedSignal: WritableSignal<boolean>;
 
   beforeEach(async () => {
@@ -41,6 +42,11 @@ describe('ViewSelectorComponent', () => {
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
+
+    translocoService = TestBed.inject(TranslocoService);
+    jest.spyOn(translocoService, 'selectTranslate').mockImplementation((key: string, _params, scope: string) =>
+      of(`${scope}.${key}`)
+    );
   });
 
   function createComponent() {
