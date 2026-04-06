@@ -509,6 +509,15 @@ export class ObjectEventsProcessor {
         break;
       }
     }
+
+    switch ((fabricObject as any).groupType) {
+      case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.polygon: {
+        this.calculate.setAndRenderPolygonArea(fabricObject);
+        this.calculate.setAndRenderPolygonPerimeter(fabricObject);
+        break;
+      }
+    }
   }
 
   onMouseDown(e) {
