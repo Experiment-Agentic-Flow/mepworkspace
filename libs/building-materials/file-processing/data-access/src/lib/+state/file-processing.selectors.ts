@@ -71,3 +71,8 @@ export const selectFileMapping = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.fileMapping
 );
+
+export const selectMappingStatusCounts = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.mappingStatusCounts
+);

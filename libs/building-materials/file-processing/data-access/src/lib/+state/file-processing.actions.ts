@@ -9,6 +9,7 @@ import {
   TargetField,
   FileMappingResponse,
   SuggestedTargetField,
+  MappingStatusCounts,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -106,4 +107,9 @@ export const getFileMappingSuccess = createAction(
 export const getFileMappingFailure = createAction(
   '[FileProcessing Mapping Step Page] Get File Mapping Failure',
   props<{ error: string }>()
+);
+
+export const updateMappingStatusCounts = createAction(
+  '[FileProcessing Mapping Step Page] Update Mapping Status Counts',
+  props<{ counts: MappingStatusCounts }>()
 );
