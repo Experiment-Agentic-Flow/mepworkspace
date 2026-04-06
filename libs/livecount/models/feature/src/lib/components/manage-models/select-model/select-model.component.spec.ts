@@ -1,4 +1,4 @@
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import {
@@ -8,20 +8,22 @@ import {
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { FileProcessingStatus, ProcessedStatusCode, Project } from '@hcworkspace/shared/platform/projects/model';
+import { ConnectFileVersion, FileProcessingStatus, ProcessedStatusCode, Project } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockModule, MockService } from 'ng-mocks';
-import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
-import { combineLatest, EMPTY, of } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
+import { combineLatest, EMPTY, lastValueFrom, of, throwError } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../../application-services/state.service';
+import { ModelFileVersionSelectorComponent } from '../model-file-version-selector/model-file-version-selector.component';
 import { SelectModelComponent } from './select-model.component';
 
 const projectsApiMock: { [K in keyof Partial<ProjectsApi>]: jest.SpyInstance } = {
   getFileProcessingStatus: jest.fn(),
+  getFileVersions: jest.fn(),
 };
 
 describe('SelectModelComponent', () => {
@@ -30,9 +32,16 @@ describe('SelectModelComponent', () => {
   let modelsFacade: ModelsFacade;
   let modelsService: ModelsService;
   let stateService: StateService;
+  let isVersioningEnabled: boolean;
   const project_root_Id = 'project_root_Id';
 
+  const featureFlagsApiStub = {
+    getFlagStatus: jest.fn(() => () => isVersioningEnabled),
+  };
+
   beforeEach(async () => {
+    isVersioningEnabled = false;
+    featureFlagsApiStub.getFlagStatus.mockClear();
     modelsFacade = MockService(ModelsFacade);
     spyOnAllFunctions(modelsFacade);
     projectsApiMock.getFileProcessingStatus.mockReturnValue(
@@ -40,6 +49,7 @@ describe('SelectModelComponent', () => {
         status: ProcessedStatusCode,
       } as FileProcessingStatus)
     );
+    projectsApiMock.getFileVersions.mockReturnValue(of([]));
 
     modelsService = MockService(ModelsService, {});
     spyOnAllFunctions(modelsService);
@@ -78,12 +88,13 @@ describe('SelectModelComponent', () => {
         { provide: ModelsService, useValue: modelsService },
         { provide: StateService, useValue: stateService },
         { provide: ProjectsApi, useValue: projectsApiMock },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         provideZoneChangeDetection(),
       ],
     })
     .overrideComponent(SelectModelComponent, {
-      remove: { imports: [SharedPlatformProjectFilesFeatureModule] },
-      add: { imports: [MockModule(SharedPlatformProjectFilesFeatureModule)] },
+      remove: { imports: [ModelFileVersionSelectorComponent] },
+      add: { imports: [MockComponent(ModelFileVersionSelectorComponent)] },
     })
     .compileComponents();
   });
@@ -102,12 +113,6 @@ describe('SelectModelComponent', () => {
     stateService.selectedEstimate$ = of({ name: 'AddModelEstimate' } as Estimate);
     createComponent();
     expect(component.selectedEstimateName).toEqual('AddModelEstimate');
-  });
-
-  it('documentManagerRouteLink should be set', () => {
-    stateService.documentManagerRouteLink = '/document-manager';
-    createComponent();
-    expect(component.documentManagerRouteLink).toEqual('/document-manager');
   });
 
   describe('modelsFilesOrFolders$', () => {
@@ -332,10 +337,36 @@ describe('SelectModelComponent', () => {
           done();
         });
     });
+
+    it('should set selectionDisabled$ to disabled when getFileProcessingStatus errors', (done) => {
+      const folder = { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE } as FSObject;
+      const files = [
+        { id: 'File_1_Id', nm: 'File_1.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[];
+      stateService.filesAndFolders$ = of([folder, ...files]);
+      projectsApiMock.getFileProcessingStatus.mockReturnValue(throwError(() => new Error('Network error')));
+      const disabledReason = `translated text`;
+      jest.spyOn(TestBed.inject(TranslocoService), 'translate').mockReturnValue(disabledReason);
+
+      createComponent();
+
+      component.modelsFilesOrFolders$
+        .pipe(
+          switchMap((filesOrFolders) => {
+            return combineLatest(filesOrFolders.filter((x) => x.type === FILE_TYPE).map((x) => x.selectionDisabled$));
+          })
+        )
+        .subscribe((filesProcessingStatus) => {
+          expect(filesProcessingStatus).toEqual([
+            { disabled: true, disabledReason },
+          ] as FileOrFolderSelectionDisabledInfo[]);
+          done();
+        });
+    });
   });
 
-  describe('onFileSelectionChanged', () => {
-    it('should load file thumbnail and emit model selection details when file is selected', fakeAsync(() => {
+  describe('onModelVersionSelected', () => {
+    it('should load file thumbnail and emit model selection details when a versioned file is selected', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
         {
           id: 'folder_root_Id',
@@ -360,29 +391,71 @@ describe('SelectModelComponent', () => {
       stateService.filesAndFolders$ = of(filesAndFolders);
       createComponent();
 
-      // Spy on modelSelected output
       jest.spyOn(component.modelSelected, 'emit');
 
       const mockBlob = new Blob([''], { type: 'image/png' });
       (modelsService.loadConnectFileThumbnail as jest.Mock).mockResolvedValue(mockBlob);
 
-      component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
+      component.onModelVersionSelected({
+        file: { id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
+        versionId: 'version-123',
+      });
 
-      // Verify the modelSelected event was emitted with correct data
       expect(component.modelSelected.emit).toHaveBeenCalledWith({
         allFilesPromises: expect.arrayContaining([expect.any(Promise)]),
         selectedCustomerId: 'customerId',
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
       });
-      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
+      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id', undefined);
     }));
 
-    it('should emit model selection with no files when deselected', () => {
+    it('should load file thumbnail and emit model selection when no version is selected (single-version file)', fakeAsync(() => {
+      const filesAndFolders: FSObject[] = [
+        {
+          id: 'folder_root_Id',
+          nm: 'folder_root_name',
+          pid: project_root_Id,
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'file_Id',
+          nm: 'file_name.skp',
+          pid: 'folder_root_Id',
+          tp: FILE_TYPE,
+        },
+      ];
+
+      stateService.filesAndFolders$ = of(filesAndFolders);
+      createComponent();
+
+      jest.spyOn(component.modelSelected, 'emit');
+
+      const mockBlob = new Blob([''], { type: 'image/png' });
+      (modelsService.loadConnectFileThumbnail as jest.Mock).mockResolvedValue(mockBlob);
+
+      component.onModelVersionSelected({
+        file: { id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
+        versionId: null,
+      });
+
+      expect(component.modelSelected.emit).toHaveBeenCalledWith({
+        allFilesPromises: expect.arrayContaining([expect.any(Promise)]),
+        selectedCustomerId: 'customerId',
+        selectedEstimateId: 'selected_estimate_Id',
+        selectedProjectId: 'selected_project_Id',
+      });
+      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id', undefined);
+    }));
+
+    it('should emit empty allFilesPromises when selectedFile is falsy', fakeAsync(() => {
       createComponent();
       jest.spyOn(component.modelSelected, 'emit');
 
-      component.onFileSelectionChanged([]);
+      component.onModelVersionSelected({
+        file: null,
+        versionId: null,
+      });
 
       expect(component.modelSelected.emit).toHaveBeenCalledWith({
         allFilesPromises: [],
@@ -390,6 +463,98 @@ describe('SelectModelComponent', () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
       });
+    }));
+  });
+
+  describe('versioning', () => {
+    it('should include versionsLoaded$ on files when versioning is enabled', (done) => {
+      isVersioningEnabled = true;
+      const versions: ConnectFileVersion[] = [
+        { id: 'File_1_Id', versionId: 'v1', name: 'File_1.skp', revision: 1 },
+        { id: 'File_1_Id', versionId: 'v2', name: 'File_1.skp', revision: 2 },
+      ];
+      projectsApiMock.getFileVersions.mockReturnValue(of(versions));
+
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.modelsFilesOrFolders$
+        .pipe(
+          switchMap((items) => {
+            const file = items.find((x) => x.type === FILE_TYPE);
+            return file.versionsLoaded$;
+          })
+        )
+        .subscribe((versionedFile) => {
+          expect(versionedFile.versions).toEqual(versions);
+          done();
+        });
+    });
+
+    it('should not include versionsLoaded$ on files when versioning is disabled', (done) => {
+      isVersioningEnabled = false;
+
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.modelsFilesOrFolders$.pipe(take(1)).subscribe((items) => {
+        const file = items.find((x) => x.type === FILE_TYPE);
+        expect(file.versionsLoaded$).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should return file without versions when getFileVersions returns single version', async () => {
+      isVersioningEnabled = true;
+      const singleVersion: ConnectFileVersion[] = [
+        { id: 'File_1_Id', versionId: 'v1', name: 'File_1.skp', revision: 1 },
+      ];
+      projectsApiMock.getFileVersions.mockReturnValue(of(singleVersion));
+
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      const versionedFile = await lastValueFrom(
+        component.modelsFilesOrFolders$.pipe(
+          switchMap((items) => items.find((x) => x.type === FILE_TYPE).versionsLoaded$),
+          take(2)
+        )
+      );
+
+      expect(versionedFile.versions).toBeUndefined();
+    });
+
+    it('should return file without versions when getFileVersions errors', async () => {
+      isVersioningEnabled = true;
+      projectsApiMock.getFileVersions.mockReturnValue(throwError(() => new Error('API error')));
+
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      const versionedFile = await lastValueFrom(
+        component.modelsFilesOrFolders$.pipe(
+          switchMap((items) => items.find((x) => x.type === FILE_TYPE).versionsLoaded$),
+          take(2)
+        )
+      );
+
+      expect(versionedFile.versions).toBeUndefined();
     });
   });
 

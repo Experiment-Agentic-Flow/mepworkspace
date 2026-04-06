@@ -186,7 +186,36 @@
     border-radius: 4px;
     width: auto; // Let content determine width
     flex: 1; // Take remaining space
+    min-width: 0; // Prevent flex item from overflowing its parent
+
+    // Always prevent tree-view items from overflowing the file-list boundary.
+    ::ng-deep {
+      #file-list-container {
+        overflow: hidden;
+      }
+
+      #files-table {
+        // 1020px popup − ~40px DX padding − 300px tree = ~680px; cap below that.
+        dx-scroll-view {
+          max-width: 654px;
+        }
+
+        .dx-scrollable-container {
+          overflow-x: hidden !important;
+        }
+
+        .tree-item-wrapper {
+          overflow: hidden;
+        }
+
+        // Ellipsis for file names in the non-selected (full-width) state.
+        .activeFileName {
+          max-width: 600px;
+        }
+      }
+    }
   }
+
   .item-types-selection-container {
     background: white;
     border-radius: 4px;
@@ -203,15 +232,45 @@
       opacity: 1;
     }
   }
+
   &.model-selected {
     .model-browser-container {
+      // 830px leaves 164px for the item-types panel (830 + 164 = 994px inside a 1020px popup).
       width: 830px !important;
       min-width: 830px !important;
       max-width: 830px !important;
       flex: 0 0 830px !important;
 
       ::ng-deep {
+        #file-list-container {
+          overflow: hidden;
+        }
+
         #files-table {
+          // 830px model-browser − 300px tree = 530px available; cap slightly below to leave room.
+          dx-scroll-view {
+            max-width: 490px;
+          }
+
+          .dx-scrollable-container {
+            overflow-x: hidden !important;
+          }
+
+          .tree-item-wrapper {
+            overflow: hidden;
+          }
+
+          // File-parent and file-leaf name ellipsis (model-file-version-selector).
+          .activeFileName {
+            max-width: 410px;
+          }
+
+          // Version label ellipsis (extra indent for radio + padding).
+          .version-item-label > span {
+            max-width: 390px;
+          }
+
+          // Legacy rule for shared file-list component (add-drawings path).
           .active-file {
             .activeFileName {
               max-width: 400px !important;

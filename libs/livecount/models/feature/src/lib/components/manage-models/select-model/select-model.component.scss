@@ -6,7 +6,7 @@
   flex-direction: column;
   padding: 0px 20px 10px 20px;
 
-  mep-project-files-selector {
+  mep-model-file-version-selector {
     display: block;
     flex: 1;
     min-height: 0;
@@ -16,6 +16,23 @@
       #files-table {
         dx-scroll-view {
           max-width: 678px;
+        }
+      }
+
+      .activeFileName {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .version-item-label {
+        flex: 1;
+        min-width: 0;
+
+        > span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          min-width: 0;
         }
       }
     }

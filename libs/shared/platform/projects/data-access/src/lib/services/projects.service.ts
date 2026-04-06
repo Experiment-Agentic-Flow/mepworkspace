@@ -78,10 +78,7 @@ export class ProjectsService {
   }
 
   public getFileVersions(fileId: string): Observable<ConnectFileVersion[]> {
-    // https://app.swaggerhub.com/apis/Trimble-Connect/tcps-int/2.0#/Files/GetversionsofaFile
-    // TC returns a plain array (not wrapped in {items:[]})
-    return this.httpClient
-      .get<ConnectFileVersion[]>(`${this.projectConfig.connectURI}/files/${fileId}/versions`);
+    return this.httpClient.get<ConnectFileVersion[]>(`${this.projectConfig.connectURI}/files/${fileId}/versions`);
   }
 
   getConnectLicenses() {

@@ -10,13 +10,11 @@
       </ng-container>
     </div>
 
-    <mep-project-files-selector
+    <mep-model-file-version-selector
       [filesOrFolders]="modelsFilesOrFolders$ | async"
       [rootFolderId]="rootFolderId"
-      [fileName]="fileName"
       [documentManagerRouteLink]="documentManagerRouteLink"
-      [multiSelectionEnabled]="false"
-      (selectionChanged)="onFileSelectionChanged($event)"
-    ></mep-project-files-selector>
+      (fileVersionSelected)="onModelVersionSelected($event)"
+    ></mep-model-file-version-selector>
   </ng-container>
 </div>
