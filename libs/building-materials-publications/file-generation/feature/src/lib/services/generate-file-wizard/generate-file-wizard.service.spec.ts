@@ -21,7 +21,7 @@ describe('GenerateFileWizardService', () => {
     formatName: 'ED General',
     fieldSetName: 'ED General',
     section: '100',
-    page: 1,
+    page: '1',
     manufacturerName: 'Test Manufacturer',
     manufacturerUCC: '000001',
     tscZone: '0',
