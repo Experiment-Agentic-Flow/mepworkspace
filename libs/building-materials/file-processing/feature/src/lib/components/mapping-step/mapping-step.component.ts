@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, linkedSignal } from '@angular/core';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -12,7 +13,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DxDataGridModule, DxTagBoxModule, DxTooltipModule],
+  imports: [DecimalPipe, DxDataGridModule, DxTagBoxModule, DxTooltipModule],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -38,6 +39,7 @@ export class MappingStepComponent {
 
   ngOnInit(): void {
     this.fileProcessingFacade.getTargetFields();
+    this.fileProcessingFacade.getSuggestedTargetFields();
     this.fileProcessingFacade.getFileMapping('sampleFileId');
   }
 
@@ -47,6 +49,16 @@ export class MappingStepComponent {
     }
     return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;
   };
+
+  getConfidenceTier(confidence: number): string {
+    if (confidence >= 0.9) {
+      return 'high';
+    }
+    if (confidence >= 0.1) {
+      return 'medium';
+    }
+    return 'low';
+  }
 
   removeTag(rowData: MappingField, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();

@@ -9,6 +9,7 @@ import {
   UploadFileStatus,
   TargetField,
   FileMappingResponse,
+  SuggestedTargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -24,7 +25,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileProcessingJobs: FileJob[] | null;
   fileProcessingJob: FileJob | null;
   targetFields: TargetField[];
-  suggestedTargetFields: TargetField[];
+  suggestedTargetFields: SuggestedTargetField[];
   fileMapping: FileMappingResponse | null;
 }
 

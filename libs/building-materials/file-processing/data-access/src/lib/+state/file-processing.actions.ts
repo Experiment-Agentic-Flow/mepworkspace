@@ -8,6 +8,7 @@ import {
   FileMetadata,
   TargetField,
   FileMappingResponse,
+  SuggestedTargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -87,7 +88,7 @@ export const getTargetFieldsFailure = createAction(
 export const getSuggestedTargetFields = createAction('[FileProcessing Mapping Step Page] Get Suggested Target Fields');
 export const getSuggestedTargetFieldsSuccess = createAction(
   '[FileProcessing Mapping Step Page] Get Suggested Target Fields Success',
-  props<{ suggestedTargetFields: TargetField[] }>()
+  props<{ suggestedTargetFields: SuggestedTargetField[] }>()
 );
 export const getSuggestedTargetFieldsFailure = createAction(
   '[FileProcessing Mapping Step Page] Get Suggested Target Fields Failure',
