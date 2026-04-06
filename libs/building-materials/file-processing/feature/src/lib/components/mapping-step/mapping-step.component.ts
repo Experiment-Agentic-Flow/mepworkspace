@@ -1,11 +1,11 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, linkedSignal } from '@angular/core';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
   IGNORE_TARGET_FIELD,
   MAPPING_STEP_SOURCE_ICON,
+  MappingField,
   MappingSource,
   MappingStepStatus,
-  TargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -20,6 +20,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class MappingStepComponent {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
 
+  private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
+  readonly mappingRows = linkedSignal(() => this.fileMapping()?.fieldMappings ?? []);
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   readonly suggestedTargetFields = toSignal(this.fileProcessingFacade.suggestedTargetFields$, { initialValue: [] });
 
@@ -34,50 +36,9 @@ export class MappingStepComponent {
     { key: '', items: this.defaultTargetFields() },
   ]);
 
-  gridStore = [
-    {
-      sourceField: 'Field1',
-      sampleValues: ['Value1', 'Value2', 'Value3'],
-      targetFields: [],
-      ignored: false,
-      source: MappingSource.Manual,
-      suggestedTargetFields: [
-        {
-          name: 'SuggestedTargetField1',
-          confidence: 0.9,
-        },
-      ],
-    },
-    {
-      sourceField: 'Field2',
-      sampleValues: ['Value1', 'Value2', 'Value3'],
-      targetFields: ['TargetField1', 'TargetField2', 'TargetField3'],
-      ignored: true,
-      source: MappingSource.Ai,
-      suggestedTargetFields: [
-        {
-          name: 'SuggestedTargetField2',
-          confidence: 0.9,
-        },
-      ],
-    },
-    {
-      sourceField: 'Field3',
-      sampleValues: ['Value1', 'Value2', 'Value3'],
-      targetFields: ['TargetField1', 'TargetField2', 'TargetField3'],
-      ignored: false,
-      source: MappingSource.Dictionary,
-      suggestedTargetFields: [
-        {
-          name: 'SuggestedTargetField3',
-          confidence: 0.9,
-        },
-      ],
-    },
-  ];
-
   ngOnInit(): void {
     this.fileProcessingFacade.getTargetFields();
+    this.fileProcessingFacade.getFileMapping('sampleFileId');
   }
 
   getStatus = (rowData: { ignored: boolean; targetFields: string[] }): string => {
@@ -87,12 +48,30 @@ export class MappingStepComponent {
     return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;
   };
 
-  removeTag(rowData: { targetFields: string[] }, tagValue: string, event: MouseEvent): void {
+  removeTag(rowData: MappingField, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
-    rowData.targetFields = rowData.targetFields.filter((f) => f !== tagValue);
+    this.mappingRows.update((rows) =>
+      rows.map((row) =>
+        row === rowData ? { ...row, targetFields: row.targetFields.filter((f) => f !== tagValue) } : row
+      )
+    );
   }
 
   onTargetFieldsChanged(rowIndex: number, value: string[]): void {
-    this.gridStore[rowIndex].targetFields = value;
+    this.mappingRows.update((rows) => {
+      const wasIgnored = rows[rowIndex].targetFields.includes(IGNORE_TARGET_FIELD.name);
+      const hasIgnore = value.includes(IGNORE_TARGET_FIELD.name);
+
+      let newTargetFields: string[];
+      if (!wasIgnored && hasIgnore) {
+        newTargetFields = [IGNORE_TARGET_FIELD.name];
+      } else if (wasIgnored && value.length > 1) {
+        newTargetFields = value.filter((v) => v !== IGNORE_TARGET_FIELD.name);
+      } else {
+        newTargetFields = [...value];
+      }
+
+      return rows.map((row, i) => (i === rowIndex ? { ...row, targetFields: newTargetFields } : row));
+    });
   }
 }
