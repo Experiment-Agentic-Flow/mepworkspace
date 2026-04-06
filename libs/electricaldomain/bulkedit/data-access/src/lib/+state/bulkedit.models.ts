@@ -11,6 +11,7 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -175,6 +176,7 @@ export interface DisplayableCableEuroClassification {
 
 export interface DisplayableEarthFaultDisconnectionTime {
   maxDisconnectionTimeModeDisplayName?: string | null;
+  disconnectionTimeDisplayNameValue?: string | null;
 }
 
 export interface DisplayableCableNeutral {
@@ -225,7 +227,8 @@ export interface ViewCablePatch {
   cableLength?: { length?: number | null } | null;
   cableThermalSettings?: { temperature?: number | null } | null;
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
-  thermalInsulation?: { shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
+  thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
+  earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
