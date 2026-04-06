@@ -200,6 +200,17 @@ describe('GroupSortRowComponent', () => {
     expect(component.editingViewSortInfo.grouping).toBeFalsy();
   });
 
+  it('should constrain input to allowed range', () => {
+    component.editingViewSortInfo.separatorCount = -1;
+    component.constrainInputToAllowedRange();
+    expect(component.editingViewSortInfo.separatorCount).toBe(0);
+
+    component.editingViewSortInfo.separatorCount = 10;
+    component.constrainInputToAllowedRange();
+    expect(component.editingViewSortInfo.separatorCount).toBe(9);
+  });
+
+
   it('assign GroupHeader Description Details',()=>{
     component.editingViewSortInfo.viewSortInfo = undefined;
     const viewSortInfo = new ViewSortInfo('1', 'wbsItemsByCode.field', 'field', DataType.Number);
