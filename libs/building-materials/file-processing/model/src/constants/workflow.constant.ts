@@ -1,4 +1,5 @@
 import { FileJobStepName, ProcessingStep } from '../enums';
+import { StepMetadata } from '../models';
 
 /**
  * Maps FileJobStepName (backend) to ProcessingStep (frontend UI routing)
@@ -20,16 +21,6 @@ export const WORKFLOW_STEPS_SEQUENCE: readonly ProcessingStep[] = [
   ProcessingStep.RawDataTransformation,
   ProcessingStep.MatchingComparison,
 ];
-
-/**
- * Step metadata for displaying step information in the workflow header
- */
-export interface StepMetadata {
-  value: ProcessingStep;
-  label: string;
-  icon: string;
-  enabled: boolean;
-}
 
 export const WORKFLOW_STEPS_METADATA: readonly StepMetadata[] = [
   {
