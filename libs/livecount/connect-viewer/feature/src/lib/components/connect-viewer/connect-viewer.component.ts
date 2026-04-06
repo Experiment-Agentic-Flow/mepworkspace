@@ -99,7 +99,7 @@ export class ConnectViewerComponent implements OnInit {
 
   async highlight3DElement(objects3DIdentifiers: Array<Objects3DIdentifier>) {
     const modelObjectIds = objects3DIdentifiers
-      .filter((identifier) => (identifier.connectFileId ?? this.modelId) === this.modelId)
+      .filter((identifier) => identifier.connectFileId != null && identifier.connectFileId === this.modelId)
       .map((identifier) => ({
         modelId: this.modelId,
         objectRuntimeIds: identifier.modelIndices || [],
