@@ -54,7 +54,7 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
   }
 
   onImportItemsClicked(importOptionSelected: ImportOption) {
-    this.importItemsClicked.emit(isImportCsvSelected);
+    this.importItemsClicked.emit(importOptionSelected);
   }
 
   ngOnDestroy(): void {

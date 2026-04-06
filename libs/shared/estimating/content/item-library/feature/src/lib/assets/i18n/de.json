@@ -1,11 +1,11 @@
 {
   "importItems": {
-    "csvImportOption": {
+    "csvImport": {
       "title": "Import file",
       "description": "Import external items to the item library.",
       "downloadCsvTemplate": "Download CSV template"
     },
-    "zipImportOption": {
+    "accubidClassicImport": {
       "title": "Import Items",
       "description": "Import external items to the item library. Only one file is allowed.",
       "exportTool": "Get the file export tool"

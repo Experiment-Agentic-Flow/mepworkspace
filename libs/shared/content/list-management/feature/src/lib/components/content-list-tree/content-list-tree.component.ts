@@ -62,7 +62,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   entityId = input<string | undefined>(undefined);
   categories = input<string[]>([]);
 
-  @Output() importItemsClicked: EventEmitter<ImportOptions> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<ImportOption> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
   @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
   @ViewChild('importDropdownTemplate', { static: true }) importDropdownTemplate: TemplateRef<any>;
@@ -452,7 +452,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
             isDisabled: this.isListManagementDisabledSignal,
             isVisible: this.isImportAccubidClassicEnabled,
             templateCssClass: 'ticons ticons-content_export',
-            itemClicked: () => this.importItemsClicked.emit(),
+            itemClicked: () => this.importItemsClicked.emit(ImportOption.accubidClassicImport),
           })
     );
 
