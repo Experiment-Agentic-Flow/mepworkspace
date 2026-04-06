@@ -397,7 +397,9 @@ export class ObjectEventsProcessor {
       const group = this.utilities.selectObjectsByGroup(groupId);
       return group;
     });
-    const lengthTakeoffs = groups.filter((group) => group[0].groupType === AnnotationGroupType.lengthTakeoff);
+    const lengthTakeoffs = groups.filter(
+      (group) => group.length && group[0].groupType === AnnotationGroupType.lengthTakeoff
+    );
     this.annotationOutlineManager.create(lengthTakeoffs);
 
     this.sharedGraphicalTakeoffFacade.setSelectedAnnotations(selectedAnnotationIds, isExternal);
