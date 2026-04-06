@@ -18,13 +18,13 @@
         [dragEnabled]="false"
         [hideOnOutsideClick]="false"
         [showCloseButton]="true"
-        title="{{ isCsvImportSelected ? t('csvImportOption.title') : t('zipImportOption.title') }}"
+        title="{{ importOptionSelected == ImportOption.csvImport ? t('csvImportOption.title') : t('zipImportOption.title') }}"
         (onHiding)="onImportPopupHiding()"
         [wrapperAttr]="{ class: 'import-items-dialog' }"
       >
         <mep-import-items
           [isPopupVisible]="isImportItemsPopupVisible"
-          [isCsvImportSelected]="isCsvImportSelected"
+          [importOptionSelected]="importOptionSelected"
           (cancelClicked)="onCancelImportClicked()"
           (importClicked)="onImportClicked()"
         ></mep-import-items>
