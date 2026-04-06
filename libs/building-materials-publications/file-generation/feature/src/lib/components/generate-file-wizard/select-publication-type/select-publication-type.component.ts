@@ -7,12 +7,10 @@ import {
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 @Component({
   selector: 'mep-select-publication-type',
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [CommonModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './select-publication-type.component.html',
   styleUrls: ['./select-publication-type.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

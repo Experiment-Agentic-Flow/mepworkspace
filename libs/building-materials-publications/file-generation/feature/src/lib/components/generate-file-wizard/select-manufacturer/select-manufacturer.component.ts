@@ -7,19 +7,11 @@ import {
   Manufacturer,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-select-manufacturer',
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-    DxDataGridModule,
-    SharedUserInterfaceMepSpinnerModule,
-  ],
+  imports: [CommonModule, DxDataGridModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './select-manufacturer.component.html',
   styleUrls: ['./select-manufacturer.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

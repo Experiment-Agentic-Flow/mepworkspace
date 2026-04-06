@@ -9,13 +9,11 @@ import {
   Format,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { ISelectOption } from '@trimble-oss/moduswebcomponents';
 
 @Component({
   selector: 'mep-export-parameters',
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [CommonModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './export-parameters.component.html',
   styleUrls: ['./export-parameters.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
