@@ -592,11 +592,11 @@ export class ToolbarButtonsConfig {
   readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
       const isOpen = this.measurementsApi.isSummaryOpen();
-      //if (this.measurementsFeatures.inAppSummary()) {
+      if (this.measurementsFeatures.inAppSummary()) {
         this.measurementsApi.setIsSummaryOpen(!isOpen);
-      //}
-      //   this.measurementsApi.downloadSummary();
-      // }
+      } else {
+        this.measurementsApi.downloadSummary();
+      }
     },
     isActive$: this.isMeasurementSummaryOpen$,
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
