@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { TargetField } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -13,11 +13,12 @@ export class TargetFieldsService {
   private readonly baseUri = inject(CONTENT_BASE_URI);
 
   getTargetFields(): Observable<TargetField[]> {
-    return this.httpClient.get<TargetField[]>(`${this.baseUri}/targetfields`);
+    return this.httpClient.get<TargetField[]>(`${this.baseUri}/TargetFields`);
   }
 
   getSuggestedTargetFields(): Observable<TargetField[]> {
     //mocked until the API is ready, currently returns the same target fields as getTargetFields
-    return this.httpClient.get<TargetField[]>(`${this.baseUri}/targetfields`);
+    return of([]);
+    return this.httpClient.get<TargetField[]>(`${this.baseUri}/TargetFields`);
   }
 }

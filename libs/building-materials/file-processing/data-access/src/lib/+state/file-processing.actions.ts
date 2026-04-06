@@ -7,6 +7,7 @@ import {
   Manufacturer,
   FileMetadata,
   TargetField,
+  FileMappingResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -90,5 +91,18 @@ export const getSuggestedTargetFieldsSuccess = createAction(
 );
 export const getSuggestedTargetFieldsFailure = createAction(
   '[FileProcessing Mapping Step Page] Get Suggested Target Fields Failure',
+  props<{ error: string }>()
+);
+
+export const getFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping',
+  props<{ fileId: string }>()
+);
+export const getFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Success',
+  props<{ fileMapping: FileMappingResponse }>()
+);
+export const getFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Failure',
   props<{ error: string }>()
 );

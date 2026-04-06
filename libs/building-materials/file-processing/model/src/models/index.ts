@@ -5,3 +5,6 @@ export * from './file-job-step.model';
 export * from './file-job.model';
 export * from './file-metadata.model';
 export * from './target-field.model';
+export * from './suggested-target-field.model';
+export * from './file-mapping-response.model';
+export * from './mapping-field.model';

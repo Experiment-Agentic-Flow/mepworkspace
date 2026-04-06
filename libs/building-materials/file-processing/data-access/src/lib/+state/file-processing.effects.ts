@@ -158,4 +158,22 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  getMappingFiles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getFileMapping),
+      switchMap(({ fileId }) =>
+        this.filesService.getFileMapping(fileId).pipe(
+          map((fileMapping) => FileProcessingActions.getFileMappingSuccess({ fileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getFileMappingFailure({
+                error: error?.message ?? 'Failed to get file mapping',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
 }

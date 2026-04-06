@@ -2,7 +2,7 @@
   <div class="mapping-step-grid">
     <dx-data-grid
       class="bm-grid file-processing-step-grid"
-      [dataSource]="gridStore"
+      [dataSource]="mappingRows()"
       [showBorders]="false"
       [showRowLines]="true"
       [showColumnLines]="false"
@@ -83,15 +83,21 @@
                 <span class="ignore-field-icon"></span>
               }
               <span>{{ item.name }}</span>
+              @if (item.required) {
+                <span class="required-asterisk">*</span>
+              }
             </div>
 
             <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
-              <span>{{ tag }}</span>
+              <span>{{ tag.name }}</span>
+              @if (tag.required) {
+                <span class="required-asterisk">*</span>
+              }
               <modus-wc-icon
                 class="tag-close-icon"
                 name="close"
                 size="xs"
-                (click)="removeTag(cellData.data, tag, $event)"
+                (click)="removeTag(cellData.data, tag.name, $event)"
               ></modus-wc-icon>
             </div>
           </dx-tag-box>

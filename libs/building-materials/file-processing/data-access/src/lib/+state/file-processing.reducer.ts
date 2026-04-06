@@ -8,6 +8,7 @@ import {
   Manufacturer,
   UploadFileStatus,
   TargetField,
+  FileMappingResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -24,6 +25,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileProcessingJob: FileJob | null;
   targetFields: TargetField[];
   suggestedTargetFields: TargetField[];
+  fileMapping: FileMappingResponse | null;
 }
 
 export interface FileProcessingPartialState {
@@ -42,6 +44,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileProcessingJob: null,
   targetFields: [],
   suggestedTargetFields: [],
+  fileMapping: null,
 });
 
 const reducer = createReducer(
@@ -129,15 +132,25 @@ const reducer = createReducer(
     error,
   })),
 
-  on(FileProcessingActions.getTargetFields, (state) => ({
+  on(FileProcessingActions.getSuggestedTargetFields, (state) => ({
     ...state,
   })),
-  on(FileProcessingActions.getTargetFieldsSuccess, (state, { targetFields }) => ({
+  on(FileProcessingActions.getSuggestedTargetFieldsSuccess, (state, { suggestedTargetFields }) => ({
     ...state,
-    suggestedTargetFields: targetFields,
+    suggestedTargetFields: suggestedTargetFields,
   })),
-  on(FileProcessingActions.getTargetFieldsFailure, (state, { error }) => ({
+  on(FileProcessingActions.getSuggestedTargetFieldsFailure, (state, { error }) => ({
     ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getFileMappingSuccess, (state, { fileMapping }) => ({
+    ...state,
+    fileMapping: fileMapping,
+  })),
+  on(FileProcessingActions.getFileMappingFailure, (state, { error }) => ({
+    ...state,
+    fileMapping: null,
     error,
   }))
 );
