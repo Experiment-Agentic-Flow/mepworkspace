@@ -6,6 +6,6 @@ export interface MappingField {
   sampleValues: string[];
   targetFields: string[];
   ignored: boolean;
-  source: MappingSource;
+  source: MappingSource | null;
   suggestedTargetFields: SuggestedTargetField[];
 }

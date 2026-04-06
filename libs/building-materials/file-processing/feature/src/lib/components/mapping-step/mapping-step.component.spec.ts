@@ -1,6 +1,40 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MappingStepStatus } from '@hcworkspace/building-materials/file-processing/model';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import {
+  IGNORE_TARGET_FIELD,
+  MappingField,
+  MappingSource,
+  MappingStepStatus,
+  TargetField,
+} from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { MappingStepComponent } from './mapping-step.component';
+
+const AI_FIELD = 'AiField';
+const DEFAULT_FIELD = 'DefaultField';
+
+const targetFields$ = new BehaviorSubject<TargetField[]>([]);
+
+const mockFacade: Partial<FileProcessingFacade> = {
+  fileMapping$: EMPTY,
+  targetFields$: targetFields$.asObservable(),
+  suggestedTargetFields$: EMPTY,
+  getTargetFields: jest.fn(),
+  getSuggestedTargetFields: jest.fn(),
+  getFileMapping: jest.fn(),
+};
+
+function makeRow(overrides?: Partial<MappingField>): MappingField {
+  return {
+    sourceField: 'Source',
+    sampleValues: [],
+    targetFields: [],
+    ignored: false,
+    source: MappingSource.Manual,
+    suggestedTargetFields: [],
+    ...overrides,
+  };
+}
 
 describe('MappingStepComponent', () => {
   let component: MappingStepComponent;
@@ -9,6 +43,7 @@ describe('MappingStepComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MappingStepComponent],
+      providers: [{ provide: FileProcessingFacade, useValue: mockFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MappingStepComponent);
@@ -21,102 +56,176 @@ describe('MappingStepComponent', () => {
   });
 
   describe('getStatus()', () => {
-    it('returns Unmapped when targetFields is empty and ignored is false', () => {
-      const result = component.getStatus({ ignored: false, targetFields: [] });
-
-      expect(result).toBe(MappingStepStatus.Unmapped);
+    it('should return Unmapped when targetFields is empty and ignored is false', () => {
+      expect(component.getStatus({ ignored: false, targetFields: [] })).toBe(MappingStepStatus.Unmapped);
     });
 
-    it('returns Mapped when targetFields has values and ignored is false', () => {
-      const result = component.getStatus({ ignored: false, targetFields: ['TargetField1'] });
-
-      expect(result).toBe(MappingStepStatus.Mapped);
+    it('should return Mapped when targetFields has values and ignored is false', () => {
+      expect(component.getStatus({ ignored: false, targetFields: ['TargetField1'] })).toBe(MappingStepStatus.Mapped);
     });
 
-    it('returns Ignored when ignored is true regardless of targetFields', () => {
-      const result = component.getStatus({ ignored: true, targetFields: ['TargetField1'] });
-
-      expect(result).toBe(MappingStepStatus.Ignored);
+    it('should return Ignored when ignored is true regardless of targetFields', () => {
+      expect(component.getStatus({ ignored: true, targetFields: ['TargetField1'] })).toBe(MappingStepStatus.Ignored);
     });
 
-    it('returns Ignored when targetFields includes the IGNORE_FIELD value', () => {
-      const result = component.getStatus({ ignored: false, targetFields: [component.IGNORE_FIELD] });
-
-      expect(result).toBe(MappingStepStatus.Ignored);
+    it('should return Ignored when targetFields includes IGNORE_TARGET_FIELD', () => {
+      expect(component.getStatus({ ignored: false, targetFields: [IGNORE_TARGET_FIELD.name] })).toBe(
+        MappingStepStatus.Ignored
+      );
     });
 
-    it('returns Ignored when both ignored is true and targetFields contains IGNORE_FIELD', () => {
-      const result = component.getStatus({ ignored: true, targetFields: [component.IGNORE_FIELD] });
-
-      expect(result).toBe(MappingStepStatus.Ignored);
+    it('should return Ignored when both ignored is true and targetFields contains IGNORE_TARGET_FIELD', () => {
+      expect(component.getStatus({ ignored: true, targetFields: [IGNORE_TARGET_FIELD.name] })).toBe(
+        MappingStepStatus.Ignored
+      );
     });
 
-    it('returns Unmapped when targetFields is undefined', () => {
-      const result = component.getStatus({ ignored: false, targetFields: undefined as any });
+    it('should return Unmapped when targetFields is undefined', () => {
+      expect(component.getStatus({ ignored: false, targetFields: undefined as any })).toBe(MappingStepStatus.Unmapped);
+    });
+  });
 
-      expect(result).toBe(MappingStepStatus.Unmapped);
+  describe('getConfidenceTier()', () => {
+    it('should return "high" when confidence >= 0.9', () => {
+      expect(component.getConfidenceTier(0.9)).toBe('high');
+      expect(component.getConfidenceTier(1.0)).toBe('high');
+    });
+
+    it('should return "medium" when confidence is >= 0.1 and < 0.9', () => {
+      expect(component.getConfidenceTier(0.5)).toBe('medium');
+      expect(component.getConfidenceTier(0.1)).toBe('medium');
+    });
+
+    it('should return "low" when confidence < 0.1', () => {
+      expect(component.getConfidenceTier(0.09)).toBe('low');
+      expect(component.getConfidenceTier(0)).toBe('low');
     });
   });
 
   describe('removeTag()', () => {
-    it('removes the specified tag from targetFields', () => {
-      const rowData = { targetFields: ['TagA', 'TagB', 'TagC'] };
+    it('should remove the specified tag from the row', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'TagB', 'TagC'] })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(rowData, 'TagB', event);
+      component.removeTag(0, 'TagB', event);
 
-      expect(rowData.targetFields).toEqual(['TagA', 'TagC']);
+      expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagC']);
     });
 
-    it('calls stopPropagation on the event', () => {
-      const rowData = { targetFields: ['TagA'] };
+    it('should call stopPropagation on the event', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['TagA'] })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(rowData, 'TagA', event);
+      component.removeTag(0, 'TagA', event);
 
       expect(event.stopPropagation).toHaveBeenCalled();
     });
 
-    it('leaves targetFields unchanged when the tag does not exist', () => {
-      const rowData = { targetFields: ['TagA', 'TagB'] };
+    it('should leave targetFields unchanged when the tag does not exist', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'TagB'] })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(rowData, 'TagC', event);
+      component.removeTag(0, 'TagC', event);
 
-      expect(rowData.targetFields).toEqual(['TagA', 'TagB']);
+      expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagB']);
     });
 
-    it('results in an empty array when the only tag is removed', () => {
-      const rowData = { targetFields: ['TagA'] };
+    it('should result in an empty targetFields array when the only tag is removed', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['TagA'] })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(rowData, 'TagA', event);
+      component.removeTag(0, 'TagA', event);
 
-      expect(rowData.targetFields).toEqual([]);
+      expect(component.mappingRows()[0].targetFields).toEqual([]);
     });
   });
 
   describe('onTargetFieldsChanged()', () => {
-    it('updates targetFields of the row at the given index', () => {
-      const newFields = ['FieldX', 'FieldY'];
+    it('should update targetFields of the row at the given index', () => {
+      component.mappingRows.set([makeRow(), makeRow()]);
 
-      component.onTargetFieldsChanged(0, newFields);
+      component.onTargetFieldsChanged(0, ['FieldX', 'FieldY']);
 
-      expect(component.gridStore[0].targetFields).toEqual(newFields);
+      expect(component.mappingRows()[0].targetFields).toEqual(['FieldX', 'FieldY']);
     });
 
-    it('does not affect other rows when updating one row', () => {
-      const originalRow1Fields = component.gridStore[1].targetFields.slice();
+    it('should not affect other rows when updating one row', () => {
+      component.mappingRows.set([makeRow(), makeRow({ targetFields: ['Row1Field'] })]);
 
       component.onTargetFieldsChanged(0, ['OnlyForRow0']);
 
-      expect(component.gridStore[1].targetFields).toEqual(originalRow1Fields);
+      expect(component.mappingRows()[1].targetFields).toEqual(['Row1Field']);
     });
 
-    it('replaces targetFields with an empty array', () => {
+    it('should replace targetFields with an empty array', () => {
+      component.mappingRows.set([makeRow(), makeRow({ targetFields: ['ExistingField'] })]);
+
       component.onTargetFieldsChanged(1, []);
 
-      expect(component.gridStore[1].targetFields).toEqual([]);
+      expect(component.mappingRows()[1].targetFields).toEqual([]);
+    });
+
+    it('should set IGNORE only when IGNORE is selected from a normal state', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['SomeField'] })]);
+
+      component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
+
+      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+    });
+
+    it('should strip IGNORE and keep new fields when user adds more targets to an ignored row', () => {
+      component.mappingRows.set([makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] })]);
+
+      component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name, 'NewField']);
+
+      expect(component.mappingRows()[0].targetFields).toEqual(['NewField']);
+    });
+
+    describe('Mapped by rules', () => {
+      beforeEach(() => {
+        targetFields$.next([{ name: DEFAULT_FIELD, required: false }]);
+        fixture.detectChanges();
+      });
+
+      it('should set source to Ai when all selected fields are AI-suggested', () => {
+        component.mappingRows.set([makeRow({ suggestedTargetFields: [{ name: AI_FIELD, confidence: 0.9 }] })]);
+
+        component.onTargetFieldsChanged(0, [AI_FIELD]);
+
+        expect(component.mappingRows()[0].source).toBe(MappingSource.Ai);
+      });
+
+      it('should set source to Dictionary when all selected fields are default target fields', () => {
+        component.mappingRows.set([makeRow({ suggestedTargetFields: [] })]);
+
+        component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
+
+        expect(component.mappingRows()[0].source).toBe(MappingSource.Dictionary);
+      });
+
+      it('should set source to Manual when selected fields mix AI and default', () => {
+        component.mappingRows.set([makeRow({ suggestedTargetFields: [{ name: AI_FIELD, confidence: 0.9 }] })]);
+
+        component.onTargetFieldsChanged(0, [AI_FIELD, DEFAULT_FIELD]);
+
+        expect(component.mappingRows()[0].source).toBe(MappingSource.Manual);
+      });
+
+      it('should set source to Manual when IGNORE field is selected', () => {
+        component.mappingRows.set([makeRow({ suggestedTargetFields: [{ name: AI_FIELD, confidence: 0.9 }] })]);
+
+        component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
+
+        expect(component.mappingRows()[0].source).toBe(MappingSource.Manual);
+      });
+
+      it('should set source to null when targetFields is empty', () => {
+        component.mappingRows.set([makeRow({ source: MappingSource.Ai })]);
+
+        component.onTargetFieldsChanged(0, []);
+
+        expect(component.mappingRows()[0].source).toBeNull();
+      });
     });
   });
 });
