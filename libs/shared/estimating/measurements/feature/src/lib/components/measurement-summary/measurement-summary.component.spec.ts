@@ -175,6 +175,8 @@ describe('MeasurementSummaryComponent', () => {
       expect(gridOptions.stateStoring.storageKey).toEqual('mep-measurement-summary_grid');
       expect(gridOptions.filterRow.visible).toEqual(true);
       expect(gridOptions.filterRow.showOperationChooser).toEqual(true);
+      expect(gridOptions.showContextMenu).toEqual(true);
+      expect(gridOptions.showSortMenuItems).toEqual(true);
     });
 
     it('should use the same reference to sorting options even if data source changes so that mep-grid does not flicker (scenario of HON-33255)', () => {
