@@ -37,14 +37,14 @@
     max-width: 885px;
 
     .formula-open-icon {
-      color: #6A6E79;
+      color: $col_neutral_gray_6;
       font-size: $font-size-12;
       line-height: 1;
       flex-shrink: 0;
     }
 
     .formula-text {
-      color: #6A6E79;
+      color: $col_neutral_gray_6;
       font-size: $font-size-14;
       font-weight: $font-weight-regular;
       line-height: 21px;
@@ -61,13 +61,13 @@
     margin-top: 16px;
 
     ::ng-deep modus-wc-button .modus-wc-btn {
-      color: #0063A3;
+      color: $col_blue;
       font-size: $font-size-16;
       font-weight: $font-weight-semi-bold;
 
       modus-wc-icon,
       .modus-icons {
-        color: #0063A3;
+        color: $col_blue;
       }
     }
   }
