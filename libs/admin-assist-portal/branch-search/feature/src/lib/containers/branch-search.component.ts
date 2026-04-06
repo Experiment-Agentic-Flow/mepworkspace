@@ -1,10 +1,11 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
-  SearchDistributorBranches, 
-  SortDirectionEnum, 
-  TextFilterReferences, 
-  ToastMessageConfig
+  SearchDistributorBranches,
+  SortDirectionEnum,
+  TextFilterReferences,
+  ToastMessageConfig,
+  UserRoleTypeEnum
 } from '@hcworkspace/admin-assist-portal/app';
 import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
@@ -14,7 +15,9 @@ import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 import { StatusEnum } from '../enums/status.enum';
 import { BranchSearchGridComponent } from '../components/branch-search-grid/branch-search-grid.component';
 import { Router } from '@angular/router';
-import { take } from 'rxjs';
+import { Subscription, take } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
+import { UserRoleTypeDisplayPipe } from '../../../../../shared/feature/src/lib/pipes/user-role-type-display.pipe';
 
 @Component({
   selector: 'mep-branch-search',
@@ -22,13 +25,17 @@ import { take } from 'rxjs';
   styleUrl: './branch-search.component.scss',
   standalone: false
 })
-export class BranchSearchComponent implements OnInit {
+export class BranchSearchComponent implements OnInit, OnDestroy {
   @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
-  
+
+  openAccessDeclinedModalEvent: EventEmitter<void> = new EventEmitter();
+
   previousUrl: string | undefined;
   searchFormGroup: FormGroup;
   branchTypes = Object.values(HierarchyLevelEnum);
   statuses = Object.values(StatusEnum);
+  requiredRole: string;
+  subscription: Subscription = new Subscription();
 
   get distributorControl() {
     return this.searchFormGroup?.get("distributor");
@@ -58,18 +65,39 @@ export class BranchSearchComponent implements OnInit {
     return this.searchFormGroup?.get("email");
   }
 
-  constructor(private formBuilder: FormBuilder, private stateService: StateService, private router: Router) {
+  constructor(private formBuilder: FormBuilder, private stateService: StateService, private router: Router,
+    private translocoService: TranslocoService, private userRoleTypeDisplayPipe: UserRoleTypeDisplayPipe) {
     this.previousUrl = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString();
   }
 
-  ngOnInit() { 
+  ngOnInit() {
+    this.requiredRole = this.userRoleTypeDisplayPipe.transform(UserRoleTypeEnum.InternalCompanyDeveloper);
     this.setupForm();
 
     if(this.previousUrl) {
       this.stateService.resetSearchRequestCache();
       this.stateService.resetSearchResultsCache();
-    } else {  
+    } else {
       this.populateForm();
+    }
+
+    this.subscription.add(
+      this.translocoService.selectTranslation().pipe(take(1)).subscribe(() => {
+        setTimeout(() => {
+          this.checkAccess();
+        });
+      })
+    );
+  }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  checkAccess() {
+    const isNotInternalDeveloper = JSON.parse(localStorage.getItem('isNotInternalDeveloper')!);
+    if (isNotInternalDeveloper) {
+      this.openAccessDeclinedModalEvent.emit();
     }
   }
 
@@ -93,7 +121,7 @@ export class BranchSearchComponent implements OnInit {
         this.setControlValue('phone', TextFilterSourceEnum.PhoneFields, request.textFilterReferences);
         this.setControlValue('userName', TextFilterSourceEnum.UserNameFields, request.textFilterReferences);
         this.setControlValue('email', TextFilterSourceEnum.UserEmailAddress, request.textFilterReferences);
-        
+
         this.branchTypeControl?.setValue(request.companyHierarchyLevel);
         this.statusControl?.setValue(request.companyStatus);
       }
@@ -103,15 +131,15 @@ export class BranchSearchComponent implements OnInit {
   onSearchClick() {
     if(this.searchFormGroup.valid) {
       this.branchSearchGrid.isLoading = true;
-      
+
       let request = {
-        pagination: { 
-          pageNumber: 1, 
-          pageSize: 25 
+        pagination: {
+          pageNumber: 1,
+          pageSize: 25
         },
-        sortBy: { 
-          property: SortByPropertyEnum.CompanyName, 
-          direction: SortDirectionEnum.Asc 
+        sortBy: {
+          property: SortByPropertyEnum.CompanyName,
+          direction: SortDirectionEnum.Asc
         },
         companyType: TypeEnum.Distributor,
         companyStatus: this.statusControl?.value,
@@ -132,7 +160,7 @@ export class BranchSearchComponent implements OnInit {
     this.searchFormGroup.reset();
     this.stateService.resetSearchRequestCache();
   }
-  
+
   private setTextFilterReferences() {
     let textFilterReferences = new Array<TextFilterReferences>();
 
@@ -146,7 +174,7 @@ export class BranchSearchComponent implements OnInit {
 
     filterableFields.forEach(item => {
       const value = item.control.value;
-      
+
       if (value) {
         textFilterReferences.push({ source: item.source, identifier: value });
       }
@@ -157,7 +185,7 @@ export class BranchSearchComponent implements OnInit {
 
   private setControlValue(controlName: string, source: string, textFilterReferences: Array<TextFilterReferences>) {
     const control = this.searchFormGroup.get(controlName);
-    
+
     textFilterReferences.forEach(reference => {
       if(reference.source === source) {
         control?.setValue(reference.identifier);
