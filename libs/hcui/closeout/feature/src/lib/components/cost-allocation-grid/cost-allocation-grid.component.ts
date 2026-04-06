@@ -50,6 +50,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
+  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
+  private readonly FLOATING_POINT_TOLERANCE = 0.005;
 
   gridOptions: MEPGridOptions;
 
@@ -298,8 +300,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private getAllocationStatusFromPercentage(percentage: number): AllocationStatus {
-    if (percentage === 100) return AllocationStatus.Allocated;
-    if (percentage > 0 && percentage < 100) return AllocationStatus.PartlyAllocated;
+    if (Math.abs(percentage - 100) <= this.FLOATING_POINT_TOLERANCE) return AllocationStatus.Allocated;
+    if (percentage > this.FLOATING_POINT_TOLERANCE && percentage < 100 - this.FLOATING_POINT_TOLERANCE) return AllocationStatus.PartlyAllocated;
     return AllocationStatus.NotAllocated;
   }
 

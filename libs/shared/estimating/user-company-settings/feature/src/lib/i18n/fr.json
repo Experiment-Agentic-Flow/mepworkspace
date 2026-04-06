@@ -143,6 +143,7 @@
     "editing": "Modifier",
     "symbols": "symboles",
     "cancel": "Annuler",
-    "saveChanges": "Enregistrer les modifications"
+    "saveChanges": "Enregistrer les modifications",
+    "searchPlaceholder": "Rechercher"
   }
 }
