@@ -246,10 +246,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onCellClick(e: any) {
-    // Handle thumbnail column click (existing functionality)
-    if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
+    if (e.rowType === 'data' && e.column.dataField === 'activeVersion.thumbnailPath') {
       const model: Model3D = e.data;
-      this.modelsFacade.selectedModel(model.connectFileId);
+      this.modelsFacade.selectedModel(model.activeVersion.connectFileId);
       this.router.navigate(['/quantity-takeoff']);
     }
   }
