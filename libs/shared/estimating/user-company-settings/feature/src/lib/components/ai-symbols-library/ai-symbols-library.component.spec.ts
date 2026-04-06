@@ -276,4 +276,71 @@ describe('AiSymbolsLibraryComponent', () => {
       expect(component.changedSymbolIds()).toEqual(new Set(['1', '3']));
     });
   });
+
+  describe('filteredAiSymbolsByCategory', () => {
+    const testSymbols: AISymbol[] = [
+      { id: '1', name: 'Cable Tray', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+      { id: '2', name: 'Conduit', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+      { id: '3', name: 'Duplex Outlet', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url3' },
+    ];
+
+    it('should return all categories when search is empty', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(testSymbols));
+      createComponent();
+
+      expect(component.filteredAiSymbolsByCategory().length).toBe(2);
+    });
+
+    it('should show all symbols in a category when the category label matches the search', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(testSymbols));
+      createComponent();
+
+      component.searchText.set('communications');
+      const result = component.filteredAiSymbolsByCategory();
+
+      expect(result.length).toBe(1);
+      expect(result[0].symbolsByName.length).toBe(2);
+    });
+
+    it('should filter to matching symbols only when the category label does not match', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(testSymbols));
+      createComponent();
+
+      component.searchText.set('cable');
+      const result = component.filteredAiSymbolsByCategory();
+
+      expect(result.length).toBe(1);
+      expect(result[0].symbolsByName.length).toBe(1);
+      expect(result[0].symbolsByName[0].name).toBe('Cable Tray');
+    });
+
+    it('should exclude categories with no matching symbols or label', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(testSymbols));
+      createComponent();
+
+      component.searchText.set('test');
+
+      expect(component.filteredAiSymbolsByCategory()).toEqual([]);
+    });
+
+    it('should filter case insensitive', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(testSymbols));
+      createComponent();
+
+      component.searchText.set('cABLE');
+
+      expect(component.filteredAiSymbolsByCategory()[0].symbolsByName[0].name).toBe('Cable Tray');
+    });
+  });
+
+  describe('clearSearch', () => {
+    it('should reset searchText to an empty string', () => {
+      createComponent();
+
+      component.searchText.set('some search value');
+      component.clearSearch();
+
+      expect(component.searchText()).toBe('');
+    });
+  });
 });
