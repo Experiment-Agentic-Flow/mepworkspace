@@ -1,9 +1,6 @@
 import { FileJobStepName, ProcessingStep } from '../enums';
 import { StepMetadata } from '../models';
 
-/**
- * Maps FileJobStepName (backend) to ProcessingStep (frontend UI routing)
- */
 export const STEP_ROUTE_MAP: Record<FileJobStepName, ProcessingStep> = {
   [FileJobStepName.Ingestion]: ProcessingStep.Mapping,
   [FileJobStepName.Mapping]: ProcessingStep.Mapping,
@@ -12,9 +9,6 @@ export const STEP_ROUTE_MAP: Record<FileJobStepName, ProcessingStep> = {
   [FileJobStepName.MatchingAndComparison]: ProcessingStep.MatchingComparison,
 };
 
-/**
- * Workflow sequence for navigation (back/continue buttons)
- */
 export const WORKFLOW_STEPS_SEQUENCE: readonly ProcessingStep[] = [
   ProcessingStep.Mapping,
   ProcessingStep.BusinessRules,

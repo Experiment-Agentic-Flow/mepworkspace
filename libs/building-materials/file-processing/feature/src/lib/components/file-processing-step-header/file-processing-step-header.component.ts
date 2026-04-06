@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -36,11 +36,11 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
   readonly isFileLoading = signal(false);
-  readonly activeStep = signal<string>('');
   readonly currentStep = signal<ProcessingStep>(ProcessingStep.Mapping);
   readonly isRequiredFieldsPopupOpen = signal(false);
-  readonly showBackButton = signal(false);
-  readonly showStatusButtons = signal(true);
+  readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
+  readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
+  readonly processingStepLabels = PROCESSING_STEP_LABELS;
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -105,9 +105,6 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   private navigateToStep(step: ProcessingStep): void {
     this.currentStep.set(step);
-    this.activeStep.set(PROCESSING_STEP_LABELS[step]);
-    this.showBackButton.set(step !== ProcessingStep.Mapping);
-    this.showStatusButtons.set(step === ProcessingStep.Mapping);
     this.router.navigate([step], { relativeTo: this.route });
   }
 }

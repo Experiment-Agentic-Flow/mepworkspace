@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import {
   ProcessingStep,
-  PROCESSING_STEP_LABELS,
   FileJobStepName,
   FileJob,
   STEP_ROUTE_MAP,
@@ -65,8 +64,8 @@ describe('FileProcessingStepHeaderComponent', () => {
     );
   });
 
-  it('should set activeStep to the resolved step', () => {
-    expect(component.activeStep()).toBe(PROCESSING_STEP_LABELS[ProcessingStep.Mapping]);
+  it('should set currentStep to the resolved step', () => {
+    expect(component.currentStep()).toBe(ProcessingStep.Mapping);
   });
 
   it('should fallback to ProcessingStep.Mapping when file.activeStep is missing', () => {
@@ -77,7 +76,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.activeStep()).toBe(PROCESSING_STEP_LABELS[ProcessingStep.Mapping]);
+    expect(component.currentStep()).toBe(ProcessingStep.Mapping);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.Mapping],
       expect.objectContaining({ relativeTo: expect.anything() })
@@ -103,12 +102,12 @@ describe('FileProcessingStepHeaderComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
   });
 
-  it('should update activeStep when selectStep is called', () => {
+  it('should update currentStep when selectStep is called', () => {
     router.navigate.mockClear();
 
     component.selectStep(ProcessingStep.BusinessRules);
 
-    expect(component.activeStep()).toBe(PROCESSING_STEP_LABELS[ProcessingStep.BusinessRules]);
+    expect(component.currentStep()).toBe(ProcessingStep.BusinessRules);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.BusinessRules],
       expect.objectContaining({ relativeTo: expect.anything() })
@@ -133,7 +132,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     component.onBack();
 
-    expect(component.activeStep()).toBe(PROCESSING_STEP_LABELS[ProcessingStep.Mapping]);
+    expect(component.currentStep()).toBe(ProcessingStep.Mapping);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.Mapping],
       expect.objectContaining({ relativeTo: expect.anything() })
@@ -146,7 +145,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     component.onBack();
 
     expect(router.navigate).not.toHaveBeenCalled();
-    expect(component.activeStep()).toBe(PROCESSING_STEP_LABELS[ProcessingStep.Mapping]);
+    expect(component.currentStep()).toBe(ProcessingStep.Mapping);
   });
 
   it('should navigate to raw data transformation when onContinue is clicked on business rules step', () => {
@@ -155,7 +154,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
     component.onContinue();
 
-    expect(component.activeStep()).toBe(PROCESSING_STEP_LABELS[ProcessingStep.RawDataTransformation]);
+    expect(component.currentStep()).toBe(ProcessingStep.RawDataTransformation);
     expect(router.navigate).toHaveBeenCalledWith(
       [ProcessingStep.RawDataTransformation],
       expect.objectContaining({ relativeTo: expect.anything() })
@@ -169,7 +168,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     component.onContinue();
 
     expect(router.navigate).not.toHaveBeenCalled();
-    expect(component.activeStep()).toBe(PROCESSING_STEP_LABELS[ProcessingStep.MatchingComparison]);
+    expect(component.currentStep()).toBe(ProcessingStep.MatchingComparison);
   });
 
   it('should not navigate when currentIndex is at the boundary (last step)', () => {
