@@ -7,3 +7,4 @@ export * from './file-metadata.model';
 export * from './target-field.model';
 export * from './calculation-source-field.model';
 export * from './file-calculation.model';
+export * from './step-metadata.model';
