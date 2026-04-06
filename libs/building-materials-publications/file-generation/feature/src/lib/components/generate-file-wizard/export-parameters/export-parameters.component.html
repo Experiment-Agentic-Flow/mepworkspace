@@ -12,6 +12,7 @@
             name="manufacturerName"
             inputmode="text"
             type="text"
+            max-length="60"
             [value]="value()?.manufacturerName"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -23,6 +24,7 @@
             name="subtitle"
             inputmode="text"
             type="text"
+            max-length="256"
             [value]="value()?.subtitle"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -70,6 +72,7 @@
             name="section"
             inputmode="text"
             type="text"
+            max-length="10"
             [value]="value()?.section"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -81,6 +84,7 @@
             name="page"
             inputmode="text"
             type="text"
+            max-length="10"
             [value]="value()?.page"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -92,6 +96,7 @@
             name="issueDate"
             inputmode="text"
             type="text"
+            max-length="50"
             [value]="value()?.issueDate"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -103,6 +108,8 @@
             name="cancelDate"
             inputmode="text"
             type="text"
+            max-length="50"
+            [required]="true"
             [value]="value()?.cancelDate"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -114,8 +121,8 @@
             name="tscZone"
             inputmode="text"
             type="text"
+            max-length="3"
             [value]="value()?.tscZone"
-            ]
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -126,6 +133,7 @@
             name="manufacturerZone"
             inputmode="text"
             type="text"
+            max-length="3"
             [value]="value()?.manufacturerZone"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -137,6 +145,7 @@
             name="uccNumber"
             inputmode="text"
             type="text"
+            max-length="6"
             [value]="value()?.manufacturerUCC"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -150,6 +159,7 @@
             name="endDocumentNote"
             inputmode="text"
             type="text"
+            max-length="256"
             [value]="value()?.endDocumentNote"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
@@ -161,6 +171,7 @@
             name="endPageNote"
             inputmode="text"
             type="text"
+            max-length="256"
             [value]="value()?.endPageNote"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
