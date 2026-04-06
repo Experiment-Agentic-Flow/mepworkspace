@@ -142,6 +142,7 @@
     "editing": "Bewerken",
     "symbols": "symbolen",
     "cancel": "Annuleren",
-    "saveChanges": "Wijzigingen opslaan"
+    "saveChanges": "Wijzigingen opslaan",
+    "searchPlaceholder": "Zoeken"
   }
 }
