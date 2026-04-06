@@ -4,10 +4,13 @@
     "trimbleRecommendations": "Recommandations Trimble",
     "toolbar": {
       "addListTooltip": "Ajouter une liste",
+      "accubidClassic": "Accubid Classic",
+      "csv": "CSV",
       "deleteListTooltip": "Supprimer la liste",
       "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer",
       "editListTooltip": "Renommer la liste",
       "editListTooltipDisabled": "Sélectionnez une liste à renommer",
+      "import": "Importer",
       "seededListTooltipDisabled": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
       "importItems": "Importer des articles",
       "sanitizedItems": "Notification: éléments dont les données sont hors limites",

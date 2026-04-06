@@ -41,6 +41,7 @@ export class SelectModelComponent {
       blob: Blob;
       fileName: string;
       connectFileId: string;
+      versionId: string;
     }>[];
     selectedEstimateId: string;
     selectedProjectId: string;
@@ -159,6 +160,7 @@ export class SelectModelComponent {
             blob,
             fileName: file.name,
             connectFileId: file.id,
+            versionId: file.versionId,
           }));
 
           this.emitModelSelection([filePromise]);
@@ -168,7 +170,7 @@ export class SelectModelComponent {
     }
   }
 
-  private emitModelSelection(allFilesPromises: Promise<{ blob: Blob; fileName: string; connectFileId: string }>[]) {
+  private emitModelSelection(allFilesPromises: Promise<{ blob: Blob; fileName: string; connectFileId: string; versionId: string }>[]) {
     this.modelSelected.emit({
       allFilesPromises,
       selectedCustomerId: this.selectedCustomerId,
