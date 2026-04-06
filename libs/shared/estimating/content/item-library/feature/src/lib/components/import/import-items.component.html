@@ -1,10 +1,6 @@
 <div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
   @if (!selectedFile()) {
-    @if (importOptionSelected == ImportOption.csvImport) {
-      <div class="description-area">{{ t('csvImportOption.description') }}</div>
-    } @else if(importOptionSelected == ImportOption.accubidClassicImport) {
-      <div class="description-area">{{ t('zipImportOption.description') }}</div>
-    }
+      <div class="description-area">{{ t(importOptionSelected +'.description') }}</div>
   }
   @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
     <div class="upload-area">
@@ -136,7 +132,7 @@
   }
   <div class="buttons-area">
     @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
-      @if (importOptionSelected == ImportOption.csvImport) {
+      @if (importOptionSelected == ImportOptions.csvImport) {
         <button
           id="downloadCsvTemplateButton"
           data-test-button="download-csv-template-button"
@@ -145,14 +141,14 @@
         >
           {{ t('csvImportOption.downloadCsvTemplate') }}
         </button>
-      } @else if(importOptionSelected == ImportOption.accubidClassicImport) {
+      } @else if(importOptionSelected == ImportOptions.accubidClassicImport) {
         <button
           id="exportToolDownload"
           data-test-button="export-tool-download"
           class="theme-button-primary-outline"
           (click)="onExportToolDownloadClicked()"
         >
-          {{ t('zipImportOption.exportTool') }}
+          {{ t('accubidClassicImport.exportTool') }}
         </button>
       }
     }

@@ -27,7 +27,7 @@ import { ImportOption } from '@hcworkspace/shared/content/list-management/model'
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Input() importOptionSelected: ImportOption;
+  @Input() importOptionSelected!: ImportOption;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
@@ -41,6 +41,7 @@ export class ImportItemsComponent implements OnChanges {
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
   importStatusMessage: Signal<string>;
+  ImportOptions = ImportOption;
   private allowedFileTypes = ['application/x-zip-compressed', 'application/zip'];
 
   constructor(

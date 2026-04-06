@@ -18,7 +18,7 @@
         [dragEnabled]="false"
         [hideOnOutsideClick]="false"
         [showCloseButton]="true"
-        title="{{ importOptionSelected == ImportOption.csvImport ? t('csvImportOption.title') : t('zipImportOption.title') }}"
+        title="{{ t(importOptionSelected + '.title')}}"
         (onHiding)="onImportPopupHiding()"
         [wrapperAttr]="{ class: 'import-items-dialog' }"
       >

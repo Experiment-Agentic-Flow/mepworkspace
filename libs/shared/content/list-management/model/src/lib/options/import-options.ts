@@ -1,4 +1,4 @@
 export enum ImportOption {
-  csvImport,
-  accubidClassicImport,
+  csvImport = 'csvImport',
+  accubidClassicImport = 'accubidClassicImport',
 }
