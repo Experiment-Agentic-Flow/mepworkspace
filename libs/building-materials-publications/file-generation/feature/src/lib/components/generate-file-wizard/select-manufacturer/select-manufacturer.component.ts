@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
   FILE_GENERATION_WIZARD_STEPS,
@@ -25,25 +25,18 @@ import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-gr
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SelectManufacturerComponent implements OnInit {
-  private readonly destroyRef = inject(DestroyRef);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
   protected title = FILE_GENERATION_WIZARD_STEPS.manufacturer;
-  readonly manufacturers = signal<Manufacturer[]>(null);
+
   readonly selectedValue = input<Manufacturer>(null);
   readonly manufacturerSelected = output<Manufacturer>();
-  readonly loading = signal(false);
+
+  readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
+  readonly loading = computed(() => !this.manufacturers());
 
   ngOnInit(): void {
-    this.loading.set(true);
     this.fileGenerationFacade.getManufacturers();
-
-    this.fileGenerationFacade.manufacturers$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((manufacturers) => {
-      if (manufacturers) {
-        this.manufacturers.set(manufacturers);
-        this.loading.set(false);
-      }
-    });
   }
 
   manufacturerChanged(event: DxDataGridTypes.SelectionChangedEvent): void {
