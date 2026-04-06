@@ -5,3 +5,5 @@ export * from './file-job-step.model';
 export * from './file-job.model';
 export * from './file-metadata.model';
 export * from './target-field.model';
+export * from './calculation-source-field.model';
+export * from './file-calculation.model';
