@@ -864,7 +864,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   /**
    * Encodes the cable's neutral setting into a composite string key
-   * for the dropdown: "type:0" (Auto), "type:1" (Double), "size:25" (Manual + sizeId)
+   * for the dropdown:
+   * "type:0" (Auto)
+   * "type:1" (Double)
+   * "size:25" (Manual + sizeId) (e.g.)
    */
   private encodeCableNeutralValue(cable: DisplayableViewCable): string | null {
     const setting = cable.cableNeutralSetting;
@@ -1094,7 +1097,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   /**
    * Encodes the cable's size setting into a composite string key
-   * for the dropdown: "auto" (isAuto=true), "id:25" (manual size ID)
+   * for the dropdown:
+   * "auto" (isAuto=true)
+   * "id:25" (manual size ID) (e.g.)
    */
   private encodeCableSizeValue(cable: DisplayableViewCable): string | null {
     const setting = cable.size;
@@ -1175,7 +1180,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   /**
    * Encodes the cable's earth fault disconnection time into a composite string key
-   * for the dropdown: "auto" (MaxDisconnectionTimeMode.Auto), "fixed:0.4" (Fixed + time)
+   * for the dropdown:
+   * "auto" (MaxDisconnectionTimeMode.Auto)
+   * "fixed:0.4" (Fixed + time) (e.g.)
    */
   private encodeEarthFaultValue(cable: DisplayableViewCable): string | null {
     const setting = cable.earthFaultDisconnectionTime;
