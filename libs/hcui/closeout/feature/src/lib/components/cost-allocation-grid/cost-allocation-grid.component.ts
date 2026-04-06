@@ -51,7 +51,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
   // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
-  private readonly FLOATING_POINT_TOLERANCE = 0.005;
+  private readonly floatingPointTolerance = 0.005;
 
   gridOptions: MEPGridOptions;
 
@@ -59,13 +59,14 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     // Reactively update grid data when cost allocations change (e.g., after WBS allocation updates)
     effect(() => {
       const allocations = this.costAllocations();
-      // Track both signals before the guard so the effect re-runs when either updates.
-      this.hcuiEstimatesApi.estimateWbsTreeList();
-      this.hcuiWbsApi.wbsNodesList();
+      // Capture both signals before the guard so Angular tracks them as dependencies.
+      // This ensures the effect re-runs when WBS metadata loads after the grid initializes.
+      const trees = this.hcuiEstimatesApi.estimateWbsTreeList();
+      const nodes = this.hcuiWbsApi.wbsNodesList();
       if (!this.mepGrid?.dxGrid?.instance) {
         return;
       }
-      const updatedSource = this.mapToCostAllocationSources(allocations);
+      const updatedSource = this.mapToCostAllocationSources(allocations, trees, nodes);
       this.mepGrid.dxGrid.instance.option('dataSource', updatedSource);
       this.itemCountChanged.emit(updatedSource.length);
     });
@@ -256,13 +257,18 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    * Maps CostAllocation domain objects to CostAllocationSource grid view models,
    * computing the allocation status for each WBS category from the actual percentages.
    */
-  private mapToCostAllocationSources(allocations: CostAllocation[]): CostAllocationSource[] {
-    const trees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
-
-    const treeFieldMap = trees.map(tree => ({
+  private mapToCostAllocationSources(
+    allocations: CostAllocation[],
+    trees = this.hcuiEstimatesApi.estimateWbsTreeList(),
+    nodes = this.hcuiWbsApi.wbsNodesList(),
+  ): CostAllocationSource[] {
+    const treeFieldMap = (trees || []).map(tree => ({
       id: tree.id,
       fieldName: this.getWbsDataFieldName(tree.name),
     }));
+
+    // Resolve tagId → treeId via WBS nodes (stable across duplications; categoryId may be stale).
+    const tagToTreeId = new Map((nodes || []).map(n => [n.id, n.treeId]));
 
     return allocations.map(allocation => {
       const source: Record<string, any> = {
@@ -271,10 +277,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         costGroupName: allocation.costGroupName,
         cost: allocation.cost,
       };
-
-      // Resolve tagId → treeId via WBS nodes (stable across duplications; categoryId may be stale).
-      const nodes = this.hcuiWbsApi.wbsNodesList();
-      const tagToTreeId = new Map(nodes.map(n => [n.id, n.treeId]));
 
       const percentageByCategory = new Map<string, number>();
       (allocation.wbsCostAllocations || []).forEach(wbs => {
@@ -300,8 +302,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private getAllocationStatusFromPercentage(percentage: number): AllocationStatus {
-    if (Math.abs(percentage - 100) <= this.FLOATING_POINT_TOLERANCE) return AllocationStatus.Allocated;
-    if (percentage > this.FLOATING_POINT_TOLERANCE && percentage < 100 - this.FLOATING_POINT_TOLERANCE) return AllocationStatus.PartlyAllocated;
+    if (Math.abs(percentage - 100) <= this.floatingPointTolerance) return AllocationStatus.Allocated;
+    if (percentage > this.floatingPointTolerance && percentage < 100 - this.floatingPointTolerance) return AllocationStatus.PartlyAllocated;
     return AllocationStatus.NotAllocated;
   }
 
