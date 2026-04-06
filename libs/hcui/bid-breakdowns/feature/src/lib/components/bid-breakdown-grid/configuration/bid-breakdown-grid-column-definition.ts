@@ -15,7 +15,7 @@ export class BidBreakdownGridColumnDefinition {
       this.getTotalMaterialAndLaborColumn(),
       this.getMaterialColumn(),
       this.getTotalLaborHrsColumn(),
-      this.getTotalLaborColumn(),
+      this.getTotalLaborCostColumn(),
       this.getLaborColumn(),
       this.getLaborHrsColumn(),
       this.getLaborFactColumn(),
@@ -143,9 +143,9 @@ export class BidBreakdownGridColumnDefinition {
     });
   }
 
-  private getTotalLaborColumn(): MEPColumnOptions {
+  private getTotalLaborCostColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'totalLabor',
+      dataField: 'totalLaborCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalLabor'),
       dataType: 'number',
       allowSorting: true,
