@@ -490,20 +490,14 @@ export class ObjectEventsProcessor {
         break;
       }
       case AnnotationType.polygon:
+        this.calculate.setAndRenderPolygonArea(fabricObject);
+        this.calculate.setAndRenderPolygonPerimeter(fabricObject);
+        // intentional fallthrough
       case AnnotationType.polygonWorkspace:
       case AnnotationType.avoidanceArea: {
         this.clearObjectsToRemove();
 
         ActiveCanvas.canvas.requestRenderAll();
-        break;
-      }
-    }
-
-    switch ((fabricObject as any).groupType) {
-      case AnnotationGroupType.areaTakeoff:
-      case AnnotationGroupType.polygon: {
-        this.calculate.setAndRenderPolygonArea(fabricObject);
-        this.calculate.setAndRenderPolygonPerimeter(fabricObject);
         break;
       }
     }
