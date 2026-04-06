@@ -23,7 +23,7 @@ describe('gridViewsReducer', () => {
   });
 
   it('should get all grid views success', () => {
-    const action = GridViewsActions.getAllMepGridViewsSuccess({ views });
+    const action = GridViewsActions.getAllGridViewsSuccess({ views });
     const state = gridViewsReducer(initialGridViewsState, action);
 
     expect(state.views).toEqual(views);
@@ -31,7 +31,7 @@ describe('gridViewsReducer', () => {
 
   it('should save grid view success', () => {
     const newView: View = { id: '3', name: 'View 3' };
-    const action = GridViewsActions.saveMepGridViewSuccess({ view: newView });
+    const action = GridViewsActions.saveGridViewSuccess({ view: newView });
     const state = gridViewsReducer(initialGridViewsState, action);
 
     expect(state.views).toEqual([newView]);
@@ -40,7 +40,7 @@ describe('gridViewsReducer', () => {
 
   it('should update grid view success', () => {
     const updatedView: View = { id: '2', name: 'Updated View 2' };
-    const action = GridViewsActions.updateMepGridViewSuccess({ view: updatedView });
+    const action = GridViewsActions.updateGridViewSuccess({ view: updatedView });
     const state = gridViewsReducer({ ...initialGridViewsState, views }, action);
 
     expect(state.views).toEqual([defaultView, view1, updatedView]);
@@ -99,7 +99,7 @@ describe('gridViewsReducer', () => {
   });
 
   it('should set view updated flag on updateMepGridView action', () => {
-    const action = GridViewsActions.updateMepGridView({ id: '1', propertyPath: '', value: {} });
+    const action = GridViewsActions.updateGridView({ id: '1', propertyPath: '', value: {} });
     const state = gridViewsReducer({ ...initialGridViewsState }, action);
 
     expect(state.gridViewUpdated).toEqual(false);
@@ -113,14 +113,14 @@ describe('gridViewsReducer', () => {
   });
 
   it('should set IsGridUpdated Flag to false on getAllMepGridViews action', () => {
-    const action = GridViewsActions.getAllMepGridViews({ groupKey: 'groupKey' });
+    const action = GridViewsActions.getAllGridViews();
     const state = gridViewsReducer(initialGridViewsState, action);
 
     expect(state.gridViewUpdated).toEqual(false);
   });
 
   it('should delete selected view and set selected view as default on delete view success', () => {
-    const action = GridViewsActions.deleteMepGridViewSuccess({ deletedView: view2 });
+    const action = GridViewsActions.deleteGridViewSuccess({ deletedView: view2 });
     const state = gridViewsReducer({ ...initialGridViewsState, views }, action);
 
     expect(state.views.length).toEqual(2);

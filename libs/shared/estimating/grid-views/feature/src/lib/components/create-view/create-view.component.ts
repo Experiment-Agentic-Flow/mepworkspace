@@ -75,7 +75,7 @@ export class CreateViewComponent implements OnInit {
       inactiveColumnsInfo: this.inactiveColumnsInfo,
     };
 
-    this.gridViewsFacade.saveMepGridView(view);
+    this.gridViewsFacade.saveGridView(view);
     this.gridViewsFacade.showCreateViewDialog(false);
     this.gridViewsFacade.setGridEdited(false);      
   }

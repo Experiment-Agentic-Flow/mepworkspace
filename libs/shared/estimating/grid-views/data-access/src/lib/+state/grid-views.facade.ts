@@ -13,16 +13,16 @@ export class GridViewsFacade {
   isPopupVisible$ = this.store.select(GridViewsSelectors.isPopupVisible);
   views$ = this.store.select(GridViewsSelectors.getViews);
   selectedView$ = this.store.select(GridViewsSelectors.getSelectedView);
-  readonly selectedView = toSignal(this.selectedView$, { initialValue: null as View | null });
+  readonly selectedView = toSignal(this.selectedView$, { initialValue: undefined as View | undefined });
   isGridViewUpdated$ = this.store.select(GridViewsSelectors.isGridViewUpdated);
   readonly isGridViewUpdated = toSignal(this.isGridViewUpdated$, { initialValue: false });
   isApplicationSettingsGroupExists$ = this.store.select(GridViewsSelectors.getIsApplicationSettingsGroupExists);
-  saveMepGridViewSuccessEvent$ = this.actions$.pipe(
-    ofType(GridViewsActions.saveMepGridViewSuccess),
+  saveGridViewSuccessEvent$ = this.actions$.pipe(
+    ofType(GridViewsActions.saveGridViewSuccess),
     map(action => action.view)
   );
-  deleteMepGridViewSuccessEvent$ = this.actions$.pipe(
-    ofType(GridViewsActions.deleteMepGridViewSuccess),
+  deleteGridViewSuccessEvent$ = this.actions$.pipe(
+    ofType(GridViewsActions.deleteGridViewSuccess),
     map(action => action.deletedView)
   );
   private readonly _isGridEdited = signal(false);
@@ -43,24 +43,24 @@ export class GridViewsFacade {
     this.store.dispatch(GridViewsActions.showCreateViewDialog({ show }));
   }
 
-  getAllMepGridViews(groupKey: string) {
-    this.store.dispatch(GridViewsActions.getAllMepGridViews({ groupKey }));
+  getAllGridViews() {
+    this.store.dispatch(GridViewsActions.getAllGridViews());
   }
 
-  saveMepGridView(view: View) {
-    this.store.dispatch(GridViewsActions.saveMepGridView({ view }));
+  saveGridView(view: View) {
+    this.store.dispatch(GridViewsActions.saveGridView({ view }));
   }
 
-  getMepGridViewById(id: string) {
-    this.store.dispatch(GridViewsActions.getMepGridViewById({ id }));
+  getGridViewById(id: string) {
+    this.store.dispatch(GridViewsActions.getGridViewById({ id }));
   }
 
-  updateMepGridView(id: string, propertyPath: string, value: any) {
-    this.store.dispatch(GridViewsActions.updateMepGridView({ id, propertyPath, value }));
+  updateGridView(id: string, propertyPath: string, value: any) {
+    this.store.dispatch(GridViewsActions.updateGridView({ id, propertyPath, value }));
   }
 
-  deleteMepGridView(id: string) {
-    this.store.dispatch(GridViewsActions.deleteMepGridView({ id }));
+  deleteGridView(id: string) {
+    this.store.dispatch(GridViewsActions.deleteGridView({ id }));
   }
 
   setSelectedView(view: View) {

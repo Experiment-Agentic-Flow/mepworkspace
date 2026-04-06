@@ -10,7 +10,7 @@ export interface ViewsState {
   views: View[];
   selectedViewId: string;
   gridViewUpdated: boolean;
-  isApplicationSettingsGroupExists: boolean;
+  isApplicationSettingsGroupExists: boolean | undefined;
   defaultView?: View;
 }
 
@@ -32,24 +32,24 @@ const reducer = createReducer(
     ...state,
     createViewPopupVisible: action.show,
   })),
-  on(GridViewsActions.getAllMepGridViews, (state, action) => ({
+  on(GridViewsActions.getAllGridViews, (state) => ({
     ...state,
     gridViewUpdated: false,
   })),
-  on(GridViewsActions.getAllMepGridViewsSuccess, (state, action) => ({
+  on(GridViewsActions.getAllGridViewsSuccess, (state, action) => ({
     ...state,
     views: action.views,
   })),
-  on(GridViewsActions.saveMepGridViewSuccess, (state, action) => ({
+  on(GridViewsActions.saveGridViewSuccess, (state, action) => ({
     ...state,
     views: [...state.views, action.view],
     selectedViewId: action.view.id,
   })),
-  on(GridViewsActions.updateMepGridView, (state, _) => ({
+  on(GridViewsActions.updateGridView, (state, _) => ({
     ...state,
     gridViewUpdated: false,
   })),
-  on(GridViewsActions.updateMepGridViewSuccess, (state, action) => {
+  on(GridViewsActions.updateGridViewSuccess, (state, action) => {
     const views: View[] = cloneDeep(state.views);
     let indexToUpdate = views.findIndex((view) => view.id === action.view.id);
     views[indexToUpdate] = action.view;
@@ -84,7 +84,7 @@ const reducer = createReducer(
     ...state,
     gridViewUpdated: action.isUpdated,
   })),
-  on(GridViewsActions.deleteMepGridViewSuccess, (state, action) => {
+  on(GridViewsActions.deleteGridViewSuccess, (state, action) => {
     const views: View[] = cloneDeep(state.views).filter((view) => view.id !== action.deletedView.id);
     return {
       ...state,

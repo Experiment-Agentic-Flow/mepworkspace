@@ -53,22 +53,22 @@ describe('GridViewsFacade', () => {
   it('should dispatch getAllMepGridViews action', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const groupKey = 'testGroupKey';
-    facade.getAllMepGridViews(groupKey);
-    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.getAllMepGridViews({ groupKey }));
+    facade.getAllGridViews(groupKey);
+    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.getAllGridViews({ groupKey }));
   });
 
   it('should dispatch saveMepGridView action', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const view: View = { id: 'testId', name: 'testName', gridConfig: [] };
-    facade.saveMepGridView(view);
-    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.saveMepGridView({ view }));
+    facade.saveGridView(view);
+    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.saveGridView({ view }));
   });
 
   it('should dispatch getMepGridViewById action', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const id = 'testId';
-    facade.getMepGridViewById(id);
-    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.getMepGridViewById({ id }));
+    facade.getGridViewById(id);
+    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.getGridViewById({ id }));
   });
 
   it('should dispatch updateMepGridView action', () => {
@@ -76,15 +76,15 @@ describe('GridViewsFacade', () => {
     const id = 'testId';
     const propertyPath = 'testPropertyPath';
     const value = 'testValue';
-    facade.updateMepGridView(id, propertyPath, value);
-    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.updateMepGridView({ id, propertyPath, value }));
+    facade.updateGridView(id, propertyPath, value);
+    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.updateGridView({ id, propertyPath, value }));
   });
 
   it('should dispatch deleteMepGridView action', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const id = 'testId';
-    facade.deleteMepGridView(id);
-    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.deleteMepGridView({ id }));
+    facade.deleteGridView(id);
+    expect(store.dispatch).toHaveBeenCalledWith(GridViewsActions.deleteGridView({ id }));
   });
 
   it('should dispatch setSelectedView action', () => {
@@ -109,10 +109,10 @@ describe('GridViewsFacade', () => {
   it('should emit saveMepGridViewSuccessEvent$', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const mockView: View = { id: 'testId', name: 'testName', gridConfig: [] };
-    const mockAction = GridViewsActions.saveMepGridViewSuccess({ view: mockView });
+    const mockAction = GridViewsActions.saveGridViewSuccess({ view: mockView });
     actionsSubject.next(mockAction);
 
-    facade.saveMepGridViewSuccessEvent$.subscribe((action) => {
+    facade.saveGridViewSuccessEvent$.subscribe((action) => {
       expect(action).toEqual(mockAction.view);
     });
   });
@@ -120,10 +120,10 @@ describe('GridViewsFacade', () => {
   it('should emit deleteMepGridViewSuccessEvent$', () => {
     const facade = TestBed.inject(GridViewsFacade);
     const mockView: View = { id: 'testId', name: 'testName', gridConfig: [] };
-    const mockAction = GridViewsActions.deleteMepGridViewSuccess({ deletedView: mockView });
+    const mockAction = GridViewsActions.deleteGridViewSuccess({ deletedView: mockView });
     actionsSubject.next(mockAction);
 
-    facade.deleteMepGridViewSuccessEvent$.subscribe((action) => {
+    facade.deleteGridViewSuccessEvent$.subscribe((action) => {
       expect(action).toEqual(mockAction.deletedView);
     });
   });

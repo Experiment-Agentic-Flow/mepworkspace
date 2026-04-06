@@ -22,9 +22,9 @@ describe('GridViewsApiService', () => {
     gridViewsFacadeMock = {
       isApplicationSettingsGroupExists$: of(true),
       setDefaultView: jest.fn(),
-      getAllMepGridViews: jest.fn(),
-      saveMepGridView: jest.fn(),
-      updateMepGridView: jest.fn(),
+      getAllGridViews: jest.fn(),
+      saveGridView: jest.fn(),
+      updateGridView: jest.fn(),
       setSelectedView: jest.fn(),
       setIsGridUpdated: jest.fn(),
       loadSelectedViewGridConfig: jest.fn(),
@@ -65,13 +65,11 @@ describe('GridViewsApiService', () => {
   });
 
   describe('getAllMepGridViews', () => {
-    it('should call facade.getAllMepGridViews with the viewSettingsGroupKey', () => {
-      service.viewSettingsGroupKey = 'test-settings-key';
+    it('should call facade.getAllMepGridViews', () => {
+      service.getAllGridViews();
 
-      service.getAllMepGridViews();
-
-      expect(gridViewsFacadeMock.getAllMepGridViews).toHaveBeenCalledWith('test-settings-key');
-      expect(gridViewsFacadeMock.getAllMepGridViews).toHaveBeenCalledTimes(1);
+      expect(gridViewsFacadeMock.getAllGridViews).toHaveBeenCalledWith();
+      expect(gridViewsFacadeMock.getAllGridViews).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -79,10 +77,10 @@ describe('GridViewsApiService', () => {
     it('should call facade.saveMepGridView with the provided view', () => {
       const view: View = { id: 'test-view-id', name: 'Test View' };
 
-      service.saveMepGridView(view);
+      service.saveGridView(view);
 
-      expect(gridViewsFacadeMock.saveMepGridView).toHaveBeenCalledWith(view);
-      expect(gridViewsFacadeMock.saveMepGridView).toHaveBeenCalledTimes(1);
+      expect(gridViewsFacadeMock.saveGridView).toHaveBeenCalledWith(view);
+      expect(gridViewsFacadeMock.saveGridView).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -92,10 +90,10 @@ describe('GridViewsApiService', () => {
       const propertyPath = 'name';
       const newValue = 'Updated View Name';
 
-      service.updateMepGridView(viewId, propertyPath, newValue);
+      service.updateGridView(viewId, propertyPath, newValue);
 
-      expect(gridViewsFacadeMock.updateMepGridView).toHaveBeenCalledWith(viewId, propertyPath, newValue);
-      expect(gridViewsFacadeMock.updateMepGridView).toHaveBeenCalledTimes(1);
+      expect(gridViewsFacadeMock.updateGridView).toHaveBeenCalledWith(viewId, propertyPath, newValue);
+      expect(gridViewsFacadeMock.updateGridView).toHaveBeenCalledTimes(1);
     });
   });
 

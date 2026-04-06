@@ -3,65 +3,65 @@ import { createAction, props } from '@ngrx/store';
 
 export const showCreateViewDialog = createAction('[GridViews] Show Create View Dialog', props<{ show: boolean }>());
 
-export const saveMepGridView = createAction('[GridViews] Save Grid View', props<{ view: View }>());
+export const saveGridView = createAction('[GridViews] Save Grid View', props<{ view: View }>());
 
-export const saveMepGridViewSuccess = createAction(
+export const saveGridViewSuccess = createAction(
   '[GridViews] Save Grid View Success',
   props<{ view: View }>()
 );
 
-export const saveMepGridViewFailure = createAction(
+export const saveGridViewFailure = createAction(
   '[GridViews] Save Grid View Failure',
   props<{ error: any }>()
 );
 
-export const getAllMepGridViews = createAction('[GridViews] Get All Grid Views', props<{ groupKey: string }>());
+export const getAllGridViews = createAction('[GridViews] Get All Grid Views');
 
-export const getAllMepGridViewsSuccess = createAction(
+export const getAllGridViewsSuccess = createAction(
   '[GridViews] Get All Grid Views Success',
   props<{ views: View[] }>()
 );
 
-export const getAllMepGridViewsFailure = createAction(
+export const getAllGridViewsFailure = createAction(
   '[GridViews] Get All Grid Views Failure',
   props<{ error: any }>()
 );
 
-export const getMepGridViewById = createAction('[GridViews] Get Grid View By Id', props<{ id: string }>());
+export const getGridViewById = createAction('[GridViews] Get Grid View By Id', props<{ id: string }>());
 
-export const getMepGridViewByIdSuccess = createAction(
+export const getGridViewByIdSuccess = createAction(
   '[GridViews] Get Grid View By Id Success',
   props<{ view: View }>()
 );
 
-export const getMepGridViewByIdFailure = createAction(
+export const getGridViewByIdFailure = createAction(
   '[GridViews] Get Grid View By Id Failure',
   props<{ error: any }>()
 );
 
-export const updateMepGridView = createAction(
+export const updateGridView = createAction(
   '[GridViews] Update Grid View',
   props<{ id: string; propertyPath: string; value: any }>()
 );
 
-export const updateMepGridViewSuccess = createAction(
+export const updateGridViewSuccess = createAction(
   '[GridViews] Update Grid View Success',
   props<{ view: View }>()
 );
 
-export const updateMepGridViewFailure = createAction(
+export const updateGridViewFailure = createAction(
   '[GridViews] Update Grid View Failure',
   props<{ error: any }>()
 );
 
-export const deleteMepGridView = createAction('[GridViews] Delete Grid View', props<{ id: string }>());
+export const deleteGridView = createAction('[GridViews] Delete Grid View', props<{ id: string }>());
 
-export const deleteMepGridViewSuccess = createAction(
+export const deleteGridViewSuccess = createAction(
   '[GridViews] Delete Grid View Success',
   props<{ deletedView: View }>()
 );
 
-export const deleteMepGridViewFailure = createAction(
+export const deleteGridViewFailure = createAction(
   '[GridViews] Delete Grid View Failure',
   props<{ error: any }>()
 );

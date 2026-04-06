@@ -17,7 +17,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
-  groupInfo: string[];
   inactiveColumnsInfo: string[];
 
   constructor(
