@@ -9,7 +9,7 @@ export interface ExportParameters {
   manufacturerZone?: string;
   manufacturerUCC: string;
   issueDate?: string;
-  cancelDate?: string;
+  cancelDate: string;
   subtitle?: string;
   endDocumentNote?: string;
   endPageNote?: string;
