@@ -182,7 +182,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const value: Objects3DIdentifier = {
-        referenceId: 'test-reference-id',
+        connectFileId: 'test-reference-id',
         modelIndices: [1, 2, 3],
       };
 

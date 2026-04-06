@@ -1105,18 +1105,38 @@ describe('CostAllocationGridComponent', () => {
   });
 
   describe('getAllocationStatusFromPercentage', () => {
-    it('should return Allocated for 100%', () => {
+    it('should return Allocated for exactly 100%', () => {
       expect((component as any).getAllocationStatusFromPercentage(100)).toBe(AllocationStatus.Allocated);
     });
 
-    it('should return PartlyAllocated for percentage between 0 and 100', () => {
+    it('should return Allocated for values within floating-point tolerance of 100%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(99.999)).toBe(AllocationStatus.Allocated);
+      expect((component as any).getAllocationStatusFromPercentage(100.001)).toBe(AllocationStatus.Allocated);
+      expect((component as any).getAllocationStatusFromPercentage(100.004)).toBe(AllocationStatus.Allocated);
+    });
+
+    it('should return PartlyAllocated for percentage between tolerance boundaries', () => {
+      expect((component as any).getAllocationStatusFromPercentage(0.1)).toBe(AllocationStatus.PartlyAllocated);
       expect((component as any).getAllocationStatusFromPercentage(1)).toBe(AllocationStatus.PartlyAllocated);
       expect((component as any).getAllocationStatusFromPercentage(50)).toBe(AllocationStatus.PartlyAllocated);
       expect((component as any).getAllocationStatusFromPercentage(99)).toBe(AllocationStatus.PartlyAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(99.99)).toBe(AllocationStatus.PartlyAllocated);
     });
 
     it('should return NotAllocated for 0%', () => {
       expect((component as any).getAllocationStatusFromPercentage(0)).toBe(AllocationStatus.NotAllocated);
+    });
+
+    it('should return NotAllocated for values within floating-point tolerance of 0%', () => {
+      expect((component as any).getAllocationStatusFromPercentage(0.001)).toBe(AllocationStatus.NotAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(0.004)).toBe(AllocationStatus.NotAllocated);
+      expect((component as any).getAllocationStatusFromPercentage(-0.001)).toBe(AllocationStatus.NotAllocated);
+    });
+
+    it('should correctly handle fill balance rounding errors', () => {
+      // When fill balance distributes 100% across 3 items: 33.333... + 33.333... + 33.333... = 99.999...
+      const fillBalanceResult = (100 / 3) * 3;
+      expect((component as any).getAllocationStatusFromPercentage(fillBalanceResult)).toBe(AllocationStatus.Allocated);
     });
   });
 
