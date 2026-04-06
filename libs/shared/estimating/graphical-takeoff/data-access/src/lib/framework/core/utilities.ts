@@ -525,7 +525,7 @@ export default class Utilities implements OnDestroy {
     if (object.groupType === AnnotationGroupType.rectangle) {
       if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
-          const areaUom = this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation + '\u00B2';
+          const areaUom = this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation + '²';
           const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area, areaUom);
           ActiveCanvas.rectangleAreaText.set({
             left: object.left,
