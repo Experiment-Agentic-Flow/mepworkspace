@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from "@angular/core";
 
 @Component({
   selector: 'mep-info-modal',
@@ -16,11 +16,14 @@ export class InfoModalComponent implements OnInit {
 
   @Output() submitEvent = new EventEmitter();
   @Output() cancelEvent = new EventEmitter();
-  
+
+  @ViewChild('modal') private modalElement!: ElementRef;
+
   constructor() {}
 
-  ngOnInit(): void {
-    this.openModalEvent.subscribe(() => {
+  ngOnInit(): void{
+    this.openModalEvent.subscribe(async () => {
+      await (this.modalElement.nativeElement as any).componentOnReady();
       document.querySelector<HTMLDialogElement>('#infoModal')?.showModal();
     });
   }
