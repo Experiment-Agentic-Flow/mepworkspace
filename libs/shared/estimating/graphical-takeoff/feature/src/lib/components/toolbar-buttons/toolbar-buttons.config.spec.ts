@@ -2915,14 +2915,15 @@ describe('ToolbarButtonsConfig', () => {
       expect(measurementsApi.setIsSummaryOpen).toHaveBeenCalledWith(true);
     });
 
-    it('should call downloadSummary when clicked if InAppMeasurementSummary is not enabled', () => {
+    it('should call setIsSummaryOpen when clicked if InAppMeasurementSummary is not enabled', () => {
       jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
       jest.spyOn(measurementsFeatures, 'inAppSummary').mockImplementation(signal(false));
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       config.measurementSummary.onClick();
 
-      expect(measurementsApi.downloadSummary).toHaveBeenCalled();
+      expect(measurementsApi.setIsSummaryOpen).toHaveBeenCalledWith(true);
+      expect(measurementsApi.downloadSummary).not.toHaveBeenCalled();
     });
 
     it('should be disabled when isDigitalDrawingLoaded is true', async () => {
