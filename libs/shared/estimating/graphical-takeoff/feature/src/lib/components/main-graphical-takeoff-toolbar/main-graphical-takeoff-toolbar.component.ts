@@ -10,7 +10,6 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';

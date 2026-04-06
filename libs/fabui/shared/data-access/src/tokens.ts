@@ -1,5 +1,10 @@
 import { InjectionToken, inject } from '@angular/core';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE, PLATFORM_SERVICES_URI } from '@hcworkspace/shared/platform/tokens';
+import {
+  ENVIRONMENT_REGION,
+  ENVIRONMENT_TYPE,
+  PLATFORM_SERVICES_URI,
+  //PLATFORM_SERVICES_AZURE_URI_FACTORY
+} from '@hcworkspace/shared/platform/tokens';
 
 export const FEATURE_FLAGS_BASE_URI = new InjectionToken<string>('FEATURE_FLAGS_BASE_URI', {
   providedIn: 'root',
@@ -23,13 +28,19 @@ export const API_SERVICE_BASE_URI = new InjectionToken<string>('API_SERVICE_BASE
           (env: string, region: 'EU' | 'NA' = 'NA') => {
             switch (env) {
               case 'dev':
-                return 'https://dev-corsaapi.mepdevelopment.net';
+                const useLocalCorsaAPIPort = ''; // Set to port no. (e.g. '63177') to use local Corsa API for development/testing
+                return useLocalCorsaAPIPort
+                  ? `https://localhost:${useLocalCorsaAPIPort}/corsaservice/`
+                  : 'https://dev-corsaapi.mepdevelopment.net'; //https://dev-services.mepdevelopment.net
+
               case 'stg':
-                return 'https://stg-corsaapi.mepdevelopment.net';
+                return 'https://stg-corsaapi.mepdevelopment.net'; //https://stg-services.mepdevelopment.net
+
               case 'prod':
                 return region === 'EU'
-                  ? 'https://corsaapi.trimbleplatform.net'
-                  : 'https://corsaapi.trimbleplatform.net';
+                  ? 'https://corsaapi.trimbleplatform.net' // https://euservices.trimbleplatform.net
+                  : 'https://corsaapi.trimbleplatform.net'; // https://services.trimbleplatform.net
+
               default:
                 throw new Error(`Unsupported environment type: ${env}`);
             }
