@@ -1,5 +1,5 @@
 import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule, inject, provideAppInitializer } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -8,7 +8,6 @@ import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-acc
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
-  MepAuthenticateFacade,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
@@ -58,7 +57,6 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { FabuiDesignSessionRestoreService } from './module-services/fabui-design-session-restore.service';
 import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
@@ -124,14 +122,6 @@ class TranslocoHttpLoader implements TranslocoLoader {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    provideAppInitializer(() => {
-      const authFacade = inject(MepAuthenticateFacade);
-      const sessionRestore = inject(FabuiDesignSessionRestoreService);
-      const storedToken = sessionRestore.restoreSessionToken();
-      if (storedToken) {
-        authFacade.setToken(storedToken);
-      }
-    }),
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: ProjectsConfig, useValue: projectsConfig },
     provideTransloco({
