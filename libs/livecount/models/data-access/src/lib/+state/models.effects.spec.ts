@@ -27,19 +27,22 @@ describe(ModelsEffects.name, () => {
   let licenseApi: LicenseApi;
   let model: Model3D = {
     id: 'id1',
-    name: '3DModel1',
-    thumbnailPath: 'mode1.png',
-    status: '1',
-    createdDate: '21/06/23',
     estimateId: 'estimateId',
-    projectId: 'projectId',
     customerId: 'customerId',
-    connectFileId: 'connectFileId',
+    status: '1',
     groupingDefinition: [],
     selectedItemTypes: [],
     activeProperties: [],
-    versionId: '1',
-    isModelConverted: false,
+    activeVersion: {
+      connectVersionId: '1',
+      connectFileId: 'connectFileId',
+      name: '3DModel1',
+      versionNumber: 1,
+      isModelConverted: false,
+      uploadedAt: '21/06/23',
+      thumbnailPath: 'mode1.png',
+    },
+    versions: [],
   };
   let addModel: AddModelDetails = {
     id: 'id1',
@@ -48,9 +51,9 @@ describe(ModelsEffects.name, () => {
     status: '1',
     createdDate: '21/06/23',
     estimateId: 'estimateId',
-    projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
+    versionId: '1',
     selectedItemTypes: ['other', 'beam', 'column'],
     groupingDefinition: ['Class,Tekla Common'],
     activeProperties: [],
@@ -103,18 +106,21 @@ describe(ModelsEffects.name, () => {
         {
           id: 'modelID',
           estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
+          customerId: 'CustomerId',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
-          customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
-          isModelConverted: false,
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: '',
+            name: '3D Model File Name',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
         },
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
@@ -153,8 +159,11 @@ describe(ModelsEffects.name, () => {
       const serviceStub = TestBed.inject(ModelsService);
       const addModelResponse: Model3D = {
         ...model,
-        fileDownloadUrl: 'https://example.com/model-download',
-        isModelConverted: false,
+        activeVersion: {
+          ...model.activeVersion,
+          fileDownloadUrl: 'https://example.com/model-download',
+          isModelConverted: false,
+        },
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
       actions$.next(ModelsActions.addModel({ model: addModel }));
@@ -175,8 +184,11 @@ describe(ModelsEffects.name, () => {
       const serviceStub = TestBed.inject(ModelsService);
       const addModelResponse: Model3D = {
         ...model,
-        fileDownloadUrl: 'https://example.com/model-download',
-        isModelConverted: true,
+        activeVersion: {
+          ...model.activeVersion,
+          fileDownloadUrl: 'https://example.com/model-download',
+          isModelConverted: true,
+        },
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
       actions$.next(ModelsActions.addModel({ model: addModel }));

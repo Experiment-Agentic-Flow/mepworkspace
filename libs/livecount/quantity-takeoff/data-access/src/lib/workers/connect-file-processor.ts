@@ -363,9 +363,9 @@ export class ConnectFileProcessor {
     const firstItem = childItems[0];
     const aggregatedResult = this.aggregateItemProperties(childItems);
 
-    // Determine referenceId: prioritize 3D elements over manual elements (manual elements have null referenceId)
-    const referenceId =
-      childItems.find((item) => item.origin !== OriginType.manual)?.referenceId || firstItem.referenceId;
+    // Determine connectFileId: prioritize 3D elements over manual elements (manual elements have null connectFileId)
+    const connectFileId =
+      childItems.find((item) => item.origin !== OriginType.manual)?.connectFileId || firstItem.connectFileId;
 
     // Check if all child items have the same origin
     const hasMixedOrigins = childItems.some((item) => item.origin !== firstItem.origin);
@@ -378,7 +378,7 @@ export class ConnectFileProcessor {
       parentId: null,
       itemDescription: groupKey,
       itemType: firstItem.itemType,
-      referenceId,
+      connectFileId,
       origin,
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
