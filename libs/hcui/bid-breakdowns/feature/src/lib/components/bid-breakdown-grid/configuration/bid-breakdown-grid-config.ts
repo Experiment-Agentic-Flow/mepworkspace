@@ -21,7 +21,7 @@ export class BidBreakdownGridConfig {
   getDefaultView(): View {
     return {
       id: 'bid-breakdown-default',
-      name: 'All Columns',
+      name: this.translocoService.translate(`${featureScopeName}.views.allActiveProperties`),
       gridConfig: null,
       isDefaultView: true,
     };

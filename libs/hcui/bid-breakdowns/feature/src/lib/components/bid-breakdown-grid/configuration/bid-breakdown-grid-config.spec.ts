@@ -103,12 +103,15 @@ describe('BidBreakdownGridConfig', () => {
   });
 
   it('should return the default bid breakdown view', () => {
+    jest.spyOn(mockTranslocoService, 'translate').mockReturnValue('All active properties');
+
     expect(service.getDefaultView()).toEqual({
       id: 'bid-breakdown-default',
-      name: 'All Columns',
+      name: 'All active properties',
       gridConfig: null,
       isDefaultView: true,
     });
+    expect(mockTranslocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.views.allActiveProperties');
   });
 
   describe('getGridOptions', () => {
