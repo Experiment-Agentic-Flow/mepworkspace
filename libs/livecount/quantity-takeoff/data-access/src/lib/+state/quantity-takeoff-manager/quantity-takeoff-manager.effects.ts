@@ -14,7 +14,7 @@ import {
   switchMap,
   take,
 } from 'rxjs/operators';
-import { firstValueFrom, Observable, of, timer, merge } from 'rxjs';
+import { firstValueFrom, Observable, of, timer, merge, forkJoin } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -86,66 +86,96 @@ export class QuantityTakeoffManagerEffects {
     private readonly annotationsApi: AnnotationsApi
   ) {}
 
-  // clear highlights when the selected row is missing or has Manual origin
-  clear3DHighlightsOnManualOrDeselecting$ = createEffect(() =>
+  highlightElements$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.rowSelected),
-      filter((action) => {
-        const row = action.value;
-        return !row || row.origin === OriginType.manual;
-      }),
-      map(() => QuantityTakeoffManagerAction.clear3DObjectsToHighlight())
-    )
-  );
+      ofType(QuantityTakeoffManagerAction.rowsSelected),
+      switchMap(async () => {
+        const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
 
-  // parent rows with Model3D or Varies origin -> load child indices and dispatch highlight action
-  highlightParentElements$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.rowSelected),
-      filter((action) => {
-        const row = action.value;
-        return (
-          !!row && row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)
-        );
-      }),
-      switchMap((action) => {
-        const row: QuantityTakeoffItem = action.value;
-        return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
-          map((modelIndices) => {
-            // If service returned nothing, clear highlights
-            if (!modelIndices || modelIndices.length === 0) {
-              return QuantityTakeoffManagerAction.clear3DObjectsToHighlight();
-            }
-            return QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-              value: { connectFileId: row.connectFileId, modelIndices },
-            });
-          }),
-          catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
-        );
+        if (!selectedRows?.length) {
+          return QuantityTakeoffManagerAction.clearObjects3DIdentifiers();
+        }
+
+        const modelIndicesMap = await this.buildModelIndicesMap(selectedRows);
+        const identifiers = this.buildIdentifiers(modelIndicesMap);
+
+        return identifiers.length === 0
+          ? QuantityTakeoffManagerAction.clearObjects3DIdentifiers()
+          : QuantityTakeoffManagerAction.setObjects3DIdentifiers({ identifiers });
       })
     )
   );
 
-  // child elements -> highlight the single model index
-  highlightChildElement$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.rowSelected),
-      filter((action) => {
-        const row = action.value;
-        // ensure it's a child row and not manual origin
-        return !!row && row.parentId !== null && row.origin !== OriginType.manual;
-      }),
-      switchMap((action) => {
-        const row: QuantityTakeoffItem = action.value;
-        const modelIndices = [row.model3DItemIdIndex?.idx];
-        return of(
-          QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-            value: { connectFileId: row.connectFileId, modelIndices },
-          })
-        );
-      })
-    )
-  );
+  private mapModelIndices(
+    referenceId: string,
+    modelIndices: Array<number>,
+    modelIndicesMap: Record<string, Array<number>>
+  ) {
+    if (!modelIndicesMap[referenceId]) {
+      modelIndicesMap[referenceId] = [];
+    }
+    modelIndicesMap[referenceId] = [...new Set([...modelIndicesMap[referenceId], ...modelIndices])];
+  }
+
+  /**
+   * Partitions selected rows into 3D parent items and 3D child elements in a single pass.
+   * Rows with manual origin are excluded as they have no 3D model indices.
+   */
+  private filter3DRows(rows: QuantityTakeoffItem[]): {
+    takeoffItems: QuantityTakeoffItem[];
+    takeoffElements: QuantityTakeoffItem[];
+  } {
+    const takeoffItems: QuantityTakeoffItem[] = [];
+    const takeoffElements: QuantityTakeoffItem[] = [];
+
+    for (const item of rows) {
+      if (item.origin !== OriginType.manual) {
+        (item.parentId === null ? takeoffItems : takeoffElements).push(item);
+      }
+    }
+
+    return { takeoffItems, takeoffElements };
+  }
+
+  /**
+   * Builds a referenceId → modelIndices map for all selected 3D rows.
+   * Parent items fetch indices asynchronously via OPFS;
+   * child elements read their stored model3DItemIdIndex directly.
+   */
+  private async buildModelIndicesMap(selectedRows: QuantityTakeoffItem[]): Promise<Record<string, number[]>> {
+    const { takeoffItems, takeoffElements } = this.filter3DRows(selectedRows);
+    const modelIndicesMap: Record<string, number[]> = {};
+
+    if (takeoffItems.length > 0) {
+      const results = await firstValueFrom(
+        forkJoin(
+          takeoffItems.map((item) =>
+            this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(item.id)
+          )
+        )
+      );
+      results.forEach((modelIndices, index) =>
+        this.mapModelIndices(takeoffItems[index].connectFileId, modelIndices, modelIndicesMap)
+      );
+    }
+
+    takeoffElements.forEach(({ connectFileId, model3DItemIdIndex }) =>
+      this.mapModelIndices(connectFileId, [model3DItemIdIndex.idx], modelIndicesMap)
+    );
+
+    return modelIndicesMap;
+  }
+
+  /**
+   * Converts the connectFileId → modelIndices map into the Objects3DIdentifier
+   * array shape expected by the setObjects3DIdentifiers action.
+   */
+  private buildIdentifiers(modelIndicesMap: Record<string, number[]>): Objects3DIdentifier[] {
+    return Object.entries(modelIndicesMap).map(([connectFileId, modelIndices]) => ({
+      connectFileId,
+      modelIndices,
+    }));
+  }
 
   removePropertyChangeset$ = createEffect(() =>
     this.actions$.pipe(
