@@ -161,4 +161,18 @@ describe('TakeoffManagerOverviewComponent', () => {
       expect(disconnectSpy).toHaveBeenCalled();
     });
   });
+
+  describe('updateInactiveColumnInfo', () => {
+    it('should set inactiveColumnsInfo from the event', () => {
+      component.updateInactiveColumnInfo({ inactiveColumnInfo: ['col1', 'col2'] });
+
+      expect(component.inactiveColumnsInfo).toEqual(['col1', 'col2']);
+    });
+
+    it('should set inactiveColumnsInfo to undefined when event has no inactiveColumnInfo', () => {
+      component.updateInactiveColumnInfo({});
+
+      expect(component.inactiveColumnsInfo).toBeUndefined();
+    });
+  });
 });
