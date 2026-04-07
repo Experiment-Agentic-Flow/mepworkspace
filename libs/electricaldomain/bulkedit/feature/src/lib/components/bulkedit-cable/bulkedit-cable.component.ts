@@ -210,98 +210,137 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
-      // TODO
-      // TODO: add more properties
-      // TODO
-      {
-        dataField: 'name',
-        caption: 'Name',
-        allowEditing: true,
-        width: 200,
-        minWidth: 120,
-        sortOrder: 'asc', // Initial sort by name ascending
-        sortIndex: 0 // Make it the primary sort column
-      },
-      { dataField: 'description', caption: 'Description', allowEditing: true },
-      {
-        dataField: 'cableTypeId',
-        caption: 'Cable Type',
-        allowEditing: true,
-        width: 250,
-        minWidth: 350,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        // Use calculateDisplayValue so the grid always shows readable text,
-        // even when the lookup dataSource hasn't been populated yet for that row
-        calculateDisplayValue: (rowData: any) => this.resolveCableTypeDisplayText(rowData),
-      },
-      {
-        dataField: 'installationMethodId',
-        caption: 'Installation Method',
-        allowEditing: true,
-        width: 300,
-        minWidth: 250,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData),
-      },
-      {
-        dataField: 'ciMode',
-        caption: 'Ci Mode',
-        allowEditing: true,
-        width: 120,
-        minWidth: 100,
-        lookup: {
-          dataSource: [
-            { value: 'Auto', description: 'Auto' },
-            { value: 'Manual', description: 'Manual' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.ciAvailable) return '';
-          return rowData.ciMode ?? '';
-        },
-      },
-      {
-        dataField: 'ciOverride',
-        caption: 'Ci',
-        allowEditing: true,
-        width: 100,
-        minWidth: 80,
-        dataType: 'number',
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.ciAvailable) return '';
-          if (rowData.ciMode !== 'Manual') return '';  // Auto → blank for now
-          return rowData.ciOverride != null ? rowData.ciOverride : '';
-        },
-      },
-      {
-        dataField: 'cableNeutralSettingValue',
-        caption: 'Neutral Conductor Sizing',
-        allowEditing: true,
-        width: 250,
-        minWidth: 200,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData),
-      },
-      { dataField: 'connectionType', caption: 'Connection Type', allowEditing: false },
-      { dataField: 'length', caption: 'Length', allowEditing: true },
-      { dataField: 'temperature', caption: 'Temperature', allowEditing: true },
-      { dataField: 'sizeDisplayName', caption: 'Size', allowEditing: false },
-      { dataField: 'configuration', caption: 'Configuration', allowEditing: false },
-    ],
+  // TODO
+  // TODO: add more properties
+  // TODO
+  {
+    dataField: 'name',
+    caption: 'Name',
+    allowEditing: true,
+    width: 160,
+    minWidth: 120,
+    sortOrder: 'asc', // Initial sort by name ascending
+    sortIndex: 0 // Make it the primary sort column
+  },
+  {
+    dataField: 'description',
+    caption: 'Description',
+    allowEditing: true,
+    width: 180,
+    minWidth: 120,
+  },
+  {
+    dataField: 'cableTypeId',
+    caption: 'Cable Type',
+    allowEditing: true,
+    width: 280,
+    minWidth: 200,
+    lookup: {
+      dataSource: [],
+      valueExpr: 'value',
+      displayExpr: 'description',
+    },
+    // Use calculateDisplayValue so the grid always shows readable text,
+    // even when the lookup dataSource hasn't been populated yet for that row
+    calculateDisplayValue: (rowData: any) => this.resolveCableTypeDisplayText(rowData),
+  },
+  {
+    dataField: 'installationMethodId',
+    caption: 'Installation Method',
+    allowEditing: true,
+    width: 260,
+    minWidth: 180,
+    lookup: {
+      dataSource: [],
+      valueExpr: 'value',
+      displayExpr: 'description',
+    },
+    calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData),
+  },
+  {
+    dataField: 'ciMode',
+    caption: 'Ci Mode',
+    allowEditing: true,
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: 'Auto', description: 'Auto' },
+        { value: 'Manual', description: 'Manual' },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'description',
+    },
+    calculateDisplayValue: (rowData: any) => {
+      if (!rowData?.ciAvailable) return '';
+      return rowData.ciMode ?? '';
+    },
+  },
+  {
+    dataField: 'ciOverride',
+    caption: 'Ci',
+    allowEditing: true,
+    width: 80,
+    minWidth: 60,
+    dataType: 'number',
+    alignment: 'center',
+    calculateDisplayValue: (rowData: any) => {
+      if (!rowData?.ciAvailable) return '';
+      if (rowData.ciMode !== 'Manual') return '';  // Auto → blank for now
+      return rowData.ciOverride != null ? rowData.ciOverride : '';
+    },
+  },
+  {
+    dataField: 'cableNeutralSettingValue',
+    caption: 'Neutral Conductor Sizing',
+    allowEditing: true,
+    width: 220,
+    minWidth: 160,
+    lookup: {
+      dataSource: [],
+      valueExpr: 'value',
+      displayExpr: 'description',
+    },
+    calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData),
+  },
+  {
+    dataField: 'connectionType',
+    caption: 'Connection Type',
+    allowEditing: false,
+    width: 160,
+    minWidth: 120,
+  },
+  {
+    dataField: 'length',
+    caption: 'Length',
+    allowEditing: true,
+    width: 90,
+    minWidth: 70,
+    alignment: 'center',
+  },
+  {
+    dataField: 'temperature',
+    caption: 'Temperature',
+    allowEditing: true,
+    width: 110,
+    minWidth: 80,
+    alignment: 'center'
+  },
+  {
+    dataField: 'sizeDisplayName',
+    caption: 'Size',
+    allowEditing: false,
+    width: 100,
+    minWidth: 80,
+  },
+  {
+    dataField: 'configuration',
+    caption: 'Configuration',
+    allowEditing: false,
+    width: 140,
+    minWidth: 100,
+  },
+],
     paging: {
       enabled: true,
     },
@@ -316,6 +355,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       showScrollbar: 'onHover',
     },
     width: '100%',
+    height: 'auto',
     onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditingStart: (event) => this.onEditingStart(event),
