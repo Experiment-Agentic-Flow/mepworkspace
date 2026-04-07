@@ -267,6 +267,16 @@ describe('Utilities', () => {
         expect(annotationsByGroup).toEqual([connectedLine]);
       });
     });
+
+    it('should pass groupId to Selector.getObjectGroup preserving case', () => {
+      const groupId = 'MixedCase-GroupId';
+      jest.spyOn(Selector, 'getObjectGroup').mockReturnValue([]);
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.selectObjectsByGroup(groupId);
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledWith(groupId);
+    });
   });
 
   describe('displayAreaAndPerimeter()', () => {
@@ -1560,6 +1570,18 @@ describe('Utilities', () => {
 
       expect(ActiveCanvas.activeSelectionGroupId).toBe('');
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should pass activeSelectionGroupId to getObjectGroup preserving case', () => {
+      const groupId = 'MixedCase-GroupId';
+      ActiveCanvas.activeSelectionGroupId = groupId;
+
+      jest.spyOn(Selector, 'getObjectGroup').mockReturnValue([]);
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.clearSelection();
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledWith(groupId);
     });
   });
 
