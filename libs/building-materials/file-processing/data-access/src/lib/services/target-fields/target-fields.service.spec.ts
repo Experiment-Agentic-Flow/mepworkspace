@@ -37,11 +37,22 @@ describe('TargetFieldsService', () => {
 
       service.getTargetFields().subscribe((res) => (result = res));
 
-      const req = httpController.expectOne(`${baseUri}/targetfields`);
+      const req = httpController.expectOne(`${baseUri}/TargetFields`);
       expect(req.request.method).toBe('GET');
       req.flush(mockTargetFields);
 
       expect(result).toEqual(mockTargetFields);
+    });
+  });
+
+  describe('getSuggestedTargetFields', () => {
+    it('should return mocked empty array without making an HTTP call', () => {
+      let result: any[] | undefined;
+
+      service.getSuggestedTargetFields().subscribe((res) => (result = res));
+
+      expect(result).toBeDefined();
+      expect(result).toEqual([]);
     });
   });
 });

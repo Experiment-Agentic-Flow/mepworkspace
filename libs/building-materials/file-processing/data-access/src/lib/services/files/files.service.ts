@@ -82,6 +82,5 @@ export class FilesService {
         },
       ],
     });
-    return this.httpClient.get<FileMappingResponse>(`${this.baseUri}/Files/${fileId}/Mapping`);
   }
 }
