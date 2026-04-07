@@ -144,7 +144,7 @@ describe('AssemblyTakeoffEffects', () => {
           assemblyName: 'assembly-name',
           assemblyCategory: AssemblyCategory.Assembly,
         };
-        const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+        const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1', isTwoStageCommit: false };
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.takeoffLoading$.subscribe((action) => emits.push(action));
@@ -154,6 +154,28 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(loadingContent));
       });
+    });
+
+    it('should set isTwoStageCommit to true when assemblyCategory is Specialized', () => {
+      const selectedContent = {
+        catalog: 'test-catalog',
+        itemId: 'item-id-1',
+        assemblyName: 'assembly-name',
+        assemblyCategory: AssemblyCategory.Specialized,
+      };
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.takeoffLoading$.subscribe((action) => emits.push(action));
+
+      actions$.next(AssemblyAction.assemblySelected(selectedContent));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.contentLoading({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          isTwoStageCommit: true,
+        })
+      );
     });
   });
 

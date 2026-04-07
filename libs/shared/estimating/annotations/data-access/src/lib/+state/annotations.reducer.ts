@@ -34,6 +34,7 @@ import {
   deleteLinkedViewAnnotationsSuccess,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
+  discardAnnotationGroupsBeingSaved,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
   mergeSaveAnnotationGroupsSuccess,
@@ -281,6 +282,13 @@ export function annotationsReducer(
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,
+      };
+      break;
+    }
+    case discardAnnotationGroupsBeingSaved.type: {
+      state = {
+        ...state,
+        annotationGroupsBeingSaved: [],
       };
       break;
     }

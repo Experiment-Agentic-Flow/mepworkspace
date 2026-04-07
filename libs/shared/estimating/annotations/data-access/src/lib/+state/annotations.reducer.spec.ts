@@ -1372,6 +1372,37 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('discardAnnotationGroupsBeingSaved', () => {
+    it('should clear annotationGroupsBeingSaved', () => {
+      const state = {
+        ...initialState,
+        annotationGroupsBeingSaved: [
+          { id: 'group-1' } as AnnotationGroup,
+          { id: 'group-2' } as AnnotationGroup,
+        ],
+      } as AnnotationsState;
+
+      const action = annotationsActions.discardAnnotationGroupsBeingSaved();
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroupsBeingSaved).toEqual([]);
+    });
+
+    it('should not affect other state properties', () => {
+      const state = {
+        ...initialState,
+        annotationGroupsBeingSaved: [{ id: 'group-1' } as AnnotationGroup],
+        annotationGroups: [{ id: 'persisted-1' } as AnnotationGroup],
+      } as AnnotationsState;
+
+      const action = annotationsActions.discardAnnotationGroupsBeingSaved();
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroupsBeingSaved).toEqual([]);
+      expect(result.annotationGroups).toEqual([{ id: 'persisted-1' } as AnnotationGroup]);
+    });
+  });
+
   describe('updateAnnotationGroupUpdateTakeoffSagaSuccess', () => {
     it('should update annotationsSaved', () => {
       const saveObjects = [
@@ -4681,7 +4712,7 @@ describe('Annotations Reducer', () => {
       });
     });
   });
-  
+
   describe('updateAnnotationFilterCategories', () => {
     it('should set the annotation filter', () => {
       const state = deepFreeze({

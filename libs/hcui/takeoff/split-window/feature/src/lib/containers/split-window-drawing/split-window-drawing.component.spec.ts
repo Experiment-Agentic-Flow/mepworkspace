@@ -101,6 +101,7 @@ describe('SplitWindowDrawingComponent', () => {
       broadcastedSetIsWindowDrawingDisabled$: new Subject<{ isWindowDrawingDisabled: boolean }>(),
       broadcastedSetIsWindowDrawingLoaded$: new Subject<{ isWindowDrawingLoaded: boolean }>(),
       takeoffQuantityCleared$: new Subject<void>(),
+      isTwoStageCommit$: new BehaviorSubject<boolean>(false),
       broadcastCommitGraphicalTakeoff$: new Subject<Action<any>>(),
       cancelLinkAnnotation: jest.fn(),
       cancelTakeoff: jest.fn(),
@@ -157,6 +158,7 @@ describe('SplitWindowDrawingComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
+      discardAnnotationGroupsBeingSaved: jest.fn(),
       linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
@@ -796,6 +798,68 @@ describe('SplitWindowDrawingComponent', () => {
 
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
+      });
+
+      it('should call discardAnnotationGroupsBeingSaved when isTwoStageCommit is true', () => {
+        (splitWindowDrawingFacade.isTwoStageCommit$ as BehaviorSubject<boolean>).next(true);
+        initComponent();
+
+        const activeTakeOff = {
+          estimateLineItemId: '1',
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Add,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
+
+        expect(annotationsApi.discardAnnotationGroupsBeingSaved).toHaveBeenCalled();
+      });
+
+      it('should NOT call discardAnnotationGroupsBeingSaved when isTwoStageCommit is false', () => {
+        (splitWindowDrawingFacade.isTwoStageCommit$ as BehaviorSubject<boolean>).next(false);
+        initComponent();
+
+        const activeTakeOff = {
+          estimateLineItemId: '1',
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Add,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
+
+        expect(annotationsApi.discardAnnotationGroupsBeingSaved).not.toHaveBeenCalled();
       });
     });
 
@@ -1460,6 +1524,24 @@ describe('SplitWindowDrawingComponent', () => {
         annotationGroupToDelete.estimateId
       );
       expect(component.isSpinnerVisible).toEqual(true);
+    });
+
+    it('should not delete when dialog is dismissed', () => {
+      const annotationGroupToDelete = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as ManualCountTakeoffAnnotationGroup;
+
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
+
+      initComponent();
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
+
+      expect(splitWindowDrawingFacade.startDeleteTakeoff).not.toHaveBeenCalled();
     });
   });
 
