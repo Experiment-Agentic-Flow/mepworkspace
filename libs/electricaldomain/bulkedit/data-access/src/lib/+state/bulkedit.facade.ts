@@ -3,8 +3,9 @@ import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
-import { DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
+import { DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class BulkEditFacade {
@@ -35,6 +36,11 @@ export class BulkEditFacade {
   batchApplyResponseSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponse);
   batchApplyErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyError);
   modifiedCableIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedCableIds);
+
+  // Bulk protective devices
+  bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
+  bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
+  protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
 
   /**
    * Use the initialization action to perform one
@@ -85,4 +91,20 @@ export class BulkEditFacade {
   batchApplyCables(projectId: string, proposedStates: ViewCable[]): void {
     this.store.dispatch(BulkEditActions.batchApplyCables({ projectId, proposedStates }));
   }
+
+  //#region Bulk protective devices methods
+
+  getBulkProtectiveDevices(projectId: string) {
+    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId }));
+  }
+
+  getRowOptionsForProtectiveDevice(ownerId: Guid) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
+  }
+
+  updateBulkProtectiveDeviceRow(ownerId: string, changes: Partial<DisplayableDeviceCombination>): void {
+    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ ownerId, changes }));
+  }
+
+  //#endregion
 }
