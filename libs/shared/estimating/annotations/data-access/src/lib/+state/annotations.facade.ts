@@ -213,14 +213,11 @@ export class AnnotationsFacade {
   );
   /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedCircleAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCircleAnnotations);
-  drawingCompareMatrix$ = this.store.select(this.annotationsSelectors.getDrawingCompareMatrix);
   /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedAnnotationSegmentDetails = this.store.selectSignal(
     this.annotationsSelectors.getSelectedAnnotationSegmentDetails
   );
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
-  isAutoAlignComplete$ = this.store.select(this.annotationsSelectors.getIsAutoAlignComplete);
-  isDrawingAlignError$ = this.store.select(this.annotationsSelectors.getIsDrawingAlignError);
   filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
   anyFilterTakeoffIds$ = this.store.select(this.annotationsSelectors.getAnyFilterTakeoffIds);
   baseFilters$ = this.store.select(this.annotationsSelectors.getBaseFilters);
@@ -376,27 +373,6 @@ export class AnnotationsFacade {
 
   setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) {
     this.store.dispatch(AnnotationActions.setAnnotationsVisibilityByGroupIds({ groupIds, isVisible }));
-  }
-
-  manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {
-    this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
-  }
-
-  automaticallyAlignDrawings(
-    image1Url: string,
-    image2Url: string,
-    features: number,
-    percent: number,
-    baseMatrix: string = null,
-    rotation: number = 0
-  ) {
-    this.store.dispatch(
-      AnnotationActions.automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix, rotation)
-    );
-  }
-
-  resetDrawingCompareMatrix() {
-    this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
   }
 
   linkAnnotationGroup(groupId: string, takeoffId: string) {

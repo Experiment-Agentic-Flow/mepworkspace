@@ -5,6 +5,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  linkedSignal,
   OnInit,
   signal,
   viewChild,
@@ -12,7 +13,8 @@ import {
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import { FileMetadata, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import * as moment from 'moment';
 import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploaded-file-metadata.component';
 
 @Component({
@@ -31,15 +33,17 @@ export class UploadFileModalComponent implements OnInit {
   readonly uploadFileStatusList = UploadFileStatus;
 
   readonly uploadFileStatus = toSignal(this.fileProcessingFacade.uploadFileStatus$);
+  readonly uploadFileError = toSignal(this.fileProcessingFacade.uploadFileError$);
   readonly manufacturers = toSignal(this.fileProcessingFacade.manufacturers$, { initialValue: [] });
   readonly selectedFile = signal<File | null>(null);
   readonly showMetadata = signal(false);
   readonly showFileToast = signal(false);
   readonly toastInfo = signal<{ message: string; type: 'error' | 'success' } | null>(null);
-
-  readonly isFileUploaded = computed<boolean>(
-    () => this.uploadFileStatus() === UploadFileStatus.Done && !!this.selectedFile()
-  );
+  fileInfoStatus = linkedSignal<UploadFileStatus | undefined, UploadFileStatus | undefined>({
+    source: () => this.uploadFileStatus(),
+    computation: (status, previous) =>
+      status === UploadFileStatus.Done || status === UploadFileStatus.Failed ? status : previous?.value,
+  });
 
   private readonly maxFileSizeBytes = 100 * 1024 * 1024;
   private readonly validFileTypes = ['xlsx'];
@@ -52,17 +56,22 @@ export class UploadFileModalComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.isFileUploaded()) {
+      if (this.selectedFile()) {
         this.showMetadata.set(true);
+      }
+    });
+
+    effect(() => {
+      const error = this.uploadFileError();
+      if (error) {
+        this.showToast(error, 'error');
       }
     });
   }
 
   ngOnInit(): void {
-    this.fileProcessingFacade.getManufacturers();
-
-    this.fileProcessingFacade.saveFileMetadataSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
-      this.showSuccessMessage(`${res.metadata.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
+    this.fileProcessingFacade.uploadFileSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
+      this.showSuccessMessage(`${res.response.fileName ?? 'File'} ${this.toastMessages.saveSuccess}`);
       this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
       this.closeModal();
     });
@@ -75,26 +84,29 @@ export class UploadFileModalComponent implements OnInit {
 
   onFileSelect(event: Event): void {
     const files = (event as CustomEvent<FileList>).detail;
-    this.selectedFile.set(files?.[0] ?? null);
+    const file = files?.[0] ?? null;
 
-    if (!this.selectedFile()) return;
+    if (!file) {
+      return;
+    }
 
-    const ext = this.selectedFile().name.split('.').pop()?.toLowerCase();
+    const ext = file.name.split('.').pop()?.toLowerCase();
     if (!this.validFileTypes.includes(ext)) {
       this.showValidationError(this.toastMessages.invalidFormat);
       return;
     }
 
-    if (this.selectedFile().size > this.maxFileSizeBytes) {
+    if (file.size > this.maxFileSizeBytes) {
       this.showValidationError(this.toastMessages.fileTooLarge);
       return;
     }
 
-    this.fileProcessingFacade.uploadFile(this.selectedFile());
+    this.selectedFile.set(file);
+    this.fileInfoStatus.set(UploadFileStatus.Done);
   }
 
   closeModal(): void {
-    if (this.isFileUploaded()) {
+    if (this.selectedFile() && this.uploadFileStatus() !== UploadFileStatus.Done) {
       document.querySelector<HTMLDialogElement>('#discard-upload-modal')?.showModal();
       return;
     }
@@ -104,12 +116,17 @@ export class UploadFileModalComponent implements OnInit {
   }
 
   onCancelUpload(): void {
+    this.fileProcessingFacade.cancelUpload();
     this.selectedFile.set(null);
   }
 
   onFileDelete(): void {
-    this.fileProcessingFacade.deleteFile(this.selectedFile()?.name);
+    this.fileProcessingFacade.deleteFile();
     this.onCancelUpload();
+  }
+
+  onManufacturerSearch(searchText: string): void {
+    this.fileProcessingFacade.getManufacturers(searchText);
   }
 
   closeDiscardModal(): void {
@@ -129,10 +146,12 @@ export class UploadFileModalComponent implements OnInit {
     if (!form) return;
     form.markAllAsTouched();
     if (form.valid) {
-      this.fileProcessingFacade.saveFileMetadata({
-        ...form.value,
-        fileName: this.selectedFile()?.name,
-      });
+      const rawValue = form.getRawValue() as FileMetadata;
+      const isoDate = rawValue.priceEffectiveAt
+        ? moment.utc(rawValue.priceEffectiveAt, 'MM/DD/YYYY').format('YYYY-MM-DD HH:mm:ss[Z]')
+        : rawValue.priceEffectiveAt;
+      const metadata: FileMetadata = { ...rawValue, priceEffectiveAt: isoDate };
+      this.fileProcessingFacade.uploadFile(this.selectedFile(), metadata);
     }
   }
 

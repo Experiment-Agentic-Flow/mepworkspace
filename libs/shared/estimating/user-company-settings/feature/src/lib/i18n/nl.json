@@ -136,5 +136,13 @@
     "holdKeys": "Toetsen vasthouden",
     "pressKeys": "Toetsen indrukken"
   },
-  "takeoff": "2D Hoeveelheden bepalen"
+  "takeoff": "2D Hoeveelheden bepalen",
+  "symbolsLibrary": {
+    "editSymbols": "Bewerk symbolen",
+    "editing": "Bewerken",
+    "symbols": "symbolen",
+    "cancel": "Annuleren",
+    "saveChanges": "Wijzigingen opslaan",
+    "searchPlaceholder": "Zoeken"
+  }
 }

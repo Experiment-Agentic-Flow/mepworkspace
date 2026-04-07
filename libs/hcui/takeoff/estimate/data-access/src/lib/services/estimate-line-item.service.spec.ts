@@ -7,7 +7,7 @@ import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { CreateLineItemRequest, EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -439,23 +439,144 @@ describe('EstimateLineItemService', () => {
     expect(result).toBeDefined();
   });
 
+  it('should map deferred load result to { data, totalCount } for getDataSourceConfiguration wrappedStore', async () => {
+    const deferredResult: any = {
+      done: (callback: (data: any, extra: any) => void) => {
+        callback([{ id: '1' }], { totalCount: 9 });
+        return deferredResult;
+      },
+      fail: jest.fn().mockReturnThis(),
+    };
+
+    const baseStore: any = {
+      load: jest.fn().mockReturnValue(deferredResult),
+      byKey: jest.fn(),
+      update: jest.fn(),
+    };
+
+    jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const datasource = service.getDataSourceConfiguration(null, requestOptions);
+
+    const loadResult = await (datasource.store() as any).load({ skip: 0 });
+
+    expect(baseStore.load).toHaveBeenCalledWith({ skip: 0 });
+    expect(loadResult).toEqual({ data: [{ id: '1' }], totalCount: 9 });
+  });
+
+  it('should reject wrapped load promise for getDataSourceConfiguration when deferred fail callback is triggered', async () => {
+    const loadError = new Error('load failed');
+
+    const deferredResult: any = {
+      done: jest.fn().mockReturnThis(),
+      fail: (callback: (error: Error) => void) => {
+        callback(loadError);
+        return deferredResult;
+      },
+    };
+
+    const baseStore: any = {
+      load: jest.fn().mockReturnValue(deferredResult),
+      byKey: jest.fn(),
+      update: jest.fn(),
+    };
+
+    jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const datasource = service.getDataSourceConfiguration(null, requestOptions);
+
+    await expect((datasource.store() as any).load({})).rejects.toThrow('load failed');
+  });
+
+  it('should proxy byKey and update for getDataSourceConfiguration wrappedStore', async () => {
+    const byKeyResult = { id: 'line-item-1' };
+    const updateResult = { id: 'line-item-1', netPrice: 2 };
+
+    const baseStore: any = {
+      load: jest.fn(),
+      byKey: jest.fn().mockResolvedValue(byKeyResult),
+      update: jest.fn().mockResolvedValue(updateResult),
+    };
+
+    jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const datasource = service.getDataSourceConfiguration(null, requestOptions);
+
+    const wrappedStore: any = datasource.store();
+    const byKeyValue = await wrappedStore.byKey('line-item-1');
+    const updatedValue = await wrappedStore.update('line-item-1', { netPrice: 2 });
+
+    expect(baseStore.byKey).toHaveBeenCalledWith('line-item-1');
+    expect(baseStore.update).toHaveBeenCalledWith('line-item-1', { netPrice: 2 });
+    expect(byKeyValue).toEqual(byKeyResult);
+    expect(updatedValue).toEqual(updateResult);
+  });
+
+  it('should set loadParams for getDataSourceConfiguration', () => {
+    const getStore = (options: any) => new CustomStore(options);
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+      expect(options.loadParams).toEqual({
+        requireTotalCount: true,
+        distinctBy: 'ItemId',
+        estimateId: '123',
+      });
+      return getStore(options);
+    });
+
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: Catalog.Custom,
+        estimateId: '123',
+      },
+      distinctBy: 'ItemId',
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    service.getDataSourceConfiguration(null, requestOptions);
+
+    expect(createStoreSpy).toHaveBeenCalled();
+  });
+
   it('should create component line item', () => {
-    const estimateLineItem: EstimateLineItem = {
+    const estimateId = 'testEstimateId';
+    const createLineItemRequest: CreateLineItemRequest = {
       id: null,
       catalog: Catalog.Luckins,
       catalogNumber: '12345',
       discountMultiplier: 1,
-      estimateId: '1',
+      estimateId: estimateId,
       itemId: '1',
       itemDescription: 'Test description',
       itemType: 'itemType',
       labor: 0,
-      laborTotal: 0,
       manufacturer: 'test manufacturer',
       material: ' ',
       netPrice: 0,
       origin: Origin.Manual,
-      priceTotal: 0,
       priceQuantity: 1,
       laborQuantity: 1,
       sizeString: 'No Size',
@@ -463,7 +584,6 @@ describe('EstimateLineItemService', () => {
       unitPrice: 123.89,
       quantity: 0,
       wbsMetadata: {},
-      isAssembly: false,
       laborValues: {},
     };
 
@@ -471,18 +591,18 @@ describe('EstimateLineItemService', () => {
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
     const results = [];
-    subject.createComponentLineItem(estimateLineItem).subscribe((eli) => {
+    subject.createComponentLineItem(createLineItemRequest).subscribe((eli) => {
       results.push(eli);
     });
 
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
     const request = httpTestingController.expectOne(
-      `${estimateLineItemURI}/v2/estimatelineitem/createcomponentlineitem`
+      `${estimateLineItemURI}/v1/${estimateId}/components/create`
     );
-    request.flush(estimateLineItem);
+    request.flush(createLineItemRequest);
 
     expect(results.length).toEqual(1);
-    expect(results[0]).toEqual(estimateLineItem);
+    expect(results[0]).toEqual(createLineItemRequest);
     expect(request.request.method).toEqual('POST');
   });
 
@@ -584,10 +704,11 @@ describe('EstimateLineItemService', () => {
 
     const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
+    const estimateId = 'testEstimateId';
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
-        estimateId: 'testEstimateId',
+        estimateId: estimateId,
       },
     };
 
@@ -596,7 +717,7 @@ describe('EstimateLineItemService', () => {
 
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
     expect(createStoreSpy.mock.calls[0][0].loadUrl).toEqual(
-      `${estimateLineItemURI}/customlineitem/records/custom-items`
+      `${estimateLineItemURI}/v1/${estimateId}/components`
     );
   });
 
@@ -670,6 +791,7 @@ describe('EstimateLineItemService', () => {
   describe('replaceEstimateLineItem', () => {
     [true, false].forEach((isReplaceAllEnabled) =>
       it('should replace the EstimateLineItem', () => {
+        const estimateId = 'estimateId';
         const selectedLineItem: EstimateLineItem = {
           catalog: Catalog.Luckins,
           catalogNumber: '12345',
@@ -698,7 +820,6 @@ describe('EstimateLineItemService', () => {
         const requestData = {
           estimateLineItemId: '123456',
           existingItemId: '2',
-          estimateId: '888',
           replacementComponent: selectedLineItem,
           existingItemSizeString: '2',
           isReplaceAllInstances: isReplaceAllEnabled,
@@ -707,15 +828,14 @@ describe('EstimateLineItemService', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-        subject.replaceEstimateLineItem(requestData).subscribe();
+        subject.replaceEstimateLineItem(estimateId, requestData).subscribe();
 
         const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
         const request = httpTestingController.expectOne(
-          `${estimateLineItemURI}/v2/estimatelineitem/components/replace`
+          `${estimateLineItemURI}/v1/${estimateId}/components/replace`
         );
         expect(request.request.body.replacementComponent.id).toBeUndefined();
         expect(request.request.method).toEqual('POST');
-        expect(request.request.body.estimateId).toEqual(requestData.estimateId);
         expect(request.request.body.estimateLineItemId).toEqual(requestData.estimateLineItemId);
         expect(request.request.body.replacementComponent).toEqual(requestData.replacementComponent);
         expect(request.request.body.existingItemSizeString).toEqual(requestData.existingItemSizeString);
@@ -725,16 +845,17 @@ describe('EstimateLineItemService', () => {
 
     it('should call notifyEstimateItemUpdate when request succeeds and contains an existingItemId', () => {
       // Arrange
+      const estimateId = 'estimateId';
       const requestData = { existingItemId: 'test-id' };
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       // Act
-      subject.replaceEstimateLineItem(requestData).subscribe();
+      subject.replaceEstimateLineItem(estimateId, requestData).subscribe();
 
       // Assert - respond to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v1/${estimateId}/components/replace`);
       request.flush({ success: true });
 
       // Assert - verify the notification was triggered
@@ -743,16 +864,17 @@ describe('EstimateLineItemService', () => {
 
     it('should not call notifyEstimateItemUpdate when request succeeds but request has no existingItemId', () => {
       // Arrange
+      const estimateId = 'estimateId';
       const requestData = { otherData: 'test' }; // Missing existingItemId
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       // Act
-      subject.replaceEstimateLineItem(requestData).subscribe();
+      subject.replaceEstimateLineItem(estimateId, requestData).subscribe();
 
       // Assert - respond to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v1/${estimateId}/components/replace`);
       request.flush({ success: true });
 
       // Assert - verify the notification was not triggered
@@ -761,16 +883,17 @@ describe('EstimateLineItemService', () => {
 
     it('should not call notifyEstimateItemUpdate when request fails', () => {
       // Arrange
+      const estimateId = 'estimateId';
       const requestData = { existingItemId: 'test-id' };
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       // Act
-      subject.replaceEstimateLineItem(requestData).subscribe();
+      subject.replaceEstimateLineItem(estimateId, requestData).subscribe();
 
       // Assert - respond with error to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v1/${estimateId}/components/replace`);
       request.flush({ message: 'Network error' }, { status: 500, statusText: 'Server Error' });
 
       // Assert - verify the notification was not triggered
@@ -1180,7 +1303,7 @@ describe('EstimateLineItemService', () => {
       });
     });
 
-    it('should not append estimateId on options data when method is not update', () => {
+    it('should not append estimateId on load request options data', () => {
       const getStore = (options: any) => {
         const store = new CustomStore(options);
         store.load = (): any => {
@@ -1205,6 +1328,83 @@ describe('EstimateLineItemService', () => {
       createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.data).toEqual({});
+      expect(beforeSendOptions.data.estimateId).toBeUndefined();
+    });
+
+    it('should map deferred load result to { data, totalCount }', async () => {
+      const deferredResult: any = {
+        done: (callback: (data: any, extra: any) => void) => {
+          callback([{ id: '1' }], { totalCount: 7 });
+          return deferredResult;
+        },
+        fail: jest.fn().mockReturnThis(),
+      };
+
+      const baseStore: any = {
+        load: jest.fn().mockReturnValue(deferredResult),
+        byKey: jest.fn(),
+        update: jest.fn(),
+      };
+
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const datasource = service.getAuditTrailDataSource('123');
+
+      const loadResult = await (datasource.store() as any).load({ skip: 0 });
+
+      expect(baseStore.load).toHaveBeenCalledWith({ skip: 0 });
+      expect(loadResult).toEqual({ data: [{ id: '1' }], totalCount: 7 });
+    });
+
+    it('should reject wrapped load promise when deferred fail callback is triggered', async () => {
+      const loadError = new Error('load failed');
+
+      const deferredResult: any = {
+        done: jest.fn().mockReturnThis(),
+        fail: (callback: (error: Error) => void) => {
+          callback(loadError);
+          return deferredResult;
+        },
+      };
+
+      const baseStore: any = {
+        load: jest.fn().mockReturnValue(deferredResult),
+        byKey: jest.fn(),
+        update: jest.fn(),
+      };
+
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const datasource = service.getAuditTrailDataSource('123');
+
+      await expect((datasource.store() as any).load({})).rejects.toThrow('load failed');
+    });
+
+    it('should proxy byKey and update for getAuditTrailDataSource wrappedStore', async () => {
+      const byKeyResult = { id: 'line-item-2' };
+      const updateResult = { id: 'line-item-2', labor: 3 };
+
+      const baseStore: any = {
+        load: jest.fn(),
+        byKey: jest.fn().mockResolvedValue(byKeyResult),
+        update: jest.fn().mockResolvedValue(updateResult),
+      };
+
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(baseStore);
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const datasource = service.getAuditTrailDataSource('123');
+
+      const wrappedStore: any = datasource.store();
+      const byKeyValue = await wrappedStore.byKey('line-item-2');
+      const updatedValue = await wrappedStore.update('line-item-2', { labor: 3 });
+
+      expect(baseStore.byKey).toHaveBeenCalledWith('line-item-2');
+      expect(baseStore.update).toHaveBeenCalledWith('line-item-2', { labor: 3 });
+      expect(byKeyValue).toEqual(byKeyResult);
+      expect(updatedValue).toEqual(updateResult);
     });
 
     it('should set loadParams with estimateId', () => {
@@ -1297,7 +1497,7 @@ describe('EstimateLineItemService', () => {
       let configuredOptions: AspNetData.Options;
       jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
         configuredOptions = options;
-        return new CustomStore(options);
+        return new CustomStore({ key: 'id', load: jest.fn().mockResolvedValue([]) });
       });
 
       const estimateId = 'test-estimate-id';
@@ -1313,7 +1513,7 @@ describe('EstimateLineItemService', () => {
       let configuredOptions: AspNetData.Options;
       jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
         configuredOptions = options;
-        return new CustomStore(options);
+        return new CustomStore({ key: 'id', load: jest.fn().mockResolvedValue([]) });
       });
 
       const estimateId = 'test-estimate-id';

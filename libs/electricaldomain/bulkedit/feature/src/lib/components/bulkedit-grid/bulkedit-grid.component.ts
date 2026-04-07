@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, SimpleChanges, computed } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, SimpleChanges, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -11,6 +11,7 @@ import {
   OptionChangedEvent,
   RowUpdatedEvent,
   RowUpdatingEvent,
+  RowClickEvent,
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
@@ -36,7 +37,9 @@ export class BulkEditGridComponent {
   onSaved = output<SavedEvent>();
   onCellValueChanged = output<any>();
   onEditingStart = output<EditingStartEvent>();
+  onEditorPreparing = output<EditorPreparingEvent>();
   onRowUpdating = output<RowUpdatingEvent>();
+  onRowClick = output<RowClickEvent>();
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
@@ -76,9 +79,19 @@ export class BulkEditGridComponent {
     this.onEditingStart.emit(event);
   }
 
+  handleEditorPreparing(event: EditorPreparingEvent): void {
+    this.gridOptions()?.onEditorPreparing?.(event);
+    this.onEditorPreparing.emit(event);
+  }
+
   handleRowUpdating(event: RowUpdatingEvent): void {
     this.gridOptions()?.onRowUpdating?.(event);
     this.onRowUpdating.emit(event);
+  }
+
+  handleRowClick(event: RowClickEvent): void {
+    this.gridOptions()?.onRowClick?.(event);
+    this.onRowClick.emit(event);
   }
 
   handleSelectionChanged(event: SelectionChangedEvent): void {
@@ -107,4 +120,23 @@ export class BulkEditGridComponent {
     this.gridOptions()?.onFocusedCellChanged?.(event);
     this.onFocusedCellChanged.emit(event);
   }
+
+  //
+  // loadingEffect
+  //
+
+  loading = input<string | false>(false);
+  
+  private loadingEffect = effect(() => {
+    const loadingMessage = this.loading();
+  
+    const instance = this.dataGrid?.instance;
+    if (!instance) return;
+  
+    if (loadingMessage) {
+      instance.beginCustomLoading(loadingMessage);
+    } else {
+      instance.endCustomLoading();
+    }
+  });
 }

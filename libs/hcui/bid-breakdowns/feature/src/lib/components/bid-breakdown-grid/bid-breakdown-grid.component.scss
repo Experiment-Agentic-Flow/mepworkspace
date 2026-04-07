@@ -16,6 +16,46 @@
     align-items: center;
   }
 
+  .dropdown-menu[aria-labelledby='downloadBidBreakdownButton'] {
+    .dropdown-item:focus,
+    .dropdown-item:active {
+      color: $col_neutral_gray_10;
+    }
+  }
+
+  #bidBreakdownGrid {
+    .summary-row-label {
+      margin-left: $spacing-02;
+    }
+
+    .dx-datagrid-total-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+    }
+
+    .dx-datagrid-total-footer .dx-row > td {
+      padding-top: $spacing-02;
+      padding-bottom: $spacing-02;
+      vertical-align: middle;
+    }
+
+    .dx-datagrid-total-footer .dx-datagrid-summary-item {
+      font-size: $font-size-12;
+      font-weight: $font-weight-semi-bold;
+      line-height: 16px;
+    }
+
+    .dx-datagrid-total-footer .dx-row > td:first-child .dx-datagrid-summary-item {
+      font-weight: $font-weight-bold;
+      text-align: left;
+    }
+
+    .dx-datagrid-total-footer .overall-total {
+      padding-right: $spacing-02 !important;
+    }
+  }
+
   #bidBreakdownGrid #noDataInfographic {
     left: 40%;
     top: 45%;

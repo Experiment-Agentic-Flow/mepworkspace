@@ -45,6 +45,17 @@ describe('DrawingCompare Selectors', () => {
     });
   });
 
+  describe('getManualAlignmentInProgress ()', () => {
+    it('should return the current manualAlignmentInProgress  state', () => {
+      state.drawingCompare.manualAlignmentInProgress = true;
+
+      const result = DrawingCompareSelectors.getManualAlignmentInProgress(state);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+
   describe('getShowNewVersionToast()', () => {
     it('should return the current showNewVersionToast state', () => {
       state.drawingCompare.showNewVersionToast = false;
@@ -146,6 +157,52 @@ describe('DrawingCompare Selectors', () => {
 
       const result2 = DrawingCompareSelectors.getActiveContext(state2);
       expect(result2).toEqual({ type: DrawingCompareContextType.AlignmentManualStep1 });
+    });
+  });
+
+  describe('getDrawingCompareMatrix()', () => {
+    it('should return null when no matrix is set', () => {
+      const result = DrawingCompareSelectors.getDrawingCompareMatrix(state);
+      expect(result).toBeNull();
+    });
+
+    it('should return the current drawing compare matrix', () => {
+      const matrix = { a: 1, b: 0, c: 0, d: 1, tx: 5, ty: 10 };
+      state.drawingCompare.currentDrawingCompareMatrix = matrix;
+
+      const result = DrawingCompareSelectors.getDrawingCompareMatrix(state);
+
+      expect(result).toEqual(matrix);
+    });
+  });
+
+  describe('getIsAutoAlignComplete()', () => {
+    it('should return false by default', () => {
+      const result = DrawingCompareSelectors.getIsAutoAlignComplete(state);
+      expect(result).toBe(false);
+    });
+
+    it('should return true when auto align is complete', () => {
+      state.drawingCompare.isAutoAlignComplete = true;
+
+      const result = DrawingCompareSelectors.getIsAutoAlignComplete(state);
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('getIsDrawingAlignError()', () => {
+    it('should return false by default', () => {
+      const result = DrawingCompareSelectors.getIsDrawingAlignError(state);
+      expect(result).toBe(false);
+    });
+
+    it('should return true when there is an alignment error', () => {
+      state.drawingCompare.isDrawingAlignError = true;
+
+      const result = DrawingCompareSelectors.getIsDrawingAlignError(state);
+
+      expect(result).toBe(true);
     });
   });
 });

@@ -7,19 +7,20 @@ export const DEFAULT_PRODUCT_NAME_FIELD = 'Product Name,Product' as keyof Connec
 
 /**
  * Default fields for projection operations
-  */
+ */
 export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   '_id',
   'parentId',
   'itemDescription',
   'itemType',
-  'referenceId',
+  'connectFileId',
   'jobModelId',
+  'sourceFileId',
   'origin',
   'count',
   'estimateId',
   'model3DItemIdIndex',
-  'id'
+  'id',
 ];
 
 export const PRIMITIVE_FIELDS: string[] = ['itemDescription', 'itemType', 'origin', 'documentName'];

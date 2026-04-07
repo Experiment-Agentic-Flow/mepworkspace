@@ -10,6 +10,8 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
+import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -25,6 +27,8 @@ export interface BulkEditColumnOptions {
   allowEditing?: boolean;
   allowFiltering?: boolean;
   allowSorting?: boolean;
+  sortOrder?: 'asc' | 'desc';
+  sortIndex?: number;
   visible?: boolean;
   cellTemplate?: string;
   editCellTemplate?: string;
@@ -35,6 +39,7 @@ export interface BulkEditColumnOptions {
   };
   validationRules?: any[];
   calculateCellValue?: (rowData: any) => any;
+  calculateDisplayValue?: (rowData: any) => string;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
 }
 
@@ -78,6 +83,7 @@ export interface BulkEditGridOptions {
   allowColumnReordering?: boolean;
   allowColumnFiltering?: boolean;
   allowColumnSorting?: boolean;
+  columnMinWidth?: number;
   columnAutoWidth?: boolean;
   wordWrapEnabled?: boolean;
   height?: string | number;
@@ -112,6 +118,7 @@ export interface BulkEditGridOptions {
   onCellValueChanged?: (event: any) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
+  onRowClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
   onRowUpdated?: (event: RowUpdatedEvent) => void;
   onSelectionChanged?: (event: SelectionChangedEvent) => void;
@@ -129,4 +136,146 @@ export interface BulkEditChangeEvent {
   previousValues: Map<string | number, any>;
   affectedKeys: (string | number)[];
   sourceKey: string | number;
+}
+
+/** Mirrors the backend DisplayableViewCable (extends ViewCable with display names). */
+export interface DisplayableViewCable extends ViewCable {
+  connectionTypeDisplayName?: string  | null;
+  cableTypeDisplayName?: DisplayableCableType | null;
+  sizeDisplayName?: string | null;
+  installationMethodDisplayName?: string | null;
+  configurationDisplayName?: string | null;
+  cableMaterialDisplayName?: string | null;
+  conduitTrunkingMaterialDisplayName?: string | null;
+  cableLengthDisplayName?: DisplayableCableLength | null;
+  euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
+  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
+  cableNeutralSettingDisplayName?: DisplayableCableNeutral | null;
+  groupedCablesSettingsDisplayName?: DisplayableGroupedCablesSettings | null;
+  cpcDisplayName?: DisplayableCpc | null;
+  lastVerifiedDateTimeUtcDisplayName?: string | null;
+  isCableThermalInsulationAvailable?: boolean | null;
+}
+
+export interface DisplayableCableType {
+  descriptionDisplayName?: string | null;
+  materialDisplayName?: string | null;
+  codesDisplayName?: string | null;
+}
+
+export interface DisplayableCableLength {
+  overrideDesignAllowanceTypeDisplayName?: string | null;
+}
+
+export interface DisplayableCableEuroClassification {
+  euroClassDisplayName?: string | null;
+  smokeProductionDisplayName?: string | null;
+  acidityDisplayName?: string | null;
+  flamingDropletsDisplayName?: string | null;
+}
+
+export interface DisplayableEarthFaultDisconnectionTime {
+  maxDisconnectionTimeModeDisplayName?: string | null;
+  disconnectionTimeDisplayNameValue?: string | null;
+}
+
+export interface DisplayableCableNeutral {
+  reducedNeutralDisplayName?: string | null;
+  reducedNeutralSizeIdDisplayName?: string | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableGroupedCablesSettings {
+  groupingArrangementDisplayName?: string | null;
+}
+
+export interface DisplayableCpc {
+  separateConductorSizeDisplayName?: string | null;
+}
+
+/**
+ * Cached cable options for a bulk-edit row.
+ * The stateHash is a fingerprint of the ViewCable currentState
+ * so we know when to re-fetch.
+ */
+export interface BulkEditCableRowOptions {
+  cableId: string;
+  stateHash: string | null;
+  options: CableOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+//
+// Batch Update Models
+//
+
+// Patch object for ViewCable — all properties nullable for partial updates.
+// TODO
+// TODO: detail all the properties so that they match with the backend
+// TODO
+export interface ViewCablePatch {
+  name?: string | null;
+  description?: string | null;
+  connectionType?: number | null;
+  cableType?: { id?: number | null } | null;
+  size?: { id?: number | null; isAuto?: boolean | null } | null;
+  installationMethod?: { id?: number | null } | null;
+  configuration?: number | null;
+  cableMaterial?: number | null;
+  conduitTrunkingMaterial?: number | null;
+  cableLength?: { length?: number | null } | null;
+  cableThermalSettings?: { temperature?: number | null } | null;
+  cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
+  thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
+  earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+}
+
+// Request body for PATCH batchupdate/{projectId}
+export interface BatchUpdateCablesRequest {
+  cables: ViewCable[];
+  activeCableId: string | null;
+  patch: ViewCablePatch;
+}
+
+// A single cable result inside the batch response.
+export interface BatchUpdateCableResult {
+  cableId: string;
+  currentState: DisplayableViewCable | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[];
+}
+
+// Response from PATCH batchupdate/{projectId}
+export interface BatchUpdateCablesResponse {
+  results: BatchUpdateCableResult[];
+  activeCableOptions: CableOptions | null;
+}
+
+// Response from POST cable/batchapply/{projectId}
+export interface ApplyResponseForMultipleCables {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+  
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by cable ID.
+  warningsByCableId: { [cableId: string]: string[] };
+
+  // Errors keyed by cable ID.
+  errorsByCableId: { [cableId: string]: string[] };
+
+  // Cable IDs that were successfully updated.
+  updatedCableIds: string[];
+
+  // Cable IDs that failed to update.
+  failedCableIds: string[];
+}
+
+// The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
+export interface BulkEditFilter {
+  include? : any;
+  exclude? : any;
 }

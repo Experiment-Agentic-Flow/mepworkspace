@@ -13,38 +13,46 @@ export class ValueToTimeConverter {
   private translationPer = this.translocoService.translate('sharedEstimatingUserInterfaceDirectives.per');
   private convertedCachedValues: Map<string, string> = new Map();
 
-  formatValueToHoursAndMinutes(value: number, unit: number): string {
+  formatValueToHoursAndMinutes(value: number, unit: number, useUnit: boolean): string {
     // Create a cache key from input parameters and check if the converted time string is already cached
-    const cacheKey = `${value.toString()}_${unit.toString()}`;
+    const cacheKey = `${value.toString()}_${unit.toString()}_${useUnit.toString()}`;
     if (this.convertedCachedValues.has(cacheKey)) {
       return this.convertedCachedValues.get(cacheKey)!;
     }
 
     let valueAsTime: string;
     if (unit > 1) {
-      const perUnitString = this.formatValueWithTimeUnits(value, unit);
+      const perUnitString = this.formatValueWithTimeUnits(value, unit, useUnit);
       const perOneLaborValue = value / unit;
-      const perOneUnitString = this.formatValueWithTimeUnits(perOneLaborValue, 1);
+      const perOneUnitString = this.formatValueWithTimeUnits(perOneLaborValue, 1, useUnit);
 
       valueAsTime = `${perUnitString}\n${perOneUnitString}`;
-    }
-    else {
-      valueAsTime = this.formatValueWithTimeUnits(value, unit);
+    } else {
+      valueAsTime = this.formatValueWithTimeUnits(value, unit, useUnit);
     }
 
     this.convertedCachedValues.set(cacheKey, valueAsTime);
     return valueAsTime;
   }
 
-  private formatValueWithTimeUnits(value: number, unit: number): string {
-    const valueAsTime = this.calculateValueAsTime(value);
+  private formatValueWithTimeUnits(value: number, unit: number, useUnit: boolean): string {
+    const { hours, minutes, value: timeValue } = this.calculateValueAsTime(value);
 
-    const timeParts = [];
-    if (valueAsTime.hours > 0) timeParts.push(`${valueAsTime.hours} ${this.translationHour}`);
-    if (valueAsTime.minutes > 0) timeParts.push(`${valueAsTime.minutes} ${this.translationMin}`);
-
+    const timeParts = this.buildTimeParts(hours, minutes);
     const timeDisplay = timeParts.length > 0 ? ` (${timeParts.join(' ')})` : '';
-    return `${valueAsTime.value}${timeDisplay} ${this.translationPer} ${unit}`;
+
+    return useUnit ? `${timeValue}${timeDisplay} ${this.translationPer} ${unit}` : `${timeValue}${timeDisplay}`;
+  }
+
+  private buildTimeParts(hours: number, minutes: number): string[] {
+    const parts: string[] = [];
+    if (hours > 0) {
+      parts.push(`${hours} ${this.translationHour}`);
+    }
+    if (minutes > 0) {
+      parts.push(`${minutes} ${this.translationMin}`);
+    }
+    return parts;
   }
 
   private calculateValueAsTime(value: number): ValueToTimeDetail {
@@ -59,7 +67,7 @@ export class ValueToTimeConverter {
     return {
       value: labor,
       hours: hours,
-      minutes: parseFloat(minutes)
+      minutes: parseFloat(minutes),
     } as ValueToTimeDetail;
   }
 }

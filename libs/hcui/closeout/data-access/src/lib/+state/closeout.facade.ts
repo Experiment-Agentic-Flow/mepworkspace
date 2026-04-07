@@ -48,6 +48,7 @@ export class CloseoutFacade {
 
   loadedFinalPricing = signal(this.store.pipe(select(closeoutQuery.getLoadedFinalPricing)));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
+  quotationReportFinalPricingTotal = this.store.selectSignal(closeoutQuery.getQuotationReportFinalPricingTotal);
 
   materialPricing$ = this.store.pipe(select(closeoutQuery.getMaterialPricing));
   laborPricing$ = this.store.pipe(select(closeoutQuery.getLaborPricing));
@@ -184,6 +185,14 @@ export class CloseoutFacade {
 
   resetFinalPricing() {
     this.store.dispatch(new CloseoutActions.ResetFinalPricing());
+  }
+
+  captureQuotationSnapshot() {
+    this.store.dispatch(new CloseoutActions.CaptureQuotationSnapshot());
+  }
+
+  discardQuotationSnapshot() {
+    this.store.dispatch(new CloseoutActions.DiscardQuotationSnapshot());
   }
 
   updateTotals(data: FinalPricingPayloadModel) {

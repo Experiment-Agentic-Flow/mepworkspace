@@ -1,22 +1,27 @@
 import {
   Component,
-  OnInit,
-  Input,
-  Output,
-  EventEmitter,
+  computed,
   ElementRef,
-  ViewChild,
-  OnDestroy,
+  EventEmitter,
   inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  Signal,
+  ViewChild,
 } from '@angular/core';
 import { NgForm } from '@angular/forms';
-import { TranslocoService } from '@jsverse/transloco';
-import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { Observable } from 'rxjs';
-import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { MantaEmailRequest, SummaryFacade, StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { MantaEmailRequest, StateService, SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { UserProfileApi, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
+import { TranslocoService } from '@jsverse/transloco';
+import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../summary-flags';
 
 @Component({
   selector: 'mep-send-quote',
@@ -54,6 +59,16 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   alive = true;
 
   private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly userProfileApi = inject(UserProfileApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly userProfileConfigService = inject(UserProfileConfigService);
+  private readonly isNewUserProfileFFEnabled = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_ProfilePanelUpdate
+  );
+  private readonly isNewUserProfileEnabled = this.userProfileConfigService.isNewUserProfileEnabled;
+  private readonly useNewProfilePanel = computed(
+    () => this.isNewUserProfileFFEnabled() && this.isNewUserProfileEnabled()
+  );
 
   constructor(
     private translocoService: TranslocoService,
@@ -361,15 +376,28 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
     return textArea.value.trim() ? false : true;
   }
 
-  private initializeNewQuoteModel() {
-    const user = this.authenticateApi.sessionToken();
-    this.sendQuoteModel = {
+  private createQuoteModel(fromName: string, fromAddress: string): MantaEmailRequest {
+    return {
       subject: '',
-      fromName: user.name,
-      fromAddress: user.email,
+      fromName,
+      fromAddress,
       vendors: [{ vendorName: '', vendorEmail: '' }],
       htmlContent: null,
       attachments: [],
     } as MantaEmailRequest;
+  }
+
+  private initializeNewQuoteModel() {
+    if (this.useNewProfilePanel()) {
+      const profile = this.userProfileApi.profile();
+      const firstName = profile.firstName ?? '';
+      const lastName = profile.lastName ?? '';
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      const email = profile.email ?? '';
+      this.sendQuoteModel = this.createQuoteModel(fullName, email);
+    } else {
+      const user = this.authenticateApi.sessionToken();
+      this.sendQuoteModel = this.createQuoteModel(user.name, user.email);
+    }
   }
 }

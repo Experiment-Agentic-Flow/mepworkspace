@@ -1,4 +1,4 @@
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition} from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { bidBreakdownReducer, BidBreakdownState, initialBidBreakdownState } from './bid-breakdown.reducer';
 
@@ -19,6 +19,17 @@ describe('BidBreakdown Reducer', () => {
       autoAllocationMethod: 'Labour',
     },
   ];
+
+  const mockBidBreakdown= [
+    {
+      description: 'Test Breakdown',
+
+    },
+    {
+      description: 'Test Breakdown2',
+
+    },
+  ] as BidBreakdown[];
 
   describe('loadBidBreakdownDefinitions action', () => {
     it('should set loaded to false and reset the selected bid breakdown definition', () => {
@@ -79,15 +90,46 @@ describe('BidBreakdown Reducer', () => {
     });
   });
 
-  describe('clearSelectedBidBreakdownDefinition action', () => {
-    it('should clear selectedBidBreakdownDefinition', () => {
-      const stateWithSelection: BidBreakdownState = {
+  describe('loadBidBreakdowns action', () => {
+    it('should set bidBreakdownsLoaded to false and reset bidBreakdowns', () => {
+      const state = {
         ...initialBidBreakdownState,
-        selectedBidBreakdownDefinition: mockBidBreakdowns[0],
+        bidBreakdowns: mockBidBreakdown,
+        bidBreakdownsLoaded: true,
       };
-      const action = BidBreakdownActions.clearSelectedBidBreakdownDefinition();
-      const result = bidBreakdownReducer(stateWithSelection, action);
-      expect(result.selectedBidBreakdownDefinition).toBeNull();
+      const action = BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: '1' });
+      const result = bidBreakdownReducer(state, action);
+
+      expect(result.bidBreakdownsLoaded).toBe(false);
+      expect(result.bidBreakdowns).toEqual([]);
+    });
+  });
+
+  describe('bidBreakdownsLoaded action', () => {
+    it('should set bidBreakdowns and bidBreakdownsLoaded on true', () => {
+      let state = bidBreakdownReducer(
+        initialBidBreakdownState,
+        BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: '1' })
+      );
+      expect(state.bidBreakdownsLoaded).toBe(false);
+
+      state = bidBreakdownReducer(
+        state,
+        BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdown })
+      );
+      expect(state.bidBreakdownsLoaded).toBe(true);
+      expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
+    });
+  });
+
+  describe('bidBreakdownsLoadError action', () => {
+    it('should clear bidBreakdowns and set bidBreakdownsLoaded to false', () => {
+      const error = { message: 'Test error' };
+      const action = BidBreakdownActions.bidBreakdownsLoadError({ error });
+      const result = bidBreakdownReducer(initialBidBreakdownState, action);
+
+      expect(result.bidBreakdowns).toEqual([]);
+      expect(result.bidBreakdownsLoaded).toBe(false);
     });
   });
 });
