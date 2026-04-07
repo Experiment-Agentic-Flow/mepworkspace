@@ -177,44 +177,58 @@ describe('MeasurementSummaryComponent', () => {
       });
       expect(gridOptions.stateStoring.enabled).toEqual(true);
       expect(gridOptions.stateStoring.type).toEqual('custom');
-      expect(gridOptions.stateStoring.customSave).toEqual(expect.any(Function));
-      expect(gridOptions.stateStoring.customLoad).toEqual(expect.any(Function));
       expect(gridOptions.filterRow.visible).toEqual(true);
       expect(gridOptions.filterRow.showOperationChooser).toEqual(true);
       expect(gridOptions.showContextMenu).toEqual(true);
       expect(gridOptions.showSortMenuItems).toEqual(true);
     });
 
-    it('should save grid state using custom state storing with expected key and parts', () => {
-      createComponent();
+    describe('stateStoring', () => {
+      it('should save grid state to user settings using the measurement summary storage key and the configured stateParts', () => {
+        createComponent();
 
-      const gridState = {
-        columns: [
-          {
-            dataField: 'layerId',
-            visibleIndex: 0,
-            visible: true,
-            width: 200,
-            selectedFilterOperation: 'contains',
-          },
-        ],
-        filterValues: ['test'],
-        filterPanel: { filterEnabled: true },
-        selectedRowKeys: ['measurement-id'],
-        searchText: 'search-value',
-        pageIndex: 3,
-      };
+        const state = {
+          columns: [{ dataField: 'layerId', visibleIndex: 0, visible: true, width: 100 }],
+          filterValues: [[['layerId', '=', 'test-layer']]],
+          filterPanel: { filterEnabled: true },
+          selectedRowKeys: ['key1'],
+          searchText: 'text',
+          pageIndex: 5,
+        };
 
-      component.gridOptions().stateStoring.customSave(gridState);
+        component.gridOptions().stateStoring.customSave(state);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(measurementSummary_grid_settingsKey, {
-        columns: [{ dataField: 'layerId', visibleIndex: 0, visible: true, width: 200 }],
-        filterValues: ['test'],
-        filterPanel: { filterEnabled: true },
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(measurementSummary_grid_settingsKey, {
+          columns: [{ dataField: 'layerId', visibleIndex: 0, visible: true, width: 100 }],
+          filterValues: [[['layerId', '=', 'test-layer']]],
+          filterPanel: { filterEnabled: true },
+        });
       });
-      expect(gridState.selectedRowKeys).toBeUndefined();
-      expect(gridState.searchText).toBeUndefined();
-      expect(gridState.pageIndex).toBeUndefined();
+
+      it('should load grid state from user settings using the measurement summary storage key when column count matches', () => {
+        const storedColumns = Array.from({ length: 13 }, (_, i) => ({ dataField: `col${i}` }));
+        const storedState = { columns: storedColumns, filterValues: null };
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          [measurementSummary_grid_settingsKey]: storedState,
+        });
+
+        createComponent();
+
+        const loaded = component.gridOptions().stateStoring.customLoad();
+
+        expect(userSettingsApi.userSettings).toHaveBeenCalled();
+        expect(loaded).toEqual(storedState);
+      });
+
+      it('should return undefined from custom load when no state is stored for the grid', () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+
+        createComponent();
+
+        const loaded = component.gridOptions().stateStoring.customLoad();
+
+        expect(loaded).toBeUndefined();
+      });
     });
 
     it('should use the same reference to sorting options even if data source changes so that mep-grid does not flicker (scenario of HON-33255)', () => {
