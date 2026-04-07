@@ -46,7 +46,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
           this.allDocumentNames.push({ id: drawing.id, name: drawing.name });
         });
         models.forEach((model) => {
-          this.allDocumentNames.push({ id: model.id, name: model.name });
+          this.allDocumentNames.push({ id: model.id, name: model.activeVersion.name });
         });
       }
     );

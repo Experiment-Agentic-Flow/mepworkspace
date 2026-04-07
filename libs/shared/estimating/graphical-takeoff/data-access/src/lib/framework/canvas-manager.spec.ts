@@ -77,6 +77,7 @@ import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
+import { ManualAlignKeyboardEventsHandler } from './events/manual-align-keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { TouchEventsHandler } from './events/touch-events.handler';
@@ -106,6 +107,7 @@ describe('CanvasManager', () => {
   let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let manualAlignKeyboardEventsHandler: ManualAlignKeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
@@ -181,6 +183,9 @@ describe('CanvasManager', () => {
 
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
+
+    manualAlignKeyboardEventsHandler = MockService(ManualAlignKeyboardEventsHandler);
+    spyOnAllFunctions(manualAlignKeyboardEventsHandler);
 
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
@@ -356,6 +361,7 @@ describe('CanvasManager', () => {
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: ManualAlignKeyboardEventsHandler, useValue: manualAlignKeyboardEventsHandler },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
@@ -1080,51 +1086,6 @@ describe('CanvasManager', () => {
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-    });
-
-    it('should load the overlay image but use the default colors if colors arent set', async () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        dispose: jest.fn().mockName('overlayImage.dispose') as any,
-      } as fabric.Image;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init(initOptions);
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      await canvasManager.setOverlayImage({
-        invertOverlayMatrix: false,
-        overlayDrawingPath: 'overlay.image.url',
-        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-      });
-
-      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
-        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        0,
-        '#012394',
-        1
-      );
-
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
-        .pipe(take(1))
-        .toPromise();
-      afterImageLoadedCallback(backgroundImage);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
     });
   });
 
@@ -3205,9 +3166,55 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
+
+    it('should bind manual align keyboard events', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(manualAlignKeyboardEventsHandler.bind).toHaveBeenCalled();
+    });
+
+    it('should enable listening to keyboard events after binding manual align keyboard handler', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('removeManualAlignImage()', () => {
+    it('should unbind manual align keyboard events', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.removeManualAlignImage();
+
+      expect(manualAlignKeyboardEventsHandler.unbind).toHaveBeenCalled();
+    });
+
+    it('should disable listening to keyboard events', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.removeManualAlignImage();
+
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(false);
+    });
+
+    it('should call unbind() before remove() and dispose() so no key:down event fires on a disposed image', () => {
+      const callOrder: string[] = [];
+
+      const manualAlignImage = Object.assign(new fabric.Image(undefined), {
+        dispose: jest.fn().mockImplementation(() => callOrder.push('dispose')),
+      });
+      (ActiveCanvas.canvas.remove as jest.Mock).mockImplementation(() => callOrder.push('remove'));
+      (manualAlignKeyboardEventsHandler.unbind as jest.Mock).mockImplementation(() => callOrder.push('unbind'));
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignImage = manualAlignImage;
+
+      canvasManager.removeManualAlignImage();
+
+      expect(callOrder.indexOf('unbind')).toBeLessThan(callOrder.indexOf('remove'));
+      expect(callOrder.indexOf('unbind')).toBeLessThan(callOrder.indexOf('dispose'));
+    });
+
     it('should request a render on the canvas', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.removeManualAlignImage();

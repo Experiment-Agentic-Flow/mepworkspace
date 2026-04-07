@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -15,11 +15,16 @@ import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-over
 import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
 import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { defaultData } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 describe('DrawingCompareSidePanelComponent', () => {
   let drawingsApiStub: DrawingsApi;
   let canvasManager: CanvasManager;
   let drawingCompareFacade: DrawingCompareFacade;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
+  let userSettingsApi: UserSettingsApi;
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -44,6 +49,13 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     jest.spyOn(drawingsApiStub, 'deleteDrawingOverlay');
 
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      userCompanySettings: signal(defaultData),
+    });
+    userSettingsApi = MockService(UserSettingsApi, {
+      updateUserSettings: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -67,6 +79,8 @@ describe('DrawingCompareSidePanelComponent', () => {
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
+        { provide: SharedUserCompanySettingsApi, useFactory: () => sharedUserCompanySettingsApi },
+        { provide: UserSettingsApi, useFactory: () => userSettingsApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -498,8 +512,8 @@ describe('DrawingCompareSidePanelComponent', () => {
             overlayDrawingPath: 'test-revised-drawing-path',
             overlayMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
             invertOverlayMatrix: false,
-            overlayColor: 'test-revised-color',
-            activeColor: 'test-initial-color',
+            overlayColor: defaultData.overlaySettings.revisedDrawingColor,
+            activeColor: defaultData.overlaySettings.initialDrawingColor,
             overlayOpacity: 0.65,
             activeOpacity: 1,
             overlayRotation: -90,
@@ -550,8 +564,8 @@ describe('DrawingCompareSidePanelComponent', () => {
             overlayDrawingPath: 'test-initial-drawing-path',
             overlayMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
             invertOverlayMatrix: true,
-            overlayColor: 'test-initial-color',
-            activeColor: 'test-revised-color',
+            overlayColor: defaultData.overlaySettings.initialDrawingColor,
+            activeColor: defaultData.overlaySettings.revisedDrawingColor,
             overlayOpacity: 1,
             activeOpacity: 0.65,
           });
@@ -592,8 +606,8 @@ describe('DrawingCompareSidePanelComponent', () => {
             overlayDrawingPath: 'test-initial-drawing-path',
             overlayMatrix: Object({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
             invertOverlayMatrix: false,
-            overlayColor: 'test-initial-color',
-            activeColor: 'test-revised-color',
+            overlayColor: defaultData.overlaySettings.initialDrawingColor,
+            activeColor: defaultData.overlaySettings.revisedDrawingColor,
             overlayOpacity: 1,
             activeOpacity: 0.65,
           });
@@ -789,6 +803,95 @@ describe('DrawingCompareSidePanelComponent', () => {
       component.onChangedOverlaySettings(undefined);
 
       expect(drawingsApiStub.updateDrawingOverlay).not.toHaveBeenCalled();
+    });
+
+    it('should call userSettingsApi.updateUserSettings with overlaySettings key and the overlay colors', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.currentOverlay = {
+        id: '1',
+        initialDrawingId: '5678',
+        revisedDrawingId: '9999',
+        revisedDrawingColor: '#FF0000',
+        initialDrawingColor: '#0000FF',
+      } as DrawingOverlay;
+      component.activeDrawing = { id: '5678' } as Drawing;
+      component.overlaysForDrawing = [component.currentOverlay];
+
+      component.onChangedOverlaySettings({ isOverlayImage: false, color: '#AA1122' });
+
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('overlaySettings', {
+        revisedDrawingColor: '#FF0000',
+        initialDrawingColor: '#AA1122',
+      });
+    });
+
+    it('should NOT call userSettingsApi.updateUserSettings when currentOverlay is null', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.currentOverlay = null;
+
+      component.onChangedOverlaySettings({ isOverlayImage: false, color: '#FF0000' });
+
+      expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setOverlayImageOnCanvas via userCompanySettings signal', () => {
+    it('should use initialDrawingColor from userCompanySettings signal for overlay color when revised drawing is active', () => {
+      sharedUserCompanySettingsApi.userCompanySettings = signal({
+        ...defaultData,
+        overlaySettings: { initialDrawingColor: '#AAAAAA', revisedDrawingColor: '#BBBBBB' },
+      });
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+
+      const drawingOverlay = {
+        id: 'overlay-1',
+        initialDrawingId: '1111',
+        revisedDrawingId: '5678',
+        revisedDrawingPath: 'revised-path',
+        initialDrawingPath: 'initial-path',
+        revisedDrawingMatrix: null,
+        initialDrawingMatrix: null,
+        revisedDrawingTransparency: 0,
+        initialDrawingTransparency: 0,
+      } as DrawingOverlay;
+
+      component.activeDrawing = { id: '5678' } as Drawing;
+      component.setCurrentOverlay(drawingOverlay);
+
+      expect(component.overlayDrawingColor).toBe('#AAAAAA');
+      expect(component.activeDrawingColor).toBe('#BBBBBB');
+    });
+
+    it('should use revisedDrawingColor from userCompanySettings signal for overlay color when original drawing is active', () => {
+      sharedUserCompanySettingsApi.userCompanySettings = signal({
+        ...defaultData,
+        overlaySettings: { initialDrawingColor: '#AAAAAA', revisedDrawingColor: '#BBBBBB' },
+      });
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+
+      const drawingOverlay = {
+        id: 'overlay-1',
+        initialDrawingId: '5678',
+        revisedDrawingId: '9999',
+        revisedDrawingPath: 'revised-path',
+        initialDrawingPath: 'initial-path',
+        revisedDrawingMatrix: null,
+        initialDrawingMatrix: null,
+        revisedDrawingTransparency: 0,
+        initialDrawingTransparency: 0,
+      } as DrawingOverlay;
+
+      component.activeDrawing = { id: '5678' } as Drawing;
+      component.setCurrentOverlay(drawingOverlay);
+
+      expect(component.overlayDrawingColor).toBe('#BBBBBB');
+      expect(component.activeDrawingColor).toBe('#AAAAAA');
     });
   });
 
