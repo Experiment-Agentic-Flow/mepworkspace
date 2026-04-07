@@ -1918,7 +1918,7 @@
       "spreadsheetRowCell.Filldown": "Fill Down",
       "spreadsheetRowCell.ModifyCells": "Modify cells",
       "spreadsheetRowCell.CombineLikeItems": "Combine like items",
-      "spreadsheetRowCell.Refresh": "Refresh",
+      "spreadsheetRowCell.Refresh": "Rebuild Current View",
       "spreadsheetRowCell.ExportView": "Export view",
       "spreadsheetRowCell.PrintView": "Print view",
       "spreadsheetRowCell.Undo": "Undo",
