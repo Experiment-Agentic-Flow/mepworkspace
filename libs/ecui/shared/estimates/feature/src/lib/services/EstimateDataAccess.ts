@@ -592,6 +592,17 @@ export class EstimateDataAccess {
 
       const tcus: TrackableChange[] = [];
       const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem, addMethod, typeId);
+      const estimateItemClone = cloneDeep(estimateItem);
+
+      delete estimateItemClone.grossUnitCost;
+      delete estimateItemClone.grossTotal;
+      Object.values(estimateItemClone.costItemsByCode).forEach((ci) => {
+        delete ci.grossUnitCost;
+        delete ci.grossTotal;
+      });
+
+      trackableChangeAdd.addedRecord = estimateItemClone;
+
       tcus.push(trackableChangeAdd);
 
       this.applyEstimateItemChanges(tcus, createdOn);
