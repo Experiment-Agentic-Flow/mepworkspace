@@ -9,10 +9,11 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { HighlightPipe } from './highlight.pipe';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule, TranslocoModule],
+  imports: [CommonModule, TranslocoModule, HighlightPipe],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
@@ -23,6 +24,24 @@ export class AISymbolsLibraryComponent {
   selectedSymbolByName: AISymbolByName | null = null;
   changedSymbolIds = signal(new Set<string>());
   hasSymbolsChanges = computed(() => this.changedSymbolIds().size > 0);
+
+  readonly searchText = signal('');
+  private readonly _aiSymbolsByCategorySignal = signal<AISymbolsByCategory[]>([]);
+
+  readonly filteredAiSymbolsByCategory = computed(() => {
+    const search = this.searchText().toLowerCase().trim();
+    if (!search) return this._aiSymbolsByCategorySignal();
+
+    return this._aiSymbolsByCategorySignal()
+      .map((category) => {
+        const categoryMatches = category.categoryLabel.toLowerCase().includes(search);
+        const filteredSymbols = category.symbolsByName.filter(
+          (s) => categoryMatches || s.name.toLowerCase().includes(search)
+        );
+        return filteredSymbols.length > 0 ? { ...category, symbolsByName: filteredSymbols } : null;
+      })
+      .filter((c): c is AISymbolsByCategory => c !== null);
+  });
 
   constructor() {
     this.autocountApi.loadAISymbols();
@@ -126,6 +145,12 @@ export class AISymbolsLibraryComponent {
       }
       return acc;
     }, [] as AISymbolsByCategory[]);
+
+    this._aiSymbolsByCategorySignal.set(this.aiSymbolsByCategory);
+  }
+
+  clearSearch() {
+    this.searchText.set('');
   }
 
   private getCategoryLabel(category: AutocountAICategory | ScheduleCategory): string {

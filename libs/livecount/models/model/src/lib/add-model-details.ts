@@ -2,15 +2,14 @@ import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface AddModelDetails {
   id: string;
-  projectId?: string;
   customerId?: string;
   estimateId: string;
   connectFileId: string;
+  versionId: string;
   name: string;
   thumbnailPath: string;
   createdDate: string;
   status: string;
-  versionId?: string;
   groupingDefinition: string[];
   selectedItemTypes: string[];
   activeProperties: PsetDefinition[];

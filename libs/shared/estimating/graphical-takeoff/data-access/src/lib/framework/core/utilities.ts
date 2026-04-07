@@ -560,7 +560,7 @@ export default class Utilities implements OnDestroy {
       return;
     }
 
-    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    const group = Selector.getObjectGroup(groupId);
     ActiveCanvas.activeSelectionGroupId = groupId;
 
     group.forEach((obj) => {
@@ -623,7 +623,7 @@ export default class Utilities implements OnDestroy {
 
     ActiveCanvas.activeSelectionGroupId = '';
 
-    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    const group = Selector.getObjectGroup(groupId);
     group.forEach((obj) => {
       if ('decorations' in obj) {
         obj.showDecorations(false);
