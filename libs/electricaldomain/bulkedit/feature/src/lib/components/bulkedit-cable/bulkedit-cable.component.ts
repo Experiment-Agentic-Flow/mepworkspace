@@ -131,11 +131,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       length: cable.cableLength?.length ?? null,
 
-      isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName.available ?? false,
-      isInGroundDisplay: (cable.cableThermalSettingsDisplayName ?? false)
+      isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
+      isInGroundDisplay: (cable.cableThermalSettingsDisplayName?.available ?? false)
         ? (cable.cableThermalSettingsDisplayName?.isInGround === true ? 'Ground' : 'Air')
         : null,
-      temperature: (cable.cableThermalSettingsDisplayName ?? false)
+      temperature: (cable.cableThermalSettingsDisplayName?.available ?? false)
         ? cable.cableThermalSettings?.temperature ?? null 
         : null,
 
