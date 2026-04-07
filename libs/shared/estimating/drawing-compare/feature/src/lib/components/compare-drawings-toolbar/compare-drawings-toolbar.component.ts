@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, Output, Signal } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -30,12 +29,11 @@ export class CompareDrawingsToolbarComponent {
   readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
 
   constructor(
-    private annotationsFacade: AnnotationsFacade,
     private drawingCompareFacade: DrawingCompareFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {}
 
-  isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
+  isAutoAlignComplete$ = this.drawingCompareFacade.isAutoAlignComplete$;
 
   get showCopyAllAnnotationsButton() {
     return !this.isInManualAlignMode && !this.drawingCompareConfig().realignMode && this.canCopyAllAnnotations;

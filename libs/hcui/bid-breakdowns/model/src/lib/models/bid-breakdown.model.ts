@@ -1,4 +1,7 @@
 export interface BidBreakdown {
-  id: string
+  id: string;
   description: string;
+  materialCost: number;
+  laborCost: number;
+  laborHrs: number;
 }

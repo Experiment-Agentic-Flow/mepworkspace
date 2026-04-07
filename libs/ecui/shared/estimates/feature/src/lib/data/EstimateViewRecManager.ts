@@ -77,8 +77,8 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public descriptionOrNameFieldName: string;
   public estimate: Estimate;
   public viewRecParent: ViewRecParent | undefined;
-  private totalsPageEngine: TotalsPageEngine;
-  private totalsPageEngineSub: Subscription;
+  private totalsPageEngine: TotalsPageEngine | undefined;
+  private totalsPageEngineSub: Subscription | undefined;
 
   combinedTotalItemStringCostItemFields: string[] = [
     CostItem.nameof("unit"),
@@ -150,6 +150,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public destroy(): void {
     this.totalsPageEngineSub?.unsubscribe();
     this.totalsPageEngineSub = undefined;
+    this.totalsPageEngine = undefined;
   }
 
   private styleFieldValue(row: ViewRow, value: any, fieldName: string, dataType: DataType): CssStyleOverride {
