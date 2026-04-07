@@ -35,7 +35,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
-  private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
+  private DEFAULT_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
 
   
   estimateId = null;
@@ -52,6 +52,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
+  readonly manualAlignTransform$ = this.canvasManager.manualAlignTransform$;
+  private currentManualAlignTransform: { offsetX: number; offsetY: number; rotation: number; width: number; height: number } | null = null;
 
   userId: string;
 
@@ -82,6 +84,11 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
     this.snackbarService.hideAllSnackbars();
 
+    // Subscribe to manual align transform to cache current values
+    this.manualAlignTransform$.pipe(takeUntil(this.unsubscribe$)).subscribe((transform) => {
+      this.currentManualAlignTransform = transform;
+    });
+
     this.drawingCompareFacade.drawingCompareMatrix$
       .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.drawingCompareFacade.isDrawingAlignError$))
       .subscribe(([matrix, isDrawingAlignError]) => {
@@ -100,6 +107,11 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
             overlayOpacity: 1,
             activeOpacity: 1,
             overlayRotation: this.drawingCompareConfig().originalDrawing.rotation || 0,
+          })
+          .then(() => {
+            // Zoom out and shift right so the drawing is visible to the right of the overlay-canvas-controls panel.
+            // Panel width (192px) + left margin (16px) = 208px.
+            this.canvasManager.adjustViewportForPanel(208);
           })
           .catch(() => {
             console.error('Setting overlay image on canvas failed.');
@@ -174,6 +186,9 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     // Set background color last so it is not overridden by background re-renders
     // triggered by the overlay color changes above (via afterDefaultImageLoadedCallback$).
     await this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR);
+    // Zoom out and shift right so the drawing starts to the right of the overlay-canvas-controls panel.
+    // Panel width (192px) + left margin (16px) = 208px.
+    this.canvasManager.adjustViewportForPanel(208);
     this.toggleSpinner.emit(false);
   }
 
@@ -390,6 +405,20 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.isInManualAlignMode = false;
 
     this.drawingCompareFacade.completeManualAlignment(matrix);
+  }
+
+  onOverlayWidthChange(newWidth: number): void {
+    const currentHeight = this.currentManualAlignTransform?.height ?? 0;
+    this.canvasManager.setManualAlignImageDimensions(newWidth, currentHeight);
+  }
+
+  onOverlayHeightChange(newHeight: number): void {
+    const currentWidth = this.currentManualAlignTransform?.width ?? 0;
+    this.canvasManager.setManualAlignImageDimensions(currentWidth, newHeight);
+  }
+
+  onOverlayRotationChange(newRotation: number): void {
+    this.canvasManager.setManualAlignImageRotation(newRotation);
   }
 
   ngOnDestroy() {
