@@ -110,8 +110,9 @@ export class GenerateFileWizardService {
 
   isGenerateButtonDisabled(): boolean {
     const requiredFields = ['publicationType', 'formatId', 'fieldSetId', 'cancelDate'];
+    const exportParameters = this._wizardModel().exportParameters;
 
-    return requiredFields.some((field) => !this._wizardModel().exportParameters[field]);
+    return !exportParameters || requiredFields.some((field) => !exportParameters[field]);
   }
 
   isNextButtonDisabled(): boolean {
