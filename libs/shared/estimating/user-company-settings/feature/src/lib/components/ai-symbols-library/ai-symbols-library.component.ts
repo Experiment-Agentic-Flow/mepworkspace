@@ -9,11 +9,12 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { DxTooltipModule } from 'devextreme-angular';
 import { HighlightPipe } from './highlight.pipe';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule, TranslocoModule, HighlightPipe],
+  imports: [CommonModule, TranslocoModule, HighlightPipe, DxTooltipModule],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
@@ -21,9 +22,9 @@ export class AISymbolsLibraryComponent {
   readonly autocountApi = inject(AutocountApi);
   readonly translocoService = inject(TranslocoService);
   aiSymbolsByCategory: AISymbolsByCategory[] = [];
-  selectedSymbolByName: AISymbolByName | null = null;
-  changedSymbolIds = signal(new Set<string>());
-  hasSymbolsChanges = computed(() => this.changedSymbolIds().size > 0);
+  selectedSymbolsByName: AISymbolByName | null = null;
+  deletedAISymbolIds = signal(new Set<string>());
+  hasSymbolsChanges = computed(() => this.deletedAISymbolIds().size > 0);
 
   readonly searchText = signal('');
   private readonly _aiSymbolsByCategorySignal = signal<AISymbolsByCategory[]>([]);
@@ -74,34 +75,34 @@ export class AISymbolsLibraryComponent {
   }
 
   startEditing(symbolClass: AISymbolByName): void {
-    this.selectedSymbolByName = symbolClass;
-    this.changedSymbolIds.set(new Set<string>());
+    this.selectedSymbolsByName = symbolClass;
+    this.deletedAISymbolIds.set(new Set<string>());
   }
 
   cancelEditing(): void {
-    this.selectedSymbolByName = null;
-    this.changedSymbolIds.set(new Set<string>());
+    this.selectedSymbolsByName = null;
+    this.deletedAISymbolIds.set(new Set<string>());
   }
 
   saveChanges(): void {
-    if (!this.selectedSymbolByName) {
+    if (!this.selectedSymbolsByName) {
+      return;
+    }
+
+    if (!this.hasSymbolsChanges()) {
       return;
     }
 
     // save changes
+    this.autocountApi.deleteAISymbols(Array.from(this.deletedAISymbolIds()));
 
-    this.changedSymbolIds.set(new Set<string>());
-    this.selectedSymbolByName = null;
+    this.deletedAISymbolIds.set(new Set<string>());
+    this.selectedSymbolsByName = null;
   }
 
-  toggleSymbolChange(symbolId: string): void {
-    this.changedSymbolIds.update((ids) => {
+  deleteAISymbol(symbolId: string): void {
+    this.deletedAISymbolIds.update((ids) => {
       const newSet = new Set(ids);
-
-      if (newSet.has(symbolId)) {
-        newSet.delete(symbolId);
-        return newSet;
-      }
 
       newSet.add(symbolId);
       return newSet;

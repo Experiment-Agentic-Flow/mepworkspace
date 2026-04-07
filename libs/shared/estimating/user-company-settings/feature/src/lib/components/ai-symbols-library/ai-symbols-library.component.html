@@ -28,7 +28,7 @@
               <div
                 class="ai-symbol-row"
                 [class.is-checked]="aiSymbolsByName.checked"
-                [class.is-editing-row]="selectedSymbolByName === aiSymbolsByName"
+                [class.is-editing-row]="selectedSymbolsByName === aiSymbolsByName"
               >
                 <div class="ai-symbol-cell ai-symbol-cell-check">
                   <input
@@ -45,8 +45,8 @@
                 <div class="ai-symbol-cell ai-symbol-cell-name">
                   <div class="ai-symbol-name-row">
                     <div class="ai-symbol-name" [innerHTML]="aiSymbolsByName.name | highlight: searchText()"></div>
-                    @if (selectedSymbolByName !== aiSymbolsByName) {
-                      @if (!selectedSymbolByName) {
+                    @if (selectedSymbolsByName !== aiSymbolsByName) {
+                      @if (!selectedSymbolsByName) {
                         <span class="edit-symbols-btn" (click)="startEditing(aiSymbolsByName)">
                           {{ t('editSymbols') }}
                         </span>
@@ -65,12 +65,12 @@
   </div>
 
   <div class="ai-symbols-library-right-panel">
-    @if (selectedSymbolByName) {
+    @if (selectedSymbolsByName) {
       <div class="editing-panel-header">
         <div class="editing-panel-heading">
-          <h5 class="editing-panel-title">{{ selectedSymbolByName.name }}</h5>
+          <h5 class="editing-panel-title">{{ selectedSymbolsByName.name }}</h5>
           <div class="divider"></div>
-          <h6 class="editing-panel-count">{{ selectedSymbolByName.symbols.length }} {{ t('symbols') }}</h6>
+          <h6 class="editing-panel-count">{{ selectedSymbolsByName.symbols.length }} {{ t('symbols') }}</h6>
         </div>
 
         <div class="editing-panel-actions">
@@ -82,13 +82,23 @@
       </div>
 
       <div class="editing-panel-symbols-grid">
-        @for (symbol of selectedSymbolByName.symbols; track symbol.id) {
-          <div
-            class="editing-panel-symbol-card"
-            [class.is-modified]="changedSymbolIds().has(symbol.id)"
-            (click)="toggleSymbolChange(symbol.id)"
-          >
+        @for (symbol of selectedSymbolsByName.symbols; track symbol.id) {
+          <div class="editing-panel-symbol-card" [class.is-deleted]="deletedAISymbolIds().has(symbol.id)">
             <img [src]="symbol.iconUrl" alt="" class="editing-panel-symbol-icon" />
+            <button
+              [id]="'delete-ai-symbol-' + symbol.id"
+              [disabled]="deletedAISymbolIds().has(symbol.id)"
+              class="delete-symbol-btn ticons ticons-trash_outline"
+              (click)="deleteAISymbol(symbol.id)"
+            ></button>
+            <dx-tooltip
+              [target]="'#delete-ai-symbol-' + symbol.id"
+              position="bottom"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+            >
+              <span>{{ t('deleteTooltip') }}</span>
+            </dx-tooltip>
           </div>
         }
       </div>
