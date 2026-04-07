@@ -16,7 +16,6 @@ import { StatusEnum } from '../enums/status.enum';
 import { BranchSearchGridComponent } from '../components/branch-search-grid/branch-search-grid.component';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
 import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
 
 @Component({
@@ -27,11 +26,6 @@ import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared
 })
 export class BranchSearchComponent implements OnInit {
   @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
-  @ViewChild('accessModal') set modalReady(modal: any) {
-    if (modal) {
-      this.checkAccess();
-    }
-  }
 
   openAccessDeclinedModalEvent: EventEmitter<void> = new EventEmitter();
 
@@ -69,8 +63,7 @@ export class BranchSearchComponent implements OnInit {
     return this.searchFormGroup?.get("email");
   }
 
-  constructor(private formBuilder: FormBuilder, private stateService: StateService, private router: Router,
-    private translocoService: TranslocoService, private userRoleTypeDisplayPipe: UserRoleTypeDisplayPipe) {
+  constructor(private formBuilder: FormBuilder, private stateService: StateService, private router: Router, private userRoleTypeDisplayPipe: UserRoleTypeDisplayPipe) {
     this.previousUrl = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString();
   }
 
@@ -84,6 +77,8 @@ export class BranchSearchComponent implements OnInit {
     } else {
       this.populateForm();
     }
+
+    window.addEventListener('load', () => this.checkAccess());
   }
 
   checkAccess() {

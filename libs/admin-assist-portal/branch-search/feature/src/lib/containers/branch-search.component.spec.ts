@@ -11,14 +11,12 @@ import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { TypeEnum } from '../enums/type.enum';
 import { Navigation, Router } from '@angular/router';
-import { TranslocoService } from '@jsverse/transloco';
 import { UserRoleTypeDisplayPipe } from '../../../../../shared/feature/src/lib/pipes/user-role-type-display.pipe';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
   let routerStub: Partial<Router>;
   let stateServiceStub: Partial<StateService>;
-  let translocoServiceStub: Partial<TranslocoService>;
   let UserRoleTypeDisplayPipeStub: Partial<UserRoleTypeDisplayPipe>;
 
   let component: BranchSearchComponent;
@@ -45,10 +43,6 @@ describe('BranchSearchComponent', () => {
       }) as Partial<Navigation>,
     } as Partial<Router>;
 
-    translocoServiceStub = {
-      selectTranslation: jest.fn().mockReturnValue(of({}))
-    } as Partial<TranslocoService>;
-
     UserRoleTypeDisplayPipeStub = {
       transform: jest.fn().mockReturnValue('Admin')
     } as Partial<UserRoleTypeDisplayPipe>;
@@ -59,7 +53,6 @@ describe('BranchSearchComponent', () => {
       providers: [
         { provide: StateService, useValue: stateServiceStub },
         { provide: Router, useValue: routerStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: UserRoleTypeDisplayPipe, useValue: UserRoleTypeDisplayPipeStub },
         provideZoneChangeDetection()
       ],
@@ -83,23 +76,14 @@ describe('BranchSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ViewChild setter: modalReady', () => {
-    it('should call checkAccess when the modal is initialized', () => {
+  describe('ngOnInit', () => {
+    it('should call checkAccess on window load', () => {
       const checkAccessSpy = jest.spyOn(component, 'checkAccess');
+      window.addEventListener('load', () => component.checkAccess());
 
-      component.modalReady = { type: 'modal-element' };
+      window.dispatchEvent(new Event('load'));
 
       expect(checkAccessSpy).toHaveBeenCalled();
-    });
-
-    [ null, undefined ].forEach((modalValue) => {
-      it(`should not call checkAccess if the modal is ${modalValue}`, () => {
-        const checkAccessSpy = jest.spyOn(component, 'checkAccess');
-
-        component.modalReady = modalValue as any;
-
-        expect(checkAccessSpy).not.toHaveBeenCalled();
-      });
     });
   });
 

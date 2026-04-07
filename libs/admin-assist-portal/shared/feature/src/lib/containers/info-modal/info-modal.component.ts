@@ -7,6 +7,7 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild }
   standalone: false
 })
 export class InfoModalComponent implements OnInit {
+  @Input() modalId: string = 'infoModal';
   @Input() width: string = '475';
   @Input() title: string = 'Default Title';
   @Input() subtitle: string = 'Default Subtitle';
@@ -22,19 +23,20 @@ export class InfoModalComponent implements OnInit {
   constructor() {}
 
   ngOnInit(): void{
+    const modalId = this.modalId;
     this.openModalEvent.subscribe(async () => {
       await (this.modalElement.nativeElement as any).componentOnReady();
-      document.querySelector<HTMLDialogElement>('#infoModal')?.showModal();
+      document.querySelector<HTMLDialogElement>(`#${modalId}`)?.showModal();
     });
   }
 
   primaryBtnClick() {
     this.submitEvent.emit();
-    document.querySelector<HTMLDialogElement>('#infoModal')?.close();
+    document.querySelector<HTMLDialogElement>(`#${this.modalId}`)?.close();
   }
 
   secondaryBtnClick() {
     this.cancelEvent.emit();
-    document.querySelector<HTMLDialogElement>('#infoModal')?.close();
+    document.querySelector<HTMLDialogElement>(`#${this.modalId}`)?.close();
   }
 }
