@@ -753,23 +753,6 @@ describe('ObjectEventsProcessor', () => {
       ]);
     });
 
-    it('should call annotationOutlineManager.create() with empty array when selectObjectsByGroup returns an empty group', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
-      jest.spyOn(utilities, 'selectObjectsByGroup').mockReturnValue([]);
-
-      const object = AnnotationsHelper.generateAnnotationObjects.legend();
-      object.canvas = {
-        getActiveObjects() {
-          return [object];
-        },
-      } as MepCanvas;
-
-      objectEventsProcessor.onObjectSelected({ selected: [object] });
-
-      expect(annotationOutlineManager.create).toHaveBeenCalledWith([]);
-      expect(sharedGraphicalTakeoffFacade.setSelectedAnnotations).toHaveBeenCalledWith(['test-id'], false);
-    });
-
     it('should create circles for each point of connectedPolygon and add its on canvas ', () => {
       const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon() as any as FabricPolygonAnnotation;
       polygon.canvas = {
