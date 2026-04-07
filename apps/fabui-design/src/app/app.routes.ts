@@ -9,7 +9,7 @@ import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/
 import { canActivateDetachedBom } from './guards/detached-bom-auth.guard';
 import { canDeactivateDetachedBomStay } from './guards/detached-bom-stay.guard';
 import { canActivateDetachedLoginRedirect } from './guards/detached-login-redirect.guard';
-import { canActivateAfterSessionValidation } from './guards/session-validation.guard';
+import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
@@ -22,7 +22,7 @@ export const appRoutes: Route[] = [
   {
     path: 'customers',
     component: MepCustomerComponent,
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canActivateWithValidAuthentication],
     resolve: { CustomerResolverService },
     data: {
       breadcrumb: { skip: true },
@@ -109,7 +109,7 @@ export const appRoutes: Route[] = [
   {
     path: 'home',
     loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -126,7 +126,7 @@ export const appRoutes: Route[] = [
     path: 'work-packages',
     loadComponent: () =>
       import('@hcworkspace/fabui-design/work-packages/feature').then((m) => m.WorkPackagesPageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -142,7 +142,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectsPageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -159,7 +159,7 @@ export const appRoutes: Route[] = [
     path: 'projects/create',
     loadComponent: () =>
       import('@hcworkspace/fabui-design/projects/feature').then((m) => m.CreateProjectWizardPageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     canDeactivate: [canDeactivate],
     data: {
       topBarElements: {
@@ -176,7 +176,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:slug',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectDetailsComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -192,7 +192,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:slug/settings',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectSettingsComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -208,7 +208,7 @@ export const appRoutes: Route[] = [
   {
     path: 'settings',
     loadComponent: () => import('@hcworkspace/fabui-design/settings/feature').then((m) => m.SettingsPageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -224,7 +224,7 @@ export const appRoutes: Route[] = [
   {
     path: 'viewer-3d',
     loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.Viewer3dPageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -240,7 +240,7 @@ export const appRoutes: Route[] = [
   {
     path: 'focus',
     loadComponent: () => import('@hcworkspace/fabui-design/focus/feature').then((m) => m.FocusPageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -256,7 +256,7 @@ export const appRoutes: Route[] = [
   {
     path: 'dev/viewer-3d',
     loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.Viewer3dPageComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -272,7 +272,7 @@ export const appRoutes: Route[] = [
   {
     path: 'dev/ui-components',
     loadComponent: () => import('@hcworkspace/fabui-design/shared/feature').then((m) => m.UiComponentsDemoComponent),
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -289,7 +289,7 @@ export const appRoutes: Route[] = [
     path: 'bom-detached',
     loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.BomDetachedPageComponent),
     // Detached route uses opener-aware auth to avoid login redirect race in popup windows.
-    canActivate: [canActivateDetachedBom],
+    canActivate: [canCaptureReturnUrl, canActivateDetachedBom],
     canDeactivate: [canDeactivateDetachedBomStay],
     data: {
       topBarElements: {

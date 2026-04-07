@@ -97,41 +97,27 @@ describe('AuthRedirectEffects', () => {
     });
 
     it('should navigate to valid stored returnUrl and clear it from sessionStorage', (done) => {
-      sessionStorage.setItem('auth_return_url', '/projects/123');
+      sessionStorage.setItem('fabui-design.returnUrl', '/projects/123');
       const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
       mockActivatedRoute.snapshot.queryParams = {};
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
         expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/projects/123');
-        expect(sessionStorage.getItem('auth_return_url')).toBeNull();
+        expect(sessionStorage.getItem('fabui-design.returnUrl')).toBeNull();
         done();
       });
     });
 
-    it('should ignore stored bom-detached returnUrl and navigate to home when on login page', (done) => {
-      sessionStorage.setItem('auth_return_url', '/bom-detached');
+    it('should ignore stored bom-detached returnUrl and navigate to home', (done) => {
+      sessionStorage.setItem('fabui-design.returnUrl', '/bom-detached');
       const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
       mockActivatedRoute.snapshot.queryParams = {};
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
         expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
-        expect(sessionStorage.getItem('auth_return_url')).toBeNull();
-        done();
-      });
-    });
-
-    it('should clear stored bom-detached returnUrl without navigating when not on auth page', (done) => {
-      mockRouter.url = '/projects/123';
-      sessionStorage.setItem('auth_return_url', '/bom-detached');
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
-        expect(sessionStorage.getItem('auth_return_url')).toBeNull();
+        expect(sessionStorage.getItem('fabui-design.returnUrl')).toBeNull();
         done();
       });
     });
@@ -301,18 +287,6 @@ describe('AuthRedirectEffects', () => {
 
     it('should NOT redirect when already on a valid route (bom-detached)', (done) => {
       (mockRouter as any).url = '/bom-detached';
-      const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
-      mockActivatedRoute.snapshot.queryParams = {};
-      actions$ = of(action);
-
-      effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it('should NOT redirect when already on a valid application route', (done) => {
-      (mockRouter as any).url = '/projects/123';
       const action = LicenseActions.loadLicenseSuccess({ license: {} as any });
       mockActivatedRoute.snapshot.queryParams = {};
       actions$ = of(action);
