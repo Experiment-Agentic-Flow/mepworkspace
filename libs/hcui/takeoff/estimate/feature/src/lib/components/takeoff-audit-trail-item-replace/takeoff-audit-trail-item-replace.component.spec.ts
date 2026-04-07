@@ -31,9 +31,10 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({
-  template: '', selector: 'mep-content-search',
-  standalone: false
-})
+    template: '',
+    selector: 'mep-content-search',
+    standalone: false,
+  })
   class mockContentSearchComponent {
     @Input() options: ContentSearchOptions = new ContentSearchOptions();
     @Output() searchReady = new EventEmitter<any>();
@@ -51,17 +52,17 @@ describe('TakeoffReplaceItemComponent', () => {
       getSearchConfig: () => EMPTY,
     });
     libraryTakeoffSearchConfigFactory = MockService(LibraryTakeoffSearchConfigFactory, <any>{
-      getSearchConfigs: () => EMPTY    
+      getSearchConfigs: () => EMPTY,
     });
-    
+
     const estimatesApiStub = MockService(EstimatesApi, <any>{
       selectedEstimateId$: of('testSelectedEstimateId'),
       get selectedEstimate$() {
-        return of(<any>{id: 'PRODUCT-AAA', name: 'name', region: 'US'})
-      }
+        return of(<any>{ id: 'PRODUCT-AAA', name: 'name', region: 'US' });
+      },
     });
-   
-    const contentProviderFactory: ContentProviderFactory = <any> {
+
+    const contentProviderFactory: ContentProviderFactory = <any>{
       contentProviders$: of([
         <ContentProvider>{
           providerKey: Catalog.BuildingData,
@@ -80,7 +81,7 @@ describe('TakeoffReplaceItemComponent', () => {
           contentSearchConfig: { providerKey: Catalog.ItemLibrary },
         },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
-      ])
+      ]),
     };
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     customItemsTakeoffFacade.replaceItem$ = new Subject<any>();
@@ -100,7 +101,8 @@ describe('TakeoffReplaceItemComponent', () => {
       clearSelectedLineItem() {},
       replaceEstimateLineItem() {},
       isLineItemReplaced$: EMPTY,
-      isLineItemError$: EMPTY,
+      isLineItemReplaced: signal(false),
+      isLineItemError: signal(false),
     };
 
     const takeoffContentServiceStub: TakeoffContentService = <any>{
@@ -148,7 +150,7 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactory },
         { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => libraryTakeoffSearchConfigFactory },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => favoriteListsSearchConfigFactory },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   });
@@ -406,12 +408,12 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(component.contentSearchOptions.providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
   });
 
-  it('should use assemblyFavoritesContentProviders$ when using the Favorites tab', () => {  
+  it('should use assemblyFavoritesContentProviders$ when using the Favorites tab', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
 
     component.assemblyFavoritesContentProviderConfigs$ = of([
-      { providerKey: 'noAssemblyFavorites' } as ContentSearchProviderConfig
+      { providerKey: 'noAssemblyFavorites' } as ContentSearchProviderConfig,
     ]);
     fixture.detectChanges();
 
@@ -544,7 +546,7 @@ describe('TakeoffReplaceItemComponent', () => {
         <any>{ providerKey: Catalog.TopazNaElectrical },
       ];
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-        contentProviderFactory.contentProviders$ = of(contentProviders);
+      contentProviderFactory.contentProviders$ = of(contentProviders);
 
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
       contentService.prepareContentForTakeoff = jest.fn();
@@ -856,7 +858,7 @@ describe('TakeoffReplaceItemComponent', () => {
         sizeString: 'No Size',
       };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemReplaced$ = of(true);
+      (estimateTakeoffFacade.isLineItemReplaced as any).set(true);
       estimateTakeoffFacade.replaceEstimateLineItem = jest.fn().mockReturnValue(of({}));
 
       const replacementSuccessSpy = jest.spyOn(component.replacementSuccess, 'emit');
@@ -870,8 +872,6 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     it('should NOT close replace slider when item replacement fails', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-
       component.isOpen = true;
       component.itemToReplace = <any>{
         id: '1234',
@@ -895,18 +895,21 @@ describe('TakeoffReplaceItemComponent', () => {
         sizeString: 'No Size',
       };
 
-      jest.spyOn(estimateLineItemService, 'replaceEstimateLineItem').mockReturnValue(throwError('Error'));
-
-      const errorMessage = { message: 'Server error' };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.replaceEstimateLineItem = jest.fn().mockReturnValue(throwError(errorMessage));
-      const sliderOpenSpy = jest.spyOn(component.isOpenChange, 'emit');
+      // Set error to true but NOT replacement success to true
+      (estimateTakeoffFacade.isLineItemError as any).set(true);
+      (estimateTakeoffFacade.isLineItemReplaced as any).set(false);
+      estimateTakeoffFacade.replaceEstimateLineItem = jest.fn();
+
+      const sliderCloseSpy = jest.spyOn(component.isOpenChange, 'emit');
+      const replacementSuccessSpy = jest.spyOn(component.replacementSuccess, 'emit');
 
       fixture.detectChanges();
       component.onReplaceItemClicked();
+      fixture.detectChanges();
 
-      expect(sliderOpenSpy).not.toHaveBeenCalled();
+      expect(sliderCloseSpy).not.toHaveBeenCalledWith(false);
+      expect(replacementSuccessSpy).not.toHaveBeenCalled();
       expect(component.isOpen).toBeTruthy();
     });
 
