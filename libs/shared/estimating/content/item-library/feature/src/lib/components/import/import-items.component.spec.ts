@@ -926,7 +926,7 @@ describe('ImportItemsComponent', () => {
       downloadCsvTemplateButton.click();
 
       expect(downloadCsvTemplateButton.innerHTML).toEqual(
-        ` itemLibrary.importItems.${component.importOptionSelected}.downloadCsvTemplate `
+        `<i class=\"ticons ticons-content_export download-csv-template-icon\"></i> itemLibrary.importItems.${component.importOptionSelected}.downloadCsvTemplate `
       );
       expect(downloadFunctionSpy).toHaveBeenCalled();
     });

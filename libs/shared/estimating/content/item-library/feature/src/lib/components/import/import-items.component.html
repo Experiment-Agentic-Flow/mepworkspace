@@ -1,6 +1,6 @@
 <div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
   @if (!selectedFile()) {
-      <div class="description-area">{{ t(importOptionSelected +'.description') }}</div>
+    <div class="description-area">{{ t(importOptionSelected + '.description') }}</div>
   }
   @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
     <div class="upload-area">
@@ -139,9 +139,10 @@
           class="theme-button-primary-outline"
           (click)="onDownloadCsvTemplateClicked()"
         >
+          <i class="ticons ticons-content_export download-csv-template-icon"></i>
           {{ t('csvImport.downloadCsvTemplate') }}
         </button>
-      } @else if(importOptionSelected == ImportOptions.accubidClassicImport) {
+      } @else if (importOptionSelected == ImportOptions.accubidClassicImport) {
         <button
           id="exportToolDownload"
           data-test-button="export-tool-download"
