@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, output, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
@@ -13,7 +12,7 @@ import { ISelectOption } from '@trimble-oss/moduswebcomponents';
 
 @Component({
   selector: 'mep-export-parameters',
-  imports: [CommonModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [SharedUserInterfaceMepSpinnerModule],
   templateUrl: './export-parameters.component.html',
   styleUrls: ['./export-parameters.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -21,7 +20,7 @@ import { ISelectOption } from '@trimble-oss/moduswebcomponents';
 export class ExportParametersComponent implements OnInit {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
-  protected title = FILE_GENERATION_WIZARD_STEPS.exportParameters;
+  protected readonly title = FILE_GENERATION_WIZARD_STEPS.exportParameters;
 
   readonly value = input<ExportParameters>(null);
   readonly exportParametersChanged = output<Partial<ExportParameters>>();
@@ -34,19 +33,15 @@ export class ExportParametersComponent implements OnInit {
   readonly fieldSetsOptions = computed<ISelectOption[]>(() =>
     this.fieldSets()?.map((fieldSet) => ({ label: fieldSet.name, value: `${fieldSet.key}` }))
   );
+  readonly publicationTypeOptions = computed<ISelectOption[]>(() => {
+    const publicationType = this.value()?.publicationType;
+    return publicationType ? [{ label: publicationType, value: publicationType }] : [];
+  });
   readonly loading = computed(() => !this.formats() && !this.fieldSets());
 
   ngOnInit(): void {
     this.fileGenerationFacade.getFormats();
     this.fileGenerationFacade.getFieldSets();
-  }
-
-  getPublicationTypeOptions(): ISelectOption[] {
-    if (!this.value()?.publicationType) {
-      return [];
-    }
-
-    return [{ label: this.value().publicationType, value: this.value().publicationType }];
   }
 
   inputChanged(event: CustomEvent): void {

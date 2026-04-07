@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
@@ -10,7 +9,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 @Component({
   selector: 'mep-select-publication-type',
-  imports: [CommonModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [SharedUserInterfaceMepSpinnerModule],
   templateUrl: './select-publication-type.component.html',
   styleUrls: ['./select-publication-type.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -18,7 +17,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 export class SelectPublicationTypeComponent implements OnInit {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
-  protected title = FILE_GENERATION_WIZARD_STEPS.publicationType;
+  protected readonly title = FILE_GENERATION_WIZARD_STEPS.publicationType;
 
   readonly selectedValue = input<PublicationType>();
   readonly publicationTypeSelected = output<PublicationType>();
@@ -38,10 +37,6 @@ export class SelectPublicationTypeComponent implements OnInit {
     }
 
     return publicationType.publicationKey === this.selectedValue()?.publicationKey;
-  }
-
-  buildRadioButtonLabel(publicationType: PublicationType): string {
-    return `${publicationType.shortName} (${publicationType.name})`;
   }
 
   publicationTypeChanged(event: PublicationType): void {
