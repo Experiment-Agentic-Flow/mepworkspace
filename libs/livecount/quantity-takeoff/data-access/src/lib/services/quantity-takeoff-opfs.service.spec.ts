@@ -47,14 +47,14 @@ describe('QuantityTakeoffOPFSService', () => {
     {
       id: '1',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: mockConnectFileId,
+      connectFileId: mockConnectFileId,
       origin: OriginType.model3D,
       'Product Name,Product': 'M_RPC Beetle',
     },
     {
       id: '2',
       itemType: ArchitecturalItemTypes.objectType,
-      referenceId: mockConnectFileId,
+      connectFileId: mockConnectFileId,
       origin: OriginType.model3D,
       'Product Name,Product': 'YinYin',
       parentId: 'parent-id -1',
@@ -313,8 +313,8 @@ describe('QuantityTakeoffOPFSService', () => {
 
   describe('saveConnectFile', () => {
     it('should save data to a file successfully', (done) => {
-      quantityTakeoffOPFSService.saveConnectFile(mockConnectFileId, mockConnectFileItems).subscribe((result) => {
-        expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(mockConnectFileId, mockConnectFileItems);
+      quantityTakeoffOPFSService.saveConnectFile(mockConnectFileId, 'version-test', mockConnectFileItems).subscribe((result) => {
+        expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(mockConnectFileId, 'version-test', mockConnectFileItems);
         expect(result).toBe(true);
         done();
       });
@@ -323,7 +323,7 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should propagate errors when writing data fails', (done) => {
       opfsServiceMock.saveConnectFileData.mockRejectedValueOnce(new Error('Write error'));
 
-      quantityTakeoffOPFSService.saveConnectFile(mockConnectFileId, mockConnectFileItems).subscribe(
+      quantityTakeoffOPFSService.saveConnectFile(mockConnectFileId, 'version-test', mockConnectFileItems).subscribe(
         () => {
           fail('Should have thrown an error');
           done();
@@ -339,8 +339,8 @@ describe('QuantityTakeoffOPFSService', () => {
 
   describe('checkConnectFileExists', () => {
     it('should check if a connect file exists', (done) => {
-      quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
+      quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId, 'version-test').subscribe((result) => {
+        expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId, 'version-test');
         expect(result).toBe(true);
         done();
       });
@@ -349,8 +349,8 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should return false when file does not exist', (done) => {
       opfsServiceMock.connectFileExists.mockResolvedValueOnce(false);
 
-      quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
+      quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId, 'version-test').subscribe((result) => {
+        expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId, 'version-test');
         expect(result).toBe(false);
         done();
       });
@@ -495,7 +495,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
 
     it('should load estimate elements with projected fields successfully', (done) => {
-      var projectFields = ['id', 'itemType', 'referenceId', 'origin'];
+      var projectFields = ['id', 'itemType', 'connectFileId', 'origin'];
       // Setup mock response for parent-specific elements
       opfsServiceMock.loadEstimateElementsForParent.mockResolvedValueOnce([mockConnectFileItems[1]]);
 
@@ -531,16 +531,22 @@ describe('QuantityTakeoffOPFSService', () => {
   describe('downloadConnectModels', () => {
     const mockModels: Model3D[] = [
       {
-        connectFileId: 'model-1',
-        fileDownloadUrl: 'https://example.com/model1.json',
-        groupingDefinition: {},
-        selectedItemTypes: []
+        activeVersion: {
+          connectFileId: 'model-1',
+          connectVersionId: 'version-model-1',
+          fileDownloadUrl: 'https://example.com/model1.json',
+        },
+        groupingDefinition: [],
+        selectedItemTypes: [],
       } as Model3D,
       {
-        connectFileId: 'model-2',
-        fileDownloadUrl: 'https://example.com/model2.json',
-        groupingDefinition: {},
-        selectedItemTypes: []
+        activeVersion: {
+          connectFileId: 'model-2',
+          connectVersionId: 'version-model-2',
+          fileDownloadUrl: 'https://example.com/model2.json',
+        },
+        groupingDefinition: [],
+        selectedItemTypes: [],
       } as Model3D,
     ];
 
@@ -575,8 +581,8 @@ describe('QuantityTakeoffOPFSService', () => {
           // Assert
           expect(result).toBe(true);
           expect(opfsServiceMock.connectFileExists).toHaveBeenCalledTimes(2);
-          expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith('model-1');
-          expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith('model-2');
+          expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith('model-1', 'version-model-1');
+          expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith('model-2', 'version-model-2');
           expect(global.fetch).not.toHaveBeenCalled();
           expect(opfsServiceMock.saveConnectFileData).not.toHaveBeenCalled();
           done();
@@ -618,8 +624,8 @@ describe('QuantityTakeoffOPFSService', () => {
           expect(global.fetch).toHaveBeenCalledWith('https://example.com/model1.json');
           expect(global.fetch).toHaveBeenCalledWith('https://example.com/model2.json');
           expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledTimes(2);
-          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-1', mockModelData1);
-          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-2', mockModelData2);
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-1', 'version-model-1', mockModelData1);
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-2', 'version-model-2', mockModelData2);
           done();
         },
         error: done.fail,
@@ -650,7 +656,7 @@ describe('QuantityTakeoffOPFSService', () => {
           expect(global.fetch).toHaveBeenCalledTimes(1);
           expect(global.fetch).toHaveBeenCalledWith('https://example.com/model2.json');
           expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledTimes(1);
-          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-2', mockModelData2);
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-2', 'version-model-2', mockModelData2);
           done();
         },
         error: done.fail,
@@ -696,7 +702,7 @@ describe('QuantityTakeoffOPFSService', () => {
         next: (result) => {
           // Assert
           expect(result).toBe(false);
-          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-1', mockModelData);
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-1', 'version-model-1', mockModelData);
           done();
         },
         error: done.fail,
@@ -740,7 +746,10 @@ describe('QuantityTakeoffOPFSService', () => {
     const mockModels: Model3D[] = [
       {
         id: '1',
-        connectFileId: mockConnectFileId,
+        activeVersion: {
+          connectFileId: mockConnectFileId,
+          connectVersionId: 'version-test',
+        },
         groupingDefinition: ['Product Name,Product'],
       } as Model3D,
     ];
@@ -758,7 +767,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should process connect files data successfully', (done) => {
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
@@ -797,7 +806,7 @@ describe('QuantityTakeoffOPFSService', () => {
         .mockReturnValue(throwError(new Error('Failed to load change sets')));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
@@ -818,7 +827,7 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: true }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
         expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
         expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
         expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
@@ -832,7 +841,7 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: false }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
@@ -851,7 +860,10 @@ describe('QuantityTakeoffOPFSService', () => {
       const mockModels: Model3D[] = [
         {
           id: '1',
-          connectFileId: mockConnectFileId,
+          activeVersion: {
+            connectFileId: mockConnectFileId,
+            connectVersionId: 'version-test',
+          },
           groupingDefinition: ['Product Name,Product'],
         } as Model3D,
       ];
@@ -922,7 +934,6 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(workerSpy).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
           expect.objectContaining({
-            connectFileIds: expect.any(Array),
             modelsList: mockModels,
             estimateId: mockEstimateId,
             isMetricJob: false,
@@ -1434,7 +1445,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '1',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1449,7 +1460,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '1',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1465,7 +1476,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '1',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1482,7 +1493,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const item = {
         id: '3',
         itemType: ArchitecturalItemTypes.door,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
@@ -1504,7 +1515,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '2',
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1533,7 +1544,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '2',
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1561,7 +1572,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '2',
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1584,7 +1595,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const element = {
         id: '4', // Non-existent ID
         itemType: ArchitecturalItemTypes.beam,
-        referenceId: mockConnectFileId,
+        connectFileId: mockConnectFileId,
         origin: OriginType.model3D,
         'Product Name,Product': 'YinYin',
         parentId: parentId,
@@ -1605,7 +1616,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const updatedItem: ConnectFileItem = {
         id: 'item-1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'ref1',
+        connectFileId: 'ref1',
         origin: OriginType.model3D,
         count: { value: 10 },
       };
@@ -1622,7 +1633,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const updatedItem: ConnectFileItem = {
         id: 'item-1',
         itemType: ArchitecturalItemTypes.objectType,
-        referenceId: 'ref1',
+        connectFileId: 'ref1',
         origin: OriginType.model3D,
       };
 
@@ -1643,7 +1654,7 @@ describe('QuantityTakeoffOPFSService', () => {
           id: 'element-1',
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.model3D,
           count: {
             value: 5,
@@ -1675,7 +1686,7 @@ describe('QuantityTakeoffOPFSService', () => {
           id: 'element-2',
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
           origin: OriginType.manual,
           count: {
             value: 10,
@@ -1997,7 +2008,7 @@ describe('QuantityTakeoffOPFSService', () => {
       parentId: 'parent-1',
       itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.model3D,
-      referenceId: 'ref1',
+      connectFileId: 'ref1',
     };
 
     it('should successfully retrieve an element', () => {
@@ -2024,7 +2035,7 @@ describe('QuantityTakeoffOPFSService', () => {
       id: 'item-1',
       itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.model3D,
-      referenceId: 'ref1',
+      connectFileId: 'ref1',
     };
     it('should successfully retrieve an item', () => {
       jest.spyOn(opfsServiceMock, 'getEstimateItemById').mockResolvedValue(mockItem);
@@ -2077,14 +2088,14 @@ describe('QuantityTakeoffOPFSService', () => {
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         },
         {
           id: 'element-2',
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         },
       ];
 
@@ -2107,7 +2118,7 @@ describe('QuantityTakeoffOPFSService', () => {
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         },
       ]);
     });
@@ -2120,7 +2131,7 @@ describe('QuantityTakeoffOPFSService', () => {
           parentId: 'parent-1',
           itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
-          referenceId: 'ref1',
+          connectFileId: 'ref1',
         } as ConnectFileItem,
       ];
 
@@ -2416,7 +2427,10 @@ describe('QuantityTakeoffOPFSService', () => {
     const mockModels: Model3D[] = [
       {
         id: '1',
-        connectFileId: 'model-1',
+        activeVersion: {
+          connectFileId: 'model-1',
+          connectVersionId: 'version-model-1',
+        },
         groupingDefinition: ['Product Name,Product'],
         selectedItemTypes: ['Type1'],
       } as Model3D,
@@ -2508,7 +2522,10 @@ describe('QuantityTakeoffOPFSService', () => {
         const mockModels: Model3D[] = [
           {
             id: '1',
-            connectFileId: mockConnectFileId,
+            activeVersion: {
+              connectFileId: mockConnectFileId,
+              connectVersionId: 'version-test',
+            },
             groupingDefinition: ['Product Name,Product'],
           } as Model3D,
         ];

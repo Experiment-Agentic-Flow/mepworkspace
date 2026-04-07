@@ -78,10 +78,9 @@
     <ng-template ng-label-tmp let-item="item">
       <span
         id="drawingName"
-        class="font-size-12"
+        class="drawing-name font-size-12"
         [ngClass]="{ 'italic-text': selectedDrawing()?.id === MULTIPLE_VALUES }"
-        >{{ item.numberText | drawingFullName: item.name }}</span
-      >
+        >{{ item.numberText | drawingFullName: item.name }}</span>
     </ng-template>
   </ng-select>
 </div>
