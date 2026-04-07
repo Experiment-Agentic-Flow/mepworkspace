@@ -11,7 +11,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
+import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -101,6 +101,64 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       }
     }
     return lookupMap;
+  });
+
+  /**
+   * Header-filter source for Cable Type based on current rows.
+   */
+  readonly cableTypeFilterDataSource = computed(() => {
+    const rows = this.gridDataSource();
+    const seen = new Map<number, string>();
+
+    for (const row of rows) {
+      const id = row.cableTypeId as number | null;
+      if (id == null || seen.has(id)) continue;
+      const display = this.resolveCableTypeDisplayText(row);
+      if (!display) continue;
+      seen.set(id, display);
+    }
+
+    return Array.from(seen, ([value, description]) => ({ value, description }))
+      .sort((a, b) => a.description.localeCompare(b.description));
+  });
+
+  /**
+   * Header-filter source for Installation Method based on current rows.
+   * Includes null-id rows with display text so they do not collapse into '(Blanks)'.
+   */
+  readonly installationMethodFilterDataSource = computed(() => {
+    const rows = this.gridDataSource();
+    const seen = new Map<number | null, string>();
+
+    for (const row of rows) {
+      const id = row.installationMethodId as number | null;
+      if (seen.has(id)) continue;
+      const display = this.resolveInstallationMethodDisplayText(row);
+      if (!display) continue;
+      seen.set(id, display);
+    }
+
+    return Array.from(seen, ([value, description]) => ({ value, description }))
+      .sort((a, b) => a.description.localeCompare(b.description));
+  });
+
+  /**
+   * Header-filter source for Neutral Conductor Sizing based on current rows.
+   */
+  readonly cableNeutralFilterDataSource = computed(() => {
+    const rows = this.gridDataSource();
+    const seen = new Map<string, string>();
+
+    for (const row of rows) {
+      const key = row.cableNeutralSettingValue as string | null;
+      if (!key || seen.has(key)) continue;
+      const display = this.resolveCableNeutralDisplayText(row);
+      if (!display) continue;
+      seen.set(key, display);
+    }
+
+    return Array.from(seen, ([value, description]) => ({ value, description }))
+      .sort((a, b) => a.description.localeCompare(b.description));
   });
 
   gridDataSource = computed(() =>
@@ -194,7 +252,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         lookup: {
-          dataSource: [],
+          dataSource: this.cableTypeFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
@@ -211,7 +269,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 300,
         minWidth: 250,
         lookup: {
-          dataSource: [],
+          dataSource: this.installationMethodFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
@@ -221,6 +279,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'sizeValue',
         caption: 'Size',
         allowEditing: true,
+        allowFiltering: true,
+        allowHeaderFiltering: true,
         width: 160,
         minWidth: 100,
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
@@ -229,6 +289,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'earthFaultValue',
         caption: 'Earth Fault Disconnection Limit',
         allowEditing: true,
+        allowFiltering: true,
+        allowHeaderFiltering: true,
         width: 160,
         minWidth: 120,
         lookup: {
@@ -242,68 +304,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'distance',
         caption: 'Distance (mm)',
         allowEditing: true,
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.isThermalInsulationAvailable) return '';
-          return rowData.distance != null ? rowData.distance : '';
-        },
-      },
-      {
-        dataField: 'ciMode',
-        caption: 'Ci Mode',
-        allowEditing: true,
-        width: 100,
-        minWidth: 80,
-        lookup: {
-          dataSource: [
-            { value: 'Auto', description: 'Auto' },
-            { value: 'Manual', description: 'Manual' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.isThermalInsulationAvailable) return '';
-          return rowData.ciMode ?? '';
-        },
-      },
-      {
-        dataField: 'ciOverride',
-        caption: 'Ci',
-        allowEditing: true,
-        width: 80,
-        minWidth: 60,
-        dataType: 'number',
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.isThermalInsulationAvailable) return '';
-          if (rowData.ciMode !== 'Manual') return '';  // Auto → blank for now
-          return rowData.ciOverride != null ? rowData.ciOverride : '';
-        },
-      },
-      {
-        dataField: 'sizeValue',
-        caption: 'Size',
-        allowEditing: true,
-        width: 160,
-        minWidth: 100,
-        calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
-      },
-      {
-        dataField: 'earthFaultValue',
-        caption: 'Earth Fault Disconnection Limit',
-        allowEditing: true,
-        width: 160,
-        minWidth: 120,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => this.resolveEarthFaultDisplayText(rowData),
-      },
-      {
-        dataField: 'distance',
-        caption: 'Distance (mm)',
-        allowEditing: true,
+        allowFiltering: true,
+        allowHeaderFiltering: true,
         calculateDisplayValue: (rowData: any) => {
           if (!rowData?.isThermalInsulationAvailable) return '';
           return rowData.distance != null ? rowData.distance : '';
@@ -350,7 +352,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 120,
         minWidth: 100,
         lookup: {
-          dataSource: [],
+          dataSource: this.cableNeutralFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
@@ -360,6 +362,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'connectionType',
         caption: 'Connection Type',
         allowEditing: true,
+        allowFiltering: true,
+        allowHeaderFiltering: true,
         width: 200,
         minWidth: 150,
         lookup: {
