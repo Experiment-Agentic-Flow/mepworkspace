@@ -1,59 +1,88 @@
 <div class="overlay-canvas-controls">
-  <div class="overlay-colors-header" (click)="toggleOverlayColors()">
-    <span class="header-title">Overlay colors</span>
-    <button class="toggle-btn" type="button" aria-label="Toggle overlay colors">
-      <i class="modus-icons">{{ isOverlayColorsExpanded ? 'expand_less' : 'expand_more' }}</i>
-    </button>
+  <div class="panel-card overlay-colors-card">
+    <div
+      class="overlay-colors-header"
+      [class.overlay-colors-header-collapsed]="!isOverlayColorsExpanded"
+      (click)="toggleOverlayColors()"
+    >
+      <span class="header-title">Overlay colors</span>
+      <button class="toggle-btn" type="button" aria-label="Toggle overlay colors">
+        <i class="modus-icons">{{ isOverlayColorsExpanded ? 'expand_less' : 'expand_more' }}</i>
+      </button>
+    </div>
+
+    @if (isOverlayColorsExpanded) {
+      <div class="overlay-colors-content">
+        <ng-content></ng-content>
+      </div>
+    }
   </div>
 
-  @if (isOverlayColorsExpanded) {
-    <div class="overlay-colors-content">
-      <ng-content></ng-content>
-    </div>
-  }
-
-  <div class="section-separator"></div>
-
-  <div class="dimensions-section">
-    <span class="dimensions-title">Dimensions &amp; rotation</span>
-    <div class="dimension-inputs">
-      <div class="input-field editable-field">
-        <span class="input-prefix">↔</span>
-        <input
-          type="number"
-          class="input-box"
-          [value]="localWidth"
-          (change)="onWidthChange($any($event.target).valueAsNumber)"
-          (ngModelChange)="localWidth = $event"
-          [ngModel]="localWidth"
-          min="1"
-        />
+  <div class="panel-card dimensions-card">
+    <div class="dimensions-section">
+        <span class="dimensions-title">Dimensions &amp; rotation</span>
+      <div class="dimension-inputs">
+        <div class="input-field editable-field">
+          <span class="input-prefix">
+              <img class="input-image"src="assets/images/width.svg" title="Width" />
+          </span>
+          <input
+            type="number"
+            class="input-box"
+            [value]="localWidth"
+            (focus)="onInputFocus($event)"
+            (change)="onWidthChange($any($event.target).valueAsNumber)"
+            (ngModelChange)="localWidth = $event"
+            [ngModel]="localWidth"
+            min="1"
+          />
+        </div>
+        <div class="input-field editable-field">
+          <span class="input-prefix">
+             <img class="input-image" src="assets/images/height.svg" title="Height" />
+          </span>
+          <input
+            type="number"
+            class="input-box"
+            [value]="localHeight"
+            (focus)="onInputFocus($event)"
+            (change)="onHeightChange($any($event.target).valueAsNumber)"
+            (ngModelChange)="localHeight = $event"
+            [ngModel]="localHeight"
+            min="1"
+          />
+        </div>
       </div>
-      <div class="input-field editable-field">
-        <span class="input-prefix">↕</span>
-        <input
-          type="number"
-          class="input-box"
-          [value]="localHeight"
-          (change)="onHeightChange($any($event.target).valueAsNumber)"
-          (ngModelChange)="localHeight = $event"
-          [ngModel]="localHeight"
-          min="1"
-        />
-      </div>
-    </div>
-    <div class="dimension-inputs dimension-inputs--single">
-      <div class="input-field editable-field rotation-field">
-        <span class="input-prefix">∟</span>
-        <input
-          type="number"
-          class="input-box"
-          [value]="localRotation"
-          (change)="onRotationChange($any($event.target).valueAsNumber)"
-          (ngModelChange)="localRotation = $event"
-          [ngModel]="localRotation"
-        />
-        <span class="rotation-suffix">°</span>
+      <div class="dimension-inputs dimension-inputs--single">
+        <div class="input-field editable-field rotation-field" (click)="focusAndSelect(rotationInput)">
+          <span class="input-prefix">
+            <img class="input-image" src="assets/images/angle.svg" />
+          </span>
+          <div class="rotation-value-group">
+            <input
+              #rotationInput
+              type="text"
+              class="input-box"
+              [value]="localRotationInput"
+              (focus)="onInputFocus($event)"
+              (input)="onRotationInput($any($event.target).value)"
+              (blur)="commitRotationInput()"
+              (keydown.enter)="commitRotationInput()"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="rotation-suffix">°</span>
+          </div>
+          <div class="rotation-stepper" (click)="$event.stopPropagation()">
+            <button type="button" class="rotation-stepper-button" aria-label="Increase rotation" (click)="stepRotation(1, rotationInput)">
+              <span class="rotation-stepper-icon rotation-stepper-icon--up" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="rotation-stepper-button" aria-label="Decrease rotation" (click)="stepRotation(-1, rotationInput)">
+              <span class="rotation-stepper-icon rotation-stepper-icon--down" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>

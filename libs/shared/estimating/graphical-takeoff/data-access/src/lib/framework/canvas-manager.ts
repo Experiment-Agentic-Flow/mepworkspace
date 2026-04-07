@@ -625,10 +625,15 @@ export class CanvasManager {
     this.manualAlignTransformSubject$.next({
       offsetX: Math.round(img.left - centerX),
       offsetY: Math.round(img.top - centerY),
-      rotation: Math.round(img.angle ?? 0),
+      rotation: this.normalizeManualAlignRotation(img.angle ?? 0),
       width: Math.round(img.width * (img.scaleX ?? 1)),
       height: Math.round(img.height * (img.scaleY ?? 1)),
     });
+  }
+
+  private normalizeManualAlignRotation(rotation: number): number {
+    const normalized = Math.round(rotation) % 360;
+    return Object.is(normalized, -0) ? 0 : normalized;
   }
 
   /**
@@ -663,7 +668,7 @@ export class CanvasManager {
       return;
     }
 
-    img.angle = newRotation;
+    img.angle = this.normalizeManualAlignRotation(newRotation);
     img.setCoords();
 
     this.emitManualAlignTransform();
