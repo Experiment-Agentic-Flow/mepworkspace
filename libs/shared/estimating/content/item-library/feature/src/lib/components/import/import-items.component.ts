@@ -4,6 +4,7 @@ import {
   EventEmitter,
   Inject,
   Input,
+  input,
   OnChanges,
   Output,
   Signal,
@@ -27,7 +28,7 @@ import { ImportOption } from '@hcworkspace/shared/content/list-management/model'
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Input() importOptionSelected!: ImportOption;
+  importOptionSelected = input.required<ImportOption>();
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 

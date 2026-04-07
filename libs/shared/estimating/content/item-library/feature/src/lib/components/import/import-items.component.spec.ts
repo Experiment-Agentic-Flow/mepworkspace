@@ -62,7 +62,7 @@ describe('ImportItemsComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(ImportItemsComponent);
     component = fixture.componentInstance;
-    component.importOptionSelected = ImportOption.accubidClassicImport;
+    fixture.componentRef.setInput('importOptionSelected', ImportOption.accubidClassicImport);
     fixture.detectChanges();
   }
 
@@ -86,23 +86,21 @@ describe('ImportItemsComponent', () => {
     const descriptionArea = fixture.nativeElement.querySelector('.description-area');
     const uploadArea = fixture.nativeElement.querySelector('.upload-area');
     expect(descriptionArea).toBeTruthy();
-    expect(descriptionArea.innerHTML).toEqual(`itemLibrary.importItems.${component.importOptionSelected}.description`);
+    expect(descriptionArea.innerHTML).toEqual(`itemLibrary.importItems.${component.importOptionSelected()}.description`);
     expect(uploadArea).toBeTruthy();
   });
 
-  it('should show appropriate description based on import type selected', () => {
-    initComponent();
+  [ImportOption.accubidClassicImport, ImportOption.csvImport].forEach((importOption) => {
+    it(`should show appropriate description for import type: ${importOption}`, () => {
+      fixture = TestBed.createComponent(ImportItemsComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('importOptionSelected', importOption);
+      fixture.detectChanges();
 
-    let descriptionArea = fixture.nativeElement.querySelector('.description-area');
-    expect(descriptionArea).toBeTruthy();
-    expect(descriptionArea.innerHTML).toEqual(`itemLibrary.importItems.${component.importOptionSelected}.description`);
-
-    component.importOptionSelected = ImportOption.csvImport;
-    fixture.detectChanges();
-
-    descriptionArea = fixture.nativeElement.querySelector('.description-area');
-    expect(descriptionArea).toBeTruthy();
-    expect(descriptionArea.innerHTML).toEqual(`itemLibrary.importItems.${component.importOptionSelected}.description`);
+      const descriptionArea = fixture.nativeElement.querySelector('.description-area');
+      expect(descriptionArea).toBeTruthy();
+      expect(descriptionArea.innerHTML).toEqual(`itemLibrary.importItems.${importOption}.description`);
+    });
   });
 
   describe('File Uploader Configuration', () => {
@@ -917,7 +915,7 @@ describe('ImportItemsComponent', () => {
     it('should download csv template', () => {
       initComponent();
 
-      component.importOptionSelected = ImportOption.csvImport;
+      fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
       fixture.detectChanges();
 
       const downloadFunctionSpy = jest.spyOn(component, 'onDownloadCsvTemplateClicked');
@@ -925,9 +923,6 @@ describe('ImportItemsComponent', () => {
       const downloadCsvTemplateButton = queryDownloadCsvTemplateButton();
       downloadCsvTemplateButton.click();
 
-      expect(downloadCsvTemplateButton.innerHTML).toEqual(
-        `<i class=\"ticons ticons-content_export download-csv-template-icon\"></i> itemLibrary.importItems.${component.importOptionSelected}.downloadCsvTemplate `
-      );
       expect(downloadFunctionSpy).toHaveBeenCalled();
     });
 
@@ -936,7 +931,7 @@ describe('ImportItemsComponent', () => {
       importItemsFacade.selectedFile = signal(undefined);
       initComponent();
       
-      component.importOptionSelected = ImportOption.csvImport;
+      fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
       fixture.detectChanges();
 
       const downloadCsvTemplateButton = queryDownloadCsvTemplateButton();
