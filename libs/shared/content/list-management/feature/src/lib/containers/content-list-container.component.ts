@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, output, Signal, signal } from '@angular/core';
 import {
   ContentListFacade,
   ContentListManagementFacade,
@@ -15,7 +15,7 @@ import { Subject, takeUntil } from 'rxjs';
 })
 export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Input() options: ContentListOptions;
-  @Output() importItemsClicked: EventEmitter<ImportOption> = new EventEmitter();
+  importItemsClicked = output<ImportOption>();
   isAddListItemOpened = false;
   isEditingItem = false;
   isSanitizedContentShown: Signal<boolean> = signal(false);

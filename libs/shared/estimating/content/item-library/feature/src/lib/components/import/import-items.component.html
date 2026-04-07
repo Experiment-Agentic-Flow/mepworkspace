@@ -1,6 +1,6 @@
 <div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
   @if (!selectedFile()) {
-    <div class="description-area">{{ t(importOptionSelected + '.description') }}</div>
+    <div class="description-area">{{ t(importOptionSelected() + '.description') }}</div>
   }
   @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
     <div class="upload-area">
@@ -132,25 +132,28 @@
   }
   <div class="buttons-area">
     @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
-      @if (importOptionSelected == ImportOptions.csvImport) {
-        <button
-          id="downloadCsvTemplateButton"
-          data-test-button="download-csv-template-button"
-          class="theme-button-primary-outline"
-          (click)="onDownloadCsvTemplateClicked()"
-        >
-          <i class="ticons ticons-content_export download-csv-template-icon"></i>
-          {{ t('csvImport.downloadCsvTemplate') }}
-        </button>
-      } @else if (importOptionSelected == ImportOptions.accubidClassicImport) {
-        <button
-          id="exportToolDownload"
-          data-test-button="export-tool-download"
-          class="theme-button-primary-outline"
-          (click)="onExportToolDownloadClicked()"
-        >
-          {{ t('accubidClassicImport.exportTool') }}
-        </button>
+      @switch (importOptionSelected()) {
+        @case (ImportOptions.csvImport) {
+          <button
+            id="downloadCsvTemplateButton"
+            data-test-button="download-csv-template-button"
+            class="theme-button-primary-outline"
+            (click)="onDownloadCsvTemplateClicked()"
+          >
+            <i class="ticons ticons-content_export download-csv-template-icon"></i>
+            {{ t('csvImport.downloadCsvTemplate') }}
+          </button>
+        }
+        @case (ImportOptions.accubidClassicImport) {
+          <button
+            id="exportToolDownload"
+            data-test-button="export-tool-download"
+            class="theme-button-primary-outline"
+            (click)="onExportToolDownloadClicked()"
+          >
+            {{ t('accubidClassicImport.exportTool') }}
+          </button>
+        }
       }
     }
     <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
