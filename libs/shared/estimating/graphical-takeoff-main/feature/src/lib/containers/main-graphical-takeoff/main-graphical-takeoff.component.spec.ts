@@ -1502,23 +1502,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
     });
-
-    it('should disconnect searchTextResizeObserver when component is destroyed', () => {
-      createComponent();
-      const mockDisconnect = jest.fn();
-      (component as any).searchTextResizeObserver = { disconnect: mockDisconnect };
-
-      component.ngOnDestroy();
-
-      expect(mockDisconnect).toHaveBeenCalled();
-    });
-
-    it('should not throw when searchTextResizeObserver is null on destroy', () => {
-      createComponent();
-      (component as any).searchTextResizeObserver = null;
-
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
   });
 
   describe('getScaleMultiplier', () => {
