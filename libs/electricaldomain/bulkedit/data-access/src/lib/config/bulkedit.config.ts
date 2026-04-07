@@ -4,4 +4,5 @@ import { Injectable } from '@angular/core';
 export class BulkEditDataAccessConfig {
   production!: boolean;
   cableLogic_URI!: string;
+  protectiveDeviceLogic_URI!: string;
 }

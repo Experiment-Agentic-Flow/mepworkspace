@@ -11,6 +11,8 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { DeviceCombination, DeviceCombinationOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -276,3 +278,25 @@ export interface BulkEditFilter {
   include? : any;
   exclude? : any;
 }
+
+//#region Bulk protective devices types
+
+export interface DisplayableDeviceCombination extends DeviceCombination {
+  ownerId? : Guid;
+  displayableOwnerName ? : string;
+  locationId? : string;
+  protectedComponentId? : Guid;
+  protectedComponentName? : string;
+  hasRcd? : boolean;
+  hasAfdd? : boolean;
+}
+
+export interface BulkEditProtectiveDeviceRowOptions {
+  ownerId: string;
+  stateHash: string | null;
+  options: DeviceCombinationOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+//#endregion

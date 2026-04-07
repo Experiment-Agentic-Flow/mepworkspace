@@ -1,10 +1,243 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
+import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
-  styleUrl: './bulkedit-protectivedevice.component.scss',
+  styleUrls: ['./bulkedit-protectivedevice.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class BulkEditProtectiveDeviceComponent {}
+export class BulkEditProtectiveDeviceComponent implements OnInit  {
+  private readonly bulkEditFacade = inject(BulkEditFacade);
+  private readonly route = inject(ActivatedRoute);
+
+  bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
+  bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
+
+  bulkEditGrid = viewChild(BulkEditGridComponent);
+
+  selectedRowKeys = signal<string[]>([]);
+
+  private readonly multiEditColumns: readonly string[] = ['ownerId', 'displayableOwnerName', 'locationId', 'protectedComponentId', 'protectedComponentName', 'hasRcd', 'hasAfdd'];
+
+  private get projectId(): string {
+    return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
+  }
+
+  gridDataSource = this.bulkProtectiveDevicesSignal;
+
+  readonly gridOptions: BulkEditGridOptions = {
+    keyExpr: 'ownerId',
+    columns: [
+      {
+        dataField: 'ocpd',
+        caption: 'OCPD',
+        allowEditing: false,
+        sortOrder: 'asc',
+        sortIndex: 0,
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData?.ocpd),
+      },
+      {
+        dataField: 'rcd',
+        caption: 'RCD',
+        allowEditing: false,
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData?.rcd),
+      },
+      {
+        dataField: 'afdd',
+        caption: 'AFDD',
+        allowEditing: false,
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData?.afdd),
+      },
+      { dataField: 'ownerId', caption: 'Owner Id', allowEditing: true },
+      { dataField: 'displayableOwnerName', caption: 'Owner Name', allowEditing: true },
+      { dataField: 'locationId', caption: 'Location', allowEditing: true },
+      { dataField: 'protectedComponentId', caption: 'Protected Component', allowEditing: true },
+      { dataField: 'protectedComponentName', caption: 'Protected Component Name', allowEditing: true },
+      { dataField: 'hasRcd', caption: 'Has RCD', allowEditing: true },
+      { dataField: 'hasAfdd', caption: 'Has AFDD', allowEditing: true },
+    ],
+    paging: {
+      enabled: false,
+    },
+    editing: {
+      mode: 'cell',
+      allowUpdating: true,
+    },
+    selection: {
+      mode: 'multiple',
+    },
+    scrolling: {
+      showScrollbar: 'onHover',
+    },
+    width: '100%',
+    onRowUpdating: (event) => this.onRowUpdating(event),
+    onEditorPreparing: (event) => this.onEditorPreparing(event),
+    onSelectionChanged: (event) => this.onSelectionChanged(event),
+  };
+
+  ngOnInit(): void {
+    const projectId = this.projectId;
+    if (projectId) {
+      this.bulkEditFacade.getBulkProtectiveDevices(projectId);
+    }
+  }
+
+  //#region Private Methods
+
+  /**
+   * Handles the row updating event from the data grid. 
+   * It updates the local state of the protective device based on the changes made in the grid.
+   * If multiple rows are selected and the changed column is one of the multi-editable columns, it applies the same change to all selected rows.
+   * @param event The row updating event containing information about the changes made to the row.
+   */
+  private onRowUpdating(event: RowUpdatingEvent): void {
+    const ownerId = event.key as string;
+    if (!ownerId) {
+      return;
+    }
+
+    const newData = event.newData ?? {};
+    const localChanges = this.getProtectiveDeviceChanges(newData);
+
+    // If there are changes in the multi-editable columns, update the current protective device row in the state
+    if (Object.keys(localChanges).length > 0) {
+      this.bulkEditFacade.updateBulkProtectiveDeviceRow(ownerId, localChanges);
+    }
+
+    // If the changed column is a multi-editable column and there are multiple selected rows including the current one, 
+    // apply the same change to all selected rows
+    const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
+    const selectedKeys = this.selectedRowKeys();
+    const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(ownerId) && selectedKeys.length > 1;
+
+    if (!isMultiEdit) {
+      return;
+    }
+
+    // Get the other selected protective device IDs excluding the current one and apply the same change to them
+    const otherSelectedKeys = selectedKeys.filter((key) => key !== ownerId);
+    for (const otherKey of otherSelectedKeys) {
+      const otherProtectiveDevice = this.bulkProtectiveDevicesSignal().find((device) => device.ownerId.toString() === otherKey);
+      if (!otherProtectiveDevice) {
+        continue;
+      }
+
+      if (Object.keys(localChanges).length > 0) {
+        this.bulkEditFacade.updateBulkProtectiveDeviceRow(otherKey, { ...localChanges });
+      }
+    }
+  }
+
+  /**
+   * Extracts the changes for the protective device from the new data provided by the grid.
+   * @param newData The new data containing the changes made in the grid for a specific row.
+   * @returns An object containing the changes for the protective device.
+   */
+  private getProtectiveDeviceChanges(newData: Record<string, any>): Record<string, any> {
+    const changes: Record<string, any> = {};
+
+    for (const column of this.multiEditColumns) {
+      if (column in newData) {
+        changes[column] = newData[column];
+      }
+    }
+
+    return changes;
+  }
+
+  /**
+   * Handles the editor preparing event from the data grid. 
+   * It customizes the editor options for specific columns based on the protective device's available options.
+   * @param event The editor preparing event containing information about the editor being prepared.
+   */
+  private onEditorPreparing(event: EditorPreparingEvent): void {
+    // Only customize the editor for data rows, not for header or other types of rows
+    if (event.parentType !== 'dataRow') {
+      return;
+    }
+
+    const ownerId = event.row?.data?.ownerId?.toString() as string | undefined;
+    if (!ownerId) {
+      return;
+    }
+
+    const protectiveDeviceOptions = this.getProtectiveDeviceOptions(ownerId);
+    if (!protectiveDeviceOptions) {
+      return;
+    }
+
+    if (event.dataField === 'hasRcd') {
+      event.editorOptions = {
+        ...event.editorOptions,
+        disabled: protectiveDeviceOptions.ocpd?.hasRcd === undefined,
+      };
+    }
+
+    if (event.dataField === 'hasAfdd') {
+      event.editorOptions = {
+        ...event.editorOptions,
+        disabled: protectiveDeviceOptions.ocpd?.hasAfdd === undefined,
+      };
+    }
+
+    if (event.dataField === 'locationId') {
+      event.editorOptions = {
+        ...event.editorOptions,
+        disabled: protectiveDeviceOptions.conductor?.locationId === undefined,
+      };
+    }
+
+    if (event.dataField === 'ownerId') {
+      event.editorOptions = {
+        ...event.editorOptions,
+        disabled: protectiveDeviceOptions.conductor?.ownerId === undefined,
+      };
+    }
+  }
+
+  /**
+   * Handles the selection changed event from the data grid. 
+   * It updates the local state of selected row keys based on the current selection in the grid.
+   * @param event The selection changed event containing information about the current selection in the grid.
+   */
+  private onSelectionChanged(event: any): void {
+    const keys = (event.selectedRowKeys ?? []) as string[];
+    this.selectedRowKeys.set(keys);
+  }
+
+  /**
+   * Gets the current option payload for a protective device row keyed by owner ID.
+   * Bulk protective device row options are stored separately from cable row options.
+   */
+  private getProtectiveDeviceOptions(ownerId: string): DeviceCombinationOptions | null {
+    return this.bulkEditFacade.protectiveDeviceRowOptionsSignal()[ownerId]?.options ?? null;
+  }
+
+  private getProtectiveDeviceDisplayValue(device: ProtectiveDevice | null | undefined): string {
+    if (!device) {
+      return '';
+    }
+
+    const details = [device.manufacturer, device.family, device.type, device.protection]
+      .filter((value): value is string => !!value && value.trim().length > 0)
+      .join(' / ');
+
+    if (details) {
+      return details;
+    }
+
+    return device.id ?? '';
+  }
+
+  //#endregion
+}
