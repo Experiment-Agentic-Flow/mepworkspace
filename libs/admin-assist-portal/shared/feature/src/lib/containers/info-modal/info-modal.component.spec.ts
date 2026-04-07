@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { InfoModalComponent } from "./info-modal.component";
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, EventEmitter } from "@angular/core";
 
 describe('InfoModalComponent', () => {
   let component: InfoModalComponent;
   let fixture: ComponentFixture<InfoModalComponent>;
-  let modalElement: EleemntRef;
 
   beforeEach(() => {
     TestBed.configureTestingModule({

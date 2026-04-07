@@ -4,8 +4,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
-import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
-import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig, UserProfile, UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import { combineLatest, filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
+import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig, UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
 @Component({
@@ -39,17 +39,21 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.isLoading = true;
 
-    this.activatedRoute.queryParams.pipe(takeUntil(this.unsubscribe$)).subscribe(params => {
-      this.devMode = params['devMode'] === 'true';
-      this.setupBreadcrumbs();
-      this.stateService.userProfile$.subscribe((userProfile: UserProfile) => {
+    combineLatest([
+      this.activatedRoute.queryParams,
+      this.stateService.userProfile$
+    ]).pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([params, userProfile]) => {
+        this.devMode = params['devMode'] === 'true';
+        this.setupBreadcrumbs();
+
         const isInternalDeveloper = userProfile?.userRoleTypes?.includes(UserRoleTypeEnum.InternalCompanyDeveloper);
+
         if (this.devMode && !isInternalDeveloper) {
           localStorage.setItem('isNotInternalDeveloper', JSON.stringify(true));
           this.router.navigate(['/', AdminAssistPortalRoutes.BranchSearch]);
         }
       });
-    });
 
     this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
       tap(() => this.stateService.showSpinner()),
