@@ -200,21 +200,6 @@ describe('GroupSortRowComponent', () => {
     expect(component.editingViewSortInfo.grouping).toBeFalsy();
   });
 
-  it('should constrain input to allowed range', () => {
-    const inputEl = fixture.nativeElement.querySelector('#separator-count') as HTMLInputElement;
-    expect(inputEl).toBeTruthy();
-
-    inputEl.valueAsNumber = -1;
-    inputEl.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(component.editingViewSortInfo.separatorCount).toBe(0);
-
-    inputEl.valueAsNumber = 10;
-    inputEl.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(component.editingViewSortInfo.separatorCount).toBe(9);
-  });
-
   it('assign GroupHeader Description Details',()=>{
     component.editingViewSortInfo.viewSortInfo = undefined;
     const viewSortInfo = new ViewSortInfo('1', 'wbsItemsByCode.field', 'field', DataType.Number);
@@ -226,6 +211,21 @@ describe('GroupSortRowComponent', () => {
     component.assignGroupHeaderDescDetails(viewSortInfo);
     expect(component.editingViewSortInfo.viewSortInfo).toBeDefined();
   })
+
+  describe('constrainInputToAllowedRange', () => {
+    it('should constrain input to allowed range', () => {
+      const inputEl = fixture.nativeElement.querySelector('#separator-count') as HTMLInputElement;
+      expect(inputEl).toBeTruthy();
+
+      inputEl.valueAsNumber = -1;
+      inputEl.dispatchEvent(new Event('input'));
+      expect(component.editingViewSortInfo.separatorCount).toBe(0);
+
+      inputEl.valueAsNumber = 10;
+      inputEl.dispatchEvent(new Event('input'));
+      expect(component.editingViewSortInfo.separatorCount).toBe(9);
+    });
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();
