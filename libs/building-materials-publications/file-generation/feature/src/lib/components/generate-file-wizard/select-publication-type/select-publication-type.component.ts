@@ -2,7 +2,7 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, out
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
-  FILE_GENERATION_WIZARD_STEPS,
+  WIZARD_STEPS_TITLE,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -17,7 +17,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 export class SelectPublicationTypeComponent implements OnInit {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
-  protected readonly title = FILE_GENERATION_WIZARD_STEPS.publicationType;
+  protected readonly title = WIZARD_STEPS_TITLE.publicationType;
 
   readonly selectedValue = input<PublicationType>();
   readonly publicationTypeSelected = output<PublicationType>();

@@ -22,6 +22,7 @@ describe('GenerateFileWizardComponent', () => {
     generateFile: jest.Mock;
     isNextButtonDisabled: jest.Mock<boolean>;
     isGenerateButtonDisabled: jest.Mock<boolean>;
+    isShowGenerateButton: jest.Mock<boolean>;
     updatePublicationType: jest.Mock;
     updateManufacturer: jest.Mock;
     updateExportParameters: jest.Mock;
@@ -42,6 +43,7 @@ describe('GenerateFileWizardComponent', () => {
       generateFile: jest.fn(),
       isNextButtonDisabled: jest.fn().mockReturnValue(true),
       isGenerateButtonDisabled: jest.fn().mockReturnValue(false),
+      isShowGenerateButton: jest.fn().mockReturnValue(false),
       updatePublicationType: jest.fn(),
       updateManufacturer: jest.fn(),
       updateExportParameters: jest.fn(),
@@ -148,5 +150,12 @@ describe('GenerateFileWizardComponent', () => {
 
     expect(component.isGenerateButtonDisabled()).toBe(false);
     expect(generateFileWizardService.isGenerateButtonDisabled).toHaveBeenCalled();
+  });
+
+  it('should delegate isShowGenerateButton to the service', () => {
+    generateFileWizardService.isShowGenerateButton.mockReturnValue(true);
+
+    expect(component.isShowGenerateButton()).toBe(true);
+    expect(generateFileWizardService.isShowGenerateButton).toHaveBeenCalled();
   });
 });

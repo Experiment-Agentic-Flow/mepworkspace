@@ -23,17 +23,7 @@
       >
         <modus-wc-icon name="chevron_left" size="xs"></modus-wc-icon>Back
       </modus-wc-button>
-      @if (currentStepIndex < stepperConfig.length - 1) {
-        <modus-wc-button
-          class="next-button"
-          color="primary"
-          size="md"
-          [disabled]="isNextButtonDisabled()"
-          (buttonClick)="goToNextStep()"
-          >Next
-          <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
-        </modus-wc-button>
-      } @else {
+      @if (isShowGenerateButton()) {
         <modus-wc-button
           class="generate-button"
           color="primary"
@@ -41,6 +31,16 @@
           [disabled]="isGenerateButtonDisabled()"
           (buttonClick)="generateFile()"
           >Generate File
+          <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      } @else {
+        <modus-wc-button
+          class="next-button"
+          color="primary"
+          size="md"
+          [disabled]="isNextButtonDisabled()"
+          (buttonClick)="goToNextStep()"
+          >Next
           <modus-wc-icon name="chevron_right" size="xs"></modus-wc-icon>
         </modus-wc-button>
       }

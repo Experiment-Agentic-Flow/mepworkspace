@@ -206,6 +206,21 @@ describe('GenerateFileWizardService', () => {
     expect(service.isGenerateButtonDisabled()).toBe(true);
   });
 
+  it('should return true for isShowGenerateButton on the last step', () => {
+    service.updatePublicationType(mockPublicationType);
+    service.goToNextStep();
+    service.updateManufacturer(mockManufacturer);
+    service.goToNextStep();
+
+    expect(service.currentStepIndex).toBe(2);
+    expect(service.isShowGenerateButton()).toBe(true);
+  });
+
+  it('should return false for isShowGenerateButton when not on the last step', () => {
+    expect(service.currentStepIndex).toBe(0);
+    expect(service.isShowGenerateButton()).toBe(false);
+  });
+
   it('should reset state and navigate to dashboard when canceled', () => {
     service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
