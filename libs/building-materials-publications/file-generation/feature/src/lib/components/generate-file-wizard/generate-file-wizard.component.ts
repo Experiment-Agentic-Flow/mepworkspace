@@ -1,16 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import {
-  FILE_GENERATION_WIZARD_STEPS,
-  GenerateFileWizardModel,
-  Manufacturer,
-  PublicationType,
-} from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { IStepperItem } from '@trimble-oss/moduswebcomponents';
 import { DxMultiViewModule } from 'devextreme-angular';
+import { GenerateFileWizardService } from '../../services';
 import { ExportParametersComponent } from './export-parameters/export-parameters.component';
 import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
 import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
@@ -31,91 +25,39 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GenerateFileWizardComponent {
-  private router = inject(Router);
+  private generateFileWizardService = inject(GenerateFileWizardService);
 
-  private wizardModel: GenerateFileWizardModel = {
-    publicationTypes: [],
-    manufacturer: null,
-  };
-  protected currentStepIndex: number = 0;
-  protected stepperConfig = signal<IStepperItem[]>([
-    {
-      label: FILE_GENERATION_WIZARD_STEPS.selectPublicationType,
-      customClass: 'active',
-      color: 'primary',
-    },
-    {
-      label: FILE_GENERATION_WIZARD_STEPS.selectManufacturer,
-      color: 'primary',
-    },
-    {
-      label: FILE_GENERATION_WIZARD_STEPS.reviewExportParameters,
-      color: 'primary',
-    },
-  ]);
+  protected wizardModel = this.generateFileWizardService.wizardModel;
+
+  get currentStepIndex() {
+    return this.generateFileWizardService.currentStepIndex;
+  }
+
+  get stepperConfig() {
+    return this.generateFileWizardService.stepperConfig;
+  }
 
   goToNextStep(): void {
-    if (this.currentStepIndex < this.stepperConfig().length - 1) {
-      this.markStepAsCompleted(this.currentStepIndex, true);
-      this.currentStepIndex++;
-      this.markStepAsActive(this.currentStepIndex, true);
-    } else {
-      this.markStepAsCompleted(this.currentStepIndex, true);
-      this.router.navigate(['/file-generation/dashboard']);
-    }
+    this.generateFileWizardService.goToNextStep();
   }
 
   goToPreviousStep(): void {
-    if (this.currentStepIndex > 0) {
-      this.markStepAsCompleted(this.currentStepIndex, false);
-      this.markStepAsActive(this.currentStepIndex, false);
-      this.currentStepIndex--;
-      this.markStepAsCompleted(this.currentStepIndex, false);
-      this.markStepAsActive(this.currentStepIndex, true);
-    }
+    this.generateFileWizardService.goToPreviousStep();
   }
 
   cancelWizard(): void {
-    this.router.navigate(['/file-generation/dashboard']);
+    this.generateFileWizardService.cancelWizard();
   }
 
   isNextButtonDisabled(): boolean {
-    if (this.currentStepIndex === 0) {
-      return this.wizardModel.publicationTypes.length === 0;
-    }
-
-    if (this.currentStepIndex === 1) {
-      return !this.wizardModel.manufacturer;
-    }
-
-    return true;
+    return this.generateFileWizardService.isNextButtonDisabled();
   }
 
   handlePublicationTypeSelected(publicationTypes: PublicationType[]): void {
-    this.wizardModel.publicationTypes = publicationTypes;
+    this.generateFileWizardService.updatePublicationTypes(publicationTypes);
   }
 
   handleManufacturerSelected(manufacturer: Manufacturer): void {
-    this.wizardModel.manufacturer = manufacturer;
-  }
-
-  private markStepAsCompleted(stepIndex: number, completed: boolean): void {
-    if (stepIndex >= 0 && stepIndex < this.stepperConfig().length) {
-      this.stepperConfig.update((steps) =>
-        steps.map((step, index) =>
-          index === stepIndex ? { ...step, customClass: completed ? 'completed' : undefined } : step
-        )
-      );
-    }
-  }
-
-  private markStepAsActive(stepIndex: number, active: boolean): void {
-    if (stepIndex >= 0 && stepIndex < this.stepperConfig().length) {
-      this.stepperConfig.update((steps) =>
-        steps.map((step, index) =>
-          index === stepIndex ? { ...step, customClass: active ? 'active' : undefined } : step
-        )
-      );
-    }
+    this.generateFileWizardService.updateManufacturer(manufacturer);
   }
 }
