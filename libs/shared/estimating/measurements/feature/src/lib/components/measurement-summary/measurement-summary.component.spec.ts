@@ -25,6 +25,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import {
   MeasurementRowData,
+  measurementSummary_grid_settingsKey,
   measurementSummary_hiddenColumns_settingsKey,
   measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
   MeasurementSummaryComponent,
@@ -67,6 +68,8 @@ describe('MeasurementSummaryComponent', () => {
 
     userSettingsApi = MockService(UserSettingsApi, {
       linkedSetting: (_key, defaultValue) => signal(defaultValue),
+      userSettings: jest.fn().mockReturnValue({}),
+      updateUserSettings: jest.fn(),
     });
 
     mepToastService = MockService(MepToastService);
@@ -172,11 +175,46 @@ describe('MeasurementSummaryComponent', () => {
         allowDropInsideItem: false,
         showDragIcons: false,
       });
-      expect(gridOptions.stateStoring.storageKey).toEqual('mep-measurement-summary_grid');
+      expect(gridOptions.stateStoring.enabled).toEqual(true);
+      expect(gridOptions.stateStoring.type).toEqual('custom');
+      expect(gridOptions.stateStoring.customSave).toEqual(expect.any(Function));
+      expect(gridOptions.stateStoring.customLoad).toEqual(expect.any(Function));
       expect(gridOptions.filterRow.visible).toEqual(true);
       expect(gridOptions.filterRow.showOperationChooser).toEqual(true);
       expect(gridOptions.showContextMenu).toEqual(true);
       expect(gridOptions.showSortMenuItems).toEqual(true);
+    });
+
+    it('should save grid state using custom state storing with expected key and parts', () => {
+      createComponent();
+
+      const gridState = {
+        columns: [
+          {
+            dataField: 'layerId',
+            visibleIndex: 0,
+            visible: true,
+            width: 200,
+            selectedFilterOperation: 'contains',
+          },
+        ],
+        filterValues: ['test'],
+        filterPanel: { filterEnabled: true },
+        selectedRowKeys: ['measurement-id'],
+        searchText: 'search-value',
+        pageIndex: 3,
+      };
+
+      component.gridOptions().stateStoring.customSave(gridState);
+
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(measurementSummary_grid_settingsKey, {
+        columns: [{ dataField: 'layerId', visibleIndex: 0, visible: true, width: 200 }],
+        filterValues: ['test'],
+        filterPanel: { filterEnabled: true },
+      });
+      expect(gridState.selectedRowKeys).toBeUndefined();
+      expect(gridState.searchText).toBeUndefined();
+      expect(gridState.pageIndex).toBeUndefined();
     });
 
     it('should use the same reference to sorting options even if data source changes so that mep-grid does not flicker (scenario of HON-33255)', () => {
