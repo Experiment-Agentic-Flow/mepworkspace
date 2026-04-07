@@ -296,6 +296,10 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.discardPendingAnnotationGroupsByMultiPageId(multiPageId));
   }
 
+  discardAnnotationGroupsBeingSaved() {
+    this.store.dispatch(AnnotationActions.discardAnnotationGroupsBeingSaved());
+  }
+
   splitSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.splitSaveAnnotationGroups(annotationGroups));
   }
