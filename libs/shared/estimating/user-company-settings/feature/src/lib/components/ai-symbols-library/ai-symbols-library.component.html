@@ -1,9 +1,27 @@
 <div class="ai-symbols-library-container" *transloco="let t; read: 'settings.symbolsLibrary'">
   <div class="ai-symbols-library-left-panel">
+    <div class="ai-symbols-search">
+      <div class="ai-symbols-search-field">
+        <div class="theme-input-icon ticons ticons-search"></div>
+        <input
+          #searchInput
+          type="text"
+          class="theme-input input-with-icon"
+          [placeholder]="translocoService.translate('settings.symbolsLibrary.searchPlaceholder')"
+          [value]="searchText()"
+          (input)="searchText.set(searchInput.value)"
+          autocomplete="off"
+        />
+        @if (searchText()) {
+          <i class="ai-symbols-search-clear modus-icons" (click)="clearSearch()">close</i>
+        }
+      </div>
+    </div>
+
     <div class="ai-symbols-library">
-      @for (category of aiSymbolsByCategory; track category.category) {
+      @for (category of filteredAiSymbolsByCategory(); track category.category) {
         <div class="ai-symbol-category">
-          <h3 class="ai-symbol-category-header">{{ category.categoryLabel }}</h3>
+          <h3 class="ai-symbol-category-header" [innerHTML]="category.categoryLabel | highlight: searchText()"></h3>
 
           <div class="ai-symbols-list">
             @for (aiSymbolsByName of category.symbolsByName; track $index) {
@@ -26,7 +44,7 @@
 
                 <div class="ai-symbol-cell ai-symbol-cell-name">
                   <div class="ai-symbol-name-row">
-                    <div class="ai-symbol-name">{{ aiSymbolsByName.name }}</div>
+                    <div class="ai-symbol-name" [innerHTML]="aiSymbolsByName.name | highlight: searchText()"></div>
                     @if (selectedSymbolByName !== aiSymbolsByName) {
                       @if (!selectedSymbolByName) {
                         <span class="edit-symbols-btn" (click)="startEditing(aiSymbolsByName)">

@@ -1,0 +1,71 @@
+<div class="business-rules-configuration-step">
+  <dx-data-grid
+    class="bm-grid file-processing-step-grid"
+    [dataSource]="gridRows"
+    [showBorders]="false"
+    [showRowLines]="true"
+    [showColumnLines]="false"
+    [hoverStateEnabled]="false"
+    [columnAutoWidth]="true"
+  >
+    <dxi-column
+      dataField="targetField"
+      caption="EDMS Target Field"
+      cellTemplate="targetFieldCellTemplate"
+      [minWidth]="255"
+    ></dxi-column>
+
+    <dxi-column
+      dataField="sourceFieldName"
+      caption="Source File Field"
+      cellTemplate="sourceFieldCellTemplate"
+      [minWidth]="255"
+    ></dxi-column>
+
+    <dxi-column
+      dataField="formula"
+      caption="Business Rules Configuration"
+      cellTemplate="formulaCellTemplate"
+    ></dxi-column>
+
+    <div *dxTemplate="let cellData of 'targetFieldCellTemplate'" class="source-field-cell">
+      <div class="source-field-name">{{ cellData.data.targetField }}</div>
+      <div class="sample-values">{{ cellData.data.dataType }}</div>
+    </div>
+
+    <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'" class="source-field-cell">
+      <div class="source-field-name">{{ cellData.data.sourceFieldName }}</div>
+      <div class="sample-values">{{ cellData.data.sourceSampleValuesText }}</div>
+    </div>
+
+    <div *dxTemplate="let cellData of 'formulaCellTemplate'">
+      @if (formulaTooltips()[cellData.data.targetField]) {
+        <modus-wc-tooltip [content]="formulaTooltips()[cellData.data.targetField]" position="bottom">
+          <div class="formula-readonly-box">
+            <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
+            @if (cellData.data.formula) {
+              <span class="formula-text">{{ cellData.data.formula }}</span>
+            }
+          </div>
+        </modus-wc-tooltip>
+      } @else {
+        <div
+          class="formula-readonly-box"
+          (mouseenter)="checkFormulaOverflow($event, cellData.data.formula, cellData.data.targetField)"
+        >
+          <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
+          @if (cellData.data.formula) {
+            <span class="formula-text">{{ cellData.data.formula }}</span>
+          }
+        </div>
+      }
+    </div>
+  </dx-data-grid>
+
+  <div class="grid-actions">
+    <modus-wc-button color="tertiary" size="md" variant="borderless">
+      <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+      Select EDMS Target Field
+    </modus-wc-button>
+  </div>
+</div>
