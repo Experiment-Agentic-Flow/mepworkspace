@@ -143,6 +143,7 @@
     "symbols": "symbolen",
     "cancel": "Annuleren",
     "saveChanges": "Wijzigingen opslaan",
-    "searchPlaceholder": "Zoeken"
+    "searchPlaceholder": "Zoeken",
+    "deleteTooltip": "Verwijderen"
   }
 }

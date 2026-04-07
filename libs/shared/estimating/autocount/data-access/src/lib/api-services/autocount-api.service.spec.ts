@@ -189,4 +189,13 @@ describe('AutocountApiService', () => {
       expect(autocountFacade.loadAISymbols).toHaveBeenCalled();
     });
   });
+
+  describe('deleteAISymbols', () => {
+    it('should call deleteAISymbols on AutocountFacade with symbolIds', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const symbolIds = ['symbolId1', 'symbolId2'];
+      api.deleteAISymbols(symbolIds);
+      expect(autocountFacade.deleteAISymbols).toHaveBeenCalledWith(symbolIds);
+    });
+  });
 });
