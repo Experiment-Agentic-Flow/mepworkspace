@@ -3,7 +3,7 @@ import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 describe('Models Reducer', () => {
-  const models = <any>[{ id: '123', name: 'model', estimateId: 'estimateId' }];
+  const models = <any>[{ id: '123', activeVersion: { name: 'model' }, estimateId: 'estimateId' }];
 
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
@@ -31,18 +31,21 @@ describe('Models Reducer', () => {
         {
           id: 'modelID',
           estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
-          isModelConverted: false,
+          activeVersion: {
+            connectFileId: '',
+            connectVersionId: '1',
+            name: '3D Model File Name',
+            thumbnailPath: '',
+            uploadedAt: '',
+            versionNumber: 1,
+            isModelConverted: false,
+          },
+          versions: [],
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });
@@ -73,6 +76,7 @@ describe('Models Reducer', () => {
           id: 'modelID',
           estimateId: '',
           connectFileId: '',
+          versionId: '1',
           name: '3D Model File Name',
           thumbnailPath: '',
           createdDate: '',
@@ -81,8 +85,6 @@ describe('Models Reducer', () => {
           selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
         },
       });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -112,18 +114,21 @@ describe('Models Reducer', () => {
       const modelWithConversion: Model3D = {
         id: 'convertedModelId',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
-        name: 'Converted 3D Model',
-        thumbnailPath: 'model.png',
-        createdDate: '21/06/23',
         status: 'complete',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
         customerId: 'customerId',
-        projectId: 'projectId',
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectFileId: 'connectFileId',
+          connectVersionId: '1',
+          name: 'Converted 3D Model',
+          thumbnailPath: 'model.png',
+          uploadedAt: '21/06/23',
+          versionNumber: 1,
+          isModelConverted: true,
+        },
+        versions: [],
       };
       const state = { modelsList: [], modelConversionInProgress: 50 };
       const action = ModelsActions.addModelSuccess({ isSuccess: true, model: modelWithConversion });
@@ -135,18 +140,21 @@ describe('Models Reducer', () => {
       const modelWithoutConversion: Model3D = {
         id: 'unconvertedModelId',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
-        name: 'Unconverted 3D Model',
-        thumbnailPath: 'model.png',
-        createdDate: '21/06/23',
         status: 'pending',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
         customerId: 'customerId',
-        projectId: 'projectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: {
+          connectFileId: 'connectFileId',
+          connectVersionId: '1',
+          name: 'Unconverted 3D Model',
+          thumbnailPath: 'model.png',
+          uploadedAt: '21/06/23',
+          versionNumber: 1,
+          isModelConverted: false,
+        },
+        versions: [],
       };
       const state = { modelsList: [], modelConversionInProgress: 50 };
       const action = ModelsActions.addModelSuccess({ isSuccess: true, model: modelWithoutConversion });
@@ -158,18 +166,21 @@ describe('Models Reducer', () => {
       const model: Model3D = {
         id: 'id1',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
-        name: '3DModel1',
-        thumbnailPath: 'mode1.png',
-        createdDate: '21/06/23',
         status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
         customerId: 'customerId',
-        projectId: 'projectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: {
+          connectFileId: 'connectFileId',
+          connectVersionId: '1',
+          name: '3DModel1',
+          thumbnailPath: 'mode1.png',
+          uploadedAt: '21/06/23',
+          versionNumber: 1,
+          isModelConverted: false,
+        },
+        versions: [],
       };
 
       const stateWithUndefinedList: ModelsState = {
@@ -318,29 +329,29 @@ describe('Models Reducer', () => {
     it('should update the fileDownloadUrl of the specified model', () => {
       const state = {
         modelsList: [
-          { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
-          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' },
+          { id: '123', activeVersion: { name: 'model 1', fileDownloadUrl: 'old-url' } },
+          { id: '456', activeVersion: { name: 'model 2', fileDownloadUrl: 'old-url-2' } },
         ],
       };
       const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '123', downloadUrl: 'new-url' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.modelsList[0].fileDownloadUrl).toBe('new-url');
-      expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
+      expect(result.modelsList[0].activeVersion.fileDownloadUrl).toBe('new-url');
+      expect(result.modelsList[1].activeVersion.fileDownloadUrl).toBe('old-url-2');
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.isModelsOperationInProgress).toBe(false);
     });
     it('should not update any model if jobModelId does not match', () => {
       const state = {
         modelsList: [
-          { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
-          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' },
+          { id: '123', activeVersion: { name: 'model 1', fileDownloadUrl: 'old-url' } },
+          { id: '456', activeVersion: { name: 'model 2', fileDownloadUrl: 'old-url-2' } },
         ],
         modelConversionInProgress: 75,
       };
       const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '789', downloadUrl: 'new-url' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.modelsList[0].fileDownloadUrl).toBe('old-url');
-      expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
+      expect(result.modelsList[0].activeVersion.fileDownloadUrl).toBe('old-url');
+      expect(result.modelsList[1].activeVersion.fileDownloadUrl).toBe('old-url-2');
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.modelConversionInProgress).toBeUndefined();

@@ -19,7 +19,6 @@ export class ModelsFacade {
   selectedConnectFileId$ = this.store.select(ModelsQuery.getSelectedConnectFileId);
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
   isModelsOperationInProgress = this.store.selectSignal(ModelsQuery.getIsModelsOperationInProgress);
-  model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   modelConversionInProgress = this.store.selectSignal(ModelsQuery.getModelConversionInProgress);
   deleteModelsSuccess$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsSuccess));
   deleteModelsFailure$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsFailure));

@@ -510,6 +510,7 @@ describe('estimateViewRecManager', () => {
 
     expect(totalsPageEngineSub.unsubscribe).toHaveBeenCalledTimes(1);
     expect((estimateViewRecManager as any).totalsPageEngineSub).toBeUndefined();
+    expect((estimateViewRecManager as any).totalsPageEngine).toBeUndefined();
     expect(() => estimateViewRecManager.destroy()).not.toThrow();
   });
 });

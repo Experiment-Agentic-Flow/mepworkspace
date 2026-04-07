@@ -38,6 +38,7 @@ import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   ConnectFilePsetDefinition,
+  ConnectFileVersion,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
@@ -207,20 +208,22 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Save connect file data to OPFS
    * @param connectFileId The ID of the connect file to save
+   * @param versionId The Trimble Connect version ID
    * @param connectFileData The connect file data to save
    * @returns Observable of the save operation result
    */
-  saveConnectFile(connectFileId: string, connectFileData: ConnectFileItem[]): Observable<boolean> {
-    return from(this.opfsService.saveConnectFileData(connectFileId, connectFileData));
+  saveConnectFile(connectFileId: string, versionId: string, connectFileData: ConnectFileItem[]): Observable<boolean> {
+    return from(this.opfsService.saveConnectFileData(connectFileId, versionId, connectFileData));
   }
 
   /**
    * Check if a connect file exists in OPFS
    * @param connectFileId The ID of the connect file to check
+   * @param versionId The Trimble Connect version ID
    * @returns Observable<boolean> indicating whether the connect file exists
    */
-  checkConnectFileExists(connectFileId: string): Observable<boolean> {
-    return from(this.opfsService.connectFileExists(connectFileId));
+  checkConnectFileExists(connectFileId: string, versionId: string): Observable<boolean> {
+    return from(this.opfsService.connectFileExists(connectFileId, versionId));
   }
 
   deleteEstimateSubDirectory(): Observable<boolean> {
@@ -576,16 +579,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable indicating download success
    */
   private downloadSingleModel(model: Model3D): Observable<boolean> {
-    const { connectFileId, fileDownloadUrl } = model;
+    const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
 
     // Validate model metadata
-    if (!connectFileId || !fileDownloadUrl) {
-      console.error('Missing required model metadata', { connectFileId, fileDownloadUrl });
+    if (!connectFileId || !connectVersionId || !fileDownloadUrl) {
+      console.error('Missing required model metadata', { connectFileId, connectVersionId, fileDownloadUrl });
       return of(false);
     }
 
     // First check if the model already exists
-    return from(this.opfsService.connectFileExists(connectFileId)).pipe(
+    return from(this.opfsService.connectFileExists(connectFileId, connectVersionId)).pipe(
       switchMap((exists) => {
         // Skip download if model already exists
         if (exists) {
@@ -593,7 +596,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         }
 
         // Download only if file doesn't exist
-        return from(this.downloadAndSaveConnectFile(connectFileId, fileDownloadUrl));
+        return from(this.downloadAndSaveConnectFile(connectFileId, connectVersionId, fileDownloadUrl));
       })
     );
   }
@@ -601,10 +604,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Downloads and saves a connect file from a URL
    * @param connectFileId The ID of the connect file to save
+   * @param versionId The Trimble Connect version ID
    * @param dataUrl The URL to download the connect file data from
    * @returns Promise<boolean> indicating whether the operation was successful
    */
-  private async downloadAndSaveConnectFile(connectFileId: string, dataUrl: string): Promise<boolean> {
+  private async downloadAndSaveConnectFile(connectFileId: string, versionId: string, dataUrl: string): Promise<boolean> {
     try {
       // Fetch the data from the URL
       const response = await fetch(dataUrl);
@@ -618,7 +622,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       const modelData = await response.json();
 
       // Save the model data directly to OPFS
-      return await this.opfsService.saveConnectFileData(connectFileId, modelData);
+      return await this.opfsService.saveConnectFileData(connectFileId, versionId, modelData);
     } catch (error) {
       console.error(`Failed to download or save model ${connectFileId}:`, error);
       return false;
@@ -638,19 +642,26 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   processConnectFilesData(jobModelsList: Model3D[]): Observable<boolean> {
     const hasModels = jobModelsList?.length > 0;
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
-    const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
+
+    // Build array of connectFileId/versionId pairs for fetching pset definitions
+    const connectFileVersions: ConnectFileVersion[] = hasModels
+      ? jobModelsList.map((model) => ({
+          connectFileId: model.activeVersion.connectFileId,
+          versionId: model.activeVersion.connectVersionId,
+        }))
+      : [];
 
     return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
       switchMap((existingMetadata) =>
-        this.fetchFreshData(hasModels, connectFileIds).pipe(
+        this.fetchFreshData(hasModels, connectFileVersions).pipe(
           switchMap((freshData) =>
-            this.checkIfReprocessingNeeded(existingMetadata, freshData, jobModelsList, connectFileIds).pipe(
+            this.checkIfReprocessingNeeded(existingMetadata, freshData, jobModelsList).pipe(
               switchMap(({ needsReprocessing, currentChecksums }) => {
                 if (!needsReprocessing) {
                   return of(true); // Fast path: skip processing
                 }
 
-                return this.cleanupAndProcess(freshData, connectFileIds, jobModelsList, isMetricJob, currentChecksums);
+                return this.cleanupAndProcess(freshData, jobModelsList, isMetricJob, currentChecksums);
               })
             )
           )
@@ -666,11 +677,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private fetchFreshData(
     hasModels: boolean,
-    connectFileIds: string[]
+    connectFileVersions: ConnectFileVersion[]
   ): Observable<FreshData> {
     return forkJoin({
       psetDefinitions: hasModels
-        ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(catchError(() => of([])))
+        ? this.quantityTakeoffService.getPsetDefinitions(connectFileVersions).pipe(catchError(() => of([])))
         : of([]),
       changeSetDetails: hasModels
         ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(catchError(() => of([])))
@@ -687,10 +698,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private checkIfReprocessingNeeded(
     existingMetadata: ProcessingMetadata | null,
     freshData: FreshData,
-    jobModelsList: Model3D[],
-    connectFileIds: string[]
+    jobModelsList: Model3D[]
   ): Observable<ReprocessingCheckResult> {
-    return from(this.calculateDataChecksums(freshData, jobModelsList, connectFileIds)).pipe(
+    return from(this.calculateDataChecksums(freshData, jobModelsList)).pipe(
       map((currentChecksums) => ({
         needsReprocessing: this.shouldReprocess(existingMetadata, currentChecksums),
         currentChecksums,
@@ -703,7 +713,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private cleanupAndProcess(
     freshData: FreshData,
-    connectFileIds: string[],
     jobModelsList: Model3D[],
     isMetricJob: boolean,
     currentChecksums: DataChecksums
@@ -720,7 +729,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
               return of(false);
             }
 
-            return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob).pipe(
+            return this.processDataWithWorker(jobModelsList, isMetricJob).pipe(
               switchMap((processingSucceeded) => {
                 if (!processingSucceeded) {
                   return of(false);
@@ -762,8 +771,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private async calculateDataChecksums(
     freshData: FreshData,
-    jobModelsList: Model3D[],
-    connectFileIds: string[]
+    jobModelsList: Model3D[]
   ): Promise<DataChecksums> {
     // Generate checksums in parallel for better performance
     const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
@@ -775,8 +783,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const modelConfigMap: Record<string, unknown> = {};
     for (const model of jobModelsList) {
       // Include model configuration that affects processing
-      modelConfigMap[model.connectFileId] = {
-        connectFileId: model.connectFileId,
+      modelConfigMap[model.activeVersion.connectFileId] = {
+        connectFileId: model.activeVersion.connectFileId,
         groupingDefinition: model.groupingDefinition,
         selectedItemTypes: model.selectedItemTypes,
         // Add other model properties that affect processing
@@ -837,13 +845,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Process data with the worker using data stored in OPFS
-   * @param connectFileIds Array of connect file IDs to process
    * @param jobModelsList Array of models with metadata
    * @param isMetricJob Whether the job uses metric units
    * @returns Observable<boolean> indicating success or failure
    */
   private processDataWithWorker(
-    connectFileIds: string[],
     jobModelsList: Model3D[],
     isMetricJob: boolean
   ): Observable<boolean> {
@@ -852,7 +858,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
     // Create request with minimal required information
     const request: ProcessConnectFileDataRequest = {
-      connectFileIds,
       modelsList: jobModelsList,
       estimateId: this.estimateId,
       estimateIndustry,

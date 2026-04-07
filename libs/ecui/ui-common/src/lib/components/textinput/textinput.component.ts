@@ -45,7 +45,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Input() shouldCompactSpaces = true;
   @Input() isEditingComplete = false;
   @Input() notifyChangesOnInput = false; //set to true to get notified on input (every time text is changed) in addition to when focusout
-  
+
   // Event
   @Input() escapeKeyReverts = false;
   @Input() restoreFocusOnError = false;
@@ -101,9 +101,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   // Keep this in order to bump out class's
   @Input() backgroundColor: string;
 
-  // Allow the display the autocomplete as static text, so it behaves like a readonly/disabled autocomplete but without 
+  // Allow the display the autocomplete as static text, so it behaves like a readonly/disabled autocomplete but without
   // the ugly coloring of those states. This is handy for when the autocomplete acts as a framed label.
-  @Input() staticText = false; 
+  @Input() staticText = false;
 
   //right text
   @Input() rightPlaceholder: string;
@@ -212,7 +212,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     const input = document.getElementById(this.id) as HTMLInputElement;
     if (input) {
       input.focus();
-      this.onFocus();      
+      this.onFocus();
     }
   }
 
@@ -253,38 +253,40 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   onFocusOut() {
-      this.focusout.emit();
-      this.compactSpaces();
-      this.validateBlurAndClearFocus();
+    this.focusout.emit();
+    this.compactSpaces();
+    this.validateBlurAndClearFocus();
 
-      if (!this.textInput.hasError || this.isEditingComplete) {
-        if (this.textInput.hasChanges  || this.isEditingComplete) {
-          if (!this.dontCompleteWhenLoseFocus)
-            this.editCompleted();
-          //if (this.escapeKeyReverts) {
-            this.textInput.commitChanges();
-          //}
-          this.setReadOnlyOnFocusIEFix(false);
+    if (!this.textInput.hasError || this.isEditingComplete) {
+      if (this.textInput.hasChanges || this.isEditingComplete) {
+        if (this._fieldChangeTimer !== undefined) {
+          window.clearTimeout(this._fieldChangeTimer);
+          this._fieldChangeTimer = undefined;
         }
+        if (!this.dontCompleteWhenLoseFocus) this.editCompleted();
+        this.textInput.commitChanges();
+          //}
+        this.setReadOnlyOnFocusIEFix(false);
+      }
 
-      } else {
-        // on error, focus can be (optionally!) forced back to the input
-        if (this.restoreFocusOnError) {
-          // Retain focus regardless tab down or not
-          // FF requires setTimeout for focus to work
-          setTimeout(() => {
-            const input = document.getElementById(this.id) as HTMLInputElement;
+    } else {
+      // on error, focus can be (optionally!) forced back to the input
+      if (this.restoreFocusOnError) {
+        // Retain focus regardless tab down or not
+        // FF requires setTimeout for focus to work
+        setTimeout(() => {
+          const input = document.getElementById(this.id) as HTMLInputElement;
             if (input) 
               input.focus();
-          }, 10);
-        } else {
-          this.setReadOnlyOnFocusIEFix(false);
-        }
+        }, 10);
+      } else {
+        this.setReadOnlyOnFocusIEFix(false);
       }
+    }
   }
 
   onContextMenu(event: MouseEvent) {
-   // TODO: some day implement our own context menu with cut/copy/paste/delete, but it must integrate with the TWINE clipboard
+    // TODO: some day implement our own context menu with cut/copy/paste/delete, but it must integrate with the TWINE clipboard
    event. preventDefault();
   }
 
@@ -419,18 +421,18 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
         this.textInput.userTypedSinceLastCommit = true;
         if (this.textInput.completeEditAfterMillisecondDelay) {
             this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
-          }
         }
+      }
     }
   }
 
   private fieldChangeTimerExpired() {
     window.clearTimeout(this._fieldChangeTimer);
     this._fieldChangeTimer = undefined;
-      if (!this.textInput.hasError) {
-          this.editCompleted();
-          this.textInput.commitChanges();
-      }
+    if (!this.textInput.hasError) {
+      this.editCompleted();
+      this.textInput.commitChanges();
+    }
   }
 
   private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
