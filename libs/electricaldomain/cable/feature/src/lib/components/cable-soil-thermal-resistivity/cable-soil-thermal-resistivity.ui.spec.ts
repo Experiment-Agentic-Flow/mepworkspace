@@ -100,25 +100,51 @@ describe('CableSoilThermalResistivityUi', () => {
     projectIdSignal: signal<string | undefined>('test-project-id'),
     cableIdSignal: signal<string | undefined>('test-cable-id'),
   }
+  let dropdownOpts: InGroundPropertiesOptions = {
+    ...inGrdOpts,
+    showSoilResistivityDropDown: true,
+    soilThermalResistivity: soilThermalResistivityNumberOptions
+  };
+
+  let dropdownFacade: Partial<CableFacade> = {
+    ...cableFacade,
+    fetchedInGroundPropertiesOptions$: of(dropdownOpts),
+    soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
+      value: 3,
+      options: dropdownOpts.soilThermalResistivity
+    }),
+    updateDetailsValidationErrors: jest.fn(),
+  };
+
+  let inputFacade: Partial<CableFacade> = {
+    ...cableFacade,
+    fetchedInGroundPropertiesOptions$: of({ ...inGrdOpts, showSoilResistivityDropDown: false }),
+    soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
+      value: 3,
+      options: soilThermalResistivityNumberOptions
+    }),
+    updateDetailsValidationErrors: jest.fn(),
+  };
+
   let aptrinsicService: jest.Mocked<AptrinsicService>;
   const validationGroup = 'SoilThermalResistivity';
   const csInputName: string = 'cs';
 
-  async function configureTestBed(facade: Partial<CableFacade>): Promise<ComponentFixture<CableSoilThermalResistivityUi>> {
+  async function configureTestBed(cableFacade: Partial<CableFacade>) {
     await TestBed.resetTestingModule().configureTestingModule({
       imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
       providers: [
-        { provide: CableFacade, useValue: facade },
+        { provide: CableFacade, useValue: cableFacade },
         { provide: AptrinsicService, useValue: aptrinsicService },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
 
-    const f = TestBed.createComponent(CableSoilThermalResistivityUi);
-    f.detectChanges();
-    return f;
+    fixture = TestBed.createComponent(CableSoilThermalResistivityUi);
+    fixture.detectChanges();
+    return fixture;
   }
 
   beforeEach(async () => {
@@ -195,22 +221,6 @@ describe('CableSoilThermalResistivityUi', () => {
 
   describe('ngOnInit with dropdown mode', () => {
     it('should skip min/max validation when showSoilResistivityDropDown is true', async () => {
-      const dropdownOpts: InGroundPropertiesOptions = {
-        ...inGrdOpts,
-        showSoilResistivityDropDown: true,
-        soilThermalResistivity: soilThermalResistivityNumberOptions
-      };
-
-      const dropdownFacade: Partial<CableFacade> = {
-        ...cableFacade,
-        fetchedInGroundPropertiesOptions$: of(dropdownOpts),
-        soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
-          value: 3,
-          options: dropdownOpts.soilThermalResistivity
-        }),
-        updateDetailsValidationErrors: jest.fn(),
-      };
-
       await configureTestBed(dropdownFacade);
 
       expect(dropdownFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(
@@ -219,16 +229,6 @@ describe('CableSoilThermalResistivityUi', () => {
     });
 
     it('should report validation error when not dropdown and value exceeds max', async () => {
-      const inputFacade: Partial<CableFacade> = {
-        ...cableFacade,
-        fetchedInGroundPropertiesOptions$: of({ ...inGrdOpts, showSoilResistivityDropDown: false }),
-        soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
-          value: 3,
-          options: soilThermalResistivityNumberOptions
-        }),
-        updateDetailsValidationErrors: jest.fn(),
-      };
-
       await configureTestBed(inputFacade);
 
       expect(inputFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(

@@ -53,8 +53,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
   ngOnInit() {
       const soilThermalResistivityWithOptions = this.cableFacade.soilThermalResistivityWithOptionsSignal();
 
-      if(soilThermalResistivityWithOptions.options) {
-
+      if(soilThermalResistivityWithOptions.options?.available || this.isDropDown) {
         const isValid = this.checkIfSoilThermalResistivityValid(
           soilThermalResistivityWithOptions.value, 
           soilThermalResistivityWithOptions.options,
