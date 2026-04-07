@@ -75,12 +75,12 @@
             }
 
             .confidence-chip {
-              height: 24px;
+              align-items: center;
               border-radius: 4px;
               display: flex;
-              align-items: center;
               font-size: $font-size-12;
               gap: 2px;
+              height: 24px;
               margin-left: 4px;
               padding: 0 8px;
 
@@ -94,7 +94,7 @@
                 color: $col_yellow_dark;
               }
 
-              &-.low {
+              &.low {
                 background-color: $col_neutral_gray_light;
                 color: $col_neutral_gray_6;
               }
@@ -212,14 +212,13 @@
       }
 
       .confidence-chip {
-        height: 24px;
+        align-items: center;
         border-radius: 4px;
         display: flex;
-        align-items: center;
         font-size: $font-size-12;
         font-weight: $font-weight-semi-bold;
         gap: 2px;
-        line-height: 16px;
+        height: 24px;
         margin-left: auto;
         padding: 0 8px;
 
