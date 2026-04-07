@@ -506,11 +506,12 @@ export class EstimateItem extends EstimateItemBase {
     const dto: any = {};
     const defaultEstimateItem = EstimateItem.defaultRecord();
     const defaultEstimateItemKeys = this.defaultObjectKeys();
+    const skipKeys: string[] = [EstimateItem.nameof('lastModifiedOn'), EstimateItem.nameof('createdOn'), EstimateItem.nameof('grossTotal'), EstimateItem.nameof('grossUnitCost')];
 
     defaultEstimateItemKeys.forEach((key) => {
       if (this[key] !== undefined) dto[key] = this[key];
       else if (!sparse) {
-        if (!(key == EstimateItem.nameof('lastModifiedOn') || key == EstimateItem.nameof('createdOn')))
+        if (!skipKeys.includes(key))
           dto[key] = defaultEstimateItem[key];
       }
     });
@@ -570,12 +571,13 @@ export class EstimateItem extends EstimateItemBase {
     const takeoffUnitKeyWrong = 'takeOffUnit';
     const dtoWorkBreakDownIdKey = FieldPath.nameof<EstimateItemBase>('workBreakDownIds');
     const dtoPassesByNumberKey = FieldPath.nameof<EstimateItemBase>('passesByNumber');
+    const skipKeys: string[] = [EstimateItem.nameof('lastModifiedOn'), EstimateItem.nameof('createdOn'), EstimateItem.nameof('grossTotal'), EstimateItem.nameof('grossUnitCost')];
 
     defaultEstimateItemKeys.forEach((key) => {
       if (dto[key] != undefined) {
         this[key] = dto[key];
       } else if (!sparse) {
-        if (!(key == EstimateItem.nameof('lastModifiedOn') || key == EstimateItem.nameof('createdOn')))
+        if (!skipKeys.includes(key))
           this[key] = defaultEstimateItem[key];
       }
     });

@@ -312,7 +312,7 @@ export class CostItem extends CostItemBase {
         const defaultCostItemKeys = this.defaultObjectKeys();
 
         defaultCostItemKeys.forEach(key => {
-            if (key !== CostItem.nameof("id")) {
+            if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
                 if (this[key] != undefined)
                     dto[key] = this[key];
                 else if (!sparse)
@@ -328,7 +328,7 @@ export class CostItem extends CostItemBase {
         const defaultCostItemKeys = this.defaultObjectKeys();
 
         defaultCostItemKeys.forEach(key => {
-            if (key !== CostItem.nameof("id")) {
+            if (key !== CostItem.nameof("id") && key !== CostItem.nameof('grossTotal') && key !== CostItem.nameof('grossUnitCost')) {
                 if (dto[key] != undefined) {
                     this[key] = dto[key];
                 }
@@ -830,15 +830,15 @@ export class CostItem extends CostItemBase {
                     costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
                     costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
                     costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                      costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                      costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
 
-                    if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                        if (costItem.isCostItemPopulated) {
-                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                        } else {
-                            costItem.quantity = 0;
+                      if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                          if (costItem.isCostItemPopulated) {
+                              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                              costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                          } else {
+                              costItem.quantity = 0;
                             costItem.quantityAdjusted = 0;
                         }
                     }
@@ -851,13 +851,13 @@ export class CostItem extends CostItemBase {
                     costItem.rate = costItem.calculateBaseCostFromAdjusted(costItem.rateAdjusted);
                     costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
                     costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                      costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                      costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
 
-                    if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                        if (costItem.isCostItemPopulated) {
-                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                      if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                          if (costItem.isCostItemPopulated) {
+                              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                              costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
                         } else {
                             costItem.quantity = 0;
                             costItem.quantityAdjusted = 0;

@@ -662,6 +662,14 @@ export class EstimateChangeHelper extends ChangeHelper {
   }
 
   public static beforeUpdateItem(tcu: TrackableChangeUpdate, estimateItem: EstimateItem) {
+
+    // do not send these to service
+    if (tcu.fromValues[EstimateItem.nameof('grossTotal')] != undefined)
+      delete tcu.fromValues[EstimateItem.nameof('grossTotal')];
+
+    if (tcu.fromValues[EstimateItem.nameof('grossUnitCost')] != undefined)
+      delete tcu.fromValues[EstimateItem.nameof('grossUnitCost')];
+    
     // Does it have costItemsByCode.$costType.flags? If yes, convert flags to conversionUnit
     if (tcu.fromValues.costItemsByCode) {
       Object.keys(tcu.fromValues.costItemsByCode).forEach((ciKey) => {
@@ -671,11 +679,26 @@ export class EstimateChangeHelper extends ChangeHelper {
           costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
           delete costItem.flags;
         }
+        
+        // do not send these to service
+        if (costItem.grossTotal != undefined)
+          delete costItem.grossTotal;
+
+        if (costItem.grossUnitCost != undefined)
+          delete costItem.grossUnitCost;
 
         if (!costItem) {
           delete tcu.fromValues.costItemsByCode[ciKey];
         }
       });
+    }
+
+    if (tcu.toValues[EstimateItem.nameof('grossTotal')] != undefined) {
+      delete tcu.toValues[EstimateItem.nameof('grossTotal')];
+    }
+
+    if (tcu.toValues[EstimateItem.nameof('grossUnitCost')] != undefined) {
+      delete tcu.toValues[EstimateItem.nameof('grossUnitCost')];
     }
 
     if (tcu.toValues.costItemsByCode) {
@@ -686,6 +709,15 @@ export class EstimateChangeHelper extends ChangeHelper {
         if (costItem && costItem.hasOwnProperty('flags')) {
           costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
           delete costItem.flags;
+        }
+
+        // do not send these to service
+        if (costItem.grossTotal != undefined) {
+          delete costItem.grossTotal;
+        }
+        
+        if (costItem.grossUnitCost != undefined) {
+          delete costItem.grossUnitCost;
         }
 
         // catch removal of cost item
