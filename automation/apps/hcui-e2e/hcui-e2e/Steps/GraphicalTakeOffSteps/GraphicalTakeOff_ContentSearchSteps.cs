@@ -16,6 +16,7 @@ using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -148,7 +149,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator cancels takeoff for a count based Assembly")]
     public void WhenTheEstimatorCancelsTakeOffForACountBasedAssembly()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
@@ -158,7 +159,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator cancels takeoff for a count based Trade Service")]
     public void WhenTheEstimatorCancelsTakeOffForACountBasedTradeService()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
@@ -168,7 +169,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator cancels takeoff for a length and count based assembly")]
     public void WhenTheEstimatorCancelsTakeoffForALengthAndCountBasedAssembly()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
@@ -178,7 +179,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator cancels takeoff for a length based assembly")]
     public void WhenTheEstimatorCancelsTakeoffForALengthBasedAssembly()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
@@ -188,7 +189,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator cancels takeoff for a length based Trade Service")]
     public void WhenTheEstimatorCancelsTakeoffForALengthBasedTradeService()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
@@ -198,7 +199,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator selects the count for a count based Assembly, undo once and then takeoff")]
     public void WhenTheEstimatorSelectsTheCountForACountBasedAssemblyUndoOnceAndThenTakeoff()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectCountAndUndoThenCommitInCanvas();
@@ -207,7 +208,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator selects the count for a count based Trade Service, undo once and then takeoff")]
     public void WhenTheEstimatorSelectsTheCountForACountBasedTradeServiceUndoOnceAndThenTakeoff()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
       SelectCountAndUndoThenCommitInCanvas();
@@ -216,7 +217,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator selects the length and count for a LnC based Assembly, undo once and then takeoff")]
     public void WhenTheEstimatorSelectsTheLengthAndCountForALnCBasedAssemblyUndoOnceAndThenTakeoff()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectLengthOrLnCAndUndoThenCommitInCanvas();
@@ -225,7 +226,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator selects the length for a length based Assembly, undo once and then takeoff")]
     public void WhenTheEstimatorSelectsTheLengthForALengthBasedAssemblyUndoOnceAndThenTakeoff()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectLengthOrLnCAndUndoThenCommitInCanvas();
@@ -234,7 +235,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator selects the length for a length based Trade Service, undo once and then takeoff")]
     public void WhenTheEstimatorSelectsTheLengthForALengthBasedTradeServiceUndoOnceAndThenTakeoff()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
       SelectLengthOrLnCAndUndoThenCommitInCanvas();
@@ -243,7 +244,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a count based assembly")]
     public void WhenTheEstimatorTakeOffACountBasedAssembly()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
@@ -252,7 +253,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a count based Trade Service")]
     public void WhenTheEstimatorTakeOffACountBasedTradeService()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
@@ -261,7 +262,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a length and count based assembly")]
     public void WhenTheEstimatorTakeoffALengthAndCountBasedAssembly()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
@@ -270,7 +271,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a length based assembly")]
     public void WhenTheEstimatorTakeoffALengthBasedAssembly()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
@@ -279,13 +280,36 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a length based Trade Service")]
     public void WhenTheEstimatorTakeoffALengthBasedTradeService()
     {
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      LaunchCanvasSetActualSizeWithRetry();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
     }
 
     #region private methods
+
+    private void LaunchCanvasSetActualSizeWithRetry()
+    {
+      for (int attempt = 0; attempt < 2; attempt++)
+      {
+        try
+        {
+          _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+          return;
+        }
+        catch (WebDriverTimeoutException) when (attempt == 0)
+        {
+          _waitHelper.PowerNap("medium");
+        }
+        catch (ElementClickInterceptedException) when (attempt == 0)
+        {
+          _waitHelper.PowerNap("medium");
+        }
+      }
+
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+    }
+
 
     private void SelectCountAndUndoThenCommitInCanvas()
     {
@@ -325,3 +349,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     #endregion private methods
   }
 }
+
+
+
+

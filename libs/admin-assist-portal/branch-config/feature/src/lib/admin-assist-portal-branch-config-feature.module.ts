@@ -16,6 +16,7 @@ export const branchConfigFeatureRoutes: Routes = [
 
 @NgModule({
   imports: [
+    RouterModule,
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,

@@ -26,8 +26,8 @@ export const fileGenerationAdapter: EntityAdapter<FileGenerationEntity> = create
 
 export const initialFileGenerationState: FileGenerationState = fileGenerationAdapter.getInitialState({
   loaded: false,
-  publicationTypes: [],
-  manufacturers: [],
+  publicationTypes: null,
+  manufacturers: null,
 });
 
 const reducer = createReducer(

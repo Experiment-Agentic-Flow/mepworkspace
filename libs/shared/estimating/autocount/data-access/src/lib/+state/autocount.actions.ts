@@ -279,3 +279,16 @@ export const loadAISymbolsFailure = createAction(
   '[AutoCount] Load AI Symbols Failure',
   (payload: { error: any }) => payload
 );
+
+export const deleteAISymbols = createAction(
+  '[AutoCount] Delete AI Symbols',
+  (payload: { symbolIds: string[] }) => payload
+);
+export const deleteAISymbolsSuccess = createAction(
+  '[AutoCount] Delete AI Symbols Success',
+  (payload: { symbolIds: string[] }) => payload
+);
+export const deleteAISymbolsFailure = createAction(
+  '[AutoCount] Delete AI Symbols Failure',
+  (payload: { error: any }) => payload
+);

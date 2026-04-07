@@ -5,6 +5,40 @@
   flex: 1 1 100%;
 }
 
+.ai-symbols-search {
+  padding: 10px $spacing-04 11px;
+  border-bottom: 1px solid $col_neutral_gray_2;
+
+  .ai-symbols-search-field {
+    position: relative;
+
+    .theme-input-icon {
+      top: 7px;
+      left: 8px;
+      color: $col_neutral_gray_10;
+      font-size: 16px;
+    }
+
+    input {
+      height: 32px;
+      width: 100%;
+      border-radius: 4px;
+    }
+
+    .ai-symbols-search-clear {
+      position: absolute;
+      top: 25%;
+      right: 8px;
+      color: $col_neutral_gray_10;
+      font-size: 16px;
+
+      &:hover {
+        color: $col_neutral_gray_10;
+      }
+    }
+  }
+}
+
 .ai-symbols-library-container {
   display: grid;
   grid-template-columns: 480px 1fr;
@@ -13,14 +47,21 @@
 }
 
 .ai-symbols-library-left-panel {
-  padding: $spacing-04;
+  display: flex;
+  flex-direction: column;
   border-right: 1px solid $col_neutral_gray_2;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
+  overflow: hidden;
 
-  &::-webkit-scrollbar {
-    width: 0;
+  .ai-symbols-library {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    padding: 0 $spacing-04 $spacing-04;
+
+    &::-webkit-scrollbar {
+      width: 0;
+    }
   }
 }
 
@@ -254,6 +295,7 @@
 }
 
 .editing-panel-symbol-card {
+  position: relative;
   border: 1px solid $col_neutral_gray_2;
   border-radius: 4px;
   background: $col_neutral_white;
@@ -268,7 +310,30 @@
     background-color 0.15s ease,
     border-color 0.15s ease;
 
-  &.is-modified {
+  .delete-symbol-btn {
+    position: absolute;
+    top: $spacing-02;
+    right: $spacing-02;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    background: transparent;
+    color: $col_trimble_brand_neutral_gray;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  &:hover {
+    .delete-symbol-btn:not(:disabled) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &.is-deleted {
     border-color: $col-yellow-dark;
     background: rgba(156, 156, 156, 0.1);
 

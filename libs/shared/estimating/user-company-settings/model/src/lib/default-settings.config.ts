@@ -3,6 +3,9 @@ import { UserCompanySettings } from './user-company-settings.model';
 import { KeyboardShortcutTriggerOption, KEY_BINDING_ACTION } from './keyboard-shortcuts.model';
 import { PerformanceSettings } from './performance-settings.model';
 
+const INITIAL_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
+const REVISED_DRAWING_DEFAULT_OVERLAY_COLOR = '#012394';
+
 export const defaultPerformanceData: PerformanceSettings = {
   performanceLevel: 'Default',
   useCaching: false,
@@ -32,6 +35,10 @@ export const defaultData: UserCompanySettings = {
   },
   performanceSettings: defaultPerformanceData,
   keyboardShortcuts: null,
+  overlaySettings: {
+    initialDrawingColor: INITIAL_DRAWING_DEFAULT_OVERLAY_COLOR,
+    revisedDrawingColor: REVISED_DRAWING_DEFAULT_OVERLAY_COLOR,
+  }
 };
 
 export const defaultKeyboardShortcuts = {

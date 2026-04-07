@@ -11,8 +11,10 @@ describe('CostAllocationWbsGridConfig', () => {
   let mockTranslocoService: Partial<TranslocoService>;
   let onCreateNewTag: jest.Mock;
   let onClearClick: jest.Mock;
+  let onFillBalanceClick: jest.Mock;
   let onSelectionChanged: jest.Mock;
   let selectedItemKeys: any;
+  let isFillBalanceDisabled: any;
   let selectedCostAllocations: WritableSignal<CostAllocation[]>;
   let summaryDisplayFns: { percentageText: () => string; costText: () => string };
 
@@ -23,6 +25,9 @@ describe('CostAllocationWbsGridConfig', () => {
     'closeoutFeature.wbsCostAllocation.clear': 'Clear',
     'closeoutFeature.wbsCostAllocation.clearValuesTooltip': 'Clear Values',
     'closeoutFeature.wbsCostAllocation.clearValuesTooltipDisabled': 'No Values',
+    'closeoutFeature.wbsCostAllocation.fillBalance': 'Fill Balance',
+    'closeoutFeature.wbsCostAllocation.fillBalanceTooltipEnabled': 'Allocate remaining cost evenly to selected breakdowns',
+    'closeoutFeature.wbsCostAllocation.fillBalanceTooltipDisabled': 'Select rows to allocate remaining cost evenly',
   };
 
   beforeEach(() => {
@@ -39,8 +44,10 @@ describe('CostAllocationWbsGridConfig', () => {
 
     onCreateNewTag = jest.fn();
     onClearClick = jest.fn();
+    onFillBalanceClick = jest.fn();
     onSelectionChanged = jest.fn();
     selectedItemKeys = signal<string[]>([]);
+    isFillBalanceDisabled = signal(true);
     selectedCostAllocations = signal<CostAllocation[]>([]);
     summaryDisplayFns = {
       percentageText: jest.fn(() => '12.500%'),
@@ -63,16 +70,22 @@ describe('CostAllocationWbsGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-    it('should return defined grid options', () => {
-      const options = service.getGridOptions(
+    let options: any;
+
+    beforeEach(() => {
+      options = service.getGridOptions(
         [],
         onCreateNewTag,
         onClearClick,
+        onFillBalanceClick,
         onSelectionChanged,
         selectedItemKeys,
-        selectedCostAllocations
+        selectedCostAllocations,
+        isFillBalanceDisabled
       );
+    });
 
+    it('should return defined grid options', () => {
       expect(options).toBeDefined();
     });
 
@@ -88,109 +101,48 @@ describe('CostAllocationWbsGridConfig', () => {
         },
       ];
 
-      const options = service.getGridOptions(
+      const customOptions = service.getGridOptions(
         dataSource,
         onCreateNewTag,
         onClearClick,
+        onFillBalanceClick,
         onSelectionChanged,
         selectedItemKeys,
-        selectedCostAllocations
+        selectedCostAllocations,
+        isFillBalanceDisabled
       );
 
-      expect(options.dataSource).toBe(dataSource);
+      expect(customOptions.dataSource).toBe(dataSource);
     });
 
     it('should set keyExpr to tagId', () => {
-      const options = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
-      );
-
       expect(options.keyExpr).toBe('tagId');
     });
 
     it('should set height to 100%', () => {
-      const options = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
-      );
-
       expect(options.height).toBe('100%');
     });
 
     it('should use columns from CostAllocationWbsGridColumnDefinition', () => {
-      const options = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
-      );
-
       expect(mockColumnDefinition.getColumns).toHaveBeenCalledWith(selectedCostAllocations);
       expect(options.columns).toBeDefined();
       expect(options.columns.length).toBe(2);
     });
 
     it('should disable column auto width', () => {
-      const options = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
-      );
-
       expect(options.columnAutoWidth).toBe(false);
     });
 
     it('should disallow column resizing', () => {
-      const options = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
-      );
-
       expect(options.allowColumnResizing).toBe(false);
     });
 
     it('should disallow column reordering', () => {
-      const options = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
-      );
-
       expect(options.allowColumnReordering).toBe(false);
     });
 
     describe('editing', () => {
       it('should enable cell editing', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.editing).toBeDefined();
         expect(options.editing.allowUpdating).toBe(true);
         expect(options.editing.mode).toBe('cell');
@@ -199,57 +151,21 @@ describe('CostAllocationWbsGridConfig', () => {
 
     describe('selection', () => {
       it('should use multiple selection mode', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.selection).toBeDefined();
         expect(options.selection.mode).toBe('multiple');
       });
 
       it('should always show checkboxes', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.selection.showCheckBoxesMode).toBe('always');
       });
 
       it('should use page selectAllMode', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.selection.selectAllMode).toBe('page');
       });
     });
 
     describe('sorting', () => {
       it('should disable sorting', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.sorting).toBeDefined();
         expect(options.sorting.mode).toBe('none');
       });
@@ -257,15 +173,6 @@ describe('CostAllocationWbsGridConfig', () => {
 
     describe('filterRow', () => {
       it('should hide the filter row', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.filterRow).toBeDefined();
         expect(options.filterRow.visible).toBe(false);
       });
@@ -273,84 +180,30 @@ describe('CostAllocationWbsGridConfig', () => {
 
     describe('scrolling', () => {
       it('should use standard scrolling mode', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.scrolling).toBeDefined();
         expect(options.scrolling.mode).toBe('standard');
       });
 
       it('should always show scrollbar', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.scrolling.showScrollbar).toBe('always');
       });
     });
 
     describe('noDataInfoGraphic', () => {
       it('should be defined', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.noDataInfoGraphic).toBeDefined();
       });
 
       it('should have empty imageSrc', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.noDataInfoGraphic.imageSrc).toBe('');
       });
 
       it('should translate the title', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.noDataInfoGraphic.title).toBe('No Breakdowns');
         expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.wbsCostAllocation.noBreakdowns');
       });
 
       it('should translate the message', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.noDataInfoGraphic.message).toBe('No breakdowns have been added.');
         expect(mockTranslocoService.translate).toHaveBeenCalledWith(
           'closeoutFeature.wbsCostAllocation.noBreakdownsMessage'
@@ -358,15 +211,6 @@ describe('CostAllocationWbsGridConfig', () => {
       });
 
       it('should translate the button text', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.noDataInfoGraphic.buttonText).toBe('New Breakdown Tag');
         expect(mockTranslocoService.translate).toHaveBeenCalledWith(
           'closeoutFeature.wbsCostAllocation.newBreakdownTag'
@@ -374,76 +218,32 @@ describe('CostAllocationWbsGridConfig', () => {
       });
 
       it('should set showOnlyOnInitialLoad to false', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
       });
 
       it('should wire buttonAction to the provided onCreateNewTag callback', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(typeof options.noDataInfoGraphic.buttonAction).toBe('function');
         options.noDataInfoGraphic.buttonAction!();
         expect(onCreateNewTag).toHaveBeenCalledTimes(1);
       });
 
       it('should use the exact callback reference passed in', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.noDataInfoGraphic.buttonAction).toBe(onCreateNewTag);
       });
     });
 
     it('should accept an empty data source', () => {
-      const options = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
-      );
-
       expect(options.dataSource).toEqual([]);
     });
 
     it('should return independent options objects for separate calls', () => {
       const first = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
+        [], onCreateNewTag, onClearClick, onFillBalanceClick, onSelectionChanged,
+        selectedItemKeys, selectedCostAllocations, isFillBalanceDisabled
       );
       const second = service.getGridOptions(
-        [],
-        onCreateNewTag,
-        onClearClick,
-        onSelectionChanged,
-        selectedItemKeys,
-        selectedCostAllocations
+        [], onCreateNewTag, onClearClick, onFillBalanceClick, onSelectionChanged,
+        selectedItemKeys, selectedCostAllocations, isFillBalanceDisabled
       );
 
       expect(first).not.toBe(second);
@@ -451,47 +251,31 @@ describe('CostAllocationWbsGridConfig', () => {
 
     describe('onRowUpdating', () => {
       it('should not set onRowUpdating when the callback is not provided', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.onRowUpdating).toBeUndefined();
       });
 
       it('should set onRowUpdating when a callback is provided', () => {
         const onRowUpdating = jest.fn();
-        const options = service.getGridOptions(
+        const customOptions = service.getGridOptions(
           [],
           onCreateNewTag,
           onClearClick,
+          onFillBalanceClick,
           onSelectionChanged,
           selectedItemKeys,
           selectedCostAllocations,
+          isFillBalanceDisabled,
           undefined,
           undefined,
           onRowUpdating
         );
 
-        expect(options.onRowUpdating).toBe(onRowUpdating);
+        expect(customOptions.onRowUpdating).toBe(onRowUpdating);
       });
     });
 
     describe('summary', () => {
       it('should configure default summary text when display functions are not provided', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(options.summary).toBeDefined();
         expect(options.summary.totalItems).toHaveLength(3);
 
@@ -501,40 +285,33 @@ describe('CostAllocationWbsGridConfig', () => {
       });
 
       it('should use provided summary display functions', () => {
-        const options = service.getGridOptions(
+        const customOptions = service.getGridOptions(
           [],
           onCreateNewTag,
           onClearClick,
+          onFillBalanceClick,
           onSelectionChanged,
           selectedItemKeys,
           selectedCostAllocations,
+          isFillBalanceDisabled,
           undefined,
           summaryDisplayFns
         );
 
-        const [, percentageItem, costItem] = options.summary.totalItems as any[];
+        const [, percentageItem, costItem] = customOptions.summary.totalItems as any[];
         expect(percentageItem.customizeText()).toBe('12.500%');
         expect(costItem.customizeText()).toBe('$125.00');
       });
     });
 
     describe('toolbarOptions', () => {
-      it('should configure toolbarOptions with a clear button that reacts to selection', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
+      it('should configure toolbarOptions with a clear button at items[1] that reacts to selection', () => {
         expect(options.toolbarOptions).toBeDefined();
         expect(options.toolbarOptions.visible).toBe(true);
         expect(options.toolbarOptions.showColumnGrouping).toBe(false);
 
         const items = options.toolbarOptions.items ?? [];
-        expect(items.length).toBeGreaterThan(0);
+        expect(items.length).toBeGreaterThanOrEqual(2);
 
         const btn = items.find(
           (item: any) => item?.templateCssClass === 'theme-btn-text-primary btn-clear-selection'
@@ -561,31 +338,43 @@ describe('CostAllocationWbsGridConfig', () => {
         btn.itemClicked();
         expect(onClearClick).toHaveBeenCalledTimes(1);
       });
+
+      it('should configure toolbarOptions with a fill balance button that reacts to isFillBalanceDisabled', () => {
+        const items = options.toolbarOptions.items ?? [];
+        expect(items.length).toBeGreaterThanOrEqual(2);
+
+        const btn = items.find(
+          (item: any) => item?.templateCssClass === 'theme-button-primary-outline-small btn-fill-balance'
+        ) as any;
+        expect(btn).toBeDefined();
+        expect(btn.text).toBe('Fill Balance');
+        expect(typeof btn.itemClicked).toBe('function');
+
+        // Initially disabled because isFillBalanceDisabled is true
+        expect(typeof btn.isDisabled).toBe('function');
+        expect(btn.isDisabled()).toBe(true);
+
+        // Tooltip reflects disabled translation
+        expect(typeof btn.tooltip).toBe('function');
+        expect(btn.tooltip()).toBe('Select rows to allocate remaining cost evenly');
+
+        // Update the signal to enabled state
+        isFillBalanceDisabled.set(false);
+        expect(btn.isDisabled()).toBe(false);
+        expect(btn.tooltip()).toBe('Allocate remaining cost evenly to selected breakdowns');
+
+        // Trigger click
+        btn.itemClicked();
+        expect(onFillBalanceClick).toHaveBeenCalledTimes(1);
+      });
     });
 
     describe('onEditorPreparing', () => {
       it('should define onEditorPreparing on the grid options', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
-
         expect(typeof options.onEditorPreparing).toBe('function');
       });
 
       it('should not modify editorOptions when parentType is not dataRow', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
         const originalOnInitialized = jest.fn();
         const event = {
           parentType: 'headerRow',
@@ -599,14 +388,6 @@ describe('CostAllocationWbsGridConfig', () => {
       });
 
       it('should not modify editorOptions when dataField is unrelated', () => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
         const originalOnInitialized = jest.fn();
         const event = {
           parentType: 'dataRow',
@@ -620,14 +401,6 @@ describe('CostAllocationWbsGridConfig', () => {
       });
 
       it.each(['allocatedPercentage', 'allocatedCost'])('should replace onInitialized for %s field', (dataField) => {
-        const options = service.getGridOptions(
-          [],
-          onCreateNewTag,
-          onClearClick,
-          onSelectionChanged,
-          selectedItemKeys,
-          selectedCostAllocations
-        );
         const originalOnInitialized = jest.fn();
         const event = {
           parentType: 'dataRow',
@@ -644,14 +417,6 @@ describe('CostAllocationWbsGridConfig', () => {
       it.each(['allocatedPercentage', 'allocatedCost'])(
         'should still call the original onInitialized for %s when one was set',
         (dataField) => {
-          const options = service.getGridOptions(
-            [],
-            onCreateNewTag,
-            onClearClick,
-            onSelectionChanged,
-            selectedItemKeys,
-            selectedCostAllocations
-          );
           const originalOnInitialized = jest.fn();
           const event = {
             parentType: 'dataRow',
@@ -676,14 +441,6 @@ describe('CostAllocationWbsGridConfig', () => {
       it.each(['allocatedPercentage', 'allocatedCost'])(
         'should select the input element when editor initialises for %s',
         (dataField) => {
-          const options = service.getGridOptions(
-            [],
-            onCreateNewTag,
-            onClearClick,
-            onSelectionChanged,
-            selectedItemKeys,
-            selectedCostAllocations
-          );
           const event: any = {
             parentType: 'dataRow',
             dataField,
@@ -711,14 +468,6 @@ describe('CostAllocationWbsGridConfig', () => {
       it.each(['allocatedPercentage', 'allocatedCost'])(
         'should not throw when the component is null for %s',
         (dataField) => {
-          const options = service.getGridOptions(
-            [],
-            onCreateNewTag,
-            onClearClick,
-            onSelectionChanged,
-            selectedItemKeys,
-            selectedCostAllocations
-          );
           const event: any = {
             parentType: 'dataRow',
             dataField,
@@ -739,14 +488,6 @@ describe('CostAllocationWbsGridConfig', () => {
       it.each(['allocatedPercentage', 'allocatedCost'])(
         'should not throw when the input element is not found for %s',
         (dataField) => {
-          const options = service.getGridOptions(
-            [],
-            onCreateNewTag,
-            onClearClick,
-            onSelectionChanged,
-            selectedItemKeys,
-            selectedCostAllocations
-          );
           const event: any = {
             parentType: 'dataRow',
             dataField,

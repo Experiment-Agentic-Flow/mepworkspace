@@ -3,13 +3,14 @@ import { Router } from '@angular/router';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of, zip } from 'rxjs';
-import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, tap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
@@ -19,7 +20,9 @@ import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotati
 @Injectable()
 export class EstimateTakeoffEffects {
   constructor(
-    private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
+    private actions$: Actions<
+      EstimateTakeoffActions.EstimateTakeoffActionsUnion | ReturnType<typeof CoreTakeoffAction.takeoffEditSuccess>
+    >,
     private estimateItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -281,6 +284,25 @@ export class EstimateTakeoffEffects {
           ];
           this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
           return EMPTY;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  syncAnnotationDescriptionOnAssemblyEditSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CoreTakeoffAction.takeoffEditSuccess),
+        filter((action) => !!action.id && !!action.description.trim()),
+        tap((action) => {
+          const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+            {
+              takeoffIds: [action.id],
+              description: action.description,
+            },
+          ];
+
+          this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
         })
       ),
     { dispatch: false }

@@ -355,6 +355,7 @@ describe(ManageModelsComponent.name, () => {
             blob: new Blob(['hello world'], { type: 'text/plain' }),
             fileName: 'file_name.rvt',
             connectFileId: 'connect_file_id',
+            versionId: 'version_id',
           }),
         ],
         selectedEstimateId: 'estimate_id',
@@ -373,9 +374,9 @@ describe(ManageModelsComponent.name, () => {
       expect(modelsFacade.addModel).toHaveBeenCalledWith(
         expect.objectContaining({
           connectFileId: 'connect_file_id',
+          versionId: 'version_id',
           name: 'file_name.rvt',
           estimateId: 'estimate_id',
-          projectId: 'project_id',
           customerId: 'customer_id',
           groupingDefinition: [],
           selectedItemTypes: ['wall'],
