@@ -17,10 +17,7 @@ export class TargetFieldsService {
   }
 
   getSuggestedTargetFields(): Observable<SuggestedTargetField[]> {
-    //mocked until the API is ready, currently returns the same target fields as getTargetFields
-    return of([
-      { name: 'ProductName', confidence: 0.95 },
-      { name: 'Manufacturer', confidence: 0.87 },
-    ]);
+    //mocked until the API is ready
+    return of([]);
   }
 }

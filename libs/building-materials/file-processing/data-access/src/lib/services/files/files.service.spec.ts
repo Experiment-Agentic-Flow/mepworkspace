@@ -1,11 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  FileJob,
-  FileMetadata,
-  FileUploadResponse,
-} from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, FileMetadata, FileUploadResponse } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 
 import { FilesService } from './files.service';
@@ -114,6 +110,19 @@ describe('FilesService', () => {
       req.flush(mockFile);
 
       expect(result).toEqual(mockFile);
+    });
+  });
+
+  describe('getFileMapping', () => {
+    it('should return the mocked FileMappingResponse without making an HTTP call', () => {
+      const fileId = 'file-123';
+      let result: any;
+
+      service.getFileMapping(fileId).subscribe((res) => (result = res));
+
+      expect(result).toBeDefined();
+      expect(result.fieldId).toBe('sampleFieldId');
+      expect(result.fieldMappings).toHaveLength(3);
     });
   });
 });

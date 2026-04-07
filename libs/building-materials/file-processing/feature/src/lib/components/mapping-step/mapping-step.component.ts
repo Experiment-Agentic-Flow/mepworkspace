@@ -63,7 +63,7 @@ export class MappingStepComponent implements OnInit {
     return rowData.targetFields?.length > 0 ? MappingStepStatus.Mapped : MappingStepStatus.Unmapped;
   };
 
-  getConfidenceTier(confidence: number): string {
+  getConfidenceClass(confidence: number): string {
     if (confidence >= 0.75) {
       return 'high';
     }

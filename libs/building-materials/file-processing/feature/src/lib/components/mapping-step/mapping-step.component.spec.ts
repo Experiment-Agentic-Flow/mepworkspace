@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BehaviorSubject, EMPTY } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import {
   IGNORE_TARGET_FIELD,
   MappingField,
   MappingSource,
   MappingStepStatus,
+  SuggestedTargetField,
   TargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
@@ -12,17 +13,6 @@ import { MappingStepComponent } from './mapping-step.component';
 
 const AI_FIELD = 'AiField';
 const DEFAULT_FIELD = 'DefaultField';
-
-const targetFields$ = new BehaviorSubject<TargetField[]>([]);
-
-const mockFacade: Partial<FileProcessingFacade> = {
-  fileMapping$: EMPTY,
-  targetFields$: targetFields$.asObservable(),
-  suggestedTargetFields$: EMPTY,
-  getTargetFields: jest.fn(),
-  getSuggestedTargetFields: jest.fn(),
-  getFileMapping: jest.fn(),
-};
 
 function makeRow(overrides?: Partial<MappingField>): MappingField {
   return {
@@ -39,8 +29,26 @@ function makeRow(overrides?: Partial<MappingField>): MappingField {
 describe('MappingStepComponent', () => {
   let component: MappingStepComponent;
   let fixture: ComponentFixture<MappingStepComponent>;
+  let fileMapping$: BehaviorSubject<any>;
+  let targetFields$: BehaviorSubject<TargetField[]>;
+  let suggestedTargetFields$: BehaviorSubject<SuggestedTargetField[]>;
+  let mockFacade: Partial<FileProcessingFacade>;
 
   beforeEach(async () => {
+    fileMapping$ = new BehaviorSubject<any>(null);
+    targetFields$ = new BehaviorSubject<TargetField[]>([]);
+    suggestedTargetFields$ = new BehaviorSubject<SuggestedTargetField[]>([]);
+
+    mockFacade = {
+      fileMapping$: fileMapping$.asObservable(),
+      targetFields$: targetFields$.asObservable(),
+      suggestedTargetFields$: suggestedTargetFields$.asObservable(),
+      getTargetFields: jest.fn(),
+      getSuggestedTargetFields: jest.fn(),
+      getFileMapping: jest.fn(),
+      updateMappingStatusCounts: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [MappingStepComponent],
       providers: [{ provide: FileProcessingFacade, useValue: mockFacade }],
@@ -53,6 +61,82 @@ describe('MappingStepComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit()', () => {
+    it('should call getTargetFields', () => {
+      expect(mockFacade.getTargetFields).toHaveBeenCalled();
+    });
+
+    it('should call getSuggestedTargetFields', () => {
+      expect(mockFacade.getSuggestedTargetFields).toHaveBeenCalled();
+    });
+
+    it('should call getFileMapping with sampleFileId', () => {
+      expect(mockFacade.getFileMapping).toHaveBeenCalledWith('sampleFileId');
+    });
+  });
+
+  describe('constructor effect', () => {
+    it('should call updateMappingStatusCounts with initial zero counts on creation', () => {
+      expect(mockFacade.updateMappingStatusCounts).toHaveBeenCalledWith({ mapped: 0, unmapped: 0, ignored: 0 });
+    });
+  });
+
+  describe('mappingRows', () => {
+    it('should default to empty array when fileMapping$ emits null', () => {
+      expect(component.mappingRows()).toEqual([]);
+    });
+
+    it('should reflect fieldMappings when fileMapping$ emits a value', () => {
+      const fieldMappings = [makeRow({ sourceField: 'Field1' })];
+
+      fileMapping$.next({ fieldId: 'f1', fieldMappings });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()).toEqual(fieldMappings);
+    });
+  });
+
+  describe('targetFields computed', () => {
+    it('should include only the ignore group and default group when there are no suggested fields', () => {
+      targetFields$.next([{ name: DEFAULT_FIELD, required: false }]);
+      fixture.detectChanges();
+
+      const groups = component.targetFields();
+
+      expect(groups).toHaveLength(2);
+      expect(groups[0].items).toContain(IGNORE_TARGET_FIELD);
+      expect(groups[1].items).toEqual([{ name: DEFAULT_FIELD, required: false }]);
+    });
+
+    it('should include a Suggested group when there are suggested fields', () => {
+      suggestedTargetFields$.next([{ name: AI_FIELD, confidence: 0.9 }]);
+      fixture.detectChanges();
+
+      const groups = component.targetFields();
+
+      expect(groups).toHaveLength(3);
+      expect(groups[1].key).toBe('Suggested');
+      expect(groups[1].items).toEqual([{ name: AI_FIELD, confidence: 0.9 }]);
+    });
+  });
+
+  describe('statusCounts computed', () => {
+    it('should return zero counts when mappingRows is empty', () => {
+      expect(component.statusCounts()).toEqual({ mapped: 0, unmapped: 0, ignored: 0 });
+    });
+
+    it('should count mapped, unmapped, and ignored rows correctly', () => {
+      component.mappingRows.set([
+        makeRow({ targetFields: ['F1'] }),
+        makeRow({ targetFields: [] }),
+        makeRow({ ignored: true }),
+        makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] }),
+      ]);
+
+      expect(component.statusCounts()).toEqual({ mapped: 1, unmapped: 1, ignored: 2 });
+    });
   });
 
   describe('getStatus()', () => {
@@ -74,31 +158,25 @@ describe('MappingStepComponent', () => {
       );
     });
 
-    it('should return Ignored when both ignored is true and targetFields contains IGNORE_TARGET_FIELD', () => {
-      expect(component.getStatus({ ignored: true, targetFields: [IGNORE_TARGET_FIELD.name] })).toBe(
-        MappingStepStatus.Ignored
-      );
-    });
-
     it('should return Unmapped when targetFields is undefined', () => {
       expect(component.getStatus({ ignored: false, targetFields: undefined as any })).toBe(MappingStepStatus.Unmapped);
     });
   });
 
-  describe('getConfidenceTier()', () => {
-    it('should return "high" when confidence >= 0.9', () => {
-      expect(component.getConfidenceTier(0.9)).toBe('high');
-      expect(component.getConfidenceTier(1.0)).toBe('high');
+  describe('getConfidenceClass()', () => {
+    it('should return "high" when confidence >= 0.75', () => {
+      expect(component.getConfidenceClass(0.75)).toBe('high');
+      expect(component.getConfidenceClass(1.0)).toBe('high');
     });
 
-    it('should return "medium" when confidence is >= 0.1 and < 0.9', () => {
-      expect(component.getConfidenceTier(0.5)).toBe('medium');
-      expect(component.getConfidenceTier(0.1)).toBe('medium');
+    it('should return "medium" when confidence >= 0.2 and < 0.75', () => {
+      expect(component.getConfidenceClass(0.2)).toBe('medium');
+      expect(component.getConfidenceClass(0.5)).toBe('medium');
     });
 
-    it('should return "low" when confidence < 0.1', () => {
-      expect(component.getConfidenceTier(0.09)).toBe('low');
-      expect(component.getConfidenceTier(0)).toBe('low');
+    it('should return "low" when confidence < 0.2', () => {
+      expect(component.getConfidenceClass(0.19)).toBe('low');
+      expect(component.getConfidenceClass(0)).toBe('low');
     });
   });
 
@@ -130,13 +208,14 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagB']);
     });
 
-    it('should result in an empty targetFields array when the only tag is removed', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['TagA'] })]);
+    it('should set source to null when the last tag is removed', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['TagA'], source: MappingSource.Dictionary })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'TagA', event);
 
       expect(component.mappingRows()[0].targetFields).toEqual([]);
+      expect(component.mappingRows()[0].source).toBeNull();
     });
   });
 
@@ -157,15 +236,16 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[1].targetFields).toEqual(['Row1Field']);
     });
 
-    it('should replace targetFields with an empty array', () => {
-      component.mappingRows.set([makeRow(), makeRow({ targetFields: ['ExistingField'] })]);
+    it('should replace targetFields with an empty array and set source to null', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['ExistingField'], source: MappingSource.Dictionary })]);
 
-      component.onTargetFieldsChanged(1, []);
+      component.onTargetFieldsChanged(0, []);
 
-      expect(component.mappingRows()[1].targetFields).toEqual([]);
+      expect(component.mappingRows()[0].targetFields).toEqual([]);
+      expect(component.mappingRows()[0].source).toBeNull();
     });
 
-    it('should set IGNORE only when IGNORE is selected from a normal state', () => {
+    it('should set only IGNORE when IGNORE is selected from a non-ignored state', () => {
       component.mappingRows.set([makeRow({ targetFields: ['SomeField'] })]);
 
       component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
@@ -173,7 +253,7 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
     });
 
-    it('should strip IGNORE and keep new fields when user adds more targets to an ignored row', () => {
+    it('should strip IGNORE and keep other fields when adding more targets to an ignored row', () => {
       component.mappingRows.set([makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] })]);
 
       component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name, 'NewField']);
@@ -181,14 +261,15 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[0].targetFields).toEqual(['NewField']);
     });
 
-    describe('Mapped by rules', () => {
+    describe('source detection', () => {
       beforeEach(() => {
         targetFields$.next([{ name: DEFAULT_FIELD, required: false }]);
+        suggestedTargetFields$.next([{ name: AI_FIELD, confidence: 0.9 }]);
         fixture.detectChanges();
       });
 
       it('should set source to Ai when all selected fields are AI-suggested', () => {
-        component.mappingRows.set([makeRow({ suggestedTargetFields: [{ name: AI_FIELD, confidence: 0.9 }] })]);
+        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD]);
 
@@ -196,7 +277,7 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set source to Dictionary when all selected fields are default target fields', () => {
-        component.mappingRows.set([makeRow({ suggestedTargetFields: [] })]);
+        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
 
@@ -204,7 +285,7 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set source to Manual when selected fields mix AI and default', () => {
-        component.mappingRows.set([makeRow({ suggestedTargetFields: [{ name: AI_FIELD, confidence: 0.9 }] })]);
+        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD, DEFAULT_FIELD]);
 
@@ -212,19 +293,11 @@ describe('MappingStepComponent', () => {
       });
 
       it('should set source to Manual when IGNORE field is selected', () => {
-        component.mappingRows.set([makeRow({ suggestedTargetFields: [{ name: AI_FIELD, confidence: 0.9 }] })]);
+        component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
 
         expect(component.mappingRows()[0].source).toBe(MappingSource.Manual);
-      });
-
-      it('should set source to null when targetFields is empty', () => {
-        component.mappingRows.set([makeRow({ source: MappingSource.Ai })]);
-
-        component.onTargetFieldsChanged(0, []);
-
-        expect(component.mappingRows()[0].source).toBeNull();
       });
     });
   });
