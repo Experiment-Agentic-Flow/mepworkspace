@@ -7,7 +7,7 @@ export interface BidBreakdownView {
   materialCost: number;
   totalLaborHrs: number;
   totalLabor: number;
-  labor: number;
+  laborCost: number;
   laborHrs: number;
   laborFact: number;
   laborFactHrs: number;
