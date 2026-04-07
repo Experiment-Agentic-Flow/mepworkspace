@@ -1,15 +1,15 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
-import { View, ViewGroup } from '@hcworkspace/shared/estimating/grid-views/model';
-import { TranslocoModule, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { View, ViewGroup, VIEW_GROUP_HEADERS } from '@hcworkspace/shared/estimating/grid-views/model';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Signal } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { DxTooltipModule } from 'devextreme-angular';
-import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-view-selector',
@@ -33,26 +33,24 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
   @Input() disabled = false;
 
   constructor(
-    private gridViewsFacade: GridViewsFacade,
-    private translocoService: TranslocoService
+    private gridViewsFacade: GridViewsFacade
   ) {}
 
   ngOnInit(): void {
-    combineLatest([
-      this.gridViewsFacade.views$.pipe(filter((views) => views.length > 0)),
-      this.translocoService.selectTranslate('viewSelector.systemViews', {}, featureScopeName),
-      this.translocoService.selectTranslate('viewSelector.myViews', {}, featureScopeName),
-    ])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([views, systemViewsLabel, myViewsLabel]) => {
+    this.gridViewsFacade.views$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((views) => views.length > 0)
+      )
+      .subscribe((views) => {
         this.viewGroups = [
           {
-            headerName: systemViewsLabel,
+            headerName: VIEW_GROUP_HEADERS.systemViews,
             childItems: views.filter((view) => view.isDefaultView),
             expanded: true,
           },
           {
-            headerName: myViewsLabel,
+            headerName: VIEW_GROUP_HEADERS.myViews,
             childItems: views.filter((view) => !view.isDefaultView).sort((a, b) => a.name.localeCompare(b.name)),
             expanded: true,
           },
