@@ -8,5 +8,4 @@ export abstract class ConnectViewerStateService {
   abstract selectedConnectFileId$: Observable<string>;
   abstract allModels$: Observable<Model3D[]>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedRowItem$: Observable<QuantityTakeoffItem>;
 }

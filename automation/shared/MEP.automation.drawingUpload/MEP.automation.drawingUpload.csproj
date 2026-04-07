@@ -63,5 +63,8 @@
     <None Update="DrawingFiles\SingleTifPage.tif">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="DrawingFiles\TrimbleWestminster.pdf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>

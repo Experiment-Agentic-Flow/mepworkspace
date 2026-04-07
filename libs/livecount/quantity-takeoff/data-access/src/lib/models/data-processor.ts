@@ -2,6 +2,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ConnectFilePsetDefinition,
+  ConnectFileVersion,
   PropertyDetail,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -39,6 +40,7 @@ export interface DataProcessorMessage {
  */
 export interface ModelProcessingConfig {
   connectFileId: string;
+  activeVersionId: string;
   groupingDefinition: Array<keyof ConnectFileItem>; // Fields to group model items by
   selectedItemTypes: string[]; // Item types to include in the model processing
 }
@@ -50,8 +52,7 @@ export type ModelProcessingConfigMap = Record<string, ModelProcessingConfig>;
 
 // Request Payloads
 export interface ProcessConnectFileDataRequest {
-  connectFileIds: string[]; // IDs of connect files to process
-  modelsList: Model3D[]; // Model metadata with grouping configuration
+  modelsList: Model3D[]; // Model metadata with grouping configuration and version info
   estimateId: string; // Current estimate ID for OPFS access
   estimateIndustry: string | undefined; // Industry of the estimate
   isMetricJob: boolean; // Whether the job uses metric units
@@ -138,8 +139,8 @@ export interface ConnectFileDataProcessingRequest {
   isMetricJob: boolean; // Whether the job uses metric units
   estimateId: string; // Estimate ID for the processing request
   estimateIndustry: string | undefined; // Industry of the estimate
-  connectFilesData: Record<string, ConnectFileItem[]>; // Connect files data mapped by connect file ID
-  psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]; // PSet definitions for all connect files
+  connectFilesData: Record<string, ConnectFileItem[]>; // Connect files data mapped by versionId (unique)
+  psetDefinitions: ConnectFilePsetDefinition[]; // PSet definitions keyed by versionId
   changeSetDetails: ChangeSetDetails[]; // Change set details for the estimate
   manualTakeoffData: ConnectFileItem[]; // Manual takeoff data for the estimate
 }

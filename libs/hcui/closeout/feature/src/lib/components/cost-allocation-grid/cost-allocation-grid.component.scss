@@ -12,8 +12,8 @@ mep-grid {
 
 :host ::ng-deep #costAllocationGrid {
   .dx-datagrid-header-panel {
-    border-left: transparent!important;
-    border-right: transparent!important;
+     border-left: none;
+    border-right: none;
   }
 
   .dx-texteditor-input, .dx-menu-item-content {

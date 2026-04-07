@@ -11,7 +11,6 @@ import {
   ReferenceObjectPsetProperties,
   Update3DModelRequest,
   Update3DModelRequestCollection,
-  add3DModelTakeoffItemsInput,
 } from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
@@ -50,9 +49,25 @@ export class ModelsService {
   }
 
   addModel(model3D: AddModelDetails): Observable<Model3D> {
+    const request = {
+      id: model3D.id,
+      status: model3D.status,
+      connectFileId: model3D.connectFileId,
+      versionId: model3D.versionId,
+      estimateId: model3D.estimateId,
+      name: model3D.name,
+      groupProperties: model3D.groupingDefinition,
+      selectedItemTypes: model3D.selectedItemTypes,
+      activeProperties: model3D.activeProperties,
+      thumbnailPath: model3D.thumbnailPath,
+      createdDate: model3D.createdDate,
+      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
+      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
+    };
+
     return this.httpClient.post<Model3D>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
-      this.add3DModelTakeoffItemsInput(model3D)
+      request
     );
   }
 
@@ -79,25 +94,6 @@ export class ModelsService {
       .toPromise();
   }
 
-  private add3DModelTakeoffItemsInput(model3D: AddModelDetails): add3DModelTakeoffItemsInput {
-    let model3DInput: add3DModelTakeoffItemsInput = {
-      id: model3D.id,
-      status: model3D.status,
-      connectFileId: model3D.connectFileId,
-      referenceId: model3D.connectFileId,
-      modelVersionId: model3D.versionId,
-      estimateId: model3D.estimateId,
-      name: model3D.name,
-      groupProperties: model3D.groupingDefinition,
-      selectedItemTypes: model3D.selectedItemTypes,
-      activeProperties: model3D.activeProperties,
-      thumbnailPath: model3D.thumbnailPath,
-      createdDate: model3D.createdDate,
-      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
-      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
-    };
-    return model3DInput;
-  }
 }
 
 export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): PropertyInfo[] {
