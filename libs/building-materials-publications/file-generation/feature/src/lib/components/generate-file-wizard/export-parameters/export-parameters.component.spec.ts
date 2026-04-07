@@ -75,6 +75,12 @@ describe('ExportParametersComponent', () => {
     expect(component.loading()).toBe(false);
   });
 
+  it('should not be loading when only field sets have arrived', () => {
+    fieldSetsSubject.next([mockFieldSet]);
+
+    expect(component.loading()).toBe(false);
+  });
+
   it('should map formats to select options', () => {
     formatsSubject.next([mockFormat]);
 
@@ -87,15 +93,15 @@ describe('ExportParametersComponent', () => {
     expect(component.fieldSetsOptions()).toEqual([{ label: 'FieldSet B', value: '2' }]);
   });
 
-  it('should return empty array from getPublicationTypeOptions when value is null', () => {
-    expect(component.getPublicationTypeOptions()).toEqual([]);
+  it('should return empty array for publicationTypeOptions when value is null', () => {
+    expect(component.publicationTypeOptions()).toEqual([]);
   });
 
-  it('should return publication type option when publicationType is set', () => {
+  it('should return publication type option for publicationTypeOptions when publicationType is set', () => {
     const publicationType = 'ED';
     fixture.componentRef.setInput('value', { publicationType } as ExportParameters);
 
-    expect(component.getPublicationTypeOptions()).toEqual([{ label: publicationType, value: publicationType }]);
+    expect(component.publicationTypeOptions()).toEqual([{ label: publicationType, value: publicationType }]);
   });
 
   it('should emit changed field on inputChanged', () => {

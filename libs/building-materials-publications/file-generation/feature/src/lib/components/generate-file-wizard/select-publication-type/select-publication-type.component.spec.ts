@@ -76,8 +76,24 @@ describe('SelectPublicationTypeComponent', () => {
     expect(component.loading()).toBe(true);
   });
 
-  it('should build label with short name for regular publication type', () => {
-    expect(component.buildRadioButtonLabel(edType)).toBe('ED (Electrical Distributor Price Directory)');
+  it('should set loading to false after publication types are emitted', () => {
+    expect(component.loading()).toBe(true);
+
+    publicationTypesSubject.next([edType, esType]);
+    fixture.detectChanges();
+
+    expect(component.loading()).toBe(false);
+  });
+
+  it('should render a radio button for each publication type', () => {
+    publicationTypesSubject.next([edType, esType]);
+    fixture.detectChanges();
+
+    const radioButtons = fixture.nativeElement.querySelectorAll('modus-wc-radio');
+
+    expect(radioButtons.length).toBe(2);
+    expect((radioButtons[0] as any).label).toBe('ED (Electrical Distributor Price Directory)');
+    expect((radioButtons[1] as any).label).toBe('ES (Electrical Supplies Price Directory)');
   });
 
   it('should emit selected publication type', () => {

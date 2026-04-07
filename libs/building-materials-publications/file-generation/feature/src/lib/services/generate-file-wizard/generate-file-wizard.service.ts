@@ -136,8 +136,6 @@ export class GenerateFileWizardService {
   }
 
   private resetStepModel(stepIndex: number): void {
-    // no need to reset exportParameters when navigating back from it,
-    // as the user might adjust only types or manufacturer without losing export parameters
     if (this.wizardStepsKeys[stepIndex] === 'exportParameters') {
       return;
     }
