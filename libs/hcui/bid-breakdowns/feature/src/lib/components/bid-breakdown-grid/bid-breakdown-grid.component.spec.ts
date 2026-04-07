@@ -1,4 +1,4 @@
-﻿import { signal, TemplateRef } from '@angular/core';
+import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BidBreakdown, BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
@@ -82,8 +82,20 @@ describe('BidBreakdownGridComponent', () => {
   let appSettingsGroupExists$: Subject<boolean>;
 
   const mockBidBreakdownData: BidBreakdown[] = [
-    { description: 'Test Item 1', id: 'bd-1', materialCost: 100 },
-    { description: 'Test Item 2', id: 'bd-2', materialCost: 200 },
+    {
+      description: 'Test Item 1',
+      id: 'bd-1',
+      materialCost: 100,
+      laborCost: 50,
+      laborHrs: 2.5,
+    },
+    {
+      description: 'Test Item 2',
+      id: 'bd-2',
+      materialCost: 200,
+      laborCost: 75,
+      laborHrs: 3.75,
+    },
   ];
 
   const createMockGrid = () => {
@@ -201,6 +213,7 @@ describe('BidBreakdownGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  
   describe('ngOnInit', () => {
     it('should initialize grid options and set dataSource from mapped bid breakdowns', () => {
       expect(component.gridOptions).toBeDefined();
@@ -213,8 +226,8 @@ describe('BidBreakdownGridComponent', () => {
       const configCall = mockGridConfig.getGridOptions.mock.calls[0];
       expect(configCall).toHaveLength(6);
 
-      const loadResult = await configCall[4]();
-      configCall[5]({ id: 'grid-state' });
+      const loadResult = await (configCall[4] as () => Promise<unknown>)();
+      (configCall[5] as (state: unknown) => void)({ id: 'grid-state' });
 
       expect(loadResult).toBeNull();
       expect(mockGridViewsApi.loadSelectedViewGridConfig).toHaveBeenCalled();
@@ -278,8 +291,8 @@ describe('BidBreakdownGridComponent', () => {
 
     it('should translate empty description to noSystem key', () => {
       const emptyDescData: BidBreakdown[] = [
-        { description: '', id: 'bd-1', materialCost: 10 },
-        { description: undefined, id: 'bd-2', materialCost: 20 },
+        { description: '', id: 'bd-1', materialCost: 10, laborCost: 5, laborHrs: 1 },
+        { description: undefined as unknown as string, id: 'bd-2', materialCost: 20, laborCost: 10, laborHrs: 2 },
       ];
       fixture.componentRef.setInput('bidBreakdowns', emptyDescData);
       component.ngOnInit();
@@ -300,7 +313,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should pass noDataMessageTemplate to grid noDataInfoGraphic', () => {
-      expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(
+      expect(component.gridOptions.noDataInfoGraphic!.messageTemplate).toBe(
         component.noDataMessageTemplate
       );
     });
