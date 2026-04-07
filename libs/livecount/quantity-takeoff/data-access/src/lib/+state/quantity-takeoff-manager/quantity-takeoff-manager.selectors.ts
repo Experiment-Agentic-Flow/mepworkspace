@@ -7,11 +7,6 @@ export const getQuantityTakeoffManagerState = createFeatureSelector<QuantityTake
   QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY
 );
 
-export const getSelectedRowItem = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.selectedRowTakeoffItem
-);
-
 export const getIsTakeoffItemDeleted = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
@@ -22,9 +17,9 @@ export const getCurrentGridState = createSelector(
   (state: QuantityTakeoffManagerState) => state.currentGridState
 );
 
-export const getObjects3DToHighlight = createSelector(
+export const getObjects3DIdentifiers = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.objects3DToBeHighlighted
+  (state: QuantityTakeoffManagerState) => state.objects3DIdentifiers
 );
 
 export const getPropertyCellDataToReset = createSelector(
@@ -64,4 +59,9 @@ export const getIsElementResetting = createSelector(
 export const getIsQuantityTakeoffLoading = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isQuantityTakeoffLoading
+);
+
+export const getSelectedRows = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.selectedRows
 );

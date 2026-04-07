@@ -7,6 +7,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using OpenQA.Selenium.Interactions;
+using OpenQA.Selenium.Support.UI;
+using System;
+using System.Text.RegularExpressions;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -58,7 +61,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byNonActivatedStatusComboBox = By.CssSelector("td:nth-child(9) .dx-selectbox-container .dx-texteditor-input");
     private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
     private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
-    private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
+    private By _byRunAutomatedTakeoffButton = By.CssSelector(".buttons-section [data-product-id='runAiProcessesButton']");
     private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
@@ -154,7 +157,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
 
-    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.Click(_byRunAutomatedTakeoffButton);
+    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.ClickWithOffset(_byRunAutomatedTakeoffButton, 0, 15);
 
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
 
@@ -383,5 +386,30 @@ namespace MEP.automation.drawingUpload.Pages
       // If it does not contain both, just wrap the text in the other type of quote to avoid concat.
       return text.Contains('\'') ? $"\"{text}\"" : $"'{text}'";
     }
+
+    public void WaitForDrawingRowsToReachCount(int expectedCount)
+    {
+      var wait = new WebDriverWait(WebDriver, TimeSpan.FromSeconds(300));
+      wait.PollingInterval = TimeSpan.FromMilliseconds(500);
+      wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+
+      wait.Until(driver =>
+      {
+        var totalEl = driver.FindElement(By.CssSelector("#total-drawings div"));
+
+        var text = totalEl.Text; // e.g. "15 Drawings"
+        if (string.IsNullOrEmpty(text)) return false;
+
+        var match = Regex.Match(text, @"(\d+) Drawings");
+        if (!match.Success) return false;
+
+        var actualCount = int.Parse(match.Groups[1].Value);
+        return actualCount >= expectedCount;
+      });
+    }
+
+    public void IsVisibleRunAutomatedTakeoffButton() => WaitHelper.WaitUntilElementIsClickable(_byRunAutomatedTakeoffButton);
+    public void IsInvisibleRunAutomatedTakeoffButton() => WaitHelper.WaitUntilElementIsInvisible(_byRunAutomatedTakeoffButton);
+
   }
 }
