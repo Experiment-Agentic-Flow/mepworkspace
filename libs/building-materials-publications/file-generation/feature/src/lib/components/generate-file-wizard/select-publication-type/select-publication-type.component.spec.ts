@@ -28,12 +28,6 @@ describe('SelectPublicationTypeComponent', () => {
     name: 'Electrical Supplies Price Directory',
   };
 
-  const customPublicationType: PublicationType = {
-    publicationKey: null,
-    shortName: 'EDES',
-    name: 'ED + ES',
-  };
-
   beforeEach(async () => {
     publicationTypesSubject = new Subject<PublicationType[]>();
     fileGenerationFacadeMock = {
@@ -69,12 +63,6 @@ describe('SelectPublicationTypeComponent', () => {
     expect(fileGenerationFacadeMock.getPublicationTypes).toHaveBeenCalled();
   });
 
-  it('should add custom publication type (ED + ES) option when facade emits publication types', () => {
-    publicationTypesSubject.next([edType, esType]);
-
-    expect(component.publicationTypes()).toEqual([customPublicationType, edType, esType]);
-  });
-
   it('should not update publication types when facade emits empty list', () => {
     publicationTypesSubject.next([]);
 
@@ -84,7 +72,7 @@ describe('SelectPublicationTypeComponent', () => {
   it('should ignore null publication types emission', () => {
     publicationTypesSubject.next(null as unknown as PublicationType[]);
 
-    expect(component.publicationTypes()).toEqual([]);
+    expect(component.publicationTypes()).toBeNull();
     expect(component.loading()).toBe(true);
   });
 
@@ -92,51 +80,31 @@ describe('SelectPublicationTypeComponent', () => {
     expect(component.buildRadioButtonLabel(edType)).toBe('ED (Electrical Distributor Price Directory)');
   });
 
-  it('should build label without short name for ED + ES option', () => {
-    expect(component.buildRadioButtonLabel(customPublicationType)).toBe('ED + ES');
-  });
-
   it('should emit selected publication type', () => {
     const emitSpy = jest.spyOn(component.publicationTypeSelected, 'emit');
-    component.publicationTypes.set([edType, esType, customPublicationType]);
+    publicationTypesSubject.next([edType, esType]);
 
     component.publicationTypeChanged(edType);
 
-    expect(emitSpy).toHaveBeenCalledWith([edType]);
+    expect(emitSpy).toHaveBeenCalledWith(edType);
   });
 
-  it('should emit only ED + ES publication types', () => {
-    const emitSpy = jest.spyOn(component.publicationTypeSelected, 'emit');
-    component.publicationTypes.set([edType, esType, customPublicationType]);
-
-    component.publicationTypeChanged(customPublicationType);
-
-    expect(emitSpy).toHaveBeenCalledWith([edType, esType]);
-  });
-
-  it('fomattedSelectedValue should return customPublicationType when selectedValue input has 2 items', () => {
-    fixture.componentRef.setInput('selectedValue', [edType, esType]);
-    fixture.detectChanges();
-
-    expect(component.fomattedSelectedValue()).toEqual(customPublicationType);
-  });
-
-  it('isSelected should return false when selectedValue input is not set', () => {
+  it('should return false when calls isSelected and selectedValue input is not set', () => {
     fixture.componentRef.setInput('selectedValue', undefined);
     fixture.detectChanges();
 
     expect(component.isSelected(edType)).toBe(false);
   });
 
-  it('isSelected should return true when publication type matches selectedValue input', () => {
-    fixture.componentRef.setInput('selectedValue', [edType]);
+  it('should return true when calls isSelected and publication type matches selectedValue input', () => {
+    fixture.componentRef.setInput('selectedValue', edType);
     fixture.detectChanges();
 
     expect(component.isSelected(edType)).toBe(true);
   });
 
-  it('isSelected should return false when publication type does not match selectedValue input', () => {
-    fixture.componentRef.setInput('selectedValue', [edType]);
+  it('should return false when calls isSelected and publication type does not match selectedValue input', () => {
+    fixture.componentRef.setInput('selectedValue', edType);
     fixture.detectChanges();
 
     expect(component.isSelected(esType)).toBe(false);

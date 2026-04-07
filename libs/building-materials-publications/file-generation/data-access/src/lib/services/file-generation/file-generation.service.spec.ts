@@ -2,7 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 
-import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  FieldSet,
+  Format,
+  Manufacturer,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 
 import { FileGenerationService } from './file-generation.service';
 
@@ -81,7 +86,7 @@ describe('FileGenerationService', () => {
           fieldSetName: 'ES General',
           fieldSetId: 2,
           section: '290',
-          page: 12,
+          page: '12',
           manufacturerName: 'Easton Bussman',
           subtitle: '',
           manufacturerUCC: '051712',
@@ -97,7 +102,7 @@ describe('FileGenerationService', () => {
           fieldSetName: 'ES General',
           fieldSetId: 2,
           section: '580',
-          page: 12,
+          page: '12',
           manufacturerName: 'BXand Flex Fittings',
           subtitle: '',
           manufacturerUCC: '900070',
@@ -113,7 +118,7 @@ describe('FileGenerationService', () => {
           fieldSetName: 'ED General',
           fieldSetId: 1,
           section: '360',
-          page: 20,
+          page: '20',
           manufacturerName: 'Sea Gulloln',
           subtitle: '',
           manufacturerUCC: '785652',
@@ -129,7 +134,7 @@ describe('FileGenerationService', () => {
           fieldSetName: 'ES Multiven',
           fieldSetId: 3,
           section: '40',
-          page: 20,
+          page: '20',
           manufacturerName: 'Panasonic Ventilation Fans',
           subtitle: '',
           manufacturerUCC: '37988',
@@ -145,7 +150,7 @@ describe('FileGenerationService', () => {
           fieldSetName: 'ES General',
           fieldSetId: 2,
           section: '40',
-          page: 20,
+          page: '20',
           manufacturerName: 'Siltron',
           subtitle: 'Removed 12:15',
           manufacturerUCC: '37988',
@@ -182,6 +187,82 @@ describe('FileGenerationService', () => {
       });
 
       const request = httpTestingController.expectOne('url/manufacturers');
+      expect(request.request.method).toBe('GET');
+
+      request.flush(expectedResponse);
+
+      expect(result).toEqual(expectedResponse);
+    });
+  });
+
+  describe('getFormats', () => {
+    it('should return delayed mock formats by default', fakeAsync(() => {
+      let result: Format[] | undefined;
+
+      service.getFormats().subscribe((response) => {
+        result = response;
+      });
+
+      expect(result).toBeUndefined();
+
+      tick(500);
+
+      expect(result).toEqual([
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+        { key: 3, name: 'ES Multiven' },
+        { key: 4, name: 'ETB General' },
+        { key: 5, name: 'NPI General' },
+      ]);
+    }));
+
+    it('should call formats http endpoint when mockResponse is false', () => {
+      const expectedResponse: Format[] = [{ key: 10, name: 'Test Format' }];
+      let result: Format[] | undefined;
+
+      service.getFormats(false).subscribe((response) => {
+        result = response;
+      });
+
+      const request = httpTestingController.expectOne('url/formats');
+      expect(request.request.method).toBe('GET');
+
+      request.flush(expectedResponse);
+
+      expect(result).toEqual(expectedResponse);
+    });
+  });
+
+  describe('getFieldSets', () => {
+    it('should return delayed mock field sets by default', fakeAsync(() => {
+      let result: FieldSet[] | undefined;
+
+      service.getFieldSets().subscribe((response) => {
+        result = response;
+      });
+
+      expect(result).toBeUndefined();
+
+      tick(500);
+
+      expect(result).toEqual([
+        { key: 1, name: 'ED General' },
+        { key: 2, name: 'ES General' },
+        { key: 3, name: 'ES Multiven' },
+        { key: 4, name: 'ETB General' },
+        { key: 5, name: 'NPI General' },
+      ]);
+    }));
+
+    it('should call fieldSets http endpoint when mockResponse is false', () => {
+      const expectedResponse: FieldSet[] = [{ key: 10, name: 'Test FieldSet' }];
+      let result: FieldSet[] | undefined;
+
+      service.getFieldSets(false).subscribe((response) => {
+        result = response;
+      });
+
+      const request = httpTestingController.expectOne('url/fieldSets');
       expect(request.request.method).toBe('GET');
 
       request.flush(expectedResponse);
