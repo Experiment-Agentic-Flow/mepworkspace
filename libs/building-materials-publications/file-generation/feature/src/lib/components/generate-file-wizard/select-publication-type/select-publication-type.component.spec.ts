@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
-  FILE_GENERATION_WIZARD_STEPS,
+  WIZARD_STEPS_TITLE,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
@@ -50,13 +50,13 @@ describe('SelectPublicationTypeComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.publicationType);
+    expect((component as any).title).toBe(WIZARD_STEPS_TITLE.publicationType);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.select-publication-type-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.publicationType);
+    expect(titleElement?.textContent?.trim()).toBe(WIZARD_STEPS_TITLE.publicationType);
   });
 
   it('should request publication types on init', () => {

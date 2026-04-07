@@ -1,12 +1,13 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  FILE_GENERATION_WIZARD_STEPS,
+  ExportParameters,
   GenerateFileWizardModel,
   INITIAL_STEPPER_CONFIG,
   Manufacturer,
   PublicationType,
-  ExportParameters,
+  WIZARD_STEP_KEYS,
+  WIZARDS_STEPS,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { IStepperItem } from '@trimble-oss/moduswebcomponents';
 
@@ -19,7 +20,6 @@ export class GenerateFileWizardService {
   private _currentStepIndex: number = 0;
   private _stepperConfig: IStepperItem[] = this.createInitialStepperConfig();
   private _wizardModel = signal<GenerateFileWizardModel>(this.createInitialWizardModel());
-  private wizardStepsKeys = Object.keys(FILE_GENERATION_WIZARD_STEPS);
 
   get stepperConfig(): IStepperItem[] {
     return this._stepperConfig.map((step) => ({ ...step }));
@@ -116,7 +116,11 @@ export class GenerateFileWizardService {
   }
 
   isNextButtonDisabled(): boolean {
-    return !this._wizardModel()[this.wizardStepsKeys[this._currentStepIndex]];
+    return !this._wizardModel()[WIZARD_STEP_KEYS[this._currentStepIndex]];
+  }
+
+  isShowGenerateButton(): boolean {
+    return this._currentStepIndex === this._stepperConfig.length - 1;
   }
 
   private markStepAsCompleted(stepIndex: number, completed: boolean): void {
@@ -136,11 +140,11 @@ export class GenerateFileWizardService {
   }
 
   private resetStepModel(stepIndex: number): void {
-    if (this.wizardStepsKeys[stepIndex] === 'exportParameters') {
+    if (WIZARD_STEP_KEYS[stepIndex] === WIZARDS_STEPS.exportParameters) {
       return;
     }
 
-    this._wizardModel.update((model) => ({ ...model, [this.wizardStepsKeys[stepIndex]]: null }));
+    this._wizardModel.update((model) => ({ ...model, [WIZARD_STEP_KEYS[stepIndex]]: null }));
   }
 
   private resetWizardState(): void {

@@ -2,7 +2,7 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, out
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
-  FILE_GENERATION_WIZARD_STEPS,
+  WIZARD_STEPS_TITLE,
   Manufacturer,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -18,7 +18,7 @@ import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-gr
 export class SelectManufacturerComponent implements OnInit {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
-  protected readonly title = FILE_GENERATION_WIZARD_STEPS.manufacturer;
+  protected readonly title = WIZARD_STEPS_TITLE.manufacturer;
 
   readonly selectedValue = input<Manufacturer>(null);
   readonly manufacturerSelected = output<Manufacturer>();

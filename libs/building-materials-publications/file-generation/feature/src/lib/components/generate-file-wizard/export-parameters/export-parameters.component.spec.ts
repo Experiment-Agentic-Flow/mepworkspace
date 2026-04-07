@@ -3,7 +3,7 @@ import { FileGenerationFacade } from '@hcworkspace/building-materials-publicatio
 import {
   ExportParameters,
   FieldSet,
-  FILE_GENERATION_WIZARD_STEPS,
+  WIZARD_STEPS_TITLE,
   Format,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
@@ -50,13 +50,13 @@ describe('ExportParametersComponent', () => {
   });
 
   it('should initialize title from wizard step metadata', () => {
-    expect((component as any).title).toBe(FILE_GENERATION_WIZARD_STEPS.exportParameters);
+    expect((component as any).title).toBe(WIZARD_STEPS_TITLE.exportParameters);
   });
 
   it('should render title in heading', () => {
     const titleElement = fixture.nativeElement.querySelector('.export-parameters-title');
 
-    expect(titleElement?.textContent?.trim()).toBe(FILE_GENERATION_WIZARD_STEPS.exportParameters);
+    expect(titleElement?.textContent?.trim()).toBe(WIZARD_STEPS_TITLE.exportParameters);
   });
 
   it('should request formats and field sets on init', () => {

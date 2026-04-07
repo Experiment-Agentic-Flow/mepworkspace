@@ -4,7 +4,7 @@ import { FileGenerationFacade } from '@hcworkspace/building-materials-publicatio
 import {
   ExportParameters,
   FieldSet,
-  FILE_GENERATION_WIZARD_STEPS,
+  WIZARD_STEPS_TITLE,
   Format,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -20,7 +20,7 @@ import { ISelectOption } from '@trimble-oss/moduswebcomponents';
 export class ExportParametersComponent implements OnInit {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
-  protected readonly title = FILE_GENERATION_WIZARD_STEPS.exportParameters;
+  protected readonly title = WIZARD_STEPS_TITLE.exportParameters;
 
   readonly value = input<ExportParameters>(null);
   readonly exportParametersChanged = output<Partial<ExportParameters>>();
