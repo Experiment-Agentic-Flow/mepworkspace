@@ -35,7 +35,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
-  private DEFAULT_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
+  private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
 
   
   estimateId = null;
