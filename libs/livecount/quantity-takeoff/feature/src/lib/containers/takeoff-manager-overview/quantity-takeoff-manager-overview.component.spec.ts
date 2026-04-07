@@ -39,7 +39,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     takeoffItemGridStub = <any>{
       viewSelector: EMPTY,
-      mepGrid: <any>{
+      itemsGrid: <any>{
         dxGrid: {
           instance: { updateDimensions: jest.fn() },
         },
@@ -89,7 +89,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   describe('onChanges', () => {
     it('should call updateDimensions when resizedGridHeight changes', () => {
-      const updateDimensionsSpy = jest.spyOn(component.takeoffItemGrid.mepGrid.dxGrid.instance, 'updateDimensions');
+      const updateDimensionsSpy = jest.spyOn(component.takeoffItemGrid.itemsGrid.dxGrid.instance, 'updateDimensions');
 
       component.resizedGridHeight = 100;
       component.ngOnChanges({
