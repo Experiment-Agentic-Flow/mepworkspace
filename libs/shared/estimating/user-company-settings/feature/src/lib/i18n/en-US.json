@@ -137,5 +137,13 @@
     "holdKeys": "Hold Keys",
     "pressKeys": "Press Keys"
   },
-  "takeoff": "2D Takeoff"
+  "takeoff": "2D Takeoff",
+  "symbolsLibrary": {
+    "editSymbols": "Edit symbols",
+    "editing": "Editing",
+    "symbols": "symbols",
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "searchPlaceholder": "Search"
+  }
 }

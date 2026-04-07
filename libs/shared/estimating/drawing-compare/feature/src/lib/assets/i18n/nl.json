@@ -51,7 +51,9 @@
     "nextButton": "Volgende",
     "finishButton": "Voltooien",
     "finishRealignButton": "Tekeningen opnieuw uitlijnen",
-    "versusAbbreviation": "vs."
+    "versusAbbreviation": "vs.",
+    "manualAlign": "Handmatig uitlijnen",
+    "doneButton": "Klaar"
   },
   "drawingNewVersion": {
     "toastContent": "Van deze tekening is onlangs een versie gemaakt. Wilt u deze vergelijken met de vorige versie en uw kwantificaties aanpassen?",

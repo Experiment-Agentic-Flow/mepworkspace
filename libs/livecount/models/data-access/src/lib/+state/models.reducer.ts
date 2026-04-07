@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   modelsOrchestratorInitialState,
   modelsOrchestratorReducer,
@@ -8,7 +8,6 @@ import {
 } from './models-orchestrator/models-orchestrator.reducer';
 
 export const MODELS_FEATURE_KEY = 'models';
-export const MODELS_TEMPLATE_APP_SETTING_KEY = 'ModelTemplates';
 
 export interface ModelsState {
   modelsList: Model3D[];
@@ -17,9 +16,6 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   isModelsOperationInProgress: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  properties: PropertyInfo[];
-  templates: Template[];
-  templatesLoaded?: boolean;
   modelsOrchestratorState: ModelsOrchestratorState;
   modelConversionInProgress?: number;
 }
@@ -30,16 +26,13 @@ export const initialState: ModelsState = {
   selectedConnectFileId: undefined,
   isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
-  properties: undefined,
-  templates: [],
-  templatesLoaded: false,
   modelConversionInProgress: undefined,
   modelsOrchestratorState: modelsOrchestratorInitialState,
 };
 
 export const partialModelsReducer = createReducer<ModelsState>(
   initialState,
-  on(ModelsActions.loadModels, (state, action) => {
+  on(ModelsActions.loadModels, (state) => {
     return {
       ...state,
       modelsList: [],
@@ -71,8 +64,8 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
-    model3DTakeoffItemsAdded: action.model.isModelConverted === true ? true : undefined,
-    modelConversionInProgress: action.model.isModelConverted ? 100 : state.modelConversionInProgress,
+    model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
+    modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
@@ -96,7 +89,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
     modelsList: state.modelsList.filter((model) => !action.modelIds.includes(model.id)),
     isModelsOperationInProgress: false,
   })),
-  on(ModelsActions.deleteModelsFailure, (state, action) => ({
+  on(ModelsActions.deleteModelsFailure, (state) => ({
     ...state,
     isModelsOperationInProgress: false,
   })),
@@ -115,31 +108,19 @@ export const partialModelsReducer = createReducer<ModelsState>(
       modelsList: updatedModelsList,
     };
   }),
-  on(ModelsActions.saveTemplateSuccess, (state, action) => ({
-    ...state,
-    templates: [...state.templates, action.template],
-  })),
-  on(ModelsActions.deleteTemplateSuccess, (state, action) => ({
-    ...state,
-    templates: state.templates.filter((template) => template.id !== action.template.id),
-  })),
-  on(ModelsActions.updateTemplateSuccess, (state, action) => ({
-    ...state,
-    templates: state.templates.map((template) => (template.id === action.template.id ? action.template : template)),
-  })),
-  on(ModelsActions.getAllTemplates, (state) => ({
-    ...state,
-    templatesLoaded: false,
-  })),
-  on(ModelsActions.getAllTemplatesSuccess, (state, action) => ({
-    ...state,
-    templates: action.templates,
-    templatesLoaded: true,
-  })),
   on(ModelsActions.updateJobModelFileDownloadUrl, (state, action) => ({
     ...state,
     modelsList: state.modelsList.map((model) =>
-      model.id === action.jobModelId ? { ...model, fileDownloadUrl: action.downloadUrl } : model
+      model.id === action.jobModelId
+        ? {
+            ...model,
+            activeVersion: {
+              ...model.activeVersion,
+              fileDownloadUrl: action.downloadUrl,
+              isModelConverted: true,
+            },
+          }
+        : model
     ),
     model3DTakeoffItemsAdded: true,
     isModelsOperationInProgress: false,

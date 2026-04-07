@@ -48,6 +48,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -57,6 +58,7 @@ import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnotationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -101,7 +103,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { provideUserProfileFeatureConfig, UserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { provideTransloco, TranslocoModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -121,7 +122,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { annotationsConfig } from './module-configs/annotations.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
@@ -194,7 +195,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedMepLicenseFeatureModule,
     SharedDrawingsDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
-    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAnnotationsDataAccessModule,
+    SharedEstimatingDrawingCompareDataAccessModule.forRoot(drawingCompareServiceConfig),
     SharedAutocountDataAccessModule,
     LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
@@ -372,11 +374,11 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_companyDetails: signal(false),
       };
     }),
-    provideUserProfileFeatureConfig((): UserProfileFeatureConfig => {
+    provideUserProfileConfig((): UserProfileConfig => {
       const authenticateApi = inject(AuthenticateApi);
       return {
         canSignOut: authenticateApi.hasIdToken,
-        useNewUserProfilePanel: authenticateApi.hasIdToken,
+        isNewUserProfileEnabled: authenticateApi.hasIdToken,
         networkUrl: signal('https://networkcommunity.trimble.com/livecount-608'),
       };
     }),

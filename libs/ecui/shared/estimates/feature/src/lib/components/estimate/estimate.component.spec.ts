@@ -12,6 +12,7 @@ import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
+import { WbsHierarchy as WbsHierarchyForService, WbsItem as WbsItemForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   Variable,
   Formula,
@@ -155,6 +156,7 @@ function addPassWithAnnotationId(item: EstimateItem, annotationId: string): void
   // Create pass model with the value containing the annotation ID
   const pass: PassModel = {
     passNumber: 1,
+    formulaId: '',
     type: 'test',
     remark: '',
     values: [passValue],
@@ -773,6 +775,32 @@ describe('EstimateComponent', () => {
       expect(getByIdSpy).toHaveBeenCalledWith('2');
       expect((component as any).deleted).toBeTrue();
     });
+
+    it('should wbsItemsCreateFailed$', () => {
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsItemsFailed');
+      const failure: {wbsItems: WbsItemForService[], error: HttpErrorResponse } = { wbsItems: [], error: { error: { status: 404}} as HttpErrorResponse }
+      spyOnProperty(wbsLoadSaveStub, 'wbsItemsCreateFailed$').and.returnValue(of(failure) as any);
+      let comp = TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalledTimes(0); // no estimate
+    });
+
+    it('should wbsHierarchiesCreateFailed$', () => {
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsHierarchiesFailed');
+      const failure: {wbsHierarchies: WbsHierarchyForService[], error: HttpErrorResponse} = { wbsHierarchies: [], error: { error: { status: 404}} as HttpErrorResponse };
+      spyOnProperty(wbsLoadSaveStub, 'wbsHierarchiesCreateFailed$').and.returnValue(of(failure) as any);
+      let comp = TestBed.createComponent(EstimateComponent);
+      expect(spy).toHaveBeenCalledTimes(0); // no estimate
+    });
+
+    it('should showServiceFailureSnackBar', () => {
+      const spy = spyOn(component, 'showSnackbar');
+      const translation = { translate: (key: string, params?: any) => key } as TranslocoService;
+      const httpErrorResponse = { status: 404 } as HttpErrorResponse;
+      component.showServiceFailureSnackBar(translation, "key", { count: 0}, httpErrorResponse);
+      expect(spy).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.key : httpStatus.404", SnackbarEntryMessageType.Error);
+    });  
   });
 
   it('should return combinedTotalItemChildrenCheck appropriately', () => {
@@ -2016,10 +2044,53 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
+  it('should leave separator text and tooltips unchanged for both estimate toolbars', () => {
+    component.updateToolbarButtonTooltips(undefined);
+
+    const spreadsheetSeparators = component.toolbarItems.filter((item) => item.isSeparator());
+    expect(spreadsheetSeparators.every((item) => item.toolTip === '')).toBeTrue();
+
+    component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
+
+    const panelSeparator = component.panelToolbarHelper.items.find((item) => item.isSeparator());
+    expect(panelSeparator).toBeDefined();
+    expect(panelSeparator.caption).toBeUndefined();
+    expect(panelSeparator.panelTitle).toBeUndefined();
+  });
+
+  it('createPanelToolbarItems should return expected panel toolbar items', () => {
+    const items = component.createPanelToolbarItems();
+
+    expect(items.length).toBe(8);
+    expect(items[0].name).toBe('main-separator');
+    expect(items[0].isSeparator()).toBeTrue();
+
+    const actionableItems = items.slice(1);
+    expect(actionableItems.map((item) => item.name)).toEqual([
+      PtbItemNames.estimateInfo,
+      PtbItemNames.estimateWbs,
+      PtbItemNames.groupSort,
+      PtbItemNames.filter,
+      PtbItemNames.takeoffCalculator,
+      PtbItemNames.changeHistory,
+      PtbItemNames.alternate,
+    ]);
+    expect(actionableItems.map((item) => item.caption)).toEqual([
+      'Estimate Info',
+      'Estimate WBS',
+      'Group / Sort',
+      'Filter',
+      'Takeoff Calculator',
+      'History of Changes',
+      'Alternate',
+    ]);
+    expect(actionableItems.every((item) => item.isSvgIcon)).toBeTrue();
+  });
+
   it('toolbarItems should contain expected items and separators', () => {
     const items = component.toolbarItems;
-    const separators = items.filter(i => i.isSeparator);
-    const nonSeparators = items.filter(i => !i.isSeparator);
+    const separators = items.filter(i => i.isSeparator());
+    const nonSeparators = items.filter(i => !i.isSeparator());
 
     expect(separators.length).toBe(4);
 
@@ -2090,9 +2161,9 @@ describe('EstimateComponent', () => {
     //test init choose crew dialog
     component.gridCellDblClicked({"event": new MouseEvent("dblclick"), "rowIndex": 0, "columnIndex": laborColIndex});
     expect(item.costItemsByCode["Labor"].code).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeFalsy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableDatabaseId).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableName).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].rateTableColumnName).toBeFalsy();
 
     // TODO: Fix ChooseCrewComponent state set up
     //set up the selections in the ChooseCrew dialog
@@ -2103,9 +2174,9 @@ describe('EstimateComponent', () => {
 
     // component.assignChosenCrew();
     // expect(item.costItemsByCode["Labor"].code).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
-    // expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableDatabaseId).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableName).toBeTruthy();
+    // expect(item.costItemsByCode["Labor"].rateTableColumnName).toBeTruthy();
   });
   
   it('should display updated sorting chips when the selected wbs view name is updated', () => {

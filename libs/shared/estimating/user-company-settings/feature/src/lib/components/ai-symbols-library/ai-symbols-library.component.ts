@@ -1,168 +1,169 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Injectable } from '@angular/core';
-import { AISymbol, AISymbolsByCategory } from '@hcworkspace/shared/estimating/user-company-settings/model';
-import { sortBy } from 'lodash';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import {
+  AISymbol,
+  AISymbolByName,
+  AISymbolsByCategory,
+  AutocountAICategory,
+} from '@hcworkspace/shared/estimating/autocount/model';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { HighlightPipe } from './highlight.pipe';
 
 @Component({
   selector: 'mep-ai-symbols-library',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoModule, HighlightPipe],
   templateUrl: './ai-symbols-library.component.html',
   styleUrl: './ai-symbols-library.component.scss',
 })
 export class AISymbolsLibraryComponent {
-  readonly aiSymbolService = inject(AISymbolService);
+  readonly autocountApi = inject(AutocountApi);
+  readonly translocoService = inject(TranslocoService);
   aiSymbolsByCategory: AISymbolsByCategory[] = [];
+  selectedSymbolByName: AISymbolByName | null = null;
+  changedSymbolIds = signal(new Set<string>());
+  hasSymbolsChanges = computed(() => this.changedSymbolIds().size > 0);
 
-  ngOnInit() {
-    this.loadAISymbols();
+  readonly searchText = signal('');
+  private readonly _aiSymbolsByCategorySignal = signal<AISymbolsByCategory[]>([]);
+
+  readonly filteredAiSymbolsByCategory = computed(() => {
+    const search = this.searchText().toLowerCase().trim();
+    if (!search) return this._aiSymbolsByCategorySignal();
+
+    return this._aiSymbolsByCategorySignal()
+      .map((category) => {
+        const categoryMatches = category.categoryLabel.toLowerCase().includes(search);
+        const filteredSymbols = category.symbolsByName.filter(
+          (s) => categoryMatches || s.name.toLowerCase().includes(search)
+        );
+        return filteredSymbols.length > 0 ? { ...category, symbolsByName: filteredSymbols } : null;
+      })
+      .filter((c): c is AISymbolsByCategory => c !== null);
+  });
+
+  constructor() {
+    this.autocountApi.loadAISymbols();
+
+    effect(() => {
+      const cloneAISymbols = this.autocountApi.AISymbols().map((sb) => ({ ...sb })); // create a clone for
+
+      const aiSymbolsWithCategoryLabel: (AISymbol & { categoryLabel: string })[] = cloneAISymbols.map((sb) => {
+        sb.category = sb.category || ScheduleCategory.Uncategorized;
+        // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
+        // Squash here for grouping purposes while maintaining compatibility with both enums
+        if (sb.category === ScheduleCategory.SwitchesAndSensors) {
+          sb.category = AutocountAICategory.SwitchesAndSensors;
+        }
+
+        if (sb.category === ScheduleCategory.OutletsAndReceptacles) {
+          sb.category = AutocountAICategory.OutletsAndReceptacles;
+        }
+
+        const symbolWithCategoryLabel: AISymbol & { categoryLabel: string } = {
+          ...sb,
+          categoryLabel: this.getCategoryLabel(sb.category),
+        };
+
+        return symbolWithCategoryLabel;
+      });
+
+      this.groupAISymbols(aiSymbolsWithCategoryLabel);
+    });
   }
 
-  loadAISymbols() {
-    const aiSymbols = this.aiSymbolService.getAISymbols();
-    const sortedSymbols = sortBy(aiSymbols, [
-      (doc) => this.padNumbersWithZeros(doc.category),
-      (doc) => this.padNumbersWithZeros(doc.name),
-    ]);
+  startEditing(symbolClass: AISymbolByName): void {
+    this.selectedSymbolByName = symbolClass;
+    this.changedSymbolIds.set(new Set<string>());
+  }
+
+  cancelEditing(): void {
+    this.selectedSymbolByName = null;
+    this.changedSymbolIds.set(new Set<string>());
+  }
+
+  saveChanges(): void {
+    if (!this.selectedSymbolByName) {
+      return;
+    }
+
+    // save changes
+
+    this.changedSymbolIds.set(new Set<string>());
+    this.selectedSymbolByName = null;
+  }
+
+  toggleSymbolChange(symbolId: string): void {
+    this.changedSymbolIds.update((ids) => {
+      const newSet = new Set(ids);
+
+      if (newSet.has(symbolId)) {
+        newSet.delete(symbolId);
+        return newSet;
+      }
+
+      newSet.add(symbolId);
+      return newSet;
+    });
+  }
+
+  groupAISymbols(aiSymbols: (AISymbol & { categoryLabel: string })[]) {
+    const sortCollator = new Intl.Collator(this.translocoService.getActiveLang(), {
+      usage: 'sort',
+      ignorePunctuation: true,
+      sensitivity: 'base',
+      numeric: true,
+    });
+
+    const sortedSymbols = aiSymbols.sort((left, right) => {
+      const categoryComparison = sortCollator.compare(left.categoryLabel, right.categoryLabel);
+
+      if (categoryComparison !== 0) {
+        return categoryComparison;
+      }
+
+      return sortCollator.compare(left.name, right.name);
+    });
 
     this.aiSymbolsByCategory = sortedSymbols.reduce((acc, symbol) => {
-      const category = acc.find((c) => c.name === symbol.category);
+      const category = acc.find((c) => c.category === symbol.category);
+
       if (category) {
-        category.symbols.push(symbol);
+        const symbolByName = category.symbolsByName.find((s) => s.name === symbol.name);
+        if (symbolByName) {
+          symbolByName.symbols.push(symbol);
+        } else {
+          category.symbolsByName.push({ name: symbol.name, symbols: [symbol] });
+        }
       } else {
-        acc.push({ name: symbol.category, symbols: [symbol] });
+        acc.push({
+          category: symbol.category,
+          categoryLabel: symbol.categoryLabel,
+          symbolsByName: [{ name: symbol.name, symbols: [symbol] }],
+        });
       }
       return acc;
     }, [] as AISymbolsByCategory[]);
+
+    this._aiSymbolsByCategorySignal.set(this.aiSymbolsByCategory);
   }
 
-  /**
-   * Pads numbers in a string with leading zeros to ensure proper sorting.
-   * For example, "Symbol 2" becomes "Symbol 0000002", which allows it to be sorted correctly with "Symbol 10".
-   * @param value The input string that may contain numbers.
-   * @returns The modified string with numbers padded with zeros.
-   */
-  private padNumbersWithZeros = (value: string) => {
-    const pad = value.replace(/\d+/g, (number) => number.padStart(7, '0'));
-    return pad;
-  };
-}
+  clearSearch() {
+    this.searchText.set('');
+  }
 
-@Injectable({
-  providedIn: 'root',
-})
-class AISymbolService {
-  getAISymbols(): AISymbol[] {
-    // This method would typically make an HTTP request to fetch AI symbols from a backend API.
-    // For demonstration purposes, we'll return a static list of AI symbols.
-    return [
-      {
-        id: '1',
-        category: 'Communications',
-        name: 'Symbol 1',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '2',
-        category: 'Communications',
-        name: 'Symbol 2',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '3',
-        category: 'Communications',
-        name: 'Symbol 3',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '4',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 4',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '5',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 5',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '6',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 6',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '7',
-        category: 'Receptacle & outlet',
-        name: 'Symbol 7',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '8',
-        category: 'Communications',
-        name: 'Symbol 8',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '9',
-        category: 'Communications',
-        name: 'Symbol 9',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '10',
-        category: 'Communications',
-        name: 'Symbol 10',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '11',
-        category: 'Power distribution equipment',
-        name: 'Symbol 11',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '12',
-        category: 'Power distribution equipment',
-        name: 'Symbol 12',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '13',
-        category: 'Power distribution equipment',
-        name: 'Symbol 13',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '14',
-        category: 'Power distribution equipment',
-        name: 'Symbol 14',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '15',
-        category: 'Power distribution equipment',
-        name: 'Symbol 15',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '16',
-        category: 'Power distribution equipment',
-        name: 'Symbol 16',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '17',
-        category: 'Power distribution equipment',
-        name: 'Symbol 17',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-      {
-        id: '18',
-        category: 'Power distribution equipment',
-        name: 'Symbol 18',
-        iconUrl: '/assets/shared/images/ai-symbol.png',
-      },
-    ];
+  private getCategoryLabel(category: AutocountAICategory | ScheduleCategory): string {
+    const isAutocountAICategory = Object.values(AutocountAICategory).includes(category as AutocountAICategory);
+    const isScheduleCategory = Object.values(ScheduleCategory).includes(category as ScheduleCategory);
+
+    let translationKey = `autoCount.aiSymbol.${category}`;
+
+    if (!isAutocountAICategory && isScheduleCategory) {
+      translationKey = `autoCount.scheduleCategories.${category}`;
+    }
+
+    const translatedCategory = this.translocoService.translate(translationKey);
+    return translatedCategory;
   }
 }

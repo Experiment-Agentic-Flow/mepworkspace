@@ -1,0 +1,63 @@
+import { CommonModule } from '@angular/common';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { DxMultiViewModule } from 'devextreme-angular';
+import { GenerateFileWizardService } from '../../services';
+import { ExportParametersComponent } from './export-parameters/export-parameters.component';
+import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
+import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
+
+@Component({
+  selector: 'mep-generate-file-wizard',
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    DxMultiViewModule,
+    SelectPublicationTypeComponent,
+    SelectManufacturerComponent,
+    ExportParametersComponent,
+  ],
+  templateUrl: './generate-file-wizard.component.html',
+  styleUrls: ['./generate-file-wizard.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class GenerateFileWizardComponent {
+  private generateFileWizardService = inject(GenerateFileWizardService);
+
+  protected wizardModel = this.generateFileWizardService.wizardModel;
+
+  get currentStepIndex() {
+    return this.generateFileWizardService.currentStepIndex;
+  }
+
+  get stepperConfig() {
+    return this.generateFileWizardService.stepperConfig;
+  }
+
+  goToNextStep(): void {
+    this.generateFileWizardService.goToNextStep();
+  }
+
+  goToPreviousStep(): void {
+    this.generateFileWizardService.goToPreviousStep();
+  }
+
+  cancelWizard(): void {
+    this.generateFileWizardService.cancelWizard();
+  }
+
+  isNextButtonDisabled(): boolean {
+    return this.generateFileWizardService.isNextButtonDisabled();
+  }
+
+  handlePublicationTypeSelected(publicationTypes: PublicationType[]): void {
+    this.generateFileWizardService.updatePublicationTypes(publicationTypes);
+  }
+
+  handleManufacturerSelected(manufacturer: Manufacturer): void {
+    this.generateFileWizardService.updateManufacturer(manufacturer);
+  }
+}

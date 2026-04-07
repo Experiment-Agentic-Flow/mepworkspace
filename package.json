@@ -33,8 +33,7 @@
     "reset": "jest --clearCache && nx reset",
     "web-driver-update": "webdriver-manager update",
     "postinstall": "node ./decorate-angular-cli.js && node ./setup-dx.mjs && node ./setup-wijmo.mjs",
-    "workspace-generator": "nx workspace-generator",
-    "stylelint:fabui": "stylelint --config apps/fabui-design/.stylelintrc.json \"apps/fabui-design/**/*.scss\" \"libs/fabui-design/**/*.scss\""
+    "workspace-generator": "nx workspace-generator"
   },
   "private": true,
   "dependencies": {
@@ -75,8 +74,8 @@
     "@ngx-formly/bootstrap": "6.1.8",
     "@ngx-formly/core": "6.1.8",
     "@popperjs/core": "2.11.8",
-    "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": "0.0.13-alpha",
-    "@trimble-agentic-external-npm-local/agentic-platform-sdk-ts": "0.0.13-alpha",
+    "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": "1.0.1-rc.3",
+		"@trimble-agentic-external-npm-local/agentic-platform-sdk-ts": "1.0.0",
     "@trimble-oss/modus-icons": "1.7.0",
     "@trimble-oss/modus-web-components": "0.20.0",
     "@trimble-oss/moduswebcomponents": "1.0.6",
@@ -102,7 +101,7 @@
     "file-saver": "2.0.5",
     "guid-typescript": "1.0.9",
     "jquery": "3.7.1",
-    "jspdf": "4.2.0",
+    "jspdf": "4.2.1",
     "jszip": "3.10.1",
     "jwt-decode": "3.1.2",
     "lodash-es": "4.17.23",
@@ -208,11 +207,8 @@
     "npq": "3.13.4",
     "nx": "22.3.3",
     "popper.js": "1.15.0",
-    "postcss-scss": "4.0.9",
     "prettier": "3.3.2",
     "puppeteer": "12.0.1",
-    "stylelint": "^17.4.0",
-    "stylelint-scss": "^7.0.0",
     "ts-jest": "29.4.6",
     "ts-node": "10.9.1",
     "typescript": "5.9.3"
@@ -222,6 +218,6 @@
       "eventsource": "2.0.2"
     },
     "cross-spawn": "7.0.5",
-    "fast-xml-parser": "4.4.1"
+    "fast-xml-parser": "5.3.5"
   }
 }

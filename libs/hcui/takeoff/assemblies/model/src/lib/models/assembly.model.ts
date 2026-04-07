@@ -8,6 +8,7 @@ export interface Assembly extends AssemblyHeaderDefinition {
   id?: string;
   items: AssemblyItem[];
   length?: number;
+  parallelRuns?: number;
   measureType: ItemMeasureType;
 }
  export interface AssemblyHeaderDefinition {

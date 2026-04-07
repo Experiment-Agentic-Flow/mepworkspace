@@ -1,17 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockModule, MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DxPopupComponent } from 'devextreme-angular';
-import { AddModelsComponent } from '../add-models/add-models.component';
+import { DxPopupModule } from 'devextreme-angular';
+import { ManageModelsComponent } from '../manage-models/manage-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -20,6 +21,36 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+
+// Native dummy mock for ManageModelsComponent — non-standalone so it goes in declarations
+// and avoids ng-mocks' global override triggering Angular's module scoping flush
+@Component({ selector: 'mep-manage-models', template: '' })
+class MockManageModelsComponent {
+  @Input() isAddNewVersion: any;
+  @Input() modelName: any;
+  @Output() close = new EventEmitter();
+}
+
+// Mock MEPGrid component to avoid ng-mocks issues
+@Component({
+  selector: 'mep-grid',
+  template: '',
+  providers: [
+    { provide: MEPGridComponent, useExisting: forwardRef(() => MockMEPGridComponent) }
+  ]
+})
+class MockMEPGridComponent {
+  @Input() gridOptions: any;
+  dxGrid = {
+    instance: {
+      deselectAll: jest.fn(),
+      selectAll: jest.fn(),
+      option: jest.fn(),
+      columnOption: jest.fn(),
+      getSelectedRowsData: jest.fn()
+    }
+  };
+}
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -73,18 +104,21 @@ describe('ModelGridComponent', () => {
         {
           id: 'modelID',
           estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
+          customerId: 'CustomerId',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
-          customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
-          isModelConverted: false,
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: '',
+            name: '3D Model File Name',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
         } as Model3D,
       ]),
       modelsLoaded$: of(true),
@@ -118,9 +152,8 @@ describe('ModelGridComponent', () => {
       ],
       declarations: [
         ModelGridComponent,
-        MockComponent(MEPGridComponent),
-        MockComponent(DxPopupComponent),
-        MockComponent(AddModelsComponent),
+        MockMEPGridComponent,
+        MockManageModelsComponent,
         MockDirective(SpinnerDirective)
       ],
       providers: [
@@ -198,20 +231,22 @@ describe('ModelGridComponent', () => {
       const testModels = [
         {
           id: 'test1',
-          name: 'Test Model 1',
-          // Other required properties
           estimateId: '',
-          connectFileId: '',
-          thumbnailPath: '',
-          createdDate: '',
+          customerId: '',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
-          customerId: '',
-          projectId: '',
-          versionId: '',
-          isModelConverted: false,
+          activeVersion: {
+            connectVersionId: '',
+            connectFileId: '',
+            name: 'Test Model 1',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            thumbnailPath: '',
+          },
+          versions: [],
         } as Model3D,
       ];
       modelsFacade.models$ = of(testModels);
@@ -374,19 +409,22 @@ describe('ModelGridComponent', () => {
 
       let model: Model3D = {
         id: '1',
-        name: 'old Name',
-        status: '1',
-        createdDate: '',
         estimateId: '1',
-        thumbnailPath: '',
         customerId: '1',
-        projectId: '1',
-        connectFileId: 'connectFileId',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId',
+          name: 'old Name',
+          versionNumber: 1,
+          isModelConverted: false,
+          uploadedAt: '',
+          thumbnailPath: '',
+        },
+        versions: [],
       };
       const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -409,19 +447,22 @@ describe('ModelGridComponent', () => {
 
       let model: Model3D = {
         id: '1',
-        name: 'Name',
-        status: '1',
-        createdDate: '',
         estimateId: '1',
-        thumbnailPath: '',
         customerId: '1',
-        projectId: '1',
-        connectFileId: 'connectFileId',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId',
+          name: 'Name',
+          versionNumber: 1,
+          isModelConverted: false,
+          uploadedAt: '',
+          thumbnailPath: '',
+        },
+        versions: [],
       };
       const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -444,12 +485,12 @@ describe('ModelGridComponent', () => {
       const event = <any>{
         rowType: 'data',
         key: 'test123',
-        column: { dataField: 'thumbnailPath' },
+        column: { dataField: 'activeVersion.thumbnailPath' },
         row: { data: {} },
-        data: { connectFileId: 'test123' },
+        data: { activeVersion: { connectFileId: 'test123' } },
       };
       component.onCellClick(event);
-      expect(event.column.dataField).toBe('thumbnailPath');
+      expect(event.column.dataField).toBe('activeVersion.thumbnailPath');
       expect(spy.mock.calls[0][0]).toEqual(['/quantity-takeoff']);
     });
 
@@ -472,10 +513,10 @@ describe('ModelGridComponent', () => {
     createComponent();
 
     const addModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'add-models-button');
-    component.isAddModelsModalVisible = false;
+    component.isManageModalVisible = false;
     addModelsButton.itemClicked(undefined);
 
-    expect(component.isAddModelsModalVisible).toEqual(true);
+    expect(component.isManageModalVisible).toEqual(true);
   });
 
   describe('Delete button', () => {
@@ -550,45 +591,57 @@ describe('ModelGridComponent', () => {
     const models: Model3D[] = [
       {
         id: 'id1',
-        name: '3DModel1',
-        thumbnailPath: 'model.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId',
+          name: '3DModel1',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model.png',
+        },
+        versions: [],
       },
       {
         id: 'id2',
-        name: '3DModel2',
-        thumbnailPath: 'model2.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId2',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId2',
+          name: '3DModel2',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model2.png',
+        },
+        versions: [],
       },
       {
         id: 'id3',
-        name: '3DModel3',
-        thumbnailPath: 'model3.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId3',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId3',
+          name: '3DModel3',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model3.png',
+        },
+        versions: [],
       },
     ];
 
@@ -614,45 +667,57 @@ describe('ModelGridComponent', () => {
     const models: Model3D[] = [
       {
         id: 'id1',
-        name: '3DModel1',
-        thumbnailPath: 'model.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId',
+          name: '3DModel1',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model.png',
+        },
+        versions: [],
       },
       {
         id: 'id2',
-        name: '3DModel2',
-        thumbnailPath: 'model2.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId2',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId2',
+          name: '3DModel2',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model2.png',
+        },
+        versions: [],
       },
       {
         id: 'id3',
-        name: '3DModel3',
-        thumbnailPath: 'model3.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId3',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId3',
+          name: '3DModel3',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model3.png',
+        },
+        versions: [],
       },
     ];
     jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
@@ -678,45 +743,57 @@ describe('ModelGridComponent', () => {
     const models: Model3D[] = [
       {
         id: 'id1',
-        name: '3DModel1',
-        thumbnailPath: 'model.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId',
+          name: '3DModel1',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model.png',
+        },
+        versions: [],
       },
       {
         id: 'id2',
-        name: '3DModel2',
-        thumbnailPath: 'model2.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId2',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId2',
+          name: '3DModel2',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model2.png',
+        },
+        versions: [],
       },
       {
         id: 'id3',
-        name: '3DModel3',
-        thumbnailPath: 'model3.png',
-        status: '1',
-        createdDate: '21/06/23',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId3',
+        status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connectFileId3',
+          name: '3DModel3',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '21/06/23',
+          thumbnailPath: 'model3.png',
+        },
+        versions: [],
       },
     ];
     jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
@@ -770,10 +847,180 @@ describe('ModelGridComponent', () => {
     expect(mepBusySpinner.mepSpinner).toBeFalsy();
   });
 
-  it('should close the add model model on clicking cancel button', () => {
+    it('should close the add model model on clicking cancel button', () => {
     createComponent();
-    component.isAddModelsModalVisible = true;
-    component.toggleAddModelModal();
-    component.isAddModelsModalVisible = false;
+    component.isManageModalVisible = true;
+    component.onManageModelClose();
+    expect(component.isManageModalVisible).toBe(false);
+  });
+
+  describe('onAddNewVersion', () => {
+    it('should set selectedModelForVersioning and show the modal', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        estimateId: 'estimate-id',
+        customerId: 'customer-id',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connect-file-id',
+          name: 'Test Model',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '2024-01-01',
+          thumbnailPath: 'thumbnail.png',
+        },
+        versions: [],
+      };
+
+      component.onAddNewVersion(testModel);
+
+      expect(component.selectedModelForVersioning).toBe(testModel);
+      expect(component.isManageModalVisible).toBe(true);
+      expect(component.isAddNewVersion).toBe(true);
+    });
+
+    it('should render mep-manage-models component with correct inputs when modal is visible', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        estimateId: 'estimate-id',
+        customerId: 'customer-id',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connect-file-id',
+          name: 'Test Model.ifc',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '2024-01-01',
+          thumbnailPath: 'thumbnail.png',
+        },
+        versions: [],
+      };
+
+      component.onAddNewVersion(testModel);
+      fixture.detectChanges();
+
+      const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
+      const addNewVersionComponent = addModelsComponents.find(
+        (el) => el.componentInstance.isAddNewVersion === true
+      );
+
+      expect(addNewVersionComponent).toBeTruthy();
+      expect(addNewVersionComponent.componentInstance.isAddNewVersion).toBe(true);
+      expect(addNewVersionComponent.componentInstance.modelName).toBe('Test Model.ifc');
+    });
+
+    it('should not render add new version component when modal is not visible', () => {
+      createComponent();
+      component.isManageModalVisible = false;
+      fixture.detectChanges();
+
+      const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
+      const addNewVersionComponent = addModelsComponents.find(
+        (el) => el.componentInstance.isAddNewVersion === true
+      );
+
+      expect(addNewVersionComponent).toBeFalsy();
+    });
+
+    it('should call onAddNewVersion when close event is emitted', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        estimateId: 'estimate-id',
+        customerId: 'customer-id',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connect-file-id',
+          name: 'Test Model',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '2024-01-01',
+          thumbnailPath: 'thumbnail.png',
+        },
+        versions: [],
+      };
+
+      jest.spyOn(component, 'onManageModelClose');
+      component.onAddNewVersion(testModel);
+      fixture.detectChanges();
+
+      const addModelsComponents = fixture.debugElement.queryAll(By.directive(MockManageModelsComponent));
+      const addNewVersionComponent = addModelsComponents.find(
+        (el) => el.componentInstance.isAddNewVersion === true
+      );
+
+      addNewVersionComponent.componentInstance.close.emit();
+
+      expect(component.onManageModelClose).toHaveBeenCalled();
+    });
+  });
+
+  describe('onManageModelClose', () => {
+    it('should close modal and clear state', () => {
+      createComponent();
+      const testModel: Model3D = {
+        id: 'test-id',
+        estimateId: 'estimate-id',
+        customerId: 'customer-id',
+        status: 'Complete',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'connect-file-id',
+          name: 'Test Model',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '2024-01-01',
+          thumbnailPath: 'thumbnail.png',
+        },
+        versions: [],
+      };
+      component.selectedModelForVersioning = testModel;
+      component.isManageModalVisible = true;
+      component.isAddNewVersion = true;
+
+      component.onManageModelClose();
+
+      expect(component.isManageModalVisible).toBe(false);
+      expect(component.isAddNewVersion).toBe(false);
+      expect(component.selectedModelForVersioning).toBeNull();
+    });
+  });
+
+  describe('onAddNewModel', () => {
+    it('should open the modal when called with true', () => {
+      createComponent();
+      component.isManageModalVisible = false;
+
+      component.onAddNewModel();
+
+      expect(component.isManageModalVisible).toBe(true);
+    });
+
+    it('should call addModelsButtonClicked when hub is not connected', () => {
+      modelsOrchestratorFacade.isHubConnected$ = of(false);
+      createComponent();
+      component.isHubConnected = false;
+
+      component.onAddNewModel();
+
+      expect(modelsFacade.addModelsButtonClicked).toHaveBeenCalled();
+    });
   });
 });
