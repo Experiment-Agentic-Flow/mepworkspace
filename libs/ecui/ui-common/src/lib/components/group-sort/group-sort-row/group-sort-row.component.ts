@@ -154,7 +154,7 @@ export class GroupSortRowComponent {
     }
   }
 
-  constrainInputToAllowedRange(): EditingViewSortInfo {
+  protected constrainInputToAllowedRange(): EditingViewSortInfo {
     if (this.editingViewSortInfo.separatorCount > 9)
       this.editingViewSortInfo.separatorCount = 9;
     else if (this.editingViewSortInfo.separatorCount < 0)
