@@ -154,12 +154,11 @@ export class GroupSortRowComponent {
     }
   }
 
-  protected constrainInputToAllowedRange(): EditingViewSortInfo {
+  protected constrainInputToAllowedRange(): void {
     if (this.editingViewSortInfo.separatorCount > 9)
       this.editingViewSortInfo.separatorCount = 9;
     else if (this.editingViewSortInfo.separatorCount < 0)
       this.editingViewSortInfo.separatorCount = 0;
-    return this.editingViewSortInfo;
   }
 
   toggleSortDirection(element: HTMLElement) {
