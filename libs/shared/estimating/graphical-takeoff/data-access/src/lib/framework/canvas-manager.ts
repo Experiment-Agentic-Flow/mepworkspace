@@ -121,6 +121,10 @@ export class CanvasManager {
 
   private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
 
+  /** Emits the manual-align overlay image's offset from canvas center, rotation angle, width, and height. Null when not in manual align mode. */
+  private readonly manualAlignTransformSubject$ = new BehaviorSubject<{ offsetX: number; offsetY: number; rotation: number; width: number; height: number } | null>(null);
+  readonly manualAlignTransform$ = this.manualAlignTransformSubject$.asObservable();
+
   private readonly backgroundFilterFunc$ = this.activeOverlayColorSubject$.pipe(
     distinctUntilChanged(),
     map((overlayColor) => {
@@ -407,6 +411,30 @@ export class CanvasManager {
     ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
+  /**
+   * Zooms out slightly and pans the viewport so the image is centered in the space
+   * to the right of a floating panel (e.g. the overlay controls panel in drawing compare).
+   *
+   * @param panelWidth Total pixel width of the panel (including any margin) that overlaps the left side of the canvas.
+   * @param zoomFactor Fraction to multiply the current fit-zoom by (e.g. 0.80 = zoom out 20%). Defaults to 0.80.
+   */
+  adjustViewportForPanel(panelWidth: number, zoomFactor = 0.80): void {
+    const canvas = ActiveCanvas.backgroundCanvas;
+    if (!canvas) {
+      return;
+    }
+
+    const currentZoom = canvas.getZoom();
+    const centerX = canvas.getWidth() / 2;
+    const centerY = canvas.getHeight() / 2;
+
+    // Zoom out from the canvas center so the image shrinks symmetrically, revealing the background around it.
+    ActiveCanvas.zoomToPoint(new fabric.Point(centerX, centerY), currentZoom * zoomFactor);
+
+    // Shift the image to the right so it is centered in the space that is not covered by the panel.
+    ActiveCanvas.relativePan(new fabric.Point(panelWidth / 2, 0));
+  }
+
   setViewport(viewport: { width: number; height: number }) {
     this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
       this.forEachCanvas((canvas) => {
@@ -545,6 +573,9 @@ export class CanvasManager {
     this.manualAlignKeyboardEventsHandler.bind();
     this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
 
+    this.bindManualAlignTransformEvents();
+    this.emitManualAlignTransform();
+
     this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
     //Set the viewport to fit the larger of the two images
@@ -561,13 +592,81 @@ export class CanvasManager {
     this.manualAlignKeyboardEventsHandler.unbind();
     this.keyboardEventsHandler.toggleListeningToKeyboardEvents(false);
     if (this.manualAlignImage) {
+      ActiveCanvas.canvas.off('object:moving', this.onManualAlignImageTransformed);
+      ActiveCanvas.canvas.off('object:rotating', this.onManualAlignImageTransformed);
+      ActiveCanvas.canvas.off('object:scaling', this.onManualAlignImageTransformed);
       ActiveCanvas.canvas.remove(this.manualAlignImage);
       this.manualAlignImage.dispose();
       this.manualAlignImage = null;
     }
 
     this.manualAlignInitialTransform = null;
+    this.manualAlignTransformSubject$.next(null);
     this.activeOverlayColorSubject$.next(null);
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  private readonly onManualAlignImageTransformed = () => this.emitManualAlignTransform();
+
+  private bindManualAlignTransformEvents(): void {
+    ActiveCanvas.canvas.on('object:moving', this.onManualAlignImageTransformed);
+    ActiveCanvas.canvas.on('object:rotating', this.onManualAlignImageTransformed);
+    ActiveCanvas.canvas.on('object:scaling', this.onManualAlignImageTransformed);
+  }
+
+  private emitManualAlignTransform(): void {
+    const img = this.manualAlignImage;
+    if (!img) {
+      return;
+    }
+    const canvas = ActiveCanvas.backgroundCanvas;
+    const centerX = canvas ? canvas.getWidth() / 2 : 0;
+    const centerY = canvas ? canvas.getHeight() / 2 : 0;
+    this.manualAlignTransformSubject$.next({
+      offsetX: Math.round(img.left - centerX),
+      offsetY: Math.round(img.top - centerY),
+      rotation: Math.round(img.angle ?? 0),
+      width: Math.round(img.width * (img.scaleX ?? 1)),
+      height: Math.round(img.height * (img.scaleY ?? 1)),
+    });
+  }
+
+  /**
+   * Update the manual-align overlay image dimensions by scaling it symmetrically from its center.
+   * @param newWidth New width in pixels
+   * @param newHeight New height in pixels
+   */
+  setManualAlignImageDimensions(newWidth: number, newHeight: number): void {
+    const img = this.manualAlignImage;
+    if (!img || !img.width || !img.height) {
+      return;
+    }
+
+    const newScaleX = newWidth / img.width;
+    const newScaleY = newHeight / img.height;
+
+    img.scaleX = newScaleX;
+    img.scaleY = newScaleY;
+    img.setCoords();
+
+    this.emitManualAlignTransform();
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  /**
+   * Rotate the manual-align overlay image.
+   * @param newRotation Rotation angle in degrees
+   */
+  setManualAlignImageRotation(newRotation: number): void {
+    const img = this.manualAlignImage;
+    if (!img) {
+      return;
+    }
+
+    img.angle = newRotation;
+    img.setCoords();
+
+    this.emitManualAlignTransform();
     ActiveCanvas.canvas.requestRenderAll();
   }
 
