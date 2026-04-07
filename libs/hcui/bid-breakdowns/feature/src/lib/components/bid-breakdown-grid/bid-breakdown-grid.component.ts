@@ -70,7 +70,7 @@ export class BidBreakdownGridComponent implements OnInit {
   }
 
   private toDefinitionView(item: BidBreakdown): BidBreakdownView {
-    
+
     const bidBreakdownView: BidBreakdownView = {
       description: !item.description?.trim()
         ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
@@ -84,10 +84,10 @@ export class BidBreakdownGridComponent implements OnInit {
       totalLaborCost: item.totalLaborCost,
       laborCost: item.laborCost,
       laborHrs: item.laborHrs,
-      laborFact: 0,
-      laborFactHrs: 0,
-      indLabor: 0,
-      indLaborHrs: 0,
+      laborFactCost: item.laborFactCost,
+      laborFactHrs: item.laborFactHrs,
+      indLaborCost: item.indLaborCost,
+      indLaborHrs: item.indLaborHrs,
       equipment: 0,
       genExp: 0,
       subcontractors: 0,

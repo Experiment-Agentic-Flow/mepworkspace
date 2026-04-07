@@ -6,5 +6,8 @@ export interface BidBreakdown {
   laborHrs: number;
   totalLaborCost: number;
   totalLaborHrs: number;
-
+  laborFactCost: number;
+  laborFactHrs: number;
+  indLaborCost: number;
+  indLaborHrs: number;
 }
