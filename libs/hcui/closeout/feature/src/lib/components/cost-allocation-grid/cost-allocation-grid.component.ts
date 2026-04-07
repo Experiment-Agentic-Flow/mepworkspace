@@ -23,7 +23,6 @@ import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-c
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { AllocationStatus, CostAllocation, CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
@@ -45,7 +44,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private readonly translocoService = inject(TranslocoService);
   private readonly elementRef = inject(ElementRef);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
-  private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
@@ -59,14 +57,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     // Reactively update grid data when cost allocations change (e.g., after WBS allocation updates)
     effect(() => {
       const allocations = this.costAllocations();
-      // Capture both signals before the guard so Angular tracks them as dependencies.
-      // This ensures the effect re-runs when WBS metadata loads after the grid initializes.
+      // Read estimateWbsTreeList before the guard so Angular tracks it as a dependency.
+      // This ensures the effect re-runs when WBS trees load after the grid initializes.
       const trees = this.hcuiEstimatesApi.estimateWbsTreeList();
-      const nodes = this.hcuiWbsApi.wbsNodesList();
       if (!this.mepGrid?.dxGrid?.instance) {
         return;
       }
-      const updatedSource = this.mapToCostAllocationSources(allocations, trees, nodes);
+      const updatedSource = this.mapToCostAllocationSources(allocations, trees);
       this.mepGrid.dxGrid.instance.option('dataSource', updatedSource);
       this.itemCountChanged.emit(updatedSource.length);
     });
@@ -260,15 +257,11 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private mapToCostAllocationSources(
     allocations: CostAllocation[],
     trees = this.hcuiEstimatesApi.estimateWbsTreeList(),
-    nodes = this.hcuiWbsApi.wbsNodesList(),
   ): CostAllocationSource[] {
     const treeFieldMap = (trees || []).map(tree => ({
       id: tree.id,
       fieldName: this.getWbsDataFieldName(tree.name),
     }));
-
-    // Resolve tagId → treeId via WBS nodes (stable across duplications; categoryId may be stale).
-    const tagToTreeId = new Map((nodes || []).map(n => [n.id, n.treeId]));
 
     return allocations.map(allocation => {
       const source: Record<string, any> = {
@@ -280,9 +273,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
       const percentageByCategory = new Map<string, number>();
       (allocation.wbsCostAllocations || []).forEach(wbs => {
-        const resolvedTreeId = tagToTreeId.get(wbs.tagId) ?? wbs.categoryId;
-        const current = percentageByCategory.get(resolvedTreeId) || 0;
-        percentageByCategory.set(resolvedTreeId, current + (wbs.allocatedPercentage || 0));
+        const current = percentageByCategory.get(wbs.categoryId) || 0;
+        percentageByCategory.set(wbs.categoryId, current + (wbs.allocatedPercentage || 0));
       });
 
       // Derive allocation status per WBS tree

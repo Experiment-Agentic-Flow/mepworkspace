@@ -3,7 +3,6 @@ import { Injectable, signal, provideZoneChangeDetection } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from './cost-allocation-grid.component';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
@@ -45,11 +44,6 @@ class MockCostAllocationGridConfig implements Partial<CostAllocationGridConfig> 
 class MockHcuiEstimatesApi implements Partial<HcuiEstimatesApi> {
   estimateWbsTreeList = signal([]);
   currencySymbol$ = of('$');
-}
-
-@Injectable()
-class MockHcuiWbsApi implements Partial<HcuiWbsApi> {
-  wbsNodesList = signal([]);
 }
 
 @Injectable()
@@ -98,7 +92,6 @@ describe('CostAllocationGridComponent', () => {
         { provide: CostAllocationGridColumnDefinition, useClass: MockCostAllocationGridColumnDefinition },
         { provide: CostAllocationGridConfig, useClass: MockCostAllocationGridConfig },
         { provide: HcuiEstimatesApi, useClass: MockHcuiEstimatesApi },
-        { provide: HcuiWbsApi, useClass: MockHcuiWbsApi },
         {
           provide: UserSettingsApi,
           useValue: { userSettings: signal({}), updateUserSettings: jest.fn() },
@@ -875,22 +868,12 @@ describe('CostAllocationGridComponent', () => {
 
   describe('mapToCostAllocationSources', () => {
     let mockEstimatesApi: MockHcuiEstimatesApi;
-    let mockWbsApi: MockHcuiWbsApi;
 
     beforeEach(() => {
       mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
       mockEstimatesApi.estimateWbsTreeList.set([
         { id: 'tree-1', name: 'Work Breakdown' },
         { id: 'tree-2', name: 'Phase' },
-      ] as any);
-
-      mockWbsApi = TestBed.inject(HcuiWbsApi) as unknown as MockHcuiWbsApi;
-      // Default: nodes match the tree IDs (normal, non-duplicate scenario)
-      mockWbsApi.wbsNodesList.set([
-        { id: 'tag-1', nodeName: 'Tag 1', treeId: 'tree-1', forestId: 'forest-1' },
-        { id: 'tag-2', nodeName: 'Tag 2', treeId: 'tree-1', forestId: 'forest-1' },
-        { id: 'tag-3', nodeName: 'Phase A', treeId: 'tree-2', forestId: 'forest-1' },
-        { id: 'tag-4', nodeName: 'Phase B', treeId: 'tree-2', forestId: 'forest-1' },
       ] as any);
     });
 
@@ -987,16 +970,12 @@ describe('CostAllocationGridComponent', () => {
       expect(result[0].phase).toBe(AllocationStatus.NotAllocated);
     });
 
-    describe('after estimate duplication (categoryId stale, tagId stable)', () => {
-      it('should show Allocated when tagId resolves to the new treeId even if categoryId has old value', () => {
-        // After duplication: backend assigns new tree IDs (new-tree-1, new-tree-2).
-        // wbsCostAllocation.categoryId still holds the original tree IDs (old-tree-1).
-        // WBS nodes however always carry the current treeId of the new estimate.
+    describe('after estimate duplication (categoryId remapped by backend)', () => {
+      it('should show Allocated when categoryId matches the current tree (backend remaps categoryId on duplication)', () => {
+        // After duplication, the backend remaps categoryId using WBSCategoryMap
+        // so categoryId in the copied estimate already points to the new tree IDs.
         mockEstimatesApi.estimateWbsTreeList.set([
           { id: 'new-tree-1', name: 'Work Breakdown' },
-        ] as any);
-        mockWbsApi.wbsNodesList.set([
-          { id: 'tag-1', nodeName: 'Tag 1', treeId: 'new-tree-1', forestId: 'forest-1' },
         ] as any);
 
         const allocations: CostAllocation[] = [
@@ -1006,8 +985,7 @@ describe('CostAllocationGridComponent', () => {
             costGroupName: 'IndirectLabor',
             cost: 1000,
             wbsCostAllocations: [
-              // categoryId is stale (old estimate tree ID), tagId is stable
-              { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'old-tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
+              { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'new-tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
             ],
           } as any,
         ];
@@ -1020,9 +998,6 @@ describe('CostAllocationGridComponent', () => {
         mockEstimatesApi.estimateWbsTreeList.set([
           { id: 'new-tree-1', name: 'Work Breakdown' },
         ] as any);
-        mockWbsApi.wbsNodesList.set([
-          { id: 'tag-1', nodeName: 'Tag 1', treeId: 'new-tree-1', forestId: 'forest-1' },
-        ] as any);
 
         const allocations: CostAllocation[] = [
           {
@@ -1031,61 +1006,13 @@ describe('CostAllocationGridComponent', () => {
             costGroupName: 'IndirectLabor',
             cost: 1000,
             wbsCostAllocations: [
-              { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'old-tree-1', allocatedPercentage: 60, allocatedCost: 600 },
+              { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'new-tree-1', allocatedPercentage: 60, allocatedCost: 600 },
             ],
           } as any,
         ];
 
         const result = (component as any).mapToCostAllocationSources(allocations);
         expect(result[0].workBreakdown1).toBe(AllocationStatus.PartlyAllocated);
-      });
-
-      it('should fall back to categoryId when tagId is not found in wbsNodesList (deleted tag)', () => {
-        // Tag was deleted from the forest — tagId not in wbsNodesList, so fallback to categoryId
-        mockEstimatesApi.estimateWbsTreeList.set([
-          { id: 'tree-1', name: 'Work Breakdown' },
-        ] as any);
-        mockWbsApi.wbsNodesList.set([] as any); // no nodes loaded
-
-        const allocations: CostAllocation[] = [
-          {
-            id: 'alloc-1',
-            description: 'Item 1',
-            costGroupName: 'IndirectLabor',
-            cost: 1000,
-            wbsCostAllocations: [
-              // tagId not in nodes, but categoryId matches current tree-1
-              { tagId: 'deleted-tag', tagName: 'Deleted Tag', categoryId: 'tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
-            ],
-          } as any,
-        ];
-
-        const result = (component as any).mapToCostAllocationSources(allocations);
-        expect(result[0].workBreakdown1).toBe(AllocationStatus.Allocated);
-      });
-
-      it('should show NotAllocated when nodes list is empty and categoryId is stale', () => {
-        // Worst case: nodes not loaded yet AND categoryId is from old estimate — should degrade gracefully
-        mockEstimatesApi.estimateWbsTreeList.set([
-          { id: 'new-tree-1', name: 'Work Breakdown' },
-        ] as any);
-        mockWbsApi.wbsNodesList.set([] as any);
-
-        const allocations: CostAllocation[] = [
-          {
-            id: 'alloc-1',
-            description: 'Item 1',
-            costGroupName: 'IndirectLabor',
-            cost: 1000,
-            wbsCostAllocations: [
-              { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'old-tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
-            ],
-          } as any,
-        ];
-
-        const result = (component as any).mapToCostAllocationSources(allocations);
-        // Neither tagId (not in nodes) nor categoryId (stale) resolve to new-tree-1 → NotAllocated
-        expect(result[0].workBreakdown1).toBe(AllocationStatus.NotAllocated);
       });
     });
 
@@ -1142,18 +1069,12 @@ describe('CostAllocationGridComponent', () => {
 
   describe('reactive effect – grid updates on costAllocations change', () => {
     let mockEstimatesApi: MockHcuiEstimatesApi;
-    let mockWbsApi: MockHcuiWbsApi;
     let mockGridInstance: any;
 
     beforeEach(() => {
       mockEstimatesApi = TestBed.inject(HcuiEstimatesApi) as unknown as MockHcuiEstimatesApi;
       mockEstimatesApi.estimateWbsTreeList.set([
         { id: 'tree-1', name: 'Work Breakdown' },
-      ] as any);
-
-      mockWbsApi = TestBed.inject(HcuiWbsApi) as unknown as MockHcuiWbsApi;
-      mockWbsApi.wbsNodesList.set([
-        { id: 'tag-1', nodeName: 'Tag 1', treeId: 'tree-1', forestId: 'forest-1' },
       ] as any);
 
       mockGridInstance = {
@@ -1190,36 +1111,6 @@ describe('CostAllocationGridComponent', () => {
       ];
 
       fixture.componentRef.setInput('costAllocations', updatedAllocations);
-      TestBed.flushEffects();
-
-      expect(mockGridInstance.option).toHaveBeenCalledWith(
-        'dataSource',
-        expect.arrayContaining([
-          expect.objectContaining({ id: 'alloc-1', workBreakdown1: AllocationStatus.Allocated }),
-        ])
-      );
-    });
-
-    it('should re-run and show correct status when wbsNodesList signal updates after initial render', () => {
-      // Simulate: on first render nodes are empty (early-return fired), then nodes load
-      mockWbsApi.wbsNodesList.set([] as any);
-      component.mepGrid = undefined as any; // grid not ready yet, early-return fires
-      fixture.componentRef.setInput('costAllocations', [{
-        id: 'alloc-1',
-        description: 'Item',
-        costGroupName: 'IndirectLabor',
-        cost: 1000,
-        wbsCostAllocations: [
-          { tagId: 'tag-1', tagName: 'Tag 1', categoryId: 'old-tree-1', allocatedPercentage: 100, allocatedCost: 1000 },
-        ],
-      }] as any);
-      TestBed.flushEffects();
-
-      // Now grid and nodes become available
-      mockWbsApi.wbsNodesList.set([
-        { id: 'tag-1', nodeName: 'Tag 1', treeId: 'tree-1', forestId: 'forest-1' },
-      ] as any);
-      component.mepGrid = { dxGrid: { instance: mockGridInstance } } as any;
       TestBed.flushEffects();
 
       expect(mockGridInstance.option).toHaveBeenCalledWith(
