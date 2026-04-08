@@ -74,8 +74,8 @@
     "@ngx-formly/bootstrap": "6.1.8",
     "@ngx-formly/core": "6.1.8",
     "@popperjs/core": "2.11.8",
-    "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": "0.0.13-alpha",
-    "@trimble-agentic-external-npm-local/agentic-platform-sdk-ts": "0.0.13-alpha",
+    "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": "1.0.1-rc.3",
+		"@trimble-agentic-external-npm-local/agentic-platform-sdk-ts": "1.0.0",
     "@trimble-oss/modus-icons": "1.7.0",
     "@trimble-oss/modus-web-components": "0.20.0",
     "@trimble-oss/moduswebcomponents": "1.0.6",
@@ -194,6 +194,7 @@
     "jest-junit": "12.0.0",
     "jest-marbles": "3.0.6",
     "jest-preset-angular": "16.0.0",
+    "jest-util": "30.0.5",
     "karma": "6.4.0",
     "karma-chrome-launcher": "3.1.0",
     "karma-coverage": "2.2.0",
@@ -210,14 +211,13 @@
     "puppeteer": "12.0.1",
     "ts-jest": "29.4.6",
     "ts-node": "10.9.1",
-    "typescript": "5.9.3",
-    "jest-util": "30.0.5"
+    "typescript": "5.9.3"
   },
   "overrides": {
     "@microsoft/signalr": {
       "eventsource": "2.0.2"
     },
     "cross-spawn": "7.0.5",
-    "fast-xml-parser": "4.4.1"
+    "fast-xml-parser": "5.3.5"
   }
 }

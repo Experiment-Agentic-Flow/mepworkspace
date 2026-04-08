@@ -13,6 +13,7 @@ describe('AuthRedirectEffects', () => {
   let mockActivatedRoute: any;
 
   beforeEach(() => {
+    sessionStorage.clear();
     mockRouter = {
       navigate: jest.fn().mockResolvedValue(true),
       navigateByUrl: jest.fn().mockResolvedValue(true),
@@ -39,6 +40,7 @@ describe('AuthRedirectEffects', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    sessionStorage.clear();
   });
 
   it('should be created', () => {
@@ -112,6 +114,46 @@ describe('AuthRedirectEffects', () => {
 
       effects.loginSuccessRedirect$.subscribe(() => {
         expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
+        done();
+      });
+    });
+
+    it('should navigate to valid stored returnUrl and clear it from sessionStorage', (done) => {
+      sessionStorage.setItem('auth_return_url', '/projects/123');
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/projects/123');
+        expect(sessionStorage.getItem('auth_return_url')).toBeNull();
+        done();
+      });
+    });
+
+    it('should ignore stored bom-detached returnUrl and navigate to home when on login page', (done) => {
+      sessionStorage.setItem('auth_return_url', '/bom-detached');
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+        expect(sessionStorage.getItem('auth_return_url')).toBeNull();
+        done();
+      });
+    });
+
+    it('should clear stored bom-detached returnUrl without navigating when not on auth page', (done) => {
+      mockRouter.url = '/projects/123';
+      sessionStorage.setItem('auth_return_url', '/bom-detached');
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+        expect(sessionStorage.getItem('auth_return_url')).toBeNull();
         done();
       });
     });

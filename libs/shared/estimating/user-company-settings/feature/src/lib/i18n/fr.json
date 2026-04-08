@@ -137,5 +137,14 @@
     "holdKeys": "Maintenir les touches",
     "pressKeys": "Appuyez sur les touches"
   },
-  "takeoff": "Métré 2D"
+  "takeoff": "Métré 2D",
+  "symbolsLibrary": {
+    "editSymbols": "Modifier les symboles",
+    "editing": "Modifier",
+    "symbols": "symboles",
+    "cancel": "Annuler",
+    "saveChanges": "Enregistrer les modifications",
+    "searchPlaceholder": "Rechercher",
+    "deleteTooltip": "Supprimer"
+  }
 }

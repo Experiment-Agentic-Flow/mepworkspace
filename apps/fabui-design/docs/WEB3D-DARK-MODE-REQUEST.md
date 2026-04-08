@@ -12,14 +12,14 @@ The `tc-fab-viewer-3d` web component does not currently support dark mode for it
 
 ## Current Behavior
 
-| Element | Expected | Actual |
-|---------|----------|--------|
-| 3D Canvas background | ✅ Adapts via `background-color` | Works |
-| Floating toolbar | Dark background in dark mode | ❌ Always white |
-| Toolbar dropdown menus | Dark background in dark mode | ❌ Always white |
-| Settings panel (right side) | Dark background in dark mode | ❌ Always white |
-| Settings panel accordion headers | Dark background | ❌ Always white |
-| Form controls in settings | Theme-aware | ❌ Always light theme |
+| Element                          | Expected                         | Actual                |
+| -------------------------------- | -------------------------------- | --------------------- |
+| 3D Canvas background             | ✅ Adapts via `background-color` | Works                 |
+| Floating toolbar                 | Dark background in dark mode     | ❌ Always white       |
+| Toolbar dropdown menus           | Dark background in dark mode     | ❌ Always white       |
+| Settings panel (right side)      | Dark background in dark mode     | ❌ Always white       |
+| Settings panel accordion headers | Dark background                  | ❌ Always white       |
+| Form controls in settings        | Theme-aware                      | ❌ Always light theme |
 
 ## Screenshots
 
@@ -40,6 +40,7 @@ private updateViewerPanelStyles(isDark: boolean): void {
 ```
 
 **This approach fails because:**
+
 1. The toolbar/panel class names may not match our selectors
 2. Elements are created dynamically after our code runs
 3. Components may be in Shadow DOM (not queryable)
@@ -54,15 +55,12 @@ private updateViewerPanelStyles(isDark: boolean): void {
 Add a `theme` or `dark-mode` attribute to `tc-fab-viewer-3d`:
 
 ```html
-<tc-fab-viewer-3d
-  web3d-path="/assets/web3d/"
-  background-color="#171c1e"
-  theme="dark"
-  show-toolbar="true">
+<tc-fab-viewer-3d web3d-path="/assets/web3d/" background-color="#171c1e" theme="dark" show-toolbar="true">
 </tc-fab-viewer-3d>
 ```
 
 **Attribute values:**
+
 - `theme="light"` - Light mode (default)
 - `theme="dark"` - Dark mode
 - `theme="auto"` - Follow `prefers-color-scheme` media query
@@ -74,10 +72,10 @@ Support standard Modus WC CSS variables for theming:
 ```css
 tc-fab-viewer-3d {
   /* These variables should be read by internal components */
-  --modus-wc-color-base-100: #1e1e1e;      /* Panel/toolbar background */
-  --modus-wc-color-base-200: #2a2a2a;      /* Hover states */
-  --modus-wc-color-base-300: #3a3a3a;      /* Borders */
-  --modus-wc-color-base-content: #e8e8e8;  /* Text color */
+  --modus-wc-color-base-100: #1e1e1e; /* Panel/toolbar background */
+  --modus-wc-color-base-200: #2a2a2a; /* Hover states */
+  --modus-wc-color-base-300: #3a3a3a; /* Borders */
+  --modus-wc-color-base-content: #e8e8e8; /* Text color */
 }
 ```
 
@@ -97,6 +95,7 @@ The `tc-fab-viewer-3d` component should watch for this attribute and update its 
 ## Elements Requiring Dark Mode Support
 
 ### 1. Floating Toolbar
+
 - Background color
 - Button icons color
 - Button hover/active states
@@ -104,6 +103,7 @@ The `tc-fab-viewer-3d` component should watch for this attribute and update its 
 - Dropdown dividers
 
 ### 2. Settings Panel
+
 - Panel background
 - Header/title text
 - Accordion section headers
@@ -113,9 +113,11 @@ The `tc-fab-viewer-3d` component should watch for this attribute and update its 
 - Borders between sections
 
 ### 3. Properties Panel (if applicable)
+
 - Same as settings panel
 
 ### 4. Context Menus / Tooltips
+
 - Background color
 - Text color
 - Border color
@@ -137,6 +139,7 @@ document.body.setAttribute('data-theme', 'modus-modern-dark');
 ### CSS Variables Available
 
 All Modus WC CSS variables are available globally:
+
 - `--modus-wc-color-base-100` (panel backgrounds)
 - `--modus-wc-color-base-200` (hover states)
 - `--modus-wc-color-base-300` (borders)

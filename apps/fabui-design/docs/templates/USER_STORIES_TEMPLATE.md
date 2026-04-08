@@ -12,6 +12,7 @@
 ## Table of Contents
 
 <!-- Update this list as you add categories -->
+
 1. [Category 1](#category-1)
 2. [Category 2](#category-2)
 3. [Category 3](#category-3)
@@ -28,6 +29,7 @@
 **So that** [Benefit/Outcome]
 
 **Acceptance Criteria:**
+
 - [ ] [Criterion derived from scenario GIVEN/WHEN/THEN]
 - [ ] [Another criterion]
 - [ ] [Another criterion]
@@ -43,6 +45,7 @@
 **So that** [Benefit/Outcome]
 
 **Acceptance Criteria:**
+
 - [ ] [Criterion]
 - [ ] [Criterion]
 
@@ -59,6 +62,7 @@
 **So that** [Benefit/Outcome]
 
 **Acceptance Criteria:**
+
 - [ ] [Criterion]
 - [ ] [Criterion]
 
@@ -75,6 +79,7 @@
 **So that** [Benefit/Outcome]
 
 **Acceptance Criteria:**
+
 - [ ] [Criterion]
 - [ ] [Criterion]
 
@@ -84,24 +89,26 @@
 
 ## Summary
 
-| # | User Story | Persona | Priority | Scenarios |
-|---|------------|---------|----------|-----------|
-| US-1 | [Title] | [Persona] | [High/Medium/Low] | [count] |
-| US-2 | [Title] | [Persona] | [Priority] | [count] |
-| US-3 | [Title] | [Persona] | [Priority] | [count] |
-| US-4 | [Title] | [Persona] | [Priority] | [count] |
-| **Total** | | | | **[total]** |
+| #         | User Story | Persona   | Priority          | Scenarios   |
+| --------- | ---------- | --------- | ----------------- | ----------- |
+| US-1      | [Title]    | [Persona] | [High/Medium/Low] | [count]     |
+| US-2      | [Title]    | [Persona] | [Priority]        | [count]     |
+| US-3      | [Title]    | [Persona] | [Priority]        | [count]     |
+| US-4      | [Title]    | [Persona] | [Priority]        | [count]     |
+| **Total** |            |           |                   | **[total]** |
 
 ---
 
 ## Personas
 
 ### [Persona 1 Name]
+
 - **Role:** [Job title or role description]
 - **Primary Goals:** [What they're trying to accomplish]
 - **Key Features:** [Which features they use most]
 
 ### [Persona 2 Name]
+
 - **Role:** [Job title or role description]
 - **Primary Goals:** [What they're trying to accomplish]
 - **Key Features:** [Which features they use most]
@@ -135,6 +142,7 @@
 - Variations of the same action can be one story
 
 **Example grouping:**
+
 - Scenarios 3.1-3.6 (Filter BOM Items) could become:
   - US-5: Filter by Category (scenario 3.1)
   - US-6: Filter by Status (scenario 3.2)
@@ -149,6 +157,7 @@
 **So that** - Explain the business value or benefit
 
 **Good Example:**
+
 ```
 As a Project Manager
 I want to filter BOM items by category
@@ -156,6 +165,7 @@ So that I can focus on specific material types when reviewing the project
 ```
 
 **Bad Example:**
+
 ```
 As a user
 I want to filter stuff
@@ -167,6 +177,7 @@ So that it's filtered
 Convert Gherkin scenarios to testable criteria:
 
 **From Scenario:**
+
 ```gherkin
 GIVEN the BOM panel is open with items loaded
 WHEN I click the "Category" dropdown
@@ -176,6 +187,7 @@ THEN the grid filters to show only items with category "Pipe"
 ```
 
 **To Acceptance Criteria:**
+
 - [ ] Category dropdown displays options: All Categories, Pipe, Fitting, Valve, etc.
 - [ ] When I select a category, the grid filters to show only items of that category
 - [ ] Summary statistics update to reflect filtered results
@@ -183,6 +195,7 @@ THEN the grid filters to show only items with category "Pipe"
 ### 5. Assign Priorities
 
 Consider:
+
 - **High:** Without this, the feature doesn't work
 - **Medium:** Significantly improves usability or efficiency
 - **Low:** Nice enhancement but not critical
@@ -196,6 +209,7 @@ Consider:
 ### 7. Define Personas
 
 Common personas for fabrication management:
+
 - **Project Manager** - Oversees planning, reviews data, manages workflows
 - **VDC Designer** - Works with 3D models, coordinates design
 - **Shop Floor Worker** - Executes tasks, tracks progress
@@ -206,18 +220,18 @@ Common personas for fabrication management:
 
 ## Common Categories Reference
 
-| Category | Description |
-|----------|-------------|
-| Viewing & Display | Opening panels, viewing data, displaying information |
-| Search & Discovery | Finding specific items by criteria |
-| Filtering & Organization | Narrowing down data with filters |
-| Data Organization | Grouping, sorting, arranging data |
-| Selection & Actions | Selecting items for bulk operations |
-| Customization | Configuring UI, columns, preferences |
-| Integration | Cross-system synchronization |
-| Data Export | Exporting data to files |
-| Workflow Actions | Creating entities, triggering processes |
-| User Experience | UI state, persistence, preferences |
+| Category                 | Description                                          |
+| ------------------------ | ---------------------------------------------------- |
+| Viewing & Display        | Opening panels, viewing data, displaying information |
+| Search & Discovery       | Finding specific items by criteria                   |
+| Filtering & Organization | Narrowing down data with filters                     |
+| Data Organization        | Grouping, sorting, arranging data                    |
+| Selection & Actions      | Selecting items for bulk operations                  |
+| Customization            | Configuring UI, columns, preferences                 |
+| Integration              | Cross-system synchronization                         |
+| Data Export              | Exporting data to files                              |
+| Workflow Actions         | Creating entities, triggering processes              |
+| User Experience          | UI state, persistence, preferences                   |
 
 ---
 

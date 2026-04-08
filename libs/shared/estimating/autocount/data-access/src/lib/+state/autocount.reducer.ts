@@ -1,5 +1,6 @@
 import {
   AIDetectionStatus,
+  AISymbol,
   AutocountContext,
   AutocountContextType,
   Match,
@@ -17,6 +18,7 @@ import {
   definePrimarySearch,
   defineRepeatSearch,
   defineSecondarySearch,
+  deleteAISymbolsSuccess,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
@@ -26,6 +28,7 @@ import {
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadAISymbolsSuccess,
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
@@ -66,6 +69,7 @@ export interface AutocountState {
   isCountedUpdated: boolean;
   pendingAIDetections: AIDetectionStatus[];
   doneAIDetections: AIDetectionStatus[];
+  AISymbols: AISymbol[];
 }
 
 export interface AutocountPartialState {
@@ -91,6 +95,7 @@ export const initialState: AutocountState = {
 
   pendingAIDetections: [],
   doneAIDetections: [],
+  AISymbols: [],
 };
 
 const reducer = createReducer(
@@ -573,6 +578,21 @@ const reducer = createReducer(
       ...state,
       pendingAIDetections: [...newPendingAIDetections],
       doneAIDetections: [...action.drawings],
+    };
+    return state;
+  }),
+  on(loadAISymbolsSuccess, (state, action) => {
+    state = {
+      ...state,
+      AISymbols: action.aiSymbols,
+    };
+    return state;
+  }),
+  on(deleteAISymbolsSuccess, (state, action) => {
+    const symbolIdsToDelete = new Set(action.symbolIds);
+    state = {
+      ...state,
+      AISymbols: state.AISymbols.filter((symbol) => !symbolIdsToDelete.has(symbol.id)),
     };
     return state;
   })

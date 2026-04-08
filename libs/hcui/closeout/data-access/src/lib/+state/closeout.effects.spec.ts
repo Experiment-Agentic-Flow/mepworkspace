@@ -19,7 +19,7 @@ import {
   LaborPricingModel,
   MaterialPricingModel,
   RentalEquipmentPricingModel,
-  SubContractorsPricingModel
+  SubContractorsPricingModel,
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
@@ -98,10 +98,7 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
-      ],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
@@ -1809,7 +1806,7 @@ describe('CloseoutEffects', () => {
       });
 
       expect(effects.updateCostAllocation$).toBeObservable(
-        hot('-a-|', { a: CloseoutActions.updateCostAllocationSuccess({ payload: updatedAllocations as any }) })
+        hot('-a-|', { a: CloseoutActions.updateCostAllocationSuccess({ payload: updatedAllocations }) })
       );
     });
 
@@ -1817,7 +1814,6 @@ describe('CloseoutEffects', () => {
       const updates = [{ wbsId: 'wbs-1', amount: 500 }];
       const error = new Error('update cost allocation error');
       jest.spyOn(closeoutService, 'updateCostAllocation').mockReturnValue(throwError(() => error));
-
       actions = hot('-a-|', {
         a: CloseoutActions.updateCostAllocation({ updates: updates as any }),
       });
@@ -1827,7 +1823,7 @@ describe('CloseoutEffects', () => {
       );
     });
   });
-  
+
   describe('deleteWbsCostAllocation$', () => {
     it('should dispatch deleteWbsCostAllocationSuccess on success', () => {
       const request: DeleteWbsCostAllocationRequest = {
