@@ -183,7 +183,7 @@ export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
   ]);
 
   const nonCalculationKeys = new Set([
-    'wbsItemsByCode', // We don't need these for the calculations validation, can be readded for other use cases if needed
+    EstimateItem.nameof('wbsItemsByCode'), // We don't need these for the calculations validation, can be readded for other use cases if needed
   ]);
 
   // Properties that are transient
