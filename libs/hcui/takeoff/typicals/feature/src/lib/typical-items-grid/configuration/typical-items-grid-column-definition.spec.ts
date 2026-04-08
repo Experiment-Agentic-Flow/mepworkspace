@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TypicalItemsGridColumnDefinition } from './typical-items-grid-column-definition';
@@ -5,7 +6,8 @@ import { EMPTY, of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Column } from 'devextreme/ui/data_grid';
 import { CountLengthCellTemplateComponent, DiscountMultiplierCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
@@ -14,6 +16,7 @@ import { MockService } from 'ng-mocks';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -31,6 +34,10 @@ describe('TypicalItemsGridColumnDefinition', () => {
     const drawingsApiStub = {
       allActiveDrawings$: EMPTY,
     };
+    const featureFlagsApiStub = {
+      isUkLicense: signal(false),
+    };
+
     const wbsColumnFactory = MockService(WbsColumnFactory);
     
     TestBed.configureTestingModule({
@@ -50,6 +57,7 @@ describe('TypicalItemsGridColumnDefinition', () => {
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
       ],
     });
   });
@@ -389,5 +397,33 @@ describe('TypicalItemsGridColumnDefinition', () => {
     const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
 
     expect(definitions.physicalDrawings).toEqual(physicalDrawings);
+  });
+
+  describe('source calculateCellValue', () => {
+    type SourceLineItem = Pick<EstimateLineItem, 'catalog' | 'isAssembly' | 'assemblyCategory'>;
+
+    function getCalculateCellValue(
+      definitions: TypicalItemsGridColumnDefinition
+    ): (lineItem: SourceLineItem) => string {
+      return definitions.source.calculateCellValue as (lineItem: SourceLineItem) => string;
+    }
+
+    it('should delegate to getSourceKey passing isUkLicense=false when UK license is not active', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(false);
+      const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
+
+      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.TopazComponent);
+    });
+
+    it('should delegate to getSourceKey passing isUkLicense=true when UK license is active', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(true);
+      const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
+
+      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.Luckins);
+    });
   });
 });

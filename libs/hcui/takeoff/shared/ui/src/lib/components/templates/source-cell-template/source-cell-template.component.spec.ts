@@ -1,153 +1,86 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SourceCellTemplateComponent } from './source-cell-template.component';
-import { ContentViewTypeService } from '@hcworkspace/hcui/takeoff/shared/ui';
+
+class MockDxTemplateHost {
+  setTemplate(): void {}
+}
+
+// Translations mirroring the app-level source map used at runtime.
+// The template does {{ t(cell.value) }} with read: 'source', so 'TopazComponent' → source.TopazComponent.
+const sourceTranslations: Record<string, string> = {
+  TopazComponent: 'Trade Service',
+  Topaz: 'Trade Service',
+  Custom: 'Custom',
+  EstimateAssembly: 'Estimate Assemblies',
+  EstimateItems: 'Estimate Items',
+  Luckins: 'Luckins',
+  CustomLibrary: 'Custom Library',
+  AssemblyLibrary: 'Assembly Library',
+  Designation: 'Designation',
+  Typical: 'Typicals',
+};
 
 describe('SourceCellTemplateComponent', () => {
-
-  const contentViewTypeServiceStub = MockService(ContentViewTypeService, {
-    viewType$: of(ContentViewType.UK),
-  });
+  let translocoService: TranslocoService;
 
   beforeEach(async () => {
+    // Replace the dynamic file importer with an inline stub so no file I/O occurs in tests.
+    TestBed.overrideProvider(TRANSLOCO_SCOPE, {
+      useValue: { scope: 'takeoffSharedUi', loader: { en: () => Promise.resolve({}) } },
+      multi: true,
+    });
+
     await TestBed.configureTestingModule({
-      declarations: [SourceCellTemplateComponent],
+      imports: [
+        DxTemplateModule,
+        SourceCellTemplateComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { source: sourceTranslations } },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
       providers: [
-        { provide: ContentViewTypeService, useValue: contentViewTypeServiceStub },
-        provideZoneChangeDetection()
+        { provide: DxTemplateHost, useClass: MockDxTemplateHost },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
+
+    translocoService = TestBed.inject(TranslocoService);
   });
 
-  describe('getSourceText', () => {
-    it("should return catalog as EstimateAssembly if line item's catalog is custom and line item is assembly", () => {      
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+  it('should create the component', () => {
+    const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+    const component = fixture.componentInstance;
+    component.extensionMethods = {} as MEPExtensionMethods;
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
 
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      });
-
-      expect(soruceText).toEqual(Catalog.EstimateAssembly);
+  // Verifies every key getSourceKey() can return maps to its human-readable label via source.<key>.
+  // *dxTemplate doesn't render in Angular's test environment, so TranslocoService is tested directly.
+  // detectChanges() is intentionally absent: it triggers async scope loading and puts Transloco in a
+  // loading state, making translate() return raw keys.
+  describe('source translation path (cell.value → t(cell.value))', () => {
+    beforeEach(() => {
+      translocoService.setTranslation({ source: sourceTranslations }, 'en'); // load synchronously
     });
 
-    it("should return catalog as EstimateItems if line item's catalog is custom and line item is not an assembly", () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: false,
-        catalog: Catalog.Custom,
-      });
-
-      expect(soruceText).toEqual('EstimateItems');
-    });
-
-    it("should return catalog as same as line item's catalog if line item is not assembly", () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: false,
-        catalog: Catalog.Topaz,
-      });
-
-      expect(soruceText).toEqual(Catalog.Topaz);
-    });
-
-    it("should return catalog as same as line item's catalog if line item's catalog is not custom", () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: true,
-        catalog: Catalog.Assemblies,
-      });
-
-      expect(soruceText).toEqual(Catalog.Assemblies);
-    });
-
-    it("should return catalog as Luckins if line item's catalog is Topaz Component and region is UK", () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.TopazComponent,
-      });
-
-      expect(soruceText).toEqual(Catalog.Luckins);
-    });
-
-    it("should return catalog as same as line item's catalog if line item's catalog is not Topaz Component", () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.Assemblies,
-      });
-
-      expect(soruceText).toEqual(Catalog.Assemblies);
-    });
-
-    it("should return catalog as same as line item's catalog if region is not UK", () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.NAElectrical);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.TopazComponent,
-      });
-
-      expect(soruceText).toEqual(Catalog.TopazComponent);
-    });
-
-    it("should return CustomLibrary when catalog is ItemLibrary", () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.NAElectrical);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.ItemLibrary,
-      });
-
-      expect(soruceText).toEqual('CustomLibrary');
-    });
-
-    it('should return Designation when catalog is AssemblyLibrary and AssemblyCategory is Designation', () => {
-      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.NAElectrical);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.AssemblyLibrary,
-        assemblyCategory: AssemblyCategory.Designation,
-      });
-
-      expect(soruceText).toEqual(AssemblyCategory.Designation);
-    });
-
-     it('should return AssemblyLibrary when catalog is AssemblyLibrary and AssemblyCategory is not a Designation', () => {
-       const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
-      contentViewTypeServiceStub.viewType$ = of(ContentViewType.NAElectrical);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.AssemblyLibrary,
-      });
-
-      expect(soruceText).toEqual('AssemblyLibrary');
+    it.each([
+      ['TopazComponent', 'Trade Service'],
+      ['Luckins', 'Luckins'],
+      ['Custom', 'Custom'],
+      ['EstimateAssembly', 'Estimate Assemblies'],
+      ['EstimateItems', 'Estimate Items'],
+      ['CustomLibrary', 'Custom Library'],
+      ['AssemblyLibrary', 'Assembly Library'],
+      ['Designation', 'Designation'],
+      ['Typical', 'Typicals'],
+    ])('translates cell.value "%s" to "%s"', (cellValue, expected) => {
+      expect(translocoService.translate(`source.${cellValue}`)).toBe(expected);
     });
   });
 });

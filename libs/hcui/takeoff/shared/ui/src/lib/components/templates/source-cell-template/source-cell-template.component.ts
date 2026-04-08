@@ -1,10 +1,8 @@
-import { Component, Input } from '@angular/core';
-import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { DxTemplateModule } from 'devextreme-angular';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentViewTypeService } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { take } from 'rxjs';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
   template: `
@@ -14,43 +12,16 @@ import { take } from 'rxjs';
       [attr.data-test-field]="cell.column.dataField"
     >
       <div *transloco="let t; read: 'source'">
-        {{ t(getSourceText(cell.data)) }}
+        {{ t(cell.value) }}
       </div>
     </div>
   `,
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [DxTemplateModule, TranslocoModule],
+  providers: [{ provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
 })
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
-  @Input() extensionMethods: MEPExtensionMethods;
-  @Input() isGroupingApplied: boolean;
-  private contentViewType: ContentViewType;
-
-  constructor(
-    private contentViewTypeService: ContentViewTypeService
-  ) {
-    super();
-    this.contentViewTypeService.viewType$.pipe(take(1)).subscribe((viewType) => {
-      this.contentViewType = viewType;
-    });
-  }
-  
-  getSourceText(lineItem: EstimateLineItem): string {
-    if (lineItem.catalog === Catalog.Custom) {
-      return lineItem.isAssembly ? Catalog.EstimateAssembly : 'EstimateItems';
-    }
-
-    if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
-      return Catalog.Luckins;
-    }
-
-    if (lineItem.catalog === Catalog.ItemLibrary) {
-      return 'CustomLibrary';
-    }
-
-    if (lineItem.catalog === Catalog.AssemblyLibrary && lineItem.assemblyCategory === AssemblyCategory.Designation) {
-      return AssemblyCategory.Designation;
-    }
-
-    return lineItem.catalog;
-  }
+  @Input() extensionMethods!: MEPExtensionMethods;
+  @Input() isGroupingApplied!: boolean;
 }
