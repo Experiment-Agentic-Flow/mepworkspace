@@ -1,6 +1,6 @@
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateLoadData } from './estimate-load-data.test-utils';
-import { EstimateComponent } from '../../../..';
+import { EstimateComponent, EstimateItem } from '../../../..';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 /**
@@ -188,7 +188,7 @@ export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
 
   // Properties that are transient
   const transientKeys = new Set([
-    'grossTotal', 'grossUnitPrice',
+    EstimateItem.nameof('grossTotal'), EstimateItem.nameof('grossUnitCost')
   ]);  
 
   const totals = estimateComponent.statusbarEntries.map(entry => {
