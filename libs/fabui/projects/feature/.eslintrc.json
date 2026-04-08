@@ -19,11 +19,27 @@
       "parserOptions": {
         "project": ["libs/fabui/projects/feature/tsconfig.*?.json"]
       },
-      "extends": [
-        "plugin:@nx/angular",
-        "plugin:@angular-eslint/template/process-inline-templates"
-      ],
+      "extends": ["plugin:@nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {
+        "@nx/enforce-module-boundaries": [
+          "error",
+          {
+            "enforceBuildableLibDependency": true,
+            "allow": [],
+            "depConstraints": [
+              {
+                "sourceTag": "scope:fabui-projects",
+                "onlyDependOnLibsWithTags": [
+                  "scope:fabui-projects",
+                  "scope:fabui-shared-picklist",
+                  "scope:fabui-shared-tags",
+                  "scope:fabui-shared-common",
+                  "scope:shared"
+                ]
+              }
+            ]
+          }
+        ],
         "@angular-eslint/component-selector": [
           "error",
           {
@@ -56,7 +72,7 @@
         "id-blacklist": "off",
         "id-match": "off",
         "no-underscore-dangle": "off",
-        "@angular-eslint/prefer-standalone": 1
+        "@angular-eslint/prefer-standalone": "error"
       }
     },
     {

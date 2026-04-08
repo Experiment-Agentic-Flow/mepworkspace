@@ -1,0 +1,66 @@
+import {
+  FieldSet,
+  FileGenerationEntity,
+  Format,
+  Manufacturer,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
+import { createAction, props } from '@ngrx/store';
+import { FileGenerationState } from './file-generation.reducer';
+
+export const fileGenerationInit = createAction('[FileGeneration Page] Init');
+
+export const updateFileGenerationState = createAction(
+  '[FileGeneration Page] Update State',
+  props<{ restoredState: FileGenerationState }>()
+);
+export const resetState = createAction('[FileGeneration Page] Reset State');
+
+export const loadFileGenerationSuccess = createAction(
+  '[FileGeneration Page] Load FileGeneration Success',
+  props<{ fileGeneration: FileGenerationEntity[] }>()
+);
+export const loadFileGenerationFailure = createAction(
+  '[FileGeneration Page] Load FileGeneration Failure',
+  props<{ error: string }>()
+);
+
+export const loadPublicationTypes = createAction('[FileGeneration Page] Load Publication Types');
+export const loadPublicationTypesSuccess = createAction(
+  '[FileGeneration Page] Load Publication Types Success',
+  props<{ publicationTypes: PublicationType[] }>()
+);
+export const loadPublicationTypesFailure = createAction(
+  '[FileGeneration Page] Load Publication Types Failure',
+  props<{ error: string }>()
+);
+
+export const loadManufacturers = createAction('[FileGeneration Page] Load Manufacturers');
+export const loadManufacturersSuccess = createAction(
+  '[FileGeneration Page] Load Manufacturers Success',
+  props<{ manufacturers: Manufacturer[] }>()
+);
+export const loadManufacturersFailure = createAction(
+  '[FileGeneration Page] Load Manufacturers Failure',
+  props<{ error: string }>()
+);
+
+export const loadFormats = createAction('[FileGeneration Page] Load Formats');
+export const loadFormatsSuccess = createAction(
+  '[FileGeneration Page] Load Formats Success',
+  props<{ formats: Format[] }>()
+);
+export const loadFormatsFailure = createAction(
+  '[FileGeneration Page] Load Formats Failure',
+  props<{ error: string }>()
+);
+
+export const loadFieldSets = createAction('[FileGeneration Page] Load FieldSets');
+export const loadFieldSetsSuccess = createAction(
+  '[FileGeneration Page] Load FieldSets Success',
+  props<{ fieldSets: FieldSet[] }>()
+);
+export const loadFieldSetsFailure = createAction(
+  '[FileGeneration Page] Load FieldSets Failure',
+  props<{ error: string }>()
+);

@@ -7,6 +7,7 @@
 **Answer:** ✅ **YES - HIGHLY PLAUSIBLE** with existing infrastructure.
 
 The workspace already has:
+
 - ✅ Trimble Connect API integration (`ProjectsService`, `ProjectFilesService`)
 - ✅ Authentication via Corsa (shared with HCUI & LiveCount)
 - ✅ Existing file browser component (`TrimbleConnectBrowserComponent`)
@@ -33,6 +34,7 @@ getFilesAndFolders(projectId: string) {
 ```
 
 **API Endpoint:**
+
 - **Staging:** `https://app.stage.connect.trimble.com/tc/api/2.0/files/fs/snapshot?projectId={id}`
 - **Production:** `https://app.connect.trimble.com/tc/api/2.0/files/fs/snapshot?projectId={id}`
 
@@ -43,6 +45,7 @@ getFilesAndFolders(projectId: string) {
 **Location:** `libs/shared/platform/project-files/data-access/src/lib/services/project-files.service.ts`
 
 **Capabilities:**
+
 - ✅ `downloadConnectFile(fileId)` - Download file as Blob
 - ✅ `getConnectFileDownloadUrl(fileId)` - Get signed download URL
 - ✅ `uploadFileToConnect(file, parentId)` - Upload files
@@ -53,6 +56,7 @@ getFilesAndFolders(projectId: string) {
 **Location:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/trimble-connect-browser.component.ts`
 
 **Features:**
+
 - ✅ Lists all user's Trimble Connect projects
 - ✅ Navigates into project folders
 - ✅ Filters for `.trb` (3D model) files
@@ -64,6 +68,7 @@ getFilesAndFolders(projectId: string) {
 **Location:** `libs/shared/platform/projects/data-access`
 
 **State includes:**
+
 - `allProjects$` - Observable of all Trimble Connect projects
 - `filesAndFolders$` - Observable of FSObjects (files/folders)
 - `selectedProject$` - Currently selected project
@@ -84,6 +89,7 @@ getFilesAndFolders(projectId: string) {
 **Goal:** Replace mock data with real Trimble Connect files in Project Details Files tab
 
 #### Step 1: Create Service Method
+
 **File:** `libs/fabui-design/sandbox/data-access/src/lib/services/trimble-connect-files.service.ts` (NEW)
 
 ```typescript
@@ -112,16 +118,16 @@ export class TrimbleConnectFilesService {
    * Get all files and folders for a Trimble Connect project
    */
   getProjectFiles(projectId: string): Observable<TrimbleConnectFile[]> {
-    return this.projectsService.getFilesAndFolders(projectId).pipe(
-      map(response => this.mapFSObjectsToFiles(response.items))
-    );
+    return this.projectsService
+      .getFilesAndFolders(projectId)
+      .pipe(map((response) => this.mapFSObjectsToFiles(response.items)));
   }
 
   /**
    * Map FSObject from Trimble Connect SDK to our FileItem interface
    */
   private mapFSObjectsToFiles(items: FSObject[]): TrimbleConnectFile[] {
-    return items.map(item => ({
+    return items.map((item) => ({
       id: item.id,
       name: item.nm || 'Unnamed',
       type: this.getFileType(item.nm, item.tp),
@@ -130,7 +136,7 @@ export class TrimbleConnectFilesService {
       uploadedBy: item.cby?.name || 'Unknown',
       parentFolderId: item.pid,
       isFolder: item.tp === 'folder',
-      path: item.path
+      path: item.path,
     }));
   }
 
@@ -138,9 +144,16 @@ export class TrimbleConnectFilesService {
     if (type === 'folder') return 'folder';
     const ext = name.split('.').pop()?.toLowerCase();
     const typeMap = {
-      'ifc': 'ifc', 'trb': 'trb', 'rvt': 'rvt', 
-      'dwg': 'dwg', 'pdf': 'pdf', 'nwd': 'nwd',
-      'nwc': 'nwc', 'skp': 'skp', 'fbx': 'fbx', 'obj': 'obj'
+      ifc: 'ifc',
+      trb: 'trb',
+      rvt: 'rvt',
+      dwg: 'dwg',
+      pdf: 'pdf',
+      nwd: 'nwd',
+      nwc: 'nwc',
+      skp: 'skp',
+      fbx: 'fbx',
+      obj: 'obj',
     };
     return typeMap[ext] || 'pdf';
   }
@@ -149,9 +162,7 @@ export class TrimbleConnectFilesService {
    * Filter files by parent folder
    */
   getFilesInFolder(allFiles: TrimbleConnectFile[], folderId: string | null): TrimbleConnectFile[] {
-    return allFiles.filter(file => 
-      folderId ? file.parentFolderId === folderId : !file.parentFolderId
-    );
+    return allFiles.filter((file) => (folderId ? file.parentFolderId === folderId : !file.parentFolderId));
   }
 }
 ```
@@ -161,6 +172,7 @@ export class TrimbleConnectFilesService {
 **File:** `libs/fabui-design/sandbox/feature/src/lib/components/project-details/project-details.component.ts`
 
 **Changes:**
+
 1. Inject `TrimbleConnectFilesService`
 2. Replace `loadMockFileData()` with real API call
 3. Map Trimble Connect project ID to files
@@ -184,7 +196,7 @@ private loadRealFileData(): void {
   }
 
   this.loading.set(true);
-  
+
   this.trimbleConnectFilesService.getProjectFiles(project.trimbleConnectProjectId)
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe({
@@ -226,6 +238,7 @@ private loadRealFileData(): void {
 **File:** `libs/fabui-design/sandbox/data-access/src/lib/models/project.model.ts`
 
 **Add:**
+
 ```typescript
 export interface Project {
   // ... existing fields
@@ -237,11 +250,13 @@ export interface Project {
 #### Step 4: Test with Real Project
 
 **Prerequisites:**
+
 - User must be authenticated with Trimble Identity
 - Project must exist in Trimble Connect
 - Project must have files uploaded
 
 **Test Steps:**
+
 1. Navigate to a Corsa project that's linked to a TC project
 2. Go to "Files" tab
 3. Expand "Trimble Connect" accordion
@@ -255,46 +270,55 @@ Includes everything in Minimal + :
 
 #### Additional Features
 
-1. **File Download** 
+1. **File Download**
+
    - Use existing `ProjectFilesService.downloadConnectFile(fileId)`
    - Show download progress
    - Handle large files
 
 2. **File Upload**
+
    - Use existing `ProjectFilesService.uploadFileToConnect(file, parentId)`
    - Drag & drop interface
    - Upload progress indicators
 
 3. **Folder Navigation**
+
    - Already implemented in Project Details (breadcrumbs exist)
    - Just needs real data
 
 4. **File Preview**
+
    - PDF preview (use browser native)
    - Image preview (IFC, TRB thumbnails via TC API)
    - 3D model preview integration
 
 5. **Search & Filter**
+
    - Already implemented (type filters, search box)
    - Works automatically with real data
 
 6. **Bulk Operations**
+
    - Select multiple files
    - Bulk download
    - Bulk move/copy
 
 7. **ProjectSight Integration**
+
    - Separate API endpoint for ProjectSight
    - Similar implementation to Trimble Connect
    - Different authentication flow (may need research)
 
 8. **Error Handling**
+
    - Rate limiting
    - Network errors
    - Permission errors
    - Large file handling
 
 9. **Caching**
+
    - Cache file list in NgRx store
    - Refresh on demand
    - Stale-while-revalidate pattern
@@ -311,15 +335,18 @@ Includes everything in Minimal + :
 ### Trimble Connect Files API v2.0
 
 **Base URLs:**
+
 - Staging: `https://app.stage.connect.trimble.com/tc/api/2.0`
 - Production: `https://app.connect.trimble.com/tc/api/2.0`
 
 #### Get Files & Folders Snapshot
+
 ```
 GET /files/fs/snapshot?projectId={projectId}
 ```
 
 **Response:**
+
 ```typescript
 {
   items: FSObject[]
@@ -343,20 +370,23 @@ interface FSObject {
 ```
 
 #### Get File Download URL
+
 ```
 GET /files/fs/{fileId}/downloadurl
 ```
 
 **Response:**
+
 ```typescript
 {
   id: string;
   versionId: string;
-  url: string;  // Signed URL for download
+  url: string; // Signed URL for download
 }
 ```
 
 #### Upload File
+
 ```
 POST /files/fs/upload?parentId={folderId}&parentType=folder
 Body: { name: string }
@@ -417,6 +447,7 @@ Body: { name: string }
 ## Risk Assessment
 
 ### LOW RISK ✅
+
 - **API exists and is proven** (used in HCUI, LiveCount, ECUI)
 - **Authentication works** (Corsa single sign-on)
 - **No new dependencies** required
@@ -424,11 +455,13 @@ Body: { name: string }
 - **Type safety** via `trimble-connect-sdk` package
 
 ### MEDIUM RISK ⚠️
+
 - **Project linking** - Need Corsa project → TC project mapping
 - **Performance** - Large projects with 1000s of files
 - **Pagination** - TC API may return limited results
 
 ### MITIGATION
+
 1. **Project Linking:** Add `trimbleConnectProjectId` field to Corsa projects (database migration)
 2. **Performance:** Use virtual scrolling for large file lists (already used in data grids)
 3. **Pagination:** TC snapshot endpoint returns all items (no pagination needed)
@@ -438,6 +471,7 @@ Body: { name: string }
 ## Dependencies
 
 ### Already Installed ✅
+
 - `trimble-connect-sdk` - TypeScript types for TC API
 - `@angular/common/http` - HTTP client
 - `rxjs` - Reactive programming
@@ -448,30 +482,33 @@ Body: { name: string }
 
 ## Estimated Effort
 
-| Scope | Time | Complexity |
-|-------|------|------------|
-| **Minimal (Replace mock data)** | 4-8 hours | Low |
-| **+ File Download** | +2-4 hours | Low |
-| **+ File Upload** | +4-6 hours | Medium |
-| **+ ProjectSight Integration** | +4-8 hours | Medium-High |
-| **+ Real-time Updates** | +8-12 hours | High |
-| **TOTAL (Production-Ready)** | 16-24 hours | Medium |
+| Scope                           | Time        | Complexity  |
+| ------------------------------- | ----------- | ----------- |
+| **Minimal (Replace mock data)** | 4-8 hours   | Low         |
+| **+ File Download**             | +2-4 hours  | Low         |
+| **+ File Upload**               | +4-6 hours  | Medium      |
+| **+ ProjectSight Integration**  | +4-8 hours  | Medium-High |
+| **+ Real-time Updates**         | +8-12 hours | High        |
+| **TOTAL (Production-Ready)**    | 16-24 hours | Medium      |
 
 ---
 
 ## Recommendation
 
 ### Phase 1: Proof of Concept (NOW) ⭐
+
 **Goal:** Validate feasibility with real data
 **Effort:** 4-8 hours
 **Deliverable:** Files tab shows real Trimble Connect files (read-only)
 
 ### Phase 2: Full Integration (Next Sprint)
+
 **Goal:** Production-ready with upload/download
 **Effort:** 12-16 additional hours
 **Deliverable:** Complete file management in Project Details
 
 ### Phase 3: ProjectSight (Future)
+
 **Goal:** Multi-source file management
 **Effort:** 4-8 hours
 **Deliverable:** ProjectSight files alongside TC files
@@ -481,6 +518,7 @@ Body: { name: string }
 ## Sample Code - Complete Minimal Implementation
 
 ### 1. Service (NEW FILE)
+
 **Path:** `libs/fabui-design/sandbox/data-access/src/lib/services/trimble-connect-files.service.ts`
 
 ```typescript
@@ -505,13 +543,13 @@ export class TrimbleConnectFilesService {
   private projectsService = inject(ProjectsService);
 
   getProjectFiles(projectId: string): Observable<TrimbleConnectFile[]> {
-    return this.projectsService.getFilesAndFolders(projectId).pipe(
-      map(response => this.mapFSObjects(response.items))
-    );
+    return this.projectsService
+      .getFilesAndFolders(projectId)
+      .pipe(map((response) => this.mapFSObjects(response.items)));
   }
 
   private mapFSObjects(items: FSObject[]): TrimbleConnectFile[] {
-    return items.map(item => ({
+    return items.map((item) => ({
       id: item.id,
       name: item.nm || 'Unnamed',
       type: this.getFileType(item.nm, item.tp),
@@ -519,7 +557,7 @@ export class TrimbleConnectFilesService {
       uploadDate: item.ctm || new Date().toISOString(),
       uploadedBy: item.cby?.name || 'Unknown',
       parentFolderId: item.pid,
-      isFolder: item.tp === 'folder'
+      isFolder: item.tp === 'folder',
     }));
   }
 
@@ -532,6 +570,7 @@ export class TrimbleConnectFilesService {
 ```
 
 ### 2. Export from index (UPDATE)
+
 **Path:** `libs/fabui-design/sandbox/data-access/src/index.ts`
 
 ```typescript
@@ -540,6 +579,7 @@ export * from './lib/services/trimble-connect-files.service';
 ```
 
 ### 3. Component Changes (UPDATE)
+
 **Path:** `libs/fabui-design/sandbox/feature/src/lib/components/project-details/project-details.component.ts`
 
 ```typescript
@@ -557,7 +597,7 @@ private loadRealTrimbleConnectFiles(): void {
   // For POC, use a hardcoded TC project ID
   // TODO: Get from project.trimbleConnectProjectId
   const tcProjectId = 'YOUR_TC_PROJECT_ID_HERE';
-  
+
   this.trimbleConnectFilesService.getProjectFiles(tcProjectId)
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe({
@@ -593,6 +633,7 @@ private loadRealTrimbleConnectFiles(): void {
 ✅ **HIGHLY PLAUSIBLE** - All infrastructure exists.
 
 The workspace already has:
+
 - ✅ Trimble Connect API integration
 - ✅ Authentication
 - ✅ Service layer
@@ -600,6 +641,7 @@ The workspace already has:
 - ✅ Type safety
 
 **Next Steps:**
+
 1. Create `TrimbleConnectFilesService` (~2 hours)
 2. Update Project Details component (~2 hours)
 3. Test with real TC project (~1 hour)

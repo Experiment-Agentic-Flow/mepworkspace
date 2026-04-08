@@ -22,7 +22,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
  Scenario: Create an item, edit and then take off
 
   Given the estimator for <regionIndustry> has logged in

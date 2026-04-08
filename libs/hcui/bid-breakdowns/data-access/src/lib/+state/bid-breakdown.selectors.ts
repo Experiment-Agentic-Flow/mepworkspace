@@ -3,20 +3,43 @@ import { BID_BREAKDOWN_FEATURE_KEY, BidBreakdownState } from './bid-breakdown.re
 
 const getBidBreakdownState = createFeatureSelector<BidBreakdownState>(BID_BREAKDOWN_FEATURE_KEY);
 
-const getLoaded = createSelector(getBidBreakdownState, (state: BidBreakdownState) => state.loaded);
+const getBidBreakdownDefinitionsLoaded = createSelector(
+  getBidBreakdownState,
+  (state: BidBreakdownState) => state.bidBreakdownDefinitionsLoaded
+);
 
-const getBidBreakdownDefinitions = createSelector(getBidBreakdownState, getLoaded, (state: BidBreakdownState, isLoaded) => {
-  return isLoaded ? state.bidBreakdownDefinitions : [];
-});
+const getBidBreakdownDefinitions = createSelector(
+  getBidBreakdownState,
+  getBidBreakdownDefinitionsLoaded,
+  (state: BidBreakdownState, isLoaded) => {
+    return isLoaded ? state.bidBreakdownDefinitions : [];
+  }
+);
 
 const getSelectedBidBreakdownDefinition = createSelector(
   getBidBreakdownState,
   (state: BidBreakdownState) => state.selectedBidBreakdownDefinition
 );
 
+const getBidBreakdownsLoaded = createSelector(
+  getBidBreakdownState,
+  (state: BidBreakdownState) => state.bidBreakdownsLoaded
+);
+
+
+const getBidBreakdowns = createSelector(
+  getBidBreakdownState,
+  getBidBreakdownsLoaded,
+  (state: BidBreakdownState, isLoaded) => {
+    return isLoaded ? state.bidBreakdowns : [];
+  }
+);
+
 export const bidBreakdownQuery = {
   getBidBreakdownState,
-  getLoaded,
+  getBidBreakdownDefinitionsLoaded,
   getBidBreakdownDefinitions,
   getSelectedBidBreakdownDefinition,
+  getBidBreakdownsLoaded,
+  getBidBreakdowns,
 };

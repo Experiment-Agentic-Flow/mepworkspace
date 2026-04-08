@@ -1,11 +1,14 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, signal, HostListener, inject } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterModule, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { ApiMessagesAlertComponent, ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NavigationStateService } from '../module-services/navigation-state.service';
-import { Subject } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
+import { filter, map, Subject } from 'rxjs';
+import { LayoutMenuFacade } from '../+state/layout-menu.facade';
+import { NavigationStateService } from '../module-services/navigation-state.service';
 import { isNavLinkActive } from './navigation-helpers';
 
 interface MenuItem {
@@ -23,7 +26,13 @@ interface MenuItem {
 @Component({
   selector: 'fabui-layout',
   standalone: true,
-  imports: [RouterModule, TranslocoModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    ApiMessagesModalComponent,
+    ApiMessagesAlertComponent,
+  ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss'],
 })
@@ -33,6 +42,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private readonly navigationFacade = inject(NavigationFacade);
   private readonly authFacade = inject(MepAuthenticateFacade);
   private readonly navStateService = inject(NavigationStateService);
+  readonly layoutMenuFacade = inject(LayoutMenuFacade);
   private readonly router = inject(Router);
 
   // Responsive state
@@ -54,7 +64,20 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   // Profile dropdown state
   showProfileDropdown = signal(false);
 
-  constructor() {
+  constructor(private activatedRoute: ActivatedRoute) {
+    toSignal(
+      this.router.events.pipe(
+        filter((event: any) => event instanceof NavigationEnd),
+        map(() => {
+          setTimeout(() => {
+            const child = this.activatedRoute.firstChild;
+            const isSidebarShown = child?.snapshot.data['isSidebarShown'];
+            this.layoutMenuFacade.setLayoutMenuVisibility(isSidebarShown);
+          });
+        })
+      )
+    );
+
     // Subscribe to user name
     this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
       this.userName.set(name || 'User');

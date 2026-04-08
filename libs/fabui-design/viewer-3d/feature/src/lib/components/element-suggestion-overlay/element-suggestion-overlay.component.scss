@@ -18,7 +18,9 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    0 1px 4px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   pointer-events: auto;
   animation: overlaySlideUp 0.25s ease-out;
@@ -127,8 +129,12 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 // ---- Status Message ----
@@ -203,6 +209,19 @@
     box-shadow: 0 1px 0 var(--modus-wc-color-base-300, #d1d5db);
   }
 
+  .kbd-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .kbd-separator {
+    font-size: 10px;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    line-height: 1;
+  }
+
   .shortcut-label {
     flex: 1;
     font-size: 12px;
@@ -222,7 +241,7 @@
   }
 
   &.active {
-    background: rgba(0, 99, 163, 0.10);
+    background: rgba(0, 99, 163, 0.1);
     border-radius: 6px;
     padding: 4px 8px;
     margin: -4px -8px;
@@ -266,6 +285,76 @@
   }
 }
 
+// ---- Touch Action Buttons (Mobile) ----
+
+.touch-actions {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-evenly;
+  gap: 4px;
+  padding: 8px;
+}
+
+.touch-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 6px;
+  background: var(--modus-wc-color-base-200, #f1f1f6);
+  color: var(--modus-wc-color-base-content, #252a2e);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease;
+
+  &:active {
+    background: var(--modus-wc-color-base-300, #dddee6);
+  }
+}
+
+.touch-action-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  line-height: 1;
+}
+
+.touch-action-active {
+  background: rgba(0, 99, 163, 0.15);
+  color: var(--modus-wc-color-primary, #0063a3);
+
+  .touch-action-label {
+    color: var(--modus-wc-color-primary, #0063a3);
+  }
+}
+
+.touch-action-cancel {
+  background: rgba(218, 33, 44, 0.1);
+  color: var(--modus-wc-color-danger, #da212c);
+
+  .touch-action-label {
+    color: var(--modus-wc-color-danger, #da212c);
+  }
+
+  &:active {
+    background: rgba(218, 33, 44, 0.2);
+  }
+}
+
+// Mobile overlay adjustments
+.suggestion-overlay.mobile {
+  width: auto;
+  min-width: 220px;
+  max-width: 280px;
+}
+
 // ============================================
 // Dark Mode
 // ============================================
@@ -274,7 +363,9 @@
   .suggestion-overlay {
     background: rgba(30, 30, 30, 0.65);
     border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.25);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.35),
+      0 1px 4px rgba(0, 0, 0, 0.25);
   }
 
   .overlay-header {
@@ -308,7 +399,7 @@
   }
 
   .shortcut-item.active {
-    background: rgba(0, 99, 163, 0.20);
+    background: rgba(0, 99, 163, 0.2);
   }
 
   .header-path-hint kbd {
@@ -322,6 +413,41 @@
     kbd {
       background: var(--modus-wc-color-base-200, #2a2a2a);
       border-color: var(--modus-wc-color-base-300, #4a4a4a);
+    }
+  }
+
+  .touch-action-btn {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+    color: var(--modus-wc-color-base-content, #e0e0e0);
+
+    &:active {
+      background: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+  }
+
+  .touch-action-label {
+    color: var(--modus-wc-color-base-content-secondary, #a0a0a0);
+  }
+
+  .touch-action-active {
+    background: rgba(0, 99, 163, 0.25);
+    color: var(--modus-wc-color-primary, #4da6e0);
+
+    .touch-action-label {
+      color: var(--modus-wc-color-primary, #4da6e0);
+    }
+  }
+
+  .touch-action-cancel {
+    background: rgba(218, 33, 44, 0.18);
+    color: var(--modus-wc-color-danger, #f87171);
+
+    .touch-action-label {
+      color: var(--modus-wc-color-danger, #f87171);
+    }
+
+    &:active {
+      background: rgba(218, 33, 44, 0.3);
     }
   }
 }

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, debounceTime } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -8,6 +8,7 @@ import { AngularSplitModule, IOutputData } from 'angular-split';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-containers-user-state';
 
@@ -22,6 +23,7 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   private readonly localStorageService = inject(LocalStorageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly closeoutFacade = inject(CloseoutFacade);
+  private readonly cdr = inject(ChangeDetectorRef);
   costAllocations = this.closeoutFacade.costAllocations;
 
   private readonly DEFAULT_BOTTOM_PANEL_RATIO = 0.5;
@@ -34,10 +36,9 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   @ViewChild(CostAllocationGridComponent) costAllocationGrid: CostAllocationGridComponent;
 
   gridItemCount = signal<number>(0);
-  selectedItems = signal<number>(0);
-  filterCount = signal<number>(0);
+  selectedCostAllocations = signal<CostAllocation[]>([]);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
-  hasSelection = computed(() => this.selectedItems() > 0);
+  hasSelection = computed(() => this.selectedCostAllocations().length > 0);
 
   bottomPanelSize: number;
   gridAreaSize: number;
@@ -67,6 +68,7 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.applyLatestSplitSize();
+    this.cdr.detectChanges();
   }
 
   onDragEnd(event: IOutputData): void {

@@ -1,18 +1,19 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
-import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { Router } from '@angular/router';
+import {
+  HcuiSharedReportsDataAccessModule,
+  ReportEmbedSetupService,
+  ReportsFacade,
+} from '@hcworkspace/hcui/shared/reports/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CompanyDetails } from '@hcworkspace/shared/application-settings/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
-import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
-import { filter, take, withLatestFrom } from 'rxjs';
+import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { featureScopeFactory } from '../../transloco.scope';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
@@ -39,10 +40,11 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
-  private language: string;
-  private mepAuthenticateApi = inject(AuthenticateApi);
-  private applicationSettingsApi = inject(ApplicationSettingsApi);
-  private router = inject(Router);
+  private readonly reportFacade = inject(ReportsFacade);
+  private readonly mepAuthenticateApi = inject(AuthenticateApi);
+  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly router = inject(Router);
+  private readonly setupService = inject(ReportEmbedSetupService);
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
     embedUrl: '',
@@ -50,7 +52,6 @@ export class ReportsComponent implements OnDestroy {
     accessToken: '',
     id: '',
   };
-  parametersValue: IPaginatedReportParameter[] = [];
   private powerBi = new pbi.service.Service(
     pbi.factories.hpmFactory,
     pbi.factories.wpmpFactory,
@@ -61,62 +62,16 @@ export class ReportsComponent implements OnDestroy {
   private companyDetailsModel: CompanyDetails;
   isShowWarningCompanyDetails = false;
 
-  constructor(
-    private reportFacade: ReportsFacade,
-    private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
 
-    this.language = this.translocoService.getActiveLang();
-    this.reportFacade.getQuotationEmbedConfig();
-
-    this.reportFacade.reportConfiguration$
-      .pipe(
-        withLatestFrom(this.estimatesApi.selectedEstimate$, this.reportFacade.closeoutFinalPrice$),
-        filter(([response, selectedEstimate]) => !!response && !!selectedEstimate),
-        take(1)
-      )
-      .subscribe(([response, selectedEstimate, closeoutFinalPrice]) => {
-        this.isSpinnerVisible = false;
-        const currencySymbol = Intl.NumberFormat(this.language, {
-          style: 'currency',
-          currency: selectedEstimate.currency.toString(),
-          currencyDisplay: 'narrowSymbol',
-        })
-          .formatToParts()
-          .find((part) => part.type === 'currency').value;
-
-        const accessToken = this.mepAuthenticateApi.accessToken();
-        const customerId = this.applicationSettingsApi.applicationSettings().tenant;
-
-        let wbsCategory = null;
-        this.route.queryParams.pipe(take(1)).subscribe((params) => {
-          const categoryName = params['type'];
-          if (Object.values(BreakdownType).includes(categoryName)) {
-            wbsCategory = categoryName;
-          }
-        });
-
-        this.reportConfiguration = {
-          ...this.reportConfiguration,
-          accessToken: response.embedToken.token,
-          id: response.id,
-          embedUrl: response.embedUrl,
-          parameterValues: [
-            { name: 'Language', value: this.language },
-            { name: 'EstimateId', value: selectedEstimate.id },
-            { name: 'AccessToken', value: accessToken },
-            { name: 'Currency', value: currencySymbol },
-            { name: 'UserEstimateId', value: selectedEstimate.estimateid },
-            { name: 'TotalPrice', value: closeoutFinalPrice.toString() },
-            { name: 'EstimateName', value: selectedEstimate.name },
-            { name: 'WbsCategory', value: wbsCategory },
-            { name: 'CustomerId', value: customerId },
-          ],
-        };
-      });
+    // Domain-specific setup delegated to the route-provided strategy
+    this.setupService.initialize();
+    this.setupService.embedConfig$.pipe(takeUntilDestroyed()).subscribe((config) => {
+      this.reportConfiguration = config;
+      this.isSpinnerVisible = false;
+      this.resetAndEmbedReport();
+    });
 
     // Handle Power BI token refresh
     this.reportFacade.refreshTokenSuccess$.pipe(takeUntilDestroyed()).subscribe((response) => {
@@ -140,6 +95,11 @@ export class ReportsComponent implements OnDestroy {
     effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       this.isShowWarningCompanyDetails = !this.hasCompanyDetails(this.companyDetailsModel);
+    });
+
+    this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
+      console.error('Error creating report:', response.error);
+      this.isSpinnerVisible = false;
     });
   }
 
@@ -179,5 +139,6 @@ export class ReportsComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.reportFacade.resetReportConfiguration();
+    this.setupService.cleanup();
   }
 }

@@ -8,32 +8,32 @@
   pointer-events: none;
   overflow: visible;
   width: fit-content;
-  
+
   /* CSS variables for child components to read */
   --panel-background: var(--modus-wc-color-base-page, #f9fafb);
   --fab-color-surface-primary: var(--modus-wc-color-base-page, #f9fafb);
 
-  modus-wc-side-panel {
+  fabui-side-panel {
     position: relative !important;
     height: 100%;
   }
 }
 
 /* Web component shadow DOM styling - ::ng-deep required
- * Target: .modus-side-panel (internal class in modus-wc-side-panel)
+ * Target: .fabui-side-panel (internal class in fabui-side-panel)
  * Reason: Shadow DOM boundary prevents normal CSS cascade
  * Alternative: None until Modus exposes CSS variables for these properties
  */
-:host ::ng-deep .modus-side-panel {
+:host ::ng-deep .fabui-side-panel {
   position: relative !important;
   animation: none !important;
   z-index: 1001 !important;
   background: var(--modus-wc-color-base-page, #f9fafb) !important;
-  
+
   .panel-content {
     background: var(--modus-wc-color-base-page, #f9fafb) !important;
   }
-  
+
   .panel-header {
     background: var(--modus-wc-color-base-page, #f9fafb) !important;
   }

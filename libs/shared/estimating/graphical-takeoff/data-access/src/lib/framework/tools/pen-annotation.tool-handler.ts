@@ -3,7 +3,6 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricPenAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ColorUtilities } from '../../utils/color-utilities';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
@@ -39,30 +38,11 @@ export class PenToolHandler extends CanvasToolHandler {
     };
   }
 
-  onMouseUp() {
-    if (this.canvas.isDrawingMode === true) {
-      this.canvas.isDrawingMode = false;
-    }
-  }
-
-  onMouseMove() {
-    if (this.canvas.isDrawingMode === false) {
-      this.canvas.isDrawingMode = true;
-
-      const style = this.annotationStylesApi.activeStyle();
-
-      const toolStroke = style.lineColor;
-      const color = ColorUtilities.convertHexToRGBA(toolStroke, StyleConstants.STYLE_OPTIONS.penOpacity);
-
-      this.canvas.freeDrawingBrush.color = color;
-      this.canvas.freeDrawingBrush.width = style.strokeWidth;
-
-      this.options.stroke = toolStroke;
-      this.options.opacity = StyleConstants.STYLE_OPTIONS.penOpacity;
-    }
-  }
-
   onPathCreated(args: { path: fabric.Path }) {
+    const style = this.annotationStylesApi.activeStyle();
+    this.options.stroke = style.lineColor;
+    this.options.opacity = StyleConstants.STYLE_OPTIONS.penOpacity;
+
     if (!this.options.groupId) {
       this.options.groupId = ObjectUtils.generateGuid();
     }
@@ -122,8 +102,6 @@ export class PenToolHandler extends CanvasToolHandler {
 
   resetToolState() {
     this.objectsToSave.length = 0;
-
-    this.canvas.isDrawingMode = false;
 
     super.resetToolState();
   }

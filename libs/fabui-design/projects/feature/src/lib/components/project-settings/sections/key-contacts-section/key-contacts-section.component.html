@@ -11,7 +11,8 @@
               [value]="form.get('foreman')?.value || ''"
               (valueChange)="onContactChange('foreman', $event)"
               (blur)="onContactBlur('foreman')"
-              (focus)="onContactFocus('foreman')">
+              (focus)="onContactFocus('foreman')"
+            >
             </modus-wc-text-input>
 
             @if (showForemanDropdown() && filteredForeman().length > 0) {
@@ -22,7 +23,9 @@
                     <div class="contact-info">
                       <span class="contact-name">{{ contact.name }}</span>
                       @if (contact.roles.includes('foreman')) {
-                        <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as Foreman</modus-wc-badge>
+                        <modus-wc-badge variant="text" color="secondary" size="sm"
+                          >Previously used as Foreman</modus-wc-badge
+                        >
                       }
                     </div>
                   </div>
@@ -41,7 +44,8 @@
               [value]="form.get('projectManager')?.value || ''"
               (valueChange)="onContactChange('pm', $event)"
               (blur)="onContactBlur('pm')"
-              (focus)="onContactFocus('pm')">
+              (focus)="onContactFocus('pm')"
+            >
             </modus-wc-text-input>
 
             @if (showPMDropdown() && filteredPM().length > 0) {
@@ -52,7 +56,9 @@
                     <div class="contact-info">
                       <span class="contact-name">{{ contact.name }}</span>
                       @if (contact.roles.includes('pm')) {
-                        <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as PM</modus-wc-badge>
+                        <modus-wc-badge variant="text" color="secondary" size="sm"
+                          >Previously used as PM</modus-wc-badge
+                        >
                       }
                     </div>
                   </div>
@@ -73,7 +79,8 @@
               [value]="form.get('architect')?.value || ''"
               (valueChange)="onContactChange('architect', $event)"
               (blur)="onContactBlur('architect')"
-              (focus)="onContactFocus('architect')">
+              (focus)="onContactFocus('architect')"
+            >
             </modus-wc-text-input>
 
             @if (showArchitectDropdown() && filteredArchitect().length > 0) {
@@ -84,7 +91,9 @@
                     <div class="contact-info">
                       <span class="contact-name">{{ contact.name }}</span>
                       @if (contact.roles.includes('architect')) {
-                        <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as Architect</modus-wc-badge>
+                        <modus-wc-badge variant="text" color="secondary" size="sm"
+                          >Previously used as Architect</modus-wc-badge
+                        >
                       }
                     </div>
                   </div>
@@ -103,7 +112,8 @@
               [value]="form.get('constructionManager')?.value || ''"
               (valueChange)="onContactChange('cm', $event)"
               (blur)="onContactBlur('cm')"
-              (focus)="onContactFocus('cm')">
+              (focus)="onContactFocus('cm')"
+            >
             </modus-wc-text-input>
 
             @if (showCMDropdown() && filteredCM().length > 0) {
@@ -114,7 +124,9 @@
                     <div class="contact-info">
                       <span class="contact-name">{{ contact.name }}</span>
                       @if (contact.roles.includes('cm')) {
-                        <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as CM</modus-wc-badge>
+                        <modus-wc-badge variant="text" color="secondary" size="sm"
+                          >Previously used as CM</modus-wc-badge
+                        >
                       }
                     </div>
                   </div>
@@ -135,7 +147,8 @@
               [value]="form.get('superintendent')?.value || ''"
               (valueChange)="onContactChange('superintendent', $event)"
               (blur)="onContactBlur('superintendent')"
-              (focus)="onContactFocus('superintendent')">
+              (focus)="onContactFocus('superintendent')"
+            >
             </modus-wc-text-input>
 
             @if (showSuperintendentDropdown() && filteredSuperintendent().length > 0) {
@@ -146,7 +159,9 @@
                     <div class="contact-info">
                       <span class="contact-name">{{ contact.name }}</span>
                       @if (contact.roles.includes('superintendent')) {
-                        <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as Superintendent</modus-wc-badge>
+                        <modus-wc-badge variant="text" color="secondary" size="sm"
+                          >Previously used as Superintendent</modus-wc-badge
+                        >
                       }
                     </div>
                   </div>
@@ -165,7 +180,8 @@
               [value]="form.get('fieldEngineer')?.value || ''"
               (valueChange)="onContactChange('engineer', $event)"
               (blur)="onContactBlur('engineer')"
-              (focus)="onContactFocus('engineer')">
+              (focus)="onContactFocus('engineer')"
+            >
             </modus-wc-text-input>
 
             @if (showEngineerDropdown() && filteredEngineer().length > 0) {
@@ -176,7 +192,9 @@
                     <div class="contact-info">
                       <span class="contact-name">{{ contact.name }}</span>
                       @if (contact.roles.includes('engineer')) {
-                        <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as Engineer</modus-wc-badge>
+                        <modus-wc-badge variant="text" color="secondary" size="sm"
+                          >Previously used as Engineer</modus-wc-badge
+                        >
                       }
                     </div>
                   </div>

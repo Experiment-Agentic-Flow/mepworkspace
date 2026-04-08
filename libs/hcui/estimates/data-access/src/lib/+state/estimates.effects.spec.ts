@@ -14,7 +14,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -78,6 +78,7 @@ describe('HcuiEstimatesEffects', () => {
 
     authenticateApi = MockService(AuthenticateApi, {
       userId$: EMPTY,
+      userName$: EMPTY,
     });
 
     projectsFacade = MockService(ProjectsFacade, {
@@ -460,7 +461,7 @@ describe('HcuiEstimatesEffects', () => {
         jest.spyOn(projectApi, 'allProjects').mockReturnValue([
           { id: 'projectId1', name: 'projectName1' },
           { id: 'projectId1', name: 'projectName2' },
-        ] as ProjectResponse[]);
+        ] as Project[]);
         const estimate = {
           id: 'estimate-1',
           hasAccessToProject: testData.hasAccessToProject,
@@ -786,6 +787,7 @@ describe('HcuiEstimatesEffects', () => {
       });
 
       authenticateApi.userId$ = of(userId);
+      authenticateApi.userName$ = of('userName');
       estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
@@ -807,6 +809,7 @@ describe('HcuiEstimatesEffects', () => {
           region: estimate.region,
           workBreakdownTreeList: estimate.workBreakdownTreeList,
           physicalDrawings: estimate.physicalDrawings,
+          estimatorName: 'userName',
         } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
@@ -863,6 +866,7 @@ describe('HcuiEstimatesEffects', () => {
       });
 
       authenticateApi.userId$ = of(userId);
+      authenticateApi.userName$ = of('userName');
       estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
@@ -887,6 +891,7 @@ describe('HcuiEstimatesEffects', () => {
             { id: 'wbs1-id', name: 'WorkBreakdown5', color: '#FF0000' },
             { id: 'wbs2-id', name: 'WorkBreakdown6', color: '#00FF00' },
           ],
+          estimatorName: 'userName',
         } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
@@ -942,6 +947,7 @@ describe('HcuiEstimatesEffects', () => {
       });
 
       authenticateApi.userId$ = of(userId);
+      authenticateApi.userName$ = of('userName');
       estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
@@ -962,6 +968,7 @@ describe('HcuiEstimatesEffects', () => {
           industry: estimate.industry,
           region: estimate.region,
           workBreakdownTreeList: estimate.workBreakdownTreeList,
+          estimatorName: 'userName',
         } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,

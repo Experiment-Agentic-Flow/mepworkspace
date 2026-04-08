@@ -21,38 +21,31 @@ import {
 @Component({
   selector: 'fabui-YOUR-COMPONENT',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcButton,
-    ModusWcBadge,
-    ModusWcTextInput,
-    ModusWcLoader,
-    ModusWcAlert,
-  ],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcTextInput, ModusWcLoader, ModusWcAlert],
   templateUrl: './YOUR-COMPONENT.component.html',
   styleUrls: ['./YOUR-COMPONENT.component.scss'],
 })
 export class YourComponentComponent implements OnInit {
   // ===== Feature Flags =====
   private featureFlagsApi = inject(FeatureFlagsApi);
-  
+
   /**
    * Corsa_AREA_FEATURE: Feature flag for [DESCRIPTION]
    * Controls visibility and availability of [FUNCTIONALITY]
    */
   showFeature = this.featureFlagsApi.getFlagStatus('Corsa_AREA_FEATURE');
-  
+
   // ===== State Signals =====
   loading = signal(false);
   error = signal<string | null>(null);
   data = signal<any[]>([]);
-  
+
   // ===== Lifecycle =====
   ngOnInit(): void {
     console.log('🎯 [YourComponent] Component initialized');
     // Initialize component
   }
-  
+
   // ===== Methods =====
   // Add your methods here
 }
@@ -65,63 +58,54 @@ export class YourComponentComponent implements OnInit {
 ```html
 <!-- Corsa_AREA_FEATURE: [Feature description] -->
 @if (showFeature()) {
-  <div class="page-container">
-    
-    <!-- Page Header -->
-    <div class="page-header">
-      <div class="header-content">
-        <div>
-          <h1>Page Title</h1>
-          <p class="subtitle">Page description</p>
-        </div>
-        <div class="header-actions">
-          <modus-wc-button 
-            class="action-btn"
-            color="primary" 
-            size="md"
-            variant="fill"
-            (buttonClick)="onAction()">
-            <i class="modus-icons button-icon">add</i>
-            <span class="button-text">Action</span>
-          </modus-wc-button>
-        </div>
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Page Title</h1>
+        <p class="subtitle">Page description</p>
+      </div>
+      <div class="header-actions">
+        <modus-wc-button class="action-btn" color="primary" size="md" variant="fill" (buttonClick)="onAction()">
+          <i class="modus-icons button-icon">add</i>
+          <span class="button-text">Action</span>
+        </modus-wc-button>
       </div>
     </div>
-    
-    <!-- Loading State -->
-    @if (loading()) {
-      <div class="loading-container">
-        <modus-wc-loader aria-label="Loading..."></modus-wc-loader>
-      </div>
-    }
-    
-    <!-- Error State -->
-    @if (error()) {
-      <modus-wc-alert type="error" dismissible>
-        {{ error() }}
-      </modus-wc-alert>
-    }
-    
-    <!-- Main Content -->
-    @if (!loading() && !error()) {
-      <div class="content">
-        <!-- Your component content here -->
-      </div>
-    }
-    
   </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+  <div class="loading-container">
+    <modus-wc-loader aria-label="Loading..."></modus-wc-loader>
+  </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+  <modus-wc-alert type="error" dismissible> {{ error() }} </modus-wc-alert>
+  }
+
+  <!-- Main Content -->
+  @if (!loading() && !error()) {
+  <div class="content">
+    <!-- Your component content here -->
+  </div>
+  }
+</div>
 } @else {
-  <!-- Fallback UI when feature is disabled -->
-  <div class="page-container">
-    <div class="page-header">
-      <div class="header-content">
-        <div>
-          <h1>Feature Not Available</h1>
-          <p class="subtitle">This feature is currently disabled.</p>
-        </div>
+<!-- Fallback UI when feature is disabled -->
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Feature Not Available</h1>
+        <p class="subtitle">This feature is currently disabled.</p>
       </div>
     </div>
   </div>
+</div>
 }
 ```
 
@@ -135,7 +119,7 @@ export class YourComponentComponent implements OnInit {
 
 .page-container {
   background-color: var(--modus-wc-color-base-page, #f9fafb);
-  padding: 0 2rem 3rem 2rem;  // CRITICAL: 0 top padding
+  padding: 0 2rem 3rem 2rem; // CRITICAL: 0 top padding
   min-height: 100vh;
   box-sizing: border-box;
   width: 100%;
@@ -169,38 +153,38 @@ export class YourComponentComponent implements OnInit {
     padding: 1rem;
     padding-bottom: 3rem;
   }
-  
+
   .action-btn {
     .button-text {
-      display: none;  // Hide text on mobile
+      display: none; // Hide text on mobile
     }
     .button-icon {
-      margin-right: 0;  // Remove margin when no text
+      margin-right: 0; // Remove margin when no text
     }
   }
-  
+
   .page-header .header-content {
     flex-direction: row;
     align-items: flex-start;
     gap: 0.75rem;
-    
+
     > div:first-child {
       flex: 1;
       min-width: 0;
     }
-    
+
     h1 {
       font-size: 1.125rem;
       margin: 0 0 0.125rem 0;
       line-height: 1.3;
     }
-    
+
     .subtitle {
       font-size: 0.75rem;
       line-height: 1.3;
       margin: 0;
     }
-    
+
     .header-actions {
       flex-shrink: 0;
       margin-left: auto;
@@ -217,18 +201,21 @@ export class YourComponentComponent implements OnInit {
 Add to `libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts`:
 
 ### IFeatureToggle Interface
+
 ```typescript
 // Corsa (FAB UI) Feature Flags - [AREA] Area
-Corsa_AREA_FEATURE: boolean;  // [Description of feature]
+Corsa_AREA_FEATURE: boolean; // [Description of feature]
 ```
 
 ### FeatureToggleData Class
+
 ```typescript
 // Corsa (FAB UI) Feature Flags - [AREA] Area
-Corsa_AREA_FEATURE: boolean;  // [Description of feature]
+Corsa_AREA_FEATURE: boolean; // [Description of feature]
 ```
 
 ### initialFeatureData Constant
+
 ```typescript
 // Corsa (FAB UI) Feature Flags - [AREA] Area (enabled by default for development)
 Corsa_AREA_FEATURE: true,  // [Feature] visible during development
@@ -285,30 +272,24 @@ export class YourComponentComponent implements OnInit {
   // ===== Feature Flags =====
   private featureFlagsApi = inject(FeatureFlagsApi);
   showFeature = this.featureFlagsApi.getFlagStatus('Corsa_AREA_FEATURE');
-  
+
   // ===== State Management =====
   private dataAccessFacade = inject(DataAccessFacade);
-  
+
   // ===== State Signals =====
   data = signal<any[]>([]);
   loading = signal(false);
   error = signal<string | null>(null);
-  
+
   constructor() {
     // Subscribe to facade observables with takeUntilDestroyed
-    this.dataAccessFacade.yourData$
-      .pipe(takeUntilDestroyed())
-      .subscribe(data => this.data.set(data));
-    
-    this.dataAccessFacade.loading$
-      .pipe(takeUntilDestroyed())
-      .subscribe(loading => this.loading.set(loading));
-    
-    this.dataAccessFacade.error$
-      .pipe(takeUntilDestroyed())
-      .subscribe(error => this.error.set(error));
+    this.dataAccessFacade.yourData$.pipe(takeUntilDestroyed()).subscribe((data) => this.data.set(data));
+
+    this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading) => this.loading.set(loading));
+
+    this.dataAccessFacade.error$.pipe(takeUntilDestroyed()).subscribe((error) => this.error.set(error));
   }
-  
+
   ngOnInit(): void {
     // Dispatch action to load data via facade
     this.dataAccessFacade.loadYourData();
@@ -326,7 +307,7 @@ Copy the imports you need:
 import {
   // Buttons & Actions
   ModusWcButton,
-  
+
   // Inputs
   ModusWcTextInput,
   ModusWcTextarea,
@@ -336,27 +317,26 @@ import {
   ModusWcRadio,
   ModusWcSwitch,
   ModusWcDate,
-  
+
   // Feedback
   ModusWcBadge,
   ModusWcAlert,
   ModusWcLoader,
   ModusWcProgress,
   ModusWcTooltip,
-  
+
   // Layout
   ModusWcAccordion,
   ModusWcAccordionItem,
   ModusWcCard,
   ModusWcChip,
-  
+
   // Navigation
   ModusWcTabs,
   ModusWcTabItem,
-  
+
   // Data Display
   ModusWcTable,
-  
 } from '@hcworkspace/fabui-design/ui-components';
 ```
 
@@ -388,15 +368,15 @@ code libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts
 
 When using these templates, replace:
 
-| Placeholder | Replace With | Example |
-|------------|--------------|---------|
-| `YOUR-COMPONENT` | kebab-case component name | `project-stats` |
-| `YourComponent` | PascalCase component name | `ProjectStats` |
-| `your-component` | lowercase component name | `projectstats` |
-| `AREA` | Feature area | `Projects`, `Planner`, `Settings` |
-| `FEATURE` | Feature name | `StatsCards`, `Timeline`, `Notifications` |
-| `[DESCRIPTION]` | Feature description | "Project metrics dashboard" |
-| `[FUNCTIONALITY]` | What it controls | "stats cards visibility and data loading" |
+| Placeholder       | Replace With              | Example                                   |
+| ----------------- | ------------------------- | ----------------------------------------- |
+| `YOUR-COMPONENT`  | kebab-case component name | `project-stats`                           |
+| `YourComponent`   | PascalCase component name | `ProjectStats`                            |
+| `your-component`  | lowercase component name  | `projectstats`                            |
+| `AREA`            | Feature area              | `Projects`, `Planner`, `Settings`         |
+| `FEATURE`         | Feature name              | `StatsCards`, `Timeline`, `Notifications` |
+| `[DESCRIPTION]`   | Feature description       | "Project metrics dashboard"               |
+| `[FUNCTIONALITY]` | What it controls          | "stats cards visibility and data loading" |
 
 ---
 
@@ -416,4 +396,3 @@ When using these templates, replace:
 - [Feature Flag Workflow](./feature-flag-workflow.mdc)
 - [FAB UI Architecture](./fabui-architecture.mdc)
 - [Page Header Standards](../../src/styles/_page-header.scss)
-

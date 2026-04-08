@@ -23,6 +23,7 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
+import { DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable({
   providedIn: 'root',
@@ -47,6 +48,7 @@ export class CloseoutFacade {
 
   loadedFinalPricing = signal(this.store.pipe(select(closeoutQuery.getLoadedFinalPricing)));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
+  quotationReportFinalPricingTotal = this.store.selectSignal(closeoutQuery.getQuotationReportFinalPricingTotal);
 
   materialPricing$ = this.store.pipe(select(closeoutQuery.getMaterialPricing));
   laborPricing$ = this.store.pipe(select(closeoutQuery.getLaborPricing));
@@ -183,6 +185,14 @@ export class CloseoutFacade {
 
   resetFinalPricing() {
     this.store.dispatch(new CloseoutActions.ResetFinalPricing());
+  }
+
+  captureQuotationSnapshot() {
+    this.store.dispatch(new CloseoutActions.CaptureQuotationSnapshot());
+  }
+
+  discardQuotationSnapshot() {
+    this.store.dispatch(new CloseoutActions.DiscardQuotationSnapshot());
   }
 
   updateTotals(data: FinalPricingPayloadModel) {
@@ -348,5 +358,15 @@ export class CloseoutFacade {
 
   loadCostAllocation(estimateId: string) {
     this.store.dispatch(CloseoutActions.loadCostAllocation({ estimateId }));
+  }
+
+  updateCostAllocation(updates: UpdateWbsCostAllocation[]) {
+    this.store.dispatch(
+      CloseoutActions.updateCostAllocation({ updates })
+    );
+  }
+
+  deleteWbsCostAllocation(request: DeleteWbsCostAllocationRequest) {
+    this.store.dispatch(CloseoutActions.deleteWbsCostAllocation({ request }));
   }
 }

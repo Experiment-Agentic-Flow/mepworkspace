@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -15,11 +15,12 @@ describe('BidBreakdownEffects', () => {
 
   const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
+      id: '1',
+      estimateId: 'est-1',
       name: 'System',
-      unallocatedCost: 9999,
-      groupedBy: 'System',
+      groupedBy: ['System'],
       roundTotal: 10,
-      autoAllocationMethod: 'Material',
+      autoAllocationMethod: 'Labour',
     },
   ];
 
@@ -37,13 +38,48 @@ describe('BidBreakdownEffects', () => {
     effects = TestBed.inject(BidBreakdownEffects);
   });
 
+  describe('loadBidBreakdownDefinitions$', () => {
+    it('should dispatch bidBreakdownDefinitionsLoaded on success', (done) => {
+      actions$ = of(BidBreakdownActions.loadBidBreakdownDefinitions());
+      jest.spyOn(bidBreakdownService, 'getBidBreakdownDefinitions').mockReturnValue(of(mockBidBreakdowns));
+      effects.loadBidBreakdownDefinitions$.subscribe((action) => {
+        expect(action).toEqual(
+          BidBreakdownActions.bidBreakdownDefinitionsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns })
+        );
+        expect(bidBreakdownService.getBidBreakdownDefinitions).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should dispatch bidBreakdownDefinitionsLoadError on failure', (done) => {
+      const error = { message: 'Network error' };
+      jest.spyOn(bidBreakdownService, 'getBidBreakdownDefinitions').mockReturnValue(throwError(() => error));
+      actions$ = of(BidBreakdownActions.loadBidBreakdownDefinitions());
+
+      effects.loadBidBreakdownDefinitions$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.bidBreakdownDefinitionsLoadError({ error }));
+        expect(bidBreakdownService.getBidBreakdownDefinitions).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
   describe('loadBidBreakdowns$', () => {
+    const bidBreakdownDefinitionId = 'def-1';
+    const mockBidBreakdowns: BidBreakdown[] = [
+      {
+        id: 'bd-1',
+        description: 'Test Breakdown',
+      },
+    ];
+
     it('should dispatch bidBreakdownsLoaded on success', (done) => {
-      actions$ = of(BidBreakdownActions.loadBidBreakdowns());
+      actions$ = of(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
       jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(of(mockBidBreakdowns));
+
       effects.loadBidBreakdowns$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns }));
-        expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalled();
+        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns }));
+        expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalledWith(bidBreakdownDefinitionId);
         done();
       });
     });
@@ -51,11 +87,11 @@ describe('BidBreakdownEffects', () => {
     it('should dispatch bidBreakdownsLoadError on failure', (done) => {
       const error = { message: 'Network error' };
       jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(throwError(() => error));
-      actions$ = of(BidBreakdownActions.loadBidBreakdowns());
+      actions$ = of(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
 
       effects.loadBidBreakdowns$.subscribe((action) => {
         expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoadError({ error }));
-        expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalled();
+        expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalledWith(bidBreakdownDefinitionId);
         done();
       });
     });

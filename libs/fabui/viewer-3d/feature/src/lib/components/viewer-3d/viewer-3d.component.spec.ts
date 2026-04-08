@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject } from 'rxjs';
 import { Viewer3DComponent } from './viewer-3d.component';
@@ -395,5 +395,44 @@ describe('Viewer3DComponent', () => {
 
       expect(fixture.nativeElement).toBeTruthy();
     }));
+  });
+
+  describe('Panel Open Behavior', () => {
+    it('should not reload data when opening the panel', () => {
+      component.onPanelOpenChanged(true);
+
+      expect(component.panelOpen()).toBe(true);
+      expect(mockViewer3DFacade.getBillOfMaterials).not.toHaveBeenCalled();
+    });
+
+    it('should not reload data when closing the panel', () => {
+      component.onPanelOpenChanged(false);
+
+      expect(component.panelOpen()).toBe(false);
+      expect(mockViewer3DFacade.getBillOfMaterials).not.toHaveBeenCalled();
+    });
+
+    it('should expose rail button pressed state for accessibility', () => {
+      component.onPanelOpenChanged(true);
+      fixture.detectChanges();
+
+      const button = fixture.nativeElement.querySelector('.bom-rail-btn') as HTMLButtonElement;
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+
+      component.onPanelOpenChanged(false);
+      fixture.detectChanges();
+
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('should ignore invalid panel resize values', () => {
+      const initialSize = component.panelSize();
+
+      component.onPanelResized({ size: Number.NaN });
+      component.onPanelResized({ size: 0 });
+      component.onPanelResized({ size: -1 });
+
+      expect(component.panelSize()).toBe(initialSize);
+    });
   });
 });

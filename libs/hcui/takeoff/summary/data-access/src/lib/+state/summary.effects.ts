@@ -62,15 +62,15 @@ export class SummaryEffects {
   getReplacedItemDetail$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.AlternateItemSelected),
-      withLatestFrom(this.store.select(summaryQuery.getReplacedItemDetails)),
-      switchMap(([action, replacedItemDetails]: [AlternateItemSelected, ReplacedItemDetail[]]) => {
+      withLatestFrom(this.store.select(summaryQuery.getReplacedItemDetails), this.estimatesApi.selectedEstimate$),
+      switchMap(([action, replacedItemDetails, selectedEstimate]: [AlternateItemSelected, ReplacedItemDetail[], any]) => {
         const replacedItemDetail = replacedItemDetails.find((item) => item.id === action.replacedId);
 
         if (replacedItemDetail) {
           return of(new GetReplacedItemDetailSuccess(replacedItemDetail));
         }
 
-        return this.lineItemSummaryService.getReplacedItemDetail(action.replacedId).pipe(
+        return this.lineItemSummaryService.getReplacedItemDetail(selectedEstimate.id, action.replacedId).pipe(
           map((data) => new GetReplacedItemDetailSuccess(data, true)),
           catchError(() => {
             return of(new GetReplacedItemDetailError());

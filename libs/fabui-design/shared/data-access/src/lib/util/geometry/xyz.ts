@@ -110,11 +110,7 @@ export class AlgXYZ {
    * Get the length/magnitude of a vector
    */
   static getLength(vector: XYZ): number {
-    return Math.sqrt(
-      Math.pow(vector.x, this.pow2) +
-        Math.pow(vector.y, this.pow2) +
-        Math.pow(vector.z, this.pow2)
-    );
+    return Math.sqrt(Math.pow(vector.x, this.pow2) + Math.pow(vector.y, this.pow2) + Math.pow(vector.z, this.pow2));
   }
 
   /**
@@ -341,9 +337,7 @@ export class AlgXYZ {
    */
   static distanceTo(from: XYZ, to: XYZ): number {
     return Math.sqrt(
-      Math.pow(to.x - from.x, this.pow2) +
-        Math.pow(to.y - from.y, this.pow2) +
-        Math.pow(to.z - from.z, this.pow2)
+      Math.pow(to.x - from.x, this.pow2) + Math.pow(to.y - from.y, this.pow2) + Math.pow(to.z - from.z, this.pow2)
     );
   }
 
@@ -407,17 +401,10 @@ export class AlgXYZ {
   /**
    * Intersect ray with plane
    */
-  static intersectWithPlane(
-    pointFrom: XYZ,
-    direction: XYZ,
-    plane: Plane
-  ): XYZ | undefined {
+  static intersectWithPlane(pointFrom: XYZ, direction: XYZ, plane: Plane): XYZ | undefined {
     try {
       const t =
-        (-plane.d -
-          plane.a * pointFrom.x -
-          plane.b * pointFrom.y -
-          plane.c * pointFrom.z) /
+        (-plane.d - plane.a * pointFrom.x - plane.b * pointFrom.y - plane.c * pointFrom.z) /
         (plane.a * direction.x + plane.b * direction.y + plane.c * direction.z);
       if (isFinite(t)) {
         return AlgXYZ.add(pointFrom, AlgXYZ.mult(direction, t));
@@ -482,11 +469,7 @@ export class AlgXYZ {
     return { x: buf[0], y: buf[1], z: buf[2] };
   }
 
-  private static splitString(
-    val: string,
-    allowedChars: string[],
-    max: number
-  ): string[] | undefined {
+  private static splitString(val: string, allowedChars: string[], max: number): string[] | undefined {
     if (!val) {
       return undefined;
     }
@@ -614,12 +597,7 @@ export class AlgPlane {
   /**
    * Create a plane from origin and normal/vectors
    */
-  static getPlane(x: {
-    origin: XYZ;
-    normal?: XYZ;
-    uVector?: XYZ;
-    vVector?: XYZ;
-  }): Plane | undefined {
+  static getPlane(x: { origin: XYZ; normal?: XYZ; uVector?: XYZ; vVector?: XYZ }): Plane | undefined {
     let normal = x.normal;
     if (x.uVector && x.vVector) {
       normal = AlgXYZ.normalize(AlgXYZ.crossProduct(x.uVector, x.vVector));
@@ -629,10 +607,7 @@ export class AlgPlane {
         a: normal.x,
         b: normal.y,
         c: normal.z,
-        d:
-          -x.origin.x * normal.x -
-          x.origin.y * normal.y -
-          x.origin.z * normal.z,
+        d: -x.origin.x * normal.x - x.origin.y * normal.y - x.origin.z * normal.z,
         pointOnPlane: x.origin,
         normal,
         uVector: x.uVector === undefined ? undefined : AlgXYZ.normalize(x.uVector),
@@ -730,30 +705,17 @@ export class AlgLine3d {
   /**
    * Check if point lies on line (extended infinitely)
    */
-  static isPointOnLine3d(
-    pointStart: XYZ,
-    pointEnd: XYZ,
-    checkPoint: XYZ,
-    digits = 5
-  ): boolean {
+  static isPointOnLine3d(pointStart: XYZ, pointEnd: XYZ, checkPoint: XYZ, digits = 5): boolean {
     const vector1 = AlgXYZ.getVector3d(pointStart, checkPoint);
     const vector2 = AlgXYZ.getVector3d(pointStart, pointEnd);
     const cross = AlgXYZ.crossProduct(vector1, vector2);
-    return (
-      BaseMath.isZero(cross.x, digits) &&
-      BaseMath.isZero(cross.y, digits) &&
-      BaseMath.isZero(cross.z, digits)
-    );
+    return BaseMath.isZero(cross.x, digits) && BaseMath.isZero(cross.y, digits) && BaseMath.isZero(cross.z, digits);
   }
 
   /**
    * Check if point is between two endpoints
    */
-  static isPointBetweenPoints3d(
-    pointStart: XYZ,
-    pointEnd: XYZ,
-    checkPoint: XYZ
-  ): boolean {
+  static isPointBetweenPoints3d(pointStart: XYZ, pointEnd: XYZ, checkPoint: XYZ): boolean {
     let min = Math.min(pointStart.x, pointEnd.x);
     let max = Math.max(pointStart.x, pointEnd.x);
     if (checkPoint.x >= min && checkPoint.x <= max) {
@@ -776,12 +738,7 @@ export class AlgMatrix3d {
   /**
    * Create a custom transformation matrix
    */
-  static getCustomMatrix(
-    basisX: XYZ,
-    basisY: XYZ,
-    basisZ: XYZ,
-    centerECS: XYZ
-  ): Matrix3d {
+  static getCustomMatrix(basisX: XYZ, basisY: XYZ, basisZ: XYZ, centerECS: XYZ): Matrix3d {
     const mData: number[] = [];
     mData.push(basisX.x, basisY.x, basisZ.x, centerECS.x);
     mData.push(basisX.y, basisY.y, basisZ.y, centerECS.y);
@@ -925,12 +882,7 @@ export class AlgMatrix3d {
    * Get transformation matrix from plane
    */
   static getTransformMatrix(plane: Plane): Matrix3d {
-    return AlgMatrix3d.getCustomMatrix(
-      plane.uVector!,
-      plane.vVector!,
-      plane.normal,
-      plane.pointOnPlane
-    );
+    return AlgMatrix3d.getCustomMatrix(plane.uVector!, plane.vVector!, plane.normal, plane.pointOnPlane);
   }
 }
 
@@ -982,4 +934,3 @@ export function getBoundDimensions(bound: Bound3d): XYZ {
     z: bound.max.z - bound.min.z,
   };
 }
-

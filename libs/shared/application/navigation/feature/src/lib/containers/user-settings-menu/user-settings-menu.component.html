@@ -51,7 +51,7 @@
           </dx-tooltip>
         </div>
       }
-      @if (showNewProfilePanel()) {
+      @if (useNewUserProfilePanel()) {
         <mep-user-profile-panel [isOpen]="isProfilePanelOpen()"></mep-user-profile-panel>
       } @else {
         <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">

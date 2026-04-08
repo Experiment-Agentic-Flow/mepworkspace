@@ -12,21 +12,18 @@ import { ProjectsDataAccessConfig } from './config/projects.config';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(
-      fromProjects.PROJECTS_FEATURE_KEY,
-      fromProjects.projectsReducer
-    ),
+    StoreModule.forFeature(fromProjects.PROJECTS_FEATURE_KEY, fromProjects.projectsReducer),
     EffectsModule.forFeature([ProjectsEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [ProjectsFacade],
 })
 export class FabuiProjectsDataAccessModule {
-    static forRoot(config: ProjectsDataAccessConfig): ModuleWithProviders<FabuiProjectsDataAccessModule> {
-      return {
-        ngModule: FabuiProjectsDataAccessModule,
-        providers: [{ provide: ProjectsDataAccessConfig, useValue: config }]
-      };
-    }
+  static forRoot(config: ProjectsDataAccessConfig): ModuleWithProviders<FabuiProjectsDataAccessModule> {
+    return {
+      ngModule: FabuiProjectsDataAccessModule,
+      providers: [{ provide: ProjectsDataAccessConfig, useValue: config }],
+    };
+  }
 }

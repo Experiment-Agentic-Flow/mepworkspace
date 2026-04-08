@@ -1,5 +1,6 @@
 import {
   Component,
+  TemplateRef,
   ViewChild,
   signal,
   inject,
@@ -9,6 +10,7 @@ import {
   input,
   computed,
   AfterViewInit,
+  OnInit,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -19,14 +21,21 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+  WbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { featureScopeName } from '../../transloco.scope';
 
 interface WbsCategoryTab {
   id: string;
@@ -43,17 +52,21 @@ interface WbsCategoryTab {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [CostAllocationWbsGridConfig, CostAllocationWbsGridColumnDefinition],
 })
-export class CostAllocationWbsTabsComponent implements AfterViewInit {
+export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
-  selectedCostsCount = input<number>(0);
+  @ViewChild('costAllocationHeaderText', { static: true }) costAllocationHeaderText!: TemplateRef<any>;
+  selectedCostAllocations = input<CostAllocation[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
-  private readonly estimatesApi = inject(HcuiEstimatesApi);
-  private readonly estimatesFacade = inject(EstimatesFacade);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly closeoutFacade = inject(CloseoutFacade);
   private readonly wbsApi = inject(HcuiWbsApi);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
   private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
+  private readonly estimatesApi = inject(EstimatesApi);
+  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
+  private readonly FLOATING_POINT_TOLERANCE = 0.005;
 
   tabs = signal<WbsCategoryTab[]>([]);
   activeTabId = signal<string | null>(null);
@@ -61,6 +74,87 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   currencySymbol = signal<string>('$');
   gridOptions!: MEPGridOptions;
   isCreateWbsPopupVisible = signal(false);
+
+  isFillBalanceDisabled = computed(() => {
+    const selectedKeys = this.selectedItemKeys();
+    if (!selectedKeys || selectedKeys.length === 0) return true;
+
+    const selectedAllocations = this.selectedCostAllocations();
+    if (!selectedAllocations || selectedAllocations.length === 0) return true;
+
+    const activeCategoryId = this.getActiveCategoryId();
+    const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
+
+    // Check if any selected row already has a non-zero allocated % for any selected cost allocation
+    // Use tolerance for floating-point comparison
+    const hasNonZeroSelectedRow = selectedKeys.some((tagId) =>
+      resolvedAllocations.some((resolved) =>
+        (resolved.wbsCostAllocations ?? []).some(
+          (wbs) => wbs.tagId === tagId && wbs.categoryId === activeCategoryId && Math.abs(wbs.allocatedPercentage ?? 0) > this.FLOATING_POINT_TOLERANCE
+        )
+      )
+    );
+    if (hasNonZeroSelectedRow) return true;
+
+    // Check if there is a remainder (total % < 100%) for at least one selected cost allocation
+    const hasRemainder = resolvedAllocations.some((resolved) => {
+      const totalAllocated = (resolved.wbsCostAllocations ?? [])
+        .filter((wbs) => wbs.categoryId === activeCategoryId)
+        .reduce((sum, wbs) => sum + (wbs.allocatedPercentage ?? 0), 0);
+      // Use tolerance to account for floating-point precision errors
+      return totalAllocated < 100 - this.FLOATING_POINT_TOLERANCE;
+    });
+
+    return !hasRemainder;
+  });
+
+  headerText = computed(() => {
+    const selectedCostAllocations = this.selectedCostAllocations();
+    const label = this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.costAllocationHeader`);
+    if (selectedCostAllocations.length === 1) {
+      const resolved = this.resolveSelectedAllocations(selectedCostAllocations)[0];
+      const cost = resolved.cost ?? 0;
+      const symbol = this.currencySymbol();
+      return `${label} (${symbol}${cost.toFixed(2)})`;
+    }
+    return label;
+  });
+
+  percentageTotalDisplay = computed<{ value: number | null; text: string }>(() => {
+    const selectedCostAllocations = this.selectedCostAllocations();
+    const activeCategoryId = this.getActiveCategoryId();
+    if (!selectedCostAllocations.length || !activeCategoryId) {
+      return { value: 0, text: '0.000%' };
+    }
+
+    const resolved = this.resolveSelectedAllocations(selectedCostAllocations);
+
+    const sums = resolved.map((ca) =>
+      (ca.wbsCostAllocations ?? [])
+        .filter((wbs) => wbs.categoryId === activeCategoryId)
+        .reduce((acc, wbs) => acc + (wbs.allocatedPercentage ?? 0), 0)
+    );
+
+    const allSame = sums.every((s) => Math.abs(s - sums[0]) < 0.0005);
+    if (selectedCostAllocations.length > 1 && !allSame) {
+      const multiText = this.translocoService.translate(`${featureScopeName}.wbsCostAllocation.multipleValues`);
+      return { value: null, text: multiText };
+    }
+
+    return { value: sums[0], text: `${sums[0].toFixed(3)}%` };
+  });
+
+  costTotalDisplay = computed(() => {
+    const selectedCostAllocations = this.selectedCostAllocations();
+    const activeCategoryId = this.getActiveCategoryId();
+    if (selectedCostAllocations.length !== 1 || !activeCategoryId) return '';
+
+    const resolved = this.resolveSelectedAllocations(selectedCostAllocations)[0];
+    const sum = (resolved.wbsCostAllocations ?? [])
+      .filter((wbs) => wbs.categoryId === activeCategoryId)
+      .reduce((acc, wbs) => acc + (wbs.allocatedCost ?? 0), 0);
+    return `${this.currencySymbol()}${sum.toFixed(2)}`;
+  });
 
   /** Static cache of WBS cost allocations by tree name (populated once). */
   private readonly allWbsTagsByTree = signal(new Map<string, WbsCostAllocation[]>());
@@ -77,7 +171,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   });
 
   constructor() {
-    this.estimatesApi.currencySymbol$
+    this.hcuiEstimatesApi.currencySymbol$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((symbol) => this.currencySymbol.set(symbol));
 
@@ -89,25 +183,31 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const shouldShowAmountColumn = this.selectedCostsCount() <= 1;
-      if (this.mepGrid?.dxGrid?.instance) {
-        const instance = this.mepGrid.dxGrid.instance;
-        if (typeof instance.columnOption === 'function') {
-          instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
-        }
-      }
+      this.selectedCostAllocations();
+      this.applyColumnVisibility();
     });
 
     effect(() => {
-      const currentTrees = this.estimatesApi.estimateWbsTreeList();
+      const currentTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
       const allNodes = this.wbsApi.wbsNodesList();
+      const selectedAllocations = this.selectedCostAllocations();
       if (!currentTrees.length || !allNodes.length) return;
+
+      const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
 
       const map = new Map<string, WbsCostAllocation[]>();
       currentTrees.forEach((tree) => {
         const treeNodes = allNodes.filter((node) => node.treeId === tree.id);
-        const costAllocations = treeNodes.map((node) => this.mapNodeToCostAllocation(node));
-        map.set(this.getWbsDataFieldName(tree.name), costAllocations);
+        const wbsCostAllocations = treeNodes.map((node) => this.mapNodeToCostAllocation(node, resolvedAllocations));
+
+        const activeTagIds = new Set(treeNodes.map((node) => node.id));
+        const softDeleteWbsCostAllocations = this.getSoftDeleteWbsAllocation(
+          resolvedAllocations,
+          tree.id,
+          activeTagIds
+        );
+
+        map.set(this.getWbsDataFieldName(tree.name), [...wbsCostAllocations, ...softDeleteWbsCostAllocations]);
       });
       this.allWbsTagsByTree.set(map);
     });
@@ -119,7 +219,81 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     this.initializeTabs();
-    this.gridOptions = this.gridConfig.getGridOptions([], () => this.onCreateNewTagClick());
+    this.gridOptions = this.gridConfig.getGridOptions(
+      [],
+      () => this.onCreateNewTagClick(),
+      () => this.onClearClick(),
+      () => this.onFillBalanceClick(),
+      (event) => this.onSelectionChanged(event),
+      this.selectedItemKeys,
+      this.selectedCostAllocations,
+      this.isFillBalanceDisabled,
+      this.costAllocationHeaderText,
+      {
+        percentageText: () => this.percentageTotalDisplay().text,
+        costText: () => this.costTotalDisplay(),
+      },
+      (e) => this.onRowUpdating(e)
+    );
+  }
+
+  ngOnInit(): void {
+    this.gridOptions = this.gridConfig.getGridOptions(
+      this.wbsCostItems(),
+      () => this.onCreateNewTagClick(),
+      () => this.onClearClick(),
+      () => this.onFillBalanceClick(),
+      (event) => this.onSelectionChanged(event),
+      this.selectedItemKeys,
+      this.selectedCostAllocations,
+      this.isFillBalanceDisabled,
+      this.costAllocationHeaderText,
+      {
+        percentageText: () => this.percentageTotalDisplay().text,
+        costText: () => this.costTotalDisplay(),
+      },
+      (e) => this.onRowUpdating(e)
+    );
+  }
+
+  /**
+   * Handle row updating event when user edits allocatedPercentage or allocatedCost
+   */
+  private onRowUpdating(e: any): void {
+    const selectedAllocations = this.selectedCostAllocations();
+
+    if (selectedAllocations.length === 0) {
+      return;
+    }
+
+    const updatedWbsAllocation: WbsCostAllocation = {
+      ...e.oldData,
+      ...e.newData,
+    };
+
+    // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
+    if ('allocatedCost' in e.newData) {
+      const resolvedAllocation = this.resolveSelectedAllocations(selectedAllocations)[0];
+      const costAmount = resolvedAllocation.cost ?? 0;
+      const allocatedCost = e.newData.allocatedCost ?? 0;
+      updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
+    }
+
+    // Create a list of UpdateWbsCostAllocation with the selected cost allocation IDs
+    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((costAllocation) => ({
+      costAllocationId: costAllocation.id,
+      wbsCostAllocations: [updatedWbsAllocation],
+    }));
+    this.closeoutFacade.updateCostAllocation(updates);
+  }
+
+  private resolveSelectedAllocations(selectedAllocations: CostAllocation[]): CostAllocation[] {
+    if (selectedAllocations.length === 0) return [];
+
+    const costAllocationsById = new Map(this.closeoutFacade.costAllocations().map((a) => [a.id, a] as const));
+    return selectedAllocations.map(
+      (selectedAllocation) => costAllocationsById.get(selectedAllocation.id) ?? selectedAllocation
+    );
   }
 
   ngAfterViewInit(): void {
@@ -137,16 +311,98 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
   /**
    * Map WBS node to WbsCostAllocation type
+   * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
    */
-  private mapNodeToCostAllocation(node: WbsNode): WbsCostAllocation {
+  private mapNodeToCostAllocation(node: WbsNode, selectedAllocations: CostAllocation[]): WbsCostAllocation {
+    let allocatedPercentage = 0;
+    let allocatedCost = 0;
+
+    if (selectedAllocations.length === 1) {
+      const wbsAllocation = selectedAllocations[0].wbsCostAllocations?.find((wbs) => wbs.tagId === node.id);
+      allocatedPercentage = wbsAllocation?.allocatedPercentage ?? 0;
+      allocatedCost = wbsAllocation?.allocatedCost ?? 0;
+    } else if (selectedAllocations.length > 1) {
+      allocatedPercentage = this.getSharedAllocatedPercentage(selectedAllocations, node.id);
+    }
+
     return {
       tagId: node.id,
       tagName: node.nodeName,
       categoryId: node.treeId,
-      allocatedPercentage: 0,
-      allocatedCost: 0,
+      allocatedPercentage,
+      allocatedCost,
       containsTakeoffs: false,
     };
+  }
+
+  /**
+   * Extract and return soft-deleted WBS tag allocations from the selected costs.
+   *
+   * A soft-deleted allocation is a WBS cost allocation for a deleted WBS tag that still has
+   * non-zero allocation on one or more of the currently selected costs. These allocations
+   * must be displayed in the grid to preserve historical allocation data (Audit Trail pattern).
+   *
+   * @param resolvedAllocations - The currently selected cost allocations, resolved against the store
+   * @param treeId - The WBS tree ID to filter soft-deleted allocations by (only return tags for this tree)
+   * @param activeTagIds - Set of non-deleted WBS tag IDs; any tag NOT in this set is considered deleted
+   * @returns Array of WbsCostAllocation entries for deleted tags with non-zero allocations on selected costs.
+   *          Tags with zero % and zero $ are excluded (automatically cleaned up).
+   */
+  private getSoftDeleteWbsAllocation(
+    resolvedAllocations: CostAllocation[],
+    treeId: string,
+    activeTagIds: Set<string>
+  ): WbsCostAllocation[] {
+    if (resolvedAllocations.length === 0) return [];
+
+    const softDeleteTagMap = new Map<string, WbsCostAllocation>();
+
+    for (const allocation of resolvedAllocations) {
+      for (const wbs of allocation.wbsCostAllocations ?? []) {
+        if (wbs.categoryId !== treeId || activeTagIds.has(wbs.tagId) || softDeleteTagMap.has(wbs.tagId)) {
+          continue;
+        }
+
+        const hasNonZeroAllocation = resolvedAllocations.some((a) =>
+          a.wbsCostAllocations?.some(
+            (w) => w.tagId === wbs.tagId && (w.allocatedPercentage !== 0 || w.allocatedCost !== 0)
+          )
+        );
+
+        if (!hasNonZeroAllocation) continue;
+
+        let allocatedPercentage: number | null = 0;
+        let allocatedCost = 0;
+
+        if (resolvedAllocations.length === 1) {
+          allocatedPercentage = wbs.allocatedPercentage ?? 0;
+          allocatedCost = wbs.allocatedCost ?? 0;
+        } else {
+          allocatedPercentage = this.getSharedAllocatedPercentage(resolvedAllocations, wbs.tagId);
+        }
+
+        softDeleteTagMap.set(wbs.tagId, {
+          tagId: wbs.tagId,
+          tagName: wbs.tagName,
+          categoryId: wbs.categoryId,
+          allocatedPercentage,
+          allocatedCost,
+          containsTakeoffs: false,
+        });
+      }
+    }
+
+    return Array.from(softDeleteTagMap.values());
+  }
+
+  private getSharedAllocatedPercentage(allocations: CostAllocation[], tagId: string): number | null {
+    const percentages = allocations.map(
+      (allocation) => allocation.wbsCostAllocations?.find((wbs) => wbs.tagId === tagId)?.allocatedPercentage ?? 0
+    );
+
+    // Use tolerance for floating-point comparison
+    const allEqual = percentages.every((percentage) => Math.abs(percentage - percentages[0]) < this.FLOATING_POINT_TOLERANCE);
+    return allEqual ? percentages[0] : null;
   }
 
   /**
@@ -174,7 +430,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   }
 
   private getTabsFromEstimateWbs(): WbsCategoryTab[] {
-    return (this.estimatesApi.estimateWbsTreeList() || []).map((tree) => ({
+    return (this.hcuiEstimatesApi.estimateWbsTreeList() || []).map((tree) => ({
       id: this.getWbsDataFieldName(tree.name),
       labelKey: this.getTranslationKey(tree.name),
       active: false,
@@ -196,31 +452,112 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   /**
    * Refresh the grid with new data source
    */
+  private applyColumnVisibility(): void {
+    const instance = this.mepGrid?.dxGrid?.instance;
+    if (!instance || typeof instance.columnOption !== 'function') return;
+    const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
+    instance.columnOption('allocatedPercentage', 'visible', true);
+    instance.columnOption('allocatedCost', 'visible', shouldShowAmountColumn);
+  }
+
   private refreshGrid(items: WbsCostAllocation[]): void {
     if (this.mepGrid?.dxGrid?.instance) {
       const instance = this.mepGrid.dxGrid.instance;
       instance.option('dataSource', items);
       instance.refresh();
     } else {
-      this.gridOptions = this.gridConfig.getGridOptions(items, () => this.onCreateNewTagClick());
+      this.gridOptions = this.gridConfig.getGridOptions(
+        items,
+        () => this.onCreateNewTagClick(),
+        () => this.onClearClick(),
+        () => this.onFillBalanceClick(),
+        (event) => this.onSelectionChanged(event),
+        this.selectedItemKeys,
+        this.selectedCostAllocations,
+        this.isFillBalanceDisabled,
+        this.costAllocationHeaderText,
+        {
+          percentageText: () => this.percentageTotalDisplay().text,
+          costText: () => this.costTotalDisplay(),
+        },
+        (e) => this.onRowUpdating(e)
+      );
     }
   }
 
   onCreateNewTagClick(): void {
-    const activeTab = this.activeTabId();
-    if (!activeTab) return;
+    const activeCategoryId = this.getActiveCategoryId();
+    if (!activeCategoryId) return;
 
-    const activeTree = this.estimatesApi
-      .estimateWbsTreeList()
-      ?.find((tree) => this.getWbsDataFieldName(tree.name) === activeTab);
-
-    if (activeTree) {
-      this.wbsApi.categoryWbsTagId.set(activeTree.id);
-      this.isCreateWbsPopupVisible.set(true);
-    }
+    this.wbsApi.categoryWbsTagId.set(activeCategoryId);
+    this.isCreateWbsPopupVisible.set(true);
   }
 
   closeCreateNewTagPopUp(): void {
     this.isCreateWbsPopupVisible.set(false);
+  }
+
+  onClearClick(): void {
+    const tagIds = this.selectedItemKeys();
+    if (!tagIds || tagIds.length === 0) return;
+
+    const request: DeleteWbsCostAllocationRequest = {
+      estimateId: this.estimatesApi.selectedEstimateId(),
+      costAllocationIds: this.selectedCostAllocations().map((ca) => ca.id),
+      tagIds: tagIds,
+    };
+
+    this.closeoutFacade.deleteWbsCostAllocation(request);
+  }
+
+   onFillBalanceClick(): void {
+    const tagIds = this.selectedItemKeys();
+    if (!tagIds || tagIds.length === 0) return;
+
+    const selectedAllocations = this.selectedCostAllocations();
+    if (!selectedAllocations || selectedAllocations.length === 0) return;
+
+    const wbsItems = this.wbsCostItems();
+    const selectedWbsItems = wbsItems.filter((item) => tagIds.includes(item.tagId));
+    if (selectedWbsItems.length === 0) return;
+
+    const activeCategoryId = this.getActiveCategoryId();
+    const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
+
+    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((sa, i) => {
+      const resolved = resolvedAllocations[i];
+      const totalAllocated = (resolved.wbsCostAllocations ?? [])
+        .filter((wbs) => wbs.categoryId === activeCategoryId)
+        .reduce((sum, wbs) => sum + (wbs.allocatedPercentage ?? 0), 0);
+      const remainder = Math.max(0, 100 - totalAllocated);
+      const perRowPercent = remainder / selectedWbsItems.length;
+      const costAmount = resolved.cost ?? 0;
+      const perRowCost = (perRowPercent / 100) * costAmount;
+
+      const wbsCostAllocations: WbsCostAllocation[] = selectedWbsItems.map((item) => ({
+        tagId: item.tagId,
+        tagName: item.tagName,
+        categoryId: item.categoryId,
+        allocatedPercentage: perRowPercent,
+        allocatedCost: perRowCost,
+        containsTakeoffs: item.containsTakeoffs ?? false,
+      }));
+
+      return {
+        costAllocationId: sa.id,
+        wbsCostAllocations,
+      };
+    });
+
+    this.closeoutFacade.updateCostAllocation(updates);
+  }
+
+  private getActiveCategoryId(): string | null {
+    const activeTab = this.activeTabId();
+    if (!activeTab) return null;
+    const tree = this.hcuiEstimatesApi
+      .estimateWbsTreeList()
+      ?.find((t) => this.getWbsDataFieldName(t.name) === activeTab);
+    return tree?.id ?? null;
   }
 }

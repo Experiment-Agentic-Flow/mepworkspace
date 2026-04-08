@@ -4,7 +4,8 @@
     <fabui-project-info-box
       [projectName]="project().name"
       [projectDescription]="project().description"
-      [priority]="priority()">
+      [priority]="priority()"
+    >
     </fabui-project-info-box>
 
     <!-- Divider -->
@@ -17,34 +18,28 @@
       [completedWorkPackages]="completedWorkPackages()"
       [activeWorkPackages]="activeWorkPackages()"
       [progressPercentage]="progressPercentage()"
-      [teamMembers]="teamMembers()">
+      [teamMembers]="teamMembers()"
+    >
     </fabui-project-stats-grid>
 
     <!-- Divider -->
     <div class="sidebar-divider"></div>
 
     <!-- Project Details -->
-    <fabui-project-details-section
-      [project]="project()"
-      [projectManager]="projectManager()"
-      [foreman]="foreman()">
+    <fabui-project-details-section [project]="project()" [projectManager]="projectManager()" [foreman]="foreman()">
     </fabui-project-details-section>
 
     <!-- Divider -->
     <div class="sidebar-divider"></div>
 
     <!-- Project Tags -->
-    <fabui-project-tags-section
-      [projectTags]="projectTags()">
-    </fabui-project-tags-section>
+    <fabui-project-tags-section [projectTags]="projectTags()"> </fabui-project-tags-section>
 
     <!-- Divider -->
     <div class="sidebar-divider"></div>
 
     <!-- Project Metadata -->
-    <fabui-project-metadata-section
-      [createdDate]="createdDate()"
-      [lastModifiedDate]="lastModifiedDate()">
+    <fabui-project-metadata-section [createdDate]="createdDate()" [lastModifiedDate]="lastModifiedDate()">
     </fabui-project-metadata-section>
   </div>
 </div>

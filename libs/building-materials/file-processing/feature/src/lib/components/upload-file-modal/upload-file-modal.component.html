@@ -23,7 +23,8 @@
     @if (selectedFile()) {
       <mep-uploaded-file-info
         [uploadedFile]="selectedFile()"
-        [uploadStatus]="uploadFileStatus()"
+        [uploadStatus]="fileInfoStatus()"
+        [uploadFileError]="uploadFileError()"
         (cancelUpload)="onCancelUpload()"
         (fileDelete)="onFileDelete()"
       ></mep-uploaded-file-info>
@@ -35,7 +36,7 @@
         (fileSelect)="onFileSelect($event)"
       >
         <span slot="dropzone" class="file-upload-dropzone d-flex flex-column align-items-center">
-          <modus-wc-icon name="cloud_upload" size="lg" custom-class="p-0 mb-2"></modus-wc-icon>
+          <modus-wc-icon name="cloud_upload" size="lg" custom-class="p-0 mb-2" variant="solid"></modus-wc-icon>
           <p class="dropzone-title mb-1">
             Drag files here or <span class="dropzone-title-highlight p-0 d-inline">browse</span> to upload
           </p>
@@ -43,11 +44,32 @@
         </span>
       </modus-wc-file-dropzone>
     }
+
+    @if (showMetadata()) {
+      <mep-uploaded-file-metadata
+        [manufacturers]="manufacturers()"
+        (manufacturerSearch)="onManufacturerSearch($event)"
+      ></mep-uploaded-file-metadata>
+    }
   </span>
-  <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (click)="closeModal()">Close</modus-wc-button>
-  <modus-wc-button slot="footer" color="primary" id="save-modal-btn" custom-class="save-modal-btn" disabled="true"
-    >Save</modus-wc-button
+  <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (click)="closeModal()">Cancel</modus-wc-button>
+  <modus-wc-button
+    slot="footer"
+    color="primary"
+    id="save-modal-btn"
+    [disabled]="
+      !uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid ||
+      !selectedFile() ||
+      uploadFileStatus() === uploadFileStatusList.Uploading ||
+      uploadFileStatus() === uploadFileStatusList.Failed
+    "
+    (buttonClick)="onSave()"
   >
+    @if (uploadFileStatus() === uploadFileStatusList.Uploading) {
+      <modus-wc-icon name="circle_notch" size="xs" custom-class="save-btn-spinner"></modus-wc-icon>
+    }
+    {{ uploadFileStatus() === uploadFileStatusList.Uploading ? 'Saving...' : 'Save' }}
+  </modus-wc-button>
 </modus-wc-modal>
 
 <modus-wc-modal
@@ -66,19 +88,17 @@
     <p class="">Are you sure you want to cancel? All entered metadata will be discarded.</p>
   </span>
   <modus-wc-button slot="footer" color="tertiary" (click)="closeDiscardModal()">Keep Editing</modus-wc-button>
-  <modus-wc-button slot="footer" color="danger" custom-class="discard-btn" (click)="discardChanges()"
-    >Discard</modus-wc-button
-  >
+  <modus-wc-button slot="footer" color="danger" (click)="discardChanges()">Discard</modus-wc-button>
 </modus-wc-modal>
 
-@if (showInvalidFileToast()) {
-  <modus-wc-toast position="bottom-center" custom-class="invalid-file-toast" [delay]="toastDismissDelay">
+@if (showFileToast()) {
+  <modus-wc-toast position="bottom-center" custom-class="upload-file-toast" [delay]="toastDismissDelay">
     <modus-wc-alert
-      [alertTitle]="toastErrorMessage()"
-      custom-class="invalid-file-alert"
-      variant="error"
+      [alertTitle]="toastInfo()?.message"
+      custom-class="upload-file-alert"
+      [variant]="toastInfo()?.type"
       dismissible="true"
-      (dismissClick)="showInvalidFileToast.set(false)"
+      (dismissClick)="showFileToast.set(false)"
     ></modus-wc-alert>
   </modus-wc-toast>
 }

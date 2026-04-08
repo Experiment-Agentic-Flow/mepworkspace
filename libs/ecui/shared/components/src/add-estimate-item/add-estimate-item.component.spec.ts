@@ -58,9 +58,6 @@ describe('AddEstimateItemComponent', () => {
   let fixture: ComponentFixture<AddEstimateItemComponent>;
 
   const costLibraryServiceStub = <any>{
-    getLibraryForSpreadsheet(id: string) {
-      return of({ items: undefined });
-    },
     getCostLibrariesWithCostCenters(){
       return of([]);
     },
@@ -458,6 +455,44 @@ describe('AddEstimateItemComponent', () => {
     component.organizeByWbsChanged('1', true);
     expect(component.browseByWbsHierarchyId).toBe('1');
 
+  });
+
+  it('should check refreshWbsItemsForCurrentOrganizeBy', () => {
+    component.costLibraries = [];
+
+    const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
+    component.costLibraries.push(costLibrary);
+    component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
+    component.selectedCostLibraryId = '1';
+    
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('code test');
+    const lowestWbsType = wbsHierarchy.wbsTypes.last();
+    const wbs = new WbsItem();
+    wbs.id = '1';
+    wbs.wbsType = lowestWbsType;
+    wbs.name = 'my name';
+    wbs.code = 'my code';
+
+    lowestWbsType.wbsItems = [wbs];
+
+    component.wbsHierarchies = [wbsHierarchy];
+    component.browsingByWbsHierarchy = wbsHierarchy;
+    
+    let itemDto = new ItemDto();
+    itemDto.libraryId = '1';
+    itemDto.id = '1';
+    itemDto.code = '0010';
+    itemDto.description = 'my description';
+    itemDto.workBreakDownIds = { [lowestWbsType.code]: '1' };
+    let bli = BrowserListItem.createFromItemDto(itemDto, '');
+
+    component.costLibraryItems = [bli];
+    component.loadedItems = true;
+
+    spyOn(component as any, 'refreshWbsItemsForCurrentOrganizeBy').and.callThrough();
+    component.organizeByWbsChanged('code test');
+    expect((component as any).refreshWbsItemsForCurrentOrganizeBy).toHaveBeenCalled();
+    expect(component.displayedItemsOrAssemblies.length).toBe(1);
   });
 
   xit('should check else part of estimateCostLibraryChanged', () => {
@@ -1150,11 +1185,38 @@ describe('AddEstimateItemComponent', () => {
     component.displayedItemsOrAssemblies = [bli2];
     component.onSearchGo();
     expect(component.takeoffList.length).toBe(0);
+  });
 
-    assemblyDto.code = "test";
+  it('should check onSearch with no WBS', () => {
+    const assemblyDto = new AssemblyDto();
+    assemblyDto.libraryId = '1';
+    assemblyDto.id = '1';
+    assemblyDto.description = "test";
+    assemblyDto.workBreakDownIds = {};
+    assemblyDto.members = [new AssemblyMember()];
+
+    const assemblyDto1 = new AssemblyDto();
+    assemblyDto1.libraryId = '1';
+    assemblyDto1.id = '2';
+    assemblyDto1.description = "new";
+    assemblyDto1.workBreakDownIds = {};
+    assemblyDto1.members = [new AssemblyMember()];
+
+    component.browseAssembliesByWbsHierarchyId = component.noneWbsHierarchyId;
+    component.wbsHierarchies = undefined;
+    component.selectedCostLibraryId = '1';
     component.allAssemblies = [assemblyDto, assemblyDto1];
+    component.costLibraryAssemblies = [BrowserListItem.createFromAssemblyDto(assemblyDto, ""), BrowserListItem.createFromAssemblyDto(assemblyDto1, "")];
+    component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
+
+    component.searchText = "something completely different";
     component.onSearchGo();
-    expect(component.takeoffList.length).toBe(0);
+    expect(component.displayedItemsOrAssemblies.length).toBe(0);
+
+    component.searchText = "test";
+    component.onSearchGo();
+    expect(component.displayedItemsOrAssemblies.length).toBe(1);
+    expect(component.displayedItemsOrAssemblies[0].description).toBe("test");
   });
 
   it('should clear search text', () => {
@@ -1455,7 +1517,7 @@ describe('AddEstimateItemComponent', () => {
     component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
     component.onBrowseForAssemblies();
 
-    component.selectedWbsItem = new BrowserListWbsItem();
+    component.selectedWbsItem = new BrowserListWbsItem(); 
     component.onBrowseForAssemblies();
     expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Assembly);
 

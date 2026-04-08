@@ -2,37 +2,61 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Action } from '@ngrx/store';
-import { firstValueFrom, of, Subject, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, take, throwError, toArray } from 'rxjs';
 
 import { FileProcessingEffects } from './file-processing.effects';
-import { FileUploadService } from '../services/file-upload/file-upload.service';
+import { FilesService } from '../services/files/files.service';
+import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
+import { MappingService } from '../services/mapping/mapping.service';
 import * as FileProcessingActions from './file-processing.actions';
-import { FileUploadResponse } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileJob,
+  FileMetadata,
+  ManufacturerResponse,
+  TargetField,
+} from '@hcworkspace/building-materials/file-processing/model';
 
 describe('FileProcessingEffects', () => {
   let actions$: Subject<Action>;
   let effects: FileProcessingEffects;
-  let fileUploadService: jest.Mocked<FileUploadService>;
+  let filesService: jest.Mocked<FilesService>;
+  let manufacturersService: jest.Mocked<ManufacturersService>;
+  let mappingService: jest.Mocked<MappingService>;
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
 
-    const fileUploadServiceStub = {
+    const filesServiceStub = {
       fileUpload: jest.fn(),
       fileDelete: jest.fn(),
+      saveFileMetadata: jest.fn(),
+      getFiles: jest.fn(),
+      getFile: jest.fn(),
+    };
+
+    const manufacturersServiceStub = {
+      getManufacturers: jest.fn(),
+    };
+
+    const mappingServiceStub = {
+      getMappingTargetFields: jest.fn(),
     };
 
     TestBed.configureTestingModule({
       providers: [
         FileProcessingEffects,
-        { provide: FileUploadService, useValue: fileUploadServiceStub },
+        { provide: FilesService, useValue: filesServiceStub },
+        { provide: ManufacturersService, useValue: manufacturersServiceStub },
+        { provide: MappingService, useValue: mappingServiceStub },
         provideMockActions(() => actions$),
         provideMockStore(),
       ],
     });
 
     effects = TestBed.inject(FileProcessingEffects);
-    fileUploadService = TestBed.inject(FileUploadService) as jest.Mocked<FileUploadService>;
+    filesService = TestBed.inject(FilesService) as jest.Mocked<FilesService>;
+    manufacturersService = TestBed.inject(ManufacturersService) as jest.Mocked<ManufacturersService>;
+    mappingService = TestBed.inject(MappingService) as jest.Mocked<MappingService>;
   });
 
   afterEach(() => {
@@ -46,47 +70,99 @@ describe('FileProcessingEffects', () => {
 
   describe('uploadFile$', () => {
     const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+    const metadata: FileMetadata = {
+      manufacturerId: '1',
+      priceEffectiveAt: '2026-01-01',
+      countries: ['US'],
+      currency: 'USD',
+    };
 
-    it('should dispatch uploadFileSuccess with the service response', async () => {
-      const response: FileUploadResponse = { id: '1', status: 'Done' };
-      fileUploadService.fileUpload.mockReturnValue(of(response));
+    it('should dispatch uploadFileSuccess and getFiles when upload succeeds', async () => {
+      const response = { fileId: 'abc-123' } as FileJob;
+      filesService.fileUpload.mockReturnValue(of(response));
 
-      const resultPromise = firstValueFrom(effects.uploadFile$);
-      actions$.next(FileProcessingActions.uploadFile({ file }));
-      const result = await resultPromise;
+      const resultsPromise = firstValueFrom(effects.uploadFile$.pipe(take(2), toArray()));
+      actions$.next(FileProcessingActions.uploadFile({ file, metadata }));
+      const results = await resultsPromise;
 
-      expect(result).toEqual(FileProcessingActions.uploadFileSuccess({ response }));
-      expect(fileUploadService.fileUpload).toHaveBeenCalledWith(file);
+      expect(results).toEqual([
+        FileProcessingActions.uploadFileSuccess({ response }),
+        FileProcessingActions.getFiles(),
+      ]);
+      expect(filesService.fileUpload).toHaveBeenCalledWith(expect.any(FormData));
     });
 
-    it('should dispatch uploadFileFailure with the error message when an Error is thrown', async () => {
-      fileUploadService.fileUpload.mockReturnValue(throwError(() => new Error('Network error')));
+    it('should dispatch uploadFileFailure with fallback message when a generic Error is thrown', async () => {
+      filesService.fileUpload.mockReturnValue(throwError(() => new Error('Network error')));
 
       const resultPromise = firstValueFrom(effects.uploadFile$);
-      actions$.next(FileProcessingActions.uploadFile({ file }));
-      const result = await resultPromise;
-
-      expect(result).toEqual(FileProcessingActions.uploadFileFailure({ error: 'Network error' }));
-    });
-
-    it('should dispatch uploadFileFailure with the fallback message when the error has no message', async () => {
-      fileUploadService.fileUpload.mockReturnValue(throwError(() => ({ code: 500 })));
-
-      const resultPromise = firstValueFrom(effects.uploadFile$);
-      actions$.next(FileProcessingActions.uploadFile({ file }));
+      actions$.next(FileProcessingActions.uploadFile({ file, metadata }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.uploadFileFailure({ error: 'Upload failed' }));
     });
 
-    it('should dispatch uploadFileFailure with the fallback message when null is thrown', async () => {
-      fileUploadService.fileUpload.mockReturnValue(throwError(() => null));
+    it('should dispatch uploadFileFailure with conflict message when status is 409', async () => {
+      filesService.fileUpload.mockReturnValue(throwError(() => ({ status: 409 })));
 
       const resultPromise = firstValueFrom(effects.uploadFile$);
-      actions$.next(FileProcessingActions.uploadFile({ file }));
+      actions$.next(FileProcessingActions.uploadFile({ file, metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.uploadFileFailure({ error: 'Failed to upload the file. \nFile already exist.' })
+      );
+    });
+
+    it('should dispatch uploadFileFailure with fallback message when the error has no status', async () => {
+      filesService.fileUpload.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.uploadFile$);
+      actions$.next(FileProcessingActions.uploadFile({ file, metadata }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.uploadFileFailure({ error: 'Upload failed' }));
+    });
+
+    it('should dispatch uploadFileFailure with fallback message when null is thrown', async () => {
+      filesService.fileUpload.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.uploadFile$);
+      actions$.next(FileProcessingActions.uploadFile({ file, metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.uploadFileFailure({ error: 'Upload failed' }));
+    });
+
+    it('should not append PriceEffectiveAt or Currency when they are not provided', async () => {
+      const response = { fileId: 'abc-123' } as FileJob;
+      filesService.fileUpload.mockReturnValue(of(response));
+
+      const metadataWithoutOptionals = { manufacturerId: '1', countries: ['US'] } as any;
+      const resultPromise = firstValueFrom(effects.uploadFile$);
+      actions$.next(FileProcessingActions.uploadFile({ file, metadata: metadataWithoutOptionals }));
+      await resultPromise;
+
+      const formData: FormData = filesService.fileUpload.mock.calls[0][0];
+      expect(formData.has('PriceEffectiveAt')).toBe(false);
+      expect(formData.has('Currency')).toBe(false);
+    });
+
+    it('should not dispatch when cancelUpload is dispatched before the service resolves', () => {
+      const uploadSubject = new Subject<FileJob>();
+      filesService.fileUpload.mockReturnValue(uploadSubject);
+
+      let dispatched = false;
+      const subscription = effects.uploadFile$.subscribe(() => {
+        dispatched = true;
+      });
+
+      actions$.next(FileProcessingActions.uploadFile({ file, metadata }));
+      actions$.next(FileProcessingActions.cancelUpload());
+      uploadSubject.next({ fileId: 'abc-123' } as FileJob);
+
+      expect(dispatched).toBe(false);
+      subscription.unsubscribe();
     });
   });
 
@@ -94,18 +170,18 @@ describe('FileProcessingEffects', () => {
     const id = 'abc-123';
 
     it('should dispatch deleteFileSuccess on a successful delete', async () => {
-      fileUploadService.fileDelete.mockReturnValue(of(void 0));
+      filesService.fileDelete.mockReturnValue(of(void 0));
 
       const resultPromise = firstValueFrom(effects.deleteFile$);
       actions$.next(FileProcessingActions.deleteFile({ id }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.deleteFileSuccess());
-      expect(fileUploadService.fileDelete).toHaveBeenCalledWith(id);
+      expect(filesService.fileDelete).toHaveBeenCalledWith(id);
     });
 
     it('should dispatch deleteFileFailure with the error message when an Error is thrown', async () => {
-      fileUploadService.fileDelete.mockReturnValue(throwError(() => new Error('Delete error')));
+      filesService.fileDelete.mockReturnValue(throwError(() => new Error('Delete error')));
 
       const resultPromise = firstValueFrom(effects.deleteFile$);
       actions$.next(FileProcessingActions.deleteFile({ id }));
@@ -115,7 +191,7 @@ describe('FileProcessingEffects', () => {
     });
 
     it('should dispatch deleteFileFailure with the fallback message when the error has no message', async () => {
-      fileUploadService.fileDelete.mockReturnValue(throwError(() => ({ code: 404 })));
+      filesService.fileDelete.mockReturnValue(throwError(() => ({ code: 404 })));
 
       const resultPromise = firstValueFrom(effects.deleteFile$);
       actions$.next(FileProcessingActions.deleteFile({ id }));
@@ -125,13 +201,247 @@ describe('FileProcessingEffects', () => {
     });
 
     it('should dispatch deleteFileFailure with the fallback message when null is thrown', async () => {
-      fileUploadService.fileDelete.mockReturnValue(throwError(() => null));
+      filesService.fileDelete.mockReturnValue(throwError(() => null));
 
       const resultPromise = firstValueFrom(effects.deleteFile$);
       actions$.next(FileProcessingActions.deleteFile({ id }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.deleteFileFailure({ error: 'Delete failed' }));
+    });
+  });
+
+  describe('loadManufacturers$', () => {
+    it('should dispatch loadManufacturersSuccess with the returned manufacturers', async () => {
+      const manufacturers = [{ id: '1', name: 'Acme' }];
+      const response: ManufacturerResponse = {
+        items: manufacturers,
+        itemCount: 1,
+        pageNumber: 1,
+        pageSize: 100,
+        totalItems: 1,
+        totalPages: 1,
+      };
+      manufacturersService.getManufacturers.mockReturnValue(of(response));
+
+      const resultPromise = firstValueFrom(effects.loadManufacturers$);
+      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadManufacturersSuccess({ manufacturers }));
+    });
+
+    it('should dispatch loadManufacturersFailure with the error message', async () => {
+      manufacturersService.getManufacturers.mockReturnValue(throwError(() => new Error('Load failed')));
+
+      const resultPromise = firstValueFrom(effects.loadManufacturers$);
+      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Load failed' }));
+    });
+
+    it('should dispatch loadManufacturersFailure with fallback message when error has no message', async () => {
+      manufacturersService.getManufacturers.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.loadManufacturers$);
+      actions$.next(FileProcessingActions.loadManufacturers({ searchText: '' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadManufacturersFailure({ error: 'Failed to load manufacturers' }));
+    });
+  });
+
+  describe('saveFileMetadata$', () => {
+    const fileId = 'file-123';
+    const metadata = { manufacturerId: '1', priceEffectiveAt: '2026-01-01', countries: ['US'], currency: 'USD' };
+
+    it('should dispatch saveFileMetadataSuccess with the service response', async () => {
+      const response = { fileId: '1', fileName: 'report.xlsx' } as FileJob;
+      filesService.saveFileMetadata.mockReturnValue(of(response));
+
+      const resultPromise = firstValueFrom(effects.saveFileMetadata$);
+      actions$.next(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMetadataSuccess({ response }));
+      expect(filesService.saveFileMetadata).toHaveBeenCalledWith(fileId, metadata);
+    });
+
+    it('should dispatch getFiles after saveFileMetadataSuccess', (done) => {
+      const response = { fileId: '1', fileName: 'report.xlsx' } as FileJob;
+      filesService.saveFileMetadata.mockReturnValue(of(response));
+
+      const emitted: Action[] = [];
+      const subscription = effects.saveFileMetadata$.subscribe((action) => {
+        emitted.push(action);
+
+        if (emitted.length === 2) {
+          expect(emitted[0]).toEqual(FileProcessingActions.saveFileMetadataSuccess({ response }));
+          expect(emitted[1]).toEqual(FileProcessingActions.getFiles());
+          subscription.unsubscribe();
+          done();
+        }
+      });
+
+      actions$.next(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+    });
+
+    it('should dispatch saveFileMetadataFailure with the error message', async () => {
+      filesService.saveFileMetadata.mockReturnValue(throwError(() => new Error('Save failed')));
+
+      const resultPromise = firstValueFrom(effects.saveFileMetadata$);
+      actions$.next(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMetadataFailure({ error: 'Save failed' }));
+    });
+
+    it('should dispatch saveFileMetadataFailure with fallback message when error has no message', async () => {
+      filesService.saveFileMetadata.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.saveFileMetadata$);
+      actions$.next(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveFileMetadataFailure({ error: 'Save file metadata failed' }));
+    });
+  });
+
+  describe('getFiles$', () => {
+    it('should dispatch getFilesSuccess with the returned files', async () => {
+      const files: FileJob[] = [{ fileId: '1' } as FileJob];
+      filesService.getFiles.mockReturnValue(of(files));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesSuccess({ files }));
+      expect(filesService.getFiles).toHaveBeenCalled();
+    });
+
+    it('should dispatch getFilesFailure with the error message when an Error is thrown', async () => {
+      filesService.getFiles.mockReturnValue(throwError(() => new Error('Network error')));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch getFilesFailure with the fallback message when the error has no message', async () => {
+      filesService.getFiles.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesFailure({ error: 'Failed to get files' }));
+    });
+
+    it('should dispatch getFilesFailure with the fallback message when null is thrown', async () => {
+      filesService.getFiles.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getFiles$);
+      actions$.next(FileProcessingActions.getFiles());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFilesFailure({ error: 'Failed to get files' }));
+    });
+  });
+
+  describe('getFile$', () => {
+    it('should dispatch getFileSuccess with the returned file', async () => {
+      const file: FileJob = { fileId: '1' } as FileJob;
+      filesService.getFile.mockReturnValue(of(file));
+
+      const resultPromise = firstValueFrom(effects.getFile$);
+      actions$.next(FileProcessingActions.getFile({ fileId: '1' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFileSuccess({ file }));
+      expect(filesService.getFile).toHaveBeenCalled();
+    });
+
+    it('should dispatch getFileFailure with the error message when an Error is thrown', async () => {
+      filesService.getFile.mockReturnValue(throwError(() => new Error('Network error')));
+      const resultPromise = firstValueFrom(effects.getFile$);
+      actions$.next(FileProcessingActions.getFile({ fileId: '1' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFileFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch getFileFailure with the fallback message when the error has no message', async () => {
+      filesService.getFile.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.getFile$);
+      actions$.next(FileProcessingActions.getFile({ fileId: '1' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFileFailure({ error: 'Failed to get file' }));
+    });
+
+    it('should dispatch getFileFailure with the fallback message when null is thrown', async () => {
+      filesService.getFile.mockReturnValue(throwError(() => null));
+      const resultPromise = firstValueFrom(effects.getFile$);
+      actions$.next(FileProcessingActions.getFile({ fileId: '1' }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getFileFailure({ error: 'Failed to get file' }));
+    });
+  });
+
+  describe('getMappingTargetFields$', () => {
+    it('should dispatch getMappingTargetFieldsSuccess with the returned target fields', async () => {
+      const targetFields: TargetField[] = [
+        { name: 'ProductName', dataType: 'string', required: true },
+        { name: 'Price', dataType: 'number', required: false },
+      ];
+      mappingService.getMappingTargetFields.mockReturnValue(of(targetFields));
+
+      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
+      actions$.next(FileProcessingActions.getMappingTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getMappingTargetFieldsSuccess({ targetFields }));
+      expect(mappingService.getMappingTargetFields).toHaveBeenCalled();
+    });
+
+    it('should dispatch getMappingTargetFieldsFailure with the error message when an Error is thrown', async () => {
+      mappingService.getMappingTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
+
+      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
+      actions$.next(FileProcessingActions.getMappingTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getMappingTargetFieldsFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch getMappingTargetFieldsFailure with the fallback message when the error has no message', async () => {
+      mappingService.getMappingTargetFields.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
+      actions$.next(FileProcessingActions.getMappingTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.getMappingTargetFieldsFailure({ error: 'Failed to get mapping target fields' })
+      );
+    });
+
+    it('should dispatch getMappingTargetFieldsFailure with the fallback message when null is thrown', async () => {
+      mappingService.getMappingTargetFields.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getMappingTargetFields$);
+      actions$.next(FileProcessingActions.getMappingTargetFields());
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.getMappingTargetFieldsFailure({ error: 'Failed to get mapping target fields' })
+      );
     });
   });
 });

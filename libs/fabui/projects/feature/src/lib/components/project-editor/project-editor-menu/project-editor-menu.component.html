@@ -1,0 +1,23 @@
+<modus-wc-accordion custom-class="side-nav-accordion">
+  @for (group of groups; track group.id) {
+    <modus-wc-collapse
+      [options]="{ title: group.label, description: '', icon: group.icon, size: 'xs' }"
+      [expanded]="true"
+    >
+      <div slot="content">
+        <modus-wc-menu orientation="vertical" size="md" bordered="false">
+          @for (tab of tabsFor(group.id); track tab.id) {
+            <modus-wc-menu-item
+              label="{{ tab.labelKey | transloco }}"
+              value="{{ tab.id }}"
+              size="md"
+              bordered="false"
+              [selected]="tab.id === activeTab()"
+              (click)="selectTab(tab.id)"
+            ></modus-wc-menu-item>
+          }
+        </modus-wc-menu>
+      </div>
+    </modus-wc-collapse>
+  }
+</modus-wc-accordion>

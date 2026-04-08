@@ -3,13 +3,7 @@
     <modus-wc-input-label label-text="Filters" size="md" custom-class="filter-header-title"></modus-wc-input-label>
     <div class="header-actions">
       @if (hasActiveFilters) {
-        <modus-wc-button
-          variant="borderless"
-          size="sm"
-          (buttonClick)="clearAll()"
-        >
-          Clear All
-        </modus-wc-button>
+        <modus-wc-button variant="borderless" size="sm" (buttonClick)="clearAll()"> Clear All </modus-wc-button>
       }
       <modus-wc-button
         variant="borderless"
@@ -26,12 +20,14 @@
   <div class="filter-sections">
     <!-- Status Filter -->
     <div class="filter-section">
-      <div
-        class="section-header"
-        (click)="toggleSection('status')"
-      >
+      <div class="section-header" (click)="toggleSection('status')">
         <modus-wc-input-label label-text="Status" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <modus-wc-icon [name]="isSectionExpanded('status') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
+        <modus-wc-icon
+          [name]="isSectionExpanded('status') ? 'expand_less' : 'expand_more'"
+          decorative
+          size="md"
+          class="notranslate"
+        ></modus-wc-icon>
       </div>
       @if (isSectionExpanded('status')) {
         <div class="section-content">
@@ -54,16 +50,18 @@
 
     <!-- Project Filter -->
     <div class="filter-section">
-      <div
-        class="section-header"
-        (click)="toggleSection('project')"
-      >
+      <div class="section-header" (click)="toggleSection('project')">
         <modus-wc-input-label label-text="Project" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <modus-wc-icon [name]="isSectionExpanded('project') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
+        <modus-wc-icon
+          [name]="isSectionExpanded('project') ? 'expand_less' : 'expand_more'"
+          decorative
+          size="md"
+          class="notranslate"
+        ></modus-wc-icon>
       </div>
       @if (isSectionExpanded('project')) {
         <div class="section-content">
-          @for (project of projects; track project.id) {
+          @for (project of projects(); track project.id) {
             <label class="filter-option">
               <modus-wc-checkbox
                 [checked]="selectedProjects().has(project.id)"
@@ -71,10 +69,7 @@
                 (checkboxClick)="toggleProject(project.id)"
               />
               <span class="option-label">
-                <span
-                  class="project-color"
-                  [style.background-color]="project.color"
-                ></span>
+                <span class="project-color" [style.background-color]="project.color"></span>
                 {{ project.name }}
               </span>
             </label>
@@ -85,16 +80,22 @@
 
     <!-- Workshop Filter -->
     <div class="filter-section">
-      <div
-        class="section-header"
-        (click)="toggleSection('workshop')"
-      >
-        <modus-wc-input-label label-text="Workshop" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <modus-wc-icon [name]="isSectionExpanded('workshop') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
+      <div class="section-header" (click)="toggleSection('workshop')">
+        <modus-wc-input-label
+          label-text="Workshop"
+          size="md"
+          custom-class="section-header-label"
+        ></modus-wc-input-label>
+        <modus-wc-icon
+          [name]="isSectionExpanded('workshop') ? 'expand_less' : 'expand_more'"
+          decorative
+          size="md"
+          class="notranslate"
+        ></modus-wc-icon>
       </div>
       @if (isSectionExpanded('workshop')) {
         <div class="section-content">
-          @for (workshop of workshops; track workshop.slug) {
+          @for (workshop of workshops(); track workshop.slug) {
             <label class="filter-option">
               <modus-wc-checkbox
                 [checked]="selectedWorkshops().has(workshop.slug)"
@@ -108,14 +109,51 @@
       }
     </div>
 
+    <!-- Work Area Filter -->
+    <div class="filter-section">
+      <div class="section-header" (click)="toggleSection('work-area')">
+        <modus-wc-input-label
+          label-text="Work Area"
+          size="md"
+          custom-class="section-header-label"
+        ></modus-wc-input-label>
+        <modus-wc-icon
+          [name]="isSectionExpanded('work-area') ? 'expand_less' : 'expand_more'"
+          decorative
+          size="md"
+          class="notranslate"
+        ></modus-wc-icon>
+      </div>
+      @if (isSectionExpanded('work-area')) {
+        <div class="section-content">
+          @for (workArea of workAreaOptions; track workArea.slug) {
+            <label class="filter-option">
+              <modus-wc-checkbox
+                [checked]="selectedWorkAreas().has(workArea.slug)"
+                size="sm"
+                (checkboxClick)="toggleWorkArea(workArea.slug)"
+              />
+              <span class="option-label">{{ workArea.name }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
     <!-- Material Filter -->
     <div class="filter-section">
-      <div
-        class="section-header"
-        (click)="toggleSection('material')"
-      >
-        <modus-wc-input-label label-text="Material" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <modus-wc-icon [name]="isSectionExpanded('material') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
+      <div class="section-header" (click)="toggleSection('material')">
+        <modus-wc-input-label
+          label-text="Material"
+          size="md"
+          custom-class="section-header-label"
+        ></modus-wc-input-label>
+        <modus-wc-icon
+          [name]="isSectionExpanded('material') ? 'expand_less' : 'expand_more'"
+          decorative
+          size="md"
+          class="notranslate"
+        ></modus-wc-icon>
       </div>
       @if (isSectionExpanded('material')) {
         <div class="section-content">
@@ -135,22 +173,20 @@
 
     <!-- Tags Filter -->
     <div class="filter-section">
-      <div
-        class="section-header"
-        (click)="toggleSection('tags')"
-      >
+      <div class="section-header" (click)="toggleSection('tags')">
         <modus-wc-input-label label-text="Tags" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <modus-wc-icon [name]="isSectionExpanded('tags') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
+        <modus-wc-icon
+          [name]="isSectionExpanded('tags') ? 'expand_less' : 'expand_more'"
+          decorative
+          size="md"
+          class="notranslate"
+        ></modus-wc-icon>
       </div>
       @if (isSectionExpanded('tags')) {
         <div class="section-content">
           @for (tag of tagOptions; track tag) {
             <label class="filter-option">
-              <modus-wc-checkbox
-                [checked]="selectedTags().has(tag)"
-                size="sm"
-                (checkboxClick)="toggleTag(tag)"
-              />
+              <modus-wc-checkbox [checked]="selectedTags().has(tag)" size="sm" (checkboxClick)="toggleTag(tag)" />
               <span class="option-label">{{ tag }}</span>
             </label>
           }

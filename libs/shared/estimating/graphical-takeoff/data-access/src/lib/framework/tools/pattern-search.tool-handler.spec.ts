@@ -117,7 +117,6 @@ describe('PatternSearchToolHandler', () => {
     autocountApi = MockService(AutocountApi, {
       definePrimarySearch: jest.fn(),
       defineSecondarySearch: jest.fn(),
-      defineAISymbolRequest: jest.fn(),
     });
     spyOnAllFunctions(autocountApi);
 
@@ -595,28 +594,6 @@ describe('PatternSearchToolHandler', () => {
         sourcePngUrl: drawing.pngPath,
         sourcePdfUrl: undefined,
       });
-    });
-
-    it('should activate pattern search tool with ai symbol request source', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: patternSearchToolName, source: CanvasToolSource.aiSymbolRequest }));
-
-      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
-
-      patternSearchTool.onMouseUp({ button: 1 });
-
-      const patternSearchArea: PatternSearchArea = {
-        patternWidth: 44.139926967601895,
-        patternHeight: 82.16144821692168,
-        patternX: 906.8932885381269,
-        patternY: 3998.8774218347644,
-        points: [],
-        secondarySearchArea: undefined,
-        source: CanvasToolSource.aiSymbolRequest,
-      };
-      expect(autocountApi.defineAISymbolRequest).toHaveBeenCalledExactlyOnceWith(patternSearchArea);
     });
   });
 });

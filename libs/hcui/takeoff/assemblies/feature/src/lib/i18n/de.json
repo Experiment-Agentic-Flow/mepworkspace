@@ -2,8 +2,15 @@
   "takeoffPanel": {
     "takeoffAssembly": " Start-Baugruppe",
     "takeoffDesignation": "[Takeoff Designation]",
+    "takeoffSpecialized": "Takeoff Specialized Assembly",
+    "includedItems": "Enthaltene Artikel",
+    "footerLabor": "Arbeitsleistung (Std)",
+    "footerMaterial": "Material",
     "priceColumnCaption": "Preis pro Einheit",
     "laborColumnCaption": "Arbeitsleistung pro Einheit",
+    "accessoriesTitle": "Zubehör",
+    "workBreakdownTitle": "Arbeitsstrukturen",
+    "parallelRuns": "Parallelläufe",
     "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
   },
   "assemblyItems": {
@@ -20,7 +27,8 @@
       "base": "Basis",
       "howMany": "Wie viele",
       "howOften": "Wie oft",
-      "quantity": "Menge"
+      "quantity": "Menge",
+      "price": "Preis"
     },
     "gridColumnTooltips": {
       "base": "Auf welcher Mengenermittlung (Länge oder Anzahl) basiert die Berechnung der „Menge“ für jeden Artikel",

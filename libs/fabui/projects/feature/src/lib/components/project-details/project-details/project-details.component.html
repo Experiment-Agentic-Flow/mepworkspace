@@ -1,0 +1,55 @@
+<div class="project-details">
+  <div class="project-details__header">
+    <div class="project-details__header-left">
+      <a class="project-details__header-back" [routerLink]="backLink()">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'borderless'"
+          [color]="'primary'">
+            <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
+            <span>BACK</span>
+        </modus-wc-button>
+      </a>
+      <h1>{{ project()?.name || ('projects.details.title' | transloco) }}</h1>
+    </div>
+    <div class="project-details__header-right">
+      <a
+        class="project-details__header-edit"
+        [routerLink]="['/projects', projectId(), 'editor']"
+        [queryParams]="{ tab: 'basics' }"
+        [queryParamsHandling]="'merge'"
+      >
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'borderless'"
+          [color]="'primary'">
+            <span>{{ 'projects.details.edit' | transloco }}</span>
+        </modus-wc-button>
+		  </a>
+    </div>
+  </div>
+
+  @if (loading()) {}
+
+  <!-- handled by interceptor -->
+  @if (error()) {}
+
+  <div class="project-details__body">
+    <!--
+    <div class="project-details__body--menu">
+      <div class="project-details__body--menu-top">
+
+
+
+      </div>
+      <div class="project-details__body--menu-bottom">
+      
+      
+      </div>
+    </div>
+    -->
+    <div class="project-details__body--content">
+
+    </div>
+  </div>
+</div>

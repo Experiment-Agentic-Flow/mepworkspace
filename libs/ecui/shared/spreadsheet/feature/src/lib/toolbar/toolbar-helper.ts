@@ -1,3 +1,4 @@
+import { signal } from "@angular/core";
 import { TranslocoService } from "@jsverse/transloco";
 import { CommandRouter, CommandState, FindCommandNames, ViewSelection } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
@@ -10,6 +11,8 @@ export class ToolbarItem {
   disabled: boolean = false;
   checked: boolean = false;
   toolTip: string = "";
+  readonly isSeparator = signal(false);
+  pressedIcon: string;
   constructor(
     public id: string, 
     public icon: string, 
@@ -17,21 +20,32 @@ export class ToolbarItem {
     public isSvgIcon = false,
     public isCheckable = false) {
   }
+
+  static createSeparator(id: string): ToolbarItem {
+    const toolbarItem = new ToolbarItem(id, '', '');
+    toolbarItem.isSeparator.set(true);
+    return toolbarItem;
+  }
+
+  withPressedIcon(pressedIcon: string): ToolbarItem {
+    this.pressedIcon = pressedIcon;
+    return this;
+  }
 }
 
 export class ToolbarHelper {
-  protected readonly _items: ToolbarItem[];
+  protected readonly toolbarItems: ToolbarItem[];
   readonly findItems: ToolbarItem[];
   readonly findItem: ToolbarItem;
 
   findTextInputPlaceHolder: string;
 
-  get items() { return this._items.filter(it => it.visible) }
-  set items(elems: ToolbarItem[]) { this._items.clear(); elems.forEach(elem => this._items.push(elem)); }
+  get items() { return this.toolbarItems.filter(it => it.visible) }
+  set items(elems: ToolbarItem[]) { this.toolbarItems.clear(); elems.forEach(elem => this.toolbarItems.push(elem)); }
 
   constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
 
-    this._items = items;
+    this.toolbarItems = items;
 
     this.findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
     this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
@@ -54,7 +68,13 @@ export class ToolbarHelper {
       this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
       this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
 
-      this._items.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
+      this.toolbarItems.forEach(item => {
+        if (item.isSeparator()) {
+          return;
+        }
+
+        item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName);
+      });
       
       if (!selection) {
           return;
@@ -103,11 +123,11 @@ export class ToolbarHelper {
   }
 
   public getItem(id: string) {
-    return this._items.find(it => it.id === id);
+    return this.toolbarItems.find(it => it.id === id);
   }
 
   private getItemByCmdName(cmdName: string) {
-    return this._items.find(it => it.cmdName === cmdName);
+    return this.toolbarItems.find(it => it.cmdName === cmdName);
   }
 
   updateFromCommandState(cmdName: string, cmdState: CommandState) {
@@ -191,9 +211,9 @@ export class UndoRedoToolbarHelper extends ToolbarHelper {
 
     constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
         super(translation, items);
-        this._items.clear();
-        this._items.push(new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo));
-        this._items.push(new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo));        
+        this.toolbarItems.clear();
+        this.toolbarItems.push(new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo));
+        this.toolbarItems.push(new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo));        
     }
 
     destroy() {

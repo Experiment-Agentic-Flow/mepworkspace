@@ -1,87 +1,106 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { BehaviorSubject, of } from 'rxjs';
 import { ProjectWizardTagsComponent } from './project-wizard-tags.component';
-import { Project } from '@hcworkspace/fabui/projects/models';
-import { provideZoneChangeDetection } from '@angular/core';
-
-const BASE_PROJECT: Partial<Project> = Object.freeze({});
+import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
 
 describe('ProjectWizardTagsComponent', () => {
-  async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
-    await TestBed.configureTestingModule({
-      imports: [
-        ProjectWizardTagsComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { 'en-US': {} },
-          translocoConfig: {
-            availableLangs: ['en-US'],
-            defaultLang: 'en-US',
-          },
-        }),
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();
+	let component: ProjectWizardTagsComponent;
+	let fixture: ComponentFixture<ProjectWizardTagsComponent>;
+	let tagsSubject: BehaviorSubject<string[]>;
+	let loadingSubject: BehaviorSubject<boolean>;
+	let tagsFacadeMock: { tags$: BehaviorSubject<string[]>; loading$: BehaviorSubject<boolean>; getTags: jest.Mock };
 
-    const fixture = TestBed.createComponent(ProjectWizardTagsComponent);
-    const component = fixture.componentInstance;
+	beforeEach(async () => {
+		tagsSubject = new BehaviorSubject<string[]>([]);
+		loadingSubject = new BehaviorSubject<boolean>(false);
+		tagsFacadeMock = {
+			tags$: tagsSubject,
+			loading$: loadingSubject,
+			getTags: jest.fn(),
+		};
 
-    const valueSpy = jest.fn<void, [Partial<Project>]>();
-    const validitySpy = jest.fn<void, [boolean]>();
-    component.valueChange.subscribe(valueSpy);
-    component.validityChange.subscribe(validitySpy);
+		await TestBed.configureTestingModule({
+			imports: [
+				ProjectWizardTagsComponent,
+				TranslocoTestingModule.forRoot({
+					langs: { en: {} },
+					translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+				}),
+			],
+			providers: [
+				provideZoneChangeDetection(),
+				{
+					provide: TagsFacade,
+					useValue: tagsFacadeMock,
+				},
+			],
+			schemas: [CUSTOM_ELEMENTS_SCHEMA],
+		}).compileComponents();
 
-    fixture.componentRef.setInput('project', initialProject);
-    fixture.detectChanges();
+		fixture = TestBed.createComponent(ProjectWizardTagsComponent);
+		fixture.componentRef.setInput('project', { tags: ['Alpha'] });
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    return { fixture, component, valueSpy, validitySpy };
-  }
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 
-  it('emits initial tags and marks step valid', async () => {
-    const { component, valueSpy, validitySpy } = await setup();
+	it('should add a new tag and trim input', () => {
+		component.form.controls.tag.setValue('  Beta  ');
 
-    expect(component.tags()).toEqual([]);
-    expect(valueSpy).toHaveBeenCalledWith({ tags: [] });
-    expect(validitySpy).toHaveBeenLastCalledWith(true);
-  });
+		component.addTag();
 
-  it('hydrates tags from incoming project data', async () => {
-    const { fixture, component, valueSpy } = await setup();
+		expect(component.tags()).toEqual(['Alpha', 'Beta']);
+	});
 
-    fixture.componentRef.setInput('project', { tags: ['Alpha', 'Bravo'] });
-    fixture.detectChanges();
+	it('should not add duplicate tags (case-insensitive)', () => {
+		component.form.controls.tag.setValue('alpha');
 
-    expect(component.tags()).toEqual(['Alpha', 'Bravo']);
-    expect(valueSpy).toHaveBeenLastCalledWith({ tags: ['Alpha', 'Bravo'] });
-  });
+		component.addTag();
 
-  it('adds tags with unique normalised values and emits updates', async () => {
-    const { fixture, component, valueSpy } = await setup();
+		expect(component.tags()).toEqual(['Alpha']);
+	});
 
-    component.form.controls.tag.setValue('Alpha');
-    component.addTag();
-    fixture.detectChanges();
+	it('should remove a tag', () => {
+		component.removeTag('Alpha');
 
-    component.form.controls.tag.setValue('alpha');
-    component.addTag();
-    fixture.detectChanges();
+		expect(component.tags()).toEqual([]);
+	});
 
-    component.form.controls.tag.setValue('Bravo');
-    component.addTag();
-    fixture.detectChanges();
+	it('should add tag on Enter key', () => {
+		component.form.controls.tag.setValue('Gamma');
 
-    expect(component.tags()).toEqual(['Alpha', 'Bravo']);
-    expect(valueSpy).toHaveBeenLastCalledWith({ tags: ['Alpha', 'Bravo'] });
-  });
+		component.onTagInputKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-  it('removes tags and emits updated payload', async () => {
-    const { fixture, component, valueSpy } = await setup({ tags: ['Alpha', 'Bravo'] });
+		expect(component.tags()).toEqual(['Alpha', 'Gamma']);
+	});
 
-    component.removeTag('Alpha');
-    fixture.detectChanges();
+	it('should request tag suggestions when typing', fakeAsync(() => {
+		component.form.controls.tag.setValue('bolt');
 
-    expect(component.tags()).toEqual(['Bravo']);
-    expect(valueSpy).toHaveBeenLastCalledWith({ tags: ['Bravo'] });
-  });
+		tick(200);
+
+		expect(tagsFacadeMock.getTags).toHaveBeenCalledWith({ query: 'bolt', pageIndex: 0, pageSize: 10 });
+	}));
+
+	it('should compute suggestions excluding existing tags', fakeAsync(() => {
+		tagsSubject.next(['Alpha', 'Gamma', 'Delta']);
+		component.form.controls.tag.setValue('a');
+
+		tick(200);
+
+		expect(component.suggestions()).toEqual(['Gamma', 'Delta']);
+	}));
+
+	it('should add a tag when selecting a suggestion', () => {
+		component.selectSuggestion('Delta');
+
+		expect(component.tags()).toEqual(['Alpha', 'Delta']);
+		expect(component.form.controls.tag.value).toBe('');
+		expect(component.tagQuery()).toBe('');
+	});
 });
