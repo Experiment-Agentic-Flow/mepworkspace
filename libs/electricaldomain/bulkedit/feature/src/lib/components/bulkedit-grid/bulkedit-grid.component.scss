@@ -118,20 +118,6 @@
 			transform: none;
 		}
 
-		.dx-header-row .dx-datagrid-text-content {
-			display: flex;
-			align-items: center;
-			height: 100%;
-			margin: 0;
-		}
-
-		.dx-header-row .dx-column-indicators {
-			display: inline-flex;
-			align-items: center;
-			margin: 0;
-			padding: 0;
-		}
-
 		.dx-datagrid-content .dx-data-row > td {
 			color: var(--Neutral-Gray-8, #464B52);
 			font-family: 'Open Sans', sans-serif;
