@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -21,7 +21,7 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 
 describe('DrawingCompareSidePanelComponent', () => {
   let drawingsApiStub: DrawingsApi;
-  let canvasManager: CanvasManager;
+  let canvasManager: DrawingCompareManager;
   let drawingCompareFacade: DrawingCompareFacade;
   let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let userSettingsApi: UserSettingsApi;
@@ -31,7 +31,7 @@ describe('DrawingCompareSidePanelComponent', () => {
   });
 
   beforeEach(async () => {
-    canvasManager = MockService(CanvasManager);
+    canvasManager = MockService(DrawingCompareManager);
     jest.spyOn(canvasManager, 'setOverlayImage').mockReturnValue(Promise.resolve());
     jest.spyOn(canvasManager, 'removeOverlayImage');
 
@@ -77,7 +77,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       ],
       providers: [
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
-        { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareManager, useValue: canvasManager },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: SharedUserCompanySettingsApi, useFactory: () => sharedUserCompanySettingsApi },
         { provide: UserSettingsApi, useFactory: () => userSettingsApi },

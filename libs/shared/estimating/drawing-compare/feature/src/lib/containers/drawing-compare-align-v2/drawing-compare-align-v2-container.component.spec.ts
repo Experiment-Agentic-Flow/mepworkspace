@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasComponent,
   CanvasLayoutComponent,
@@ -47,7 +47,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
   let drawingCompareServiceConfig: DrawingCompareServiceConfig;
   let annotationsFacade: AnnotationsFacade;
-  let canvasManager: CanvasManager;
+  let canvasManager: DrawingCompareManager;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
   let drawingCompareFacade: DrawingCompareFacade;
@@ -151,7 +151,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         DrawingCompareSnackbarService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingCompareServiceConfig, useValue: drawingCompareServiceConfig },
-        { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareManager, useValue: canvasManager },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useValue: drawingsApi },
