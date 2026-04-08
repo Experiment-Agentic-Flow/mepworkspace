@@ -227,9 +227,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }))
   );
 
-  // Keep grid options reactive, but avoid reading fast-changing signals directly in this object.
-  // DevExtreme may recreate editors/filters when the options object identity changes mid-interaction.
-  gridOptions = computed<BulkEditGridOptions>(() => ({
+  // Static grid options ensure filters/dropdowns persist during interaction.
+  // Lazy functions (dataSource: () => ...) and method callbacks still respond reactively.
+  gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
       // TODO
@@ -412,7 +412,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
-  }));
+  };
 
   ngOnInit(): void {
     const projectId = this.projectId;
