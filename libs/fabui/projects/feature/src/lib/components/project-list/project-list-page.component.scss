@@ -25,6 +25,7 @@
     height: var(--modus-wc-size-md);
     min-height: var(--modus-wc-size-md);
     border-radius: var(--fab-radius-lg);
+    outline: none;
   }
 
   @media (max-width: 768px) {
