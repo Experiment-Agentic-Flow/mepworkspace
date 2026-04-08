@@ -93,7 +93,11 @@
     </div>
 
     <div *dxTemplate="let cellData of 'nameCell'">
-      <b><a [routerLink]="['./', cellData.data.id]">{{ cellData.value }}</a></b>
+      <b>
+        <a [routerLink]="['./', cellData.data.id]" [queryParams]="{ returnUrl: router.url }">
+          {{ cellData.value }}
+        </a>
+      </b>
     </div>
 
     <div *dxTemplate="let cellData of 'statusCell'">
@@ -183,11 +187,11 @@
             </button>
           </div>
           <div class="project-list__list-picture-paction">
-            <a [routerLink]="['./', item.id]"
+            <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="visibility_on" size="sm"></modus-wc-icon>
             </a>
-            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics' }"
+            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="settings" size="sm"></modus-wc-icon>
             </a>
@@ -196,7 +200,7 @@
         <div class="project-list__list-main">
           <div class="project-list__list-main--top">
             <div class="project-list__list-name">
-              <a [routerLink]="['./', item.id]" class="pn-txt-ellipsis">
+              <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }" class="pn-txt-ellipsis">
                 {{ item.name }}
               </a>
             </div>
@@ -317,11 +321,11 @@
             </button>
           </div>
           <div class="project-list__card-picture-paction">
-            <a [routerLink]="['./', item.id]"
+            <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="visibility_on" size="sm"></modus-wc-icon>
             </a>
-            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics' }"
+            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="settings" size="sm"></modus-wc-icon>
             </a>
@@ -330,7 +334,7 @@
         <div class="project-list__card-main">
           <div class="project-list__card-main--top">
             <div class="project-list__card-name">
-              <a [routerLink]="['./', item.id]" class="pn-txt-ellipsis">
+              <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }" class="pn-txt-ellipsis">
                 {{ item.name }}
               </a>
             </div>

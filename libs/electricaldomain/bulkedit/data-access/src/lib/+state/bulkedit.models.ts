@@ -18,6 +18,21 @@ export interface BulkEditEntity {
   name: string;
 }
 
+export type BulkEditFilterOperation =
+  | '='
+  | '<>'
+  | '<'
+  | '<='
+  | '>'
+  | '>='
+  | 'between'
+  | 'contains'
+  | 'notcontains'
+  | 'startswith'
+  | 'endswith'
+  | 'anyof'
+  | 'noneof';
+
 export interface BulkEditColumnOptions {
   dataField: string;
   caption?: string;
@@ -26,6 +41,8 @@ export interface BulkEditColumnOptions {
   minWidth?: number;
   allowEditing?: boolean;
   allowFiltering?: boolean;
+  allowHeaderFiltering?: boolean;
+  filterOperations?: BulkEditFilterOperation[];
   allowSorting?: boolean;
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
@@ -33,13 +50,18 @@ export interface BulkEditColumnOptions {
   cellTemplate?: string;
   editCellTemplate?: string;
   lookup?: {
-    dataSource: any[];
+    dataSource: any[] | (() => any[]);
     valueExpr: string;
     displayExpr: string;
+  };
+  headerFilter?: {
+    dataSource?: any;
+    search?: { enabled?: boolean };
   };
   validationRules?: any[];
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
+  calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
 }
 

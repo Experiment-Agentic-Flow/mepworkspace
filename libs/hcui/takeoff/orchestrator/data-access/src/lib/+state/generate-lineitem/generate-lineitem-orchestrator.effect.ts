@@ -81,6 +81,10 @@ export class GenerateLineItemOrchestratorEffects {
                 annotationProperties: { annotationSourceName },
               };
 
+              if(action.estimateLineItem.itemDescription) {
+                partialEstimateLineItem.itemDescription = action.estimateLineItem.itemDescription;
+              }
+
               //cant map assembly children wbs data until the child assembly items have been mapped.
               const estimateLineItem: EstimateLineItem = {
                 ...this.mapWbs(partialEstimateLineItem, suggestedTags),
