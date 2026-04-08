@@ -234,4 +234,8 @@ export class AutocountFacade {
   loadAISymbols() {
     this.store.dispatch(AutocountActions.loadAISymbols());
   }
+
+  deleteAISymbols(symbolIds: string[]) {
+    this.store.dispatch(AutocountActions.deleteAISymbols({ symbolIds }));
+  }
 }

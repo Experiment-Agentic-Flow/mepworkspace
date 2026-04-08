@@ -1,6 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
-import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  ExportParameters,
+  Manufacturer,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxMultiViewModule } from 'devextreme-angular';
@@ -49,15 +53,31 @@ export class GenerateFileWizardComponent {
     this.generateFileWizardService.cancelWizard();
   }
 
+  generateFile(): void {
+    this.generateFileWizardService.generateFile();
+  }
+
   isNextButtonDisabled(): boolean {
     return this.generateFileWizardService.isNextButtonDisabled();
   }
 
-  handlePublicationTypeSelected(publicationTypes: PublicationType[]): void {
-    this.generateFileWizardService.updatePublicationTypes(publicationTypes);
+  isGenerateButtonDisabled(): boolean {
+    return this.generateFileWizardService.isGenerateButtonDisabled();
+  }
+
+  isShowGenerateButton(): boolean {
+    return this.generateFileWizardService.isShowGenerateButton();
+  }
+
+  handlePublicationTypeSelected(publicationType: PublicationType): void {
+    this.generateFileWizardService.updatePublicationType(publicationType);
   }
 
   handleManufacturerSelected(manufacturer: Manufacturer): void {
     this.generateFileWizardService.updateManufacturer(manufacturer);
+  }
+
+  handleExportParametersChanged(exportParameters: Partial<ExportParameters>): void {
+    this.generateFileWizardService.updateExportParameters(exportParameters);
   }
 }

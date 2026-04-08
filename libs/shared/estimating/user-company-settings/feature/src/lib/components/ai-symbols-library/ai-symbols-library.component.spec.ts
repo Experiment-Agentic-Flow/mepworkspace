@@ -14,8 +14,9 @@ describe('AiSymbolsLibraryComponent', () => {
 
   beforeEach(async () => {
     autocountApi = MockService(AutocountApi, {
-      loadAISymbols: jest.fn(),
       AISymbols: signal([]),
+      deleteAISymbols: jest.fn(),
+      loadAISymbols: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -176,11 +177,11 @@ describe('AiSymbolsLibraryComponent', () => {
   });
 
   describe('startEditing', () => {
-    it('should set selected symbols by name and reset changedSymbolIds', () => {
+    it('should set selected symbols by name and reset deletedAISymbolIds', () => {
       createComponent();
 
-      component.changedSymbolIds.set(new Set(['1', '2', '3']));
-      component.selectedSymbolByName = null;
+      component.deletedAISymbolIds.set(new Set(['1', '2', '3']));
+      component.selectedSymbolsByName = null;
 
       const symbolClass: AISymbolByName = {
         name: 'Symbol A',
@@ -191,26 +192,26 @@ describe('AiSymbolsLibraryComponent', () => {
       };
       component.startEditing(symbolClass);
 
-      expect(component.selectedSymbolByName).toEqual(symbolClass);
-      expect(component.changedSymbolIds()).toEqual(new Set<string>());
+      expect(component.selectedSymbolsByName).toEqual(symbolClass);
+      expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
     });
   });
 
   describe('cancelEditing', () => {
-    it('should reset selected symbols by name and changedSymbolIds', () => {
+    it('should reset selected symbols by name and deletedAISymbolIds', () => {
       createComponent();
-      component.selectedSymbolByName = {
+      component.selectedSymbolsByName = {
         name: 'Symbol A',
         symbols: [
           { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
           { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
         ],
       };
-      component.changedSymbolIds.set(new Set(['1', '2', '3']));
+      component.deletedAISymbolIds.set(new Set(['1', '2', '3']));
       component.cancelEditing();
 
-      expect(component.selectedSymbolByName).toBeNull();
-      expect(component.changedSymbolIds()).toEqual(new Set<string>());
+      expect(component.selectedSymbolsByName).toBeNull();
+      expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
     });
   });
 
@@ -218,62 +219,70 @@ describe('AiSymbolsLibraryComponent', () => {
     it('should do nothing if no symbols are selected', () => {
       createComponent();
 
-      component.selectedSymbolByName = null;
-      component.changedSymbolIds.set(new Set(['1', '2', '3']));
+      component.selectedSymbolsByName = null;
+      component.deletedAISymbolIds.set(new Set(['1', '2', '3']));
 
       component.saveChanges();
 
-      expect(component.changedSymbolIds()).toEqual(new Set(['1', '2', '3']));
+      expect(component.deletedAISymbolIds()).toEqual(new Set(['1', '2', '3']));
     });
 
-    it('should save changes and reset selected symbols by name and changedSymbolIds', () => {
+    it('should save changes and reset selected symbols by name and deletedAISymbolIds', () => {
       createComponent();
-      component.selectedSymbolByName = {
+      component.selectedSymbolsByName = {
         name: 'Symbol A',
         symbols: [
           { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
           { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
         ],
       };
-      component.changedSymbolIds.set(new Set(['1', '2', '3']));
+      component.deletedAISymbolIds.set(new Set(['1', '2', '3']));
       component.saveChanges();
 
-      expect(component.selectedSymbolByName).toBeNull();
-      expect(component.changedSymbolIds()).toEqual(new Set<string>());
+      expect(autocountApi.deleteAISymbols).toHaveBeenCalledWith(['1', '2', '3']);
+
+      expect(component.selectedSymbolsByName).toBeNull();
+      expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
+    });
+
+    it('should do nothing if there are no symbol changes', () => {
+      createComponent();
+      component.selectedSymbolsByName = {
+        name: 'Symbol A',
+        symbols: [
+          { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
+          { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
+        ],
+      };
+      component.deletedAISymbolIds.set(new Set<string>());
+
+      component.saveChanges();
+
+      expect(autocountApi.deleteAISymbols).not.toHaveBeenCalled();
+      expect(component.selectedSymbolsByName).toEqual({
+        name: 'Symbol A',
+        symbols: [
+          { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
+          { id: '2', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url2' },
+        ],
+      });
+      expect(component.deletedAISymbolIds()).toEqual(new Set<string>());
     });
   });
 
   describe('hasSymbolsChanges', () => {
     it('should return true if there are changed symbol ids', () => {
       createComponent();
-      component.changedSymbolIds.set(new Set(['1', '2']));
+      component.deletedAISymbolIds.set(new Set(['1', '2']));
 
       expect(component.hasSymbolsChanges()).toBe(true);
     });
 
     it('should return false if there are no changed symbol ids', () => {
       createComponent();
-      component.changedSymbolIds.set(new Set());
+      component.deletedAISymbolIds.set(new Set());
 
       expect(component.hasSymbolsChanges()).toBe(false);
-    });
-  });
-
-  describe('toggleSymbolChange', () => {
-    it('should add symbol id to changedSymbolIds if it is not already there', () => {
-      createComponent();
-      component.changedSymbolIds.set(new Set(['1', '2']));
-      component.toggleSymbolChange('3');
-
-      expect(component.changedSymbolIds()).toEqual(new Set(['1', '2', '3']));
-    });
-
-    it('should remove symbol id from changedSymbolIds if it is already there', () => {
-      createComponent();
-      component.changedSymbolIds.set(new Set(['1', '2', '3']));
-      component.toggleSymbolChange('2');
-
-      expect(component.changedSymbolIds()).toEqual(new Set(['1', '3']));
     });
   });
 
@@ -341,6 +350,34 @@ describe('AiSymbolsLibraryComponent', () => {
       component.clearSearch();
 
       expect(component.searchText()).toBe('');
+    });
+  });
+
+  describe('deleteAISymbol', () => {
+    it('should add symbol id to deletedAISymbolIds', () => {
+      createComponent();
+
+      component.deleteAISymbol('1');
+
+      expect(component.deletedAISymbolIds()).toEqual(new Set(['1']));
+    });
+
+    it('should not add symbol id to deletedAISymbolIds if it is already there', () => {
+      createComponent();
+
+      component.deletedAISymbolIds.set(new Set(['1']));
+      component.deleteAISymbol('1');
+
+      expect(component.deletedAISymbolIds()).toEqual(new Set(['1']));
+    });
+
+    it('should not affect other symbol ids in deletedAISymbolIds', () => {
+      createComponent();
+
+      component.deletedAISymbolIds.set(new Set(['1', '2']));
+      component.deleteAISymbol('1');
+
+      expect(component.deletedAISymbolIds()).toEqual(new Set(['1', '2']));
     });
   });
 });
