@@ -294,13 +294,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
       },
 
-      {
-        caption: 'Ambient Temperature',
-        cssClass: 'group-column-header',
-        columns: [
+      // {
+      //   caption: 'Ambient Temperature',
+      //   cssClass: 'group-column-header',
+      //   columns: [
           {
             dataField: 'isInGroundDisplay',
-            caption: 'Mode',
+            caption: 'Temp Mode',
             allowEditing: false,
             width: 90,
             minWidth: 50,
@@ -319,9 +319,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
               if (!rowData?.isThermalSettingsAvailable) return '';
               return rowData.temperature != null ? rowData.temperature : '';
             },
-          }
-        ]
-      },
+          },
+      //   ]
+      // },
 
       {
         dataField: 'earthFaultValue',
@@ -339,15 +339,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateDisplayValue: (rowData: any) => this.resolveEarthFaultDisplayText(rowData),
       },
 
-      {
-        caption: 'Distance through insulation',
-        cssClass: 'group-column-header',
-        columns: [
+      // {
+      //   caption: 'Distance through insulation',
+      //   cssClass: 'group-column-header',
+      //   columns: [
           {
             dataField: 'distance',
-            caption: 'mm',
+            caption: 'Distance (mm)',
             allowEditing: true,
-            width: 100,
+            width: 110,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalInsulationAvailable) return '';
@@ -386,8 +386,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
               return rowData.ciOverride != null ? rowData.ciOverride : '';
             },
           },
-        ]
-      },
+      //   ]
+      // },
 
       {
         dataField: 'cableNeutralSettingValue',
