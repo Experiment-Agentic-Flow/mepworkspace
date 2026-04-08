@@ -1,9 +1,9 @@
 <div class="add-from-file-tab" *transloco="let t; read: 'modelsFeature'">
   <div id="tree-view-container">
     <mep-tree-view-folders
-      [filesOrFolders]="filesOrFolders$ | async"
+      [filesOrFolders]="filesOrFolders()"
       [selectedFileIds]="selectedFileIds"
-      [rootFolderId]="rootFolderId"
+      [rootFolderId]="rootFolderId()"
       [showCheckboxes]="true"
       (onFolderIdActivated)="activateFolder($event)"
     ></mep-tree-view-folders>
@@ -20,7 +20,7 @@
             title="{{ tf('newFileList.projectIsEmpty.title') }}"
           >
             {{ tf('newFileList.projectIsEmpty.messageBeforeLink')
-            }}<a [routerLink]="documentManagerRouteLink">{{ tf('newFileList.projectIsEmpty.messageLink') }}</a
+            }}<a [routerLink]="documentManagerRouteLink()">{{ tf('newFileList.projectIsEmpty.messageLink') }}</a
             >{{ tf('newFileList.projectIsEmpty.messageAfterLink') }}
           </mep-infographic-compact>
         </div>
@@ -41,7 +41,7 @@
                   type="radio"
                   name="fileSelectionRadioGroup"
                   [value]="node?.id"
-                  (change)="onVersionSelected(node?.parentFile, node?.version)"
+                  (change)="onFileSelected(node)"
                 />
                 <span>{{ node?.text }} v{{ node?.version?.revision }}</span>
               </label>
@@ -53,7 +53,7 @@
                   name="fileSelectionRadioGroup"
                   [id]="node?.id"
                   [value]="node?.id"
-                  (change)="onModelSelected(node?.file)"
+                  (change)="onFileSelected(node)"
                 />
                 <span class="activeFileName">{{ node?.text }}</span>
               </label>
@@ -61,7 +61,7 @@
               <span class="activeFileName parent-text">{{ node?.text }}</span>
             }
 
-            @if (node?.file?.selectionDisabled$ | async; as disabledData) {
+            @if (getSelectionDisabled$(node) | async; as disabledData) {
               @if (disabledData?.disabled && disabledData?.disabledReason) {
                 <div>
                   <i id="warning-icon-{{ node?.id }}" class="modus-icons">alert_outlined</i>

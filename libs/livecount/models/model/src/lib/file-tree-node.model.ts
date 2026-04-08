@@ -26,8 +26,8 @@ export interface FileTreeNode {
   id: string;
   text: string;
   nodeType: NodeType;
-  file?: FileWithVersions;           // set on file-parent and file-leaf nodes
-  parentFile?: FileWithVersions;     // set on version nodes — back-reference to the owning file
-  version?: ConnectFileVersion;      // set on version nodes — the full TC version data
-  items?: FileTreeNode[];            // child version nodes, only present on file-parent
+  parentFileId?: string;        // version nodes only — id of the parent file
+  version?: ConnectFileVersion; // version nodes only
+  items?: FileTreeNode[];       // file-parent nodes only
 }
+

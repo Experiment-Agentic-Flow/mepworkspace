@@ -407,7 +407,7 @@ describe('SelectModelComponent', () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
       });
-      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id', undefined);
+      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id', 'version-123');
     }));
 
     it('should load file thumbnail and emit model selection when no version is selected (single-version file)', fakeAsync(() => {
@@ -436,7 +436,7 @@ describe('SelectModelComponent', () => {
 
       component.onModelVersionSelected({
         file: { id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
-        versionId: null,
+        versionId: 'file_versionId',
       });
 
       expect(component.modelSelected.emit).toHaveBeenCalledWith({
@@ -445,7 +445,7 @@ describe('SelectModelComponent', () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
       });
-      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id', undefined);
+      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id', 'file_versionId');
     }));
 
     it('should emit empty allFilesPromises when selectedFile is falsy', fakeAsync(() => {

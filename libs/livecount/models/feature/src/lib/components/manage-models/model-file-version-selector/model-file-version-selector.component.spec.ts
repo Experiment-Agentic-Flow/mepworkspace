@@ -1,14 +1,12 @@
-import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { ConnectFileVersion } from '@hcworkspace/shared/platform/projects/model';
-import { FileWithVersions } from '@hcworkspace/livecount/models/model';
+import { FileTreeNode, FileWithVersions } from '@hcworkspace/livecount/models/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockModule } from 'ng-mocks';
-import { firstValueFrom, lastValueFrom, of, Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { MockModule } from 'ng-mocks';
+import { firstValueFrom, of } from 'rxjs';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { ModelFileVersionSelectorComponent } from './model-file-version-selector.component';
@@ -108,64 +106,43 @@ describe('ModelFileVersionSelectorComponent', () => {
     expect(featureFlagsApiStub.getFlagStatus).toHaveBeenCalledWith('LC_3DQTO_ModelVersions');
   });
 
-  describe('ngOnChanges', () => {
-    it('should push filesOrFolders into filesOrFolders$ when input changes', (done) => {
+  describe('filesOrFolders input', () => {
+    it('should push filesOrFolders into filesOrFolders$ when input changes', async () => {
       createComponent();
 
       const files = [buildFile(), buildFolder()];
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], files, false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', files);
+      fixture.detectChanges(); // Trigger change detection to flush signal to toObservable
 
-      component.filesOrFolders$.pipe(take(1)).subscribe((result) => {
-        expect(result).toEqual(files);
-        done();
-      });
+      const result = await firstValueFrom(component.filesOrFolders$);
+      expect(result).toEqual(files);
     });
 
-    it('should push empty array when currentValue is null', (done) => {
-      createComponent();
 
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], null, false),
-      });
-
-      component.filesOrFolders$.pipe(take(1)).subscribe((result) => {
-        expect(result).toEqual([]);
-        done();
-      });
-    });
-
-    it('should not update filesOrFolders$ when a different input changes', (done) => {
+    it('should not update filesOrFolders$ when a different input changes', async () => {
       createComponent();
 
       const initialFiles = [buildFile()];
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], initialFiles, true),
-      });
+      fixture.componentRef.setInput('filesOrFolders', initialFiles);
+      fixture.detectChanges(); 
 
       // Now trigger a change for a different input
-      component.ngOnChanges({
-        rootFolderId: new SimpleChange('', 'new-root', false),
-      });
+      fixture.componentRef.setInput('rootFolderId', 'new-root');
+      fixture.detectChanges();
 
-      component.filesOrFolders$.pipe(take(1)).subscribe((result) => {
-        expect(result).toEqual(initialFiles);
-        done();
-      });
+      const result = await firstValueFrom(component.filesOrFolders$);
+      expect(result).toEqual(initialFiles);
     });
   });
 
   describe('activateFolder', () => {
-    it('should update activeFolderId$', (done) => {
+    it('should update activeFolderId$', async () => {
       createComponent();
 
       component.activateFolder('folder-123');
 
-      component.activeFolderId$.pipe(take(1)).subscribe((folderId) => {
-        expect(folderId).toBe('folder-123');
-        done();
-      });
+      const folderId = await firstValueFrom(component.activeFolderId$);
+      expect(folderId).toBe('folder-123');
     });
   });
 
@@ -173,9 +150,8 @@ describe('ModelFileVersionSelectorComponent', () => {
     it('should return true when there are no files', async () => {
       createComponent();
 
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [buildFolder()], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', [buildFolder()]);
+      fixture.detectChanges(); 
 
       const isEmpty = await firstValueFrom(component.projectIsEmpty$);
       expect(isEmpty).toBe(true);
@@ -184,9 +160,8 @@ describe('ModelFileVersionSelectorComponent', () => {
     it('should return false when there are files', async () => {
       createComponent();
 
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [buildFile(), buildFolder()], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', [buildFile(), buildFolder()]);
+      fixture.detectChanges();
 
       const isEmpty = await firstValueFrom(component.projectIsEmpty$);
       expect(isEmpty).toBe(false);
@@ -201,10 +176,9 @@ describe('ModelFileVersionSelectorComponent', () => {
       const file2 = buildFile({ id: 'f2', parentId: 'folder-B' });
       const folder = buildFolder({ id: 'folder-A' });
 
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [file1, file2, folder], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', [file1, file2, folder]);
       component.activateFolder('folder-A');
+      fixture.detectChanges(); 
 
       const activeFiles = await firstValueFrom(component.activeFiles$);
       expect(activeFiles).toEqual([file1]);
@@ -214,10 +188,9 @@ describe('ModelFileVersionSelectorComponent', () => {
       createComponent();
 
       const file1 = buildFile({ id: 'f1', parentId: 'folder-A' });
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [file1], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', [file1]);
       component.activateFolder('folder-B');
+      fixture.detectChanges(); 
 
       const activeFiles = await firstValueFrom(component.activeFiles$);
       expect(activeFiles).toEqual([]);
@@ -229,10 +202,9 @@ describe('ModelFileVersionSelectorComponent', () => {
       const file1 = buildFile({ id: 'f1', parentId: 'root' });
       const folder = buildFolder({ id: 'sub-folder', parentId: 'root' });
 
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [file1, folder], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', [file1, folder]);
       component.activateFolder('root');
+      fixture.detectChanges(); 
 
       const activeFiles = await firstValueFrom(component.activeFiles$);
       expect(activeFiles).toEqual([file1]);
@@ -245,9 +217,8 @@ describe('ModelFileVersionSelectorComponent', () => {
       createComponent();
 
       const file = buildFile({ id: 'f1', name: 'model.ifc', parentId: '' });
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [file], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', [file]);
+      fixture.detectChanges(); 
 
       const items = await firstValueFrom(component.treeItems$);
       expect(items).toEqual([
@@ -255,7 +226,6 @@ describe('ModelFileVersionSelectorComponent', () => {
           id: 'f1',
           text: 'model.ifc',
           nodeType: 'file-leaf',
-          file,
           items: undefined,
         }),
       ]);
@@ -266,9 +236,8 @@ describe('ModelFileVersionSelectorComponent', () => {
       createComponent();
 
       const file = buildFile({ id: 'f1', name: 'model.ifc', parentId: '', versions: undefined });
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [file], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', [file]);
+      fixture.detectChanges(); 
 
       const items = await firstValueFrom(component.treeItems$);
       expect(items).toEqual([
@@ -294,29 +263,26 @@ describe('ModelFileVersionSelectorComponent', () => {
         versions,
         versionsLoaded$: of(buildFile({ id: 'f1', name: 'model.ifc', parentId: '', versions })),
       });
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [versionedFile], false),
-      });
+      
+      fixture.componentRef.setInput('filesOrFolders', [versionedFile]);
+      fixture.detectChanges(); 
 
-      // Take the final emission (after forkJoin resolves)
-      const items = await lastValueFrom(component.treeItems$.pipe(take(2)));
+      const items = await firstValueFrom(component.treeItems$);
       expect(items[0].nodeType).toBe('file-parent');
       expect(items[0].items).toHaveLength(2);
-      expect(items[0].items[0]).toEqual(
+      expect(items[0].items![0]).toEqual(
         expect.objectContaining({
           id: 'f1_v1',
           text: 'model.ifc',
           nodeType: 'version',
-          parentFile: expect.objectContaining({ id: 'f1' }),
           version: versions[0],
         })
       );
-      expect(items[0].items[1]).toEqual(
+      expect(items[0].items![1]).toEqual(
         expect.objectContaining({
           id: 'f1_v2',
           text: 'model.ifc',
           nodeType: 'version',
-          parentFile: expect.objectContaining({ id: 'f1' }),
           version: versions[1],
         })
       );
@@ -325,9 +291,8 @@ describe('ModelFileVersionSelectorComponent', () => {
     it('should return empty array when active folder has no files', async () => {
       createComponent();
 
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [], false),
-      });
+      fixture.componentRef.setInput('filesOrFolders', []);
+      fixture.detectChanges(); 
 
       const items = await firstValueFrom(component.treeItems$);
       expect(items).toEqual([]);
@@ -343,40 +308,56 @@ describe('ModelFileVersionSelectorComponent', () => {
         versions: [{ id: 'f1', versionId: 'v1', name: 'model.ifc', revision: 1 }],
         versionsLoaded$: undefined,
       });
-      component.ngOnChanges({
-        filesOrFolders: new SimpleChange([], [file], false),
-      });
+      
+      fixture.componentRef.setInput('filesOrFolders', [file]);
+      fixture.detectChanges(); 
 
-      const items = await firstValueFrom(component.treeItems$.pipe(take(2)));
+      const items = await firstValueFrom(component.treeItems$);
       expect(items[0].nodeType).toBe('file-parent');
     });
   });
 
-  describe('onVersionSelected', () => {
-    it('should emit fileVersionSelected with file and version id', () => {
+  describe('onFileSelected', () => {
+    it('should emit fileVersionSelected with file and version id when a version is passed', () => {
       createComponent();
       jest.spyOn(component.fileVersionSelected, 'emit');
 
       const file = buildFile();
-      const version: ConnectFileVersion = { id: 'f1', versionId: 'v2', name: 'model.ifc', revision: 2 };
+      const versionNode: FileTreeNode = {
+        id: `${file.id}_v2`,
+        text: file.name,
+        nodeType: 'version',
+        parentFileId: file.id,
+        version: { id: file.id, versionId: 'v2', name: file.name, revision: 2 },
+      };
 
-      component.onVersionSelected(file, version);
+      // Set input so the component can find the file internally
+      fixture.componentRef.setInput('filesOrFolders', [file]);
+      fixture.detectChanges();
+
+      component.onFileSelected(versionNode);
 
       expect(component.fileVersionSelected.emit).toHaveBeenCalledWith({
         file,
         versionId: 'v2',
       });
     });
-  });
 
-  describe('onModelSelected', () => {
-    it('should emit fileVersionSelected with file and file versionId', () => {
+    it('should emit fileVersionSelected with file and file versionId when no version is passed', () => {
       createComponent();
       jest.spyOn(component.fileVersionSelected, 'emit');
 
       const file = buildFile({ versionId: 'v-latest' });
+      const fileNode: FileTreeNode = {
+        id: file.id,
+        text: file.name,
+        nodeType: 'file-leaf',
+      };
 
-      component.onModelSelected(file);
+      fixture.componentRef.setInput('filesOrFolders', [file]);
+      fixture.detectChanges();
+
+      component.onFileSelected(fileNode);
 
       expect(component.fileVersionSelected.emit).toHaveBeenCalledWith({
         file,

@@ -35,11 +35,5 @@ export interface ConnectFileVersion {
   name: string;
   /** The revision number (1-based, most recent first in API response) */
   revision?: number;
-  /** The revision identifier */
-  revisionId?: string;
-  /** The parent folder id */
-  parentId?: string;
-  /** The parent type (e.g. 'FOLDER') */
-  parentType?: string;
 
 } 
