@@ -1,11 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output, signal, AfterViewInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal, AfterViewInit } from '@angular/core';
+import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import {
-  Project,
-  ProjectPriority,
-  ProjectStatus,
-} from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+  ModusWcButtonComponent,
+  ModusWcButtonGroupComponent,
+  ModusWcTextInputComponent,
+  ModusWcSelectComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 // Select options interface
 interface SelectOption {
@@ -45,6 +48,7 @@ export interface ProjectsFilterState {
   ],
   templateUrl: './projects-filter.component.html',
   styleUrl: './projects-filter.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectsFilterComponent implements AfterViewInit {
   // Inputs from parent
@@ -55,21 +59,21 @@ export class ProjectsFilterComponent implements AfterViewInit {
   readonly showViewToggle = input<boolean>(true);
   readonly filterPanelOpenInput = input<boolean>(false); // Input for filter panel open state from parent
   readonly externalActiveFilterCount = input<number>(0); // Input for active filter count from parent
-  
+
   // Outputs to parent
   readonly filterChange = output<ProjectsFilterState>();
   readonly viewModeChange = output<'grid' | 'list' | 'table'>();
   readonly sortChange = output<string>();
-  
+
   // View transitions
   transitionsEnabled = signal(false);
-  
+
   ngAfterViewInit(): void {
     // Enable transitions after initial render to prevent flicker
     // Slightly longer delay to ensure web components are fully initialized
     setTimeout(() => this.transitionsEnabled.set(true), 150);
   }
-  
+
   // Filter state signals
   searchTerm = signal<string>('');
   selectedStatus = signal<string>('all');
@@ -86,22 +90,22 @@ export class ProjectsFilterComponent implements AfterViewInit {
   selectedTags = signal<string[]>([]);
   hideCompleted = signal(false);
   sortBy = signal<string>('number');
-  
+
   // UI state signals
   showFilterPanel = signal(false);
-  
+
   // Computed filter panel open state (uses input from parent if provided, otherwise local)
   filterPanelOpen = computed(() => this.filterPanelOpenInput());
-  
+
   // Output for filter panel toggle
   readonly filterPanelToggle = output<void>();
-  
+
   // Computed signal for active filter count (uses external count if provided, otherwise local)
   activeFilterCount = computed(() => {
     // If external count is provided, use it
     const external = this.externalActiveFilterCount();
     if (external > 0) return external;
-    
+
     // Otherwise compute from local state
     let count = 0;
     if (this.searchTerm()) count++;
@@ -120,7 +124,7 @@ export class ProjectsFilterComponent implements AfterViewInit {
     if (this.hideCompleted()) count++;
     return count;
   });
-  
+
   // Filter options
   statusOptions: SelectOption[] = [
     { value: 'all', label: 'All Status' },
@@ -144,7 +148,7 @@ export class ProjectsFilterComponent implements AfterViewInit {
     { value: 'dueDate', label: 'Due Date' },
     { value: 'projectType', label: 'Project Type' },
   ];
-  
+
   dueDateOptions: SelectOption[] = [
     { value: 'all', label: 'All Dates' },
     { value: 'overdue', label: 'Overdue' },
@@ -152,7 +156,7 @@ export class ProjectsFilterComponent implements AfterViewInit {
     { value: 'this-month', label: 'Due This Month' },
     { value: 'this-quarter', label: 'Due This Quarter' },
   ];
-  
+
   projectTypeOptions: SelectOption[] = [
     { value: 'all', label: 'All Types' },
     { value: 'pipe', label: 'Pipe' },
@@ -170,73 +174,80 @@ export class ProjectsFilterComponent implements AfterViewInit {
     { value: 'residential', label: 'Residential' },
     { value: 'infrastructure', label: 'Infrastructure' },
   ];
-  
+
   // Dynamic options - populated from project data
   generalContractorOptions = computed<SelectOption[]>(() => {
     const contractors = new Set<string>();
-    this.projects().forEach(p => {
+    this.projects().forEach((p) => {
       if (p.generalContractor) contractors.add(p.generalContractor);
     });
     return [
       { value: 'all', label: 'All Contractors' },
-      ...Array.from(contractors).sort().map(c => ({ value: c, label: c }))
+      ...Array.from(contractors)
+        .sort()
+        .map((c) => ({ value: c, label: c })),
     ];
   });
-  
+
   projectManagerOptions = computed<SelectOption[]>(() => {
     const managers = new Set<string>();
-    this.projects().forEach(p => {
+    this.projects().forEach((p) => {
       if (p.projectManager) managers.add(p.projectManager);
     });
     return [
       { value: 'all', label: 'All Project Managers' },
-      ...Array.from(managers).sort().map(m => ({ value: m, label: m }))
+      ...Array.from(managers)
+        .sort()
+        .map((m) => ({ value: m, label: m })),
     ];
   });
-  
+
   shopForemanOptions = computed<SelectOption[]>(() => {
     const foremen = new Set<string>();
-    this.projects().forEach(p => {
+    this.projects().forEach((p) => {
       if (p.foreman) foremen.add(p.foreman);
     });
     return [
       { value: 'all', label: 'All Shop Foremen' },
-      ...Array.from(foremen).sort().map(f => ({ value: f, label: f }))
+      ...Array.from(foremen)
+        .sort()
+        .map((f) => ({ value: f, label: f })),
     ];
   });
-  
+
   siteSuperintendentOptions = computed<SelectOption[]>(() => {
     const superintendents = new Set<string>();
-    this.projects().forEach(p => {
+    this.projects().forEach((p) => {
       if (p.superintendent) superintendents.add(p.superintendent);
     });
     return [
       { value: 'all', label: 'All Site Superintendents' },
-      ...Array.from(superintendents).sort().map(s => ({ value: s, label: s }))
+      ...Array.from(superintendents)
+        .sort()
+        .map((s) => ({ value: s, label: s })),
     ];
   });
-  
+
   allTagsOptions = computed<string[]>(() => {
     const tags = new Set<string>();
-    this.projects().forEach(p => {
+    this.projects().forEach((p) => {
       if (p.tags && Array.isArray(p.tags)) {
-        p.tags.forEach(tag => tags.add(tag));
+        p.tags.forEach((tag) => tags.add(tag));
       }
     });
     return Array.from(tags).sort();
   });
-  
-  
+
   // Filter panel toggle
   toggleFilterPanel(): void {
     this.showFilterPanel.update((value) => !value);
   }
-  
+
   // Filter button click handler - emits event to parent to open side panel
   onFilterButtonClick(): void {
     this.filterPanelToggle.emit();
   }
-  
+
   // Clear all filters
   clearAllFilters(): void {
     this.searchTerm.set('');
@@ -255,79 +266,76 @@ export class ProjectsFilterComponent implements AfterViewInit {
     this.hideCompleted.set(false);
     this.emitFilterChange();
   }
-  
+
   // Search input change
-  onSearchInputChange(event: any): void {
-    // For inputChange event, value is at event.detail.target.value (InputEvent wrapped in CustomEvent)
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.target?.value ?? '';
+  onSearchInputChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     const searchTerm = typeof value === 'string' ? value.toLowerCase().trim() : '';
     this.searchTerm.set(searchTerm);
     this.emitFilterChange();
   }
-  
+
   // Filter change handlers for Modus components
-  // modus-wc-select emits CustomEvent with detail: { value: string }
-  onStatusFilterChange(event: any): void {
-    // Extract value from CustomEvent.detail.value
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onStatusFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedStatus.set(value);
     this.emitFilterChange();
   }
 
-  onPriorityFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onPriorityFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedPriority.set(value);
     this.emitFilterChange();
   }
 
-  onSortChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onSortChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.sortBy.set(value);
     this.sortChange.emit(value);
     this.emitFilterChange();
   }
 
-  onProjectTypeFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onProjectTypeFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedProjectType.set(value);
     this.emitFilterChange();
   }
 
-  onDueDateFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onDueDateFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedDueDate.set(value);
     this.emitFilterChange();
   }
 
-  onGeneralContractorFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onGeneralContractorFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedGeneralContractor.set(value);
     this.emitFilterChange();
   }
 
-  onProjectManagerFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onProjectManagerFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedProjectManager.set(value);
     this.emitFilterChange();
   }
 
-  onShopForemanFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onShopForemanFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedShopForeman.set(value);
     this.emitFilterChange();
   }
 
-  onSiteSuperintendentFilterChange(event: any): void {
-    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onSiteSuperintendentFilterChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.selectedSiteSuperintendent.set(value);
     this.emitFilterChange();
   }
-  
+
   // View mode change
   onViewModeChange(mode: 'grid' | 'list' | 'table'): void {
     this.viewModeChange.emit(mode);
   }
-  
+
   // Emit filter state to parent
   private emitFilterChange(): void {
     const filterState: ProjectsFilterState = {

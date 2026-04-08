@@ -7,8 +7,7 @@ import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/ga
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
-import { loadUserProfile } from '@hcworkspace/shared/user-profile/data-access';
-import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
+import { UserProfileCommands, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -47,27 +46,16 @@ export class LoginOrchestrationEffects {
   loadProfileAfterAuthentication$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        MepAuthenticateActions.MepAuthenticateActionTypes.SetToken,
-        MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired,
         MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin
-      ),
-      tap(
-        (
-          action: { type: string } //TODO: should be removed the console.logs
-        ) => console.log(`Authentication successful [${action.type}], checking if we should load user profile...`)
       ),
       switchMap(() =>
         this.featureFlagsApi.flagsByGroupLoaded$.pipe(
-          filter((loaded) => {
-            console.log(`flagsByGroupLoaded: ${loaded}`);
-            return loaded;
-          }),
+          filter((loaded) => loaded),
           take(1),
           filter(() => {
-            console.log(`shouldLoadUserProfile: ${this.shouldLoadUserProfile()}`);
             return this.shouldLoadUserProfile();
           }),
-          map(() => loadUserProfile())
+          map(() => UserProfileCommands.loadUserProfile())
         )
       )
     )

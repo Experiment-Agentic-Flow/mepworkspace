@@ -1,16 +1,19 @@
 import {
+  ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output,
-  OnChanges,
-  SimpleChanges,
+  input,
+  output,
   PLATFORM_ID,
   Inject,
   OnDestroy,
+  effect,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ModusWcModalComponent, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcModalComponent,
+  ModusWcButtonComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 
 /** Unique ID counter for modal instances (supports multiple modals on same page) */
 let modalIdCounter = 0;
@@ -21,27 +24,29 @@ let modalIdCounter = 0;
   imports: [CommonModule, ModusWcModalComponent, ModusWcButtonComponent, ModusWcIconComponent],
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ModalComponent implements OnChanges, OnDestroy {
-  @Input() visible = false;
-  @Input() title = '';
-  @Input() subtitle = '';
-  @Input() width = '800px';
-  @Input() maxWidth = '90vw';
-  @Input() maxHeight = '90vh';
-  @Input() closeOnBackdropClick = true;
+export class ModalComponent implements OnDestroy {
+  visible = input(false);
+  title = input('');
+  subtitle = input('');
+  width = input('800px');
+  maxWidth = input('90vw');
+  maxHeight = input('90vh');
+  closeOnBackdropClick = input(true);
 
-  @Output() closed = new EventEmitter<void>();
+  closed = output<void>();
 
   /** Unique modal ID for showModal/close (modal-id is applied to inner <dialog>) */
   readonly modalId = `fabui-modal-${++modalIdCounter}`;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['visible'] && isPlatformBrowser(this.platformId)) {
-      this.syncVisibility();
-    }
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+    effect(() => {
+      this.visible();
+      if (isPlatformBrowser(this.platformId)) {
+        this.syncVisibility();
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -61,7 +66,7 @@ export class ModalComponent implements OnChanges, OnDestroy {
       if (!dialog) {
         return;
       }
-      if (this.visible) {
+      if (this.visible()) {
         if (!dialog.open) {
           dialog.showModal();
         }

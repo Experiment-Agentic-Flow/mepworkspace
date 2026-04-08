@@ -38,6 +38,9 @@ export class ProjectListControlsComponent {
   readonly sortField: InputSignal<SortFieldKey> = input('name');
   readonly sortOrder: InputSignal<SortOrder> = input('asc');
 
+  readonly paginationLoaded: InputSignal<number> = input(0);
+  readonly paginationTotal: InputSignal<number> = input(0);
+
   readonly sortFieldLabels: Record<SortFieldKey, string> = {
     actualcompletion: 'Actual Completion',
     assignedshop: 'Assigned Shop',

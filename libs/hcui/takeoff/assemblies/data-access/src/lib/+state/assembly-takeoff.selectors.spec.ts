@@ -55,6 +55,43 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
+  describe('getPreviewAssemblyItems', () => {
+    it('should return the preview assembly items', () => {
+      const items = <any>[{ assemblyItemId: 'preview-1' }, { assemblyItemId: 'preview-2' }];
+      featureState.previewItems = items;
+
+      const result = AssemblyTakeoffSelectors.getPreviewAssemblyItems(storeState);
+
+      expect(result).toEqual(items);
+    });
+
+    it('should return an empty array by default', () => {
+      const result = AssemblyTakeoffSelectors.getPreviewAssemblyItems(storeState);
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getPreviewTotalPrice', () => {
+    it('should return the preview total price', () => {
+      featureState.previewTotalPrice = 99.95;
+
+      const result = AssemblyTakeoffSelectors.getPreviewTotalPrice(storeState);
+
+      expect(result).toEqual(99.95);
+    });
+  });
+
+  describe('getPreviewTotalLabor', () => {
+    it('should return the preview total labor', () => {
+      featureState.previewTotalLabor = 3.75;
+
+      const result = AssemblyTakeoffSelectors.getPreviewTotalLabor(storeState);
+
+      expect(result).toEqual(3.75);
+    });
+  });
+
   describe('getAssemblyCount', () => {
     it('should return the assembly count', () => {
       featureState.assemblyCount = 42;
@@ -258,6 +295,34 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getHasUnsavedChanges(storeState);
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('getParallelRuns', () => {
+    it('should return the assembly parallel runs', () => {
+      featureState.assemblyParallelRuns = 4;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyParallelRuns(storeState);
+
+      expect(result).toEqual(4);
+    });
+  });
+
+  describe('getSpecializedAssemblyDescription', () => {
+    it('should return the specialized assembly description', () => {
+      featureState.specializedAssemblyDescription = 'My specialized description';
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAssemblyDescription(storeState);
+
+      expect(result).toEqual('My specialized description');
+    });
+
+    it('should return undefined when no description is set', () => {
+      featureState.specializedAssemblyDescription = undefined;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAssemblyDescription(storeState);
+
+      expect(result).toBeUndefined();
     });
   });
 });

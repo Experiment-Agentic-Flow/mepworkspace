@@ -16,6 +16,17 @@ describe('AssemblyMember', () => {
     expect(constructed.id).toBe("1");
   });
 
+  it('should get title', () => {
+    let member = new AssemblyMember();
+    member.costLibraryItemCode = "A";
+    member.costLibraryItemDescription = "";
+    expect(member.title).toBe("A");
+    member.costLibraryItemDescription = "B";
+    expect(member.title).toBe("A   B");
+    member.costLibraryItemCode = "";
+    expect(member.title).toBe("B");
+  });
+
   it('should loadFromDto', () => {
     let dto = new AssemblyMemberDto();
     dto.id = "1";

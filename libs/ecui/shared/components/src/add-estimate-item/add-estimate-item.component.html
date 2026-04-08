@@ -282,7 +282,7 @@
                     class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0"
                     #divTakeoffList
                     >
-                    @for (item of takeoffList; track item; let i = $index) {
+                    @for (item of takeoffList; track item.id; let i = $index) {
                       <twineworkspace-takeoff-items
                         [item]="item"
                         [items]="takeoffList"

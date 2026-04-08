@@ -47,6 +47,9 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
+  private isApplyingNavigationFilter = false;
+  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
+  private readonly floatingPointTolerance = 0.005;
 
   gridOptions: MEPGridOptions;
 
@@ -54,10 +57,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     // Reactively update grid data when cost allocations change (e.g., after WBS allocation updates)
     effect(() => {
       const allocations = this.costAllocations();
+      // Read estimateWbsTreeList before the guard so Angular tracks it as a dependency.
+      // This ensures the effect re-runs when WBS trees load after the grid initializes.
+      const trees = this.hcuiEstimatesApi.estimateWbsTreeList();
       if (!this.mepGrid?.dxGrid?.instance) {
         return;
       }
-      const updatedSource = this.mapToCostAllocationSources(allocations);
+      const updatedSource = this.mapToCostAllocationSources(allocations, trees);
       this.mepGrid.dxGrid.instance.option('dataSource', updatedSource);
       this.itemCountChanged.emit(updatedSource.length);
     });
@@ -73,13 +79,24 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.showSortMenuItems = true;
     this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
-      
+
       // Emit the full selected CostAllocation objects
       const selectedIds = e.selectedRowKeys || [];
-      const selectedAllocations = this.costAllocations().filter(allocation => 
+      const selectedAllocations = this.costAllocations().filter(allocation =>
         selectedIds.includes(allocation.id)
       );
       this.selectedItemsChanged.emit(selectedAllocations);
+    };
+    this.gridOptions.onOptionChanged = (e: any) => {
+      // Matches changes to column filter properties so selection is cleared when a filter is applied
+      const filterChangePattern = /columns\[\d+\]\.(filterValue|filterValues|selectedFilterOperation)/;
+      if (filterChangePattern.test(e.fullName)) {
+        e.component.clearSelection();
+        if (!this.isApplyingNavigationFilter && history.state?.filterByCostCategory) {
+          const { filterByCostCategory: _, selectedCostItemIds: __, ...remainingState } = history.state;
+          history.replaceState(remainingState, '');
+        }
+      }
     };
     this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
@@ -156,8 +173,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     const selectedCostItemIds = navigationState?.['selectedCostItemIds'] as string[] | undefined;
 
     if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {
+      this.isApplyingNavigationFilter = true;
       setTimeout(() => {
         this.mepGrid.dxGrid.instance.columnOption('costGroupName', 'filterValue', filterByCostCategory);
+        this.isApplyingNavigationFilter = false;
 
         if (selectedCostItemIds?.length) {
           this.autoSelectCostItems(filterByCostCategory, selectedCostItemIds);
@@ -167,7 +186,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
   }
-  
+
   refreshGridDimensions(): void {
     this.mepGrid?.dxGrid?.instance?.updateDimensions();
   }
@@ -235,10 +254,11 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    * Maps CostAllocation domain objects to CostAllocationSource grid view models,
    * computing the allocation status for each WBS category from the actual percentages.
    */
-  private mapToCostAllocationSources(allocations: CostAllocation[]): CostAllocationSource[] {
-    const trees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
-
-    const treeFieldMap = trees.map(tree => ({
+  private mapToCostAllocationSources(
+    allocations: CostAllocation[],
+    trees = this.hcuiEstimatesApi.estimateWbsTreeList(),
+  ): CostAllocationSource[] {
+    const treeFieldMap = (trees || []).map(tree => ({
       id: tree.id,
       fieldName: this.getWbsDataFieldName(tree.name),
     }));
@@ -251,7 +271,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         cost: allocation.cost,
       };
 
-      // Aggregate allocated percentages by WBS category
       const percentageByCategory = new Map<string, number>();
       (allocation.wbsCostAllocations || []).forEach(wbs => {
         const current = percentageByCategory.get(wbs.categoryId) || 0;
@@ -275,8 +294,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private getAllocationStatusFromPercentage(percentage: number): AllocationStatus {
-    if (percentage === 100) return AllocationStatus.Allocated;
-    if (percentage > 0 && percentage < 100) return AllocationStatus.PartlyAllocated;
+    if (Math.abs(percentage - 100) <= this.floatingPointTolerance) return AllocationStatus.Allocated;
+    if (percentage > this.floatingPointTolerance && percentage < 100 - this.floatingPointTolerance) return AllocationStatus.PartlyAllocated;
     return AllocationStatus.NotAllocated;
   }
 

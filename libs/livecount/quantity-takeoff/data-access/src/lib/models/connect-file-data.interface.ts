@@ -1,4 +1,4 @@
-import { Model3DIdentifier, PropertyDetail } from "@hcworkspace/livecount/quantity-takeoff/model";
+import { Model3DIdentifier, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface ConnectFileItem {
   id: string | null;
@@ -6,8 +6,9 @@ export interface ConnectFileItem {
   itemDescription?: string;
   itemType?: string;
   ifcClassName?: string;
-  referenceId?: string; // connectFileId
+  connectFileId?: string;
   jobModelId?: string; // modelId
+  sourceFileId?: string; // consolidated source file ID for parent rows only.
   origin: string;
   count?: PropertyDetail;
   estimateId?: string;

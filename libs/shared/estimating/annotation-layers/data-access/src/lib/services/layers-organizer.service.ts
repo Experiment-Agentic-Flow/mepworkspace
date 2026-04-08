@@ -7,6 +7,7 @@ import {
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Observable, defer, from, throwError } from 'rxjs';
 import { catchError, concatMap, switchMap } from 'rxjs/operators';
 import * as TC from 'trimble-connect-sdk';
@@ -19,7 +20,6 @@ import {
 } from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
 import { OrganizerClient } from './organizer.client';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -221,7 +221,16 @@ export class LayersOrganizerService {
     );
   }
 
-  deleteTree(forestId: string, treeId: string):Observable<TC.ServiceResponse<TC.TreeResponse>>{
+  restoreTree(forestId: string, treeId: string): Observable<LayerTreeResponse> {
+    return this.httpClient.patch<LayerTreeResponse>(
+      this.layersConfig.organizerURI + `forests/${forestId}/trees/${treeId}`,
+      {
+        deleted: false,
+      }
+    );
+  }
+
+  deleteTree(forestId: string, treeId: string): Observable<TC.ServiceResponse<TC.TreeResponse>> {
     return from(this.organizerClient.deleteTree(forestId, treeId));
   }
 
@@ -240,7 +249,7 @@ export class LayersOrganizerService {
   private validateConfiguration() {
     if (!this.organizerClient.config.credentials?.token) {
       const errorMessage = 'requestAuthenticateWithLayersFailed';
-      this.mepToastService.error('Something went wrong. Please try again later.')
+      this.mepToastService.error('Something went wrong. Please try again later.');
       throw new Error(errorMessage);
     }
   }

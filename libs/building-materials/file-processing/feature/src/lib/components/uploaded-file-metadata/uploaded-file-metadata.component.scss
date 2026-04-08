@@ -1,4 +1,4 @@
-:host ::ng-deep {
+::ng-deep {
   .uploaded-file-metadata {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -22,6 +22,15 @@
       margin: 0;
     }
 
+    .manufacturer-autocomplete {
+      .modus-wc-menu {
+        max-height: 170px;
+        .modus-wc-loader {
+          mask-size: 18px;
+        }
+      }
+    }
+
     .country-autocomplete {
       .modus-wc-autocomplete-multi-select {
         min-height: 32px;
@@ -37,6 +46,8 @@
           }
 
           .modus-wc-chip {
+            display: flex;
+
             .modus-wc-chip-label {
               padding: 0;
             }

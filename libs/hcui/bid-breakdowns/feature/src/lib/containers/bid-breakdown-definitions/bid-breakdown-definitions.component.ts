@@ -15,7 +15,7 @@ export class BidBreakdownDefinitionsComponent implements OnInit {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
   
   readonly bidBreakdownDefinitionsLoaded = this.bidBreakdownFacade.bidBreakdownDefinitionsLoaded;
-  readonly bidBreakdownData = this.bidBreakdownFacade.bidBreakdownDefinitions;
+  readonly bidBreakdownDefinitions = this.bidBreakdownFacade.bidBreakdownDefinitions;
   
   ngOnInit(): void {
     this.bidBreakdownFacade.loadBidBreakdownDefinitions();

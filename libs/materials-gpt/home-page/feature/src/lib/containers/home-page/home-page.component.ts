@@ -7,10 +7,11 @@ import {
   listenToChatUi,
   ChatUiConfiguration,
   updateConfig,
+  CHAT_UI_URLS,
+  Environment,
 } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
-
 import { SidebarComponent } from '@hcworkspace/materials-gpt/shared/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -32,7 +33,7 @@ export class HomePageComponent {
   private selectedThreadId: string | null = null;
 
   private defaultAgentId = environment.agentChatFeatures.chatAgentId;
-  private rawUrl = environment.agentChatFeatures.agenticIframeUrl;
+  private rawUrl = CHAT_UI_URLS[environment.agentChatFeatures.chatEnv as Environment];
 
   loading = true;
 
@@ -62,17 +63,24 @@ export class HomePageComponent {
   provideConfig(): ChatUiConfiguration {
     this.loading = false;
     return {
-      defaultAgentId: this.defaultAgentId,
-      initialContentVariant: ContentVariants.Chat,
-      theme: 'light',
-      variant: ChatUiVariants.Minimal,
       environment: environment.agentChatFeatures.chatEnv,
-      hideModelSelection: true,
-      translations: {
-        en: {
-          chat: {
-            input: {
-              placeholder: 'Ask me anything about your uploaded documents',
+      agentId: this.defaultAgentId,
+      uiConfig: {
+        contentVariant: ContentVariants.Chat,
+        theme: 'light',
+        variant: ChatUiVariants.Minimal,
+        chatInput: {
+          buttons: [],
+          hideModelSelection: true,
+        },
+      },
+      localization: {
+        translations: {
+          en: {
+            chat: {
+              input: {
+                placeholder: 'Ask me anything about your uploaded documents',
+              },
             },
           },
         },

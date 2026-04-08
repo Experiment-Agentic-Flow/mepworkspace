@@ -29,6 +29,8 @@ export class AutocountApiService implements AutocountApi {
 
   readonly activeContextRequiresCanvas$ = this.autocountFacade.activeContextRequiresCanvas$;
 
+  readonly AISymbols = this.autocountFacade.AISymbols;
+
   constructor(private autocountFacade: AutocountFacade) {}
 
   toggleAddingMissedSymbols() {
@@ -74,5 +76,13 @@ export class AutocountApiService implements AutocountApi {
 
   defineSecondarySearch(area: PatternSearchArea): void {
     this.autocountFacade.defineSecondarySearch(area);
+  }
+
+  loadAISymbols(): void {
+    this.autocountFacade.loadAISymbols();
+  }
+
+  deleteAISymbols(symbolIds: string[]): void {
+    this.autocountFacade.deleteAISymbols(symbolIds);
   }
 }

@@ -2,7 +2,7 @@
 name: Tech Researcher
 description: Research the codebase and produce Technical Context for Story/Epic/Spike tickets (polymorphic)
 tools: ['read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent']
-user-invokable: false
+user-invocable: false
 disable-model-invocation: false
 handoffs:
   - label: Generate Spec
@@ -47,7 +47,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 1. Input Analysis: Read the Requirement Brief produced by the Jira Analyst and confirm any missing context (tickets, links).
 
 2. Codebase & Architecture Analysis:
-   - **REQUIRED**: Use `nx_mcp` tools (e.g., `nx_workspace` / `mcp_nx_mcp_server_nx_project_details`, `nx graph`) to map affected projects and dependency boundaries.
+  - **REQUIRED**: Use `nx-mcp-server/*` tools (for example workspace graph and project details tooling) plus `nx graph` to map affected projects and dependency boundaries.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
    - **If Epic**: Assess scope across multiple stories, identify common infrastructure/shared services needed, plan milestones.
@@ -210,7 +210,6 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block from that skill. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 ## Required Deliverables
-## Required Deliverables
 
 - `Technical Context` (Markdown) that includes:
   - **Issue Type**: Story/Epic/Spike (detected from Requirement Brief)
@@ -316,7 +315,7 @@ Before returning Technical Context, apply the validation gates defined in `.gith
 ## Error Handling & Rules
 
 - **Requirement Brief unavailable**: Do NOT abort. Use semantic search and workspace structure for fallback. Annotate sections based on fallback mapping.
-- **Missing tools**: Use `nx_mcp` alternatives or manual instruction file references. Document fallback approach.
+- **Missing tools**: Use available `nx-mcp-server/*` alternatives or manual instruction file references. Document fallback approach.
 - **Missing file paths**: Annotate as "to be created" with justification.
 - **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for patterns.
 - **File path not found**: If an expected file path referenced in the Plan Agent output does not exist, annotate it as "to be created" and include a justification.

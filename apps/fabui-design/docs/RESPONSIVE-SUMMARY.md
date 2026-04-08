@@ -12,11 +12,11 @@ FAB UI is a **fully responsive** Angular application optimized for mobile, table
 
 ## 🎯 Breakpoint System
 
-| Device | Width | Navigation | Key Features |
-|--------|-------|------------|--------------|
-| 📱 **Mobile** | ≤768px | Slide-in overlay | Full-screen content, icon-only buttons, touch targets ≥40px |
-| 📱 **Tablet** | 769px - 1200px | Icon-only sidebar (expandable) | Collapsed by default, user can expand, optimized spacing |
-| 💻 **Desktop** | >1200px | Full sidebar | Expanded navigation, full buttons with text, maximum spacing |
+| Device         | Width          | Navigation                     | Key Features                                                 |
+| -------------- | -------------- | ------------------------------ | ------------------------------------------------------------ |
+| 📱 **Mobile**  | ≤768px         | Slide-in overlay               | Full-screen content, icon-only buttons, touch targets ≥40px  |
+| 📱 **Tablet**  | 769px - 1200px | Icon-only sidebar (expandable) | Collapsed by default, user can expand, optimized spacing     |
+| 💻 **Desktop** | >1200px        | Full sidebar                   | Expanded navigation, full buttons with text, maximum spacing |
 
 ---
 
@@ -49,12 +49,14 @@ Desktop:  250px (icons + labels) [Default expanded]
 ### Page Headers
 
 **Desktop:**
+
 ```
 [Title (24px)]                    [Icon + Text Button]
 [Subtitle (14px)]
 ```
 
 **Mobile:**
+
 ```
 [Title (18px)]                    [Icon Button]
 [Subtitle (12px)]
@@ -66,13 +68,14 @@ Desktop:  250px (icons + labels) [Default expanded]
 
 ### Buttons
 
-| Screen | Icon | Text | Size |
-|--------|------|------|------|
-| Desktop | ✓ | ✓ | Standard |
-| Tablet | ✓ | ✗ | Standard |
-| Mobile | ✓ | ✗ | ≥40×40px |
+| Screen  | Icon | Text | Size     |
+| ------- | ---- | ---- | -------- |
+| Desktop | ✓    | ✓    | Standard |
+| Tablet  | ✓    | ✗    | Standard |
+| Mobile  | ✓    | ✗    | ≥40×40px |
 
 **Implementation:**
+
 ```html
 <modus-wc-button class="action-btn">
   <i class="modus-icons button-icon">add</i>
@@ -82,7 +85,9 @@ Desktop:  250px (icons + labels) [Default expanded]
 
 ```scss
 @media (max-width: 768px) {
-  .action-btn .button-text { display: none; }
+  .action-btn .button-text {
+    display: none;
+  }
 }
 ```
 
@@ -98,18 +103,18 @@ Desktop:  250px (icons + labels) [Default expanded]
 
 ### Typography Scale
 
-| Element | Desktop | Mobile |
-|---------|---------|--------|
-| **H1** | 1.5rem (24px) | 1.125rem (18px) |
-| **Subtitle** | 0.875rem (14px) | 0.75rem (12px) |
-| **Body** | 0.875rem (14px) | 0.8125rem (13px) |
+| Element      | Desktop         | Mobile           |
+| ------------ | --------------- | ---------------- |
+| **H1**       | 1.5rem (24px)   | 1.125rem (18px)  |
+| **Subtitle** | 0.875rem (14px) | 0.75rem (12px)   |
+| **Body**     | 0.875rem (14px) | 0.8125rem (13px) |
 
 ### Spacing Scale
 
-| Property | Desktop | Mobile |
-|----------|---------|--------|
-| **Page Padding** | 2rem (32px) | 1rem (16px) |
-| **Section Gap** | 1.5rem (24px) | 1rem (16px) |
+| Property         | Desktop       | Mobile      |
+| ---------------- | ------------- | ----------- |
+| **Page Padding** | 2rem (32px)   | 1rem (16px) |
+| **Section Gap**  | 1.5rem (24px) | 1rem (16px) |
 | **Card Padding** | 1.5rem (24px) | 1rem (16px) |
 
 ---
@@ -132,6 +137,7 @@ Desktop:  250px (icons + labels) [Default expanded]
 ### Verification Checklist
 
 **Mobile (≤768px):**
+
 - [ ] Side nav slides in/out correctly
 - [ ] Profile name hidden in top nav
 - [ ] Button text hidden (icon only)
@@ -139,12 +145,14 @@ Desktop:  250px (icons + labels) [Default expanded]
 - [ ] No horizontal scrolling
 
 **Tablet (769-1200px):**
+
 - [ ] Side nav defaults to icon-only (60px)
 - [ ] Side nav can expand to 250px
 - [ ] Hamburger toggles nav state
 - [ ] Button text hidden (icon only)
 
 **Desktop (>1200px):**
+
 - [ ] Side nav expanded by default (250px)
 - [ ] Full buttons with icon + text
 - [ ] Proper spacing and padding
@@ -297,6 +305,7 @@ onHamburgerClick(): void {
 ## 🔗 Quick Links
 
 ### Documentation
+
 - [Full Responsive Guide](./responsive-design-guide.md)
 - [Quick Reference](./responsive-quick-reference.md)
 - [Layout Diagrams](./responsive-layout-diagrams.md)
@@ -304,11 +313,13 @@ onHamburgerClick(): void {
 - [Forms & Modals](./modal-form-alignment-guide.md)
 
 ### Code
+
 - Layout Component: `apps/fabui-design/src/app/layout/fabui-layout.component.ts`
 - Layout Styles: `apps/fabui-design/src/app/layout/fabui-layout.component.scss`
 - Global Variables: `apps/fabui-design/src/styles/variables.scss`
 
 ### Testing
+
 - Chrome DevTools: `F12` → Device Toolbar: `Ctrl+Shift+M`
 - [Testing Guide](./responsive-design-guide.md#testing--verification)
 - [Test Checklist](./responsive-quick-reference.md#-testing-checklist)
@@ -330,16 +341,19 @@ onHamburgerClick(): void {
 ## 📞 Support
 
 **Questions?**
+
 - Check [Documentation Index](./README.md)
 - Review [Full Guide](./responsive-design-guide.md)
 - Ask the FAB UI team
 
 **Found a bug?**
+
 - Verify at documented breakpoints
 - Check [Troubleshooting](./responsive-design-guide.md#troubleshooting)
 - Report with reproduction steps
 
 **Want to contribute?**
+
 - Follow [Documentation Standards](./README.md#contributing-to-documentation)
 - Submit PR with tests
 - Update documentation
@@ -348,16 +362,16 @@ onHamburgerClick(): void {
 
 ## 📈 Adoption Status
 
-| Area | Status | Notes |
-|------|--------|-------|
-| Layout Component | ✅ Complete | Production ready |
-| Side Navigation | ✅ Complete | All breakpoints working |
-| Page Headers | ✅ Complete | Standard pattern established |
-| Forms & Modals | ✅ Complete | Guidelines documented |
-| Component Library | ✅ Complete | All responsive |
-| Documentation | ✅ Complete | Comprehensive guides |
-| Testing | ✅ Complete | Verified at all breakpoints |
-| Browser Support | ✅ Complete | Modern browsers supported |
+| Area              | Status      | Notes                        |
+| ----------------- | ----------- | ---------------------------- |
+| Layout Component  | ✅ Complete | Production ready             |
+| Side Navigation   | ✅ Complete | All breakpoints working      |
+| Page Headers      | ✅ Complete | Standard pattern established |
+| Forms & Modals    | ✅ Complete | Guidelines documented        |
+| Component Library | ✅ Complete | All responsive               |
+| Documentation     | ✅ Complete | Comprehensive guides         |
+| Testing           | ✅ Complete | Verified at all breakpoints  |
+| Browser Support   | ✅ Complete | Modern browsers supported    |
 
 ---
 
@@ -368,5 +382,4 @@ onHamburgerClick(): void {
 
 ---
 
-*This document provides a high-level overview. For implementation details, see the [Full Responsive Design Guide](./responsive-design-guide.md).*
-
+_This document provides a high-level overview. For implementation details, see the [Full Responsive Design Guide](./responsive-design-guide.md)._

@@ -39,29 +39,31 @@
           [selectedWbsIds]="selectedWbsIds" style="width: 100%" wbsBoxTitle="{{tl('clChipWbs')}}"
         (selectedWbs)="selectedWbsChip($event)"></chip-wbsbox>
       </div>
-      <div class="d-flex flex-row text-input-parent w-100 mt-5"
-        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
-        <div class="flex-column" style="padding-left: 5px; cursor: default">
-          <div id="multi-pricing-title" class="cost-center-content">{{ 'createCostLibrary.enableMultiDimension' | transloco }}
+      @if (enableCostCenters()) {
+        <div class="d-flex flex-row text-input-parent w-100 mt-5"
+          [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+          <div class="flex-column" style="padding-left: 5px; cursor: default">
+            <div id="multi-pricing-title" class="cost-center-content">{{ 'createCostLibrary.enableMultiDimension' | transloco }}
+            </div>
+            <div id="enable-multi-pricing" class="multi-pricing-on">{{ 'createCostLibrary.multiPricingOn' | transloco }}</div>
           </div>
-          <div id="enable-multi-pricing" class="multi-pricing-on">{{ 'createCostLibrary.multiPricingOn' | transloco }}</div>
-        </div>
-        <div class="flex-column">
-          <div id="cost-center-toggle-button" (click)="setSwitchOnOrOff()" tabindex="0"
-            (keyup)="onTabKeySwitchGroup($event)" style="width: 32px; height: 32px; cursor: pointer;">
-            @if (!enableOrDisableButtons) {
-              <div>
-                <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
-              </div>
-            }
-            @if (enableOrDisableButtons) {
-              <div>
-                <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
-              </div>
-            }
+          <div class="flex-column">
+            <div id="cost-center-toggle-button" (click)="setSwitchOnOrOff()" tabindex="0"
+              (keyup)="onTabKeySwitchGroup($event)" style="width: 32px; height: 32px; cursor: pointer;">
+              @if (!enableOrDisableButtons) {
+                <div>
+                  <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
+                </div>
+              }
+              @if (enableOrDisableButtons) {
+                <div>
+                  <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
+                </div>
+              }
+            </div>
           </div>
         </div>
-      </div>
+      }
       @if (enableOrDisableButtons) {
         <div class="flexColumnContainer">
           <chip-wbsbox #costCenter [id]="'cl-wizard-costcenter'" [isReadOnly]="false" [isVisible]="true" [maxLength]="30"

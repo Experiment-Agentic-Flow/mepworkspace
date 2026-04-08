@@ -1,0 +1,19 @@
+<div class="select-publication-type-container">
+  <h2 class="select-publication-type-title">{{ title }}</h2>
+  <div class="select-publication-type-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+    @if (!loading() && publicationTypes()) {
+      <div class="publication-types-radio-buttons">
+        @for (publicationType of publicationTypes(); track publicationType.publicationKey) {
+          <modus-wc-radio
+            size="md"
+            name="publication-types-radio-group"
+            [aria-label]="`${publicationType.name} radio button`"
+            [label]="`${publicationType.shortName} (${publicationType.name})`"
+            [value]="isSelected(publicationType)"
+            (inputChange)="publicationTypeChanged(publicationType)"
+          ></modus-wc-radio>
+        }
+      </div>
+    }
+  </div>
+</div>
