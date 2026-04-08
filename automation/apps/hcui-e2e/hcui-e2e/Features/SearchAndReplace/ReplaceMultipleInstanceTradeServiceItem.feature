@@ -24,7 +24,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @quantum
 Scenario: Replace Multiple Instance Length based Trade Service item with Count based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff multiple instance length based trade service item
