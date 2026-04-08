@@ -1,11 +1,10 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule, inject, provideAppInitializer } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
-  MepAuthenticateFacade,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
@@ -37,7 +36,6 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { FabuiSessionRestoreService } from './module-services/fabui-session-restore.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
@@ -120,15 +118,6 @@ import { API_SERVICE_BASE_URI } from './tokens';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    provideAppInitializer(() => {
-      const authFacade = inject(MepAuthenticateFacade);
-      const sessionRestore = inject(FabuiSessionRestoreService);
-      const storedToken = sessionRestore.restoreSessionToken();
-      if (storedToken) {
-        authFacade.setToken(storedToken);
-      }
-    }),
-
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
 
     { provide: ProjectsConfig, useValue: projectsConfig },

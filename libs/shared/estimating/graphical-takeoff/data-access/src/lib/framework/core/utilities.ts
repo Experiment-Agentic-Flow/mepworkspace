@@ -499,7 +499,8 @@ export default class Utilities implements OnDestroy {
     if (object.groupType === AnnotationGroupType.circle) {
       if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
-          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
+          const areaUom = this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation + '²';
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area, areaUom);
 
           ActiveCanvas.circleAreaText.set({
             left: object.left,
@@ -524,7 +525,8 @@ export default class Utilities implements OnDestroy {
     if (object.groupType === AnnotationGroupType.rectangle) {
       if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
-          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
+          const areaUom = this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation + '²';
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area, areaUom);
           ActiveCanvas.rectangleAreaText.set({
             left: object.left,
             top: object.top,
@@ -560,7 +562,7 @@ export default class Utilities implements OnDestroy {
       return;
     }
 
-    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    const group = Selector.getObjectGroup(groupId);
     ActiveCanvas.activeSelectionGroupId = groupId;
 
     group.forEach((obj) => {
@@ -623,7 +625,7 @@ export default class Utilities implements OnDestroy {
 
     ActiveCanvas.activeSelectionGroupId = '';
 
-    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    const group = Selector.getObjectGroup(groupId);
     group.forEach((obj) => {
       if ('decorations' in obj) {
         obj.showDecorations(false);

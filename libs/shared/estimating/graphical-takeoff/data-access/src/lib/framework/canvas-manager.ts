@@ -70,6 +70,7 @@ import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
+import { ManualAlignKeyboardEventsHandler } from './events/manual-align-keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { TouchEventsHandler } from './events/touch-events.handler';
@@ -102,6 +103,7 @@ export class CanvasManager {
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
   private readonly keyboardEventsHandler = inject(KeyboardEventsHandler);
+  private readonly manualAlignKeyboardEventsHandler = inject(ManualAlignKeyboardEventsHandler);
   private readonly logger = inject(Logger);
   private readonly objectEventsHandler = inject(ObjectEventsHandler);
   private readonly objectFactory = inject(ObjectFactory);
@@ -135,7 +137,6 @@ export class CanvasManager {
 
   private nextViewport: Viewport;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
@@ -528,7 +529,7 @@ export class CanvasManager {
     // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
     // activeOverlayColorSubject$) do not clear the active selection.
     ActiveCanvas.applyColorToImage(overlayImage, revisedImageBackgroundColor);
-    this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    this.activeOverlayColorSubject$.next(originalImageBackgroundColor);
 
     // bringToFront, then setActiveObject + setCoords last so the active state
     // is set after all side-effecting calls that might discard it.
@@ -540,6 +541,8 @@ export class CanvasManager {
     this.manualAlignInitialTransform = overlayImage.calcTransformMatrix();
     this.manualAlignImage = overlayImage;
     ActiveCanvas.canvas.setActiveObject(overlayImage);
+    this.manualAlignKeyboardEventsHandler.bind();
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
 
     this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
@@ -554,7 +557,9 @@ export class CanvasManager {
   }
 
   removeManualAlignImage() {
-   if (this.manualAlignImage) {
+    this.manualAlignKeyboardEventsHandler.unbind();
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(false);
+    if (this.manualAlignImage) {
       ActiveCanvas.canvas.remove(this.manualAlignImage);
       this.manualAlignImage.dispose();
       this.manualAlignImage = null;
@@ -1072,11 +1077,11 @@ export class CanvasManager {
     ActiveCanvas.applyOverlayImageOptions(
       overlayMatrix,
       options.overlayRotation || 0,
-      options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+      options.overlayColor,
       options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
     );
 
-    this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    this.activeOverlayColorSubject$.next(options.activeColor);
     ActiveCanvas.requestRenderAll();
   }
 

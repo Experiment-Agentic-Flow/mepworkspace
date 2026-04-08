@@ -163,6 +163,9 @@
       "@hcworkspace/electricaldomain/common/components/selector-filter": [
         "libs/electricaldomain/common/components/selector-filter/src/index.ts"
       ],
+      "@hcworkspace/electricaldomain/common/data-access": [
+        "libs/electricaldomain/common/data-access/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/controlpanel/data-access": [
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],

@@ -20,4 +20,10 @@ export class AISymbolService {
   loadAISymbols(): Observable<AISymbol[]> {
     return this.httpClient.get<AISymbol[]>(`${this.patternBaseUri}/symbolLibrary/list`);
   }
+
+  deleteAISymbols(symbolIds: string[]): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.patternBaseUri}/symbolLibrary`, {
+      body: { symbolIds },
+    });
+  }
 }

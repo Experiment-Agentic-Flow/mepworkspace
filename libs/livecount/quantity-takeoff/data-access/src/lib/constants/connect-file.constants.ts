@@ -13,7 +13,7 @@ export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   'parentId',
   'itemDescription',
   'itemType',
-  'referenceId',
+  'connectFileId',
   'jobModelId',
   'sourceFileId',
   'origin',
