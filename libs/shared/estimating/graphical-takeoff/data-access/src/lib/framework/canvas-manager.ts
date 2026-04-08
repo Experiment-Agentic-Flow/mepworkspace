@@ -137,7 +137,6 @@ export class CanvasManager {
 
   private nextViewport: Viewport;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
@@ -1078,11 +1077,11 @@ export class CanvasManager {
     ActiveCanvas.applyOverlayImageOptions(
       overlayMatrix,
       options.overlayRotation || 0,
-      options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+      options.overlayColor,
       options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
     );
 
-    this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    this.activeOverlayColorSubject$.next(options.activeColor);
     ActiveCanvas.requestRenderAll();
   }
 

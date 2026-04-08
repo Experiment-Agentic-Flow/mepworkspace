@@ -100,4 +100,30 @@ describe('AISymbolService', () => {
       req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
     });
   });
+
+  describe('deleteAISymbols', () => {
+    it('should send a DELETE request to delete AI symbols', () => {
+      const symbolIdsToDelete = ['1', '2'];
+      aiSymbolService.deleteAISymbols(symbolIdsToDelete).subscribe((response) => {
+        expect(response).toBeTrue();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('DELETE');
+      expect(req.request.body).toEqual({ symbolIds: symbolIdsToDelete });
+      req.flush(true);
+    });
+
+    it('should handle errors when deleting AI symbols', () => {
+      const symbolIdsToDelete = ['1', '2'];
+      aiSymbolService.deleteAISymbols(symbolIdsToDelete).subscribe(
+        () => fail('Expected an error, but got a success response'),
+        (error) => expect(error.status).toBe(500)
+      );
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary`);
+      expect(req.request.method).toBe('DELETE');
+      req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
 });
