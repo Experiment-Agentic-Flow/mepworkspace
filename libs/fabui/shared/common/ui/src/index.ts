@@ -7,8 +7,9 @@
 // ----- Modal Component -----
 export { FabuiModalComponent } from './lib/components/fabui-modal/fabui-modal.component';
 
-// ----- Panel Component -----
+// ----- Components -----
 export { FabuiPanelComponent } from './lib/panel/panel.component';
+export { FabDatePickerComponent } from './lib/fab-date-picker/fab-date-picker.component';
 
 // ----- Type Exports -----
 export type { FabuiPanelPosition, FabuiPanelDock } from './lib/panel/panel.component';
