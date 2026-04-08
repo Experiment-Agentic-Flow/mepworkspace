@@ -278,6 +278,8 @@ describe('CanvasManager', () => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+    (ActiveCanvas.canvas as any).on ||= jest.fn().mockName('ActiveCanvas.canvas.on');
+    (ActiveCanvas.canvas as any).off ||= jest.fn().mockName('ActiveCanvas.canvas.off');
 
     jest.spyOn(ActiveCanvas, 'setPosition');
     jest.spyOn(ActiveCanvas, 'absolutePan');
@@ -865,6 +867,39 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.setView(viewport);
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({ scale: 80, x: 1000, y: 500 });
+    });
+  });
+
+  describe('adjustViewportForPanel', () => {
+    it('should return early when there is no background canvas', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const originalBackgroundCanvas = ActiveCanvas.backgroundCanvas;
+      ActiveCanvas.backgroundCanvas = null as any;
+
+      canvasManager.adjustViewportForPanel(208);
+
+      expect(ActiveCanvas.zoomToPoint).not.toHaveBeenCalled();
+      expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
+
+      ActiveCanvas.backgroundCanvas = originalBackgroundCanvas;
+    });
+
+    it('should zoom from canvas center and pan right by half panel width', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (ActiveCanvas.backgroundCanvas.getZoom as jest.Mock).mockReturnValue(2);
+      (ActiveCanvas.backgroundCanvas.getWidth as jest.Mock).mockReturnValue(1000);
+      (ActiveCanvas.backgroundCanvas.getHeight as jest.Mock).mockReturnValue(600);
+
+      canvasManager.adjustViewportForPanel(208);
+
+      const zoomPoint = (ActiveCanvas.zoomToPoint as jest.Mock).mock.calls[0][0];
+      const panPoint = (ActiveCanvas.relativePan as jest.Mock).mock.calls[0][0];
+
+      expect(zoomPoint.x).toBe(500);
+      expect(zoomPoint.y).toBe(300);
+      expect((ActiveCanvas.zoomToPoint as jest.Mock).mock.calls[0][1]).toBe(1.6);
+      expect(panPoint.x).toBe(104);
+      expect(panPoint.y).toBe(0);
     });
   });
 
@@ -3225,6 +3260,38 @@ describe('CanvasManager', () => {
 
       expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
     });
+
+    it('should bind manual-align transform events for moving rotating and scaling', async () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('object:moving', expect.any(Function));
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('object:rotating', expect.any(Function));
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('object:scaling', expect.any(Function));
+    });
+
+    it('should emit initial manual align transform after adding image', async () => {
+      overlayImage.left = 650;
+      overlayImage.top = 380;
+      overlayImage.angle = 361;
+      overlayImage.width = 200;
+      overlayImage.height = 100;
+      overlayImage.scaleX = 1.5;
+      overlayImage.scaleY = 2;
+      (ActiveCanvas.backgroundCanvas.getWidth as jest.Mock).mockReturnValue(1000);
+      (ActiveCanvas.backgroundCanvas.getHeight as jest.Mock).mockReturnValue(500);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      await canvasManager.addManualAlignImageToCanvas('path/to/image.svg');
+
+      expect((canvasManager as any).manualAlignTransformSubject$.getValue()).toEqual({
+        offsetX: 150,
+        offsetY: 130,
+        rotation: 1,
+        width: 300,
+        height: 200,
+      });
+    });
   });
 
   describe('removeManualAlignImage()', () => {
@@ -3281,6 +3348,20 @@ describe('CanvasManager', () => {
       expect((canvasManager as any).manualAlignImage).toBeNull();
     });
 
+    it('should unbind manual-align transform events when image exists', () => {
+      const manualAlignImage = Object.assign(new fabric.Image(undefined), {
+        dispose: jest.fn().mockName('manualAlignImage.dispose'),
+      });
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignImage = manualAlignImage;
+
+      canvasManager.removeManualAlignImage();
+
+      expect(ActiveCanvas.canvas.off).toHaveBeenCalledWith('object:moving', expect.any(Function));
+      expect(ActiveCanvas.canvas.off).toHaveBeenCalledWith('object:rotating', expect.any(Function));
+      expect(ActiveCanvas.canvas.off).toHaveBeenCalledWith('object:scaling', expect.any(Function));
+    });
+
     it('should not attempt to remove or dispose when no manual align image exists', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       (canvasManager as any).manualAlignImage = null;
@@ -3306,6 +3387,104 @@ describe('CanvasManager', () => {
       canvasManager.removeManualAlignImage();
 
       expect((canvasManager as any).activeOverlayColorSubject$.getValue()).toBeNull();
+    });
+
+    it('should emit null to manual align transform subject when image is removed', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignTransformSubject$.next({
+        offsetX: 1,
+        offsetY: 2,
+        rotation: 3,
+        width: 4,
+        height: 5,
+      });
+
+      canvasManager.removeManualAlignImage();
+
+      expect((canvasManager as any).manualAlignTransformSubject$.getValue()).toBeNull();
+    });
+  });
+
+  describe('setManualAlignImageDimensions()', () => {
+    it('should return early when image width or height is missing', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignImage = { width: 0, height: 100, setCoords: jest.fn() };
+
+      canvasManager.setManualAlignImageDimensions(100, 200);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('should scale image update coords and emit transform', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const img = {
+        width: 200,
+        height: 100,
+        left: 500,
+        top: 250,
+        angle: 0,
+        scaleX: 1,
+        scaleY: 1,
+        setCoords: jest.fn(),
+      };
+      (canvasManager as any).manualAlignImage = img;
+      (ActiveCanvas.backgroundCanvas.getWidth as jest.Mock).mockReturnValue(1000);
+      (ActiveCanvas.backgroundCanvas.getHeight as jest.Mock).mockReturnValue(500);
+
+      canvasManager.setManualAlignImageDimensions(300, 250);
+
+      expect(img.scaleX).toBe(1.5);
+      expect(img.scaleY).toBe(2.5);
+      expect(img.setCoords).toHaveBeenCalled();
+      expect((canvasManager as any).manualAlignTransformSubject$.getValue()).toEqual({
+        offsetX: 0,
+        offsetY: 0,
+        rotation: 0,
+        width: 300,
+        height: 250,
+      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('setManualAlignImageRotation()', () => {
+    it('should return early when there is no manual align image', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      (canvasManager as any).manualAlignImage = null;
+
+      canvasManager.setManualAlignImageRotation(15);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('should normalize rotation update coords and emit transform', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const img = {
+        width: 200,
+        height: 100,
+        left: 500,
+        top: 250,
+        angle: 0,
+        scaleX: 1,
+        scaleY: 1,
+        setCoords: jest.fn(),
+      };
+      (canvasManager as any).manualAlignImage = img;
+      (ActiveCanvas.backgroundCanvas.getWidth as jest.Mock).mockReturnValue(1000);
+      (ActiveCanvas.backgroundCanvas.getHeight as jest.Mock).mockReturnValue(500);
+
+      canvasManager.setManualAlignImageRotation(361);
+
+      expect(img.angle).toBe(1);
+      expect(img.setCoords).toHaveBeenCalled();
+      expect((canvasManager as any).manualAlignTransformSubject$.getValue()).toEqual({
+        offsetX: 0,
+        offsetY: 0,
+        rotation: 1,
+        width: 200,
+        height: 100,
+      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
