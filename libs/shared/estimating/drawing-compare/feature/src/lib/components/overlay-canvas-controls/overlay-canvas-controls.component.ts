@@ -61,6 +61,21 @@ export class OverlayCanvasControlsComponent implements OnChanges {
     this.localRotationInput = value;
   }
 
+  onRotationArrowKey(step: number, input: HTMLInputElement, event: KeyboardEvent): void {
+    event.preventDefault();
+
+    const parsedInput = Number(this.localRotationInput.trim());
+    const baseRotation = Number.isFinite(parsedInput) ? parsedInput : this.localRotation;
+    const nextRotation = this.normalizeRotation(baseRotation + step);
+
+    this.localRotation = nextRotation;
+    this.localRotationInput = nextRotation.toString();
+    this.rotationChange.emit(nextRotation);
+
+    input.focus();
+    input.select();
+  }
+
   commitRotationInput(): void {
     const trimmedValue = this.localRotationInput.trim();
 
