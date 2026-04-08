@@ -1,10 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
-import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
-import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { combineLatest, filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
+import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig, UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
 @Component({
@@ -25,6 +26,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   readonly translationBaseSelector = 'branchConfig';
 
   constructor(
+    private router: Router,
     private stateService: StateService,
     private activatedRoute: ActivatedRoute,
     private translocoService: TranslocoService
@@ -36,17 +38,28 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isLoading = true;
-    
-    this.activatedRoute.queryParams.pipe(takeUntil(this.unsubscribe$)).subscribe(params => {
-      this.devMode = params['devMode'] === 'true';
-      this.setupBreadcrumbs();
-    });
+
+    combineLatest([
+      this.activatedRoute.queryParams,
+      this.stateService.userProfile$
+    ]).pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([params, userProfile]) => {
+        this.devMode = params['devMode'] === 'true';
+        this.setupBreadcrumbs();
+
+        const isInternalDeveloper = userProfile?.userRoleTypes?.includes(UserRoleTypeEnum.InternalCompanyDeveloper);
+
+        if (this.devMode && !isInternalDeveloper) {
+          localStorage.setItem('isNotInternalDeveloper', JSON.stringify(true));
+          this.router.navigate(['/', AdminAssistPortalRoutes.BranchSearch]);
+        }
+      });
 
     this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
       tap(() => this.stateService.showSpinner()),
       switchMap((params) => {
         this.stateService.getCompanyDetail(params['id']);
-        
+
         return this.stateService.companyDetail$.pipe(filter(data => !!data));
       }),
       switchMap((companyDetail) => {
@@ -91,17 +104,17 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
       case directConnectEnabled === true && directConnectUseParentProfile === true:
         const distributorProfile = this.findDistributorProfile(companyDetail);
-        
+
         effectiveDirectConnectFields = distributorProfile?.directConnectEnabled ? distributorProfile : undefined;
         break;
     }
 
     switch (true) {
-      case directConnectEnabled === false: 
+      case directConnectEnabled === false:
         pricingSource = 'Price File';
         break;
 
-      case directConnectEnabled === true && effectiveDirectConnectFields === undefined: 
+      case directConnectEnabled === true && effectiveDirectConnectFields === undefined:
         pricingSource = undefined;
         break;
 
@@ -116,10 +129,10 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
     this.companyDetail = { ...this.companyDetail, pricingSource, effectiveDirectConnectFields };
   }
-  
+
   private setupBreadcrumbs() {
     const translationKey = this.devMode ? 'developerBranchConfig' : 'distributorBranchConfig';
-    
+
     this.breadcrumbItems = [
       {
         label: this.translocoService.translate(`${this.translationBaseSelector}.branchSearch`),
@@ -135,7 +148,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   private handleFailureState(toastMessage: string) {
     const companyBaseDetail = JSON.parse(localStorage.getItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY));
     this.companyDetail = companyBaseDetail;
-      
+
     this.isLoading = false;
     this.stateService.hideSpinner();
     this.stateService.showToastMessage(new ToastMessageConfig(toastMessage, 'error'));
