@@ -434,6 +434,10 @@ export class CanvasManager {
     ActiveCanvas.relativePan(new fabric.Point(panelWidth / 2, 0));
   }
 
+  fitAndCenterImage(): void {
+    ActiveCanvas.fitToViewport();
+  }
+
   setViewport(viewport: { width: number; height: number }) {
     this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
       this.forEachCanvas((canvas) => {
