@@ -489,10 +489,10 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(col.allowReordering).toBe(false);
       });
 
-      it('should have width 140', () => {
+      it('should have width 150', () => {
         const col = getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
 
-        expect(col.width).toBe(140);
+        expect(col.width).toBe(150);
       });
 
       it('should have cssClass contains-takeoffs-column', () => {
