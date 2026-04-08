@@ -16,7 +16,7 @@ import { Guid } from 'guid-typescript';
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class BulkEditProtectiveDeviceComponent implements OnInit  {
+export class BulkEditProtectiveDeviceComponent implements OnInit {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
 
@@ -27,7 +27,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
 
   selectedRowKeys = signal<string[]>([]);
 
-  private readonly multiEditColumns: readonly string[] = ['ownerId', 'displayableOwnerName', 'locationId', 'protectedComponentId', 'protectedComponentName', 'hasRcd', 'hasAfdd'];
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'locationId', 'ocpd', 'rcd', 'afdd'];
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -38,6 +38,30 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
   readonly gridOptions: BulkEditGridOptions = {
     keyExpr: 'ownerId',
     columns: [
+      {
+        dataField: 'displayableOwnerName',
+        caption: 'Owner Name',
+        allowEditing: false,
+        allowFiltering: true,
+        width: 150,
+        minWidth: 100,
+      },
+      {
+        dataField: 'protectedComponentName',
+        caption: 'Protected Component Name',
+        allowEditing: false,
+        allowFiltering: true,
+        width: 200,
+        minWidth: 150,
+      },
+      {
+        dataField: 'locationId',
+        caption: 'Location',
+        allowEditing: false,
+        allowFiltering: true,
+        width: 150,
+        minWidth: 100,
+      },
       {
         dataField: 'ocpd',
         caption: 'OCPD',
@@ -67,13 +91,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
         minWidth: 300,
         calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData?.afdd),
       },
-      { dataField: 'ownerId', caption: 'Owner Id', allowEditing: false, width: 250, minWidth: 200 },
-      { dataField: 'displayableOwnerName', caption: 'Owner Name', allowEditing: false, width: 150, minWidth: 100 },
-      { dataField: 'locationId', caption: 'Location', allowEditing: true, width: 150, minWidth: 100 },
-      { dataField: 'protectedComponentId', caption: 'Protected Component', allowEditing: false, width: 250, minWidth: 200 },
-      { dataField: 'protectedComponentName', caption: 'Protected Component Name', allowEditing: false, width: 200, minWidth: 150 },
-      { dataField: 'hasRcd', caption: 'Has RCD', allowEditing: true },
-      { dataField: 'hasAfdd', caption: 'Has AFDD', allowEditing: true },
     ],
     paging: {
       enabled: false,
@@ -104,7 +121,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
   //#region Private Methods
 
   /**
-   * Handles the row updating event from the data grid. 
+   * Handles the row updating event from the data grid.
    * It updates the local state of the protective device based on the changes made in the grid.
    * If multiple rows are selected and the changed column is one of the multi-editable columns, it applies the same change to all selected rows.
    * @param event The row updating event containing information about the changes made to the row.
@@ -123,7 +140,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
       this.bulkEditFacade.updateBulkProtectiveDeviceRow(ownerId, localChanges);
     }
 
-    // If the changed column is a multi-editable column and there are multiple selected rows including the current one, 
+    // If the changed column is a multi-editable column and there are multiple selected rows including the current one,
     // apply the same change to all selected rows
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
@@ -136,7 +153,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
     // Get the other selected protective device IDs excluding the current one and apply the same change to them
     const otherSelectedKeys = selectedKeys.filter((key) => key !== ownerId);
     for (const otherKey of otherSelectedKeys) {
-      const otherProtectiveDevice = this.bulkProtectiveDevicesSignal().find((device) => device.ownerId.toString() === otherKey);
+      const otherProtectiveDevice = this.bulkProtectiveDevicesSignal().find(
+        (device) => device.ownerId.toString() === otherKey
+      );
       if (!otherProtectiveDevice) {
         continue;
       }
@@ -165,7 +184,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
   }
 
   /**
-   * Handles the editor preparing event from the data grid. 
+   * Handles the editor preparing event from the data grid.
    * It customizes the editor options for specific columns based on the protective device's available options.
    * @param event The editor preparing event containing information about the editor being prepared.
    */
@@ -215,7 +234,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit  {
   }
 
   /**
-   * Handles the selection changed event from the data grid. 
+   * Handles the selection changed event from the data grid.
    * It updates the local state of selected row keys based on the current selection in the grid.
    * @param event The selection changed event containing information about the current selection in the grid.
    */
