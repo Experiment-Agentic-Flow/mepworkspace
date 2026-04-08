@@ -1,16 +1,40 @@
-<div class="viewer-3d-page">
-  <div class="viewer-3d-container">
+<div class="viewer-page-container">
+   <!-- Main 3D viewer area -->
+  <div
+    class="viewer-3d-container"
+    [style.width]="contentWidth()"
+  >
     <!-- 3D Viewer content goes here -->
   </div>
 
-  <!-- Side Panel for Bill of Materials -->
-   <div class="side-panel-wrapper">
-    <fabui-side-panel
-      [items]="billOfMaterials()"
-      [loading]="loading()"
-      [error]="error()"
-      (retry)="onRetryOrRefresh()"
+  <!-- BOM side panel -->
+  <fabui-side-panel
+    [items]="billOfMaterials()"
+    [loading]="loading()"
+    [error]="error()"
+    [open]="panelOpen()"
+    [position]="'right'"
+    [size]="panelReservedSize()"
+    [minSize]="panelMinSize()"
+    [maxSize]="panelMaxSize()"
+    [style.right.px]="panelInsetRight()"
+    (isOpen)="onPanelOpenChanged($event)"
+    (panelResized)="onPanelResized($event)"
+    (retry)="onRetryOrRefresh()"
+  ></fabui-side-panel>
+
+  <!-- This part will be removed when the toolbar component is implemented. For now, it serves as a placeholder for the toolbar button and the model panel -->
+  <div class="bom-button-rail">
+    <button
+      type="button"
+      class="bom-rail-btn"
+      [class.active]="panelOpen()"
+      [attr.aria-label]="'viewer3D.title' | transloco"
+      [attr.aria-pressed]="panelOpen()"
+      [title]="'viewer3D.title' | transloco"
+      (click)="togglePanel()"
     >
-    </fabui-side-panel>
+      <i class="modus-icons">clipboard_planning</i>
+    </button>
   </div>
 </div>
