@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, Router, UrlTree } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { CreateProjectRequest, Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
 import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizard-home.component';
@@ -10,8 +13,10 @@ import { ProjectWizardIntegrationsComponent } from '../project-wizard-integratio
 import { ProjectWizardLocationComponent } from '../project-wizard-location/project-wizard-location.component';
 import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizard-tags.component';
 import { ProjectWizardDraft } from './project-wizard.models';
+import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location';
 interface WizardStep {
@@ -20,7 +25,7 @@ interface WizardStep {
 	readonly description: string;
 }
 
-const CREATION_LOCKED_STEPS: readonly WizardStepId[] = ['home', 'integrations', 'basics'] as const;
+const CREATION_LOCKED_STEPS: readonly WizardStepId[] = ['home', 'integrations'] as const;
 
 const WIZARD_STEPS: readonly WizardStep[] = [
 	{ id: 'home', label: 'Getting started', description: 'Decide how you want to configure integrations.' },
@@ -31,9 +36,14 @@ const WIZARD_STEPS: readonly WizardStep[] = [
 ] as const;
 
 const INITIAL_PROJECT_DRAFT: Partial<ProjectWizardDraft> = {
+  //--- some initial values to make it easier to fill out the form
+  color: '#006699',
 	status: ProjectStatus.Planning,
 	priority: ProjectPriority.Medium,
-	tags: [],
+  startDate: new Date().toISOString().split('T')[0],
+	projectType: '',
+  materialType: '',
+  tags: [],
 };
 
 
@@ -50,12 +60,22 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 	standalone: true,
 	imports: [
 		CommonModule,
+    TranslocoModule,
     ProjectWizardHomeComponent,
 		ProjectWizardIntegrationsComponent,
 		ProjectWizardBasicsComponent,
 		ProjectWizardTagsComponent,
 		ProjectWizardLocationComponent,
 		ModusWcButton,
+		ModusWcIcon,
+		FabuiModalComponent,
+	],
+	providers: [
+		{
+			provide: TRANSLOCO_SCOPE,
+			useFactory: featureScopeFactory,
+			multi: true,
+		},
 	],
 	templateUrl: './project-wizard.component.html',
 	styleUrls: ['./project-wizard.component.scss'],
@@ -63,10 +83,9 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 export class ProjectWizardComponent {
 	readonly steps = WIZARD_STEPS;
 
-  readonly wizardTitle = 'Create New Project';
-  readonly wizardDescription = 'Follow the steps to set up your new project with the necessary details and configurations.';
-
 	private readonly projectsFacade = inject(ProjectsFacade);
+	private readonly router = inject(Router);
+	private readonly route = inject(ActivatedRoute);
 
 	readonly draft: WritableSignal<Partial<ProjectWizardDraft>> = signal({ ...INITIAL_PROJECT_DRAFT });
 	readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
@@ -76,6 +95,10 @@ export class ProjectWizardComponent {
 	readonly error = signal<HttpErrorResponse | null>(null);
 	readonly skipIntegrations = signal(false);
 	readonly projectCreated = signal(false);
+	readonly pendingRedirectAfterUpdate = signal(false);
+	readonly pendingStepAdvanceIndex = signal<number | null>(null);
+	readonly cancelConfirmOpen = signal(false);
+	readonly returnUrl = signal<string | null>(null);
 
 	readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
 	readonly isFirstStep = computed(() => this.findPreviousIndex(this.currentStepIndex()) === -1);
@@ -86,11 +109,37 @@ export class ProjectWizardComponent {
 	readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
 
 	constructor() {
+		this.route.queryParamMap
+			.pipe(takeUntilDestroyed())
+			.subscribe((params) => {
+				this.applyStepFromQuery(params.get('step'));
+				const returnUrl = getReturnUrlParam(params);
+				if (returnUrl !== this.returnUrl()) {
+					this.returnUrl.set(returnUrl);
+				}
+			});
+
+		effect(() => {
+			const stepId = this.currentStep().id;
+			this.updateStepQueryParam(stepId);
+		});
+
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
-		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set((res instanceof HttpErrorResponse) ? res : null));
+		this.projectsFacade.error$
+			.pipe(takeUntilDestroyed())
+			.subscribe((res) => {
+				this.error.set((res instanceof HttpErrorResponse) ? res : null);
+				if (res) {
+					this.pendingRedirectAfterUpdate.set(false);
+					this.pendingStepAdvanceIndex.set(null);
+				}
+			});
 		this.projectsFacade.createProjectSuccess$
 			.pipe(takeUntilDestroyed())
 			.subscribe((action) => this.handleCreateSuccess(action?.project));
+		this.projectsFacade.updateProjectSuccess$
+			.pipe(takeUntilDestroyed())
+			.subscribe(() => this.handleUpdateSuccess());
 	}
 
 	onStepValueChange(stepId: WizardStepId, partial: Partial<ProjectWizardDraft>): void {
@@ -105,6 +154,17 @@ export class ProjectWizardComponent {
  			return;
  		}
 		this.stepValidity.update((state) => ({ ...state, [stepId]: isValid }));
+
+		if (stepId === 'home' && !isValid) {
+			const homeIndex = this.indexOf('home');
+			if (homeIndex !== -1) {
+				this.furthestEnabledIndex.set(homeIndex);
+				if (this.currentStepIndex() > homeIndex) {
+					this.currentStepIndex.set(homeIndex);
+				}
+			}
+			return;
+		}
 
 		if (isValid) {
 			const index = this.indexOf(stepId);
@@ -131,6 +191,9 @@ export class ProjectWizardComponent {
 		if (!this.canAdvance()) {
 			return;
 		}
+		if (this.loading()) {
+			return;
+		}
 
 		const currentStepId = this.currentStep().id;
 		if (currentStepId === 'basics' && !this.projectCreated()) {
@@ -138,14 +201,17 @@ export class ProjectWizardComponent {
 			return;
 		}
 
-		if (this.projectCreated()) {
-			this.submitUpdate();
-		}
-
 		const nextIndex = this.findNextIndex(this.currentStepIndex());
 		if (nextIndex === -1) {
 			return;
 		}
+
+		if (this.projectCreated()) {
+			this.pendingStepAdvanceIndex.set(nextIndex);
+			this.submitUpdate();
+			return;
+		}
+
 		this.currentStepIndex.set(nextIndex);
 		this.furthestEnabledIndex.update((furthest) => Math.max(furthest, nextIndex));
 	}
@@ -167,6 +233,7 @@ export class ProjectWizardComponent {
 			if (!this.canSubmit()) {
 				return;
 			}
+			this.pendingRedirectAfterUpdate.set(true);
 			this.submitUpdate();
 			return;
 		}
@@ -207,12 +274,42 @@ export class ProjectWizardComponent {
 		this.furthestEnabledIndex.set(0);
 		this.skipIntegrations.set(false);
 		this.projectCreated.set(false);
+		this.pendingRedirectAfterUpdate.set(false);
+		this.pendingStepAdvanceIndex.set(null);
 		this.onStepValidityChange('home', true);
+	}
+
+  cancelWizard(): void {
+    this.cancelConfirmOpen.set(true);
+  }
+
+	cancelCancel(): void {
+		this.cancelConfirmOpen.set(false);
+	}
+
+	confirmCancel(): void {
+		this.cancelConfirmOpen.set(false);
+		this.pendingRedirectAfterUpdate.set(false);
+		this.resetWizard();
+		const target = this.backLink();
+		if (Array.isArray(target)) {
+			void this.router.navigate(target);
+			return;
+		}
+		void this.router.navigateByUrl(target);
+	}
+
+	backLink(): UrlTree | string[] {
+		return buildReturnUrlLink(this.router, this.returnUrl());
 	}
 
 	onSkipIntegrationsChange(skip: boolean): void {
 		this.skipIntegrations.set(skip);
 		this.stepValidity.update((state) => ({ ...state, integrations: skip ? true : false }));
+
+		if (!this.stepValidity().home) {
+			return;
+		}
 
 		const integrationsIndex = this.indexOf('integrations');
 		if (integrationsIndex === -1) {
@@ -251,6 +348,31 @@ export class ProjectWizardComponent {
 		}
 	}
 
+  //--- redirect to project list after last step (as per original design)
+  //--- depending on filters/search set on list the new project might not be visible right away, which could be confusing
+  //--- redirecting to project details page after last step might be better..
+
+	private handleUpdateSuccess(): void {
+		const pendingStepIndex = this.pendingStepAdvanceIndex();
+		if (pendingStepIndex !== null) {
+			this.pendingStepAdvanceIndex.set(null);
+			this.currentStepIndex.set(pendingStepIndex);
+			this.furthestEnabledIndex.update((furthest) => Math.max(furthest, pendingStepIndex));
+			return;
+		}
+
+		if (!this.pendingRedirectAfterUpdate()) {
+			return;
+		}
+		this.pendingRedirectAfterUpdate.set(false);
+		const target = this.backLink();
+		if (Array.isArray(target)) {
+			void this.router.navigate(target);
+			return;
+		}
+		void this.router.navigateByUrl(target);
+	}
+
 	private findNextIndex(currentIndex: number): number {
 		for (let index = currentIndex + 1; index < this.steps.length; index += 1) {
 			if (!this.isStepSkipped(this.steps[index].id)) {
@@ -284,6 +406,39 @@ export class ProjectWizardComponent {
 		return (CREATION_LOCKED_STEPS as readonly WizardStepId[]).includes(stepId);
 	}
 
+	private applyStepFromQuery(stepParam: string | null): void {
+		const stepId = this.parseStepParam(stepParam);
+		if (!stepId || this.isStepSkipped(stepId)) {
+			return;
+		}
+		const index = this.indexOf(stepId);
+		if (index === -1) {
+			return;
+		}
+		this.currentStepIndex.set(index);
+		this.furthestEnabledIndex.update((furthest) => Math.max(furthest, index));
+	}
+
+	private parseStepParam(stepParam: string | null): WizardStepId | null {
+		if (!stepParam) {
+			return null;
+		}
+		const match = this.steps.find((step) => step.id === stepParam);
+		return match ? match.id : null;
+	}
+
+	private updateStepQueryParam(stepId: WizardStepId): void {
+		if (this.route.snapshot.queryParamMap.get('step') === stepId) {
+			return;
+		}
+		void this.router.navigate([], {
+			relativeTo: this.route,
+			queryParams: { step: stepId },
+			queryParamsHandling: 'merge',
+			replaceUrl: true,
+		});
+	}
+
 	private submitCreate(): void {
 		if (this.projectCreated() || this.loading()) {
 			return;
@@ -311,17 +466,17 @@ export class ProjectWizardComponent {
 	private buildCreatePayload(): CreateProjectRequest {
 		const currentDraft = this.draft();
 		return {
-			description: currentDraft.description ?? '',
-			materialType: currentDraft.materialType ?? '',
-			name: currentDraft.name ?? '',
-			priority: currentDraft.priority ?? '',
-			projectType: currentDraft.projectType ?? '',
-			startDate: currentDraft.startDate ?? '',
-			status: currentDraft.status ?? '',
+			description: currentDraft.description ?? null,
+			materialType: currentDraft.materialType ?? null,
+			name: currentDraft.name ?? null,
+			priority: currentDraft.priority ?? null,
+			projectType: currentDraft.projectType ?? null,
+			startDate: currentDraft.startDate ?? null,
+			status: currentDraft.status ?? null,
 			assignedShop: currentDraft.assignedShop ?? null,
 			color: currentDraft.color ?? null,
 			company: currentDraft.company ?? null,
-			jobsiteAddress: currentDraft.jobsiteAddress,
+			jobsiteAddress: currentDraft.jobsiteAddress ?? null,
 			notes: currentDraft.notes ?? null,
 			number: currentDraft.number ?? null,
 			prefix: currentDraft.prefix ?? null,
@@ -332,24 +487,24 @@ export class ProjectWizardComponent {
 			actualCompletion: currentDraft.actualCompletion ?? null,
 			suffix: currentDraft.suffix ?? null,
 			tags: currentDraft.tags ? [...currentDraft.tags] : null,
-			trimbleConnect: currentDraft.trimbleConnect,
-			projectManagement: currentDraft.projectManagement,
+			trimbleConnect: currentDraft.trimbleConnect ?? null,
+			projectManagement: currentDraft.projectManagement ?? null,
 		};
 	}
 
 	private buildUpdatePayload(): UpdateProjectRequest {
 		const currentDraft = this.draft();
 		return {
-			description: currentDraft.description ?? '',
-			materialType: currentDraft.materialType ?? '',
-			name: currentDraft.name ?? '',
-			priority: currentDraft.priority ?? '',
-			startDate: currentDraft.startDate ?? '',
-			status: currentDraft.status ?? '',
+			description: currentDraft.description ?? null,
+			materialType: currentDraft.materialType ?? null,
+			name: currentDraft.name ?? null,
+			priority: currentDraft.priority ?? null,
+			startDate: currentDraft.startDate ?? null,
+			status: currentDraft.status ?? null,
 			assignedShop: currentDraft.assignedShop ?? null,
 			color: currentDraft.color ?? null,
 			company: currentDraft.company ?? null,
-			jobsiteAddress: currentDraft.jobsiteAddress,
+			jobsiteAddress: currentDraft.jobsiteAddress ?? null,
 			notes: currentDraft.notes ?? null,
 			number: currentDraft.number ?? null,
 			prefix: currentDraft.prefix ?? null,
@@ -361,8 +516,8 @@ export class ProjectWizardComponent {
 			actualCompletion: currentDraft.actualCompletion ?? null,
 			suffix: currentDraft.suffix ?? null,
 			tags: currentDraft.tags ? [...currentDraft.tags] : null,
-			trimbleConnect: currentDraft.trimbleConnect,
-			projectManagement: currentDraft.projectManagement,
+			trimbleConnect: currentDraft.trimbleConnect ?? null,
+			projectManagement: currentDraft.projectManagement ?? null,
 		};
 	}
 

@@ -116,7 +116,11 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
           .catch(() => {
             console.error('Setting overlay image on canvas failed.');
           });
-          this.toggleSpinner.emit(false);
+           //The spinner will be turned off in the case of realign mode in the onDrawingsRealigned method after the overlay is saved
+          if (!this.drawingCompareConfig()?.realignMode){
+            this.toggleSpinner.emit(false);
+          }
+        
         });
 
         this.currentMatrix = returnedMatrix;
@@ -174,6 +178,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.canvasManager.removeOverlayImage();
     //stop expression changed error 
     setTimeout(() => (this.isInManualAlignMode = true));
+    
     this.snackbarService.hideAllSnackbars();
     this.drawingCompareMode = DrawingCompareMode.manual;
 
@@ -271,7 +276,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     return `${getFullname(originalDrawing)} ${this.versus} ${getFullname(revisedDrawing)}`;
   }
 
-  onRealignDrawingOverlay() {
+  onDrawingsRealigned() {
     this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
       const existingOverlay = drawingOverlays.find((overlay) => {
         return (
@@ -293,6 +298,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
           if (drawingsRealigned) {
             this.deactivateDrawingCompareMode(null);
             this.drawingCompareFacade.realignDrawingDeactivated();
+            this.toggleSpinner.emit(false); 
           }
         });
       }
@@ -400,6 +406,12 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
    onManualAlignComplete() {   
     this.toggleSpinner.emit(true); 
     const matrix = this.canvasManager.computeManualAlignTransformMatrix();
+
+    if (this.drawingCompareConfig()?.realignMode) {
+      this.drawingCompareFacade.completeManualAlignment(matrix);
+      this.onDrawingsRealigned();
+      return;
+    }
   
     this.canvasManager.removeManualAlignImage(); 
     this.isInManualAlignMode = false;
