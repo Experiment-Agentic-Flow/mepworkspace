@@ -55,8 +55,11 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   let estimatesApi: EstimatesApiService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let versionDrawingsApi: VersionDrawingsApi;
+  let manualAlignTransform$: Subject<any>;
 
   beforeEach(async () => {
+    manualAlignTransform$ = new Subject<any>();
+
     canvasManager = {
       removeOverlayImage: jest.fn(),
       removeManualAlignImage: jest.fn(),
@@ -66,6 +69,10 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       setCanvasTextureSize: jest.fn(),
       addManualAlignImageToCanvas: jest.fn().mockResolvedValue(undefined),
       computeManualAlignTransformMatrix: jest.fn().mockReturnValue({}),
+      adjustViewportForPanel: jest.fn(),
+      setManualAlignImageDimensions: jest.fn(),
+      setManualAlignImageRotation: jest.fn(),
+      manualAlignTransform$: manualAlignTransform$.asObservable(),
     } as any;
 
     annotationsFacade = MockService(AnnotationsFacade);
@@ -351,6 +358,17 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         tick();
         // error is caught internally — component should not throw
         expect(true).toBe(true);
+      }));
+
+      it('should adjust viewport for panel after setting overlay image', fakeAsync(() => {
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        createComponent();
+
+        component.ngOnInit();
+        tick();
+
+        expect(canvasManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
       }));
     });
 
@@ -945,6 +963,62 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       await component.configureManualAlignView();
 
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should adjust viewport for panel after setting manual align background color', async () => {
+      createComponent();
+
+      await component.configureManualAlignView();
+
+      expect(canvasManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
+    });
+  });
+
+  describe('overlay canvas controls handlers', () => {
+    it('should update manual align image width preserving current height', () => {
+      createComponent();
+      component.ngOnInit();
+
+      manualAlignTransform$.next({ width: 50, height: 100, rotation: 0, offsetX: 0, offsetY: 0 });
+      component.onOverlayWidthChange(120);
+
+      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 100);
+    });
+
+    it('should update manual align image width using zero height when no transform exists', () => {
+      createComponent();
+      component.ngOnInit();
+
+      component.onOverlayWidthChange(120);
+
+      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 0);
+    });
+
+    it('should update manual align image height preserving current width', () => {
+      createComponent();
+      component.ngOnInit();
+
+      manualAlignTransform$.next({ width: 70, height: 40, rotation: 0, offsetX: 0, offsetY: 0 });
+      component.onOverlayHeightChange(200);
+
+      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(70, 200);
+    });
+
+    it('should update manual align image height using zero width when no transform exists', () => {
+      createComponent();
+      component.ngOnInit();
+
+      component.onOverlayHeightChange(200);
+
+      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(0, 200);
+    });
+
+    it('should update manual align image rotation', () => {
+      createComponent();
+
+      component.onOverlayRotationChange(33);
+
+      expect(canvasManager.setManualAlignImageRotation).toHaveBeenCalledWith(33);
     });
   });
 
