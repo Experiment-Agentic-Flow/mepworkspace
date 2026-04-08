@@ -341,6 +341,23 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
       }));
 
+      it('should not emit toggleSpinner false when realignMode is true', fakeAsync(() => {
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        const facade = TestBed.inject(DrawingCompareFacade);
+        facade.drawingCompareConfig = signal({
+          originalDrawing: { name: 'abc' },
+          revisedDrawing: { name: 'def' },
+          realignMode: true,
+        } as DrawingCompareConfig);
+        createComponent();
+        jest.spyOn(component.toggleSpinner, 'emit');
+        component.drawingCompareMode = DrawingCompareMode.auto;
+        component.ngOnInit();
+        tick();
+        expect(component.toggleSpinner.emit).not.toHaveBeenCalledWith(false);
+      }));
+
       it('should catch and suppress errors thrown by setOverlayImage', fakeAsync(() => {
         drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
         drawingCompareFacade.isDrawingAlignError$ = of(false);
@@ -683,7 +700,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     });
   });
 
-  describe('onRealignDrawingOverlay()', () => {
+  describe('onDrawingsRealigned()', () => {
     it('should call realignDrawingOverlay and updateDrawingMatrix when an existing overlay is found', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       drawingCompareFacade.drawingCompareConfig = signal({
@@ -702,7 +719,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       const matrix = { a: 2, b: 0, c: 0, d: 2, tx: 5, ty: 5 };
       component.currentMatrix = matrix;
-      component.onRealignDrawingOverlay();
+      component.onDrawingsRealigned();
       expect(drawingsApi.realignDrawingOverlay).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'overlay-id' })
       );
@@ -726,9 +743,30 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
       component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-      component.onRealignDrawingOverlay();
+      component.onDrawingsRealigned();
       expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(null);
       expect(drawingCompareFacade.realignDrawingDeactivated).toHaveBeenCalled();
+    });
+
+    it('should emit toggleSpinner false when drawingsRealigned$ emits true', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal({
+        originalDrawing: { id: 'orig-id', transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 } },
+        revisedDrawing: { id: 'rev-id' },
+      } as DrawingCompareConfig);
+      const existingOverlay: Partial<DrawingOverlay> = {
+        id: 'overlay-id',
+        initialDrawingId: 'orig-id',
+        revisedDrawingId: 'rev-id',
+      };
+      (drawingsApi as any).drawingOverlays$ = of([existingOverlay as DrawingOverlay]);
+      (drawingsApi as any).drawingsRealigned$ = of(true, true);
+      createComponent();
+      jest.spyOn(component.toggleSpinner, 'emit');
+      jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
+      component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      component.onDrawingsRealigned();
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
     });
 
     it('should not call realignDrawingOverlay when no matching overlay exists', () => {
@@ -745,7 +783,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       (drawingsApi as any).drawingOverlays$ = of([unrelatedOverlay as DrawingOverlay]);
       jest.spyOn(drawingsApi, 'realignDrawingOverlay');
       createComponent();
-      component.onRealignDrawingOverlay();
+      component.onDrawingsRealigned();
       expect(drawingsApi.realignDrawingOverlay).not.toHaveBeenCalled();
     });
   });
@@ -863,9 +901,102 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   });
 
   describe('onManualAlignComplete()', () => {
-    it('should exist and be callable', () => {
+    const matrix = { a: 2, b: 0, c: 0, d: 2, tx: 10, ty: 20 };
+
+    beforeEach(() => {
+      (canvasManager.computeManualAlignTransformMatrix as jest.Mock).mockReturnValue(matrix);
+    });
+
+    it('should emit toggleSpinner with true', () => {
       createComponent();
-      expect(() => component.onManualAlignComplete()).not.toThrow();
+      jest.spyOn(component.toggleSpinner, 'emit');
+      jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+      component.onManualAlignComplete();
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should call computeManualAlignTransformMatrix', () => {
+      createComponent();
+      jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+      component.onManualAlignComplete();
+      expect(canvasManager.computeManualAlignTransformMatrix).toHaveBeenCalled();
+    });
+
+    describe('when realignMode is true', () => {
+      beforeEach(() => {
+        drawingCompareFacade.drawingCompareConfig = signal({
+          originalDrawing: { id: 'orig-id' },
+          revisedDrawing: { id: 'rev-id' },
+          realignMode: true,
+        } as DrawingCompareConfig);
+      });
+
+      it('should call completeManualAlignment with the computed matrix', () => {
+        createComponent();
+        jest.spyOn(drawingCompareFacade, 'completeManualAlignment');
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(drawingCompareFacade.completeManualAlignment).toHaveBeenCalledWith(matrix);
+      });
+
+      it('should call onDrawingsRealigned', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(component.onDrawingsRealigned).toHaveBeenCalled();
+      });
+
+      it('should NOT call removeManualAlignImage', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(canvasManager.removeManualAlignImage).not.toHaveBeenCalled();
+      });
+
+      it('should NOT set isInManualAlignMode to false', () => {
+        createComponent();
+        component.isInManualAlignMode = true;
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(component.isInManualAlignMode).toBe(true);
+      });
+    });
+
+    describe('when realignMode is false', () => {
+      beforeEach(() => {
+        drawingCompareFacade.drawingCompareConfig = signal({
+          originalDrawing: { id: 'orig-id' },
+          revisedDrawing: { id: 'rev-id' },
+          realignMode: false,
+        } as DrawingCompareConfig);
+      });
+
+      it('should call removeManualAlignImage', () => {
+        createComponent();
+        component.onManualAlignComplete();
+        expect(canvasManager.removeManualAlignImage).toHaveBeenCalled();
+      });
+
+      it('should set isInManualAlignMode to false', () => {
+        createComponent();
+        component.isInManualAlignMode = true;
+        component.onManualAlignComplete();
+        expect(component.isInManualAlignMode).toBe(false);
+      });
+
+      it('should call completeManualAlignment with the computed matrix', () => {
+        createComponent();
+        jest.spyOn(drawingCompareFacade, 'completeManualAlignment');
+        component.onManualAlignComplete();
+        expect(drawingCompareFacade.completeManualAlignment).toHaveBeenCalledWith(matrix);
+      });
+
+      it('should NOT call onDrawingsRealigned', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(component.onDrawingsRealigned).not.toHaveBeenCalled();
+      });
     });
   });
 
