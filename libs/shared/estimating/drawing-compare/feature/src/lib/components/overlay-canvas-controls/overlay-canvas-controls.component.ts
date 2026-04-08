@@ -1,19 +1,22 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-overlay-canvas-controls',
   templateUrl: './overlay-canvas-controls.component.html',
   styleUrls: ['./overlay-canvas-controls.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [FormsModule, TranslocoModule],
 })
 export class OverlayCanvasControlsComponent implements OnChanges {
   @Input() overlayWidth: number = 0;
   @Input() overlayHeight: number = 0;
   @Input() overlayRotation: number = 0;
 
-  @Output() widthChange = new EventEmitter<number>();
-  @Output() heightChange = new EventEmitter<number>();
-  @Output() rotationChange = new EventEmitter<number>();
+  @Output() readonly widthChange = new EventEmitter<number>();
+  @Output() readonly heightChange = new EventEmitter<number>();
+  @Output() readonly rotationChange = new EventEmitter<number>();
 
   localWidth: number = 0;
   localHeight: number = 0;
