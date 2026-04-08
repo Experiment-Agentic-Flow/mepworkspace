@@ -5,9 +5,9 @@ import { EstimateComponent } from '../estimate.component';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of } from 'rxjs';
-import { AdjustmentMethod } from 'libs/ecui/shared/cost-types/model/src/lib/models/cost-type';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { CostItem } from '../../../data/CostItem';
+import { AdjustmentMethod } from '@hcworkspace/ecui/shared/cost-types/model';
 
 /**
  * High level integration test for the estimate calculations, comparing the actual output of the calculations with expected values defined in JSON fixtures.
@@ -131,7 +131,7 @@ describe('EstimateComponent.loadEstimateData', () => {
     
     tick(1000); // wait for the totals to complete
     
-    exportEstimateOutputToTestReportsFile('estimate2-scenario1-after', component);
+    //exportEstimateOutputToTestReportsFile('estimate2-scenario1-after', component);
     
     validateEstimateCalculations(component, 'scenarios/estimate2-scenario1-costitem-quantity-expected');
   }));  
