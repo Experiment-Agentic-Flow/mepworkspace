@@ -136,6 +136,7 @@ export class CanvasManager {
   );
 
   private nextViewport: Viewport; 
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';  
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
