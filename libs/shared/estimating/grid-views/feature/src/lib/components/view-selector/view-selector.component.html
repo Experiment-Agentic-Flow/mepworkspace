@@ -52,9 +52,6 @@
                 {{ t('edited') }}
               </span>
             }
-            @if (selectedView?.id == item.id) {
-              <i class="selected-check ticons ticons-check"></i>
-            }
             <dx-tooltip [target]="optionViewName" position="bottom" showEvent="mouseenter" hideEvent="mouseleave">
               {{ item.name }}
             </dx-tooltip>

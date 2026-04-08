@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { combineLatest, EMPTY, Observable, of } from 'rxjs';
-import { switchMap, catchError, filter, withLatestFrom, map, mergeMap, take } from 'rxjs/operators';
+import { switchMap, catchError, filter, withLatestFrom, map, mergeMap, take, tap } from 'rxjs/operators';
 import { GRID_VIEWS_CONFIG, GRID_VIEWS_SAVE_SCOPE, GridViewsConfig } from '../config/grid-views.config';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
@@ -75,6 +75,15 @@ export class GridViewsEffects {
         )
       )
     )
+  );
+
+  persistSelectedView$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(GridViewsActions.setSelectedView),
+        tap((action) => this.sessionStorage.set(USER_SELECTED_VIEW, action.view.name))
+      ),
+    { dispatch: false }
   );
 
   saveGridView$ = createEffect(() =>

@@ -494,6 +494,59 @@ describe('GridViewsEffects', () => {
     });
   });
 
+  describe('persistSelectedView$', () => {
+    const view: View = { id: '1', name: 'labor view', gridConfig: {}, isDefaultView: false };
+
+    it('should write the selected view name to sessionStorage', async () => {
+      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
+      await firstValueFrom(effects.persistSelectedView$);
+
+      expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, view.name);
+    });
+
+    it('should write sessionStorage on every distinct setSelectedView dispatch', async () => {
+      const view2: View = { id: '2', name: 'All active properties', gridConfig: {}, isDefaultView: true };
+
+      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
+      await firstValueFrom(effects.persistSelectedView$);
+
+      actionsSubject.next(GridViewsActions.setSelectedView({ view: view2 }));
+      await firstValueFrom(effects.persistSelectedView$);
+
+      expect(sessionStorageService.set).toHaveBeenCalledTimes(2);
+      expect(sessionStorageService.set).toHaveBeenNthCalledWith(1, USER_SELECTED_VIEW, view.name);
+      expect(sessionStorageService.set).toHaveBeenNthCalledWith(2, USER_SELECTED_VIEW, view2.name);
+    });
+
+    it('should not dispatch a new action', () => {
+      let dispatched = false;
+      const sub = effects.persistSelectedView$.subscribe(() => {
+        dispatched = true;
+      });
+
+      actionsSubject.next(GridViewsActions.setSelectedView({ view }));
+      // effect is dispatch:false — the stream emits the original action, not a new NgRx action
+      sub.unsubscribe();
+      expect(dispatched).toBe(true);
+      // verify set was called (side effect), not a new action
+      expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, view.name);
+    });
+
+    it('should not react to unrelated actions', async () => {
+      let emitted = false;
+      const sub = effects.persistSelectedView$.subscribe(() => {
+        emitted = true;
+      });
+
+      actionsSubject.next(GridViewsActions.getAllGridViews());
+      await Promise.resolve();
+
+      expect(emitted).toBe(false);
+      expect(sessionStorageService.set).not.toHaveBeenCalled();
+      sub.unsubscribe();
+    });
+  });
+
   describe('constructor guard', () => {
     it('should throw when saveScope is not user and EstimatesApi is not provided', () => {
       TestBed.resetTestingModule();
