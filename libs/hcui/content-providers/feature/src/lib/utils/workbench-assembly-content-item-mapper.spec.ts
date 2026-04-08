@@ -45,6 +45,7 @@ describe('WorkbenchAssemblyContentItemMapper', () => {
       const assembly = {
         name: 'Assembly A',
         assemblyType: AssemblyType.Count,
+        designationKey: 'designation-key',
         components: [
           {
             componentId: 'cmp-1',
@@ -100,6 +101,7 @@ describe('WorkbenchAssemblyContentItemMapper', () => {
       expect(result.assemblyCategory).toBe(AssemblyCategory.Assembly);
       expect(result.itemId).toBe('assembly-id-from-param');
       expect(result.itemDescription).toBe('Assembly A');
+      expect(result.designationKey).toBe('designation-key');
       expect(result.catalog).toBe('topaz');
       expect(result.assemblyType).toBe(AssemblyType.LengthAndCount);
       expect(result.measureType).toBe(ItemMeasureType.Length);
