@@ -298,6 +298,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.refreshGrid(this.wbsCostItems());
+    this.applyColumnVisibility();
   }
 
   onTabClick(tabId: string): void {
