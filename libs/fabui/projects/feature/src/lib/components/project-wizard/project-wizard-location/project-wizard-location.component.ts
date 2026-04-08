@@ -102,14 +102,14 @@ export class ProjectWizardLocationComponent {
 	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<ProjectWizardDraft> {
 		return {
 			jobsiteAddress: {
-				region: value.region ?? undefined,
-				addressLine1: value.addressLine1 ?? undefined,
-				addressLine2: value.addressLine2 ?? undefined,
-				addressLine3: value.addressLine3 ?? undefined,
-				city: value.city ?? undefined,
-				stateProvince: value.stateProvince ?? undefined,
-				postalCode: value.postalCode ?? undefined,
-				country: value.country ?? undefined,
+				region: value.region ?? null,
+				addressLine1: value.addressLine1 ?? null,
+				addressLine2: value.addressLine2 ?? null,
+				addressLine3: value.addressLine3 ?? null,
+				city: value.city ?? null,
+				stateProvince: value.stateProvince ?? null,
+				postalCode: value.postalCode ?? null,
+				country: value.country ?? null,
 			},
 		};
 	}

@@ -1,0 +1,20 @@
+<div class="fabui-toolbar-host" [class]="hostClass()">
+  <div class="fabui-toolbar-track" role="toolbar" [attr.aria-orientation]="orientation()">
+    @for (tool of renderedTools(); track tool.id) {
+      <modus-wc-button
+        class="fabui-toolbar-button"
+        [class.fabui-toolbar-button--active]="showActiveState() && activeToolId() === tool.id"
+        [attr.aria-pressed]="showActiveState() ? (activeToolId() === tool.id ? 'true' : 'false') : null"
+        [attr.variant]="buttonHasBackground() ? 'filled' : 'borderless'"
+        [attr.color]="showActiveState() && activeToolId() === tool.id ? 'primary' : buttonColor()"
+        shape="rectangle"
+        [size]="buttonSize()"
+        title="{{ tool.tooltip ?? tool.label }}"
+        aria-label="{{ tool.label }}"
+        (click)="onToolClick(tool.id)"
+      >
+        <i class="modus-icons">{{ tool.icon }}</i>
+      </modus-wc-button>
+    }
+  </div>
+</div>
