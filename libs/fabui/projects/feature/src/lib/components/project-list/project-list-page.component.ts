@@ -39,7 +39,7 @@ import {
 export class ProjectListPageComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = ['name', 'number'];
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly syncingFromUrl = signal(false);
 

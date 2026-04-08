@@ -59,11 +59,13 @@ describe('AssemblyTakeoffReducer ', () => {
             assemblyType: AssemblyType.LengthAndCount,
             items: <any>[],
             annotationGroupId: '123456',
+            key: 'designation-key',
           } as Assembly,
         })
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
       expect(result.annotationGroupId).toEqual('123456');
+      expect(result.key).toEqual('designation-key');
     });
 
     it('should set the assembly parallel runs when assembly loaded', () => {

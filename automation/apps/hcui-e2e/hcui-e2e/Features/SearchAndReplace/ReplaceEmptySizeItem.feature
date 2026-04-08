@@ -2,7 +2,7 @@ Feature: ReplaceEmptySizeItem
 
 To Replace all instances of Trade Service item with an empty size Custom item and ItemLibrary item and then verify in the Audit Trail
 
-@p1
+@p1 @quantum
 Scenario: Replace Trade Service item with empty size Item Library item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates an empty size item library item in an item list
@@ -14,7 +14,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @quantum
 Scenario: Replace Trade Service item with empty size Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff no size trade service item

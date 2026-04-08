@@ -186,6 +186,7 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.avoidanceArea: {
         this.polygonUtils.recalculateAndSetPolygonPositionBasedOnPoints(object);
 
+        this.buildPolygonCircles(object);
         ActiveCanvas.canvas.requestRenderAll();
 
         objectsToSave.add(object);
@@ -202,7 +203,6 @@ export class ObjectEventsProcessor {
           }
         }
 
-        this.clearObjectsToRemove();
         break;
       }
       case MiscFabricGroupType.selectionRectangle: {
@@ -490,6 +490,9 @@ export class ObjectEventsProcessor {
         break;
       }
       case AnnotationType.polygon:
+        this.calculate.setAndRenderPolygonArea(fabricObject);
+        this.calculate.setAndRenderPolygonPerimeter(fabricObject);
+        // intentional fallthrough
       case AnnotationType.polygonWorkspace:
       case AnnotationType.avoidanceArea: {
         this.clearObjectsToRemove();
