@@ -1,37 +1,27 @@
-import { Injectable } from '@angular/core';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
-import { Observable, of } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { Observable } from 'rxjs';
+import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
+import { HttpClient } from '@angular/common/http';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class BidBreakdownService {
+  private readonly closeoutBaseUri = inject<string>(CLOSEOUT_CONFIG_BASE_URI);
+  private readonly httpClient = inject(HttpClient);
+  private readonly estimatesApi = inject(EstimatesApi);
 
-  getBidBreakdowns(): Observable<BidBreakdownDefinition[]> {
-    // Mock data - replace with actual HTTP call when backend is ready
-    const mockData: BidBreakdownDefinition[] = [
-      {
-        name: 'System',
-        unallocatedCost: 9999,
-        groupedBy: 'System',
-        roundTotal: 10,
-        autoAllocationMethod: 'Material',
-      },
-      {
-        name: 'Unit',
-        unallocatedCost: 56757,
-        groupedBy: 'Unit',
-        roundTotal: 1000,
-        autoAllocationMethod: 'Labour',
-      },
-      {
-        name: 'System - Unit',
-        unallocatedCost: 234,
-        groupedBy: 'System > Unit',
-        roundTotal: 'No rounding',
-        autoAllocationMethod: 'Material and labour',
-      },
-    ];
-    return of(mockData);
+  getBidBreakdownDefinitions(): Observable<BidBreakdownDefinition[]> {
+    return this.httpClient.get<BidBreakdownDefinition[]>(
+      `${this.closeoutBaseUri}/bidbreakdowndefinition/${this.estimatesApi.selectedEstimateId()}`
+    );
+  }
+
+  getBidBreakdowns(bidBreakdownDefinitionId: string): Observable<BidBreakdown[]> {
+    return this.httpClient.get<BidBreakdown[]>(
+      `${this.closeoutBaseUri}/bidbreakdown?estimateId=${this.estimatesApi.selectedEstimateId()}&bidBreakdownDefinitionId=${bidBreakdownDefinitionId}`
+    );
   }
 }

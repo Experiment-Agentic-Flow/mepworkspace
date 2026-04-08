@@ -1,0 +1,65 @@
+::ng-deep {
+  .uploaded-file-metadata {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+
+    .radio-group {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 1rem;
+      border: none;
+
+      .modus-wc-radio-host {
+        .modus-wc-input-label {
+          margin: 0;
+        }
+      }
+    }
+    .modus-wc-text-input {
+      margin: 0;
+    }
+
+    .manufacturer-autocomplete {
+      .modus-wc-menu {
+        max-height: 170px;
+        .modus-wc-loader {
+          mask-size: 18px;
+        }
+      }
+    }
+
+    .country-autocomplete {
+      .modus-wc-autocomplete-multi-select {
+        min-height: 32px;
+        height: 32px;
+        padding: 0;
+        align-items: center;
+
+        .modus-wc-autocomplete-content {
+          .modus-wc-text-input {
+            margin: 0;
+            border: none;
+            flex-direction: row-reverse;
+          }
+
+          .modus-wc-chip {
+            display: flex;
+
+            .modus-wc-chip-label {
+              padding: 0;
+            }
+          }
+        }
+      }
+    }
+
+    .currency-autocomplete {
+      .modus-wc-text-input {
+        flex-direction: row-reverse;
+      }
+    }
+  }
+}

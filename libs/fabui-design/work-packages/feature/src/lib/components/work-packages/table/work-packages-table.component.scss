@@ -9,14 +9,14 @@
 ::ng-deep {
   #workPackagesGrid {
     height: 100%;
-    
+
     .dx-datagrid {
       background-color: var(--modus-wc-color-base-100, #fff);
     }
 
     .dx-datagrid-headers {
       background-color: var(--modus-wc-color-base-200, #f1f1f6);
-      
+
       .dx-header-row {
         td {
           font-weight: 600;
@@ -42,7 +42,7 @@
 
       &.dx-selection {
         background-color: rgba(0, 123, 255, 0.08);
-        
+
         &:hover {
           background-color: rgba(0, 123, 255, 0.12);
         }

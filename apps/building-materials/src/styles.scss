@@ -5,7 +5,12 @@
 @import 'trimbleThemes/core/buttons.scss';
 @import 'trimbleThemes/core/inputs.scss';
 
+@import './styles/theme.scss';
+
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
+
+@import './styles/buttons.scss';
+@import './styles/grids.scss';
 
 modus-wc-side-navigation .modus-wc-side-navigation {
   background: var(--fab-color-surface-primary) !important;
@@ -17,7 +22,7 @@ modus-wc-side-navigation .modus-wc-side-navigation {
   top: 56px;
   position: fixed;
   padding-top: 12px;
-  border-right: 1px solid #e0e1e9;
+  border-right: 1px solid $col_neutral_gray_0;
 }
 
 modus-wc-navbar:not(.trimble-logo) .modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
@@ -37,5 +42,44 @@ button:focus {
 .modus-wc-navbar {
   z-index: 100;
   position: fixed;
-  border-bottom: 1px solid #e0e1e9;
+  border-bottom: 1px solid $col_neutral_gray_0;
+}
+
+.modus-wc-checkbox {
+  --chkbg: #{$col_trimble_brand_blue};
+}
+
+.modus-wc-radio:checked {
+  --fallback-bc: #{$col_trimble_brand_blue};
+}
+
+.modus-wc-input-label {
+  color: $col_neutral_gray_8;
+  &.modus-wc-input-label-size-sm {
+    --modus-wc-font-size-xs: 12px;
+  }
+}
+
+.modus-wc-text-input,
+.modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
+.modus-wc-date-input {
+  border-color: $col_neutral_gray_6;
+  border-radius: 8px;
+  color: $col_neutral_gray_10;
+  font-size: $font-size-12;
+
+  &::placeholder,
+  input::placeholder {
+    color: $col_neutral_gray_6;
+    font-style: normal;
+  }
+
+  &:focus-within {
+    border-color: $col_blue_light;
+    outline: none;
+  }
+}
+
+modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot='start-icon'] {
+  padding-inline-end: 0;
 }

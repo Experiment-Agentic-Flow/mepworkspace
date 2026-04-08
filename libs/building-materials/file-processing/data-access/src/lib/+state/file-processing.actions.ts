@@ -1,6 +1,13 @@
 import { createAction, props } from '@ngrx/store';
 import { FileProcessingState } from './file-processing.reducer';
-import { FileProcessingEntity, FileUploadResponse } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileProcessingEntity,
+  FileJob,
+  FileUploadResponse,
+  Manufacturer,
+  FileMetadata,
+  TargetField,
+} from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
   '[FileProcessing Page] Update State',
@@ -17,13 +24,61 @@ export const loadFileProcessingFailure = createAction(
   props<{ error: string }>()
 );
 
-export const uploadFile = createAction('[FileProcessing Page] Upload File', props<{ file: File }>());
+export const uploadFile = createAction(
+  '[FileProcessing Page] Upload File',
+  props<{ file: File; metadata: FileMetadata }>()
+);
 export const uploadFileSuccess = createAction(
   '[FileProcessing Page] Upload File Success',
-  props<{ response: FileUploadResponse }>()
+  props<{ response: FileJob }>()
 );
 export const uploadFileFailure = createAction('[FileProcessing Page] Upload File Failure', props<{ error: string }>());
+export const cancelUpload = createAction('[FileProcessing Page] Cancel Upload');
 
 export const deleteFile = createAction('[FileProcessing Page] Delete File', props<{ id: string }>());
 export const deleteFileSuccess = createAction('[FileProcessing Page] Delete File Success');
 export const deleteFileFailure = createAction('[FileProcessing Page] Delete File Failure', props<{ error: string }>());
+
+export const loadManufacturers = createAction(
+  '[FileProcessing Page] Load Manufacturers',
+  props<{ searchText: string }>()
+);
+export const loadManufacturersSuccess = createAction(
+  '[FileProcessing Page] Load Manufacturers Success',
+  props<{ manufacturers: Manufacturer[] }>()
+);
+export const loadManufacturersFailure = createAction(
+  '[FileProcessing Page] Load Manufacturers Failure',
+  props<{ error: string }>()
+);
+
+export const saveFileMetadata = createAction(
+  '[FileProcessing Page] Save File Metadata',
+  props<{ fileId: string; metadata: FileMetadata }>()
+);
+export const saveFileMetadataSuccess = createAction(
+  '[FileProcessing Page] Save File Metadata Success',
+  props<{ response: FileJob }>()
+);
+export const saveFileMetadataFailure = createAction(
+  '[FileProcessing Page] Save File Metadata Failure',
+  props<{ error: string }>()
+);
+
+export const getFiles = createAction('[FileProcessing Page] Get Files');
+export const getFilesSuccess = createAction('[FileProcessing Page] Get Files Success', props<{ files: FileJob[] }>());
+export const getFilesFailure = createAction('[FileProcessing Page] Get Files Failure', props<{ error: string }>());
+
+export const getFile = createAction('[FileProcessing Page] Get File', props<{ fileId: string }>());
+export const getFileSuccess = createAction('[FileProcessing Page] Get File Success', props<{ file: FileJob }>());
+export const getFileFailure = createAction('[FileProcessing Page] Get File Failure', props<{ error: string }>());
+
+export const getMappingTargetFields = createAction('[FileProcessing Mapping Step Page] Get Mapping Target Fields');
+export const getMappingTargetFieldsSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get Mapping Target Fields Success',
+  props<{ targetFields: TargetField[] }>()
+);
+export const getMappingTargetFieldsFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get Mapping Target Fields Failure',
+  props<{ error: string }>()
+);

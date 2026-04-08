@@ -9,7 +9,6 @@ import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model'
 import { Origin, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   DiscountMultiplierCellTemplateComponent,
-  LaborCellTemplateComponent,
   NetPriceCellTemplateComponent,
 } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -22,6 +21,7 @@ import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import { TotalLaborHoursCellTemplateComponent, LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
@@ -248,7 +248,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
-          editorOptions: { format: '#0.000', step: 0},
+          editorOptions: { format: '#0.000', step: 0 },
           validationRules: [
             {
               type: 'range',
@@ -274,7 +274,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           headerCellTemplate: 'currencyHeaderCell',
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0},
+          editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
             {
               type: 'range',
@@ -293,12 +293,12 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           dataField: 'labor',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'laborCellTemplate',
-            component: LaborCellTemplateComponent,
+            templateName: 'mepLaborHoursCell',
+            component: LaborHoursCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowEditing: true,
-          editorOptions: { format: '#0.000', step: 0},
+          editorOptions: { format: '#0.000', step: 0 },
           validationRules: [
             {
               type: 'range',
@@ -328,7 +328,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'laborTotal',
           alignment: 'right',
-          cellTemplate: 'precisionThreeCell',
+          customCellTemplate: {
+            templateName: 'mepTotalLaborHoursCell',
+            component: TotalLaborHoursCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           width: 50,
           allowSorting: false,

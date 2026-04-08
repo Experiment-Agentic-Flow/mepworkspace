@@ -1,6 +1,21 @@
 @import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep {
+  #save-modal-btn {
+    .save-btn-spinner {
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   .upload-file-modal {
     background-color: #0006;
 
@@ -11,6 +26,7 @@
     .modus-wc-modal-box {
       max-width: 634px;
       background-color: $col_neutral_white;
+      overflow: visible;
     }
 
     .modus-wc-input-label {
@@ -44,34 +60,6 @@
         display: block !important;
       }
     }
-
-    .save-modal-btn {
-      position: relative;
-      overflow: hidden;
-      background-color: $col_blue;
-      color: $col_neutral_white;
-      border-color: $col_blue;
-
-      &:disabled {
-        opacity: 0.3;
-      }
-
-      &:hover::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-color: rgba(255, 255, 255, 0.15);
-        pointer-events: none;
-      }
-
-      &:active::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-color: rgba(0, 0, 0, 0.15);
-        pointer-events: none;
-      }
-    }
   }
 
   .discard-upload-modal {
@@ -79,34 +67,12 @@
       max-width: 383px;
       background-color: $col_neutral_white;
     }
-
-    .discard-btn {
-      position: relative;
-      overflow: hidden;
-      background-color: $col_red_dark;
-      border-color: $col_red_dark;
-
-      &:hover::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-color: rgba(255, 255, 255, 0.15);
-        pointer-events: none;
-      }
-
-      &:active::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-color: rgba(0, 0, 0, 0.15);
-        pointer-events: none;
-      }
-    }
   }
 
-  .invalid-file-toast {
+  .upload-file-toast {
     z-index: 1000;
-    .invalid-file-alert {
+
+    .upload-file-alert {
       .title {
         font-size: 16px;
         font-weight: 400;

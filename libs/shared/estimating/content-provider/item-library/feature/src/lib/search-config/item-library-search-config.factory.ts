@@ -74,8 +74,8 @@ export class ItemLibrarySearchConfigFactory {
                   stateStoring: {
                     enabled: true,
                     type: 'custom',
-                    customSave: createLocalStorageSave({ storageKey: gridStoreKey }),
-                    customLoad: createLocalStorageLoad({ storageKey: gridStoreKey, deletePageSize: true }),
+                    customSave: createLocalStorageSave({ storageKey: gridStoreKey, deleteFilterValues: true }),
+                    customLoad: createLocalStorageLoad({ storageKey: gridStoreKey, deletePageSize: true, deleteFilterValues: true }),
                   },
                 }),
               },

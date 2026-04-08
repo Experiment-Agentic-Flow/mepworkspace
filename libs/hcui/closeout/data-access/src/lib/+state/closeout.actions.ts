@@ -23,7 +23,7 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
-import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -85,6 +85,8 @@ export enum CloseoutActionTypes {
   MaterialPricingUpdated = '[Closeout]  MaterialPricingUpdated',
   LaborPricingUpdated = '[Closeout] LaborPricingUpdated',
   ResetFinalPricing = '[Closeout] ResetFinalPricing',
+  CaptureQuotationSnapshot = '[Closeout] CaptureQuotationSnapshot',
+  DiscardQuotationSnapshot = '[Closeout] DiscardQuotationSnapshot',
   UpdateTotals = '[Closeout] UpdateTotals',
   FinalPricingTotalsUpdated = '[Closeout] FinalPricingTotalsUpdated',
   LoadTotalLabor = '[Closeout] LoadTotalLabor',
@@ -338,6 +340,14 @@ export class UpdateMaterialPricingModel implements Action {
 
 export class ResetFinalPricing implements Action {
   readonly type = CloseoutActionTypes.ResetFinalPricing;
+}
+
+export class CaptureQuotationSnapshot implements Action {
+  readonly type = CloseoutActionTypes.CaptureQuotationSnapshot;
+}
+
+export class DiscardQuotationSnapshot implements Action {
+  readonly type = CloseoutActionTypes.DiscardQuotationSnapshot;
 }
 
 export class UpdateTotals implements Action {
@@ -686,6 +696,35 @@ export const costAllocationLoaded = createAction(
 
 export const costAllocationLoadError = createAction('[Closeout] Cost Allocation Load Error', props<{ error: any }>());
 
+export const updateCostAllocation = createAction(
+  '[Closeout] Update Cost Allocation',
+  props<{ updates: UpdateWbsCostAllocation[] }>()
+);
+
+export const updateCostAllocationSuccess = createAction(
+  '[Closeout] Update Cost Allocation Success',
+  props<{ payload: CostAllocation[] }>()
+);
+
+export const updateCostAllocationError = createAction(
+  '[Closeout] Update Cost Allocation Error',
+  props<{ error: any }>()
+);
+
+export const deleteWbsCostAllocation = createAction(
+  '[Closeout] Delete WBS Cost Allocation',
+  props<{ request: DeleteWbsCostAllocationRequest }>()
+);
+
+export const deleteWbsCostAllocationSuccess = createAction(
+  '[Closeout] Delete WBS Cost Allocation Success',
+  props<{ costAllocationIdsAffected: string[]; wbsCostAllocationTagIdsDeleted: string[] }>()
+);
+
+export const deleteWbsCostAllocationFailure = createAction(
+  '[Closeout] Delete WBS Cost Allocation Failure',
+  props<{ error: any }>()
+);
 //END COST ALLOCATION
 
 export type CloseoutAction =
@@ -750,6 +789,8 @@ export type CloseoutAction =
   | UpdateSystemsBreakdownsModel
   | UpdateDrawingsBreakdownsModel
   | ResetFinalPricing
+  | CaptureQuotationSnapshot
+  | DiscardQuotationSnapshot
   | FinalPricingTotalsUpdated
   | UpdateLaborPricingModel
   | UpdateTotals
@@ -830,6 +871,8 @@ export const fromCloseoutActions = {
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
   FinalPricingTotalsUpdated,
+  CaptureQuotationSnapshot,
+  DiscardQuotationSnapshot,
   LoadLaborDetailFromLineItem,
   LoadLaborDetailFromLineItemSuccess,
   LoadLineItemError,

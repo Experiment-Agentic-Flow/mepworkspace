@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from "@angular/core";
 
 @Component({
   selector: 'mep-info-modal',
@@ -7,6 +7,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
   standalone: false
 })
 export class InfoModalComponent implements OnInit {
+  @Input() modalId: string = 'infoModal';
   @Input() width: string = '475';
   @Input() title: string = 'Default Title';
   @Input() subtitle: string = 'Default Subtitle';
@@ -16,22 +17,26 @@ export class InfoModalComponent implements OnInit {
 
   @Output() submitEvent = new EventEmitter();
   @Output() cancelEvent = new EventEmitter();
-  
+
+  @ViewChild('modal') private modalElement!: ElementRef;
+
   constructor() {}
 
-  ngOnInit(): void {
-    this.openModalEvent.subscribe(() => {
-      document.querySelector<HTMLDialogElement>('#info-modal')?.showModal();
+  ngOnInit(): void{
+    const modalId = this.modalId;
+    this.openModalEvent.subscribe(async () => {
+      await (this.modalElement.nativeElement as any).componentOnReady();
+      document.querySelector<HTMLDialogElement>(`#${modalId}`)?.showModal();
     });
   }
 
   primaryBtnClick() {
     this.submitEvent.emit();
-    document.querySelector<HTMLDialogElement>('#info-modal')?.close();
+    document.querySelector<HTMLDialogElement>(`#${this.modalId}`)?.close();
   }
 
   secondaryBtnClick() {
     this.cancelEvent.emit();
-    document.querySelector<HTMLDialogElement>('#info-modal')?.close();
+    document.querySelector<HTMLDialogElement>(`#${this.modalId}`)?.close();
   }
 }

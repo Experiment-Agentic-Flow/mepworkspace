@@ -622,50 +622,80 @@ describe(CostLibraryComponent.name, () => {
     component.library.systemCostTypes = library.systemCostTypes;
 
     component.setBreadcrumbs(lib);
-    const element = document.getElementById('add-itemButton');
+    const element = document.getElementById('add-item');
     expect(element.focus).toBeTruthy();
   });
 
-  it('Should Add Item', () => {
-    component.itemSelected = true;
-    component.library = new LibraryDataVM();
-    component.library.systemCostTypes = [];
-    component.library.items = new Array();
-    component.library.id = 'L1';
-    fixture.detectChanges();
-
-    const costCenters = new Array<CostCenterVM>();
-    const names = [
-      { id: '1', name: 'East' },
-      { id: '2', name: 'West' },
-    ];
-    names.forEach((n) => {
-      const ccvm = new CostCenterVM();
-      ccvm.id = n.id;
-      ccvm.name = n.name;
-      costCenters.push(ccvm);
+  describe('createItem', () => {
+    beforeEach(() => {
+      component.itemSelected = true;
+      component.library = new LibraryDataVM();
+      component.library.systemCostTypes = [];
+      component.library.items = new Array();
+      component.library.id = 'L1';
+      fixture.detectChanges();
+  
+      const costCenters = new Array<CostCenterVM>();
+      const names = [
+        { id: '1', name: 'East' },
+        { id: '2', name: 'West' },
+      ];
+      names.forEach((n) => {
+        const ccvm = new CostCenterVM();
+        ccvm.id = n.id;
+        ccvm.name = n.name;
+        costCenters.push(ccvm);
+      });    
     });
 
-    const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
-    addItemSpy.and.returnValue(true as any);
+    it('should Add Item', () => {
+      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
+      addItemSpy.and.returnValue(true as any);
+      component.itemSelected = true;
+      component.showFilter = true;
+      component.createItemOrAssembly();
+      expect(component.library.items.length).toBe(1);
 
-    // component.itemsContainerComponent.currentCostCentersSelected = [...costCenter];
-    // component.itemsContainerComponent.library = new LibraryDataVM();
-    // component.itemsContainerComponent.library.costCenters = [...costCenter];
-    component.itemSelected = true;
-    component.showFilter = true;
-    component.createItem();
-    expect(component.library.items.length).toBe(1);
+      component.showFilter = false;
+      component.createItemOrAssembly();
+      expect(component.library.items.length).toBe(2);
 
-    component.showFilter = false;
-    component.createItem();
-    expect(component.library.items.length).toBe(2);
+      // Else part
+      component.itemSelected = false;
+      addItemSpy.and.returnValue(false as any);
+      component.createItemOrAssembly();
+      expect(component.library.items.length).toBe(2);
+    });
 
-    // Else part
-    component.itemSelected = false;
-    addItemSpy.and.returnValue(false as any);
-    component.createItem();
-    expect(component.library.items.length).toBe(2);
+    it('should create Item with wbs initialized from selected wbsItem', () => {
+      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow').and.returnValue(true);
+       
+      component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('TestAddItem', 2)];  // two level hierarchy
+      const wbsItemInitializeTo = component.library.wbsHierarchies.last().wbsTypes.last().wbsItems[0];
+
+      component.itemSelected = true;
+      component.selectedWbsItemId = wbsItemInitializeTo.id;
+      component.createItemOrAssembly();
+
+      let addedItem = component.library.items?.last();
+      expect(addedItem?.wbsItemsByCode).toBeDefined();
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.wbsType.code].id).toBe(wbsItemInitializeTo.id);
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(wbsItemInitializeTo.parentWbsItem.id);
+    }); 
+    
+    it('should create Assembly with wbs initialized from selected wbsItem', () => {
+      component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('TestAddItem', 2)]; // two level hierarchy
+      const wbsItemInitializeTo = component.library.wbsHierarchies.last().wbsTypes.last().wbsItems[0];
+
+      component.itemSelected = false;
+      component.selectedWbsItemId = wbsItemInitializeTo.id;
+      component.createItemOrAssembly();
+
+      let addedItem = component.assemblyToEdit;
+      expect(addedItem?.wbsItemsByCode).toBeDefined();
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.wbsType.code].id).toBe(wbsItemInitializeTo.id);
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(wbsItemInitializeTo.parentWbsItem.id);
+    });    
   });
 
   it('it should return wbs type suggestion on add', () => {
@@ -1212,16 +1242,6 @@ describe(CostLibraryComponent.name, () => {
     expect(component.sub).toBeUndefined();
   });
 
-  //TODO: fix intermittent failure: Error getting library
-  xit('should catchError when an error happens - ngOnInit()', () => {
-    const Service = TestBed.inject(CostLibraryService);
-    spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError('error') as any);
-    spyOn(window.console, 'log').and.returnValue((<any>{ log: 'error' }) as any);
-    component.ngOnInit();
-    catchError(() => of());
-    expect(window.console.log).toHaveBeenCalledWith('Error getting library', 'error');
-  });
-
   it('should catchError when an error happens - onLibraryUpdated', () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const error = 'Error adding cost center';
@@ -1422,7 +1442,7 @@ describe(CostLibraryComponent.name, () => {
   it('should breadcrumb navigation to assemblies', () => {
     component.assemblyBreadcrumbClicked(undefined);
     expect(component.addAssembly).toBeFalsy();
-    expect(component.assemblyData).toBeUndefined();
+    expect(component.assemblyToEdit).toBeUndefined();
     expect(component.assemblyNameHasError).toBeFalsy();
   });
 
@@ -1476,12 +1496,12 @@ describe(CostLibraryComponent.name, () => {
     let assembly = new Assembly();
     assembly.id = '1';
     (assembly.code = '1'), (assembly.description = 'test');
-    component.assemblyList(assembly);
-    expect(component.assemblyData).toBeDefined();
+    component.assemblyChanged(assembly);
+    expect(component.assemblyToEdit).toBeDefined();
 
     assembly = undefined;
-    component.assemblyList(assembly);
-    expect(component.assemblyData).toBeUndefined();
+    component.assemblyChanged(assembly);
+    expect(component.assemblyToEdit).toBeUndefined();
 
     let assemblyToggle = new AssemblyToggleItem();
     assemblyToggle.assemblyMember = true;
@@ -1504,7 +1524,7 @@ describe(CostLibraryComponent.name, () => {
 
     component.editAssembly(assembly);
     expect(component.addAssembly).toBeTruthy();
-    expect(component.assemblyData).toBeDefined();
+    expect(component.assemblyToEdit).toBeDefined();
     expect(component.isEditAssembly).toBeTruthy();
   });
 

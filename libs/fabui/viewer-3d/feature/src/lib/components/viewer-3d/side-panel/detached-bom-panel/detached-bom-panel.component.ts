@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angular/core';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,15 +13,17 @@ const BOM_SYNC_CHANNEL = 'bom-sync-channel';
 const MAIN_WINDOW_NOTIFY_DELAY_MS = 500;
 const WINDOW_CLOSE_DELAY_MS = 100;
 const STORAGE_KEYS = {
-  IS_DETACHED: 'bom-panel-is-detached'
+  IS_DETACHED: 'bom-panel-is-detached',
+  SESSION_TOKEN: 'fabui_session_token',
 } as const;
 const GRID_STATE_CHANGE_PATTERNS = [
   'columns', 'sorting', 'searchPanel', 'grouping',
   'filterRow', 'headerFilter', '.visible', '.visibleIndex',
-  '.width', '.sortOrder', '.sortIndex', '.groupIndex',
+  '.width', '.sortOrder', '.sortIndex', '.groupIndex', 'selectedRowKeys',
 ];
 
 type BOMDataRequestPayload = { request: 'current-data' };
+type SessionTokenMessage = { type: 'FABUI_SESSION_TOKEN'; token: string };
 
 type BOMSyncMessage =
   | { type: 'DATA_UPDATE'; payload?: BOMItem[] | BOMDataRequestPayload; timestamp: number }
@@ -57,6 +59,20 @@ export class DetachedBOMPanelComponent implements OnInit {
   private readonly onWindowClosing = (): void => {
     this.notifyPanelClosed();
   };
+  private readonly onWindowMessage = (event: MessageEvent<unknown>): void => {
+    if (event.origin !== window.location.origin) {
+      return;
+    }
+
+    const opener = window.opener;
+    if (!opener || event.source !== opener) {
+      return;
+    }
+
+    if (this.isSessionTokenMessage(event.data)) {
+      window.sessionStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, event.data.token);
+    }
+  };
 
   @ViewChild(BomGridComponent, { static: false }) bomGrid!: BomGridComponent;
 
@@ -67,17 +83,20 @@ export class DetachedBOMPanelComponent implements OnInit {
   ngOnInit(): void {
     this.setupFacadeIntegration();
 
-    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'true');
+    this.setDetachedWindowState(true);
 
     // Setup BroadcastChannel for communication with main window
     this.viewer3DFacade.getBillOfMaterials(); // Initial data load
     this.setupBroadcastChannel();
+
     window.addEventListener('beforeunload', this.onWindowClosing);
     window.addEventListener('unload', this.onWindowClosing);
+    window.addEventListener('message', this.onWindowMessage);
 
     this.destroyRef.onDestroy(() => {
       window.removeEventListener('beforeunload', this.onWindowClosing);
       window.removeEventListener('unload', this.onWindowClosing);
+      window.removeEventListener('message', this.onWindowMessage);
 
       this.pendingMainWindowNotifyId = this.clearPendingTimeout(this.pendingMainWindowNotifyId);
       this.pendingStateBroadcastId = this.clearPendingTimeout(this.pendingStateBroadcastId);
@@ -89,6 +108,10 @@ export class DetachedBOMPanelComponent implements OnInit {
   }
 
   private setupBroadcastChannel(): void {
+    if (typeof BroadcastChannel === 'undefined') {
+      return;
+    }
+
     try {
       this.broadcastChannel = new BroadcastChannel(BOM_SYNC_CHANNEL);
 
@@ -113,7 +136,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
 
     this.hasNotifiedAttach = true;
-    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
+    this.setDetachedWindowState(false);
     this.sendBroadcastMessage({
       type: 'PANEL_ATTACHED',
       timestamp: Date.now(),
@@ -126,7 +149,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
 
     this.hasNotifiedClosed = true;
-    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
+    this.setDetachedWindowState(false);
     this.sendBroadcastMessage({
       type: 'PANEL_CLOSED',
       timestamp: Date.now(),
@@ -240,6 +263,17 @@ export class DetachedBOMPanelComponent implements OnInit {
     return Array.isArray(payload);
   }
 
+  private isSessionTokenMessage(payload: unknown): payload is SessionTokenMessage {
+    if (!payload || typeof payload !== 'object') {
+      return false;
+    }
+
+    return (
+      Reflect.get(payload, 'type') === 'FABUI_SESSION_TOKEN'
+      && typeof Reflect.get(payload, 'token') === 'string'
+    );
+  }
+
   private isGridStateChange(event: DxDataGridTypes.OptionChangedEvent): boolean {
     const fullName = event.fullName;
     if (!fullName) return false;
@@ -280,5 +314,9 @@ export class DetachedBOMPanelComponent implements OnInit {
     setTimeout(() => {
       window.close();
     }, WINDOW_CLOSE_DELAY_MS);
+  }
+
+  private setDetachedWindowState(isDetached: boolean): void {
+    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, String(isDetached));
   }
 }

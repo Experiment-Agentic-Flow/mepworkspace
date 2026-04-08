@@ -29,6 +29,13 @@ mep-calibrate-scale {
   z-index: 1;
 }
 
+  mep-search-text-popup {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+  }
+
 mep-found-scale-ai-notification {
   position: absolute;
   transform: translate(12px, 12px);

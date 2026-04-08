@@ -7,7 +7,7 @@
     [panelWidth]="panelWidth"
     direction="right"
     [isOpen]="isOpen"
-    [showCloseBtn]="true"
+    [showCloseBtn]="showCloseBtn"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [showMepBusy]="isOpen && isPanelBusy$ | async"
@@ -38,25 +38,32 @@
     }
 
     <ng-template #panelFooter>
-      <button
-        id="cancelButton"
-        type="button"
-        class="theme-button-secondary cancel-button"
-        (click)="onCancelButtonClicked()"
-      >
-        {{ t('cancel') }}
-      </button>
-      <button
-        id="submitButton"
-        data-test-button="commit"
-        type="submit"
-        class="theme-button-primary submit-button"
-        [disabled]="isFormInvalid()"
-        form="takeoffPanelForm"
-        data-product-id="commitButton"
-      >
-        {{ isEditMode ? t('saveChanges') : t('commit') }}
-      </button>
+      @if (footerTemplate) {
+        <div class="panel-footer-template">
+          <ng-container *ngTemplateOutlet="footerTemplate.tRef"></ng-container>
+        </div>
+      }
+      <div class="panel-footer-actions">
+        <button
+          id="cancelButton"
+          type="button"
+          class="theme-button-secondary cancel-button"
+          (click)="onCancelButtonClicked()"
+        >
+          {{ t('cancel') }}
+        </button>
+        <button
+          id="submitButton"
+          data-test-button="commit"
+          type="submit"
+          class="theme-button-primary submit-button"
+          [disabled]="isFormInvalid()"
+          form="takeoffPanelForm"
+          data-product-id="commitButton"
+        >
+          {{ isEditMode ? t('saveChanges') : t('commit') }}
+        </button>
+      </div>
     </ng-template>
   </mep-slider-panel>
 </ng-container>

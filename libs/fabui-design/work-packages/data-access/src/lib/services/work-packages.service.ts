@@ -1,29 +1,30 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { Observable, of, delay, map } from 'rxjs';
-import {
-  WorkPackage,
-  WorkPackageStatus,
-  Material,
-  WorkshopAssignment,
-} from '../models/work-package.model';
+import { WorkPackage, WorkPackageStatus, Material, WorkshopAssignment } from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop, DEFAULT_WORKSHOPS } from '../models/workshop.model';
-import {
-  MOCK_WORK_PACKAGES,
-  MOCK_PROJECTS,
-  getProjectById,
-} from '../mock-data/work-packages.mock';
+import { MOCK_WORK_PACKAGES, MOCK_PROJECTS, getProjectById } from '../mock-data/work-packages.mock';
 
 /**
  * Filter criteria for work packages
  */
-export type DueDateRange = 'all' | '7days' | '30days' | '60days' | 'overdue' | 'today' | 'this-week' | 'next-week' | 'this-month';
+export type DueDateRange =
+  | 'all'
+  | '7days'
+  | '30days'
+  | '60days'
+  | 'overdue'
+  | 'today'
+  | 'this-week'
+  | 'next-week'
+  | 'this-month';
 
 export interface WorkPackageFilter {
   projectId?: string;
   projectIds?: string[];
   workshopSlug?: string;
   workshopSlugs?: string[];
+  workAreaSlugs?: string[];
   statuses?: WorkPackageStatus[];
   materials?: Material[];
   tags?: string[];
@@ -31,9 +32,9 @@ export interface WorkPackageFilter {
   /** Filter by Package ID (partial match, case-insensitive) */
   packageIdSearch?: string;
   dueDateRange?: DueDateRange;
-  /** Custom date range - "from" date (ISO string) for Need By Date filtering */
+  /** Custom date range - "from" date (ISO string) for Due Date filtering */
   needByDateFrom?: string | null;
-  /** Custom date range - "to" date (ISO string) for Need By Date filtering */
+  /** Custom date range - "to" date (ISO string) for Due Date filtering */
   needByDateTo?: string | null;
   /** Filter by released to shop status: true = released only, false = not released only, undefined = all */
   isReleasedToShop?: boolean;
@@ -70,6 +71,22 @@ export interface BulkActionResult {
   successIds: string[];
 }
 
+/**
+ * Payload for creating a new work package from the dropdown form
+ */
+export interface CreateWorkPackagePayload {
+  projectId: string;
+  name: string;
+  status: WorkPackageStatus;
+  dueDate?: string;
+  startDate?: string;
+  vdcDueDate?: string;
+  fabricationStartDate?: string;
+  description?: string;
+  tags?: string[];
+  workshopSlug?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -86,6 +103,30 @@ export class WorkPackagesService {
 
   // Computed signals for quick access
   readonly workPackageCount = computed(() => this.workPackagesSignal().length);
+
+  /**
+   * Scan existing packageIds for a given prefix and return the next number + padding.
+   * e.g. if WP-1220 is the highest, returns { next: 1221, padding: 4 }
+   */
+  getNextPackageNumber(prefix: string): { next: number; padding: number } {
+    const lowerPrefix = prefix.toLowerCase();
+    let maxNumber = 0;
+    let detectedPadding = 3;
+
+    for (const wp of this.workPackagesSignal()) {
+      const pid = wp.packageId?.toLowerCase() ?? '';
+      if (pid.startsWith(lowerPrefix + '-')) {
+        const suffix = wp.packageId.substring(prefix.length + 1);
+        const num = parseInt(suffix, 10);
+        if (!isNaN(num) && num > maxNumber) {
+          maxNumber = num;
+          detectedPadding = Math.max(suffix.length, 3);
+        }
+      }
+    }
+
+    return { next: maxNumber + 1, padding: detectedPadding };
+  }
 
   /**
    * Simulate API delay for realistic behavior
@@ -209,6 +250,55 @@ export class WorkPackagesService {
   }
 
   // ============================================
+  // CREATE OPERATIONS
+  // ============================================
+
+  /**
+   * Create a new work package from the dropdown form data.
+   * Generates a unique ID, assigns priority, and appends to the store.
+   */
+  createWorkPackage(payload: CreateWorkPackagePayload): Observable<WorkPackage> {
+    const packages = this.workPackagesSignal();
+    const now = new Date();
+    const existingIds = new Set(packages.map((p) => p.id));
+    let nextId = payload.name;
+    if (existingIds.has(nextId)) {
+      nextId = `${payload.name}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+    const maxPriority = packages.reduce((max, p) => Math.max(max, p.priority), 0);
+
+    const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : undefined;
+
+    const newWp: WorkPackage = {
+      id: nextId,
+      name: payload.name,
+      description: payload.description ?? '',
+      priority: maxPriority + 1,
+      packageId: payload.name,
+      projectId: payload.projectId,
+      status: payload.status,
+      workshopAssignments: payload.workshopSlug
+        ? [{ workshopSlug: payload.workshopSlug, assignedAt: now, isPrimary: true }]
+        : [],
+      needByDate: parsedDueDate,
+      dueDate: parsedDueDate,
+      progress: 0,
+      completedItems: 0,
+      totalItems: 0,
+      tags: payload.tags ?? [],
+      workAreaSlugs: [],
+      materials: [],
+      createdAt: now,
+      updatedAt: now,
+      isReleasedToShop: false,
+    };
+
+    this.workPackagesSignal.set([newWp, ...packages]);
+
+    return this.simulateDelay(newWp, 400);
+  }
+
+  // ============================================
   // UPDATE OPERATIONS
   // ============================================
 
@@ -291,6 +381,27 @@ export class WorkPackagesService {
   /**
    * Assign work package to workshop(s)
    */
+  assignToWorkArea(id: string, workAreaSlugs: string[]): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const updated = {
+      ...packages[index],
+      workAreaSlugs,
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
   assignToWorkshop(id: string, workshopSlugs: string[]): Observable<WorkPackage | undefined> {
     const packages = this.workPackagesSignal();
     const index = packages.findIndex((p) => p.id === id);
@@ -337,10 +448,7 @@ export class WorkPackagesService {
 
     const updated = {
       ...wp,
-      workshopAssignments: [
-        ...wp.workshopAssignments,
-        { workshopSlug, assignedAt: new Date() },
-      ],
+      workshopAssignments: [...wp.workshopAssignments, { workshopSlug, assignedAt: new Date() }],
       updatedAt: new Date(),
     };
 
@@ -371,9 +479,7 @@ export class WorkPackagesService {
 
     const updated = {
       ...wp,
-      workshopAssignments: wp.workshopAssignments.filter(
-        (a) => a.workshopSlug !== workshopSlug
-      ),
+      workshopAssignments: wp.workshopAssignments.filter((a) => a.workshopSlug !== workshopSlug),
       updatedAt: new Date(),
     };
 
@@ -409,6 +515,12 @@ export class WorkPackagesService {
         return wp;
       }
 
+      // A Due Date is required before releasing to the shop
+      if (!wp.dueDate) {
+        skippedIds.push(wp.id);
+        return wp;
+      }
+
       successIds.push(wp.id);
       return {
         ...wp,
@@ -416,7 +528,7 @@ export class WorkPackagesService {
         releasedAt: now,
         releasedBy: 'Manager',
         // Also set status to Ready if it was Draft
-        status: wp.status === 'Draft' ? 'Ready' as WorkPackageStatus : wp.status,
+        status: wp.status === 'Draft' ? ('Ready' as WorkPackageStatus) : wp.status,
         updatedAt: now,
       };
     });
@@ -560,7 +672,7 @@ export class WorkPackagesService {
     // Create split copies
     const now = new Date();
     const splits: WorkPackage[] = [];
-    
+
     for (let i = 0; i < count; i++) {
       splits.push({
         ...wp,
@@ -593,9 +705,7 @@ export class WorkPackagesService {
 
     // Verify all are splits from the same original
     const originalId = toMerge[0].splitFromId || toMerge[0].id;
-    const allFromSame = toMerge.every((wp) => 
-      (wp.splitFromId || wp.id) === originalId && wp.isSplit
-    );
+    const allFromSame = toMerge.every((wp) => (wp.splitFromId || wp.id) === originalId && wp.isSplit);
 
     if (!allFromSame) {
       return this.simulateDelay(undefined);
@@ -631,9 +741,7 @@ export class WorkPackagesService {
     }
 
     const originalId = wp.splitFromId || wp.id;
-    return packages.filter(
-      (p) => p.id !== id && p.isSplit && (p.splitFromId || p.id) === originalId
-    );
+    return packages.filter((p) => p.id !== id && p.isSplit && (p.splitFromId || p.id) === originalId);
   }
 
   // ============================================
@@ -778,42 +886,21 @@ export class WorkPackagesService {
     const tags = wp.tags.map((t) => t.toLowerCase());
     const materials = wp.materials;
 
-    // Rule 1: Hanger/Support tags → Hangers
-    if (tags.some((t) => t.includes('hanger') || t.includes('support'))) {
-      workshops.add('hangers');
+    const sheetMaterials: Material[] = ['Aluminum'];
+    const pipeMaterials: Material[] = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Alloy', 'PVC'];
+
+    if (
+      tags.some((t) => t.includes('duct') || t.includes('hvac') || t.includes('sheet')) ||
+      materials.some((m) => sheetMaterials.includes(m))
+    ) {
+      workshops.add('sheet-shop');
     }
 
-    // Rule 2: Copper material → Copper
-    if (materials.includes('Copper')) {
-      workshops.add('copper');
-    }
-
-    // Rule 3: PVC material → PVC
-    if (materials.includes('PVC')) {
-      workshops.add('pvc');
-    }
-
-    // Rule 4: Threading tags → Threaded
-    if (tags.some((t) => t.includes('threaded') || t.includes('thread'))) {
-      workshops.add('threaded');
-    }
-
-    // Rule 5: Welding tags → Welded
-    if (tags.some((t) => t.includes('welded') || t.includes('weld'))) {
-      workshops.add('welded');
-    }
-
-    // Rule 6: Duct/HVAC with Aluminum → Duct
-    if (materials.includes('Aluminum') && tags.some((t) => t.includes('hvac') || t.includes('duct'))) {
-      workshops.add('duct');
-    }
-
-    // Rule 7: Default for Carbon/Stainless/Malleable/Alloy → Threaded
-    if (workshops.size === 0) {
-      const defaultMaterials: Material[] = ['Carbon', 'Stainless', 'Malleable', 'Alloy'];
-      if (materials.some((m) => defaultMaterials.includes(m))) {
-        workshops.add('threaded');
-      }
+    if (
+      tags.some((t) => t.includes('pipe') || t.includes('threaded') || t.includes('welded') || t.includes('hanger')) ||
+      materials.some((m) => pipeMaterials.includes(m))
+    ) {
+      workshops.add('pipe-shop');
     }
 
     // If still no assignments, keep unassigned
@@ -843,13 +930,16 @@ export class WorkPackagesService {
 
     // Workshop filter (single or array)
     if (filter.workshopSlug) {
-      result = result.filter((wp) =>
-        wp.workshopAssignments.some((a) => a.workshopSlug === filter.workshopSlug)
-      );
+      result = result.filter((wp) => wp.workshopAssignments.some((a) => a.workshopSlug === filter.workshopSlug));
     } else if (filter.workshopSlugs && filter.workshopSlugs.length > 0) {
       result = result.filter((wp) =>
         wp.workshopAssignments.some((a) => filter.workshopSlugs!.includes(a.workshopSlug))
       );
+    }
+
+    // Work area filter
+    if (filter.workAreaSlugs && filter.workAreaSlugs.length > 0) {
+      result = result.filter((wp) => wp.workAreaSlugs?.some((slug) => filter.workAreaSlugs!.includes(slug)));
     }
 
     if (filter.statuses && filter.statuses.length > 0) {
@@ -857,15 +947,11 @@ export class WorkPackagesService {
     }
 
     if (filter.materials && filter.materials.length > 0) {
-      result = result.filter((wp) =>
-        wp.materials.some((m) => filter.materials!.includes(m))
-      );
+      result = result.filter((wp) => wp.materials.some((m) => filter.materials!.includes(m)));
     }
 
     if (filter.tags && filter.tags.length > 0) {
-      result = result.filter((wp) =>
-        wp.tags.some((t) => filter.tags!.includes(t))
-      );
+      result = result.filter((wp) => wp.tags.some((t) => filter.tags!.includes(t)));
     }
 
     if (filter.searchTerm) {
@@ -882,28 +968,65 @@ export class WorkPackagesService {
     // Package ID specific filter (partial match, case-insensitive)
     if (filter.packageIdSearch) {
       const packageIdTerm = filter.packageIdSearch.toLowerCase();
-      result = result.filter((wp) =>
-        wp.packageId.toLowerCase().includes(packageIdTerm)
-      );
+      result = result.filter((wp) => wp.packageId.toLowerCase().includes(packageIdTerm));
     }
 
     if (filter.dueDateRange && filter.dueDateRange !== 'all') {
       const now = new Date();
-      let maxDate: Date;
 
       switch (filter.dueDateRange) {
-        case '7days':
-          maxDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        case 'overdue':
+          result = result.filter((wp) => wp.needByDate < now && wp.status !== 'Complete');
           break;
-        case '30days':
-          maxDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+        case 'today': {
+          const endOfDay = new Date(now);
+          endOfDay.setHours(23, 59, 59, 999);
+          result = result.filter((wp) => wp.needByDate >= now && wp.needByDate <= endOfDay);
           break;
-        case '60days':
-          maxDate = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+        }
+        case 'this-week': {
+          const startOfWeek = new Date(now);
+          const day = startOfWeek.getDay();
+          startOfWeek.setDate(startOfWeek.getDate() - day + (day === 0 ? -6 : 1));
+          startOfWeek.setHours(0, 0, 0, 0);
+          const endOfWeek = new Date(startOfWeek);
+          endOfWeek.setDate(endOfWeek.getDate() + 6);
+          endOfWeek.setHours(23, 59, 59, 999);
+          result = result.filter(
+            (wp) => wp.needByDate >= startOfWeek && wp.needByDate <= endOfWeek && wp.status !== 'Complete'
+          );
           break;
+        }
+        case 'next-week': {
+          const nextWeekStart = new Date(now);
+          const d = nextWeekStart.getDay();
+          nextWeekStart.setDate(nextWeekStart.getDate() - d + (d === 0 ? -6 : 1) + 7);
+          nextWeekStart.setHours(0, 0, 0, 0);
+          const nextWeekEnd = new Date(nextWeekStart);
+          nextWeekEnd.setDate(nextWeekEnd.getDate() + 6);
+          nextWeekEnd.setHours(23, 59, 59, 999);
+          result = result.filter((wp) => wp.needByDate >= nextWeekStart && wp.needByDate <= nextWeekEnd);
+          break;
+        }
+        case 'this-month': {
+          const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+          const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+          result = result.filter((wp) => wp.needByDate >= monthStart && wp.needByDate <= monthEnd);
+          break;
+        }
+        default: {
+          let maxDate: Date;
+          if (filter.dueDateRange === '7days') {
+            maxDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+          } else if (filter.dueDateRange === '30days') {
+            maxDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+          } else {
+            maxDate = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+          }
+          result = result.filter((wp) => wp.needByDate <= maxDate);
+          break;
+        }
       }
-
-      result = result.filter((wp) => wp.needByDate <= maxDate!);
     }
 
     // Custom date range filter (needByDateFrom/needByDateTo)
@@ -947,11 +1070,7 @@ export class WorkPackagesService {
   /**
    * Reorder priorities after a priority change
    */
-  private reorderPriorities(
-    packages: WorkPackage[],
-    changedId: string,
-    newPriority: number
-  ): void {
+  private reorderPriorities(packages: WorkPackage[], changedId: string, newPriority: number): void {
     // Sort by current priority
     packages.sort((a, b) => a.priority - b.priority);
 

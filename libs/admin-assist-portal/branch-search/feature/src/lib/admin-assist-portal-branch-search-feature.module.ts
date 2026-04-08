@@ -7,17 +7,19 @@ import { featureScopeFactory } from './transloco.scope';
 import { BranchSearchComponent } from './containers/branch-search.component';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { ReactiveFormsModule } from '@angular/forms';
-import { BranchSearchGridComponent } from './components/branch-search-grid.component';
+import { BranchSearchGridComponent } from './components/branch-search-grid/branch-search-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ActionsCellTemplateComponent } from './components/templates/actions-cell-template.component';
-import { StatusCellTemplateComponent } from './components/templates/status-cell-template.component';
+import { ActionsCellTemplateComponent } from './components/branch-search-grid/templates/actions-cell-template.component';
+import { StatusCellTemplateComponent } from './components/branch-search-grid/templates/status-cell-template.component';
 import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
-import { TooltipCellTemplateComponent } from './components/templates/tooltip-cell-template.component';
-import { AddressCellTemplateComponent } from './components/templates/address-cell-template.component';
-import { PhoneCellTemplateComponent } from './components/templates/phone-cell-template.component';
-import { UserNameCellTemplateComponent } from './components/templates/user-name-cell-template.component';
-import { EmailAddressCellTemplateComponent } from './components/templates/email-address-cell-template.component';
+import { TooltipCellTemplateComponent } from './components/branch-search-grid/templates/tooltip-cell-template.component';
+import { AddressCellTemplateComponent } from './components/branch-search-grid/templates/address-cell-template.component';
+import { PhoneCellTemplateComponent } from './components/branch-search-grid/templates/phone-cell-template.component';
+import { UserNameCellTemplateComponent } from './components/branch-search-grid/templates/user-name-cell-template.component';
+import { EmailAddressCellTemplateComponent } from './components/branch-search-grid/templates/email-address-cell-template.component';
+import { NewIntegrationModal } from './components/new-integration-modal/new-integration.modal';
+import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
 
 export const branchSearchFeatureRoutes: Routes = [
   {
@@ -40,7 +42,7 @@ export const branchSearchFeatureRoutes: Routes = [
   ],
   declarations: [
     //Components
-    BranchSearchComponent, 
+    BranchSearchComponent,
     BranchSearchGridComponent,
     //Grid Cell Templates
     StatusCellTemplateComponent,
@@ -49,9 +51,12 @@ export const branchSearchFeatureRoutes: Routes = [
     AddressCellTemplateComponent,
     PhoneCellTemplateComponent,
     UserNameCellTemplateComponent,
-    EmailAddressCellTemplateComponent
+    EmailAddressCellTemplateComponent,
+    //Modals
+    NewIntegrationModal,
   ],
   providers: [
+    UserRoleTypeDisplayPipe,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,

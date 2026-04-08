@@ -1,20 +1,14 @@
-import {
-  Model3D,
-  PropertyInfo,
-  PropertyType,
-  Template,
-  Update3DModelRequest,
-} from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 describe('Models Reducer', () => {
-  const models = <any>[{ id: '123', name: 'model', estimateId: 'estimateId' }];
+  const models = <any>[{ id: '123', activeVersion: { name: 'model' }, estimateId: 'estimateId' }];
 
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: models };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
@@ -24,7 +18,7 @@ describe('Models Reducer', () => {
 
     it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: [] };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: false });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.selectedConnectFileId).toBeUndefined();
@@ -37,18 +31,21 @@ describe('Models Reducer', () => {
         {
           id: 'modelID',
           estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
           status: '',
           groupingDefinition: [],
           selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
-          isModelConverted: false,
+          activeVersion: {
+            connectFileId: '',
+            connectVersionId: '1',
+            name: '3D Model File Name',
+            thumbnailPath: '',
+            uploadedAt: '',
+            versionNumber: 1,
+            isModelConverted: false,
+          },
+          versions: [],
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });
@@ -79,6 +76,7 @@ describe('Models Reducer', () => {
           id: 'modelID',
           estimateId: '',
           connectFileId: '',
+          versionId: '1',
           name: '3D Model File Name',
           thumbnailPath: '',
           createdDate: '',
@@ -87,8 +85,6 @@ describe('Models Reducer', () => {
           selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
         },
       });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -118,18 +114,21 @@ describe('Models Reducer', () => {
       const modelWithConversion: Model3D = {
         id: 'convertedModelId',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
-        name: 'Converted 3D Model',
-        thumbnailPath: 'model.png',
-        createdDate: '21/06/23',
         status: 'complete',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
         customerId: 'customerId',
-        projectId: 'projectId',
-        versionId: '1',
-        isModelConverted: true,
+        activeVersion: {
+          connectFileId: 'connectFileId',
+          connectVersionId: '1',
+          name: 'Converted 3D Model',
+          thumbnailPath: 'model.png',
+          uploadedAt: '21/06/23',
+          versionNumber: 1,
+          isModelConverted: true,
+        },
+        versions: [],
       };
       const state = { modelsList: [], modelConversionInProgress: 50 };
       const action = ModelsActions.addModelSuccess({ isSuccess: true, model: modelWithConversion });
@@ -141,18 +140,21 @@ describe('Models Reducer', () => {
       const modelWithoutConversion: Model3D = {
         id: 'unconvertedModelId',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
-        name: 'Unconverted 3D Model',
-        thumbnailPath: 'model.png',
-        createdDate: '21/06/23',
         status: 'pending',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
         customerId: 'customerId',
-        projectId: 'projectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: {
+          connectFileId: 'connectFileId',
+          connectVersionId: '1',
+          name: 'Unconverted 3D Model',
+          thumbnailPath: 'model.png',
+          uploadedAt: '21/06/23',
+          versionNumber: 1,
+          isModelConverted: false,
+        },
+        versions: [],
       };
       const state = { modelsList: [], modelConversionInProgress: 50 };
       const action = ModelsActions.addModelSuccess({ isSuccess: true, model: modelWithoutConversion });
@@ -164,18 +166,21 @@ describe('Models Reducer', () => {
       const model: Model3D = {
         id: 'id1',
         estimateId: 'estimateId',
-        connectFileId: 'connectFileId',
-        name: '3DModel1',
-        thumbnailPath: 'mode1.png',
-        createdDate: '21/06/23',
         status: '1',
         groupingDefinition: [],
         selectedItemTypes: [],
         activeProperties: [],
         customerId: 'customerId',
-        projectId: 'projectId',
-        versionId: '1',
-        isModelConverted: false,
+        activeVersion: {
+          connectFileId: 'connectFileId',
+          connectVersionId: '1',
+          name: '3DModel1',
+          thumbnailPath: 'mode1.png',
+          uploadedAt: '21/06/23',
+          versionNumber: 1,
+          isModelConverted: false,
+        },
+        versions: [],
       };
 
       const stateWithUndefinedList: ModelsState = {
@@ -192,7 +197,11 @@ describe('Models Reducer', () => {
     });
 
     it('should set isModelsOperationInProgress as false on takeoffItem add error', () => {
-      const state = { model3DTakeoffItemsAdded: true, isModelsOperationInProgress: true, modelConversionInProgress: 50 };
+      const state = {
+        model3DTakeoffItemsAdded: true,
+        isModelsOperationInProgress: true,
+        modelConversionInProgress: 50,
+      };
       const action = ModelsActions.addModelError({ error: 'error' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
@@ -314,185 +323,35 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
     });
-    it('should add a template on saveTemplateSuccess', () => {
-      const state: ModelsState = { ...initialState, templates: [] };
-      const template: Template = {
-        id: 'templateId',
-        name: 'templateName',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: 'Net Volume' as any,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: 'Bottom Surface Area',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
-      const action = ModelsActions.saveTemplateSuccess({ template });
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(1);
-      expect(result.templates[0]).toEqual(template);
-    });
-    it('should set templatesLoaded to false on getAllTemplates', () => {
-      const state: ModelsState = { ...initialState, templatesLoaded: true };
-      const action = ModelsActions.getAllTemplates();
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templatesLoaded).toBe(false);
-    });
-    it('should set templates and templatesLoaded on getAllTemplatesSuccess', () => {
-      const state: ModelsState = { ...initialState, templates: [], templatesLoaded: false };
-      const templates: Template[] = [
-        {
-          id: 'templateId1',
-          name: 'templateName1',
-          itemTypes: ['wall'],
-          modelProperties: [
-            'Assembly Code,Identity Data',
-            'NetSurfaceArea,Trimble Connect Quantity Data',
-            'NetVolume,Trimble Connect Quantity Data',
-          ],
-          quantityMappings: [
-            {
-              quantityName: 'Net Volume' as any,
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-            {
-              quantityName: 'Bottom Surface Area',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-          ],
-          groupProperties: ['Assembly Code,Identity Data'],
-        },
-        {
-          id: 'templateId2',
-          name: 'templateName2',
-          itemTypes: ['floor'],
-          modelProperties: [
-            'Assembly Code,Identity Data',
-            'NetSurfaceArea,Trimble Connect Quantity Data',
-            'NetVolume,Trimble Connect Quantity Data',
-          ],
-          quantityMappings: [
-            {
-              quantityName: 'Net Volume',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-            {
-              quantityName: 'Bottom Surface Area',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-          ],
-          groupProperties: ['Assembly Code,Identity Data'],
-        },
-      ];
-      const action = ModelsActions.getAllTemplatesSuccess({ templates });
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(2);
-      expect(result.templates).toEqual(templates);
-      expect(result.templatesLoaded).toBe(true);
-    });
-  });
-
-  describe('deleteTemplateSuccess', () => {
-    it('should remove the template from the templates list', () => {
-      const template = {
-        id: 'templateId',
-      } as Template;
-      const state: ModelsState = { ...initialState, templates: [template] };
-      const action = ModelsActions.deleteTemplateSuccess({ template });
-
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(0);
-    });
-  });
-
-  describe('updateTemplateSuccess', () => {
-    const template = {
-      id: 'templateId',
-      name: 'templateName',
-      itemTypes: ['wall'],
-      modelProperties: [
-        'Assembly Code,Identity Data',
-        'NetSurfaceArea,Trimble Connect Quantity Data',
-        'NetVolume,Trimble Connect Quantity Data',
-      ],
-      quantityMappings: [
-        {
-          quantityName: 'Net Volume' as any,
-          mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-        },
-      ],
-      groupProperties: ['Assembly Code,Identity Data'],
-    } as Template;
-    it('should update the template in the templates list', () => {
-      const updatedTemplate = {
-        ...template,
-        itemTypes: ['wall', 'floor'],
-      } as Template;
-      const state: ModelsState = { ...initialState, templates: [template] };
-      const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
-
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates.length).toBe(1);
-      expect(result.templates[0]).toEqual(updatedTemplate);
-    });
-
-    it('should not update the template in the templates list if the template is not found', () => {
-      const updatedTemplate = {
-        ...template,
-        id: 'updatedTemplateId',
-        itemTypes: ['wall', 'floor'],
-      } as Template;
-      const state: ModelsState = { ...initialState, templates: [template] };
-      const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
-
-      const result: ModelsState = modelsReducer(state, action);
-
-      expect(result.templates[0]).toEqual(template);
-    });
   });
 
   describe('updateJobModelFileDownloadUrl', () => {
     it('should update the fileDownloadUrl of the specified model', () => {
       const state = {
         modelsList: [
-          { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
-          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' },
+          { id: '123', activeVersion: { name: 'model 1', fileDownloadUrl: 'old-url' } },
+          { id: '456', activeVersion: { name: 'model 2', fileDownloadUrl: 'old-url-2' } },
         ],
       };
       const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '123', downloadUrl: 'new-url' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.modelsList[0].fileDownloadUrl).toBe('new-url');
-      expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
+      expect(result.modelsList[0].activeVersion.fileDownloadUrl).toBe('new-url');
+      expect(result.modelsList[1].activeVersion.fileDownloadUrl).toBe('old-url-2');
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.isModelsOperationInProgress).toBe(false);
     });
     it('should not update any model if jobModelId does not match', () => {
       const state = {
         modelsList: [
-          { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
-          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' },
+          { id: '123', activeVersion: { name: 'model 1', fileDownloadUrl: 'old-url' } },
+          { id: '456', activeVersion: { name: 'model 2', fileDownloadUrl: 'old-url-2' } },
         ],
         modelConversionInProgress: 75,
       };
       const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '789', downloadUrl: 'new-url' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.modelsList[0].fileDownloadUrl).toBe('old-url');
-      expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
+      expect(result.modelsList[0].activeVersion.fileDownloadUrl).toBe('old-url');
+      expect(result.modelsList[1].activeVersion.fileDownloadUrl).toBe('old-url-2');
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.modelConversionInProgress).toBeUndefined();
@@ -504,7 +363,7 @@ describe('Models Reducer', () => {
       const state = {
         modelsList: [
           { id: '123', name: 'failed-model' },
-          { id: '456', name: 'good-model' }
+          { id: '456', name: 'good-model' },
         ],
         modelConversionInProgress: 50,
       };
@@ -570,15 +429,15 @@ describe('Models Reducer', () => {
         ...initialState,
         modelsList: [
           { id: '123', name: 'model-1' },
-          { id: '456', name: 'model-2' }
+          { id: '456', name: 'model-2' },
         ],
         modelConversionInProgress: 95,
       };
       const action = ModelsActions.updateModelConversionInProgress({ percentage: 100 });
       const result: ModelsState = modelsReducer(<any>state, action);
-      
+
       expect(result.modelConversionInProgress).toBe(100);
-      
+
       // Should not affect other state properties
       expect(result.modelsList.length).toBe(2);
       expect(result.isModelsOperationInProgress).toBe(false);

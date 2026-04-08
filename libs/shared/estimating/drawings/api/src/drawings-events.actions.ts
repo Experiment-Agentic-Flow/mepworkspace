@@ -1,4 +1,6 @@
 import { createAction, props } from '@ngrx/store';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 export const drawingVersionCreated = createAction(
   '[Drawings API Events] Drawing Version Created',
@@ -15,4 +17,9 @@ export const drawingsPageInitialized = createAction(
 export const drawingsPageDestroyed = createAction(
   '[Drawings] Drawings Page Destroyed',
   props<{ estimateId: string }>()
+);
+
+export const externalScaleChangeRequested = createAction(
+  '[Drawings API Events] External Scale Change Requested',
+  props<{ newScale: Scale; drawing: Drawing; scaleMultiplierRatio: number }>()
 );

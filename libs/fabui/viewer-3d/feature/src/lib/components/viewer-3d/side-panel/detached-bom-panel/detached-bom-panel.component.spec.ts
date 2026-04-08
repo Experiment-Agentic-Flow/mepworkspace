@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DetachedBOMPanelComponent } from './detached-bom-panel.component';
@@ -147,6 +147,86 @@ describe('DetachedBOMPanelComponent', () => {
 		expect(component.items()).toEqual(incomingItems);
 	}));
 
+	it('should store session token when opener sends a valid message', () => {
+		fixture.detectChanges();
+		sessionStorage.removeItem('fabui_session_token');
+
+		const openerRef = {} as Window;
+		const originalOpener = window.opener;
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: openerRef,
+		});
+
+		window.dispatchEvent(
+			new MessageEvent('message', {
+				origin: window.location.origin,
+				data: { type: 'FABUI_SESSION_TOKEN', token: 'token-123' },
+				source: openerRef,
+			})
+		);
+
+		expect(sessionStorage.getItem('fabui_session_token')).toBe('token-123');
+
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: originalOpener,
+		});
+	});
+
+	it('should ignore token message when opener is missing', () => {
+		fixture.detectChanges();
+		sessionStorage.removeItem('fabui_session_token');
+
+		const originalOpener = window.opener;
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: null,
+		});
+
+		window.dispatchEvent(
+			new MessageEvent('message', {
+				origin: window.location.origin,
+				data: { type: 'FABUI_SESSION_TOKEN', token: 'token-ignored' },
+				source: window,
+			})
+		);
+
+		expect(sessionStorage.getItem('fabui_session_token')).toBeNull();
+
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: originalOpener,
+		});
+	});
+
+	it('should ignore token message when source does not match opener', () => {
+		fixture.detectChanges();
+		sessionStorage.removeItem('fabui_session_token');
+
+		const openerRef = {} as Window;
+		const originalOpener = window.opener;
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: openerRef,
+		});
+
+		window.dispatchEvent(
+			new MessageEvent('message', {
+				origin: window.location.origin,
+				data: { type: 'FABUI_SESSION_TOKEN', token: 'token-ignored' },
+				source: window,
+			})
+		);
+
+		expect(sessionStorage.getItem('fabui_session_token')).toBeNull();
+
+		Object.defineProperty(window, 'opener', {
+			configurable: true,
+			value: originalOpener,
+		});
+	});
+
 	it('should ignore DATA_UPDATE payload when it is not an array', fakeAsync(() => {
 		fixture.detectChanges();
 		const channel = BroadcastChannelMock.instances[0];
@@ -161,6 +241,18 @@ describe('DetachedBOMPanelComponent', () => {
 
 		expect(component.items()).toEqual(sampleItems);
 	}));
+
+	it('should skip broadcast channel setup when BroadcastChannel is unavailable', () => {
+		const original = globalThis.BroadcastChannel;
+		(globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = undefined;
+
+		const newFixture = TestBed.createComponent(DetachedBOMPanelComponent);
+
+		expect(() => newFixture.detectChanges()).not.toThrow();
+		expect(BroadcastChannelMock.instances).toHaveLength(0);
+
+		(globalThis as unknown as { BroadcastChannel?: typeof BroadcastChannel }).BroadcastChannel = original;
+	});
 
 	it('should broadcast grid state change when relevant option changes', fakeAsync(() => {
 		fixture.detectChanges();
@@ -178,6 +270,28 @@ describe('DetachedBOMPanelComponent', () => {
 		tick();
 
 		expect(bomGridMock.getGridState).toHaveBeenCalled();
+		expect(channel.postMessage).toHaveBeenCalledWith(
+			expect.objectContaining({
+				type: 'GRID_STATE_CHANGE',
+				payload: gridState,
+			})
+		);
+	}));
+
+	it('should broadcast grid state change when selectedRowKeys changes', fakeAsync(() => {
+		fixture.detectChanges();
+		const channel = BroadcastChannelMock.instances[0];
+
+		const gridState = { selectedRowKeys: ['1'] };
+		const bomGridMock = {
+			getGridState: jest.fn().mockReturnValue(gridState),
+			applyGridState: jest.fn(),
+		};
+		(component as unknown as { bomGrid: unknown }).bomGrid = bomGridMock;
+
+		component.onGridOptionChanged({ fullName: 'selectedRowKeys' } as DxDataGridTypes.OptionChangedEvent);
+		tick();
+
 		expect(channel.postMessage).toHaveBeenCalledWith(
 			expect.objectContaining({
 				type: 'GRID_STATE_CHANGE',

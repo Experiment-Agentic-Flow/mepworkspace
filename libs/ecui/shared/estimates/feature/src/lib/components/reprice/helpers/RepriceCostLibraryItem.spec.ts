@@ -45,9 +45,6 @@ describe('RepriceCostLibraryItem', () => {
   beforeEach(
     async() => {
       const costLibraryItemServiceStub = <any>{
-        updateItemsByIds() {
-          return of(result);
-        },
         getItemsByIds() {
           return of(results);
         },
@@ -191,7 +188,6 @@ describe('RepriceCostLibraryItem', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
@@ -259,7 +255,6 @@ describe('RepriceCostLibraryItem', () => {
     ];
     spyOnProperty(costLibraryFacade, 'allCostlibraries$').and.returnValue(of([costLibraries]) as any);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
@@ -311,6 +306,50 @@ describe('RepriceCostLibraryItem', () => {
       expect(subject.itemsToUpdate).toBeDefined();
     });
     expect(subject.itemRepriced).toBeFalsy();
+  });
+
+  it('filters out assembly headers before repricing cost library items', () => {
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.quantityAdjustmentMethod = 1;
+    ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+    const localCostTypes: CostTypeDto[] = [ctMat];
+
+    const regularEstimateItem = new EstimateItem(new Estimate('', ''), '1');
+    regularEstimateItem.costLibraryItemId = 'CLItemId';
+    regularEstimateItem.costLibraryId = 'LibraryID';
+    regularEstimateItem.costItemsByCode['Labor'] = new CostItem('EstimateID', 'CostId');
+    regularEstimateItem.costItemsByCode['Labor'].code = 'Labor';
+
+    const assemblyHeaderEstimateItem = new EstimateItem(new Estimate('', ''), '2');
+    assemblyHeaderEstimateItem.costLibraryItemId = 'AssemblyHeaderClItemId';
+    assemblyHeaderEstimateItem.costLibraryId = 'LibraryID';
+    assemblyHeaderEstimateItem.isAssemblyHeader = true;
+
+    const data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'OriginalCLID';
+    data.estimateItems = [regularEstimateItem, assemblyHeaderEstimateItem];
+    data.fieldNames = [
+      'costItemsByCode.Labor.conversionByUnit',
+      'costItemsByCode.Labor.rate',
+    ];
+
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
+    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+
+    const ctSvc = TestBed.inject(CosttypeService);
+    spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(localCostTypes) as any);
+
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
+    subject.repriceCostLibraryItem(data);
+
+    expect(subject.estimateItems).toEqual([regularEstimateItem]);
+    expect(subject.selectedItemIds).toEqual(['CLItemId']);
+    expect(getItemByIds).toHaveBeenCalledWith(['CLItemId']);
   });
 
   it("get Next EstimateItem",()=>{

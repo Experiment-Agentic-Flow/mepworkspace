@@ -6,21 +6,32 @@ import { WorkPackage, Material, WorkPackageStatus } from '../models/work-package
  * IDs of projects that have work packages assigned to them
  * These correspond to PROJ-007 to PROJ-012 in the shared mock database
  */
-const WORK_PACKAGE_PROJECT_IDS = ['PROJ-007', 'PROJ-008', 'PROJ-009', 'PROJ-010', 'PROJ-011', 'PROJ-012'];
+const WORK_PACKAGE_PROJECT_IDS = [
+  'PROJ-001',
+  'PROJ-006',
+  'PROJ-007',
+  'PROJ-008',
+  'PROJ-009',
+  'PROJ-010',
+  'PROJ-011',
+  'PROJ-012',
+];
 
 /**
  * Mock Projects for Work Packages - sourced from shared mock database
  * Maps the full Project model to the lightweight work packages Project interface
  */
-export const MOCK_PROJECTS: Project[] = SHARED_PROJECTS
-  .filter(p => WORK_PACKAGE_PROJECT_IDS.includes(p.id))
-  .map(p => ({
+export const MOCK_PROJECTS: Project[] = SHARED_PROJECTS.filter((p) => WORK_PACKAGE_PROJECT_IDS.includes(p.id)).map(
+  (p) => ({
     id: p.id,
     slug: p.slug || projectNameToSlug(p.name),
     name: p.name,
     color: p.color || '#6b7280',
     description: p.description,
-  }));
+    trimbleConnectProjectId: p.trimbleConnectProjectId,
+    trimbleConnectProjectName: p.trimbleConnectProjectName,
+  })
+);
 
 /**
  * Helper to create a date relative to today
@@ -51,24 +62,59 @@ const STATUS_OPTIONS: { status: WorkPackageStatus; weight: number }[] = [
 
 // Package name suffixes
 const NAME_SUFFIXES = [
-  'Assembly', 'Package', 'System', 'Network', 'Installation', 'Configuration',
-  'Module', 'Unit', 'Section', 'Component', 'Bundle', 'Kit',
+  'Assembly',
+  'Package',
+  'System',
+  'Network',
+  'Installation',
+  'Configuration',
+  'Module',
+  'Unit',
+  'Section',
+  'Component',
+  'Bundle',
+  'Kit',
 ];
 
 // Location descriptors
 const LOCATIONS = [
-  'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5',
-  'Floor 1-3', 'Floor 4-6', 'Floor 7-10', 'Floor 11-15',
-  'East Wing', 'West Wing', 'North Section', 'South Section',
-  'Basement', 'Rooftop', 'Mechanical Room', 'Main Corridor',
-  'Platform Area', 'Concourse', 'Lobby', 'Common Areas',
+  'Level 1',
+  'Level 2',
+  'Level 3',
+  'Level 4',
+  'Level 5',
+  'Floor 1-3',
+  'Floor 4-6',
+  'Floor 7-10',
+  'Floor 11-15',
+  'East Wing',
+  'West Wing',
+  'North Section',
+  'South Section',
+  'Basement',
+  'Rooftop',
+  'Mechanical Room',
+  'Main Corridor',
+  'Platform Area',
+  'Concourse',
+  'Lobby',
+  'Common Areas',
 ];
 
 // General categorization tags (not workshop-related)
 const GENERAL_TAGS = [
-  'Urgent', 'HVAC', 'Critical Path', 'Plumbing', 'Commercial',
-  'Structural', 'Heavy Duty', 'Municipal', 'Fire Protection',
-  'Residential', 'MEP', 'Electrical',
+  'Urgent',
+  'HVAC',
+  'Critical Path',
+  'Plumbing',
+  'Commercial',
+  'Structural',
+  'Heavy Duty',
+  'Municipal',
+  'Fire Protection',
+  'Residential',
+  'MEP',
+  'Electrical',
 ];
 
 /**
@@ -76,8 +122,9 @@ const GENERAL_TAGS = [
  * This ensures realistic data: copper workshop gets copper materials, etc.
  */
 interface WorkshopConfig {
-  tag: string;           // The workshop tag (e.g., 'Threaded', 'Welded')
-  slug: string;          // Column slug for assignment
+  tag: string; // The workshop tag (e.g., 'Threaded', 'Welded')
+  slug: string; // Column slug for assignment
+  workAreaSlug: string; // Work area slug (e.g., 'copper', 'threaded', 'pvc')
   materials: Material[]; // Materials typically used in this workshop
   namePrefixes: string[]; // Realistic name prefixes for this type of work
 }
@@ -85,45 +132,52 @@ interface WorkshopConfig {
 const WORKSHOP_CONFIGS: WorkshopConfig[] = [
   {
     tag: 'Threaded',
-    slug: 'threaded',
+    slug: 'pipe-shop',
+    workAreaSlug: 'threaded',
     materials: ['Carbon', 'Stainless', 'Malleable'],
     namePrefixes: ['Threaded Pipe', 'Gas Piping', 'Black Iron', 'Galvanized', 'Steam Piping'],
   },
   {
     tag: 'Welded',
-    slug: 'welded',
+    slug: 'pipe-shop',
+    workAreaSlug: 'welded',
     materials: ['Carbon', 'Stainless', 'Alloy'],
     namePrefixes: ['Welded Pipe', 'Process Piping', 'High Pressure', 'Industrial', 'Structural Steel'],
   },
   {
     tag: 'Soldered',
-    slug: 'copper',
+    slug: 'pipe-shop',
+    workAreaSlug: 'copper',
     materials: ['Copper'],
     namePrefixes: ['Copper Piping', 'Domestic Water', 'Medical Gas', 'Refrigerant', 'Hydronic'],
   },
   {
     tag: 'Pro Press',
-    slug: 'copper',
+    slug: 'pipe-shop',
+    workAreaSlug: 'copper',
     materials: ['Copper', 'Stainless'],
     namePrefixes: ['Pro Press', 'Press Fit', 'Quick Connect', 'Mechanical Joint'],
   },
   {
     tag: 'Solvent Weld',
-    slug: 'pvc',
+    slug: 'pipe-shop',
+    workAreaSlug: 'pvc',
     materials: ['PVC'],
     namePrefixes: ['PVC Drain', 'Waste Line', 'Vent Piping', 'Drainage', 'Storm Drain'],
   },
   {
-    tag: 'Hangers',
-    slug: 'hangers',
-    materials: ['Carbon', 'Stainless', 'Aluminum'],
-    namePrefixes: ['Pipe Support', 'Hanger', 'Trapeze', 'Clevis', 'Strut Support'],
+    tag: 'Ductwork',
+    slug: 'sheet-shop',
+    workAreaSlug: 'duct',
+    materials: ['Aluminum'],
+    namePrefixes: ['Duct Section', 'HVAC Duct', 'Sheet Metal', 'Plenum', 'Transition Piece'],
   },
   {
-    tag: 'Support',
-    slug: 'hangers',
-    materials: ['Carbon', 'Stainless'],
-    namePrefixes: ['Support Structure', 'Bracket', 'Anchor', 'Guide', 'Restraint'],
+    tag: 'Hangers',
+    slug: 'pipe-shop',
+    workAreaSlug: 'hangers',
+    materials: ['Carbon', 'Stainless', 'Aluminum'],
+    namePrefixes: ['Pipe Support', 'Hanger', 'Trapeze', 'Clevis', 'Strut Support'],
   },
 ];
 
@@ -162,39 +216,44 @@ function randomSubset<T>(arr: T[], min: number, max: number): T[] {
 function generateWorkPackage(index: number): WorkPackage {
   const id = 1021 + index;
   const projectId = WORK_PACKAGE_PROJECT_IDS[Math.floor(Math.random() * WORK_PACKAGE_PROJECT_IDS.length)];
-  const status = weightedRandom(STATUS_OPTIONS.map(s => ({ value: s.status, weight: s.weight })));
-  
+  const status = weightedRandom(STATUS_OPTIONS.map((s) => ({ value: s.status, weight: s.weight })));
+
   // Pick a primary workshop configuration - this determines the workshop tag and appropriate materials
   const primaryConfig = randomFrom(WORKSHOP_CONFIGS);
-  
+
   // 20% chance of secondary workshop tag (e.g., Threaded + Support)
   const hasSecondary = Math.random() > 0.8;
-  const secondaryConfig = hasSecondary 
-    ? randomFrom(WORKSHOP_CONFIGS.filter(c => c.slug !== primaryConfig.slug))
+  const secondaryConfig = hasSecondary
+    ? randomFrom(WORKSHOP_CONFIGS.filter((c) => c.slug !== primaryConfig.slug))
     : null;
-  
+
   // Generate materials from the workshop's appropriate material list
   const availableMaterials = [...primaryConfig.materials];
   if (secondaryConfig) {
-    secondaryConfig.materials.forEach(m => {
+    secondaryConfig.materials.forEach((m) => {
       if (!availableMaterials.includes(m)) availableMaterials.push(m);
     });
   }
   const materials = randomSubset(availableMaterials, 1, Math.min(3, availableMaterials.length)) as Material[];
-  
+
   // Generate workshop tags (indicates which workshop WP should go to)
   const workshopTags = [primaryConfig.tag];
   if (secondaryConfig) workshopTags.push(secondaryConfig.tag);
-  
+
+  // Derive work area slugs from workshop configs (de-duplicated)
+  const workAreaSlugsSet = new Set<string>([primaryConfig.workAreaSlug]);
+  if (secondaryConfig) workAreaSlugsSet.add(secondaryConfig.workAreaSlug);
+  const workAreaSlugs = Array.from(workAreaSlugsSet);
+
   // Add 1-3 general categorization tags
   const generalTags = randomSubset(GENERAL_TAGS, 1, 3);
   const tags = [...workshopTags, ...generalTags];
-  
+
   // Generate realistic progress based on status
   let progress = 0;
   let completedItems = 0;
   const totalItems = Math.floor(Math.random() * 45) + 5; // 5-50 items
-  
+
   switch (status) {
     case 'Draft':
       progress = 0;
@@ -223,27 +282,34 @@ function generateWorkPackage(index: number): WorkPackage {
   }
 
   // Generate due date based on status
+  // Only a handful of non-complete items are intentionally overdue (index-based for determinism)
+  const isIntentionallyOverdue =
+    status !== 'Complete' && status !== 'Draft' && (index % 80 === 11 || index % 80 === 53);
   let dueDays: number;
-  switch (status) {
-    case 'Complete':
-      dueDays = -Math.floor(Math.random() * 20); // Past
-      break;
-    case 'At Risk':
-      dueDays = Math.floor(Math.random() * 5); // Very soon
-      break;
-    case 'In Progress':
-      dueDays = Math.floor(Math.random() * 20) + 3; // Soon
-      break;
-    default:
-      dueDays = Math.floor(Math.random() * 40) + 5; // Future
+  if (isIntentionallyOverdue) {
+    dueDays = -Math.floor(Math.random() * 5) - 1; // 1-5 days overdue
+  } else {
+    switch (status) {
+      case 'Complete':
+        dueDays = -Math.floor(Math.random() * 10); // Recently completed
+        break;
+      case 'At Risk':
+        dueDays = Math.floor(Math.random() * 7) + 2; // 2-8 days out
+        break;
+      case 'In Progress':
+        dueDays = Math.floor(Math.random() * 25) + 5; // 5-29 days out
+        break;
+      default:
+        dueDays = Math.floor(Math.random() * 40) + 10; // 10-49 days out
+    }
   }
 
   // Workshop assignments - determines if WP is actually placed in a column
   // Draft/Ready packages have higher chance of being unassigned (not yet prioritized)
   const workshopAssignments = [];
-  const shouldBeAssigned = status === 'In Progress' || status === 'Complete' || 
-    (status === 'At Risk') || (Math.random() > 0.4); // 60% of Draft/Ready are assigned
-  
+  const shouldBeAssigned =
+    status === 'In Progress' || status === 'Complete' || status === 'At Risk' || Math.random() > 0.4; // 60% of Draft/Ready are assigned
+
   if (shouldBeAssigned) {
     workshopAssignments.push({
       workshopSlug: primaryConfig.slug,
@@ -268,8 +334,11 @@ function generateWorkPackage(index: number): WorkPackage {
 
   // Determine if released to shop - In Progress, Complete, At Risk are typically released
   // Ready has 70% chance of being released
-  const isReleasedToShop = status === 'In Progress' || status === 'Complete' || 
-    status === 'At Risk' || (status === 'Ready' && Math.random() > 0.3);
+  const isReleasedToShop =
+    status === 'In Progress' ||
+    status === 'Complete' ||
+    status === 'At Risk' ||
+    (status === 'Ready' && Math.random() > 0.3);
   const releasedAt = isReleasedToShop ? daysAgo(Math.floor(Math.random() * 15)) : undefined;
 
   return {
@@ -287,10 +356,14 @@ function generateWorkPackage(index: number): WorkPackage {
     completedItems,
     totalItems,
     tags,
+    workAreaSlugs,
     materials,
     createdAt: daysAgo(Math.floor(Math.random() * 60) + 5),
     updatedAt: daysAgo(Math.floor(Math.random() * 10)),
-    notes: status === 'At Risk' || status === 'Hold' ? `Note: ${status === 'At Risk' ? 'Behind schedule' : 'Waiting for approval'}` : undefined,
+    notes:
+      status === 'At Risk' || status === 'Hold'
+        ? `Note: ${status === 'At Risk' ? 'Behind schedule' : 'Waiting for approval'}`
+        : undefined,
     isReleasedToShop,
     releasedAt,
     releasedBy: isReleasedToShop ? 'Manager' : undefined,
@@ -307,7 +380,7 @@ function generateMockWorkPackages(): WorkPackage[] {
   for (let i = 0; i < 200; i++) {
     packages.push(generateWorkPackage(i));
   }
-  
+
   // Add a few split work package examples for the Prioritize view
   // These are unassigned but released to shop, so they appear in the Unassigned column
   const splitExamples: WorkPackage[] = [
@@ -326,6 +399,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 25,
       tags: ['Threaded', 'Welded'],
+      workAreaSlugs: ['threaded', 'welded'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),
@@ -350,6 +424,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 20,
       tags: ['Threaded', 'Welded'],
+      workAreaSlugs: ['threaded', 'welded'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),
@@ -374,6 +449,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 15,
       tags: ['Soldered', 'Pro Press'],
+      workAreaSlugs: ['copper'],
       materials: ['Copper'],
       createdAt: daysAgo(3),
       updatedAt: daysAgo(1),
@@ -398,6 +474,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 18,
       tags: ['Soldered', 'Pro Press'],
+      workAreaSlugs: ['copper'],
       materials: ['Copper'],
       createdAt: daysAgo(3),
       updatedAt: daysAgo(1),
@@ -408,7 +485,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       splitFromId: 'WP-SPLIT-ORIG-2',
     },
   ];
-  
+
   return [...packages, ...splitExamples];
 }
 

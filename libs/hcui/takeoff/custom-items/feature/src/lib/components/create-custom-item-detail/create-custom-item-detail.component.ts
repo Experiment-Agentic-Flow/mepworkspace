@@ -58,7 +58,7 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
       const sizeString = this.takeoffForm.controls.sizeDimensions.value.filter(Boolean).join('x');
 
       return this.customItemValidationService
-        .customItemExists('_', this.estimateId, description, sizeString)
+        .customItemExists(this.estimateId, description, sizeString)
         .pipe(map((result: boolean) => (result ? { notUniqueDescriptionSize: true } : null)));
     }
     return of(null);

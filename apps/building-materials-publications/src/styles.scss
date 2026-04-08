@@ -1,0 +1,14 @@
+/* You can add global styles to this file, and also import other style files */
+@import 'trimbleThemes/libraries/flex-layout.scss';
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/core/font.scss';
+@import 'trimbleThemes/core/buttons.scss';
+@import 'trimbleThemes/core/inputs.scss';
+
+@import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
+
+@import './styles/theme.scss';
+
+button:focus {
+  outline: none !important;
+}

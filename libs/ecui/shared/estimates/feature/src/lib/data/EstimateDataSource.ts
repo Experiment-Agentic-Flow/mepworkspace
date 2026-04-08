@@ -277,6 +277,8 @@ export class EstimateDataSource {
                 estimate.connectEstimateItemToParents(item);
             });
 
+            estimate.setupEstimateItemTakeoffIndexes();
+
             EstimateDataSource.connectWbsParts(estimate, parts);
 
             parts.keyQuantityTypes.forEach((keyQuantityType) => estimate.keyQuantityTypes.add(keyQuantityType));
@@ -642,6 +644,8 @@ export class EstimateDataSource {
             if (item.id)
                 estimate.estimateItems.add(item);
         });
+
+        estimate.setupEstimateItemTakeoffIndexes();
 
         // connect parents to children
         estimateItems.forEach((item: EstimateItem) => {

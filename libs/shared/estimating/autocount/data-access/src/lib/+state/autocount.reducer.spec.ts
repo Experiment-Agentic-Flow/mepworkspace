@@ -1,5 +1,7 @@
 import {
   AIDetectionStatus,
+  AISymbol,
+  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   Match,
@@ -19,20 +21,20 @@ import {
   closeContext,
   commitPendingMissedSymbols,
   createPatternSearch,
-  defineAISymbolRequest,
   definePrimarySearch,
   defineRepeatSearch,
   defineSecondarySearch,
+  deleteAISymbolsSuccess,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
-  drawAISymbolRequest,
   drawPrimarySearch,
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadAISymbolsSuccess,
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
@@ -82,8 +84,6 @@ describe('Autocount Reducer', () => {
       { previous: AutocountContextType.DrawingPrimarySearch, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.DefiningPrimarySearch, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.DefiningRepeatSearch, expected: AutocountContextType.ListingResults },
-      { previous: AutocountContextType.DrawingAISymbolRequest, expected: AutocountContextType.ListingResults },
-      { previous: AutocountContextType.DefiningAISymbolRequest, expected: AutocountContextType.ListingResults },
 
       { previous: AutocountContextType.DrawingSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
       { previous: AutocountContextType.DefiningSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
@@ -1482,16 +1482,21 @@ describe('Autocount Reducer', () => {
       ]);
     });
 
-     it('should update categories to include the schedule item keys', () => {
+    it('should update categories to include the schedule item keys', () => {
       const state = {
         pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2', 'A2'] }],
       } as AutocountState;
 
       const drawings: AIDetectionStatus[] = [
         {
-         drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'], 
-        scheduleItems: [{ key: 'A1', category: 'category3'}, { key: 'A2', category: 'category4'}]
-      }] ;
+          drawingUrl: 'drawingUrl1',
+          categories: ['category3', 'category4'],
+          scheduleItems: [
+            { key: 'A1', category: 'category3' },
+            { key: 'A2', category: 'category4' },
+          ],
+        },
+      ];
       const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual([
         {
@@ -1858,34 +1863,68 @@ describe('Autocount Reducer', () => {
     });
   });
 
-  describe('on drawAISymbolRequest', () => {
-    it('should change the activeContext to DrawingAISymbolRequest', () => {
+  describe('on loadAISymbolsSuccess', () => {
+    it('should update AI symbols', () => {
       const state = {
-        activeContext: { type: AutocountContextType.None },
+        AISymbols: [],
       } as AutocountState;
 
-      const result = autocountReducer(state, drawAISymbolRequest());
+      const symbols: AISymbol[] = [
+        { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+        { id: '3', name: 'symbol3', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
+        { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+      ];
 
-      expect(result.activeContext).toEqual({ type: AutocountContextType.DrawingAISymbolRequest });
+      const result = autocountReducer(state, loadAISymbolsSuccess({ aiSymbols: symbols }));
+
+      expect(result.AISymbols).toEqual(symbols);
     });
   });
 
-  describe('on defineAISymbolRequest', () => {
-    it('should change the activeContext to DefiningAISymbolRequest', () => {
+  describe('on deleteAISymbolsSuccess', () => {
+    it('should delete AI symbols', () => {
       const state = {
-        activeContext: { type: AutocountContextType.None },
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+          { id: '3', name: 'symbol3', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
+          { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+        ],
       } as AutocountState;
 
-      const area = {
-        patternX: 1,
-        patternY: 2,
-        patternWidth: 3,
-        patternHeight: 4,
-      } as PatternSearchArea;
+      const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: ['2', '3'] }));
 
-      const result = autocountReducer(state, defineAISymbolRequest(area));
+      expect(result.AISymbols).toEqual([
+        { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+      ]);
+    });
 
-      expect(result.activeContext).toEqual({ type: AutocountContextType.DefiningAISymbolRequest, area });
+    it('should do nothing if symbolIds is empty', () => {
+      const state = {
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+        ],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: [] }));
+
+      expect(result.AISymbols).toEqual(state.AISymbols);
+    });
+
+    it('should do nothing if symbolIds does not match any existing symbol', () => {
+      const state = {
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+        ],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: ['3', '4'] }));
+
+      expect(result.AISymbols).toEqual(state.AISymbols);
     });
   });
 });

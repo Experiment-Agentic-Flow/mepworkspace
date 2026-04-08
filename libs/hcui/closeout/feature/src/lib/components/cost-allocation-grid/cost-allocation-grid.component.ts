@@ -9,6 +9,7 @@ import {
   OnDestroy,
   input,
   ElementRef,
+  effect,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -21,6 +22,7 @@ import {
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { AllocationStatus, CostAllocation, CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
@@ -34,40 +36,67 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
-  @Output() selectionChanged = new EventEmitter<number>();
+  @Output() selectedItemsChanged = new EventEmitter<CostAllocation[]>();
   costAllocations = input<CostAllocation[]>([]);
 
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly router = inject(Router);
   private readonly translocoService = inject(TranslocoService);
   private readonly elementRef = inject(ElementRef);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
+  private isApplyingNavigationFilter = false;
+  // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
+  private readonly floatingPointTolerance = 0.005;
 
   gridOptions: MEPGridOptions;
 
+  constructor() {
+    // Reactively update grid data when cost allocations change (e.g., after WBS allocation updates)
+    effect(() => {
+      const allocations = this.costAllocations();
+      // Read estimateWbsTreeList before the guard so Angular tracks it as a dependency.
+      // This ensures the effect re-runs when WBS trees load after the grid initializes.
+      const trees = this.hcuiEstimatesApi.estimateWbsTreeList();
+      if (!this.mepGrid?.dxGrid?.instance) {
+        return;
+      }
+      const updatedSource = this.mapToCostAllocationSources(allocations, trees);
+      this.mepGrid.dxGrid.instance.option('dataSource', updatedSource);
+      this.itemCountChanged.emit(updatedSource.length);
+    });
+  }
+
   ngOnInit(): void {
-    const costAllocationsSource: CostAllocationSource[] = this.costAllocations().map(allocation => ({
-      id: allocation.id,
-      description: allocation.description,
-      costGroupName: allocation.costGroupName,
-      cost: allocation.cost,
-      workBreakdown1: AllocationStatus.NotAllocated,
-      workBreakdown2: AllocationStatus.NotAllocated,
-      workBreakdown3: AllocationStatus.NotAllocated,
-      workBreakdown4: AllocationStatus.NotAllocated,
-      workBreakdown5: AllocationStatus.NotAllocated,
-      workBreakdown6: AllocationStatus.NotAllocated,
-    } as CostAllocationSource));
+    const costAllocationsSource = this.mapToCostAllocationSources(this.costAllocations());
 
     this.gridOptions = this.gridConfig.getGridOptions(costAllocationsSource);
     this.gridOptions.showSelectedItemsCount = true;
     this.gridOptions.showFiltersCount = true;
+    this.gridOptions.showContextMenu = true;
+    this.gridOptions.showSortMenuItems = true;
     this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
-      const selectedCount = e.selectedRowKeys?.length || 0;
-      this.selectionChanged.emit(selectedCount);
+
+      // Emit the full selected CostAllocation objects
+      const selectedIds = e.selectedRowKeys || [];
+      const selectedAllocations = this.costAllocations().filter(allocation =>
+        selectedIds.includes(allocation.id)
+      );
+      this.selectedItemsChanged.emit(selectedAllocations);
+    };
+    this.gridOptions.onOptionChanged = (e: any) => {
+      // Matches changes to column filter properties so selection is cleared when a filter is applied
+      const filterChangePattern = /columns\[\d+\]\.(filterValue|filterValues|selectedFilterOperation)/;
+      if (filterChangePattern.test(e.fullName)) {
+        e.component.clearSelection();
+        if (!this.isApplyingNavigationFilter && history.state?.filterByCostCategory) {
+          const { filterByCostCategory: _, selectedCostItemIds: __, ...remainingState } = history.state;
+          history.replaceState(remainingState, '');
+        }
+      }
     };
     this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
@@ -144,8 +173,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     const selectedCostItemIds = navigationState?.['selectedCostItemIds'] as string[] | undefined;
 
     if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {
+      this.isApplyingNavigationFilter = true;
       setTimeout(() => {
         this.mepGrid.dxGrid.instance.columnOption('costGroupName', 'filterValue', filterByCostCategory);
+        this.isApplyingNavigationFilter = false;
 
         if (selectedCostItemIds?.length) {
           this.autoSelectCostItems(filterByCostCategory, selectedCostItemIds);
@@ -155,7 +186,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
   }
-  
+
   refreshGridDimensions(): void {
     this.mepGrid?.dxGrid?.instance?.updateDimensions();
   }
@@ -217,6 +248,55 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     } else {
       gridInstance.selectRows([clickedRowKey], true);
     }
+  }
+
+  /**
+   * Maps CostAllocation domain objects to CostAllocationSource grid view models,
+   * computing the allocation status for each WBS category from the actual percentages.
+   */
+  private mapToCostAllocationSources(
+    allocations: CostAllocation[],
+    trees = this.hcuiEstimatesApi.estimateWbsTreeList(),
+  ): CostAllocationSource[] {
+    const treeFieldMap = (trees || []).map(tree => ({
+      id: tree.id,
+      fieldName: this.getWbsDataFieldName(tree.name),
+    }));
+
+    return allocations.map(allocation => {
+      const source: Record<string, any> = {
+        id: allocation.id,
+        description: allocation.description,
+        costGroupName: allocation.costGroupName,
+        cost: allocation.cost,
+      };
+
+      const percentageByCategory = new Map<string, number>();
+      (allocation.wbsCostAllocations || []).forEach(wbs => {
+        const current = percentageByCategory.get(wbs.categoryId) || 0;
+        percentageByCategory.set(wbs.categoryId, current + (wbs.allocatedPercentage || 0));
+      });
+
+      // Derive allocation status per WBS tree
+      treeFieldMap.forEach(({ id, fieldName }) => {
+        const totalPercentage = percentageByCategory.get(id) || 0;
+        source[fieldName] = this.getAllocationStatusFromPercentage(totalPercentage);
+      });
+
+      return source as CostAllocationSource;
+    });
+  }
+
+  private getWbsDataFieldName(treeName: string): string {
+    return treeName === 'Work Breakdown'
+      ? 'workBreakdown1'
+      : treeName.charAt(0).toLowerCase() + treeName.slice(1);
+  }
+
+  private getAllocationStatusFromPercentage(percentage: number): AllocationStatus {
+    if (Math.abs(percentage - 100) <= this.floatingPointTolerance) return AllocationStatus.Allocated;
+    if (percentage > this.floatingPointTolerance && percentage < 100 - this.floatingPointTolerance) return AllocationStatus.PartlyAllocated;
+    return AllocationStatus.NotAllocated;
   }
 
   ngOnDestroy(): void {

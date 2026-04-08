@@ -96,20 +96,22 @@ apps/fabui-design/
 
 FAB UI is fully responsive and supports three device categories:
 
-| Device | Width Range | Behavior |
-|--------|-------------|----------|
-| 📱 **Mobile** | 0px - 768px | Slide-in navigation overlay |
-| 📱 **Tablet** | 769px - 1200px | Icon-only nav (expandable to full) |
-| 💻 **Desktop** | 1201px+ | Full-width navigation sidebar |
+| Device         | Width Range    | Behavior                           |
+| -------------- | -------------- | ---------------------------------- |
+| 📱 **Mobile**  | 0px - 768px    | Slide-in navigation overlay        |
+| 📱 **Tablet**  | 769px - 1200px | Icon-only nav (expandable to full) |
+| 💻 **Desktop** | 1201px+        | Full-width navigation sidebar      |
 
 ### Key Responsive Features
 
 - **Adaptive Side Navigation**
+
   - Mobile: Slide-in overlay (250px) with dark backdrop
   - Tablet: Icon-only (60px) by default, expandable to 250px
   - Desktop: Full sidebar (250px) with icons and labels
 
 - **Responsive Page Headers**
+
   - Desktop: Full buttons with icon + text
   - Mobile: Icon-only buttons to save space
   - Subtitles scale down but remain visible
@@ -122,6 +124,7 @@ FAB UI is fully responsive and supports three device categories:
 ### Documentation
 
 📚 **Comprehensive Guides:**
+
 - **[Responsive Design Guide](./docs/responsive-design-guide.md)** - Complete responsive documentation
 - **[Quick Reference](./docs/responsive-quick-reference.md)** - At-a-glance patterns and breakpoints
 - **[Mobile Page Headers](./docs/mobile-responsive-page-headers.md)** - Standardized header patterns
@@ -147,6 +150,7 @@ FAB UI is fully responsive and supports three device categories:
 FAB UI Design uses **Modusy** - a custom Angular component library (`@hcworkspace/fabui-design/ui-components`) that provides pure Angular replacements for Modus 2.0 Web Components. Modusy offers the same API as Modus WC but with better Angular integration:
 
 **Key Advantages:**
+
 - ✅ Native `formControlName` support (no bridge pattern needed)
 - ✅ Pure Angular components (no Web Components overhead)
 - ✅ Full TypeScript IntelliSense
@@ -157,6 +161,7 @@ FAB UI Design uses **Modusy** - a custom Angular component library (`@hcworkspac
 Accordion, Alert, Badge, Button, Checkbox, Chip, Collapse, Date, Icon, Loader, Modal, NumberInput, Progress, Radio, Select, Skeleton, Switch, Tabs, TextInput, Textarea, Tooltip
 
 **Usage:**
+
 ```typescript
 import { ModusWcButton, ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
 ```
@@ -166,18 +171,20 @@ import { ModusWcButton, ModusWcTextInput } from '@hcworkspace/fabui-design/ui-co
 ### Key Patterns
 
 **Standalone Components:**
+
 ```typescript
 @Component({
   selector: 'fabui-layout',
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './fabui-layout.component.html',
-  styleUrls: ['./fabui-layout.component.scss']
+  styleUrls: ['./fabui-layout.component.scss'],
 })
-export class FabuiLayoutComponent { }
+export class FabuiLayoutComponent {}
 ```
 
 **Signal-Based State:**
+
 ```typescript
 // Modern Angular signals for local state
 sideNavExpanded = signal(true);
@@ -185,6 +192,7 @@ userName = signal('');
 ```
 
 **NgRx Facades:**
+
 ```typescript
 // Encapsulated state management
 constructor(
@@ -194,6 +202,7 @@ constructor(
 ```
 
 **Responsive Detection:**
+
 ```typescript
 @HostListener('window:resize')
 onResize(): void {
@@ -228,17 +237,19 @@ npx nx g @nx/angular:service my-service --project=fabui
 ### Adding Responsive Styles
 
 1. **Import shared styles:**
+
    ```scss
    @import 'trimbleThemes/theme.scss';
    ```
 
 2. **Use standard breakpoints:**
+
    ```scss
    // Mobile
    @media (max-width: 768px) {
      // Mobile-specific styles
    }
-   
+
    // Tablet
    @media (min-width: 769px) and (max-width: 1200px) {
      // Tablet-specific styles
@@ -256,6 +267,7 @@ npx nx g @nx/angular:service my-service --project=fabui
 - **Test Files:** Co-located with components (`.spec.ts`)
 
 **Run tests before committing:**
+
 ```bash
 npx nx test fabui
 npx nx lint fabui
@@ -271,13 +283,13 @@ npx nx lint fabui
 // src/environments/environment.ts (development)
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3000/api'
+  apiUrl: 'http://localhost:3000/api',
 };
 
 // src/environments/environment.prod.ts (production)
 export const environment = {
   production: true,
-  apiUrl: 'https://api.example.com'
+  apiUrl: 'https://api.example.com',
 };
 ```
 
@@ -329,10 +341,11 @@ this.translocoService.translate('projects.title');
 FAB UI uses the facade pattern to simplify NgRx interactions:
 
 **Navigation Facade:**
+
 ```typescript
 export class NavigationFacade {
   isSidebarExpanded$ = this.store.select(selectIsSidebarExpanded);
-  
+
   setIsSidebarExpanded(expanded: boolean): void {
     this.store.dispatch(NavigationActions.setSidebarExpanded({ expanded }));
   }
@@ -340,6 +353,7 @@ export class NavigationFacade {
 ```
 
 **Usage in Components:**
+
 ```typescript
 constructor(private navigationFacade: NavigationFacade) {
   this.navigationFacade.isSidebarExpanded$
@@ -364,8 +378,8 @@ import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
 @Component({
   imports: [ModusWcButton],
   template: `
-    <modus-wc-button 
-      color="primary" 
+    <modus-wc-button
+      color="primary"
       size="md"
       variant="fill"
       (buttonClick)="handleClick()">
@@ -377,12 +391,13 @@ import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
 ```
 
 **Reactive Forms Integration:**
+
 ```typescript
 import { ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
 
 // Direct formControlName support - no bridge pattern needed
 <form [formGroup]="form">
-  <modus-wc-text-input 
+  <modus-wc-text-input
     formControlName="email"
     label="Email"
     [required]="true">
@@ -437,16 +452,19 @@ npx webpack-bundle-analyzer dist/apps/fabui-design/stats.json
 ### Common Issues
 
 **Issue: Side navigation not responsive**
+
 - Check browser window width
 - Verify `checkScreenSize()` is called on init
 - Test at exact breakpoints (768px, 1200px)
 
 **Issue: Styles not loading**
+
 - Ensure SCSS imports are correct
 - Check for CSS specificity conflicts
 - Verify Modus theme is imported
 
 **Issue: Tests failing**
+
 - Run `npm ci --legacy-peer-deps` to reinstall dependencies
 - Check for missing test mocks
 - Verify test configuration in `jest.config.ts`
@@ -468,16 +486,19 @@ node --inspect-brk ./node_modules/.bin/jest --runInBand
 ### Workflow
 
 1. **Create feature branch** from `main`
+
    ```bash
    git checkout -b feature/my-feature
    ```
 
 2. **Make changes** following code standards
+
    - Write tests for new features
    - Follow responsive design patterns
    - Update documentation as needed
 
 3. **Test thoroughly**
+
    ```bash
    npx nx test fabui
    npx nx lint fabui
@@ -485,6 +506,7 @@ node --inspect-brk ./node_modules/.bin/jest --runInBand
    ```
 
 4. **Commit with conventional commits**
+
    ```bash
    git commit -m "feat(fabui): add new feature"
    git commit -m "fix(fabui): resolve navigation issue"
@@ -565,4 +587,3 @@ Copyright © 2025 Trimble Inc. All rights reserved.
 **Maintained By:** FAB UI Development Team  
 **Last Updated:** November 13, 2025  
 **Version:** 1.0.0
-

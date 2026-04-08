@@ -5,7 +5,10 @@ import { map, take } from 'rxjs/operators';
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import {
+  SEEDED_WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { ColumnFactory } from './columns/column.factory';
 import { featureScopeName } from '../transloco.scope';
 import { DesignationColumnsFactory } from './columns/designation-columns/designation-columns.factory';
@@ -67,6 +70,38 @@ export class WorkbenchAssembliesSearchConfigFactory {
           searchAdapter: this.factory.createDesignationsAdapter('orderKey'),
           providerName,
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          components: {
+            resultsComponent: {
+              componentConfig: {
+                gridOptions: createGridOptions({ columns }),
+                detailsOptions: createGridOptions({ columns: detailsColumns }),
+                beginYourSearchTextTitle,
+                beginYourSearchTextMessage,
+              },
+            },
+          },
+        } as ContentSearchProviderConfig;
+
+        return config;
+      }),
+      take(1)
+    );
+    return config$;
+  }
+
+    getSpecializedAssembliesSearchConfig(): Observable<ContentSearchProviderConfig> {
+    const config$ = forkJoin([
+      this.translocoService.selectTranslate('specializedAssemblyProviderName', {}, this.translationScope).pipe(take(1)),
+      this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
+      this.translocoService.selectTranslate('specializedAssemblySearchTextMessage', {}, this.translationScope).pipe(take(1)),
+      this.columnFactory.getColumns(),
+      this.columnsDetailsFactory.getAssemblyColumns()
+    ]).pipe(
+      map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns, detailsColumns]) => {
+        const config = {
+          searchAdapter: this.factory.createSpecializedAssemblyAdapter('orderKey'),
+          providerName,
+          providerKey: SEEDED_WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           components: {
             resultsComponent: {
               componentConfig: {

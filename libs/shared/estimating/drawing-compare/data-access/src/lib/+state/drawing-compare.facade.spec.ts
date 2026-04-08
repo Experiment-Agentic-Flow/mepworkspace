@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { DrawingCompareFacade } from './drawing-compare.facade';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingCompareFacade', () => {
   beforeEach(() => {
@@ -181,6 +181,222 @@ describe('DrawingCompareFacade', () => {
       subject.manualAlignStep2();
 
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignStep2());
+    });
+  });
+
+  describe('startManualAlignment', () => {
+    it('should dispatch drawing compare start manual align action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.startManualAlignment();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.startManualAlignment());
+    });
+  });
+
+   describe('cancelManualAlignment', () => {
+    it('should dispatch drawing compare cancel manual align action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.cancelManualAlignment();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.cancelManualAlignment());
+    });
+  });
+
+  describe('activeContext$', () => {
+    it('should provide the active context', () => {
+      const store = TestBed.inject(MockStore);
+      const mockContext = { id: 'ctx1' } as any;
+      store.overrideSelector(DrawingCompareSelectors.getActiveContext, mockContext);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let result: any;
+      subject.activeContext$.subscribe((value) => (result = value));
+
+      expect(result).toEqual(mockContext);
+    });
+  });
+
+  describe('activeContext', () => {
+    it('should provide the active context as signal', () => {
+      const store = TestBed.inject(MockStore);
+      const mockContext = { id: 'ctx1' } as any;
+      store.overrideSelector(DrawingCompareSelectors.getActiveContext, mockContext);
+      store.refreshState();
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      expect(subject.activeContext()).toEqual(mockContext);
+    });
+  });
+
+  describe('drawingCompareMode', () => {
+    it('should provide the drawing compare mode as signal', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getDrawingCompareMode, true);
+      store.refreshState();
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      expect(subject.drawingCompareMode()).toEqual(true);
+    });
+  });
+
+  describe('drawingCompareConfig', () => {
+    it('should provide the drawing compare config as signal', () => {
+      const store = TestBed.inject(MockStore);
+      const mockConfig = { originalDrawing: { id: 'd1' } } as any;
+      store.overrideSelector(DrawingCompareSelectors.getDrawingCompareConfig, mockConfig);
+      store.refreshState();
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      expect(subject.drawingCompareConfig()).toEqual(mockConfig);
+    });
+  });
+
+  describe('realignDrawingOverlay', () => {
+    it('should provide the realign drawing overlay as signal', () => {
+      const store = TestBed.inject(MockStore);
+      const mockOverlay = { id: 'overlay1' } as DrawingOverlay;
+      store.overrideSelector(DrawingCompareSelectors.getRealignDrawingOverlay, mockOverlay);
+      store.refreshState();
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      expect(subject.realignDrawingOverlay()).toEqual(mockOverlay);
+    });
+  });
+
+  describe('manualAlignmentInProgress$', () => {
+    it('should provide the manual alignment in progress state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getManualAlignmentInProgress, true);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let result: boolean;
+      subject.manualAlignmentInProgress$.subscribe((value) => (result = value));
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('drawingCompareMatrix$', () => {
+    it('should provide the drawing compare matrix', () => {
+      const store = TestBed.inject(MockStore);
+      const mockMatrix = [1, 0, 0, 0, 1, 0] as any;
+      store.overrideSelector(DrawingCompareSelectors.getDrawingCompareMatrix, mockMatrix);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let result: any;
+      subject.drawingCompareMatrix$.subscribe((value) => (result = value));
+
+      expect(result).toEqual(mockMatrix);
+    });
+  });
+
+  describe('isAutoAlignComplete$', () => {
+    it('should provide the auto align complete state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getIsAutoAlignComplete, true);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let result: boolean;
+      subject.isAutoAlignComplete$.subscribe((value) => (result = value));
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('isDrawingAlignError$', () => {
+    it('should provide the drawing align error state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getIsDrawingAlignError, true);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let result: boolean;
+      subject.isDrawingAlignError$.subscribe((value) => (result = value));
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('completeManualAlignment', () => {
+    it('should dispatch manualAlignComplete action with the matrix', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const matrix: TransformMatrix = [1, 0, 0, 0, 1, 0] as unknown as TransformMatrix;
+
+      subject.completeManualAlignment(matrix);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignComplete({ matrix }));
+    });
+  });
+
+  describe('manuallyAlignDrawings', () => {
+    it('should dispatch manuallyAlignDrawings action with drawing points', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const drawingPoints = [{ key: 'x1', value: 10 }, { key: 'y1', value: 20 }];
+
+      subject.manuallyAlignDrawings(drawingPoints);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manuallyAlignDrawings({ drawingPoints }));
+    });
+  });
+
+  describe('automaticallyAlignDrawings', () => {
+    it('should dispatch automaticallyAlignDrawings action with all params', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.automaticallyAlignDrawings('http://img1.png', 'http://img2.png', 500, 0.8, 'matrix-string', 90);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        DrawingCompareActions.automaticallyAlignDrawings({
+          image1Url: 'http://img1.png',
+          image2Url: 'http://img2.png',
+          features: 500,
+          percent: 0.8,
+          baseMatrix: 'matrix-string',
+          rotation: 90,
+        })
+      );
+    });
+
+    it('should use null and 0 as defaults for baseMatrix and rotation', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.automaticallyAlignDrawings('http://img1.png', 'http://img2.png', 500, 0.8);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        DrawingCompareActions.automaticallyAlignDrawings({
+          image1Url: 'http://img1.png',
+          image2Url: 'http://img2.png',
+          features: 500,
+          percent: 0.8,
+          baseMatrix: null,
+          rotation: 0,
+        })
+      );
+    });
+  });
+
+  describe('resetDrawingCompareMatrix', () => {
+    it('should dispatch resetDrawingCompareMatrix action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.resetDrawingCompareMatrix();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.resetDrawingCompareMatrix());
     });
   });
 });

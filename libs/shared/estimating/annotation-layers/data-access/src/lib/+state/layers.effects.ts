@@ -8,6 +8,8 @@ import {
   LayerTemplateTreeToUpdate,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@jsverse/transloco';
@@ -15,14 +17,12 @@ import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import { Action } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { NodeResponse } from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersFacade } from './layers.facade';
-import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class LayersEffects implements OnInitEffects {
@@ -110,6 +110,10 @@ export class LayersEffects implements OnInitEffects {
             });
           }),
           catchError((error) => {
+            if (error.errorCode === 'DELETED') {
+              return of(LayersActions.restoreLayerTree({ forestId: action.forestId, treeId: action.treeId }));
+            }
+
             if (error.response?.status === 404) {
               return of(
                 LayersActions.createLayerTree({
@@ -134,7 +138,7 @@ export class LayersEffects implements OnInitEffects {
         const treeToCreate: LayerTreeToCreate = {
           forestId: action.forestId,
           id: action.treeId,
-          treeName: `${this.LAYERS_TREE_KEY}_${action.treeId}`,
+          treeName: action.treeId,
           accountPolicyClaim: action.customerId,
         };
 
@@ -145,9 +149,31 @@ export class LayersEffects implements OnInitEffects {
                 treeDetail: result.data,
               });
             }
-            return LayersActions.createLayerTreeFailure({ error: result.response.statusText });
+            return LayersActions.createLayerTreeFailure({
+              error: result.response.statusText,
+            });
           }),
           catchError((error) => of(LayersActions.createLayerTreeFailure({ error })))
+        );
+      })
+    )
+  );
+
+  restoreLayerTree$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.restoreLayerTree),
+      switchMap((action) => {
+        return this.organizerService.restoreTree(action.forestId, action.treeId).pipe(
+          map((tree) => {
+            if (tree) {
+              return LayersActions.restoreLayerTreeSuccess({
+                treeDetail: tree,
+              });
+            }
+
+            return LayersActions.restoreLayerTreeFailure({ error: 'Tree not found' });
+          }),
+          catchError((error) => of(LayersActions.restoreLayerTreeFailure({ error })))
         );
       })
     )
@@ -255,6 +281,11 @@ export class LayersEffects implements OnInitEffects {
               },
             };
           });
+
+        if (updatedNodes.length === 0) {
+          return of(LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: [] }));
+        }
+
         return this.organizerService.bulkUpdateNodes(updatedNodes, forestId, treeId).pipe(
           retryRequestWithIncrementalDelay(3, 300),
           map((result) => {
@@ -278,7 +309,8 @@ export class LayersEffects implements OnInitEffects {
   bulkUpdateLayerNodesStylesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.bulkUpdateLayerNodesStylesSuccess),
-      map((_) => LayersActions.loadLayerNodes())
+      filter((action) => action.layerNodes.length > 0),
+      map(() => LayersActions.loadLayerNodes())
     )
   );
 
@@ -296,7 +328,7 @@ export class LayersEffects implements OnInitEffects {
       ofType(LayersActions.loadLayerNodes),
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([_, forestId, treeId]) => {
-        return this.organizerService.listNodes(forestId, treeId, true).pipe(
+        return this.organizerService.listNodes(forestId, treeId, false).pipe(
           retryRequestWithIncrementalDelay(3, 100),
           map((result) => {
             if (result.response.ok) {

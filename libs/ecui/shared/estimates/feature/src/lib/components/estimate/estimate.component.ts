@@ -66,6 +66,7 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
+  ErrorMessageUtils,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -391,21 +392,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly fieldNameForJobUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit");
 
   toolbarItems: ToolbarItem[] = [
-    new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
-    new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
-    new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
-    new ToolbarItem('addNew', 'add', SpreadsheetRowCellCommandNames.AddNew),
-    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
-    new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
-    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
-    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
+    ToolbarItem.createSeparator('separator-1'),
+
+    new ToolbarItem('refresh', 'refresh.svg', SpreadsheetRowCellCommandNames.Refresh, true),
+    new ToolbarItem('undo', 'undo.svg', SpreadsheetRowCellCommandNames.Undo, true),
+    new ToolbarItem('redo', 'redo.svg', SpreadsheetRowCellCommandNames.Redo, true),
+
+    ToolbarItem.createSeparator('separator-2'),
+
+    new ToolbarItem('addNew', 'addRow.svg', SpreadsheetRowCellCommandNames.AddNew, true),
+    new ToolbarItem('cut', 'cut.svg', SpreadsheetRowCellCommandNames.ClipboardCut, true),
+    new ToolbarItem('copy', 'copy.svg', SpreadsheetRowCellCommandNames.ClipboardCopy, true),
+    new ToolbarItem('paste', 'paste.svg', SpreadsheetRowCellCommandNames.ClipboardPaste, true),
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
-    new ToolbarItem('combineLikeItems', 'items_equal.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
+
+    ToolbarItem.createSeparator('separator-3'),
+
+    new ToolbarItem('combineLikeItems', 'combine_items.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true).withPressedIcon('combine_items_blue.svg'),
+    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'updateLinked.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
-    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'update-from-linked-measurements.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
-    new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
-    new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
-    
+
+    ToolbarItem.createSeparator('separator-4'),
+
+    new ToolbarItem('delete', 'delete.svg', SpreadsheetRowCellCommandNames.Delete, true),
   ];
 
   // Helpers
@@ -512,10 +521,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
-
-          if (this.estimate) {
-            this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
-          }
         }
       });
     });
@@ -568,7 +573,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
 
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update) {
+      if (update && this.estimate) {
         const patchName = update.patch.getReplacePatchItemByFieldName(WbsHierarchy.nameof("name"));
         if (patchName)
           this.wbsTypeOrHierarchyNameChanged(update.wbsHierarchy.id, patchName.value);
@@ -579,21 +584,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
-      if (wbsHierarchy) {
+      if (wbsHierarchy && this.estimate) {
         this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
       }
     });
 
     this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleteId => {
-      if (deleteId) {
+      if (deleteId && this.estimate) {
         this.wbsHierarchyDeleted(deleteId);
         this.setupWbsTypesForWbsItemGrid();
       }
     });
 
     this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update) {
+      if (update && this.estimate) {
         const patchName = update.patch.getReplacePatchItemByFieldName(WbsType.nameof("name"));
         if (patchName)
           this.wbsTypeOrHierarchyNameChanged(update.wbsType.id, patchName.value);
@@ -601,16 +606,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update) {
+      if (update && this.estimate) {
         this.estimateWbsItemsChange.updateWbsItemInEstimate(this.estimate, update.wbsItem);
-        this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
 
         this.refreshOnWbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
       }
     });
 
     this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
-      if (deleted) {
+      if (deleted && this.estimate) {
         if ( ! this.estimateWbsItemsChange.deleteWbsItemFromEstimate(this.estimate, deleted.wbsItemId)) {
           this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
         }
@@ -620,12 +624,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsItemCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(createdWbsItem => {
-      if (createdWbsItem) {
+      if (createdWbsItem && this.estimate) {
         this.estimateWbsItemsChange.addWbsItemToEstimate(this.estimate, createdWbsItem);
         this.refreshOnWbsItemAddedUpdatedDeleted(createdWbsItem.wbsType.id, createdWbsItem.id, ChangeType.Add);
       }
     });    
 
+    this.wbsLoadSave.wbsItemsCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+      if (result && this.estimate) {
+        const translocoParams = { count: result.wbsItems?.length };        
+        this.showServiceFailureSnackBar(this.translation, "creatingWbsItems", translocoParams, result.error);
+        this.wbsLoadSave.clearCreateWbsItemsFailed();      
+      }
+    });    
+
+    this.wbsLoadSave.wbsHierarchiesCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+      if (result && this.estimate) {
+        const translocoParams = { count: result.wbsHierarchies?.length };
+        this.showServiceFailureSnackBar(this.translation, "creatingWbsHierarchies", translocoParams, result.error);
+        this.wbsLoadSave.clearCreateWbsHierarchiesFailed();        
+      }
+    });    
     
     /* Commented out to avoid adding more code. Since changeTimerId will get change notifications from time to time, this and that will result in
        duplicate rows in change UI, which requires extra code to create TrackableChange w/ id before sending to backend
@@ -692,6 +711,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.clipboard,
       this.undoRedoStack,
       this.unitRepository,
+      this.transition,
+      this.wbsLoadSave,      
       this.snackbarService,
       this.translation,
       this.modalAdapters,
@@ -751,6 +772,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     ).subscribe((estimateItemIds: string[]) => {
       this.executeLoadHistoryFromService(estimateItemIds);
     });
+  }
+
+  showServiceFailureSnackBar(translation: TranslocoService, translocoKey: string, translocoParams: object, httpErrorResponse: HttpErrorResponse) {
+    let message = translation.translate("errorMessageForServiceFailures." + translocoKey, translocoParams);
+    if (httpErrorResponse?.status > 0) {
+      const httpErrorText = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(translation, httpErrorResponse);
+      if (httpErrorText) {
+        message += " : " + httpErrorText;
+      }
+    }
+
+    this.showSnackbar(message, SnackbarEntryMessageType.Error);    
   }
 
   wbsTypeOrHierarchyNameChanged(wbsTypeOrHierarchyId: string, newWbsName: string) {
@@ -1513,7 +1546,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
   ) {
-
     // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
 
@@ -1680,55 +1712,54 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   createPanelToolbarItems(): PanelToolbarItem[] {
-    const items: PanelToolbarItem[] = [];
-    let item = new PanelToolbarItem();
-    item.name = PtbItemNames.estimateInfo;
-    item.caption = "Estimate Info";
-    item.icon = "info";
-    items.push(item);
+    const separator = new PanelToolbarItem();
+    separator.name = "main-separator";
+    separator.isSeparator.set(true);
 
-    // Hide it later
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.estimateWbs;
-    item.caption = "Estimate WBS";
-    item.icon = "wbs_type";
-    items.push(item);
+    const estimateInfo = new PanelToolbarItem();
+    estimateInfo.name = PtbItemNames.estimateInfo;
+    estimateInfo.caption = "Estimate Info";
+    estimateInfo.icon = "info.svg";
+    estimateInfo.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.groupSort;
-    item.caption = "Group / Sort";
-    item.icon = "grouping.svg";
-    item.isSvgIcon = true;
-    items.push(item);
+    const estimateWbs = new PanelToolbarItem();
+    estimateWbs.name = PtbItemNames.estimateWbs;
+    estimateWbs.caption = "Estimate WBS";
+    estimateWbs.icon = "wbs_type.svg";
+    estimateWbs.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.filter;
-    item.caption = "Filter";
-    item.icon = "filter";
-    items.push(item);
+    const groupSort = new PanelToolbarItem();
+    groupSort.name = PtbItemNames.groupSort;
+    groupSort.caption = "Group / Sort";
+    groupSort.icon = "grouping.svg";
+    groupSort.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.takeoffCalculator;
-    item.caption = "Takeoff Calculator";
+    const filter = new PanelToolbarItem();
+    filter.name = PtbItemNames.filter;
+    filter.caption = "Filter";
+    filter.icon = "filter.svg";
+    filter.isSvgIcon = true;
+
     // TODO: The template is a bit clunky to display .svg icons, so fix it
-    item.icon = "takeoff-calculator.svg";
-    item.isSvgIcon = true;
-    items.push(item);
+    const takeoffCalculator = new PanelToolbarItem();
+    takeoffCalculator.name = PtbItemNames.takeoffCalculator;
+    takeoffCalculator.caption = "Takeoff Calculator";
+    takeoffCalculator.icon = "takeoff-calculator.svg";
+    takeoffCalculator.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.changeHistory;
-    item.caption = "History of Changes";
-    item.icon = "activity";
-    items.push(item);
+    const changeHistory = new PanelToolbarItem();
+    changeHistory.name = PtbItemNames.changeHistory;
+    changeHistory.caption = "History of Changes";
+    changeHistory.icon = "history.svg";
+    changeHistory.isSvgIcon = true;
 
-    item = new PanelToolbarItem();
-    item.name = PtbItemNames.alternate;
-    item.caption = "Alternate";
-    item.icon = "alternate.svg";
-    item.isSvgIcon = true;
-    items.push(item);
+    const alternate = new PanelToolbarItem();
+    alternate.name = PtbItemNames.alternate;
+    alternate.caption = "Alternate";
+    alternate.icon = "alternate.svg";
+    alternate.isSvgIcon = true;
 
-    return items;
+    return [separator, estimateInfo, estimateWbs, groupSort, filter, takeoffCalculator, changeHistory, alternate];
   }
 
   get panelToolbarItemGroupSort(): PanelToolbarItem {
@@ -3216,7 +3247,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         obj.isReadOnly = !item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
       } else if (
         EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) ||
-        EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))
+        EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("nameFromCode"))
       ) {
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
@@ -3683,7 +3714,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
       const isCostCodeByNameField = EstimateItem.isCostItemFieldName(
         columnInfo.fieldName,
-        FieldPath.nameof<CostItem>("labEqCrewName")
+        FieldPath.nameof<CostItem>("nameFromCode")
       );
 
       if (!(isCostCodeField || isCostCodeByNameField)) {
