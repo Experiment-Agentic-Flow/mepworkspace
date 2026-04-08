@@ -67,6 +67,7 @@ describe('DrawingCompareManager', () => {
       getZoom: jest.fn(() => 2),
       getWidth: jest.fn(() => 1000),
       getHeight: jest.fn(() => 800),
+      requestRenderAll: jest.fn(),
     } as any;
 
     ActiveCanvas.canvas = {
@@ -200,6 +201,20 @@ describe('DrawingCompareManager', () => {
     expect(overlayImage.dispose).toHaveBeenCalled();
     expect((ActiveCanvas.backgroundCanvas as any).overlayImage).toBeNull();
     expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(activeImage);
+    expect((ActiveCanvas.backgroundCanvas as any).requestRenderAll).toHaveBeenCalled();
+    expect((ActiveCanvas.canvas as any).requestRenderAll).toHaveBeenCalled();
+  });
+
+  it('should remove overlay image without throwing when only background canvas is initialized', () => {
+    const activeImage = {};
+    const overlayImage = { dispose: jest.fn() };
+    (ActiveCanvas.backgroundCanvas as any).overlayImage = overlayImage;
+    (ActiveCanvas.backgroundCanvas as any).backgroundImage = activeImage;
+    (ActiveCanvas as any).canvas = undefined;
+    (ActiveCanvas as any).foregroundCanvas = undefined;
+
+    expect(() => manager.removeOverlayImage()).not.toThrow();
+    expect((ActiveCanvas.backgroundCanvas as any).requestRenderAll).toHaveBeenCalled();
   });
 
   it('should set background image color when background image exists', () => {

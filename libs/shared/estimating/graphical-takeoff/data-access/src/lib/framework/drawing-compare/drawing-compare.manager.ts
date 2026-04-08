@@ -96,6 +96,10 @@ export class DrawingCompareManager {
     if (activeImage) {
       ActiveCanvas.removeImageColorFilters(activeImage);
     }
+
+    ActiveCanvas.backgroundCanvas?.requestRenderAll();
+    ActiveCanvas.canvas?.requestRenderAll();
+    ActiveCanvas.foregroundCanvas?.requestRenderAll();
   }
 
   setBackgroundImageColor(color: string): void {
