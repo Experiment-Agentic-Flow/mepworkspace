@@ -9,8 +9,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BidBreakdownDefinitionsGridColumnDefinition } from './configuration/bid-breakdown-definitions-grid-column-definition';
 import { BidBreakdownDefinitionsGridConfig } from './configuration/bid-breakdown-definitions-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
+import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths';
 
-const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
 @Component({
   selector: 'mep-bid-breakdown-definitions-grid',
   templateUrl: './bid-breakdown-definitions-grid.component.html',
@@ -54,7 +54,7 @@ export class BidBreakdownDefinitionsGridComponent {
           ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding')
           : definition.roundTotal,
       autoAllocationMethod: this.translocoService.translate(
-        `bidBreakdownFeature.bidBreakdownDefinitionsGrid.${definition.autoAllocationMethod}`
+        `bidBreakdownFeature.bidBreakdownDefinitionsGrid.${definition.autoAllocationMethod.charAt(0).toLowerCase() + definition.autoAllocationMethod.slice(1)}`
       ),
       unallocatedCost: 0,
     };
@@ -63,6 +63,6 @@ export class BidBreakdownDefinitionsGridComponent {
   private readonly onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinitionView>) => {
     const selectedBidBreakdownDefinition = this.data().find((definition) => definition.id === e.data.id);
     this.bidBreakdownFacade.selectBidBreakdownDefinition(selectedBidBreakdownDefinition);
-    this.router.navigate([`/${BID_BREAKDOWN_VIEW_PATH}`]);
+    this.router.navigate([`/${BID_BREAKDOWN_ROUTE_PATHS.VIEW}`]);
   };
 }

@@ -5,4 +5,10 @@
 @import 'trimbleThemes/core/buttons.scss';
 @import 'trimbleThemes/core/inputs.scss';
 
+@import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
+
 @import './styles/theme.scss';
+
+button:focus {
+  outline: none !important;
+}

@@ -11,9 +11,7 @@ export class SpreadsheetClipboard {
   public columnEntries: SpreadsheetClipboardColumn[];
   private _clipboardRawTextEntry: string = "";
   public viewRecParent: ViewRecParent;
-  // On Assembly cut, the corresponding rows will be removed from viewstate. Need a backup list while pasting.
-  // The tpye previously was EstimateItem[]. It was changed to remove the dependency to the estimates feature.
-  public estimateItems: any[];
+  public typeIdOfData: string; 
   public changing = false;
   public clipboardAsText: string;
   public isRowCut = false; // this records whether the data on the clipboard was cut rather than copied.  This can be used for dealing with guids on paste
@@ -43,13 +41,13 @@ export class SpreadsheetClipboard {
   }
 
   set clipboardRawTextEntry(value: string) {
-
     this.clear();
     this._clipboardRawTextEntry = value;
   }
 
   public clear() {
     this.isRowCut = false;
+    this.typeIdOfData = '';
     this.clipboardAsText = "";
     this.rowEntries = undefined;
     this.cellEntries = undefined;
@@ -70,8 +68,9 @@ export class SpreadsheetClipboard {
   }
 
   // TODO: switch to a start/end pattern for clipboard mods
-  public startClipboardChange() {
+  public startClipboardChange(typeId = '') {
     this.clear();
+    this.typeIdOfData = typeId;
     this.changing = true;
   }
 
@@ -188,7 +187,7 @@ export class SpreadsheetClipboard {
     return !(this.containsRowData || this.containsCellData || this.containsColumnData || this.containsRawText);
   }
 
-  static createRowDataEntry(rowIndex: number, dataItem: object, textValue: string): SpreadsheetClipboardRow {
+  static createRowDataEntry(rowIndex: number, dataItem: {id : string }, textValue: string): SpreadsheetClipboardRow {
     const entry = new SpreadsheetClipboardRow();
 
     entry.entity = dataItem;
@@ -304,7 +303,7 @@ export class SpreadsheetClipboardCell {
 
 export class SpreadsheetClipboardRow {
   rowIndex: number;
-  entity: object;
+  entity: { id: string};
   textValue: string;// the row renedered as text
 }
 

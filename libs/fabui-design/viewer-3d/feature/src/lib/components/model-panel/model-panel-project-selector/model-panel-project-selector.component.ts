@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 
@@ -9,6 +10,7 @@ import { Project } from '@hcworkspace/shared/platform/projects/model';
   imports: [CommonModule, ModusWcSelectComponent],
   templateUrl: './model-panel-project-selector.component.html',
   styleUrl: './model-panel-project-selector.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModelPanelProjectSelectorComponent {
   // Inputs
@@ -34,11 +36,8 @@ export class ModelPanelProjectSelectorComponent {
     return selected?.id || '';
   });
 
-  onProjectChange(event: any): void {
-    // Extract value from inputChange event
-    // The Modus component emits: { target: { value: string } }
-    const projectId =
-      event.target?.value ?? event.detail?.value ?? event.detail?.target?.value ?? event.detail ?? event;
+  onProjectChange(event: CustomEvent<string> | Event): void {
+    const projectId = extractModusValue(event);
 
     if (!projectId) return;
 

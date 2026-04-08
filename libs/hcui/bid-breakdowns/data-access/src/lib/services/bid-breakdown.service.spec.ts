@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BidBreakdownService } from './bid-breakdown.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
@@ -17,7 +17,9 @@ describe('BidBreakdownService', () => {
     estimatesApi.selectedEstimateId = signal('estimate1');
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [
+        HttpClientTestingModule,
+      ],
       providers: [
         BidBreakdownService,
         { provide: EstimatesApi, useValue: estimatesApi },
@@ -33,8 +35,7 @@ describe('BidBreakdownService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getBidBreakdownDefinitions()', () => {    
-
+  describe('getBidBreakdownDefinitions()', () => {
     it('should return an observable of bid breakdown items', () => {
       let result: BidBreakdownDefinition[] | undefined;
       const items: BidBreakdownDefinition[] = [
@@ -78,6 +79,50 @@ describe('BidBreakdownService', () => {
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(3);
       expect(result).toEqual(items);
+    });
+  });
+
+  describe('getBidBreakdowns()', () => {
+    it('should return an observable of bid breakdown for a given definition id', () => {
+      let result: BidBreakdown[] | undefined;
+      const bidBreakdown: BidBreakdown[] = [
+        {
+          id: 'bb-1',
+          description: 'Phase A',
+        },
+      ];
+
+      service.getBidBreakdowns('def-1').subscribe((data: BidBreakdown[]) => {
+        result = data;
+      });
+
+      const req = httpMock.expectOne({
+        url: `http://service/closeout/bidbreakdown?estimateId=estimate1&bidBreakdownDefinitionId=def-1`,
+        method: 'GET',
+      });
+      req.flush(bidBreakdown);
+
+      expect(result).toBeDefined();
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toHaveLength(1);
+      expect(result).toEqual(bidBreakdown);
+    });
+
+    it('should return an empty array when no bid breakdowns exist', () => {
+      let result: BidBreakdown[] | undefined;
+
+      service.getBidBreakdowns('def-empty').subscribe((data: BidBreakdown[]) => {
+        result = data;
+      });
+
+      const req = httpMock.expectOne({
+        url: `http://service/closeout/bidbreakdown?estimateId=estimate1&bidBreakdownDefinitionId=def-empty`,
+        method: 'GET',
+      });
+      req.flush([] as BidBreakdown[]);
+
+      expect(result).toBeDefined();
+      expect(result).toHaveLength(0);
     });
   });
 });

@@ -3,7 +3,7 @@
  *
  * Manages runtime configuration for the connected element selection feature.
  * Provides preset configurations and allows fine-tuning of parameters.
- * 
+ *
  * Supports auto-detection mode that adapts settings based on the selected element's
  * domain (Pipe, Duct, Electrical) - making the selection smart and adaptive to
  * the 3D selection rather than requiring manual preset selection.
@@ -90,9 +90,7 @@ export class ConnectedSelectionConfigService {
   // ============================================
 
   /** Current configuration (mutable internally) */
-  private readonly _config = signal<ConnectedSelectionConfig>(
-    structuredClone(SELECTION_PRESETS[DEFAULT_PRESET])
-  );
+  private readonly _config = signal<ConnectedSelectionConfig>(structuredClone(SELECTION_PRESETS[DEFAULT_PRESET]));
 
   /** Current preset name (user's selection) */
   private readonly _currentPreset = signal<SelectionPresetName>(DEFAULT_PRESET);
@@ -103,13 +101,13 @@ export class ConnectedSelectionConfigService {
   // ============================================
   // UI STATE (persists across component recreation)
   // ============================================
-  
+
   /** Selection settings panel expanded state */
   private readonly _settingsExpanded = signal<boolean>(false);
-  
+
   /** Advanced settings section expanded state */
   private readonly _advancedExpanded = signal<boolean>(false);
-  
+
   /** Model analysis panel visibility */
   private readonly _showAnalysis = signal<boolean>(false);
 
@@ -119,13 +117,13 @@ export class ConnectedSelectionConfigService {
 
   /** Current configuration (readonly for consumers) */
   readonly config = this._config.asReadonly();
-  
+
   /** Selection settings panel expanded state (for UI persistence) */
   readonly settingsExpanded = this._settingsExpanded.asReadonly();
-  
+
   /** Advanced settings section expanded state (for UI persistence) */
   readonly advancedExpanded = this._advancedExpanded.asReadonly();
-  
+
   /** Model analysis panel visibility (for UI persistence) */
   readonly showAnalysis = this._showAnalysis.asReadonly();
 
@@ -138,7 +136,7 @@ export class ConnectedSelectionConfigService {
   /** Whether auto-detection is active */
   readonly isAutoMode = computed(() => this._currentPreset() === 'auto');
 
-  /** 
+  /**
    * Effective preset - the actual preset being used
    * When in auto mode, returns the detected domain's preset
    * Otherwise returns the user's selected preset
@@ -149,10 +147,14 @@ export class ConnectedSelectionConfigService {
     }
     // Map detected domain to preset
     switch (this._detectedDomain()) {
-      case 'pipe': return 'pipes';
-      case 'duct': return 'ducts';
-      case 'electrical': return 'conduits';
-      default: return 'pipes'; // Default fallback for unknown
+      case 'pipe':
+        return 'pipes';
+      case 'duct':
+        return 'ducts';
+      case 'electrical':
+        return 'conduits';
+      default:
+        return 'pipes'; // Default fallback for unknown
     }
   });
 
@@ -167,9 +169,8 @@ export class ConnectedSelectionConfigService {
     if (this._currentPreset() === 'auto') {
       const domain = this._detectedDomain();
       if (domain !== 'unknown') {
-        const domainName = domain === 'pipe' ? 'Pipes' : 
-                          domain === 'duct' ? 'Ducts' : 
-                          domain === 'electrical' ? 'Conduits' : '';
+        const domainName =
+          domain === 'pipe' ? 'Pipes' : domain === 'duct' ? 'Ducts' : domain === 'electrical' ? 'Conduits' : '';
         return `Auto (${domainName})`;
       }
       return 'Auto-Detect';
@@ -229,22 +230,20 @@ export class ConnectedSelectionConfigService {
    */
   applyPreset(preset: SelectionPresetName): void {
     this._currentPreset.set(preset);
-    
+
     // For auto preset, start with default config (will be updated when element is selected)
     if (preset === 'auto') {
       this._detectedDomain.set('unknown');
       this._config.set(structuredClone(SELECTION_PRESETS['pipes'])); // Default to pipes until detection
-      console.log(`[SelectionConfig] Applied preset: Auto-Detect (will adapt to selection)`);
     } else {
       this._config.set(structuredClone(SELECTION_PRESETS[preset]));
-      console.log(`[SelectionConfig] Applied preset: ${PRESET_DISPLAY_NAMES[preset]}`);
     }
   }
 
   /**
    * Apply auto-detected settings based on element domain
    * Called by the selection service when it detects the element type
-   * 
+   *
    * @param domain The detected domain from the selected element
    * @param category Optional category string for more precise detection
    */
@@ -256,7 +255,7 @@ export class ConnectedSelectionConfigService {
   /**
    * Apply auto-detected settings based on element domain AND data quality
    * This is the enhanced auto-detection that considers model quality metrics
-   * 
+   *
    * @param domain The detected domain from the selected element
    * @param dataQuality The detected data quality tier
    * @param modelSource The detected model source type
@@ -272,7 +271,6 @@ export class ConnectedSelectionConfigService {
   ): void {
     // Only apply if in auto mode
     if (this._currentPreset() !== 'auto') {
-      console.log(`[SelectionConfig] Not in auto mode, ignoring auto-detection`);
       return;
     }
 
@@ -317,19 +315,14 @@ export class ConnectedSelectionConfigService {
 
     // Step 4: Apply domain-specific quality adjustments
     const domainQualityKey = this.getDomainQualityKey(domain, dataQuality, hasFabricationData);
-    const domainQualityAdjustment = DOMAIN_QUALITY_ADJUSTMENTS[domainQualityKey as keyof typeof DOMAIN_QUALITY_ADJUSTMENTS];
+    const domainQualityAdjustment =
+      DOMAIN_QUALITY_ADJUSTMENTS[domainQualityKey as keyof typeof DOMAIN_QUALITY_ADJUSTMENTS];
     if (domainQualityAdjustment) {
       finalConfig = deepMerge(finalConfig, domainQualityAdjustment);
     }
 
     // Apply the final merged config
     this._config.set(finalConfig);
-    
-    console.log(
-      `[SelectionConfig] Auto-detected: ${presetName} ` +
-      `(quality: ${dataQuality}, source: ${modelSource}, fabrication: ${hasFabricationData})`
-    );
-    console.log(`[SelectionConfig] Applied adjustments: quality=${dataQuality}, source=${modelSource}, domainKey=${domainQualityKey}`);
   }
 
   /**
@@ -342,17 +335,11 @@ export class ConnectedSelectionConfigService {
   ): string {
     switch (domain) {
       case 'pipe':
-        return dataQuality === 'excellent' || dataQuality === 'good' 
-          ? 'pipes_excellent' 
-          : 'pipes_poor';
+        return dataQuality === 'excellent' || dataQuality === 'good' ? 'pipes_excellent' : 'pipes_poor';
       case 'duct':
-        return hasFabricationData 
-          ? 'ducts_fabrication' 
-          : 'ducts_standard';
+        return hasFabricationData ? 'ducts_fabrication' : 'ducts_standard';
       case 'electrical':
-        return dataQuality === 'excellent' || dataQuality === 'good'
-          ? 'conduits_good'
-          : 'conduits_poor';
+        return dataQuality === 'excellent' || dataQuality === 'good' ? 'conduits_good' : 'conduits_poor';
       default:
         return 'pipes_excellent';
     }
@@ -366,7 +353,6 @@ export class ConnectedSelectionConfigService {
       this._detectedDomain.set('unknown');
       // Reset to default pipes config until next selection
       this._config.set(structuredClone(SELECTION_PRESETS['pipes']));
-      console.log(`[SelectionConfig] Auto-detection cleared, reset to default`);
     }
   }
 
@@ -376,95 +362,7 @@ export class ConnectedSelectionConfigService {
    * @param partial Partial configuration to merge
    */
   updateConfig(partial: DeepPartial<ConnectedSelectionConfig>): void {
-    this._config.update(current => deepMerge(current, partial));
-    
-    // Log detailed feedback for geometry/validation/strategy changes
-    if (partial.geometry) {
-      this.logGeometryConfigChange(partial.geometry);
-    }
-    if (partial.validation) {
-      this.logValidationConfigChange(partial.validation);
-    }
-    if (partial.strategy) {
-      this.logStrategyConfigChange(partial.strategy);
-    }
-    
-    // General log for other changes
-    const otherKeys = Object.keys(partial).filter(
-      k => !['geometry', 'validation', 'strategy'].includes(k)
-    );
-    if (otherKeys.length > 0) {
-      console.log('[SelectionConfig] Updated:', otherKeys.join(', '));
-    }
-  }
-
-  /**
-   * Log geometry configuration changes with clear feedback
-   */
-  private logGeometryConfigChange(geometryPartial: DeepPartial<ConnectedSelectionConfig['geometry']>): void {
-    const config = this._config().geometry;
-    const changes: string[] = [];
-    
-    if ('enableCollinearity' in geometryPartial) {
-      changes.push(`Chain Direction Preference: ${config.enableCollinearity ? 'ON' : 'OFF'}`);
-    }
-    if ('enableShapeClassification' in geometryPartial) {
-      changes.push(`Shape Classification: ${config.enableShapeClassification ? 'ON' : 'OFF'}`);
-    }
-    if ('enableCrossSectionValidation' in geometryPartial) {
-      changes.push(`Cross-Section Validation: ${config.enableCrossSectionValidation ? 'ON' : 'OFF'}`);
-    }
-    if ('collinearityBonus' in geometryPartial) {
-      changes.push(`Collinearity Bonus: ${config.collinearityBonus}`);
-    }
-    
-    if (changes.length > 0) {
-      console.log(`[SelectionConfig] Geometry: ${changes.join(', ')}`);
-      console.log('[SelectionConfig] Note: Geometry features apply to Tier 3/4 scoring and chain validation');
-    }
-  }
-
-  /**
-   * Log validation configuration changes with clear feedback
-   */
-  private logValidationConfigChange(validationPartial: DeepPartial<ConnectedSelectionConfig['validation']>): void {
-    const config = this._config().validation;
-    const changes: string[] = [];
-    
-    if ('enablePostValidation' in validationPartial) {
-      changes.push(`Post-Selection Validation: ${config.enablePostValidation ? 'ON' : 'OFF'}`);
-    }
-    if ('gapWarningThreshold' in validationPartial) {
-      changes.push(`Gap Warning: ${config.gapWarningThreshold}mm`);
-    }
-    if ('angleWarningThreshold' in validationPartial) {
-      changes.push(`Angle Warning: ${config.angleWarningThreshold}°`);
-    }
-    
-    if (changes.length > 0) {
-      console.log(`[SelectionConfig] Validation: ${changes.join(', ')}`);
-      console.log('[SelectionConfig] Note: Validation runs after every selection to report confidence');
-    }
-  }
-
-  /**
-   * Log strategy configuration changes with clear feedback
-   */
-  private logStrategyConfigChange(strategyPartial: DeepPartial<ConnectedSelectionConfig['strategy']>): void {
-    const config = this._config().strategy;
-    const changes: string[] = [];
-    
-    if ('lookAheadDepth' in strategyPartial) {
-      const depthLabels = { 0: 'Disabled', 1: '1 step', 2: '2 steps' };
-      changes.push(`Look-Ahead: ${depthLabels[config.lookAheadDepth] || config.lookAheadDepth}`);
-    }
-    if ('enableAdaptiveTolerances' in strategyPartial) {
-      changes.push(`Adaptive Tolerances: ${config.enableAdaptiveTolerances ? 'ON' : 'OFF'}`);
-    }
-    
-    if (changes.length > 0) {
-      console.log(`[SelectionConfig] Strategy: ${changes.join(', ')}`);
-    }
+    this._config.update((current) => deepMerge(current, partial));
   }
 
   /**
@@ -472,7 +370,6 @@ export class ConnectedSelectionConfigService {
    */
   resetToPreset(): void {
     this._config.set(structuredClone(SELECTION_PRESETS[this._currentPreset()]));
-    console.log(`[SelectionConfig] Reset to preset: ${PRESET_DISPLAY_NAMES[this._currentPreset()]}`);
   }
 
   /**
@@ -521,7 +418,6 @@ export class ConnectedSelectionConfigService {
       if (data.preset && data.config) {
         this._currentPreset.set(data.preset);
         this._config.set(data.config);
-        console.log('[SelectionConfig] Configuration imported');
       }
     } catch (error) {
       console.error('[SelectionConfig] Failed to import configuration:', error);

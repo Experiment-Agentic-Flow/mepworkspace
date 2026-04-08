@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['read', 'search', 'nx-mcp-server/*', 'bitbucket/*']
+tools: ['read', 'search', 'nx-mcp-server/*', 'bitbucket/*', 'agent', 'execute']
 description: 'Comprehensive review of a pull request from Bitbucket using PR ID'
 argument-hint: '<PR_ID>'
 ---
@@ -100,13 +100,13 @@ Evaluate the PR against workspace architecture standards:
 - Validate library layering (feature → ui → data-access)
 - Assess domain boundary compliance
 
-**Angular 20+ Patterns** (See [angular-patterns](../skills/angular-patterns/SKILL.md)):
+**Angular 21+ Patterns** (See [angular-patterns](../skills/angular-patterns/SKILL.md)):
 - Standalone component usage consistency
 - Signal vs Observable usage (prefer signals for local state)
 - Control flow syntax (new @if, @for, @switch vs *ngIf, *ngFor)
 - Dependency injection module organization
 - RxJS subscription management and memory leaks
-- Angular version compatibility (targeting Angular 20+)
+- Angular version compatibility (targeting Angular 21+)
 
 **Code Organization**:
 - Public API surface (barrel exports in index.ts)

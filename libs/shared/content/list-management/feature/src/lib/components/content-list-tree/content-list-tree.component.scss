@@ -8,7 +8,8 @@
 }
 
 :host ::ng-deep .mep-toolbar .dx-toolbar-items-container {
-  #importItemsContainer {
+  #importItemsContainer,
+  #importDropdown {
     width: fit-content;
   }
 }

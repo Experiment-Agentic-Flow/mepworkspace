@@ -28,7 +28,6 @@ describe('ReportsFacade', () => {
           embedUrl: 'testUrl',
           embedToken: { tokenId: 'testTokenId' },
         } as ReportConfiguration,
-        closeoutFinalPrice: 10,
       },
     });
   });
@@ -38,14 +37,16 @@ describe('ReportsFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  it('should dispatch GetQuotationEmbedConfig action', () => {
+  it('should dispatch GetReportEmbedConfig action', () => {
     facade = TestBed.inject(ReportsFacade);
     const spy = jest.spyOn(store, 'dispatch');
+    const endpoint = '/quotation/quotationEmbedConfig';
 
-    facade.getQuotationEmbedConfig();
+    facade.getReportEmbedConfig(endpoint);
 
     expect(spy).toHaveBeenCalledWith({
-      type: '[Reports] Get Quotation Embed Config'
+      type: '[Reports] Get Report Embed Config',
+      endpoint,
     });
   });
 
@@ -103,6 +104,21 @@ describe('ReportsFacade', () => {
     expect(emits[0]).toEqual(ReportsActions.refreshTokenSuccess(props));
   });
 
+  it('should catch getReportEmbedConfigFailure action via createQuotationReportFailure$', (done) => {
+    facade = TestBed.inject(ReportsFacade);
+    const props = { error: new Error('create report failed') };
+
+    const emits: ReturnType<typeof ReportsActions.getReportEmbedConfigFailure>[] = [];
+    facade.createQuotationReportFailure$.subscribe((response) => {
+      emits.push(response);
+      done();
+    });
+
+    actions$.next(ReportsActions.getReportEmbedConfigFailure(props));
+
+    expect(emits[0]).toEqual(ReportsActions.getReportEmbedConfigFailure(props));
+  });
+
   it('should select embedToken', (done) => {
     facade = TestBed.inject(ReportsFacade);
 
@@ -113,29 +129,5 @@ describe('ReportsFacade', () => {
     });
 
     expect(result).toEqual({ tokenId: 'testTokenId' });
-  });
-
-  it('should select closeoutFinalPrice', (done) => {
-    facade = TestBed.inject(ReportsFacade);
-
-    let result;
-    facade.closeoutFinalPrice$.subscribe((response) => {
-      result = response;
-      done();
-    });
-
-    expect(result).toEqual(10);
-  });
-
-  it('should dispatch Set Closeout Final Price action', () => {
-    facade = TestBed.inject(ReportsFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.setCloseoutFinalPrice(10);
-
-    expect(spy).toHaveBeenCalledWith({
-      type: '[Reports] Set Closeout Final Price',
-      closeoutFinalPrice: 10,
-    });
   });
 });

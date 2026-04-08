@@ -15,14 +15,14 @@
     [showBorders]="true"
     [rowAlternationEnabled]="true"
     [hoverStateEnabled]="true"
-    [columnAutoWidth]="false"
+    [columnAutoWidth]="true"
     [remoteOperations]="remoteOperations"
     [errorRowEnabled]="false"
     [wordWrapEnabled]="false"
     [allowColumnResizing]="false"
     [columnResizingMode]="'nextColumn'"
     [allowColumnReordering]="true"
-    keyExpr="id"
+    [keyExpr]="'id'"
   >
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
 
@@ -34,76 +34,94 @@
     <dxo-scrolling mode="infinite" rowRenderingMode="virtual" [preloadEnabled]="true"></dxo-scrolling>
 
     <dxi-column
-      dataField="status"
-      [allowSorting]="false"
+      dataField="color"
       [alignment]="'center'"
-      [title]="'projects.list.columns.status' | transloco"
-      cellTemplate="statusCell"
-    ></dxi-column>
-    <dxi-column
-      dataField="priority"
       [allowSorting]="false"
-      [alignment]="'center'"
-      [title]="'projects.list.columns.priority' | transloco"
-      cellTemplate="priorityCell"
+      [allowFiltering]="false"
+      [caption]="''"
+      cellTemplate="colorCell"
     ></dxi-column>
     <dxi-column
       dataField="number"
       [allowSorting]="false"
-      [title]="'projects.list.columns.number' | transloco"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.number' | transloco"
       cellTemplate="numberCell"
     ></dxi-column>
-    <dxi-column dataField="name" [allowSorting]="false" [title]="'projects.list.columns.name' | transloco" cellTemplate="nameCell"></dxi-column>
-    <dxi-column dataField="projectType" [allowSorting]="false" [title]="'projects.list.columns.projectType' | transloco"></dxi-column>
-    <dxi-column dataField="materialType" [allowSorting]="false" [title]="'projects.list.columns.materialType' | transloco"></dxi-column>
     <dxi-column
-      dataField="startDate"
+      dataField="name"
       [allowSorting]="false"
-      dataType="date"
-      [title]="'projects.list.columns.startDate' | transloco"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.name' | transloco"
+      cellTemplate="nameCell"
+    ></dxi-column>
+    <dxi-column
+      dataField="projectType"
+      [allowSorting]="false"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.projectType' | transloco"
+    ></dxi-column>
+    <dxi-column
+      dataField="status"
+      [allowSorting]="false"
+      [allowFiltering]="false"
+      [alignment]="'center'"
+      [caption]="'projects.viewTable.columns.status' | transloco"
+      cellTemplate="statusCell"
     ></dxi-column>
     <dxi-column
       dataField="estimatedCompletion"
       [allowSorting]="false"
+      [allowFiltering]="false"
       dataType="date"
-      [title]="'projects.list.columns.estimatedCompletion' | transloco"
+      [caption]="'projects.viewTable.columns.estimatedCompletion' | transloco"
     ></dxi-column>
     <dxi-column
-      [alignment]="'center'"
+      dataField="tags"
       [allowSorting]="false"
       [allowFiltering]="false"
-      [title]="'projects.list.columns.edit' | transloco"
-      cellTemplate="editCell"
+      [caption]="'projects.viewTable.columns.tags' | transloco"
+      cellTemplate="tagsCell"
     ></dxi-column>
 
-    <div *dxTemplate="let cellData of 'nameCell'">
-      <b
-        ><a [routerLink]="['./', cellData.data.id]">{{ cellData.value }}</a></b
-      >
+    <div *dxTemplate="let cellData of 'colorCell'">
+      <div [style.backgroundColor]="cellData.value" class="color-cell"></div>
     </div>
 
     <div *dxTemplate="let cellData of 'numberCell'">
       <b>{{ cellData.value }}</b>
     </div>
 
+    <div *dxTemplate="let cellData of 'nameCell'">
+      <b>
+        <a [routerLink]="['./', cellData.data.id]" [queryParams]="{ returnUrl: router.url }">
+          {{ cellData.value }}
+        </a>
+      </b>
+    </div>
+
     <div *dxTemplate="let cellData of 'statusCell'">
-      <modus-wc-badge custom-class="" [variant]="'outlined'" [size]="'md'" [color]="getStatusColor(cellData.value)">{{
-        cellData.value
-      }}</modus-wc-badge>
+      <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
+        <span class="pn-txt-ellipsis">{{ ('projects.status.' + cellData.value) | transloco}}</span>
+      </modus-wc-badge>
     </div>
 
-    <div *dxTemplate="let cellData of 'priorityCell'">
-      <modus-wc-icon
-        [name]="getPriorityIcon(cellData.value)"
-        [size]="'md'"
-        custom-class="getPriorityColor(cellData.value)"
-      >
-      </modus-wc-icon>
+    <div *dxTemplate="let cellData of 'tagsCell'">
+      <div class="project-list__table-tags">
+        @for (tag of cellData.value; track tag) {
+          <modus-wc-chip
+            size="xs"
+            show-remove="false"
+            shape="rectangle"
+            active="true"
+            label="{{ tag }}"
+            variant="filled"
+            (click)="setSearchTags(tag)"
+          ></modus-wc-chip>
+        }
+      </div>
     </div>
 
-    <div *dxTemplate="let cellData of 'editCell'">
-      <a [routerLink]="['./', cellData.data.id, 'editor']" [queryParams]="{ tab: 'basics' }">Edit</a>
-    </div>
   </dx-data-grid>
 }
 
@@ -169,11 +187,11 @@
             </button>
           </div>
           <div class="project-list__list-picture-paction">
-            <a [routerLink]="['./', item.id]"
+            <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="visibility_on" size="sm"></modus-wc-icon>
             </a>
-            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics' }"
+            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="settings" size="sm"></modus-wc-icon>
             </a>
@@ -182,7 +200,7 @@
         <div class="project-list__list-main">
           <div class="project-list__list-main--top">
             <div class="project-list__list-name">
-              <a [routerLink]="['./', item.id]" class="pn-txt-ellipsis">
+              <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }" class="pn-txt-ellipsis">
                 {{ item.name }}
               </a>
             </div>
@@ -211,10 +229,10 @@
         <div class="project-list__list-actions">
           <div class="project-list__list-actions--top">
             <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-              <span class="pn-txt-ellipsis">{{ item.status }}</span>
+              <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
             </modus-wc-badge>
             <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-              <span class="pn-txt-ellipsis">{{ item.priority }}</span>
+              <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
             </modus-wc-badge>
           </div>
           <div class="project-list__list-actions--bottom"></div>
@@ -303,11 +321,11 @@
             </button>
           </div>
           <div class="project-list__card-picture-paction">
-            <a [routerLink]="['./', item.id]"
+            <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="visibility_on" size="sm"></modus-wc-icon>
             </a>
-            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics' }"
+            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
               <modus-wc-icon name="settings" size="sm"></modus-wc-icon>
             </a>
@@ -316,16 +334,16 @@
         <div class="project-list__card-main">
           <div class="project-list__card-main--top">
             <div class="project-list__card-name">
-              <a [routerLink]="['./', item.id]" class="pn-txt-ellipsis">
+              <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }" class="pn-txt-ellipsis">
                 {{ item.name }}
               </a>
             </div>
             <div class="project-list__card-actions">
               <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-                <span class="pn-txt-ellipsis">{{ item.status }}</span>
+                <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
               </modus-wc-badge>
               <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-                <span class="pn-txt-ellipsis">{{ item.priority }}</span>
+                <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
               </modus-wc-badge>
             </div>
           </div>
@@ -345,7 +363,7 @@
               </div>
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="calendar_clock" size="sm" class="summary-item-icon"></modus-wc-icon>
-                <span>{{ item.estimatedCompletion }}</span>
+                <span>{{ item.estimatedCompletion | formatDateTime:'date' }}</span>
               </div>
               <div class="project-list__card-summary--summary-item">
                 <span>Type:</span>

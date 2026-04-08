@@ -12,9 +12,7 @@ import { map, tap } from 'rxjs/operators';
 export class AuthRedirectEffects {
   // Routes where we should NOT redirect after authentication validation
   // These are standalone pages that open in separate windows/tabs
-  private readonly noRedirectRoutes = [
-    '/bom-detached'
-  ];
+  private readonly noRedirectRoutes = ['/bom-detached'];
 
   constructor(
     private actions$: Actions,
@@ -31,36 +29,41 @@ export class AuthRedirectEffects {
           // Use browser's actual URL as well, since router URL might not be set yet
           // when opening a new window directly to a route
           const browserUrl = window.location.pathname;
-          
+
           // Don't redirect if already on a standalone route (like detached BOM panel)
           // Check both router URL and browser URL since router might not have resolved yet
-          const isOnStandaloneRoute = this.noRedirectRoutes.some(route => 
-            currentRouterUrl.includes(route) || browserUrl.includes(route)
+          const isOnStandaloneRoute = this.noRedirectRoutes.some(
+            (route) => currentRouterUrl.includes(route) || browserUrl.includes(route)
           );
           if (isOnStandaloneRoute) {
             return; // Stay on current page - let the router handle navigation
           }
-          
+
           // Check for stored return URL first (from guard sessionStorage)
           const storedReturnUrl = sessionStorage.getItem(AUTH_RETURN_URL_KEY);
           if (storedReturnUrl) {
             sessionStorage.removeItem(AUTH_RETURN_URL_KEY); // Clear it after use
-            this.router.navigateByUrl(storedReturnUrl);
-            return;
+            if (!storedReturnUrl.includes('/bom-detached')) {
+              this.router.navigateByUrl(storedReturnUrl);
+              return;
+            }
+            // bom-detached stored URL is ignored; fall through to normal redirect logic
           }
-          
+
           // Check for returnUrl in query params (fallback)
           const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
           if (returnUrl) {
             this.router.navigateByUrl(returnUrl);
           } else {
             // Only redirect to /home if currently on auth-related pages
-            const isOnAuthPage = currentRouterUrl === '/' || 
-              currentRouterUrl.includes('/login') || 
-              currentRouterUrl.includes('/logout') || 
+            const isOnAuthPage =
+              currentRouterUrl === '/' ||
+              currentRouterUrl.includes('/login') ||
+              currentRouterUrl.includes('/logout') ||
               currentRouterUrl.includes('/externalRedirect');
             // Also check browser URL to avoid redirecting when navigating directly to a valid route
-            const browserIsOnAuthPage = browserUrl === '/' ||
+            const browserIsOnAuthPage =
+              browserUrl === '/' ||
               browserUrl.includes('/login') ||
               browserUrl.includes('/logout') ||
               browserUrl.includes('/externalRedirect');

@@ -1,29 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
-import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
+import { CustomItemGridComponent, HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { ContentSearchComponent, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
+  SharedUserInterfaceMepSliderPanelModule,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { HcuiTakeoffEstimateUiModule, TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AssemblyItemSearchComponent } from './assembly-item-search.component';
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { NgModule, signal, provideZoneChangeDetection } from '@angular/core';
+
+@NgModule({
+  imports: [CommonModule],
+  declarations: [SliderPanelTestDoubleComponent],
+  exports: [SliderPanelTestDoubleComponent],
+})
+class SliderPanelTestDoubleModule {}
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
   let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
   let favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
   let authenticateApi: AuthenticateApi;
-  
+
   beforeEach(async () => {
     const toastServiceStub = MockService(MepToastService);
     const itemsFacadeStub = MockService(AssemblyItemsFacade);
@@ -49,13 +58,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ],
-      declarations: [
         AssemblyItemSearchComponent,
-        SliderPanelTestDoubleComponent,
-        MockComponent(TakeoffToolbarComponent),
-        MockComponent(ContentSearchComponent),
-        MockComponent(CustomItemGridComponent),
       ],
       providers: [
         {provide: LibraryTakeoffSearchConfigFactoryService, useFactory: () => libraryTakeoffSearchConfigFactoryServiceStub },
@@ -67,16 +70,29 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       ],
     })
       .overrideComponent(AssemblyItemSearchComponent, {
-        set: {
-          providers: [
-            {
-              provide: AssemblyItemsFacade,
-              useFactory: () => itemsFacadeStub,
-            },
+        remove: {
+          imports: [
+            SharedUserInterfaceMepSliderPanelModule,
+            SharedContentUnifiedSearchFeatureModule,
+            HcuiTakeoffEstimateUiModule,
+            HcuiTakeoffCustomItemsFeatureModule,
           ],
         },
-      })
-      .compileComponents();
+        add: {
+          imports: [
+            SliderPanelTestDoubleModule,
+            MockModule(SharedContentUnifiedSearchFeatureModule),
+            MockModule(HcuiTakeoffEstimateUiModule),
+            MockModule(HcuiTakeoffCustomItemsFeatureModule),
+          ],
+        },
+      });
+
+    TestBed.overrideProvider(AssemblyItemsFacade, {
+      useFactory: () => itemsFacadeStub,
+    });
+
+    await TestBed.compileComponents();
   });
 
   it('should create', () => {

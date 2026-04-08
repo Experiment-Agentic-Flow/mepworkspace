@@ -7,6 +7,9 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   DEFAULT_CONNECT_FILE_ITEM_FIELDS,
+  resolveParentSourceFileId,
+  SOURCE_FILE_ID_KEY,
+         
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
@@ -49,7 +52,6 @@ export class TakeoffItemDataSourceConfig {
   private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
   private cellDataToRestore: PropertyResetRequest = null;
-  private selectedRowItem: ConnectFileItem | null = null;
 
   constructor(
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
@@ -97,15 +99,6 @@ export class TakeoffItemDataSourceConfig {
           console.error('Failed to reset the data for field');
           return;
         }
-      });
-
-    this.quantityTakeoffManagerFacade.selectedRowItem$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((item) => !!item)
-      )
-      .subscribe((item) => {
-        this.selectedRowItem = item;
       });
   }
 
@@ -264,6 +257,9 @@ export class TakeoffItemDataSourceConfig {
     // Normalize element properties to include propertyType (element needs full property details)
     this.normalizeItemProperties(takeoffElement, true);
 
+    const resolvedSourceFileId = resolveParentSourceFileId([takeoffElement]);
+    baseItem[SOURCE_FILE_ID_KEY] = resolvedSourceFileId;
+
     // Return:
     // - Both parent and element to send to API
     // - No parent update needed (new item creation)
@@ -412,7 +408,8 @@ export class TakeoffItemDataSourceConfig {
   private async handleGridDelete(key: string): Promise<void> {
     try {
       // Check if the key matches the selected row item ID
-      const isSelectedItem = this.selectedRowItem?.id === key;
+      const selectedRowItem = this.quantityTakeoffManagerFacade.selectedRows()[0];
+      const isSelectedItem = selectedRowItem.id === key;
 
       // If isSelectedItem is false, the component passed a parent ID (only remaining element case)
       if (!isSelectedItem) {
@@ -427,8 +424,7 @@ export class TakeoffItemDataSourceConfig {
         return;
       }
 
-      // Normal deletion flow: key matches selected row item
-      const parentId = this.selectedRowItem?.parentId;
+      const parentId = selectedRowItem?.parentId;
       let updatedParent: ConnectFileItem | undefined;
 
       // For element deletions (both manual and 3D), compute updated parent BEFORE deletion
@@ -437,7 +433,7 @@ export class TakeoffItemDataSourceConfig {
       }
 
       // Dispatch deletion to API - effect will handle OPFS cleanup on success
-      this.quantityTakeoffManagerFacade.deleteTakeoffEntry(this.selectedRowItem, updatedParent);
+      this.quantityTakeoffManagerFacade.deleteTakeoffEntry(selectedRowItem, updatedParent);
     } catch (error) {
       throw new Error('Failed to delete takeoff entry');
     }
@@ -714,6 +710,13 @@ export class TakeoffItemDataSourceConfig {
     // Handle properties that were recomputed
     for (const key of keys) {
       const recomputedValue = recomputedValues[key];
+
+      // Case 0: sourceFileId
+      if (key === SOURCE_FILE_ID_KEY && typeof recomputedValue === 'string') {
+        parentItem[key] = recomputedValue;
+        continue;
+      }
+
       const parentProp = parentItem[key];
 
       // Case 1: Property doesn't exist on parent - create it

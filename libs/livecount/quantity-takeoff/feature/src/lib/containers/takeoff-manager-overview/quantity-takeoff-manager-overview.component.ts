@@ -42,7 +42,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.resizedGridHeight) {
-      this.takeoffItemGrid?.mepGrid.dxGrid.instance.updateDimensions();
+      this.takeoffItemGrid?.itemsGrid.dxGrid.instance.updateDimensions();
     }
   }
 

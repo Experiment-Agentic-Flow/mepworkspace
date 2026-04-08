@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 import { pathsToModuleNameMapper } from 'ts-jest';
+import { fileURLToPath } from 'url';
 import baseConfig from './jest.config.mts';
 import tsConfigBase from './tsconfig.base.json' with { type: 'json' };
 
@@ -36,6 +36,7 @@ export default (projectPath: string, override = {}) => {
     displayName,
     setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
     moduleNameMapper: {
+      '^inferno$': 'inferno/dist/index.cjs.min.js',
       '^@hcworkspace/shared/estimating/graphical-takeoff/wasm$': `${dirPrefix}libs/shared/estimating/graphical-takeoff/wasm/mocks/sgto`,
       '(.+)\\worker.util$': '$1worker.util.mock.ts',
       ...pathsToModuleNameMapper(tsConfigBase.compilerOptions.paths, { prefix: `${dirPrefix}` }),

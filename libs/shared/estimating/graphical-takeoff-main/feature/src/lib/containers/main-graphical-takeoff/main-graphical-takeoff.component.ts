@@ -1,4 +1,5 @@
 import {
+  AfterViewInit,
   Component,
   EventEmitter,
   Input,
@@ -69,7 +70,7 @@ import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operato
   styleUrls: ['./main-graphical-takeoff.component.scss'],
   standalone: false,
 })
-export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
+export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
@@ -575,7 +576,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 

@@ -1321,6 +1321,11 @@ export class ViewState {
           //   return ValueToText.lookupValueText(column.valueToTextMap, value);
           // }
 
+          if (column.fieldName === "#") {
+            const viewRow = row as ViewRow;
+            return viewRow.index >= 0 ? (viewRow.index + 1).toString() : "";
+          }
+
           return this.getFormattedText(row.dataItem, column.fieldName, column.dataType, column.format, column.valueToTextMap);
         }
         return "";

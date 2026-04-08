@@ -45,11 +45,11 @@ describe('AssemblyFacade', () => {
       var actualChanged;
       subject.isAssemblyDefinitionChanged$.subscribe((changed) => (actualChanged = changed));
 
-      expect(actualChanged).toBeTruthy()
+      expect(actualChanged).toBeTruthy();
     });
   });
 
-   describe('hasUnsavedChanged$', () => {
+  describe('hasUnsavedChanged$', () => {
     it('should provide the assembly changed flag', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AssemblyTakeoffQuery.getHasUnsavedChanges, true);
@@ -58,7 +58,7 @@ describe('AssemblyFacade', () => {
       var actualChanges;
       subject.hasUnsavedChanges$.subscribe((changes) => (actualChanges = changes));
 
-      expect(actualChanges).toBeTruthy()
+      expect(actualChanges).toBeTruthy();
     });
   });
 
@@ -137,6 +137,78 @@ describe('AssemblyFacade', () => {
       subject.takeoffEdited(undefined);
 
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined }));
+    });
+  });
+
+  describe('parallelRunsChanged', () => {
+    it('should dispatch the assemblyParallelRunsChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.parallelRunsChanged(5);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyParallelRunsChanged({ parallelRuns: 5 }));
+    });
+  });
+
+  describe('specializedAssemblyDescriptionChanged', () => {
+    it('should dispatch the specializedAssemblyDescriptionChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.specializedAssemblyDescriptionChanged('My description');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.specializedAssemblyDescriptionChanged({ description: 'My description' })
+      );
+    });
+  });
+
+  describe('assemblyItemsAddedToPreview', () => {
+    it('should dispatch the assemblyItemsAddedToPreview action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.assemblyItemsAddedToPreview();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyItemsAddedToPreview());
+    });
+  });
+
+  describe('previewAssemblyItems', () => {
+    it('should provide the preview assembly items signal from state', () => {
+      const previewItems = <any>[{ assemblyItemId: 'item-1' }];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewAssemblyItems, previewItems);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewAssemblyItems()).toEqual(previewItems);
+    });
+  });
+
+  describe('previewTotalPrice', () => {
+    it('should provide the preview total price signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewTotalPrice, 123.45);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewTotalPrice()).toEqual(123.45);
+    });
+  });
+
+  describe('previewTotalLabor', () => {
+    it('should provide the preview total labor signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getPreviewTotalLabor, 5.5);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.previewTotalLabor()).toEqual(5.5);
     });
   });
 });

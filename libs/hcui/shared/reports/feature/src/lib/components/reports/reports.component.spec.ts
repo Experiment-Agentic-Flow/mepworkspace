@@ -1,100 +1,132 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
-import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
-import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
+import { Router } from '@angular/router';
+import { ReportEmbedSetupService, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
-  let estimatesApi: EstimatesApi;
-  let activatedRoute: ActivatedRoute;
+  let setupService: ReportEmbedSetupService;
   let authenticateApi: AuthenticateApi;
   let applicationSettingsApi: ApplicationSettingsApi;
+  let router: Router;
+
+  let embedConfigSubject: Subject<IPaginatedReportLoadConfiguration>;
+  let refreshTokenSuccessSubject: Subject<{ embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>>;
   let tokenRefreshSubject: Subject<void>;
-  let companyDetails: CompanyDetails;
+  let createQuotationReportFailureSubject: Subject<
+    { error: unknown } & Action<'[Reports] Get Report Embed Config Failure'>
+  >;
 
-  beforeEach(() => {
-    reportsFacade = MockService(ReportsFacade);
-    reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(null);
-    reportsFacade.refreshTokenSuccess$ = new BehaviorSubject<
-      { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
-    >({ embedToken: {} as EmbedToken, type: '[Reports] Refresh Token Success' });
-
-    reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
-
-    spyOnAllFunctions(reportsFacade);
-
-    estimatesApi = MockService(EstimatesApi);
-    estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>(null);
-    tokenRefreshSubject = new Subject<void>();
-
-    authenticateApi = MockService(AuthenticateApi, {
-      accessToken: signal('mock-access-token'),
-    });
-    authenticateApi.tokenRefreshSuccess$ = tokenRefreshSubject.asObservable();
-
-    companyDetails = {
+  const buildCompanyDetails = (overrides: Partial<CompanyDetails> = {}): CompanyDetails =>
+    ({
       id: '',
       tenant: '',
       companyName: '',
       addressLine1: '',
       addressLine2: '',
       city: '',
+      country: '',
       stateProvince: '',
       postalCode: '',
-    };
+      companyLogoDetails: { fileId: '' },
+      ...overrides,
+    }) as CompanyDetails;
+
+  const buildEmbedConfig = (
+    overrides: Partial<IPaginatedReportLoadConfiguration> = {}
+  ): IPaginatedReportLoadConfiguration =>
+    ({
+      type: 'report',
+      embedUrl: 'https://example.com/embed',
+      tokenType: pbi.models.TokenType.Embed,
+      accessToken: 'embed-token',
+      id: 'report-id',
+      parameterValues: [
+        { name: 'Language', value: 'en-US' },
+        { name: 'AccessToken', value: 'old-access-token' },
+      ],
+      ...overrides,
+    }) as IPaginatedReportLoadConfiguration;
+
+  function configureComponent(companyDetails: CompanyDetails | null | undefined = buildCompanyDetails()): void {
+    TestBed.resetTestingModule();
+
+    embedConfigSubject = new Subject<IPaginatedReportLoadConfiguration>();
+    refreshTokenSuccessSubject = new Subject<{ embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>>();
+    tokenRefreshSubject = new Subject<void>();
+    createQuotationReportFailureSubject = new Subject<
+      { error: unknown } & Action<'[Reports] Get Report Embed Config Failure'>
+    >();
+
+    reportsFacade = MockService(ReportsFacade, {
+      refreshTokenSuccess$: refreshTokenSuccessSubject.asObservable(),
+      createQuotationReportFailure$: createQuotationReportFailureSubject.asObservable(),
+      resetReportConfiguration: jest.fn(),
+    });
+
+    setupService = MockService(ReportEmbedSetupService, {
+      initialize: jest.fn(),
+      cleanup: jest.fn(),
+      embedConfig$: embedConfigSubject.asObservable(),
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      accessToken: signal('mock-access-token'),
+      tokenRefreshSuccess$: tokenRefreshSubject.asObservable(),
+    });
+
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
       loadCompanyDetails: jest.fn(),
       companyDetails: signal(companyDetails),
     });
 
-    activatedRoute = {
-      queryParams: new BehaviorSubject({}),
-    } as any;
-
-    const router: Router = {
-      navigate: () => {},
-    } as any;
+    router = MockService(Router, {
+      navigate: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en-US', 'en-GB'],
-            defaultLang: 'en-US',
-          },
-        }),
-      ],
       providers: [
         ReportsComponent,
         { provide: ReportsFacade, useValue: reportsFacade },
-        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: ReportEmbedSetupService, useValue: setupService },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
-        { provide: Router, useFactory: () => router },
+        { provide: Router, useValue: router },
       ],
-    }).compileComponents();
+    });
+
     component = TestBed.inject(ReportsComponent);
+  }
+
+  function mockPowerBiEmbed(containerExists = true): { reset: jest.Mock; embed: jest.Mock } {
+    const reset = jest.fn();
+    const embed = jest.fn();
+
+    Object.defineProperty(component as any, 'powerBi', {
+      get: jest.fn().mockReturnValue({ reset, embed }),
+    });
+
+    document.getElementById = jest
+      .fn()
+      .mockReturnValue(containerExists ? ({ id: 'embedPaginatedReport' } as any) : null);
+
+    return { reset, embed };
+  }
+
+  beforeEach(() => {
+    configureComponent();
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -107,653 +139,162 @@ describe('ReportsComponent', () => {
   });
 
   it('should have default report configuration', () => {
-    const expectedConfig = {
+    expect(component.reportConfiguration).toEqual({
       type: 'report',
       embedUrl: '',
-      tokenType: 1,
-      accessToken: undefined,
-      settings: undefined,
+      tokenType: pbi.models.TokenType.Embed,
+      accessToken: '',
       id: '',
-    };
-
-    expect(component.reportConfiguration).toEqual(expectedConfig);
+    });
   });
 
-  describe('on reportConfiguration$ emit', () => {
-    it('should update report configuration with response', () => {
-      (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+  it('should load company details and initialize setup service on construction', () => {
+    expect(applicationSettingsApi.loadCompanyDetails).toHaveBeenCalledWith('test-customer-id');
+    expect(setupService.initialize).toHaveBeenCalled();
+  });
 
-      const response = {
-        embedToken: {
-          token: 'token',
-        } as EmbedToken,
-        id: 'id',
-        embedUrl: 'url',
-      } as ReportConfiguration;
+  it('should apply embed config from setup service and hide spinner', () => {
+    const cfg = buildEmbedConfig();
+    const powerBi = mockPowerBiEmbed(true);
 
-      // Set estimateId in the component
-      (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-        id: '1111',
-        name: 'test',
-        estimateid: 'userEstimateId',
-        physicalDrawings: [],
-        version: 2,
-        currency: Currency.USD,
-      } as Estimate);
+    embedConfigSubject.next(cfg);
 
-      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+    expect(component.reportConfiguration).toEqual(cfg);
+    expect(component.isSpinnerVisible).toBeFalsy();
+    expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
+    expect(powerBi.reset).toHaveBeenCalledTimes(1);
+    expect(powerBi.embed).toHaveBeenCalledWith({ id: 'embedPaginatedReport' }, cfg);
+  });
 
-      reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
+  it('should not reset/embed report when report container does not exist', () => {
+    const cfg = buildEmbedConfig();
+    const powerBi = mockPowerBiEmbed(false);
 
-      expect(component.reportConfiguration.id).toEqual('id');
-      expect(component.reportConfiguration.embedUrl).toEqual('url');
-      expect(component.reportConfiguration.tokenType).toEqual(pbi.models.TokenType.Embed);
-      expect(component.reportConfiguration.settings).toEqual(undefined);
-      expect(component.reportConfiguration.type).toEqual('report');
-      expect(component.reportConfiguration.parameterValues).toEqual([
+    embedConfigSubject.next(cfg);
+
+    expect(powerBi.reset).not.toHaveBeenCalled();
+    expect(powerBi.embed).not.toHaveBeenCalled();
+  });
+
+  it('should update report access token on refreshTokenSuccess and re-embed', () => {
+    component.reportConfiguration = buildEmbedConfig({ accessToken: 'old-token' });
+    const powerBi = mockPowerBiEmbed(true);
+
+    refreshTokenSuccessSubject.next({
+      embedToken: { token: 'new-token' } as EmbedToken,
+      type: '[Reports] Refresh Token Success',
+    });
+
+    expect(component.reportConfiguration.accessToken).toEqual('new-token');
+    expect(powerBi.reset).toHaveBeenCalledTimes(1);
+    expect(powerBi.embed).toHaveBeenCalledTimes(1);
+  });
+
+  it('should update AccessToken parameter on authenticate token refresh and re-embed', () => {
+    component.reportConfiguration = buildEmbedConfig({
+      parameterValues: [
         { name: 'Language', value: 'en-US' },
-        { name: 'EstimateId', value: '1111' },
-        { name: 'AccessToken', value: 'mock-access-token' },
-        { name: 'Currency', value: '$' },
-        { name: 'UserEstimateId', value: 'userEstimateId' },
-        { name: 'TotalPrice', value: '100' },
-        { name: 'EstimateName', value: 'test' },
-        { name: 'WbsCategory', value: null },
-        { name: 'CustomerId', value: 'test-customer-id' },
-      ]);
-      expect(component.reportConfiguration.accessToken).toEqual('token');
+        { name: 'AccessToken', value: 'old-access-token' },
+      ],
     });
+    authenticateApi.accessToken = signal('new-access-token');
+    const powerBi = mockPowerBiEmbed(true);
 
-    [{ lang: 'en-GB' }, { lang: 'en-US' }].forEach((testCase) => {
-      describe(`estimation language`, () => {
-        beforeEach(() => {
-          TestBed.resetTestingModule();
+    tokenRefreshSubject.next();
 
-          authenticateApi = MockService(AuthenticateApi, {
-            accessToken: signal('mock-access-token'),
-          });
-          authenticateApi.tokenRefreshSuccess$ = new Subject<void>();
-
-          applicationSettingsApi = MockService(ApplicationSettingsApi, {
-            applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
-
-            loadCompanyDetails: jest.fn(),
-            companyDetails: signal({
-              id: '1',
-              tenant: 'tenant-1',
-              companyName: 'Test Company',
-              addressLine1: '123 Test St',
-              addressLine2: '',
-              city: 'Test City',
-              stateProvince: 'Test State',
-              postalCode: '12345',
-            }),
-          });
-
-          TestBed.configureTestingModule({
-            imports: [
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en-US', 'en-GB'],
-                  defaultLang: testCase.lang,
-                },
-              }),
-            ],
-            providers: [
-              ReportsComponent,
-              { provide: ReportsFacade, useValue: reportsFacade },
-              { provide: EstimatesApi, useValue: estimatesApi },
-              { provide: AuthenticateApi, useValue: authenticateApi },
-              { provide: ActivatedRoute, useValue: activatedRoute },
-              { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
-            ],
-          }).compileComponents();
-        });
-        it(`should update report configuration with language:${testCase.lang}`, () => {
-          (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-            id: '1111',
-            name: 'test',
-            estimateid: 'userEstimateId',
-            physicalDrawings: [],
-            version: 2,
-            currency: Currency.USD,
-          } as Estimate);
-
-          const response = {
-            embedToken: {
-              token: 'token',
-            } as EmbedToken,
-            id: 'id',
-            embedUrl: 'url',
-          } as ReportConfiguration;
-
-          (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-
-          component = TestBed.inject(ReportsComponent);
-
-          expect(component.reportConfiguration.parameterValues).toEqual([
-            { name: 'Language', value: testCase.lang },
-            { name: 'EstimateId', value: '1111' },
-            { name: 'AccessToken', value: 'mock-access-token' },
-            { name: 'Currency', value: '$' },
-            { name: 'UserEstimateId', value: 'userEstimateId' },
-            { name: 'TotalPrice', value: '100' },
-            { name: 'EstimateName', value: 'test' },
-            { name: 'WbsCategory', value: null },
-            { name: 'CustomerId', value: 'test-customer-id' },
-          ]);
-        });
-      });
-    });
-
-    [null, undefined].forEach((response) => {
-      it('should not update report configuration when config response is not valid', () => {
-        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-        expect(component.reportConfiguration).toEqual({
-          accessToken: undefined,
-          settings: undefined,
-          id: '',
-          embedUrl: '',
-          tokenType: 1,
-          type: 'report',
-        });
-      });
-    });
-
-    it('should close spinner when report configuration is updated', () => {
-      component.isSpinnerVisible = true;
-      const response = {
-        embedToken: {
-          token: 'token',
-        } as EmbedToken,
-        id: 'id',
-        embedUrl: 'url',
-      } as ReportConfiguration;
-      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-      (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-        id: '1111',
-        name: 'test',
-        estimateid: 'userEstimateId',
-        physicalDrawings: [],
-        version: 2,
-        currency: Currency.USD,
-      } as Estimate);
-
-      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-
-      reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
-
-      expect(component.isSpinnerVisible).toBeFalsy();
-    });
-
-    describe('WbsCategory query parameter', () => {
-      it('should set wbsCategory from valid BreakdownType query parameter', () => {
-        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: BreakdownType.System });
-
-        const response = {
-          embedToken: {
-            token: 'token',
-          } as EmbedToken,
-          id: 'id',
-          embedUrl: 'url',
-        } as ReportConfiguration;
-
-        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-          id: '1111',
-          name: 'test',
-          estimateid: 'userEstimateId',
-          physicalDrawings: [],
-          version: 2,
-          currency: Currency.USD,
-        } as Estimate);
-
-        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-
-        expect(component.reportConfiguration.parameterValues).toContainEqual({
-          name: 'WbsCategory',
-          value: BreakdownType.System,
-        });
-      });
-
-      it('should set wbsCategory to null for invalid BreakdownType query parameter', () => {
-        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: 'InvalidType' });
-
-        const response = {
-          embedToken: {
-            token: 'token',
-          } as EmbedToken,
-          id: 'id',
-          embedUrl: 'url',
-        } as ReportConfiguration;
-
-        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-          id: '1111',
-          name: 'test',
-          estimateid: 'userEstimateId',
-          physicalDrawings: [],
-          version: 2,
-          currency: Currency.USD,
-        } as Estimate);
-
-        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-
-        expect(component.reportConfiguration.parameterValues).toContainEqual({
-          name: 'WbsCategory',
-          value: null,
-        });
-      });
-
-      it('should set wbsCategory to null when no type query parameter is provided', () => {
-        (activatedRoute.queryParams as BehaviorSubject<any>).next({});
-
-        const response = {
-          embedToken: {
-            token: 'token',
-          } as EmbedToken,
-          id: 'id',
-          embedUrl: 'url',
-        } as ReportConfiguration;
-
-        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-          id: '1111',
-          name: 'test',
-          estimateid: 'userEstimateId',
-          physicalDrawings: [],
-          version: 2,
-          currency: Currency.USD,
-        } as Estimate);
-
-        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-
-        expect(component.reportConfiguration.parameterValues).toContainEqual({
-          name: 'WbsCategory',
-          value: null,
-        });
-      });
-    });
+    const accessTokenParam = component.reportConfiguration.parameterValues?.find((p) => p.name === 'AccessToken');
+    expect(accessTokenParam?.value).toEqual('new-access-token');
+    expect(powerBi.reset).toHaveBeenCalledTimes(1);
+    expect(powerBi.embed).toHaveBeenCalledTimes(1);
   });
 
-  describe('on refreshTokenSuccess', () => {
-    let mockReset;
-    let mockEmbed;
+  it('should re-embed on authenticate token refresh even when parameterValues are missing', () => {
+    component.reportConfiguration = buildEmbedConfig({ parameterValues: undefined });
+    authenticateApi.accessToken = signal('new-access-token');
+    const powerBi = mockPowerBiEmbed(true);
 
-    beforeEach(() => {
-      mockReset = jest.fn();
-      mockEmbed = jest.fn();
+    tokenRefreshSubject.next();
 
-      const mockedService = {
-        reset: mockReset,
-        embed: mockEmbed,
-      };
-
-      jest.clearAllMocks();
-
-      // Override the powerBi property
-      Object.defineProperty(component, 'powerBi', {
-        get: jest.fn().mockReturnValue(mockedService),
-      });
-    });
-
-    it('should call reset and embed when reportContainer exists', () => {
-      // Mock document.getElementById
-      const mockElement = {};
-      document.getElementById = jest.fn().mockReturnValue(mockElement);
-      component.reportConfiguration = { id: 'id', accessToken: 'token' } as IPaginatedReportLoadConfiguration;
-
-      (
-        reportsFacade.refreshTokenSuccess$ as BehaviorSubject<
-          { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
-        >
-      ).next({ embedToken: { token: '123' } as EmbedToken, type: '[Reports] Refresh Token Success' });
-
-      // Assertions
-      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
-      expect(mockReset).toHaveBeenCalledTimes(1);
-      expect(mockReset).toHaveBeenCalledWith(mockElement);
-      expect(mockEmbed).toHaveBeenCalledTimes(1);
-      expect(mockEmbed).toHaveBeenCalledWith(mockElement, { id: 'id', accessToken: '123' });
-    });
-
-    it('should not call reset and embed when reportContainer does not exist', () => {
-      // Mock document.getElementById to return null
-      document.getElementById = jest.fn().mockReturnValue(null);
-
-      (
-        reportsFacade.refreshTokenSuccess$ as BehaviorSubject<
-          { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
-        >
-      ).next({ embedToken: { token: '123' } as EmbedToken, type: '[Reports] Refresh Token Success' });
-
-      // Assertions
-      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
-      expect(mockReset).not.toHaveBeenCalled();
-      expect(mockEmbed).not.toHaveBeenCalled();
-    });
+    expect(powerBi.reset).toHaveBeenCalledTimes(1);
+    expect(powerBi.embed).toHaveBeenCalledTimes(1);
   });
 
-  describe('on destroy', () => {
-    it('should call reset report configuration', () => {
-      component.ngOnDestroy();
-      expect(reportsFacade.resetReportConfiguration).toHaveBeenCalled();
+  it('should handle createQuotationReportFailure by logging error and hiding spinner', () => {
+    component.isSpinnerVisible = true;
+    const mockError = { message: 'failed' };
+
+    createQuotationReportFailureSubject.next({
+      error: mockError,
+      type: '[Reports] Get Report Embed Config Failure',
     });
+
+    expect(console.error).toHaveBeenCalledWith('Error creating report:', mockError);
+    expect(component.isSpinnerVisible).toBe(false);
   });
 
-  it('should call authenticateApi.accessToken method', () => {
-    // Mock Intl.NumberFormat
-    const mockFormatToParts = jest.fn().mockReturnValue([{ type: 'currency', value: 'USD' }]);
+  it('should call reset report configuration and setup cleanup on destroy', () => {
+    component.ngOnDestroy();
 
-    const mockNumberFormat = jest.fn().mockReturnValue({
-      formatToParts: mockFormatToParts,
-    });
-
-    window.Intl.NumberFormat = mockNumberFormat as any;
-
-    const authenticateApi = TestBed.inject(AuthenticateApi);
-    jest.spyOn(authenticateApi, 'accessToken').mockImplementation(signal('mock-access-token'));
-
-    const response = {
-      embedToken: {
-        token: 'token',
-      } as EmbedToken,
-      id: 'id',
-      embedUrl: 'url',
-    } as ReportConfiguration;
-
-    // Set estimateId in the component
-    (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-      id: '1111',
-      name: 'test',
-      estimateid: 'userEstimateId',
-      physicalDrawings: [],
-      version: 2,
-      currency: Currency.USD,
-    } as Estimate);
-
-    (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-    (reportsFacade.closeoutFinalPrice$ as BehaviorSubject<number>).next(100);
-
-    expect(authenticateApi.accessToken).toHaveBeenCalled();
+    expect(reportsFacade.resetReportConfiguration).toHaveBeenCalled();
+    expect(setupService.cleanup).toHaveBeenCalled();
   });
 
-  describe('mepAuthenticateApi.tokenRefreshSuccess$', () => {
-    let mockReset;
-    let mockEmbed;
-    beforeEach(() => {
-      component.reportConfiguration = {
-        type: 'report',
-        embedUrl: 'https://example.com/embed',
-        tokenType: 1,
-        accessToken: 'old-token',
-        id: 'report-id-123',
-        parameterValues: [
-          { name: 'Language', value: 'en-US' },
-          { name: 'EstimateId', value: 'estimate-123' },
-          { name: 'AccessToken', value: 'old-access-token' },
-          { name: 'Currency', value: '$' },
-        ],
-      };
-      const mockContainer = document.createElement('div');
-      mockContainer.id = 'embedPaginatedReport';
-      document.body.appendChild(mockContainer);
-      mockReset = jest.fn();
-      mockEmbed = jest.fn();
+  it('should close snackbar', () => {
+    component.isShowWarningCompanyDetails = true;
 
-      const mockedService = {
-        reset: mockReset,
-        embed: mockEmbed,
-      };
-      jest.clearAllMocks();
+    component.closeSnackbar();
 
-      const mockElement = {
-        remove: jest.fn(),
-      };
-      document.getElementById = jest.fn().mockReturnValue(mockElement);
-
-      Object.defineProperty(component, 'powerBi', {
-        get: jest.fn().mockReturnValue(mockedService),
-      });
-    });
-
-    afterEach(() => {
-      const container = document.getElementById('embedPaginatedReport');
-      if (container) {
-        container.remove();
-      }
-    });
-
-    it('should update AccessToken parameter when token refresh succeeds', () => {
-      const newAccessToken = 'new-access-token-456';
-      authenticateApi.accessToken = signal(newAccessToken);
-
-      tokenRefreshSubject.next();
-
-      const accessTokenParam = component.reportConfiguration.parameterValues?.find(
-        (param) => param.name === 'AccessToken'
-      );
-      expect(accessTokenParam?.value).toBe(newAccessToken);
-    });
-
-    it('should call resetAndEmbedReport with reset and embed when reportContainer exists', () => {
-      jest.spyOn(component as any, 'resetAndEmbedReport');
-      const newAccessToken = 'new-access-token-456';
-      authenticateApi.accessToken = signal(newAccessToken);
-      tokenRefreshSubject.next();
-      // Assertions
-      expect(component['resetAndEmbedReport']).toHaveBeenCalledTimes(1);
-      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
-      expect(mockReset).toHaveBeenCalledTimes(1);
-      expect(mockEmbed).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call reset and embed when reportContainer does not exist', () => {
-      document.getElementById = jest.fn().mockReturnValue(null);
-      const newAccessToken = 'new-access-token-456';
-      authenticateApi.accessToken = signal(newAccessToken);
-      tokenRefreshSubject.next();
-
-      expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
-      expect(mockReset).toHaveBeenCalledTimes(0);
-      expect(mockEmbed).toHaveBeenCalledTimes(0);
-    });
+    expect(component.isShowWarningCompanyDetails).toBe(false);
   });
 
-  describe('closeSnackbar', () => {
-    it('should set isShowWarningCompanyDetails to false', () => {
-      component.isShowWarningCompanyDetails = true;
+  it('should open settings with companyDetails section query param', () => {
+    component.openSettings();
 
-      component.closeSnackbar();
-
-      expect(component.isShowWarningCompanyDetails).toBe(false);
-    });
-  });
-
-  describe('openSettings', () => {
-    it('should navigate to settings with companyDetails section query parameter', () => {
-      const router = TestBed.inject(Router);
-      const navigateSpy = jest.spyOn(router, 'navigate');
-
-      component.openSettings();
-
-      expect(navigateSpy).toHaveBeenCalledWith(['/settings'], {
-        queryParams: { section: 'companyDetails' },
-      });
+    expect(router.navigate).toHaveBeenCalledWith(['/settings'], {
+      queryParams: { section: 'companyDetails' },
     });
   });
 
   describe('company details snackbar warning', () => {
-    function setupCompanyDetails(incompleteCompanyDetails: CompanyDetails) {
-      TestBed.resetTestingModule();
+    it('should show warning when company details are missing', fakeAsync(() => {
+      configureComponent(null);
 
-      applicationSettingsApi = MockService(ApplicationSettingsApi, {
-        applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
-        loadCompanyDetails: jest.fn(),
-        companyDetails: signal(incompleteCompanyDetails),
-      });
-      TestBed.configureTestingModule({
-        imports: [
-          TranslocoModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en-US', 'en-GB'],
-              defaultLang: 'en-US',
-            },
-          }),
-        ],
-        providers: [
-          ReportsComponent,
-          { provide: ReportsFacade, useValue: reportsFacade },
-          { provide: EstimatesApi, useValue: estimatesApi },
-          { provide: AuthenticateApi, useValue: authenticateApi },
-          { provide: ActivatedRoute, useValue: activatedRoute },
-          { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
-          { provide: Router, useFactory: () => ({ navigate: () => {} }) },
-        ],
-      }).compileComponents();
-
-      component = TestBed.inject(ReportsComponent);
-    }
-
-    it('should show company details warning when all company details fields are empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-        tenant: '',
-        companyName: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        companyLogoDetails: { fileId: '' },
-      };
-
-      setupCompanyDetails(incompleteCompanyDetails);
       tick();
+
       expect(component.isShowWarningCompanyDetails).toBe(true);
     }));
 
-    it('should show company details warning when company details object is undefined', fakeAsync(() => {
-      setupCompanyDetails(undefined);
+    it('should show warning when all company details fields are empty', fakeAsync(() => {
+      configureComponent(buildCompanyDetails());
+
       tick();
+
       expect(component.isShowWarningCompanyDetails).toBe(true);
     }));
 
-    it('should not show company details warning when companyName is not empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-        tenant: '',
-        companyName: 'company',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-      };
+    [
+      { name: 'companyName', value: 'company' },
+      { name: 'addressLine1', value: 'line1' },
+      { name: 'addressLine2', value: 'line2' },
+      { name: 'city', value: 'city' },
+      { name: 'country', value: 'country' },
+      { name: 'stateProvince', value: 'state' },
+      { name: 'postalCode', value: 'postal' },
+    ].forEach((testCase) => {
+      it(`should hide warning when ${testCase.name} is present`, fakeAsync(() => {
+        configureComponent(buildCompanyDetails({ [testCase.name]: testCase.value } as Partial<CompanyDetails>));
 
-      setupCompanyDetails(incompleteCompanyDetails);
+        tick();
+
+        expect(component.isShowWarningCompanyDetails).toBe(false);
+      }));
+    });
+
+    it('should hide warning when company logo file id is present', fakeAsync(() => {
+      configureComponent(buildCompanyDetails({ companyLogoDetails: { fileId: 'file-id' } as any }));
+
       tick();
-      expect(component.isShowWarningCompanyDetails).toBe(false);
-    }));
 
-    it('should not show company details warning when addressLine1 is not empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-        tenant: '',
-        companyName: '',
-        addressLine1: 'addressLine1',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-      };
-
-      setupCompanyDetails(incompleteCompanyDetails);
-      tick();
-      expect(component.isShowWarningCompanyDetails).toBe(false);
-    }));
-
-    it('should not show company details warning when addressLine2 is not empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-        tenant: '',
-        companyName: '',
-        addressLine1: '',
-        addressLine2: 'addressLine2',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-      };
-
-      setupCompanyDetails(incompleteCompanyDetails);
-      tick();
-      expect(component.isShowWarningCompanyDetails).toBe(false);
-    }));
-
-    it('should not show company details warning when city is not empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-        tenant: '',
-        companyName: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: 'city',
-        stateProvince: '',
-        postalCode: '',
-      };
-      setupCompanyDetails(incompleteCompanyDetails);
-      tick();
-      expect(component.isShowWarningCompanyDetails).toBe(false);
-    }));
-
-    it('should not show company details warning when stateProvince is not empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-
-        tenant: '',
-        companyName: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: 'stateProvince',
-        postalCode: '',
-      };
-      setupCompanyDetails(incompleteCompanyDetails);
-      tick();
-      expect(component.isShowWarningCompanyDetails).toBe(false);
-    }));
-
-    it('should not show company details warning when postalCode is not empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-        tenant: '',
-        companyName: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: 'postalCode',
-      };
-      setupCompanyDetails(incompleteCompanyDetails);
-      tick();
-      expect(component.isShowWarningCompanyDetails).toBe(false);
-    }));
-
-    it('should not show company details warning when companyLogoDetails.fileId is not empty', fakeAsync(() => {
-      const incompleteCompanyDetails = {
-        id: '',
-        tenant: '',
-        companyName: '',
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        companyLogoDetails: { fileId: 'fileId' },
-      };
-
-      setupCompanyDetails(incompleteCompanyDetails);
-      tick();
       expect(component.isShowWarningCompanyDetails).toBe(false);
     }));
   });

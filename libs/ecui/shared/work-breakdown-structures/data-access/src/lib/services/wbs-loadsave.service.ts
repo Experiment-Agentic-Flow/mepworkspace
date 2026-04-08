@@ -1,15 +1,24 @@
 import { Injectable } from "@angular/core";
 import { WbsTypeService } from "../services/wbstype.service";
 import { WbsService } from "../services/wbs.service";
-import { BehaviorSubject, Observable, Subject, forkJoin, of, throwError } from "rxjs";
+import { BehaviorSubject, Observable, Subject, forkJoin, from, of } from "rxjs";
 import { WbsTypeDto } from "../models/dto/wbstype";
 import { WbsItemDto} from "../models/dto/wbsitem";
-import { catchError, map, tap } from "rxjs/operators";
+import { catchError, concatMap, map, mergeMap, tap, toArray } from "rxjs/operators";
 import { WbsType, WbsItem, WbsHierarchy } from "../models/viewmodel/wbs-hierarchy-type-item";
 import { FieldUtils, JsonPatch } from "@hcworkspace/ecui/utils-common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 import { Guid } from "guid-typescript";
+import { WbsHierarchyDto } from "../models/dto/wbshierarchy";
+import { WbsHierarchyService } from "./wbshierarchy.service";
+
+export interface PostChunk<T> {
+  chunkIndex: number;
+  chunkSize: number;
+  elements: T[];
+  errorMessage: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class WbsLoadSaveService  {
@@ -19,11 +28,14 @@ export class WbsLoadSaveService  {
   private allWbsItems: WbsItem[] = []; // might not be all actually, unless allWbsHierarchiesAreLoaded is true
 
   public readonly wbsItemCreated$ = new BehaviorSubject<WbsItem>(null);
-  public readonly wbsItemCreateFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
+  public readonly wbsItemCreateFailed$ = new BehaviorSubject<{wbsItem: WbsItem, error: HttpErrorResponse}>(null);
   public readonly wbsItemUpdated$ = new BehaviorSubject<{wbsItem: WbsItem; patch: JsonPatch}>(null);
   public readonly wbsItemUpdateFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
   public readonly wbsItemDeleted$ = new BehaviorSubject<{wbsItemId: string, wbsTypeId: string}>(null);
   public readonly wbsItemDeleteFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
+
+  public readonly wbsItemsCreated$ = new BehaviorSubject<WbsItem[]>(null);
+  public readonly wbsItemsCreateFailed$ = new BehaviorSubject<{wbsItems: WbsItem[], error: HttpErrorResponse}>(null);
 
   // public readonly wbsItemIntersectCreated$ = new BehaviorSubject<WbsEstimateIntersectDto>(null);
   // public readonly wbsItemIntersectCreateFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
@@ -41,7 +53,11 @@ export class WbsLoadSaveService  {
   //public readonly wbsTypeDeleteFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
 
   public readonly wbsHierarchyCreated$ = new BehaviorSubject<WbsHierarchy>(null);
-  public readonly wbsHierarchyCreateFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
+  public readonly wbsHierarchyCreateFailed$ = new BehaviorSubject<{wbsHierarchy: WbsHierarchy, error: HttpErrorResponse}>(null);
+
+  public readonly wbsHierarchiesCreated$ = new BehaviorSubject<WbsHierarchy[]>(null);
+  public readonly wbsHierarchiesCreateFailed$ = new BehaviorSubject<{wbsHierarchies: WbsHierarchy[], error: HttpErrorResponse}>(null);
+  
   public readonly wbsHierarchyUpdated$ = new BehaviorSubject<{wbsHierarchy: WbsHierarchy; patch: JsonPatch}>(null);
   public readonly wbsHierarchyUpdateFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
   public readonly wbsHierarchyDeleted$ = new BehaviorSubject<string>(null);
@@ -54,6 +70,10 @@ export class WbsLoadSaveService  {
   public readonly wbsHierarchiesLoadFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
   public readonly isWbsHierarchiesLoaded$ = new BehaviorSubject<boolean>(null);
   unsubscribe = new Subject<void>();
+  
+  wbsHierarchyBatchChunkSize = 200;
+  wbsItemBatchChunkSize = 500;  
+  wbsItemBatchConcurrencyLimit = 5;
   
   private checkSanity() {
     const allWbsItems1: WbsItem[] = [...this.allWbsItems];
@@ -97,13 +117,13 @@ export class WbsLoadSaveService  {
       }
     
       allWbsItems1.forEach((wi) => {
-        if ( ! wi.wbsType.wbsItems.includes(wi)) {
+        if (!wi.wbsType.wbsItems.includes(wi)) {
           console.log(`sanity failure wbsItem.wbsType.wbsItems: "${wi.code} ${wi.name}" not in  "${wi.wbsType.code} ${wi.wbsType.name}"`)
         }
       });
 
       allWbsTypes1.forEach((wt) => {
-        if ( ! wt.wbsHierarchy.wbsTypes.includes(wt)) {
+        if (!wt.wbsHierarchy.wbsTypes.includes(wt)) {
           console.log(`sanity failure wbsType.wbsHierarchy.wbsTypes: "${wt.code} ${wt.name}" not in  "${wt.wbsHierarchy.code} ${wt.wbsHierarchy.name}"`)
         }
       });
@@ -117,9 +137,8 @@ export class WbsLoadSaveService  {
 
   constructor(
     private readonly wbsTypeService: WbsTypeService,
-    private readonly wbsItemService: WbsService)
-    {
- 
+    private readonly wbsHierarchyService: WbsHierarchyService,
+    private readonly wbsItemService: WbsService) {
     }
 
     importItems(wbsHierarchyId: string, formData: FormData) {
@@ -407,15 +426,32 @@ export class WbsLoadSaveService  {
       }
     }    
 
+    private addWbsHierarchiesFromWbsHierarchyDtos(wbsHierarchyDtos: WbsHierarchyDto[]): WbsHierarchy[] {
+      const wbsHierarchies = wbsHierarchyDtos.map((wbsHierarchyDto) => WbsHierarchy.fromDto(wbsHierarchyDto));
+      for (const wbsHierarchy of wbsHierarchies) {
+        this.allWbsHierarchies.push(wbsHierarchy);
+        
+        wbsHierarchy.wbsTypes.forEach(wt => {
+          this.allWbsTypes.push(wt);
+          // I think wt.wbsItems is empty, but just in case it is not
+          wt.wbsItems.forEach(wi => this.allWbsItems.push(wi));
+        });
+
+        this.wbsHierarchyCreated$.next(wbsHierarchy);
+      }
+
+      return wbsHierarchies;
+    }      
+
     public createWbsHierarchy(wbsHierarchyToCreate: WbsHierarchy) {
-      if ( ! wbsHierarchyToCreate.id) 
+      if (!wbsHierarchyToCreate.id) 
         wbsHierarchyToCreate.id = Guid.create().toString();
       
       wbsHierarchyToCreate.wbsHierarchyTypeDto.rootWorkBreakDownTypeId = wbsHierarchyToCreate.id;
 
       const dtos = [wbsHierarchyToCreate.wbsHierarchyTypeDto];
       wbsHierarchyToCreate.wbsTypes.forEach(wbsType => {
-        if ( ! wbsType.id) 
+        if (!wbsType.id) 
           wbsType.id = Guid.create().toString();
 
         wbsType.wbsTypeDto.isOnline = wbsHierarchyToCreate.isOnline;
@@ -431,14 +467,43 @@ export class WbsLoadSaveService  {
         }, 
         error: (error: HttpErrorResponse) => {
           // we don't report an id here because we don't have a created wbsHierarchy or wbsTypes to get the id from
-          this.wbsHierarchyCreateFailed$.next(error);
+          this.wbsHierarchyCreateFailed$.next({ wbsHierarchy: wbsHierarchyToCreate, error: error });
         }
       });
     }
 
+
+    public addWbsItemsFromWbsItemDtos(wbsItemDtos: WbsItemDto[]): WbsItem[] {
+      const wbsItems: WbsItem[] = [];
+      for (const wbsItemDto of wbsItemDtos) {
+        if (wbsItemDto) {
+          const wbsItem = new WbsItem(wbsItemDto);
+          const wbsType = this.allWbsTypes.find(wt => wt.id === wbsItem.wbsTypeId);
+          wbsItem.wbsType = wbsType;        
+          if (wbsType) {
+            // this might have been added to the wbsType already by other code, so only add if not there yet
+            if (!wbsType.wbsItems.find(wi => wi.id == wbsItem.id)) { 
+              wbsType.wbsItems.push(wbsItem);
+            }
+          }
+
+          wbsItems.push(wbsItem);
+
+          this.allWbsItems.push(wbsItem);
+        }
+      }
+
+      return wbsItems;
+    }  
+
     public createWbsItem(wbsItem: WbsItem) {
-      if ( ! wbsItem.id) 
+      if (!wbsItem.id) {
         wbsItem.id = Guid.create().toString();
+      }
+
+      if (!wbsItem.wbsType && wbsItem.wbsTypeId) {
+        wbsItem.wbsType = this.allWbsTypes.find(wt => wt.id === wbsItem.wbsTypeId);        
+      }
 
       this.wbsItemService.add<WbsItemDto>(wbsItem.wbsItemDto).subscribe({
         next: (result) => {
@@ -457,11 +522,192 @@ export class WbsLoadSaveService  {
           this.wbsItemCreated$.next(wbsItem);
         }, 
         error: (error) => {
-          this.wbsItemCreateFailed$.next({id: wbsItem.id, error: error});
+          this.wbsItemCreateFailed$.next({wbsItem: wbsItem, error: error});
         }
       });
     }
 
+    private getItemsFromPostChunks<T>(requestChunks: PostChunk<T>[]): T[] {
+      let items: T[] = [];
+      requestChunks.forEach(chunk => {
+        if (!chunk.errorMessage) {
+          items = items.concat(chunk.elements);
+        }
+      });
+
+      return items;
+    }
+
+    private getFailedItemsFromPostChunks<T>(requestChunks: PostChunk<any>[]): T[] {
+      let items: T[] = [];
+      requestChunks.forEach(chunk => {
+        if (chunk.errorMessage) {
+          items = items.concat(chunk.elements);
+        }
+      });
+
+      return items;
+    }
+
+    public batchAddWbsHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]):  Observable<WbsHierarchyDto[]> {
+      if (!wbsHierarchyDtos.length) {
+        return of([] as WbsHierarchyDto[]);
+      }
+
+      return this.batchAddHierarchyChunks(wbsHierarchyDtos) 
+        .pipe(
+          map(resultChunks => {
+            const failedItemsChunks = this.getFailedItemsFromPostChunks<WbsHierarchyDto>(resultChunks);
+            let resultWbsHierarchyDtos: WbsHierarchyDto[] = [];
+            if (failedItemsChunks.length == 0) {
+              resultWbsHierarchyDtos = this.getItemsFromPostChunks<WbsHierarchyDto>(resultChunks);
+              this.addWbsHierarchiesFromWbsHierarchyDtos(resultWbsHierarchyDtos);
+              const createdWbsHierarchies = resultWbsHierarchyDtos.map((dto) => WbsHierarchy.fromDto(dto));
+              this.wbsHierarchiesCreated$.next(createdWbsHierarchies);              
+            } else {
+              const wbsHierarchies = failedItemsChunks.map((dto) => { 
+                const wbsTypeDto = new WbsTypeDto();
+                wbsTypeDto.id = dto.id;
+                wbsTypeDto.code = dto.code;
+                wbsTypeDto.name = dto.name;
+                return new WbsHierarchy(wbsTypeDto);
+              });
+              this.wbsHierarchiesCreateFailed$.next({ wbsHierarchies: wbsHierarchies, error: new HttpErrorResponse({})})
+            }
+
+            return resultWbsHierarchyDtos; 
+          })
+        );      
+    }
+
+    private batchAddHierarchyChunks(dtos: WbsHierarchyDto[]): Observable<PostChunk<WbsHierarchyDto>[]> {
+      if (dtos.length === 0) {
+        return of([]);
+      }
+  
+      // Create chunks of updates (each chunk will be one HTTP request)
+      let chunkIndex = 0;
+      const chunks: PostChunk<WbsHierarchyDto>[] = [];
+      for (let index = 0; index < dtos.length; index += this.wbsHierarchyBatchChunkSize) {
+        const batchEntries = dtos.slice(index, index + this.wbsHierarchyBatchChunkSize);
+        
+        chunks.push({
+          chunkIndex: chunkIndex++,
+          chunkSize: batchEntries.length,
+          elements: batchEntries,
+          errorMessage: null
+        });
+      }
+      
+      // Create an array of Observables, one for each HTTP batch request
+      const batchRequestWbsHierarchyObservables: Observable<PostChunk<WbsHierarchyDto>>[] = chunks.map(chunk => 
+        this.wbsHierarchyService.batchAddHierarchies(chunk.elements).pipe(
+          map(_ => {
+            // Return a new object representing the successful chunk result
+            return { ...chunk, errorMessage: null }; 
+          }),
+          catchError(exception => {
+            console.error(
+              `Batch update (chunk ${chunk.chunkIndex}) failed with exception: `, 
+              exception
+            );
+            
+            // exception.error should contain the actual exception message from the backend
+            const errorMessage : string = exception?.error?.toString() || exception?.message?.toString() || 'Batch update failed';
+  
+            // Return an Observable of a new object representing the failed chunk result
+            return of({ ...chunk, errorMessage });
+          })
+        )
+      );
+      
+      // Process the batchRequest observables.  We will not allow concurrent posts because the service checks existing
+      // records to catch collision errors on names
+      // from() converts the array of Observables into a stream that emits each Observable.
+      // concatMap() subscribes to these Observables.
+      // toArray() collects all results (PostChunk) once all inner Observables complete.
+      return from(batchRequestWbsHierarchyObservables).pipe(
+        concatMap(requestObservable => requestObservable),
+        toArray()
+      );
+    }
+
+    public batchAddWbsItems(wbsItemDtos: WbsItemDto[]):  Observable<WbsItemDto[]> {
+      if (!wbsItemDtos.length)
+        return of([] as WbsItemDto[]);
+      
+      return this.batchAddWbsItemChunks(wbsItemDtos) 
+        .pipe(
+          map(resultChunks => {
+            const failedItemsChunks = this.getFailedItemsFromPostChunks<WbsItemDto>(resultChunks);
+            let resultWbsItemDtos: WbsItemDto[] = [];
+            if (failedItemsChunks.length == 0) {
+              resultWbsItemDtos = this.getItemsFromPostChunks<WbsItemDto>(resultChunks);
+
+              this.addWbsItemsFromWbsItemDtos(resultWbsItemDtos);
+              const createdWbsItems = resultWbsItemDtos.map((dto) => new WbsItem(dto));
+              this.wbsItemsCreated$.next(createdWbsItems);
+          } else {
+            const wbsItems = failedItemsChunks.map((dto) => new WbsItem(dto));
+            this.wbsItemsCreateFailed$.next({ wbsItems: wbsItems, error: new HttpErrorResponse({})})
+          }
+
+          return resultWbsItemDtos; 
+          })
+        );      
+    }    
+
+    private batchAddWbsItemChunks(dtos: WbsItemDto[]): Observable<PostChunk<WbsItemDto>[]> {
+      if (dtos.length === 0) {
+        return of([]);
+      }
+  
+      // Create chunks of updates (each chunk will be one HTTP request)
+      let chunkIndex = 0;
+      const chunks: PostChunk<WbsItemDto>[] = [];
+      for (let index = 0; index < dtos.length; index += this.wbsItemBatchChunkSize) {
+        const batchEntries = dtos.slice(index, index + this.wbsItemBatchChunkSize);
+        
+        chunks.push({
+          chunkIndex: chunkIndex++,
+          chunkSize: batchEntries.length,
+          elements: batchEntries,
+          errorMessage: null
+        });
+      }
+      
+      // Create an array of Observables, one for each HTTP batch request
+      const batchRequestWbsItemObservables: Observable<PostChunk<WbsItemDto>>[] = chunks.map(chunk => 
+        this.wbsItemService.batchAdd(chunk.elements).pipe(
+          map(_ => {
+            // Return a new object representing the successful chunk result
+            return { ...chunk, errorMessage: null }; 
+          }),
+          catchError(exception => {
+            console.error(
+              `Batch update (chunk ${chunk.chunkIndex}) failed with exception: `, 
+              exception
+            );
+            
+            // exception.error should contain the actual exception message from the backend
+            const errorMessage : string = exception?.error?.toString() || exception?.message?.toString() || 'Batch update failed';
+  
+            // Return an Observable of a new object representing the failed chunk result
+            return of({ ...chunk, errorMessage });
+          })
+        )
+      );
+      
+      // Process the batchRequest observables.  We will not allow concurrenct posts because the service checks existing
+      // records to catch collision errors on names
+      // from() converts the array of Observables into a stream that emits each Observable.
+      // mergeMap() subscribes to these Observables, but only up to `concurrencyLimit` at a time.
+      // toArray() collects all results (PostChunk) once all inner Observables complete.
+      return from(batchRequestWbsItemObservables).pipe(
+        mergeMap(requestObservable => requestObservable, this.wbsItemBatchConcurrencyLimit),
+        toArray()
+      );
+    }
 
     getAllWbsEstimateIntersects(estimateId: string): Observable<WbsEstimateIntersectDto[]> {
       return this.wbsItemService.getAllWbsEstimateIntersects(estimateId).pipe(
@@ -539,6 +785,14 @@ export class WbsLoadSaveService  {
       this.wbsHierarchyDeleteFailed$.next(null);
     }
 
+    clearCreatedWbsHierarchies() {
+      this.wbsHierarchiesCreated$.next(null);
+    }
+
+    clearCreateWbsHierarchiesFailed() {
+      this.wbsHierarchiesCreateFailed$.next(null);
+    }
+
     clearUpdatedWbsType() {
       this.wbsTypeUpdated$.next(null);
     }
@@ -551,9 +805,17 @@ export class WbsLoadSaveService  {
       this.wbsItemCreated$.next(null);
     }
 
+    clearCreatedWbsItems() {
+      this.wbsItemsCreated$.next(null);
+    }
+
     clearCreateWbsItemFailed() {
       this.wbsItemCreateFailed$.next(null);
     }
+    
+    clearCreateWbsItemsFailed() {
+      this.wbsItemsCreateFailed$.next(null);
+    }    
 
     clearUpdatedWbsItem() {
       this.wbsItemUpdated$.next(null);
@@ -613,28 +875,28 @@ export class WbsLoadSaveService  {
     get wbsItemDeleted$() {return of(undefined)};
     get wbsItemDeleteFailed$() {return of(undefined)};
   
-    //get wbsItemIntersectsCreated$() {return of(undefined)};
-    //get wbsItemIntersectsCreateFailed$() {return of(undefined)};
     get wbsItemIntersectsUpdated$() {return of(undefined)};
     get wbsItemIntersectsUpdateFailed$() {return of(undefined)};
     get wbsItemIntersectsDeleted$() {return of(undefined)};
     get wbsItemIntersectsDeleteFailed$() {return of(undefined)};
   
-    //get wbsTypeCreated$() {return of(undefined)};
-    //get wbsTypeCreateFailed$() {return of(undefined)};
     get wbsTypeUpdated$() {return of(undefined)};
     get wbsTypeUpdateFailed$() {return of(undefined)};
-    //get wbsTypeDeleteFailed$() {return of(undefined)};
-    //get wbsTypeDeleted$() {return of(undefined)};
   
+    get wbsItemsCreated$() {return of(undefined)};
+    get wbsItemsCreateFailed$() {return of(undefined)};
+
     get wbsHierarchyCreated$() {return of(undefined)};
     get wbsHierarchyCreateFailed$() {return of(undefined)};
+    
+    get wbsHierarchiesCreated$() {return of(undefined)};
+    get wbsHierarchiesCreateFailed$() {return of(undefined)};
+
     get wbsHierarchyUpdated$() {return of(undefined)};
     get wbsHierarchyUpdateFailed$() {return of(undefined)};
     get wbsHierarchyDeleted$() {return of(undefined)};
     get wbsHierarchyDeleteFailed$() {return of(undefined)};
-   
-    
+       
     get wbsItemsImportFailed$() {return of(undefined)};
     get wbsItemsImported$() {return of(undefined)};
     
@@ -646,22 +908,25 @@ export class WbsLoadSaveService  {
     getWbsItems() { return of([]); }
     getBareWbsHierarchies() { return of([]); }
     getWbsHierarchy() { return of(WbsHierarchy.createSimpleHierarchy("1")); }
-    createWbsItem() {return of({})}
+    createWbsItem() {}
     createWbsHierarchy() {}
+    batchAddWbsItems(items: WbsItemDto[]) {return of(items)}
+    batchAddWbsHierarchies(items:WbsHierarchyDto[]) {return of(items)}
     updateWbsItem() {}
     updateWbsType() {}
     updateWbsHierarchy() {}
-    //updateWbsHierarchyLevel() {}
     resetWbsHierarchy() {}
     importItems() {}
     deleteWbsItem() {}
     deleteWbsType() {}
     deleteWbsHierarchy() {}
   
+    clearCreatedWbsHierarchies() {}
     clearCreatedWbsHierarchy() {}
     clearUpdatedWbsHierarchy() {}
     clearDeletedWbsHierarchy() {}
     
+    clearCreateWbsHierarchiesFailed() {}
     clearCreateWbsHierarchyFailed() {}
     clearUpdateWbsHierarchyFailed() {}
     clearDeleteWbsHierarchyFailed() {}
@@ -669,11 +934,13 @@ export class WbsLoadSaveService  {
     clearUpdatedWbsType() {}
     clearUpdateWbsTypeFailed() {}
     
+    clearCreatedWbsItems() {}
     clearCreatedWbsItem() {}
     clearUpdatedWbsItem() {}
     clearDeletedWbsItem() {}
-  
+
     clearCreateWbsItemFailed() {}
+    clearCreateWbsItemsFailed() {}
     clearUpdateWbsItemFailed() {}
     clearDeleteWbsItemFailed() {}
   

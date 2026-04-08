@@ -13,6 +13,13 @@
         "tsConfig": "libs/fabui-design/projects/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-design-projects-data-access"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/fabui-design/projects/data-access/**/*.ts"]
+      }
     }
   }
 }

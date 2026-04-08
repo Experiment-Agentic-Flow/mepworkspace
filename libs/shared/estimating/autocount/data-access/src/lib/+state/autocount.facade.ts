@@ -4,6 +4,7 @@ import {
   AiDrawing,
   AiScheduleItem,
   Count,
+  CreateAISymbolsRequest,
   Match,
   MatchSelection,
   PatternSearchArea,
@@ -50,6 +51,7 @@ export class AutocountFacade {
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
+  AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
 
@@ -223,5 +225,17 @@ export class AutocountFacade {
     this.store.dispatch(
       AutocountActions.runAIForSelectedDrawingsV2({ estimateId, drawingsUrls, categories, scheduleItems })
     );
+  }
+
+  createAISymbols(createAISymbolsRequest: CreateAISymbolsRequest) {
+    this.store.dispatch(AutocountActions.createAISymbols({ createAISymbolsRequest }));
+  }
+
+  loadAISymbols() {
+    this.store.dispatch(AutocountActions.loadAISymbols());
+  }
+
+  deleteAISymbols(symbolIds: string[]) {
+    this.store.dispatch(AutocountActions.deleteAISymbols({ symbolIds }));
   }
 }

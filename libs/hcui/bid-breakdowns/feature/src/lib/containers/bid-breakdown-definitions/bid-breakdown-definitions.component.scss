@@ -9,17 +9,4 @@
   &.hasBreadcrumbs {
     height: calc(100% - 35px);
   }
-
-  #bidBreakdownDefinitionsGrid {
-    width: 100%;
-    overflow: auto;
-
-    ::ng-deep .dx-scrollable-content {
-      padding-bottom: 0 !important;
-    }
-  }
-}
-:host ::ng-deep .mep-grid-list {
-  display: flex;
-  flex-direction: column;
 }
