@@ -157,7 +157,7 @@ export class SelectModelComponent {
     ).pipe(shareReplay(1));
   }
 
-  onModelVersionSelected({ file: selectedFile }: { file: FileWithVersions; versionId: string }): void {
+  onModelVersionSelected({ file: selectedFile, versionId }: { file: FileWithVersions; versionId: string }): void {
     if (selectedFile) {
       this.modelsFilesOrFolders$
         .pipe(
@@ -166,11 +166,11 @@ export class SelectModelComponent {
           filter((file): file is ConnectFileOrFolderItem => !!file)
         )
         .subscribe((file) => {
-          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id, file.versionId).then((blob) => ({
+          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id, versionId).then((blob) => ({
             blob,
             fileName: file.name,
             connectFileId: file.id,
-            versionId: file.versionId,
+            versionId,
           }));
 
           this.emitModelSelection([filePromise]);

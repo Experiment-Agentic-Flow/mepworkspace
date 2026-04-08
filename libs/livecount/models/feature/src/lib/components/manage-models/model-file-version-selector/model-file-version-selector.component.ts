@@ -1,8 +1,8 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, inject, input, Output } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 import { FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { ConnectFileVersion } from '@hcworkspace/shared/platform/projects/model';
 import { FileTreeNode, FileWithVersions, NodeType } from '@hcworkspace/livecount/models/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
@@ -10,7 +10,7 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxTemplateModule, DxTooltipModule, DxTreeViewModule } from 'devextreme-angular';
 import { BehaviorSubject, combineLatest, forkJoin, Observable, of } from 'rxjs';
-import { map, startWith, switchMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-model-file-version-selector',
@@ -28,17 +28,17 @@ import { map, startWith, switchMap } from 'rxjs/operators';
     RouterModule,
   ],
 })
-export class ModelFileVersionSelectorComponent implements OnChanges {
-  @Input() filesOrFolders: FileWithVersions[] = []; // all files + folders for the project
-  @Input() rootFolderId: string; // root folder id to seed folder navigation
-  @Input() documentManagerRouteLink: string; // route link for "Document Manager" in empty state
+export class ModelFileVersionSelectorComponent {
+  readonly filesOrFolders = input<FileWithVersions[]>([]); // all files + folders for the project
+  readonly rootFolderId = input(''); // root folder id to seed folder navigation
+  readonly documentManagerRouteLink = input(''); // route link for "Document Manager" in empty state
   // Emits when user selects a file (latest versionId) or a specific version (selected versionId)
   @Output() fileVersionSelected = new EventEmitter<{ file: FileWithVersions; versionId: string }>();
 
   /** Reactive wrapper around the filesOrFolders input — updated in ngOnChanges. */
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   readonly isVersioningEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions');
-  readonly filesOrFolders$ = new BehaviorSubject<FileWithVersions[]>([]);
+  readonly filesOrFolders$ = toObservable(this.filesOrFolders);
   /** Tracks which folder the user clicked in the left folder tree (empty string = root). */
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   /** Empty — checkboxes are hidden via CSS; kept to satisfy the folder tree input contract. */
@@ -72,38 +72,29 @@ export class ModelFileVersionSelectorComponent implements OnChanges {
   readonly treeItems$: Observable<FileTreeNode[]> = this.activeFiles$.pipe(
     switchMap((files) => {
       if (!files.length || !this.isVersioningEnabled()) return of(this.buildTreeNodes(files));
-      const immediateNodes = this.buildTreeNodes(files);
       return forkJoin(files.map((file) => file.versionsLoaded$ ?? of(file))).pipe(
-        map((versionedFiles) => this.buildTreeNodes(versionedFiles)),
-        startWith(immediateNodes)
+        map((versionedFiles) => this.buildTreeNodes(versionedFiles))
       );
     })
   );
-
-  /**
-   * Pushes updated file list into filesOrFolders$ whenever Angular detects a new input value.
-   * This bridges the @Input() world into the reactive BehaviorSubject world.
-   */
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['filesOrFolders']) {
-      const incoming: FileWithVersions[] = changes['filesOrFolders'].currentValue ?? [];
-      this.filesOrFolders$.next(incoming);
-    }
-  }
 
   /** Called by the left folder tree when the user clicks a folder — updates the active folder. */
   activateFolder(folderId: string): void {
     this.activeFolderId$.next(folderId);
   }
 
-  /** Called from the HTML template when user selects a version radio button under a file-parent. */
-  onVersionSelected(file: FileWithVersions, version: ConnectFileVersion): void {
-    this.fileVersionSelected.emit({ file, versionId: version.versionId });
+  /** Called from the HTML template when user selects a file or version radio button. */
+  onFileSelected(node: FileTreeNode): void {
+    const fileId = node.nodeType === 'version' ? node.parentFileId! : node.id;
+    const file = this.filesOrFolders().find((f) => f.id === fileId)!;
+    const versionId = node.nodeType === 'version' ? node.version!.versionId : (file.versionId ?? '');
+    this.fileVersionSelected.emit({ file, versionId });
   }
 
-  /** Called from the HTML template when user selects a file-leaf radio button (single-version file). */
-  onModelSelected(file: FileWithVersions): void {
-    this.fileVersionSelected.emit({ file, versionId: file.versionId });
+  /** Returns the selectionDisabled$ observable for file nodes; undefined for version nodes. */
+  getSelectionDisabled$(node: FileTreeNode) {
+    if (node.nodeType === 'version') return undefined;
+    return this.filesOrFolders().find((f) => f.id === node.id)?.selectionDisabled$;
   }
 
   /**
@@ -114,17 +105,17 @@ export class ModelFileVersionSelectorComponent implements OnChanges {
    *   (Trimble Connect versionId can equal the file id in some cases)
    */
   private buildTreeNodes(files: FileWithVersions[]): FileTreeNode[] {
+    const versioningEnabled = this.isVersioningEnabled();
     return files.map((file) => ({
       id: file.id,
       text: file.name,
-      nodeType: (this.isVersioningEnabled() && file.versions?.length ? 'file-parent' : 'file-leaf') as NodeType,
-      file,
-      items: this.isVersioningEnabled()
+      nodeType: (versioningEnabled && file.versions?.length ? 'file-parent' : 'file-leaf') as NodeType,
+      items: versioningEnabled
         ? file.versions?.map((v) => ({
             id: `${file.id}_${v.versionId}`,
             text: v.name,
             nodeType: 'version' as NodeType,
-            parentFile: file,
+            parentFileId: file.id,
             version: v,
           }))
         : undefined,
