@@ -166,54 +166,68 @@ describe('EstimateItem', () => {
         item.removeWbsItemByCode(wbsItem);
     });
 
-    it('to dto', () => {
-        const recs = estimate.estimateItems.getAll();
+    describe ('toDto', () => {
+      it('should not copy over grossTotal and grossUnitCost', () => {
+        const subject = new EstimateItem('est-id', 'item-id');
+        subject.grossUnitCost = 10;
+        subject.grossTotal = 100;
+        const dto = subject.toDto();
 
-        const subject = recs[0];
-        estimate.wbsTypes.getAll()[2].wbsHierarchy = undefined;
-        let dto = subject.toDto();
+        const grossTotal: number = dto[EstimateItem.nameof("grossTotal")];
+        const grossUnitCost: number = dto[EstimateItem.nameof("grossUnitCost")];
+        expect(grossTotal).toBeUndefined();
+        expect(grossUnitCost).toBeUndefined();
+      });
 
-        const dtoExpected: string = dto[EstimateItem.nameof("description")];
-        expect(subject.description).toEqual(dtoExpected);
+      it('to dto', () => {
+          const recs = estimate.estimateItems.getAll();
 
-        subject.costs = {['code']:new CostItemBase('est1','1')};
-        subject.wbsItemsByCode= {['wbs']: new WbsItem('est1','1')};
-        dto = subject.toDto();
-        expect(subject.description).toEqual(dtoExpected);
+          const subject = recs[0];
+          estimate.wbsTypes.getAll()[2].wbsHierarchy = undefined;
+          let dto = subject.toDto();
 
-    });
+          const dtoExpected: string = dto[EstimateItem.nameof("description")];
+          expect(subject.description).toEqual(dtoExpected);
 
-    it('to dto sparse', () => {
-        const recs = estimate.estimateItems.getAll();
+          subject.costs = {['code']:new CostItemBase('est1','1')};
+          subject.wbsItemsByCode= {['wbs']: new WbsItem('est1','1')};
+          dto = subject.toDto();
+          expect(subject.description).toEqual(dtoExpected);
 
-        const subject = recs[0];
-        subject.description = undefined;
-        const dto = subject.toDto(true);
+      });
 
-        let dtoExpected;
-        expect(subject.description).toEqual(dtoExpected);
+      it('to dto sparse', () => {
+          const recs = estimate.estimateItems.getAll();
 
-        const viewRowEnd = new ViewGroupEndRow();
-        viewRowEnd.toggleCollapsed();
-        expect(viewRowEnd.isGroupRow).toBeTruthy();
-        expect(viewRowEnd.isCollapsableGroupRow).toBeFalsy();
-        viewRowEnd.groupHeaderRow = new ViewGroupRow();
-        viewRowEnd.toggleCollapsed();
-        expect(viewRowEnd.groupHeaderRow.isCollapsed).toBeFalsy();
-    });
+          const subject = recs[0];
+          subject.description = undefined;
+          const dto = subject.toDto(true);
 
-    it('to dto sparse', () => {
-        const recs = estimate.estimateItems.getAll();
+          let dtoExpected;
+          expect(subject.description).toEqual(dtoExpected);
 
-        const subject = recs[0];
-        let dto = subject.toDto();
+          const viewRowEnd = new ViewGroupEndRow();
+          viewRowEnd.toggleCollapsed();
+          expect(viewRowEnd.isGroupRow).toBeTruthy();
+          expect(viewRowEnd.isCollapsableGroupRow).toBeFalsy();
+          viewRowEnd.groupHeaderRow = new ViewGroupRow();
+          viewRowEnd.toggleCollapsed();
+          expect(viewRowEnd.groupHeaderRow.isCollapsed).toBeFalsy();
+      });
 
-        const dtoExpected: string = dto[EstimateItem.nameof("description")];
+      it('to dto sparse', () => {
+          const recs = estimate.estimateItems.getAll();
 
-        subject.costItemsByCode = undefined;
-        dto = subject.toDto();
+          const subject = recs[0];
+          let dto = subject.toDto();
 
-        expect(subject.description).toEqual(dtoExpected);
+          const dtoExpected: string = dto[EstimateItem.nameof("description")];
+
+          subject.costItemsByCode = undefined;
+          dto = subject.toDto();
+
+          expect(subject.description).toEqual(dtoExpected);
+      });
     });
 
     it('from dto replace', () => {
