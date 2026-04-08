@@ -109,9 +109,14 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
             overlayRotation: this.drawingCompareConfig().originalDrawing.rotation || 0,
           })
           .then(() => {
-            // Zoom out and shift right so the drawing is visible to the right of the overlay-canvas-controls panel.
-            // Panel width (192px) + left margin (16px) = 208px.
-            this.canvasManager.adjustViewportForPanel(208);
+            if (this.isInManualAlignMode) {
+              // Zoom out and shift right so the drawing is visible to the right of the overlay-canvas-controls panel.
+              // Panel width (192px) + left margin (16px) = 208px.
+              this.canvasManager.adjustViewportForPanel(208);
+            } else {
+              // Center and fit the overlay image into the viewport
+              this.canvasManager.fitAndCenterImage();
+            }
           })
           .catch(() => {
             console.error('Setting overlay image on canvas failed.');

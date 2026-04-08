@@ -70,6 +70,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       addManualAlignImageToCanvas: jest.fn().mockResolvedValue(undefined),
       computeManualAlignTransformMatrix: jest.fn().mockReturnValue({}),
       adjustViewportForPanel: jest.fn(),
+      fitAndCenterImage: jest.fn(),
       setManualAlignImageDimensions: jest.fn(),
       setManualAlignImageRotation: jest.fn(),
       manualAlignTransform$: manualAlignTransform$.asObservable(),
@@ -377,15 +378,30 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         expect(true).toBe(true);
       }));
 
-      it('should adjust viewport for panel after setting overlay image', fakeAsync(() => {
+      it('should fit and center image after setting overlay image when not in manual align mode', fakeAsync(() => {
         drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
         drawingCompareFacade.isDrawingAlignError$ = of(false);
         createComponent();
+        component.isInManualAlignMode = false;
+
+        component.ngOnInit();
+        tick();
+
+        expect(canvasManager.fitAndCenterImage).toHaveBeenCalled();
+        expect(canvasManager.adjustViewportForPanel).not.toHaveBeenCalled();
+      }));
+
+      it('should adjust viewport for panel after setting overlay image when in manual align mode', fakeAsync(() => {
+        drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
+        drawingCompareFacade.isDrawingAlignError$ = of(false);
+        createComponent();
+        component.isInManualAlignMode = true;
 
         component.ngOnInit();
         tick();
 
         expect(canvasManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
+        expect(canvasManager.fitAndCenterImage).not.toHaveBeenCalled();
       }));
     });
 

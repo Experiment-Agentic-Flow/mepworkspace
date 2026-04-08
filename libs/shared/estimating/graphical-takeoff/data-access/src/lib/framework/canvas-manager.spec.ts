@@ -903,6 +903,16 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('fitAndCenterImage', () => {
+    it('should call ActiveCanvas.fitToViewport to center and fit image to viewport', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+
+      canvasManager.fitAndCenterImage();
+
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
+    });
+  });
+
   describe('setViewport', () => {
     it('should set viewport for each canvas and fit to viewport', () => {
       const viewport = {
