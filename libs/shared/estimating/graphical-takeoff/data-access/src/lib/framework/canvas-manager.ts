@@ -529,7 +529,7 @@ export class CanvasManager {
     // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
     // activeOverlayColorSubject$) do not clear the active selection.
     ActiveCanvas.applyColorToImage(overlayImage, revisedImageBackgroundColor);
-    this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    this.activeOverlayColorSubject$.next(originalImageBackgroundColor);
 
     // bringToFront, then setActiveObject + setCoords last so the active state
     // is set after all side-effecting calls that might discard it.

@@ -390,6 +390,20 @@ describe('DetachedBOMPanelComponent', () => {
 		expect(mockFacade.getBillOfMaterials).toHaveBeenCalledTimes(2);
 	});
 
+	it('should route header toolbar actions to attach and refresh handlers', () => {
+		fixture.detectChanges();
+		const attachSpy = jest.spyOn(component, 'attachPanel').mockImplementation(() => undefined);
+		const refreshSpy = jest.spyOn(component, 'refreshData').mockImplementation(() => undefined);
+
+		component.onHeaderToolSelected({ id: 'attach' });
+		component.onHeaderToolSelected({ id: 'refresh' });
+
+		expect(attachSpy).toHaveBeenCalledTimes(1);
+		expect(refreshSpy).toHaveBeenCalledTimes(1);
+
+		attachSpy.mockRestore();
+		refreshSpy.mockRestore();
+	});
 	it('should attach panel and close window', fakeAsync(() => {
 		fixture.detectChanges();
 		const channel = BroadcastChannelMock.instances[0];
@@ -453,3 +467,6 @@ describe('DetachedBOMPanelComponent', () => {
 		warnSpy.mockRestore();
 	}));
 });
+
+
+
