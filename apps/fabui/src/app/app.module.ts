@@ -57,6 +57,10 @@ import {
 } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
 import {
+  FabuiTagsDataAccessModule,
+  TagsDataAccessConfig,
+} from '@hcworkspace/fabui/shared/tags/data-access';
+import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
@@ -103,6 +107,7 @@ import { API_SERVICE_BASE_URI } from './tokens';
     FabuiApiMessagesDataAccessModule.forRoot(apiMessagesConfig),
     FabuiProjectsDataAccessModule,
     FabuiPickListDataAccessModule,
+    FabuiTagsDataAccessModule,
     FabuiViewer3DDataAccessModule,
   ],
   providers: [
@@ -131,6 +136,11 @@ import { API_SERVICE_BASE_URI } from './tokens';
     {
       provide: PickListDataAccessConfig,
       useFactory: (corsaApiUrl: string): PickListDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: TagsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): TagsDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {
