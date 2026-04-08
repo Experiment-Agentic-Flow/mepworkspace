@@ -3793,6 +3793,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         opacity: 0,
         filters: [] as unknown,
+        applyFilters: jest.fn(),
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -3805,6 +3806,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         opacity: 1,
         filters: [] as unknown,
+        applyFilters: jest.fn(),
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
