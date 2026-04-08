@@ -1,6 +1,7 @@
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { OverlayCanvasControlsComponent } from './overlay-canvas-controls.component';
 
 describe('OverlayCanvasControlsComponent', () => {
@@ -9,8 +10,17 @@ describe('OverlayCanvasControlsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [OverlayCanvasControlsComponent],
+      imports: [
+        FormsModule,
+        OverlayCanvasControlsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });

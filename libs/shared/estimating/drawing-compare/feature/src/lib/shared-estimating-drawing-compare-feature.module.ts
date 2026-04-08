@@ -73,6 +73,7 @@ import { OverlayCanvasControlsComponent } from './components/overlay-canvas-cont
     SharedEstimatingDrawingCompareDataAccessModule,
     DrawingFullNamePipe,
     DrawingFullNameCellTemplateComponent,
+    OverlayCanvasControlsComponent,
   ],
   declarations: [
     ExportOverlayPopupComponent,
@@ -85,8 +86,7 @@ import { OverlayCanvasControlsComponent } from './components/overlay-canvas-cont
     DrawingCompareAlignContainerComponent,
     DrawingCompareSetupContainerComponent,
     ScaleChangeNotificationPopUpComponent,
-    DrawingCompareAlignV2ContainerComponent,
-    OverlayCanvasControlsComponent
+    DrawingCompareAlignV2ContainerComponent
   ],
   exports: [
     DrawingCompareAlignContainerComponent,
