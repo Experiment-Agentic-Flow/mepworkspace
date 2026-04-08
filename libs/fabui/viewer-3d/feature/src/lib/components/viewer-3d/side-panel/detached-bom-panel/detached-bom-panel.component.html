@@ -5,22 +5,16 @@
       <h2 class="detached-title">{{ 'viewer3D.title' | transloco }}</h2>
     </div>
     <div class="header-actions">
-      <modus-wc-button
-          size="md"
-          variant="borderless"
-          color="primary"
-          title="{{ 'viewer3D.attach' | transloco }}"
-          (buttonClick)="attachPanel()">
-          <i class="modus-icons">close_fullscreen</i>
-        </modus-wc-button>
-         <modus-wc-button
-          variant="borderless"
-          color="primary"
-          size="md"
-          title="{{ 'viewer3D.refresh' | transloco }}"
-          (buttonClick)="refreshData()">
-          <i class="modus-icons">refresh</i>
-        </modus-wc-button>
+      <fabui-toolbar
+        [orientation]="'horizontal'"
+        [dock]="'host'"
+        [positionX]="'end'"
+        [positionY]="'center'"
+        [buttonSize]="'md'"
+        [buttonColor]="'primary'"
+        [tools]="headerTools"
+        (toolSelected)="onHeaderToolSelected($event)"
+      ></fabui-toolbar>
     </div>
   </div>
 
