@@ -242,6 +242,7 @@ export class AssemblyLibrarySearchService {
           items: assemblyItems?.items || [],
           totalItems: assemblyItems?.totalItems || 0,
           totalPages: assemblyItems?.totalPages || 0,
+          designationKey: assemblyDetail.key
         } as LengthCountAssemblyDetail;
 
         if (!assemblyItems || assemblyItems.totalItems == 0) {

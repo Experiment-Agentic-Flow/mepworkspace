@@ -743,6 +743,7 @@ describe('AssemblyLibrarySearchService', () => {
           listId: 'listid',
           created: new Date(),
           modified: new Date(),
+          key: 'key'
         } as AssemblyLibraryDetailResponse)
       );
 
@@ -754,6 +755,7 @@ describe('AssemblyLibrarySearchService', () => {
         name: 'assembly 1',
         totalItems: 0,
         totalPages: 0,
+        designationKey: 'key',
         items: [
           {
             componentId: 'comp1',
