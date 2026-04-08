@@ -68,6 +68,8 @@
               (input)="onRotationInput($any($event.target).value)"
               (blur)="commitRotationInput()"
               (keydown.enter)="commitRotationInput()"
+              (keydown.arrowup)="onRotationArrowKey(1, rotationInput, $event)"
+              (keydown.arrowdown)="onRotationArrowKey(-1, rotationInput, $event)"
               inputmode="decimal"
               autocomplete="off"
               spellcheck="false"
