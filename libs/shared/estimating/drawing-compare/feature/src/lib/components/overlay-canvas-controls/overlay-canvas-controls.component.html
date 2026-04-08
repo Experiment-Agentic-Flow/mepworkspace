@@ -1,4 +1,4 @@
-<div class="overlay-canvas-controls">
+<div class="overlay-canvas-controls" *transloco="let t; read: 'sharedDrawingCompareFeature.overlayCanvasControls'">
   <div class="panel-card overlay-colors-card">
     <div
       class="overlay-colors-header"
@@ -20,7 +20,7 @@
 
   <div class="panel-card dimensions-card">
     <div class="dimensions-section">
-        <span class="dimensions-title">Dimensions &amp; rotation</span>
+        <span class="dimensions-title">{{ t('dimensionsAndRotation') }}</span>
       <div class="dimension-inputs">
         <div class="input-field editable-field">
           <span class="input-prefix">
