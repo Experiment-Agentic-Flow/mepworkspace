@@ -8,6 +8,7 @@ import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { featureScopeFactory } from '../../../../transloco.scope';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { BomGridComponent } from '../bom-grid/bom-grid.component';
+import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 
 const BOM_SYNC_CHANNEL = 'bom-sync-channel';
 const MAIN_WINDOW_NOTIFY_DELAY_MS = 500;
@@ -33,7 +34,7 @@ type BOMSyncMessage =
 @Component({
   selector: 'fabui-detached-bom-panel',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
+  imports: [CommonModule, FabuiToolbarComponent, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -79,6 +80,7 @@ export class DetachedBOMPanelComponent implements OnInit {
   readonly items = signal<BOMItem[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly headerTools: readonly ToolbarToolId[] = ['attach', 'refresh'];
 
   ngOnInit(): void {
     this.setupFacadeIntegration();
@@ -247,6 +249,19 @@ export class DetachedBOMPanelComponent implements OnInit {
     // Send grid state changes back to main window
     if (this.isGridStateChange(event) && this.bomGrid) {
       this.scheduleGridStateBroadcast();
+    }
+  }
+
+  onHeaderToolSelected(event: { id: ToolbarToolId }): void {
+    switch (event.id) {
+      case 'attach':
+        this.attachPanel();
+        break;
+      case 'refresh':
+        this.refreshData();
+        break;
+      default:
+        break;
     }
   }
 
