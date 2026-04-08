@@ -120,7 +120,7 @@ Examples:
     | regionIndustry |
     | USElec         |
 
-@p1
+@p1 @beethoven
 Scenario: Duplicate Estimate with annotations and estimate line items in Graphical
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count based Item Library item in Graphical Takeoff
@@ -134,7 +134,7 @@ Examples:
     | regionIndustry |
     | USElec         |
 
-@p1
+@p1 @beethoven
 Scenario: Duplicate Estimate with estimate line items in Fullscreen
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff

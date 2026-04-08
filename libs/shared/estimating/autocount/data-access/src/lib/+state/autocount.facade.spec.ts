@@ -540,4 +540,13 @@ describe('AutocountFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbols());
     });
   });
+
+  describe('deleteAISymbols', () => {
+    it('should dispatch deleteAISymbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const symbolIds = ['symbolId1', 'symbolId2'];
+      autocountFacade.deleteAISymbols(symbolIds);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deleteAISymbols({ symbolIds }));
+    });
+  });
 });

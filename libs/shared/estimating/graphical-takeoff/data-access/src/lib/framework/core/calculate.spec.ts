@@ -71,14 +71,14 @@ describe('Calculate', () => {
           { x: 0, y: 100 },
           { x: 50, y: 50 },
         ]);
-        localizationUtilities.localizeNumber = jest.fn().mockReturnValue('2500.00ft');
+        localizationUtilities.localizeNumber = jest.fn().mockReturnValue('2500.00ft²');
 
         calculate.setAndRenderPolygonArea(polygon);
 
         expect(ActiveCanvas.polygonAreaText.set).toHaveBeenCalledWith({
           left: 50,
           top: 75,
-          text: 'area: 2500.00ft',
+          text: 'area: 2500.00ft²',
         });
         expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.polygonAreaText);
       });
