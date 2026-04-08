@@ -253,7 +253,6 @@ describe('EstimateComponent.loadEstimateData', () => {
     validateEstimateCalculations(component, 'scenarios/estimate2-scenario5-costitem-rate-expected');
   }));   
 
-
   it('estimate2-scenario6-costitem-costadjustment: change cost item cost adjustment to 1.5', fakeAsync(() => {
     const estimateId = '70e6bc06-a0e3-4265-bfcb-d561edd7d34d';
     let changed = false;    
@@ -383,7 +382,6 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     validateEstimateCalculations(component, 'scenarios/estimate2-scenario9-costitem-unitcostadjusted-expected');
   }));  
-
 
   it('estimate2-scenario10-costitem-total: change cost item total for all cost items', fakeAsync(() => {
     const estimateId = '70e6bc06-a0e3-4265-bfcb-d561edd7d34d';
