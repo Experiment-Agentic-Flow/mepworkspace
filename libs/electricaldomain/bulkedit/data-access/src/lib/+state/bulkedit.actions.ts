@@ -75,7 +75,7 @@ export const getBulkProtectiveDevicesSuccess = createAction('[BulkEdit] Get Bulk
 export const getBulkProtectiveDevicesFailure = createAction('[BulkEdit] Get Bulk Protective Devices Failure', props<{ error: any }>());
 export const updateBulkProtectiveDeviceRow = createAction(
   '[BulkEdit] Update Bulk Protective Device Row',
-  props<{ ownerId: string; changes: Partial<DisplayableDeviceCombination> }>()
+  props<{ ownerIds: string[]; changes: Partial<DisplayableDeviceCombination> }>()
 );
 
 //#endregion

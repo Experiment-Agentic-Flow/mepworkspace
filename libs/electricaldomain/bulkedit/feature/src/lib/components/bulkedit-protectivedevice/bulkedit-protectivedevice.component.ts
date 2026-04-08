@@ -135,35 +135,23 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     const newData = event.newData ?? {};
     const localChanges = this.getProtectiveDeviceChanges(newData);
 
-    // If there are changes in the multi-editable columns, update the current protective device row in the state
-    if (Object.keys(localChanges).length > 0) {
-      this.bulkEditFacade.updateBulkProtectiveDeviceRow(ownerId, localChanges);
+    if (Object.keys(localChanges).length === 0) {
+      return;
     }
 
     // If the changed column is a multi-editable column and there are multiple selected rows including the current one,
-    // apply the same change to all selected rows
+    // apply the same change to all selected rows in a single dispatch to avoid a thundering herd of store updates.
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
     const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(ownerId) && selectedKeys.length > 1;
 
-    if (!isMultiEdit) {
-      return;
-    }
+    const ownerIds = isMultiEdit
+      ? selectedKeys.filter((key) =>
+          this.bulkProtectiveDevicesSignal().some((device) => device.ownerId.toString() === key)
+        )
+      : [ownerId];
 
-    // Get the other selected protective device IDs excluding the current one and apply the same change to them
-    const otherSelectedKeys = selectedKeys.filter((key) => key !== ownerId);
-    for (const otherKey of otherSelectedKeys) {
-      const otherProtectiveDevice = this.bulkProtectiveDevicesSignal().find(
-        (device) => device.ownerId.toString() === otherKey
-      );
-      if (!otherProtectiveDevice) {
-        continue;
-      }
-
-      if (Object.keys(localChanges).length > 0) {
-        this.bulkEditFacade.updateBulkProtectiveDeviceRow(otherKey, { ...localChanges });
-      }
-    }
+    this.bulkEditFacade.updateBulkProtectiveDeviceRow(ownerIds, localChanges);
   }
 
   /**
