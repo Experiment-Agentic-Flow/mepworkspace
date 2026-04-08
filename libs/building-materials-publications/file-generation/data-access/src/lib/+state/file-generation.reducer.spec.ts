@@ -2,9 +2,11 @@ import { Action } from '@ngrx/store';
 
 import * as FileGenerationActions from './file-generation.actions';
 import {
+  FieldSet,
   FileGenerationEntity,
-  PublicationType,
+  Format,
   Manufacturer,
+  PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { FileGenerationState, initialFileGenerationState, fileGenerationReducer } from './file-generation.reducer';
 
@@ -30,9 +32,11 @@ describe('FileGeneration Reducer', () => {
       id: '0',
       publicationType: 'ED',
       formatName: 'Format A',
+      formatId: 1,
       fieldSetName: 'Field Set A',
+      fieldSetId: 1,
       section: 'Section A',
-      page: 1,
+      page: '1',
       manufacturerName: 'Manufacturer A',
       subtitle: 'Subtitle A',
       manufacturerUCC: 'UCC-A',
@@ -44,15 +48,27 @@ describe('FileGeneration Reducer', () => {
       id: '1',
       publicationType: 'ES',
       formatName: 'Format B',
+      formatId: 2,
       fieldSetName: 'Field Set B',
+      fieldSetId: 2,
       section: 'Section B',
-      page: 2,
+      page: '2',
       manufacturerName: 'Manufacturer B',
       manufacturerUCC: 'UCC-B',
       tscZone: 'TSC-B',
       manufacturerZone: 'MFG-B',
       issueDate: '2026-03-24',
     },
+  ];
+
+  const formats: Format[] = [
+    { key: 1, name: 'ED General' },
+    { key: 2, name: 'ES General' },
+  ];
+
+  const fieldSets: FieldSet[] = [
+    { key: 1, name: 'ED General' },
+    { key: 2, name: 'ES General' },
   ];
 
   describe('valid FileGeneration actions', () => {
@@ -105,6 +121,8 @@ describe('FileGeneration Reducer', () => {
         selectedId: 'PRODUCT-AAA',
         publicationTypes,
         manufacturers,
+        formats,
+        fieldSets,
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -126,6 +144,8 @@ describe('FileGeneration Reducer', () => {
         error: 'Some error',
         publicationTypes,
         manufacturers,
+        formats,
+        fieldSets,
       };
       const action = FileGenerationActions.resetState();
 
@@ -180,6 +200,44 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.manufacturers).toEqual([]);
       expect(result.error).toBe('Unable to load manufacturers');
+    });
+
+    it('loadFormatsSuccess should set formats', () => {
+      const action = FileGenerationActions.loadFormatsSuccess({ formats });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.formats).toEqual(formats);
+      expect(result.error).toBeUndefined();
+    });
+
+    it('loadFormatsFailure should clear formats and set error', () => {
+      const previousState: FileGenerationState = { ...initialFileGenerationState, formats };
+      const action = FileGenerationActions.loadFormatsFailure({ error: 'Unable to load formats' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.formats).toEqual([]);
+      expect(result.error).toBe('Unable to load formats');
+    });
+
+    it('loadFieldSetsSuccess should set field sets', () => {
+      const action = FileGenerationActions.loadFieldSetsSuccess({ fieldSets });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.fieldSets).toEqual(fieldSets);
+      expect(result.error).toBeUndefined();
+    });
+
+    it('loadFieldSetsFailure should clear field sets and set error', () => {
+      const previousState: FileGenerationState = { ...initialFileGenerationState, fieldSets };
+      const action = FileGenerationActions.loadFieldSetsFailure({ error: 'Unable to load field sets' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.fieldSets).toEqual([]);
+      expect(result.error).toBe('Unable to load field sets');
     });
   });
 
