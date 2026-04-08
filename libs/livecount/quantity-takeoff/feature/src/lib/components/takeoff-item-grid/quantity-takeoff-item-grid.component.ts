@@ -1223,7 +1223,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         // Disable when no selection OR when the selected row is an element (has a parentId)
-        disableItem$:this.isAddElementDisabled$(),
+        disableItem$: this.isAddElementDisabled$(),
         tooltipText: this.translocoService.translate(
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
@@ -1236,7 +1236,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ...defaultDeleteToolbarItem,
         id: 'deleteItemButton',
         disableItem$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(map((rows) => rows.length === 0)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteItem'),
+        tooltipText$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(
+          map((rows) =>
+            rows.length > 0
+              ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteEnabled')
+              : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteDisabled')
+          )
+        ),
         itemClicked: () => {
           this.deleteTakeoffItem();
         },
