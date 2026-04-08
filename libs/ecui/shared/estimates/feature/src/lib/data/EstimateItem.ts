@@ -509,10 +509,12 @@ export class EstimateItem extends EstimateItemBase {
     const skipKeys: string[] = [EstimateItem.nameof('lastModifiedOn'), EstimateItem.nameof('createdOn'), EstimateItem.nameof('grossTotal'), EstimateItem.nameof('grossUnitCost')];
 
     defaultEstimateItemKeys.forEach((key) => {
-      if (this[key] !== undefined) dto[key] = this[key];
-      else if (!sparse) {
-        if (!skipKeys.includes(key))
+      if (!skipKeys.includes(key)) {
+        if (this[key] !== undefined) {
+          dto[key] = this[key];
+        } else if (!sparse) {
           dto[key] = defaultEstimateItem[key];
+        }
       }
     });
 

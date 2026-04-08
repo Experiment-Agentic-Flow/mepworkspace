@@ -28,6 +28,9 @@ export function validateEstimateCalculations(
     keysToIgnore.push('**.items.*.id');
   }
 
+  keysToIgnore.push('**.items.**.grossTotal');
+  keysToIgnore.push('**.items.**.grossUnitCost');
+
   const expectedRaw = require(`./${expectedDataScenarioId}.json`);
   const differences: string[] = collectDeepDifferences(
     expectedRaw,
