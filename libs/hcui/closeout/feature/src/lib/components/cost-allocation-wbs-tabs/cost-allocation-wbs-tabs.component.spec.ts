@@ -456,6 +456,30 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(() => component.ngAfterViewInit()).not.toThrow();
     });
 
+    it('should call applyColumnVisibility on init, hiding $ column when multiple cost allocations are selected', () => {
+      const mockColumnOption = jest.fn();
+      component.mepGrid = {
+        dxGrid: { instance: { columnOption: mockColumnOption, option: jest.fn(), refresh: jest.fn() } },
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [{}, {}]);
+
+      component.ngAfterViewInit();
+
+      expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', false);
+    });
+
+    it('should call applyColumnVisibility on init, showing $ column when one cost allocation is selected', () => {
+      const mockColumnOption = jest.fn();
+      component.mepGrid = {
+        dxGrid: { instance: { columnOption: mockColumnOption, option: jest.fn(), refresh: jest.fn() } },
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [{}]);
+
+      component.ngAfterViewInit();
+
+      expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', true);
+    });
+
     it('should invoke grid option and refresh after wbsCostItems signal changes', () => {
       const mockRefresh = jest.fn();
       const mockOption = jest.fn();
