@@ -113,7 +113,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     for (const row of rows) {
       const id = row.cableTypeId as number | null;
       if (id == null || seen.has(id)) continue;
-      const display = this.resolveCableTypeDisplayText(row);
+      // Keep this data source independent from rowOptionsSignal updates so grid filters are not reset on cell click/edit.
+      const display = this.formatCableTypeDisplay(
+        row.cableTypeDescription || '',
+        row.cableTypeMaterial || '',
+        row.cableTypeCodes || ''
+      );
       if (!display) continue;
       seen.set(id, display);
     }
@@ -222,6 +227,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }))
   );
 
+  // Keep grid options reactive, but avoid reading fast-changing signals directly in this object.
+  // DevExtreme may recreate editors/filters when the options object identity changes mid-interaction.
   gridOptions = computed<BulkEditGridOptions>(() => ({
     keyExpr: 'id',
     columns: [
@@ -252,10 +259,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         lookup: {
-          dataSource: this.cableTypeFilterDataSource(),
+          // Lazy function keeps option resolution current without forcing full grid options churn on row edits.
+          dataSource: () => this.cableTypeFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableTypeDisplayText(rowData)),
         // Use calculateDisplayValue so the grid always shows readable text,
         // even when the lookup dataSource hasn't been populated yet for that row
         calculateDisplayValue: (rowData: any) => this.resolveCableTypeDisplayText(rowData)
@@ -269,10 +278,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 300,
         minWidth: 250,
         lookup: {
-          dataSource: this.installationMethodFilterDataSource(),
+          // Use function-based data source to preserve active filters/dropdowns during async row option refresh.
+          dataSource: () => this.installationMethodFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveInstallationMethodDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
       },
       {
@@ -283,6 +294,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowHeaderFiltering: true,
         width: 160,
         minWidth: 100,
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableSizeDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
       },
       {
@@ -298,6 +310,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'description',
         },
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveEarthFaultDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveEarthFaultDisplayText(rowData),
       },
       {
@@ -352,10 +365,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 120,
         minWidth: 100,
         lookup: {
-          dataSource: this.cableNeutralFilterDataSource(),
+          // Use function-based data source to avoid filter reset when editing triggers signal updates.
+          dataSource: () => this.cableNeutralFilterDataSource(),
           valueExpr: 'value',
           displayExpr: 'description',
         },
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableNeutralDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData)
       },
       {
@@ -371,6 +386,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'description',
         },
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveConnectionTypeDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveConnectionTypeDisplayText(rowData),
       },
       { dataField: 'length', caption: 'Length', allowEditing: true },
@@ -928,6 +944,46 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private resolveConnectionTypeDisplayText(rowData: any): string {
     if (!rowData) return '';
     return rowData.connectionTypeDisplay || '';
+  }
+
+  /**
+   * Builds a case-insensitive text filter function for lookup-like columns.
+   * This keeps filter-row search working on display text instead of raw IDs/composite keys.
+   */
+  private calculateLookupTextFilterExpression(
+    filterValue: unknown,
+    target: string,
+    displayResolver: (rowData: any) => string | null | undefined
+  ): ((rowData: any) => boolean) | undefined {
+    if (target !== 'filterRow') {
+      return undefined;
+    }
+
+    const normalized = (filterValue ?? '').toString().trim().toLowerCase();
+    if (!normalized) {
+      return undefined;
+    }
+
+    return (rowData: any) => {
+      const resolved = displayResolver(rowData);
+      const text = (resolved ?? '').toString().toLowerCase();
+      return text.includes(normalized);
+    };
+  }
+
+  /**
+   * Wrap DevExtreme's filter hook so non-filterRow targets keep default behavior
+   * while filter-row performs text search against the resolved display value.
+   */
+  private createLookupFilterExpression(displayResolver: (rowData: any) => string | null | undefined) {
+    const component = this;
+    return function (this: any, filterValue: unknown, selectedFilterOperation: string | null, target: string) {
+      if (target !== 'filterRow') {
+        return this.defaultCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
+      }
+
+      return component.calculateLookupTextFilterExpression(filterValue, target, displayResolver);
+    };
   }
 
   //
