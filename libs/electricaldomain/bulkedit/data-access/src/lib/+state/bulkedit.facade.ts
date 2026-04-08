@@ -102,9 +102,9 @@ export class BulkEditFacade {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
   }
 
-  updateBulkProtectiveDeviceRow(ownerId: string, changes: Partial<DisplayableDeviceCombination>): void {
-    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ ownerId, changes }));
+  updateBulkProtectiveDeviceRow(ownerIds: string[], changes: Partial<DisplayableDeviceCombination>): void {
+    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ ownerIds, changes }));
   }
-
+  
   //#endregion
 }

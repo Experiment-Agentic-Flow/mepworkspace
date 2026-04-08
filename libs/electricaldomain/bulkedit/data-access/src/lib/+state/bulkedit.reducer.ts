@@ -249,11 +249,16 @@ const reducer = createReducer(
     bulkProtectiveDevicesError: error
   })),
 
-  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { ownerId, changes }) => ({
+  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { ownerIds, changes }) => ({
     ...state,
-    bulkProtectiveDevices: state.bulkProtectiveDevices.map((device) =>
-      device.ownerId?.toString() === ownerId ? { ...device, ...changes } : device
-    ),
+    // Using a Set keeps lookup O(1) during the map pass.
+    bulkProtectiveDevices: (() => {
+      const ownerIdSet = new Set(ownerIds);
+      return state.bulkProtectiveDevices.map((device) => {
+        const id = device.ownerId?.toString();
+        return id && ownerIdSet.has(id) ? { ...device, ...changes } : device;
+      });
+    })(),
   }))
 
   //#endregion
