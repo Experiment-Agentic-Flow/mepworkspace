@@ -1,4 +1,4 @@
-﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { CostAllocationWbsTabsComponent } from './cost-allocation-wbs-tabs.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -309,6 +309,220 @@ describe('CostAllocationWbsTabsComponent', () => {
     it('should handle numeric keys', () => {
       component.onSelectionChanged({ selectedRowKeys: [1, 2, 3] });
       expect(component.selectedItemKeys()).toEqual([1, 2, 3]);
+    });
+
+    it('should cache the last selected row keys for read-only cell clicks', () => {
+      const keys = ['node-1', 'node-2'];
+
+      component.onSelectionChanged({ selectedRowKeys: keys });
+
+      expect((component as any).lastSelectedRowKeys).toEqual(keys);
+    });
+  });
+
+  describe('handleReadOnlyCellClick', () => {
+    const createGridInstance = () => ({
+      getKeyByRowIndex: jest.fn((rowIndex: number) => `node-${rowIndex}`),
+      getSelectedRowKeys: jest.fn().mockReturnValue([]),
+      getRowIndexByKey: jest.fn().mockImplementation((key: string) => Number(key.split('-')[1])),
+      selectRows: jest.fn(),
+      deselectRows: jest.fn(),
+    });
+
+    const createMouseEvent = (overrides: Partial<Record<string, any>> = {}) => ({
+      preventDefault: jest.fn(),
+      stopPropagation: jest.fn(),
+      stopImmediatePropagation: jest.fn(),
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+      ...overrides,
+    });
+
+    const createCellClickEvent = (
+      gridInstance: ReturnType<typeof createGridInstance>,
+      overrides: Partial<Record<string, any>> = {}
+    ) => ({
+      rowIndex: 1,
+      rowType: 'data',
+      column: { allowEditing: false },
+      component: gridInstance,
+      event: createMouseEvent(),
+      ...overrides,
+    });
+
+    it('should do nothing when the click is not on a data row', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, { rowType: 'group' });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should stop propagation and skip custom handling when the selection column is clicked', () => {
+      const gridInstance = createGridInstance();
+      const mouseEvent = createMouseEvent();
+      const event = createCellClickEvent(gridInstance, {
+        column: { type: 'selection', allowEditing: false },
+        event: mouseEvent,
+      });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(mouseEvent.stopPropagation).toHaveBeenCalled();
+      expect(mouseEvent.stopImmediatePropagation).toHaveBeenCalled();
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing when the clicked cell is editable', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, { column: { allowEditing: true } });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should replace the selection on a normal click when zero or one rows are selected', () => {
+      const gridInstance = createGridInstance();
+      const mouseEvent = createMouseEvent();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 2,
+        event: mouseEvent,
+      });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(mouseEvent.preventDefault).toHaveBeenCalled();
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-2'], false);
+      expect((component as any).lastClickedRowIndex).toBe(2);
+    });
+
+    it('should add the row on a normal click when multiple rows are already selected', () => {
+      const gridInstance = createGridInstance();
+      (component as any).lastSelectedRowKeys = ['node-1', 'node-3'];
+      const event = createCellClickEvent(gridInstance, { rowIndex: 2 });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-2'], true);
+    });
+
+    it('should deselect the row on a normal click when it is already selected', () => {
+      const gridInstance = createGridInstance();
+      (component as any).lastSelectedRowKeys = ['node-1'];
+      const event = createCellClickEvent(gridInstance, { rowIndex: 1 });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.deselectRows).toHaveBeenCalledWith(['node-1']);
+    });
+
+    it('should toggle the clicked row on ctrl click using cached selection state', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 4,
+        event: createMouseEvent({ ctrlKey: true }),
+      });
+
+      (component as any).lastSelectedRowKeys = ['node-1', 'node-4'];
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.deselectRows).toHaveBeenCalledWith(['node-4']);
+
+      (component as any).lastSelectedRowKeys = [];
+      gridInstance.getSelectedRowKeys.mockReturnValue(['node-1']);
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-4'], true);
+    });
+
+    it('should support meta-click with the same toggle behavior as ctrl-click', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 5,
+        event: createMouseEvent({ metaKey: true }),
+      });
+
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-5'], true);
+    });
+
+    it('should select a range on shift click using the last clicked row as the anchor', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 3,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastClickedRowIndex = 1;
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-1', 'node-2', 'node-3'], true);
+      expect((component as any).lastClickedRowIndex).toBe(3);
+    });
+
+    it('should use the single selected row as the shift-click anchor when available', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 4,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastSelectedRowKeys = ['node-2'];
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.getRowIndexByKey).toHaveBeenCalledWith('node-2');
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-2', 'node-3', 'node-4'], true);
+    });
+
+    it('should deselect a shift-click range when the clicked row is already selected', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 3,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastSelectedRowKeys = ['node-1', 'node-2', 'node-3'];
+      (component as any).lastClickedRowIndex = 1;
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.deselectRows).toHaveBeenCalledWith(['node-1', 'node-2', 'node-3']);
+    });
+
+    it('should select only the clicked row on shift click when there is no valid anchor', () => {
+      const gridInstance = createGridInstance();
+      const event = createCellClickEvent(gridInstance, {
+        rowIndex: 6,
+        event: createMouseEvent({ shiftKey: true }),
+      });
+
+      (component as any).lastClickedRowIndex = null;
+      component.handleReadOnlyCellClick(event as any);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith(['node-6'], true);
+      expect((component as any).lastClickedRowIndex).toBe(6);
+    });
+
+    it('should skip selection work when the grid cannot resolve a row key', () => {
+      const gridInstance = createGridInstance();
+      gridInstance.getKeyByRowIndex.mockImplementation(() => undefined as any);
+
+      component.handleReadOnlyCellClick(createCellClickEvent(gridInstance) as any);
+      component.handleReadOnlyCellClick(
+        createCellClickEvent(gridInstance, { event: createMouseEvent({ ctrlKey: true }) }) as any
+      );
+      component.handleReadOnlyCellClick(
+        createCellClickEvent(gridInstance, { event: createMouseEvent({ shiftKey: true }) }) as any
+      );
+
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
     });
   });
 
@@ -2079,6 +2293,75 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       const display = component.costTotalDisplay();
       expect(display).toBe('$150.00');
+    });
+
+    it('should calculate total allocated cost for single selection from store allocation', () => {
+      const wbsAllocation = {
+        tagId: 'tag-1',
+        allocatedCost: 250.5,
+        categoryId: '1',
+      };
+      const costAllocation: CostAllocation = {
+        id: 'ca-4',
+        cost: 2000,
+        wbsCostAllocations: [wbsAllocation as any],
+      } as any;
+
+      mockCloseoutFacade.costAllocations.mockReturnValue([costAllocation]);
+      component.activeTabId.set('area');
+
+      fixture.componentRef.setInput('selectedCostAllocations', [costAllocation]);
+      fixture.detectChanges();
+
+      const display = component.costTotalDisplay();
+      expect(display).toContain('250.50');
+    });
+  });
+
+  describe('Uncovered code path testing', () => {
+    it('should test getSharedAllocatedPercentage return value formatting', () => {
+      const multiAllocs: CostAllocation[] = [
+        { id: 'ca-1', wbsCostAllocations: [{ tagId: 'tag-x', allocatedPercentage: 33.33 } as any] } as any,
+        { id: 'ca-2', wbsCostAllocations: [{ tagId: 'tag-x', allocatedPercentage: 33.33 } as any] } as any,
+      ];
+      component.activeTabId.set('area');
+      const result = (component as any).getSharedAllocatedPercentage(multiAllocs, 'tag-x');
+      expect(result).toBe(33.33);
+    });
+
+    it('should test getTabsFromEstimateWbs with single tree', () => {
+      mockHcuiEstimatesApi.estimateWbsTreeList = signal([mockWbsTrees[0]]) as any;
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const tabs = (newFixture.componentInstance as any).getTabsFromEstimateWbs();
+      expect(tabs.length).toBe(1);
+      expect(tabs[0].labelKey).toContain('treeNames');
+    });
+
+    it('should test getTranslationKey with special characters', () => {
+      const key1 = (component as any).getTranslationKey('Work Breakdown');
+      expect(key1).toBe('workBreakdownStructure.treeNames.Work Breakdown');
+
+      const key2 = (component as any).getTranslationKey('Custom Name');
+      expect(key2).toContain('Custom Name');
+    });
+
+    it('should ensure resolveSelectedAllocations handles empty store', () => {
+      mockCloseoutFacade.costAllocations.mockReturnValue([]);
+      const input: CostAllocation[] = [
+        { id: 'ca-999', cost: 1500, wbsCostAllocations: [] } as any,
+      ];
+      const result = (component as any).resolveSelectedAllocations(input);
+      expect(result[0].id).toBe('ca-999');
+      expect(result[0].cost).toBe(1500);
+    });
+
+    it('should trigger applyColumnVisibility when selectedCostAllocations changes', () => {
+      const spy = jest.spyOn(component as any, 'applyColumnVisibility');
+      fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-new' } as any]);
+      fixture.detectChanges();
+      // Effect should trigger the method
+      expect(spy).toHaveBeenCalled();
+      spy.mockRestore();
     });
   });
 });
