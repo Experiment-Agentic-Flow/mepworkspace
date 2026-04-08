@@ -238,6 +238,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
+    this.gridOptions.showContextMenu = true;
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
     this.gridOptions.filterRow.showOperationChooser = true;
 
