@@ -1,7 +1,6 @@
 import {
   AfterViewInit,
   Component,
-  ElementRef,
   EventEmitter,
   Input,
   OnDestroy,
@@ -11,7 +10,6 @@ import {
   ViewChild,
   computed,
   effect,
-  signal,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -213,8 +211,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   });
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
-  private searchTextResizeObserver: ResizeObserver | null = null;
-  readonly searchTextPopupLeft = signal(0);
 
   displayHoverPanel = false;
   hoverPanelPosition = {
@@ -293,8 +289,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
-    private translocoService: TranslocoService,
-    private elementRef: ElementRef
+    private translocoService: TranslocoService
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -372,23 +367,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
 
   ngAfterViewInit(): void {
     this.openScaleSelectMenu();
-
-    const canvasLayout = this.elementRef.nativeElement.querySelector('#mep-canvas-layout') as HTMLElement;
-    if (canvasLayout) {
-      // check when canvas is initialized/resized and set the search text popup position near to the search icon from toolbar
-      this.searchTextResizeObserver = new ResizeObserver(() => {
-        this.updateSearchTextPopupPosition(canvasLayout);
-      });
-      this.searchTextResizeObserver.observe(canvasLayout);
-    }
-  }
-
-  private updateSearchTextPopupPosition(canvasLayout: HTMLElement): void {
-    const btnRect = this.mainToolbar?.getSearchTextButtonRect();
-    if (btnRect) {
-      const canvasRect = canvasLayout.getBoundingClientRect();
-      this.searchTextPopupLeft.set(btnRect.left - canvasRect.left);
-    }
   }
 
   private startSubscriptions() {
@@ -598,7 +576,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    this.searchTextResizeObserver?.disconnect();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 

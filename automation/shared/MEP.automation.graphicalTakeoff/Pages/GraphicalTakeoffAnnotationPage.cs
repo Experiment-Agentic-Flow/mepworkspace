@@ -25,7 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCanvasToolManualCount = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolManualCount']");
     private By _byCircleAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolCircle']");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
-    private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
+    private By _byContinueAutoRenameSidePanelButton = By.CssSelector("mep-auto-rename-snapshot-selection-panel footer button.theme-button-primary:not([disabled])");
     private By _byDimensionToolButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolDimensionLine']");
     private By _byDownloadActiveDrawing = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasDownloadActiveDrawing']");
     private By _byDrawingLegend = By.CssSelector("[data-test-id = \"canvasToolPointText\"]");
@@ -167,7 +167,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
 
-    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton, 1);
+    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton);
 
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 

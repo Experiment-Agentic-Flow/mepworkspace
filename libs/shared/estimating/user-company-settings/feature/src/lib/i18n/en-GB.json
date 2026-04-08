@@ -144,6 +144,7 @@
     "symbols": "symbols",
     "cancel": "Cancel",
     "saveChanges": "Save changes",
-    "searchPlaceholder": "Search"
+    "searchPlaceholder": "Search",
+    "deleteTooltip": "Delete"
   }
 }

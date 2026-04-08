@@ -10,6 +10,7 @@ import { LegendProcessor } from '../legend/legend.processor';
 import { AnnotationObjectLoader } from './annotation-object.loader';
 import Connection from './connection';
 import Decoration from './decoration';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 export const libs = {
   jsPDF,
@@ -21,17 +22,19 @@ export const libs = {
 export class ExportProcessor {
   private readonly OFFSET_TOP = 75;
   private readonly OFFSET_LEFT = 150;
-  private readonly ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
-  private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private readonly ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
+  userCompanySettings = this.sharedUserCompanySettingsApi.userCompanySettings;
+
 
   constructor(
     private annotationObjectLoader: AnnotationObjectLoader,
     private connection: Connection,
     private decoration: Decoration,
     private imageService: ImageService,
-    private legendProcessor: LegendProcessor
+    private legendProcessor: LegendProcessor,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
+
   ) {}
 
   async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[], options: ExportDrawingOptions) {
@@ -81,14 +84,14 @@ export class ExportProcessor {
     await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix, opacity);
     ActiveCanvas.applyColorToImage(
       backgroundImage,
-      overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
+      this.userCompanySettings().overlaySettings.initialDrawingColor
     );
 
     opacity = this.getImageOpacity(true, overlay.revisedDrawingTransparency);
     await this.setOverlayImage(
       canvas,
       overlayImage,
-      overlay.revisedDrawingColor,
+      this.userCompanySettings().overlaySettings.revisedDrawingColor,
       opacity,
       overlay.revisedDrawingMatrix
     );
@@ -235,7 +238,7 @@ export class ExportProcessor {
         () => {
           const image = canvas.overlayImage as fabric.Image;
 
-          ActiveCanvas.applyColorToImage(image, revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
+          ActiveCanvas.applyColorToImage(image, revisedDrawingColor);
           ActiveCanvas.removeWhiteFromImage(image);
           ActiveCanvas.applyImageOptions(image, revisedDrawingMatrix, 0, revisedOpacity, 'multiply');
 

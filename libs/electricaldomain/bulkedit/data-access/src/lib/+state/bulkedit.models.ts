@@ -11,6 +11,7 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DeviceCombination, DeviceCombinationOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Guid } from 'guid-typescript';
 
@@ -18,6 +19,21 @@ export interface BulkEditEntity {
   id: string | number; // Primary ID
   name: string;
 }
+
+export type BulkEditFilterOperation =
+  | '='
+  | '<>'
+  | '<'
+  | '<='
+  | '>'
+  | '>='
+  | 'between'
+  | 'contains'
+  | 'notcontains'
+  | 'startswith'
+  | 'endswith'
+  | 'anyof'
+  | 'noneof';
 
 export interface BulkEditColumnOptions {
   dataField: string;
@@ -27,6 +43,8 @@ export interface BulkEditColumnOptions {
   minWidth?: number;
   allowEditing?: boolean;
   allowFiltering?: boolean;
+  allowHeaderFiltering?: boolean;
+  filterOperations?: BulkEditFilterOperation[];
   allowSorting?: boolean;
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
@@ -34,13 +52,18 @@ export interface BulkEditColumnOptions {
   cellTemplate?: string;
   editCellTemplate?: string;
   lookup?: {
-    dataSource: any[];
+    dataSource: any[] | (() => any[]);
     valueExpr: string;
     displayExpr: string;
+  };
+  headerFilter?: {
+    dataSource?: any;
+    search?: { enabled?: boolean };
   };
   validationRules?: any[];
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
+  calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
 }
 
@@ -177,6 +200,7 @@ export interface DisplayableCableEuroClassification {
 
 export interface DisplayableEarthFaultDisconnectionTime {
   maxDisconnectionTimeModeDisplayName?: string | null;
+  disconnectionTimeDisplayNameValue?: string | null;
 }
 
 export interface DisplayableCableNeutral {
@@ -227,7 +251,8 @@ export interface ViewCablePatch {
   cableLength?: { length?: number | null } | null;
   cableThermalSettings?: { temperature?: number | null } | null;
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
-  thermalInsulation?: { shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
+  thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
+  earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
