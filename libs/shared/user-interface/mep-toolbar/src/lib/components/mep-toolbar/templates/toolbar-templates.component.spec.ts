@@ -636,4 +636,41 @@ describe('ToolbarTemplatesComponent', () => {
       expect(separatorLine).toBeNull();
     });
   });
+
+  describe('resolveTooltipTarget', () => {
+    it('should return element matching tooltipTargetSelector when it exists', () => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const fallbackTarget = document.createElement('div');
+      const scopedTarget = document.createElement('button');
+      scopedTarget.id = 'tooltip-target';
+      document.body.appendChild(scopedTarget);
+
+      const resolved = component.targetComponent.resolveTooltipTarget(
+        { tooltipTargetSelector: '#tooltip-target' } as any,
+        fallbackTarget
+      );
+
+      expect(resolved).toBe(scopedTarget);
+
+      scopedTarget.remove();
+    });
+
+    it('should fall back to original target when tooltipTargetSelector does not match', () => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const fallbackTarget = document.createElement('div');
+
+      const resolved = component.targetComponent.resolveTooltipTarget(
+        { tooltipTargetSelector: '#missing-tooltip-target' } as any,
+        fallbackTarget
+      );
+
+      expect(resolved).toBe(fallbackTarget);
+    });
+  });
 });

@@ -15,6 +15,8 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 import {
   ColumnPickerItem,
   createColumnOptions,
+  createCustomLoad,
+  createCustomSave,
   createGridOptions,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
@@ -36,6 +38,7 @@ type excelExporterType = { exportDataGrid };
 export const measurementSummary_showOnlyFromCurrentDrawing_settingsKey =
   'measurementSummary_showOnlyFromCurrentDrawing';
 export const measurementSummary_hiddenColumns_settingsKey = 'measurementSummary_hiddenColumns';
+export const measurementSummary_grid_settingsKey = 'mep-measurement-summary_grid';
 
 export type MeasurementRowData = {
   id: string;
@@ -352,6 +355,9 @@ export class MeasurementSummaryComponent {
     gridOptions.scrolling.mode = 'virtual';
     gridOptions.filterRow.visible = true;
     gridOptions.filterRow.showOperationChooser = true;
+    gridOptions.showContextMenu = true;
+    gridOptions.showSortMenuItems = true;
+
     // keep grid translations for filtering
     gridOptions.filterRow = { ...(this.filterRowOptions || {}), ...gridOptions.filterRow };
     this.filterRowOptions = gridOptions.filterRow;
@@ -364,7 +370,22 @@ export class MeasurementSummaryComponent {
     gridOptions.noDataText = this.translate('noDataWithFilters');
 
     // gridOptions.stateStoring.enabled = true; // to be able to preview changes to default column options (sorting, order, size, etc.) you can uncomment this to disable stateStoring when developing locally
-    gridOptions.stateStoring.storageKey = 'mep-measurement-summary_grid';
+    gridOptions.stateStoring = {
+      enabled: true,
+      type: 'custom',
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: measurementSummary_grid_settingsKey,
+        stateParts: ['columns', 'filterValues', 'filterPanel'],
+      }),
+      customLoad: createCustomLoad(
+        {
+          userSettingsApi: this.userSettingsApi,
+          storageKey: measurementSummary_grid_settingsKey,
+        },
+        gridOptions.columns
+      ),
+    };
 
     gridOptions.dataSource = this.dataSource();
 

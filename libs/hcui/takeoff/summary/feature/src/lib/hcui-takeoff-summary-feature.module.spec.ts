@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { HcuiTakeoffSummaryFeatureModule, summaryRoutes } from './hcui-takeoff-summary-feature.module';
 
 describe('HcuiTakeoffSummaryFeatureModule', () => {

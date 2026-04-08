@@ -2,6 +2,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  background: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-primary);
+  overflow: hidden;
 
   .transparent-background {
     background-color: transparent !important;

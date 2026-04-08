@@ -1,19 +1,22 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, EventEmitter, Output, signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
-  CountTakeoffAnnotationGroup,
   CrudOperation,
   ManualCountTakeoffAnnotationGroup,
   TakeoffAnnotationGroup,
@@ -24,6 +27,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   CancelRunData,
   SharedGraphicalTakeoffApi,
@@ -40,6 +44,18 @@ import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
+@Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
+class DrawingCompareAlignV2ContainerStubComponent {
+  @Output() deactivateDrawingCompare = new EventEmitter();
+  @Output() toggleSpinner = new EventEmitter();
+}
+
+@Component({ selector: 'mep-drawing-compare-align-container', template: '', standalone: false })
+class DrawingCompareAlignContainerStubComponent {
+  @Output() deactivateDrawingCompare = new EventEmitter();
+  @Output() toggleSpinner = new EventEmitter();
+}
+
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -48,6 +64,7 @@ describe('SplitWindowDrawingComponent', () => {
   let annotationsApi: AnnotationsApi;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let mepDialogService: MepDialogService;
   let primaryDrawingStateService: PrimaryDrawingStateService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
@@ -55,6 +72,8 @@ describe('SplitWindowDrawingComponent', () => {
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
   let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
+  let takeoffOrchestratorApi: TakeoffOrchestratorApi;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
@@ -98,6 +117,11 @@ describe('SplitWindowDrawingComponent', () => {
       isAlignmentInProgress: signal(false),
     });
     spyOnAllFunctions(drawingCompareApi);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+    spyOnAllFunctions(featureFlagsApi);
 
     primaryDrawingStateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(primaryDrawingStateService);
@@ -146,16 +170,28 @@ describe('SplitWindowDrawingComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
 
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: new Subject<string>(),
+    });
+
+    takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
+      createTakeoffHubConnection: jest.fn(),
+      disconnectTakeoffHub: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
         MockDirective(SpinnerDirective),
         MockComponent(MainGraphicalTakeoffComponent),
+        DrawingCompareAlignV2ContainerStubComponent,
+        DrawingCompareAlignContainerStubComponent,
       ],
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
@@ -163,6 +199,8 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         provideZoneChangeDetection(),
       ],
     })
@@ -1425,6 +1463,37 @@ describe('SplitWindowDrawingComponent', () => {
     });
   });
 
+  describe('drawing compare container rendering', () => {
+    it('should not render either drawing compare container when alignment is not in progress', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(false);
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
+    });
+
+    it('should render mep-drawing-compare-align-v2-container when alignment is in progress and the feature flag is enabled', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).not.toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
+    });
+
+    it('should render mep-drawing-compare-align-container when alignment is in progress and the feature flag is disabled', () => {
+      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).not.toBeNull();
+    });
+  });
+
   describe('onActivateDrawingCompareMode', () => {
     it('should set the spinner and drawing compare flag to true and disable Takeoff', () => {
       initComponent();
@@ -1539,6 +1608,37 @@ describe('SplitWindowDrawingComponent', () => {
       ).next({ isWindowDrawingLoaded: true });
 
       expect(component.isPrimaryDrawingDisabled).toBe(false);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should create takeoff hub connection when selected estimate id and user id are emitted', () => {
+      initComponent();
+      const transactionId = component['transactionId'];
+
+      (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+      (authenticateApi.userId$ as Subject<string>).next('user-id');
+
+      expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
+        'estimate-id',
+        'user-id',
+        transactionId
+      );
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should disconnect takeoff hub and combine split window drawing', () => {
+      initComponent();
+      const transactionId = component['transactionId'];
+
+      (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+      (authenticateApi.userId$ as Subject<string>).next('user-id');
+
+      component.ngOnDestroy();
+
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith('estimate-id', 'user-id', transactionId);
+      expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalled();
     });
   });
 

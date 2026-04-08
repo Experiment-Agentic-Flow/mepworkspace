@@ -14,6 +14,7 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
@@ -25,18 +26,19 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
+import { FabuiSessionPersistenceEffects } from './+state/fabui-session-persistence.effects';
+import { FabuiLoginLicenseOrchestrationEffects } from './+state/login-license-orchestration.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
 import { FabuiLayoutComponent } from './layout/fabui-layout.component';
+import { apiMessagesConfig } from './module-configs/api-messages.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { apiMessagesConfig } from './module-configs/api-messages.config';
 
-//#---
 import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
 import {
   PROJECTS_FEATURE_KEY,
@@ -46,23 +48,26 @@ import {
   reducer as projectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
-//#---
 
-//---
-import { API_SERVICE_BASE_URI } from './tokens';
+import { FabuiProjectsDataAccessModule, ProjectsDataAccessConfig } from '@hcworkspace/fabui/projects/data-access';
 import { FabuiApiMessagesDataAccessModule } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import {
-  FabuiProjectsDataAccessModule,
-  ProjectsDataAccessConfig,
-} from '@hcworkspace/fabui/projects/data-access';
 import {
   FabuiPickListDataAccessModule,
   PickListDataAccessConfig,
 } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
 import {
-  FabuiViewer3DDataAccessModule,
-  Viewer3DDataAccessConfig,
-} from '@hcworkspace/fabui/viewer3D/data-access';
+  FabuiTagsDataAccessModule,
+  TagsDataAccessConfig,
+} from '@hcworkspace/fabui/shared/tags/data-access';
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationSettingsDataAccessModule } from 'libs/shared/application-settings/data-access/src/lib/shared-application-settings-data-access.module';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { API_SERVICE_BASE_URI } from './tokens';
 
 @NgModule({
   declarations: [AppComponent],
@@ -71,28 +76,38 @@ import {
     HttpClientModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedUserInterfaceMepToastModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     RouterModule.forRoot(appRoutes),
     StoreModule.forRoot(reducers, { metaReducers }),
 
-    //#---
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     FabuiDataAccessModule,
-    //#---
 
-    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, /*#---*/ ProjectsEffects /*---#*/ ]),
+    EffectsModule.forRoot([
+      MepAuthenticateEffects,
+      AuthRedirectEffects,
+      FabuiSessionPersistenceEffects,
+      FabuiLoginLicenseOrchestrationEffects,
+      ProjectsEffects,
+    ]),
+
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
     TranslocoLocaleModule,
-    FabuiLayoutComponent, // FAB UI-specific Modus 2.0 layout
-    ConnectionInterruptedComponent, // Network connection status
-    //---
+    FabuiLayoutComponent,
+    ConnectionInterruptedComponent,
+
     FabuiApiMessagesDataAccessModule.forRoot(apiMessagesConfig),
     FabuiProjectsDataAccessModule,
     FabuiPickListDataAccessModule,
+    FabuiTagsDataAccessModule,
     FabuiViewer3DDataAccessModule,
   ],
   providers: [
@@ -103,17 +118,16 @@ import {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
 
-    //#---
     { provide: ProjectsConfig, useValue: projectsConfig },
-    //#---
-    
+
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
-    //---
+
     {
       provide: ProjectsDataAccessConfig,
       useFactory: (corsaApiUrl: string): ProjectsDataAccessConfig => ({ corsaApiUrl }),
@@ -122,6 +136,11 @@ import {
     {
       provide: PickListDataAccessConfig,
       useFactory: (corsaApiUrl: string): PickListDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: TagsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): TagsDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {

@@ -3,15 +3,11 @@
   backdrop="default"
   customClass="release-to-shop-modal"
   [showClose]="false"
-  (close)="onModalClose()">
+  (close)="onModalClose()"
+>
   <div slot="header" class="modal-header">
     <h2>Release to Shop</h2>
-    <modus-wc-button
-      variant="borderless"
-      size="sm"
-      shape="square"
-      aria-label="Close modal"
-      (buttonClick)="onCancel()">
+    <modus-wc-button variant="borderless" size="sm" shape="square" aria-label="Close modal" (buttonClick)="onCancel()">
       <modus-wc-icon name="close" decorative size="sm" class="notranslate" slot="icon-only"></modus-wc-icon>
     </modus-wc-button>
   </div>
@@ -64,14 +60,8 @@
   </div>
 
   <div slot="footer" class="modal-footer">
-    <modus-wc-button variant="outlined" (buttonClick)="onCancel()">
-      Cancel
-    </modus-wc-button>
-    <modus-wc-button
-      variant="filled"
-      color="primary"
-      [disabled]="eligibleCount() === 0"
-      (buttonClick)="onConfirm()">
+    <modus-wc-button variant="outlined" (buttonClick)="onCancel()"> Cancel </modus-wc-button>
+    <modus-wc-button variant="filled" color="primary" [disabled]="eligibleCount() === 0" (buttonClick)="onConfirm()">
       Release {{ eligibleCount() }} Packages
     </modus-wc-button>
   </div>

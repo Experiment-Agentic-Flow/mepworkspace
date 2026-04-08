@@ -1,0 +1,60 @@
+:host {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 10;
+}
+
+.mode-settings-dropdown {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 240px;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 6px;
+  box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 6px;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+}
+
+.dropdown-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.dropdown-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.select-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+
+  modus-wc-button-group {
+    width: 100%;
+  }
+}

@@ -74,9 +74,11 @@ export class CostAllocationGridColumnDefinition {
   private getSelectionColumn(): MEPColumnOptions {
     return {
       type: 'selection',
-      width: 50,
+      width: 40,
       allowFiltering: false,
-      allowSorting: false
+      allowSorting: false,
+      allowResizing: false,
+      allowReordering: false,
     } as MEPColumnOptions;
   }
 

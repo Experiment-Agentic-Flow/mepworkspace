@@ -37,6 +37,7 @@ namespace liveCount_e2e.Helper
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
+    private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HeaderPage _headerPage;
@@ -57,6 +58,7 @@ namespace liveCount_e2e.Helper
       CanvasLayerHelper canvasLayerHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasScaleDropdownPage canvasScaleDropdownPage,
+      DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
       HeaderPage headerPage,
       JobsPage jobsPage,
@@ -73,6 +75,7 @@ namespace liveCount_e2e.Helper
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
+      _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
       _headerPage = headerPage;
       _jobsPage = jobsPage;
@@ -213,6 +216,24 @@ namespace liveCount_e2e.Helper
       });
       _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+    }
+
+    public void CreatePerformanceTestJob()
+    {
+      var scale = _imperialScales.oneEighthToOne;
+      var unitOfMeasure = "Imperial (feet, inches)";
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_isMetric)
+      {
+        scale = _metricScales.oneTo500;
+        unitOfMeasure = "Metric (centimeters, meters)";
+      }
+
+      _jobsHelper.CreateJob(unitOfMeasure);
+      _drawingsHelper.UploadAnyDrawing("TrimbleWestminster", FileExtension.Pdf);
+      _drawingsPage.WaitForDrawingRowsToReachCount(15);
     }
   }
 }

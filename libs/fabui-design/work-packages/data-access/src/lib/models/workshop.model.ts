@@ -20,12 +20,8 @@ export interface Workshop {
  * Note: "Unassigned" is NOT a workshop - it's a board column for packages not yet prioritized
  */
 export const DEFAULT_WORKSHOPS: Workshop[] = [
-  { slug: 'copper', name: 'Copper', sortOrder: 1 },
-  { slug: 'threaded', name: 'Threaded', sortOrder: 2 },
-  { slug: 'welded', name: 'Welded', sortOrder: 3 },
-  { slug: 'pvc', name: 'PVC', sortOrder: 4 },
-  { slug: 'hangers', name: 'Hangers', sortOrder: 5 },
-  { slug: 'duct', name: 'Duct', sortOrder: 6 },
+  { slug: 'pipe-shop', name: 'Pipe Shop', sortOrder: 1 },
+  { slug: 'sheet-shop', name: 'Sheet Shop', sortOrder: 2 },
 ];
 
 /**

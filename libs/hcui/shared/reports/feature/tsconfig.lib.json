@@ -11,5 +11,5 @@
   },
 
   "exclude": ["src/test.ts", "src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts"],
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../../../closeout/feature/src/lib/guards/reports.guard.spec.ts"]
 }

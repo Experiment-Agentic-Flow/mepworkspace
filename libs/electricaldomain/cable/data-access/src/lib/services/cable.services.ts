@@ -78,45 +78,4 @@ getCalculatedCtg(caCalculationRequest: CaCalculationRequest): Observable<number 
     return this.httpClient.post<number | undefined>(url, caCalculationRequest);
 }
 
-//TODO: add actual fetching
-getBulkCables(projectId: string): Observable<CableEntity[]> {
-    console.log('%cGetBulkCables (DUMMY) for project:', 'background: black; color: Orange', projectId);
-    const dummyCables: CableEntity[] = [
-      {
-        currentState: {
-          id: 'cable-001',
-          name: 'Dummy cable 1',
-          description: 'Im a simple dummy cable',
-          cableType: { id: 1 },
-          installationMethod: { id: 1 },
-          connectionType: 1,
-          size: { id: 1, isAuto: true },
-          cableThermalSettings: { temperature: 1000 },
-          cableLength: { length: 0.1 },
-        } as ViewCable,
-        options: {
-          cableType: { id: { availableOptions: [] } },
-          cableLength: {},
-        } as CableOptions,
-      },
-      {
-        currentState: {
-          id: 'cable-002',
-          name: 'Dummy cable 2',
-          description: 'Im the better dummy cable',
-          cableType: { id: 2 },
-          installationMethod: { id: 2 },
-          connectionType: 1,
-          size: { id: 2, isAuto: false },
-          cableThermalSettings: { temperature: 500 },
-          cableLength: { length: 25 },
-        } as ViewCable,
-        options: {
-          cableType: { id: { availableOptions: [] } },
-          cableLength: {},
-        } as CableOptions,
-      },
-    ];
-    return of(dummyCables);
-}
 }

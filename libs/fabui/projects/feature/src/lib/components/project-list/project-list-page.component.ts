@@ -16,8 +16,6 @@ import {
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
 
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-
 @Component({
   selector: 'fabui-project-list-page',
   standalone: true,
@@ -27,8 +25,6 @@ import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angu
     ProjectListStatsComponent,
     ProjectListControlsComponent,
     ProjectListComponent,
-    ModusWcButton,
-    ModusWcIcon,
   ],
   providers: [
     {
@@ -43,7 +39,7 @@ import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angu
 export class ProjectListPageComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = ['name', 'number'];
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly syncingFromUrl = signal(false);
 
@@ -55,6 +51,9 @@ export class ProjectListPageComponent {
   readonly searchFields = signal<KeywordSearchField[]>([...this.defaultSearchFields]);
   readonly sortField = signal<SortFieldKey>('name');
   readonly sortOrder = signal<SortOrder>('asc');
+
+  readonly paginationLoaded = signal(0);
+  readonly paginationTotal = signal(0);
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

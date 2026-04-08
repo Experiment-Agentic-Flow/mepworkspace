@@ -1077,9 +1077,7 @@ describe('Closeout Reducer', () => {
     it('updateCostAllocationSuccess should add new allocations not present in current state', () => {
       const stateWithAllocations = {
         ...initialCloseoutState,
-        costAllocations: [
-          { id: 'ca-1', estimateId: 'est-1', cost: 100, wbsCostAllocations: [] },
-        ] as any,
+        costAllocations: [{ id: 'ca-1', estimateId: 'est-1', cost: 100, wbsCostAllocations: [] }] as any,
       };
       const newAllocation = { id: 'ca-2', estimateId: 'est-1', cost: 500, wbsCostAllocations: [] };
 
@@ -1109,9 +1107,8 @@ describe('Closeout Reducer', () => {
       expect(updatedState.costAllocations.length).toEqual(2);
       expect(updatedState.costAllocations).toEqual(stateWithAllocations.costAllocations);
     });
-  });
 
-  it('deleteWbsCostAllocationSuccess should process all allocations when costAllocationIdsAffected is empty', () => {
+    it('deleteWbsCostAllocationSuccess should process all allocations when costAllocationIdsAffected is empty', () => {
       const ca1Wbs: WbsCostAllocation[] = [
         { tagId: 't1', tagName: 'T1', categoryId: 'cat1', allocatedPercentage: 100, allocatedCost: 50 },
       ];
@@ -1388,4 +1385,38 @@ describe('Closeout Reducer', () => {
         { tagId: 't3', tagName: 'T3', categoryId: 'cat1', allocatedPercentage: 50, allocatedCost: 25 },
       ]);
     });
+  });
+
+  describe('quotationReport actions', () => {
+    it('initialCloseoutState should have quotationReport with closeoutFinalPricingTotal null', () => {
+      expect(initialCloseoutState.quotationReport).toEqual({ closeoutFinalPricingTotal: null });
+    });
+
+    it('CaptureQuotationSnapshot should capture footerProjectTotal from finalPricing', () => {
+      const mockState: CloseoutState = {
+        ...initialCloseoutState,
+        finalPricing: { footerProjectTotal: 4500 } as FinalPricingPayloadModel,
+      };
+      const action = new CloseoutActions.CaptureQuotationSnapshot();
+      const result: CloseoutState = closeoutReducer(mockState, action);
+      expect(result.quotationReport.closeoutFinalPricingTotal).toEqual(4500);
+    });
+
+    it('CaptureQuotationSnapshot should set closeoutFinalPricingTotal to null when finalPricing is null', () => {
+      const mockState: CloseoutState = { ...initialCloseoutState, finalPricing: null };
+      const action = new CloseoutActions.CaptureQuotationSnapshot();
+      const result: CloseoutState = closeoutReducer(mockState, action);
+      expect(result.quotationReport.closeoutFinalPricingTotal).toBeNull();
+    });
+
+    it('DiscardQuotationSnapshot should set closeoutFinalPricingTotal to null', () => {
+      const mockState: CloseoutState = {
+        ...initialCloseoutState,
+        quotationReport: { closeoutFinalPricingTotal: 9999 },
+      };
+      const action = new CloseoutActions.DiscardQuotationSnapshot();
+      const result: CloseoutState = closeoutReducer(mockState, action);
+      expect(result.quotationReport.closeoutFinalPricingTotal).toBeNull();
+    });
+  });
 });
