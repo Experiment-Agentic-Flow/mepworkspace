@@ -118,7 +118,8 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/ta
     CountLengthCellTemplateComponent,
     TakeoffReplaceAssemblyComponent,
     TakeoffAssemblyToReplaceGridComponent,
-    TakeoffSelectedReplacementAssemblyGridComponent  
+    TakeoffSelectedReplacementAssemblyGridComponent,
+    SourceCellTemplateComponent,
 ],
   declarations: [
     EstimateTakeoffComponent,
@@ -129,7 +130,6 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/ta
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
     ReplaceSizeCellTemplateComponent,
-    SourceCellTemplateComponent,
     TakeoffContainerComponent,
     AdaptiveLayoutTakeoffContainerComponent,
     UnableToEditAssemblyPopup,
