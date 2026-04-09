@@ -136,14 +136,7 @@
 		.dx-sort-up::after {
 			transform: none;
 		}
-
-		.dx-header-row .dx-column-indicators {
-			display: inline-flex;
-			align-items: center;
-			margin: 0;
-			padding: 0;
-		}
-
+    
     .dx-datagrid-content .dx-data-row > td {
       color: var(--Neutral-Gray-8, #464B52);
       font-family: 'Open Sans', sans-serif;
