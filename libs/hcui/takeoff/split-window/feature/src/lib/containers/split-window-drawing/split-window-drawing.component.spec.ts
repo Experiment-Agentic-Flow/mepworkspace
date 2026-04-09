@@ -138,6 +138,7 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      isSearchTextVisible: signal(false),
       get cancelRunSuccess$() {
         return EMPTY;
       },
@@ -150,6 +151,7 @@ describe('SplitWindowDrawingComponent', () => {
       clearTakeoffInProgress: jest.fn(),
       cancelRun: jest.fn(),
       commitTakeoff: jest.fn(),
+      toggleSearchText: jest.fn(),
     });
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
@@ -269,6 +271,26 @@ describe('SplitWindowDrawingComponent', () => {
       initComponent();
 
       expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+
+      delete window['stateOptions'];
+    });
+
+    it('should call toggleSearchText when window.stateOptions contains a different isSearchTextVisible value', () => {
+      window['stateOptions'] = { isSearchTextVisible: true };
+
+      initComponent();
+
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+
+      delete window['stateOptions'];
+    });
+
+    it('should not call toggleSearchText when window.stateOptions has the same isSearchTextVisible value', () => {
+      window['stateOptions'] = { isSearchTextVisible: false };
+
+      initComponent();
+
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
 
       delete window['stateOptions'];
     });

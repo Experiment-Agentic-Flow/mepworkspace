@@ -366,6 +366,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         primaryDrawingWindow['stateOptions'] = {
           isPrimaryDrawingDetached: true,
           selectedDrawingId: this.drawingsApi.selectedDrawing()?.id,
+          isSearchTextVisible: this.sharedGraphicalTakeoffApi.isSearchTextVisible(),
         };
 
         this.router.navigate(['split-window-takeoff']);
