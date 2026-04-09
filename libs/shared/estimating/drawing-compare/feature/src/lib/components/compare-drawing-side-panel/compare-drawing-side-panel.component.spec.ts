@@ -33,6 +33,7 @@ describe('DrawingCompareSidePanelComponent', () => {
   beforeEach(async () => {
     drawingCompareManager = MockService(DrawingCompareManager);
     jest.spyOn(drawingCompareManager, 'removeOverlayImage');
+    jest.spyOn(drawingCompareManager, 'setOverlayImage').mockResolvedValue(undefined);
 
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
@@ -507,7 +508,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
           component.onShowOverlayClicked({ show: true, overlayId: '456' });
 
-          expect(canvasManager.setOverlayImage).toHaveBeenCalledWith({
+          expect(drawingCompareManager.setOverlayImage).toHaveBeenCalledWith({
             overlayDrawingPath: 'test-revised-drawing-path',
             overlayMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
             invertOverlayMatrix: false,
@@ -559,7 +560,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
           component.onShowOverlayClicked({ show: true, overlayId: '456' });
 
-          expect(canvasManager.setOverlayImage).toHaveBeenCalledWith({
+          expect(drawingCompareManager.setOverlayImage).toHaveBeenCalledWith({
             overlayDrawingPath: 'test-initial-drawing-path',
             overlayMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
             invertOverlayMatrix: true,
@@ -601,7 +602,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
           component.onShowOverlayClicked({ show: true, overlayId: '456' });
 
-          expect(canvasManager.setOverlayImage).toHaveBeenCalledWith({
+          expect(drawingCompareManager.setOverlayImage).toHaveBeenCalledWith({
             overlayDrawingPath: 'test-initial-drawing-path',
             overlayMatrix: Object({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
             invertOverlayMatrix: false,
@@ -628,7 +629,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
       component.onShowOverlayClicked({ show: false, overlayId: '456' });
 
-      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
+      expect(drawingCompareManager.setOverlayImage).not.toHaveBeenCalled();
       expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalledWith();
       expect(component.currentOverlay).toBeNull();
     });
@@ -645,7 +646,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
       component.onShowOverlayClicked({ show: true, overlayId: '789' });
 
-      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
+      expect(drawingCompareManager.setOverlayImage).not.toHaveBeenCalled();
       expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
       expect(component.currentOverlay).toBeNull();
     });
