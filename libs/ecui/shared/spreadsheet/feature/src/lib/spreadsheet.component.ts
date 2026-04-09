@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
-import { AutoCompleteComponent, BsComboBoxComponent, StateService } from "@hcworkspace/ecui/ui-common";
+import { AutoCompleteComponent, BsComboBoxComponent } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
 } from '@mescius/wijmo.grid';
@@ -180,9 +180,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     private commandRouter: CommandRouter,
     private commandInfo: CommandInfo,
     private clipboard: SpreadsheetClipboard,
-    //private modalAdapters: ModalAdapter[],
     private bannerService: BannerService,
-    private stateService: StateService,
     private userAppSettingManager: UserAppSettingManager,
   ) {
     this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
@@ -499,28 +497,30 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.userAppSettingManager.getSettingByKeys(
-      FieldPath.nameof<UserDataModelValue>("gridSettings"),
-      FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions")).pipe(take(1)).subscribe((gridOptions) => {
+    this.userAppSettingManager
+      .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("gridSettings"), FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"))
+      .pipe(take(1))
+      .subscribe((gridOptions: GridOptions) => {
       this.initializeGrid();
 
       if (this.gridWrapper)
         this.gridWrapper.grid = this.flexGrid;
 
-      this.setGridOptions(gridOptions);
+        this.setGridOptions(gridOptions ?? new GridOptions());
       if (this.flexGrid?.rows)
         this.flexGrid.rows.defaultSize = 23;
     });
   }
 
   handleClipboard() {
+    this.userAppSettingManager
+      .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("application"), FieldPath.nameof<UserAppSettingsApplication>("dontAskClipboardFireFox"))
+      .pipe(take(1))
+      .subscribe((dontAskClipboardFireFox: boolean) => {
+
     this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
     
-    this.userAppSettingManager.getSettingByKeys(
-        FieldPath.nameof<UserDataModelValue>("application"),
-        FieldPath.nameof<UserAppSettingsApplication>("dontAskClipboardFireFox")
-    ).pipe(take(1)).subscribe((dontAskClipboardFireFox) => {
-      if (!dontAskClipboardFireFox)
+      if (dontAskClipboardFireFox)
         this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
     });
   }

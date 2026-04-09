@@ -176,8 +176,8 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   }  
 
   ngOnInit() {
-    this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue) => {
-      this.loadAppDataSettings(userDataModelValue);
+    this.userAppSettingManager.getSettingByKeys(FieldPath.nameof<UserDataModelValue>("chooseWbsItem")).pipe(take(1)).subscribe((chooseWbsItem: UserAppChooseWbsItem) => {
+      this.loadAppDataSettings(chooseWbsItem);
     });
   }
 
@@ -238,8 +238,8 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.browseByWbsHierarchy();
   }
 
-  loadAppDataSettings(userDataModelValue: UserDataModelValue) {
-    const appData = userDataModelValue?.chooseWbsItem ?? {} as UserAppChooseWbsItem;
+  loadAppDataSettings(chooseWbsItem: UserAppChooseWbsItem) {
+    const appData = chooseWbsItem ?? {} as UserAppChooseWbsItem;
     this.searchState.matchCase = appData?.search?.matchCase ?? false;
     this.searchState.matchWholeWord = appData?.search?.matchWholeWord ?? false;
     this.searchState.recentTexts = appData?.search?.recentTexts ?? [];

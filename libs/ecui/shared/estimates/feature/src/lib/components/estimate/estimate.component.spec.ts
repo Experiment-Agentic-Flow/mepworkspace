@@ -261,10 +261,6 @@ export async function estCompBeforeEachAsync() {
 
     setSettingByKeys(value, key) {
     },
-
-    getSettings() {
-      return of({})
-    }
   }
 
   const assembliesFacadeStub = <any>{

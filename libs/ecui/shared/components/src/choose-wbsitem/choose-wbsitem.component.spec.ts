@@ -8,7 +8,7 @@ import {
   WbsItemDto,
   WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { UserAppChooseWbsItem, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { KeyboardEventKey, SearchState, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -164,7 +164,7 @@ describe("ChooseWbsItemComponent", () => {
   });  
 
   it("should loadAppDataSettings", () => {
-    const value = {} as UserDataModelValue;
+    const value = {} as UserAppChooseWbsItem;
     component.searchState.matchCase = true;
     component.loadAppDataSettings(value);
     expect(component.searchState.matchCase).toBeFalsy();

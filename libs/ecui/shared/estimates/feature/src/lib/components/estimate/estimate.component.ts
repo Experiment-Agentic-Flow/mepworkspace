@@ -31,13 +31,13 @@ import {
   EstimateInfoSectionWbs,
   EstimateInfoSectionJobEstimate,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { distinctUntilChanged, filter, takeUntil, debounceTime } from 'rxjs/operators';
-import { Subject, forkJoin, Subscription, Observable, of, take } from 'rxjs';
+import { distinctUntilChanged, filter, takeUntil, debounceTime, take } from 'rxjs/operators';
+import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { FindCommandExecuter, ModifyCellsComponent, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   GridOptionsPopupComponent, ContextMenu
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { GridOptions, UserAppSettingsGridSettings } from '@hcworkspace/ecui/ui-common-model';
+import { GridOptions, UserAppSettingsGridSettings, UserAppSettingsViews } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { EstimateItemCombineLikeItemsLoader } from './services/estimateitem-combine-like-items-loader';
 import { TranslocoService } from '@jsverse/transloco';
@@ -422,8 +422,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
   readonly toolbarHelper: ToolbarHelper;
 
-  gridOptions = new GridOptions();
-
   @HostListener("window:focus", ["$event"])
   onFocus(event: FocusEvent): void {
     this.spreadSheetSelectionChanged();
@@ -510,13 +508,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
       });
     });
-    
-    this.userAppSettingManager.getSettingByKeys(
-        FieldPath.nameof<UserDataModelValue>("gridSettings"),
-        FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions")
-    ).pipe(take(1)).subscribe((gridOptions) => {
-      this.gridOptions = gridOptions;
-    });
 
     this.estimateCommands = new EstimateCommands(
         this.viewState,
@@ -537,9 +528,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.findState = new FindState(this.translation, this.snackbarService);
     this.viewState.loadFindState(this.findState);
-    this.stateService.userSettings$.subscribe((userAppDataDto) => {
-      this.userAppData.loadFromDto(userAppDataDto);
-    });
 
     if (this.ecNotifier) {
       this.ecNotifier.itemsAddFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
@@ -691,10 +679,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.takeoffCalculatorService,      
       this.translation,
       this.modalAdapters,
+      this.userAppSettingManager,
       this.itemService,
       this.costTypeService,
       this.costLibraryFacade,
-      this.userAppSettingManager
     );
 
     this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
@@ -2637,8 +2625,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
-    let appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;    
-    let pinnedViews: {type: string, name: string, id: string}[] = appDataValue.views?.pinnedViews ?? [];
     const view = this.viewState.getViewInfo();
 
     switch (op) {
@@ -2651,18 +2637,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         break;
 
       case MoreKeys.Pin:
-         let pinned = { id: view.id, type: view.type, name: view.name};
-         pinnedViews.push(pinned);
-         this.viewInfoLoader.savePinnedViews(pinnedViews);
+        this.viewInfoLoader.getPinnedViews().subscribe((pinnedViews) => {
+          let pinned = { id: view.id, type: view.type, name: view.name};
+          pinnedViews = [...pinnedViews];
+          pinnedViews.push(pinned);
+          
+          this.viewInfoLoader.savePinnedViews(pinnedViews);
+        });
         break;
 
       case MoreKeys.UnPin:
-        if (pinnedViews.length > 0) {
-          let pinnedView = pinnedViews.find(p => p.id === view.id && p.type === view.type);
-          pinnedViews.remove(pinnedView);
-        }
-
-        this.viewInfoLoader.savePinnedViews(pinnedViews);
+        this.viewInfoLoader.getPinnedViews().subscribe((pinnedViews) => {
+          if (pinnedViews.length > 0) {
+            let pinnedView = pinnedViews.find(p => p.id === view.id && p.type === view.type);
+            pinnedViews = [...pinnedViews];
+            pinnedViews.remove(pinnedView);
+            this.viewInfoLoader.savePinnedViews(pinnedViews);
+          }
+        });
         break;
 
       default:
@@ -2682,13 +2674,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   onKeyUpGridOptions(event: KeyboardEvent) {
     switch (event.key) {
       case KeyboardEventKey.Enter:
-        this.gridOptions = this.gridOptionsPopup.gridOptions;
-        this.spreadsheet.setGridOptions(this.gridOptions);
-        this.gridOptionsModal.hide();
-        // save to settings
-        this.userAppSettingManager.setSettingByKeys(this.gridOptions, 
-          FieldPath.nameof<UserDataModelValue>("gridSettings"),
-          FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));
+        this.closeGridOptionsModal(this.gridOptionsPopup.gridOptions);
         break;
       case KeyboardEventKey.Escape:
         this.gridOptionsModal.hide();
@@ -2697,18 +2683,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   showGridOptions() {
-    this.gridOptionsPopup.gridOptions = {
-      ...this.gridOptions 
-    };
+    this.userAppSettingManager
+    .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("gridSettings"), FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"))
+    .pipe(take(1))
+    .subscribe((gridOptions: GridOptions) => {
+      this.gridOptionsPopup.gridOptions = gridOptions ? {...gridOptions} : new GridOptions();
     this.gridOptionsModal.show();
-    // this.tries = 0;
-    // this.setFocusOnElement("grid-options");
+    });
   }
 
-  closeGridOptionsModal(options: GridOptions) {
-    if (options) {
-      this.gridOptions = options;
-      this.spreadsheet.setGridOptions(this.gridOptions);
+  closeGridOptionsModal(gridOptions: GridOptions) {
+    if (gridOptions) {
+      this.userAppSettingManager.setSettingByKeys(gridOptions, FieldPath.nameof<UserDataModelValue>("gridSettings"), FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));
+
+      this.spreadsheet.setGridOptions(gridOptions);
     }
 
     this.gridOptionsModal.hide();
