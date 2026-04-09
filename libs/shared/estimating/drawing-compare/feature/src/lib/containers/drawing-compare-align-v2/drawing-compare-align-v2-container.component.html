@@ -6,7 +6,6 @@
     (copyAllAnnotations)="onCopyAllAnnotations()"
     (manualAlignCancel)="onManualAlignCancel()"
     (saveOverlay)="onSaveOverlay()"
-    (realignDrawingOverlay)="onRealignDrawingOverlay()"
     (manualAlignComplete)="onManualAlignComplete()"
   >
   </mep-compare-drawings-toolbar>
@@ -28,10 +27,6 @@
 
   @if (snackbarService.autoAlignSuccessConfig) {
     <mep-snackbar [config]="snackbarService.autoAlignSuccessConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.realignSuccessConfig) {
-    <mep-snackbar [config]="snackbarService.realignSuccessConfig"></mep-snackbar>
   }
 
   @if (snackbarService.manualAlignSuccessConfig) {

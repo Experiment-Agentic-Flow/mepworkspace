@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
 	ApiMessage,
@@ -75,6 +75,14 @@ export class ApiMessagesService {
 			statusCode: error.status,
 			raw: error.error,
 		};
+	}
+
+	fromHttpSuccess(response: HttpResponse<unknown>, request: HttpRequest<unknown>): ApiMessage | null {
+		if (!this.config.mapHttpSuccess) {
+			return null;
+		}
+
+		return this.config.mapHttpSuccess(response, request);
 	}
 
 	private applyHandling(message: ApiMessage): ApiMessage | null {
