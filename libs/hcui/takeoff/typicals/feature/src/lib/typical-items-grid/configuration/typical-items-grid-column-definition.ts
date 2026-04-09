@@ -8,10 +8,9 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
-import { getSourceKey, QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   CountLengthCellTemplateComponent,
   DiscountMultiplierCellTemplateComponent,
@@ -27,8 +26,6 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
   physicalDrawings: PhysicalDrawing[];
   private readonly unsubscribe$ = new Subject<void>();
   private readonly quantityColumnFactory = inject(QuantityColumnFactory);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-
   constructor(
     private translocoService: TranslocoService,
     private hcuiEstimatesApi: HcuiEstimatesApi,
@@ -209,7 +206,6 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
       component: SourceCellTemplateComponent,
     },
     allowSorting: false,
-    calculateCellValue: (lineItem: EstimateLineItem) => getSourceKey(lineItem, this.featureFlagsApi.isUkLicense()),
   });
 
   drawingCalculateDisplayValue(lineItem) {

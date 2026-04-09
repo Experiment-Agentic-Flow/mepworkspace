@@ -4,12 +4,11 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
-import { getSourceKey, QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import {
   CountLengthCellTemplateComponent,
@@ -30,8 +29,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly quantityColumnFactory = inject(QuantityColumnFactory);
   private readonly wbsColumnFactory = inject(WbsColumnFactory);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-
   constructor(
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService
@@ -68,7 +65,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
     calculateFilterExpression: this.catalogFilterExpression,
-    calculateCellValue: (lineItem: EstimateLineItem) => getSourceKey(lineItem, this.featureFlagsApi.isUkLicense()),
   });
 
   catalogNumber = createColumnOptions({
