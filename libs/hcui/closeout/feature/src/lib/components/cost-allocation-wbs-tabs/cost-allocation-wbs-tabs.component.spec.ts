@@ -758,6 +758,36 @@ describe('CostAllocationWbsTabsComponent', () => {
       );
       expect(typeof call[10]).toBe('function');
     });
+
+    it('should wire constructor callbacks when invoked from initial gridOptions call', () => {
+      mockGridConfig.getGridOptions.mockClear();
+      const constructorFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const constructorComponent = constructorFixture.componentInstance;
+
+      const onClearSpy = jest.spyOn(constructorComponent, 'onClearClick');
+      const onFillSpy = jest.spyOn(constructorComponent, 'onFillBalanceClick');
+      const onSelectionSpy = jest.spyOn(constructorComponent, 'onSelectionChanged');
+      const onRowUpdateSpy = jest.spyOn<any, any>(constructorComponent, 'onRowUpdating');
+
+      const constructorCall = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = constructorCall;
+
+      onClear();
+      onFill();
+
+      const event = { selectedRowKeys: ['node-1'] };
+      onSelection(event);
+
+      const rowUpdateEvent = { oldData: { tagId: 'tag-1' }, newData: { allocatedPercentage: 10 } };
+      onRowUpdate(rowUpdateEvent);
+
+      expect(onClearSpy).toHaveBeenCalled();
+      expect(onFillSpy).toHaveBeenCalled();
+      expect(onSelectionSpy).toHaveBeenCalledWith(event);
+      expect(displayTextCallbacks.percentageText()).toContain('%');
+      expect(displayTextCallbacks.costText()).toBe('');
+      expect(onRowUpdateSpy).toHaveBeenCalledWith(rowUpdateEvent);
+    });
   });
 
   describe('isCreateWbsPopupVisible', () => {
@@ -1432,6 +1462,67 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(100);
       expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(400);
     });
+
+    it('should default to [] and 0 values when resolved allocation has nullish fields', () => {
+      const selectedAllocation: CostAllocation = { id: 'ca-1' } as any;
+      const storeAllocation: CostAllocation = {
+        id: 'ca-1',
+        cost: undefined,
+        wbsCostAllocations: null,
+      } as any;
+
+      fixture.componentRef.setInput('selectedCostAllocations', [selectedAllocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([storeAllocation]);
+      component.activeTabId.set('area');
+      component.selectedItemKeys.set(['node-1']);
+      (component as any).wbsCostItems = jest.fn().mockReturnValue([
+        {
+          tagId: 'node-1',
+          tagName: 'First Floor',
+          categoryId: '1',
+          allocatedPercentage: 0,
+          allocatedCost: 0,
+          containsTakeoffs: undefined,
+        },
+      ]);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(100);
+      expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(0);
+      expect(updates[0].wbsCostAllocations[0].containsTakeoffs).toBe(false);
+    });
+
+    it('should treat undefined allocatedPercentage as 0 when computing remainder', () => {
+      const allocation: CostAllocation = { id: 'ca-1', cost: 500, wbsCostAllocations: [] } as any;
+      const storeAllocation: CostAllocation = {
+        id: 'ca-1',
+        cost: 500,
+        wbsCostAllocations: [
+          {
+            tagId: 'other-tag',
+            categoryId: '1',
+            allocatedPercentage: undefined,
+            allocatedCost: 100,
+            tagName: 'Other',
+            containsTakeoffs: false,
+          } as any,
+        ],
+      } as any;
+
+      fixture.componentRef.setInput('selectedCostAllocations', [allocation]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([storeAllocation]);
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      component.selectedItemKeys.set(['node-1']);
+
+      component.onFillBalanceClick();
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(100);
+      expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(500);
+    });
   });
 
   describe('isFillBalanceDisabled', () => {
@@ -1946,6 +2037,42 @@ describe('CostAllocationWbsTabsComponent', () => {
         expect.any(Function)
       );
     });
+
+    it('should invoke callback wrappers passed to getGridOptions in refreshGrid else branch', () => {
+      component.mepGrid = undefined as any;
+      const onClearSpy = jest.spyOn(component, 'onClearClick');
+      const onFillSpy = jest.spyOn(component, 'onFillBalanceClick');
+      const onSelectionSpy = jest.spyOn(component, 'onSelectionChanged');
+      const onRowUpdateSpy = jest.spyOn<any, any>(component, 'onRowUpdating');
+      mockGridConfig.getGridOptions.mockClear();
+
+      const testItems: WbsCostAllocation[] = [
+        {
+          tagId: 'tag-1',
+          tagName: 'Test 1',
+          categoryId: 'cat-1',
+          allocatedPercentage: 50,
+          allocatedCost: 100,
+          containsTakeoffs: false,
+        },
+      ];
+
+      component['refreshGrid'](testItems);
+
+      const call = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = call;
+      onClear();
+      onFill();
+      onSelection({ selectedRowKeys: ['node-2'] });
+      onRowUpdate({ oldData: { tagId: 'tag-1' }, newData: { allocatedPercentage: 44 } });
+
+      expect(onClearSpy).toHaveBeenCalled();
+      expect(onFillSpy).toHaveBeenCalled();
+      expect(onSelectionSpy).toHaveBeenCalledWith({ selectedRowKeys: ['node-2'] });
+      expect(displayTextCallbacks.percentageText()).toContain('%');
+      expect(displayTextCallbacks.costText()).toBe('');
+      expect(onRowUpdateSpy).toHaveBeenCalledWith({ oldData: { tagId: 'tag-1' }, newData: { allocatedPercentage: 44 } });
+    });
   });
 
   describe('ngOnInit gridOptions initialization', () => {
@@ -1997,6 +2124,20 @@ describe('CostAllocationWbsTabsComponent', () => {
       onRowUpdate(mockEvent);
 
       expect(onRowUpdateSpy).toHaveBeenCalledWith(mockEvent);
+    });
+
+    it('should wire fill-balance and display text callbacks in ngOnInit', () => {
+      const onFillSpy = jest.spyOn(component, 'onFillBalanceClick');
+      mockGridConfig.getGridOptions.mockClear();
+
+      component.ngOnInit();
+
+      const [, , , onFill, , , , , , displayTextCallbacks] = mockGridConfig.getGridOptions.mock.calls[0];
+      onFill();
+
+      expect(onFillSpy).toHaveBeenCalled();
+      expect(displayTextCallbacks.percentageText()).toContain('%');
+      expect(displayTextCallbacks.costText()).toBe('');
     });
   });
 
