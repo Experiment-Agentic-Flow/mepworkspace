@@ -8,13 +8,13 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, input, model, ou
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CancelConfirmationModalComponent {
+  @ViewChild('modalElement') modalElement: ElementRef<HTMLElement>;
+
   private readonly DIALOG_MAX_WIDTH = 383;
 
   readonly stickToElement = input<HTMLElement | null>(null);
   readonly canceled = output<boolean>();
   readonly open = model<boolean>(false);
-
-  @ViewChild('modalElement') modalElement: ElementRef<HTMLElement>;
 
   constructor() {
     effect(() => {
@@ -28,7 +28,9 @@ export class CancelConfirmationModalComponent {
   }
 
   private syncModal(show: boolean): void {
-    if (!this.modalElement) return;
+    if (!this.modalElement) {
+      return;
+    }
 
     const dialog = this.modalElement.nativeElement.firstElementChild as HTMLDialogElement;
 
@@ -41,7 +43,9 @@ export class CancelConfirmationModalComponent {
   }
 
   private positionModal(): void {
-    if (!this.modalElement || !this.stickToElement()) return;
+    if (!this.modalElement || !this.stickToElement()) {
+      return;
+    }
 
     const stickToEl = this.stickToElement();
     const dialogEl = this.modalElement.nativeElement.querySelector('.modus-wc-modal-box') as HTMLElement;
