@@ -4,5 +4,4 @@
 // Interfaces
 export * from './component-interfaces';
 
-// Floating Toolbar
-export * from './floating-toolbar/floating-toolbar.component';
+// Floating Toolbars

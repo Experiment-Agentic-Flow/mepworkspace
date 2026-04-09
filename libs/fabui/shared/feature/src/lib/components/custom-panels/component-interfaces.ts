@@ -59,4 +59,3 @@ export type ToolbarOrientation = 'horizontal' | 'vertical';
 
 /** Toolbar display variant - standard attached toolbar or floating FAB cluster */
 export type ToolbarVariant = 'standard' | 'fab';
-
