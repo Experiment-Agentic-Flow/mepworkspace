@@ -36,6 +36,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
   private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
+  private readonly MANUAL_ALIGN_PANEL_OFFSET = 208; // Panel width (192px) + left margin (16px) 
 
   
   estimateId = null;
@@ -111,8 +112,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
           .then(() => {
             if (this.isInManualAlignMode) {
               // Zoom out and shift right so the drawing is visible to the right of the overlay-canvas-controls panel.
-              // Panel width (192px) + left margin (16px) = 208px.
-              this.drawingCompareManager.adjustViewportForPanel(208);
+              this.drawingCompareManager.adjustViewportForPanel(this.MANUAL_ALIGN_PANEL_OFFSET);
             } else {
               // Center and fit the overlay image into the viewport
               this.drawingCompareManager.fitAndCenterImage();
