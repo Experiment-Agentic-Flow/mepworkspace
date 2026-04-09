@@ -7,7 +7,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
 
 type IntegrationsPreference = 'include' | 'skip';
 type HomeFormGroup = FormGroup<{
-	preference: FormControl<IntegrationsPreference>;
+	preference: FormControl<IntegrationsPreference | null>;
 }>;
 type HomeOption = Readonly<{
 	value: IntegrationsPreference;
@@ -32,11 +32,14 @@ type HomeOption = Readonly<{
 })
 export class ProjectWizardHomeComponent {
 	readonly skipIntegrations: InputSignal<boolean> = input(false);
+	readonly isActive: InputSignal<boolean> = input(false);
 
 	readonly skipIntegrationsChange = output<boolean>();
 	readonly validityChange = output<boolean>();
+	readonly advance = output<void>();
 
 	private readonly formBuilder = inject(FormBuilder);
+	private isResetting = false;
 
 	readonly options: readonly HomeOption[] = [
 		{
@@ -62,8 +65,7 @@ export class ProjectWizardHomeComponent {
 	];
 
 	readonly form: HomeFormGroup = this.formBuilder.group({
-		preference: this.formBuilder.control<IntegrationsPreference>('include', {
-			nonNullable: true,
+		preference: this.formBuilder.control<IntegrationsPreference | null>(null, {
 			validators: [Validators.required],
 		}),
 	});
@@ -73,20 +75,46 @@ export class ProjectWizardHomeComponent {
 			const skip = value.preference === 'skip';
 			this.skipIntegrationsChange.emit(skip);
 			this.validityChange.emit(this.form.valid);
+			if (value.preference) {
+				this.advance.emit();
+			}
 		});
 
 		effect(() => {
+			if (this.isActive()) {
+				if (this.isResetting) {
+					return;
+				}
+				this.isResetting = true;
+				this.resetSelection();
+				queueMicrotask(() => {
+					this.isResetting = false;
+				});
+				return;
+			}
 			const shouldSkip = this.skipIntegrations();
-			const desiredPreference: IntegrationsPreference = shouldSkip ? 'skip' : 'include';
+			if (!shouldSkip) {
+				return;
+			}
+			const desiredPreference: IntegrationsPreference = 'skip';
 			if (this.form.controls.preference.value !== desiredPreference) {
 				this.form.controls.preference.setValue(desiredPreference, { emitEvent: false });
+				this.form.updateValueAndValidity({ emitEvent: false });
+				this.validityChange.emit(this.form.valid);
 			}
-			this.form.updateValueAndValidity({ emitEvent: false });
-			this.validityChange.emit(this.form.valid);
 		});
 	}
 
 	isSelected(value: IntegrationsPreference): boolean {
 		return this.form.controls.preference.value === value;
+	}
+
+	private resetSelection(): void {
+		if (this.form.controls.preference.value !== null) {
+			this.form.controls.preference.setValue(null, { emitEvent: false });
+		}
+		this.form.updateValueAndValidity({ emitEvent: false });
+		this.skipIntegrationsChange.emit(false);
+		this.validityChange.emit(this.form.valid);
 	}
 }

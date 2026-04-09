@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, HostListener, inject } from '@angular/core';
+import { Router, RouterModule, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
-import { ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { ApiMessagesAlertComponent, ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 import { filter, map, Subject } from 'rxjs';
 import { LayoutMenuFacade } from '../+state/layout-menu.facade';
@@ -26,7 +26,13 @@ interface MenuItem {
 @Component({
   selector: 'fabui-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslocoModule, ApiMessagesModalComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    ApiMessagesModalComponent,
+    ApiMessagesAlertComponent,
+  ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss'],
 })

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   EventEmitter,
   inject,
@@ -16,21 +17,17 @@ import { Router } from '@angular/router';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
-import { DxResizableModule } from 'devextreme-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
+import { FabuiPanelComponent, FabuiPanelPosition, FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 
 // Storage keys for detached functionality
 const STORAGE_KEYS = {
-  PANEL_COLLAPSED: 'bom-panel-collapsed',
   PANEL_WIDTH: 'bom-panel-width',
   GRID_STATE: 'dataGridStorage',
   IS_DETACHED: 'bom-panel-is-detached',
   SESSION_TOKEN: 'fabui_session_token',
-  SESSION_TOKEN_HANDOFF: 'fabui_session_token_handoff',
 } as const;
-
-const SESSION_TOKEN_HANDOFF_TTL_MS = 30000;
 
 type BOMDataRequestPayload = { request: 'current-data' };
 
@@ -42,13 +39,12 @@ type BOMSyncMessage =
 @Component({
   selector: 'fabui-side-panel',
   standalone: true,
-  imports: [DxResizableModule, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
+  imports: [FabuiPanelComponent, FabuiToolbarComponent, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidePanelComponent implements OnInit, OnChanges {
-  private readonly maxPanelWidth = 1200;
   private readonly defaultPanelWidth = 600;
   private readonly detachedWindowMonitorIntervalMs = 500;
   private readonly destroyRef = inject(DestroyRef);
@@ -61,10 +57,16 @@ export class SidePanelComponent implements OnInit, OnChanges {
   @Input() items: BOMItem[] = [];
   @Input() loading = false;
   @Input() error: string | null = null;
+  @Input() open = true;
+  @Input() position: FabuiPanelPosition = 'right';
+  @Input() size?: number;
+  @Input() minSize?: number;
+  @Input() maxSize?: number;
 
   @Output() readonly isOpen = new EventEmitter<boolean>();
   @Output() readonly retry = new EventEmitter<void>();
   @Output() readonly detached = new EventEmitter<void>();
+  @Output() readonly panelResized = new EventEmitter<{ size: number }>();
 
   // Track detached window and communication
   private detachedWindow: Window | null = null;
@@ -72,21 +74,33 @@ export class SidePanelComponent implements OnInit, OnChanges {
 
   @ViewChild(BomGridComponent, { static: false }) bomGrid!: BomGridComponent;
 
-  readonly toolbarCollapsed = signal<boolean>(localStorage.getItem(STORAGE_KEYS.PANEL_COLLAPSED) === 'true');
-  readonly panelWidth = signal<number>(this.getInitialPanelWidth());
-  readonly detachedWindowOpen = signal<boolean>(localStorage.getItem(STORAGE_KEYS.IS_DETACHED) === 'true');
+  readonly panelCollapsed = signal<boolean>(!this.open);
+  readonly panelWidth = signal<number>(this.defaultPanelWidth);
+  readonly detachedWindowOpen = signal<boolean>(false);
+  readonly panelOpen = computed(() => !this.panelCollapsed());
+  readonly panelMinSize = computed(() => this.minSize ?? 600);
+  readonly panelMaxSize = computed(() => this.maxSize ??  1200);
+  readonly headerTools = computed<readonly ToolbarToolId[]>(() => {
+    return this.detachedWindowOpen() ? ['refresh', 'close'] : ['detach', 'refresh', 'close'];
+  });
 
   ngOnInit(): void {
+    this.panelWidth.set(this.getInitialPanelWidth());
+    this.detachedWindowOpen.set(this.getStorageValue(STORAGE_KEYS.IS_DETACHED) === 'true');
+
     // Panel width initialization - involves localStorage and DOM-related logic
-    const clampedWidth = Math.min(this.panelWidth(), this.maxPanelWidth);
-    this.panelWidth.set(clampedWidth);
-    localStorage.setItem(STORAGE_KEYS.PANEL_WIDTH, String(clampedWidth));
+    this.applyPanelSize(this.panelWidth(), { persist: true });
 
     // Setup BroadcastChannel for detached window communication
     this.setupBroadcastChannel();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['open']) {
+      const isOpen = changes['open'].currentValue !== false;
+      this.setPanelOpenState(isOpen);
+    }
+
     if (changes['items'] && this.detachedWindow && !this.detachedWindow.closed) {
       this.sendBroadcastMessage({
         type: 'DATA_UPDATE',
@@ -94,25 +108,18 @@ export class SidePanelComponent implements OnInit, OnChanges {
         timestamp: Date.now(),
       });
     }
+
+    if (changes['size'] && typeof changes['size'].currentValue === 'number' && changes['size'].currentValue > 0) {
+      this.applyPanelSize(changes['size'].currentValue, { persist: true });
+    }
+
+    if (changes['position'] || changes['size'] || changes['open']) {
+      this.scheduleGridLayoutRefresh();
+    }
   }
 
   close(): void {
-    this.toolbarCollapsed.set(true);
-    localStorage.setItem(STORAGE_KEYS.PANEL_COLLAPSED, 'true');
-    this.isOpen.emit(false);
-    this.bomGrid?.hideColumnChooser();
-  }
-
-  toggleToolbar(): void {
-    const newState = !this.toolbarCollapsed();
-    this.toolbarCollapsed.set(newState);
-    // Save state to localStorage
-    localStorage.setItem(STORAGE_KEYS.PANEL_COLLAPSED, String(newState));
-    // Emit open state (inverted because collapsed=true means closed)
-    this.isOpen.emit(!newState);
-    if (newState) {
-      this.bomGrid?.hideColumnChooser();
-    }
+    this.setPanelOpenState(false, { emit: true });
   }
 
   refreshData(): void {
@@ -121,12 +128,44 @@ export class SidePanelComponent implements OnInit, OnChanges {
     this.retry.emit();
   }
 
-  onPanelResize(event: { width?: number }): void {
-    if (typeof event.width === 'number' && event.width > 0) {
-      const clampedWidth = Math.min(event.width, this.maxPanelWidth);
-      this.panelWidth.set(clampedWidth);
-      localStorage.setItem(STORAGE_KEYS.PANEL_WIDTH, String(clampedWidth));
+  onPanelResized(event: { size: number }): void {
+    this.applyPanelSize(event.size, { persist: true, emitResize: true, refreshLayout: true });
+  }
+
+  onPanelResizing(event: { size: number }): void {
+    this.applyPanelSize(event.size);
+  }
+
+  onHeaderToolSelected(event: { id: ToolbarToolId }): void {
+    switch (event.id) {
+      case 'detach':
+        this.detach();
+        break;
+      case 'refresh':
+        this.refreshData();
+        break;
+      case 'close':
+        this.close();
+        break;
+      default:
+        break;
     }
+  }
+
+  private clampPanelSize(size: number): number {
+    const min = this.panelMinSize();
+    const max = this.panelMaxSize();
+    return Math.max(min, Math.min(max, size));
+  }
+
+  private scheduleGridLayoutRefresh(): void {
+    window.setTimeout(() => {
+      const instance = this.bomGrid?.dataGrid?.instance;
+      if (!instance) return;
+
+      instance.updateDimensions?.();
+      instance.repaint();
+    }, 0);
   }
 
   onGridOptionChanged(event: DxDataGridTypes.OptionChangedEvent): void {
@@ -142,10 +181,8 @@ export class SidePanelComponent implements OnInit, OnChanges {
       // Store current grid state
       if (this.bomGrid) {
         const currentState = this.bomGrid.getGridState();
-        localStorage.setItem(STORAGE_KEYS.GRID_STATE, JSON.stringify(currentState));
+        this.setStorageValue(STORAGE_KEYS.GRID_STATE, JSON.stringify(currentState));
       }
-
-      this.seedDetachedWindowSessionToken();
 
       // Create the route URL for the detached window
       const routeUrl = this.router.createUrlTree(['/detached-bom']).toString();
@@ -155,6 +192,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
       this.detachedWindow = window.open(fullUrl, 'bomPanel', 'scrollbars=yes,resizable=yes');
 
       if (this.detachedWindow) {
+        this.transferSessionTokenToDetachedWindow(this.detachedWindow);
         this.setDetachedWindowState(true);
         this.startDetachedWindowMonitor();
         // Send data immediately; detached window can also explicitly request current data.
@@ -174,6 +212,10 @@ export class SidePanelComponent implements OnInit, OnChanges {
   }
 
   private setupBroadcastChannel(): void {
+    if (typeof BroadcastChannel === 'undefined') {
+      return;
+    }
+
     try {
       this.broadcastChannel = new BroadcastChannel('bom-sync-channel');
 
@@ -252,12 +294,46 @@ export class SidePanelComponent implements OnInit, OnChanges {
         this.detachedWindow = null;
         this.setDetachedWindowState(false);
         this.stopDetachedWindowMonitor();
-        this.toolbarCollapsed.set(false);
-        localStorage.setItem(STORAGE_KEYS.PANEL_COLLAPSED, 'false');
-        this.isOpen.emit(true);
+        this.setPanelOpenState(true, { emit: true });
         break;
       default:
         break;
+    }
+  }
+
+  private setPanelOpenState(isOpen: boolean, options: { emit?: boolean } = {}): void {
+    this.panelCollapsed.set(!isOpen);
+
+    if (!isOpen) {
+      this.bomGrid?.hideColumnChooser();
+    }
+
+    if (options.emit) {
+      this.isOpen.emit(isOpen);
+    }
+  }
+
+  private applyPanelSize(
+    size: number,
+    options: { persist?: boolean; emitResize?: boolean; refreshLayout?: boolean } = {}
+  ): void {
+    if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) {
+      return;
+    }
+
+    const clampedSize = this.clampPanelSize(size);
+    this.panelWidth.set(clampedSize);
+
+    if (options.persist) {
+      this.setStorageValue(STORAGE_KEYS.PANEL_WIDTH, String(clampedSize));
+    }
+
+    if (options.emitResize) {
+      this.panelResized.emit({ size: clampedSize });
+    }
+
+    if (options.refreshLayout) {
+      this.scheduleGridLayoutRefresh();
     }
   }
 
@@ -270,7 +346,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
   }
 
   private getInitialPanelWidth(): number {
-    const rawWidth = localStorage.getItem(STORAGE_KEYS.PANEL_WIDTH);
+    const rawWidth = this.getStorageValue(STORAGE_KEYS.PANEL_WIDTH);
     const parsedWidth = Number.parseInt(rawWidth ?? '', 10);
 
     if (Number.isNaN(parsedWidth) || parsedWidth <= 0) {
@@ -289,33 +365,18 @@ export class SidePanelComponent implements OnInit, OnChanges {
     }
   }
 
-  private seedDetachedWindowSessionToken(): void {
+  private transferSessionTokenToDetachedWindow(detachedWindow: Window): void {
     try {
-      const token = sessionStorage.getItem(STORAGE_KEYS.SESSION_TOKEN);
-      if (!token) return;
+      const token = window.sessionStorage.getItem(STORAGE_KEYS.SESSION_TOKEN);
+      if (!token) {
+        return;
+      }
 
-      const handoffPayload = JSON.stringify({
-        token,
-        createdAt: Date.now(),
-      });
-
-      localStorage.setItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF, handoffPayload);
-
-      window.setTimeout(() => {
-        const current = localStorage.getItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF);
-        if (!current) return;
-
-        try {
-          const parsed = JSON.parse(current) as { token?: string; createdAt?: number };
-          if (parsed?.token === token) {
-            localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF);
-          }
-        } catch {
-          localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN_HANDOFF);
-        }
-      }, SESSION_TOKEN_HANDOFF_TTL_MS);
+      if (!detachedWindow.closed) {
+        detachedWindow.postMessage({ type: 'FABUI_SESSION_TOKEN', token }, window.location.origin);
+      }
     } catch (error) {
-      console.warn('Failed to seed detached window auth token:', this.getErrorMessage(error));
+      console.warn('Failed to transfer detached window auth token:', this.getErrorMessage(error));
     }
   }
 
@@ -366,7 +427,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
 
   private setDetachedWindowState(isDetached: boolean): void {
     this.detachedWindowOpen.set(isDetached);
-    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, String(isDetached));
+    this.setStorageValue(STORAGE_KEYS.IS_DETACHED, String(isDetached));
   }
 
   private startDetachedWindowMonitor(): void {
@@ -386,5 +447,13 @@ export class SidePanelComponent implements OnInit, OnChanges {
       clearInterval(this.detachedWindowMonitorId);
       this.detachedWindowMonitorId = null;
     }
+  }
+
+  private getStorageValue(key: string): string | null {
+    return localStorage.getItem(key);
+  }
+
+  private setStorageValue(key: string, value: string): void {
+    localStorage.setItem(key, value);
   }
 }

@@ -28,6 +28,7 @@ describe('AssemblyMapperService', () => {
       itemDescription: 'description',
       children: [mockAssemblyItemContent()],
       measureType: ItemMeasureType.Count,
+      designationKey: 'designation-key',
     } as ContentItem;
 
     return assemblyContent;
@@ -163,6 +164,7 @@ describe('AssemblyMapperService', () => {
       itemId: assemblyContent.itemId,
       items: expect.anything(),
       measureType: assemblyContent.measureType,
+      key: assemblyContent.designationKey,
     } as Assembly);
 
     expect(subject.mapContentItemToAssemblyItem).toHaveBeenCalled();
