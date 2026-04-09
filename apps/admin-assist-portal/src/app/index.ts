@@ -13,6 +13,7 @@ export * from './models/admin-assist-service/responses/phone.model';
 export * from './models/admin-assist-service/responses/user.model';
 export * from './models/admin-assist-service/responses/company-detail.model';
 export * from './models/admin-assist-service/responses/distributor-profile.model';
+export * from './models/admin-assist-service/enums/user-role-type.enum';
 export * from './models/shared/toast-message-config.model'
 export * from './models/erp-registration-service/responses/distributor-erp-registration.model';
 export * from './models/erp-registration-service/enums/communication-method.enum';

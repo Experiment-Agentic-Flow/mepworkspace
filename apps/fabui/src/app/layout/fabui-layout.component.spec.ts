@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -7,9 +8,23 @@ import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { FabuiLayoutComponent } from './fabui-layout.component';
 
-jest.mock('@hcworkspace/fabui/shared/api-messages/feature', () => ({
-  ApiMessagesModalComponent: class ApiMessagesModalComponent {},
-}));
+jest.mock('@hcworkspace/fabui/shared/api-messages/feature', () => {
+  @Component({
+    standalone: true,
+    selector: 'fabui-api-messages-modal',
+    template: '',
+  })
+  class ApiMessagesModalComponent {}
+
+  @Component({
+    standalone: true,
+    selector: 'fabui-api-messages-alert',
+    template: '',
+  })
+  class ApiMessagesAlertComponent {}
+
+  return { ApiMessagesModalComponent, ApiMessagesAlertComponent };
+});
 
 describe('FabuiLayoutComponent', () => {
   let fixture: ComponentFixture<FabuiLayoutComponent>;

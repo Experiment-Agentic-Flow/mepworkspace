@@ -1,27 +1,31 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { Manufacturer, PublicationType } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  ExportParameters,
+  Manufacturer,
+  PublicationType,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 import { GenerateFileWizardService } from './generate-file-wizard.service';
 
 describe('GenerateFileWizardService', () => {
   let service: GenerateFileWizardService;
   let router: { navigate: jest.Mock };
 
-  const mockPublicationTypes: PublicationType[] = [
-    {
-      publicationKey: 1,
-      shortName: 'ED',
-      name: 'Electrical Distributor Price Directory',
-    },
-  ];
+  const mockPublicationType: PublicationType = {
+    publicationKey: 1,
+    shortName: 'ED',
+    name: 'Electrical Distributor Price Directory',
+  };
 
   const mockManufacturer: Manufacturer = {
     id: '0',
     publicationType: 'ED',
     formatName: 'ED General',
+    formatId: 1,
     fieldSetName: 'ED General',
+    fieldSetId: 1,
     section: '100',
-    page: 1,
+    page: '1',
     manufacturerName: 'Test Manufacturer',
     manufacturerUCC: '000001',
     tscZone: '0',
@@ -60,14 +64,14 @@ describe('GenerateFileWizardService', () => {
   it('should expose wizardModel as a readonly signal with initial null values', () => {
     const model = service.wizardModel();
 
-    expect(model.publicationTypes).toBeNull();
+    expect(model.publicationType).toBeNull();
     expect(model.manufacturer).toBeNull();
   });
 
-  it('should update wizard model when publication types are changed', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
+  it('should update wizard model when publication type is changed', () => {
+    service.updatePublicationType(mockPublicationType);
 
-    expect(service.wizardModel().publicationTypes).toEqual(mockPublicationTypes);
+    expect(service.wizardModel().publicationType).toEqual(mockPublicationType);
   });
 
   it('should update wizard model when manufacturer is changed', () => {
@@ -76,15 +80,25 @@ describe('GenerateFileWizardService', () => {
     expect(service.wizardModel().manufacturer).toEqual(mockManufacturer);
   });
 
-  it('should enable next on step 0 when publication types are selected', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
+  it('should update wizard model when updateExportParameters is called', () => {
+    service.updatePublicationType(mockPublicationType);
+    service.goToNextStep();
+    service.updateManufacturer(mockManufacturer);
+
+    const partialExport: Partial<ExportParameters> = { issueDate: '04/01/2026' };
+    service.updateExportParameters(partialExport);
+
+    expect(service.wizardModel().exportParameters.issueDate).toBe('04/01/2026');
+  });
+
+  it('should enable next on step 0 when publication type is selected', () => {
+    service.updatePublicationType(mockPublicationType);
 
     expect(service.isNextButtonDisabled()).toBe(false);
   });
 
   it('should move to next step and update stepper classes', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
-
+    service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
 
     expect(service.currentStepIndex).toBe(1);
@@ -92,8 +106,8 @@ describe('GenerateFileWizardService', () => {
     expect(service.stepperConfig[1].customClass).toBe('active');
   });
 
-  it('should keep next disabled on step 1 until manufacturer is selected', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
+  it('should keep next button disabled on step 1 until manufacturer is selected', () => {
+    service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
 
     expect(service.isNextButtonDisabled()).toBe(true);
@@ -103,26 +117,42 @@ describe('GenerateFileWizardService', () => {
     expect(service.isNextButtonDisabled()).toBe(false);
   });
 
-  it('should disable next on the review step', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
+  it('should enable generate button on the review step if all required fields are filled', () => {
+    service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
     service.updateManufacturer(mockManufacturer);
     service.goToNextStep();
 
+    expect(service.wizardModel().exportParameters.publicationType).not.toBeNull();
+    expect(service.wizardModel().exportParameters.formatId).not.toBeNull();
+    expect(service.wizardModel().exportParameters.fieldSetId).not.toBeNull();
+    expect(service.wizardModel().exportParameters.cancelDate).not.toBeNull();
+
     expect(service.currentStepIndex).toBe(2);
-    expect(service.isNextButtonDisabled()).toBe(true);
+    expect(service.isGenerateButtonDisabled()).toBe(false);
+  });
+
+  it('should disable generate button when required fields are not filled', () => {
+    service.updatePublicationType(mockPublicationType);
+    service.goToNextStep();
+    service.updateManufacturer(mockManufacturer);
+    service.goToNextStep();
+    service.updateExportParameters({ formatId: null });
+    service.updateExportParameters({ fieldSetId: null });
+
+    expect(service.currentStepIndex).toBe(2);
+    expect(service.isGenerateButtonDisabled()).toBe(true);
   });
 
   it('should go to previous step, reactivate prior step and reset wizard model for step', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
+    service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
-
     service.goToPreviousStep();
 
     expect(service.currentStepIndex).toBe(0);
     expect(service.stepperConfig[0].customClass).toBe('active');
     expect(service.stepperConfig[1].customClass).toBeUndefined();
-    expect(service.wizardModel().publicationTypes).toBeNull();
+    expect(service.wizardModel().publicationType).toBeNull();
     expect(service.isNextButtonDisabled()).toBe(true);
   });
 
@@ -149,25 +179,52 @@ describe('GenerateFileWizardService', () => {
     expect(service.stepperConfig).toEqual(initialConfig);
   });
 
-  it('should reset state and navigate to dashboard when finishing last step', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
+  it('should go to previous step from review step without resetting export parameters', () => {
+    service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
     service.updateManufacturer(mockManufacturer);
     service.goToNextStep();
+    service.goToPreviousStep();
 
+    expect(service.currentStepIndex).toBe(1);
+    expect(service.stepperConfig[1].customClass).toBe('active');
+    expect(service.wizardModel().exportParameters).not.toBeNull();
+  });
+
+  it('should reset state and navigate to dashboard when finishing last step', () => {
+    service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
+    service.updateManufacturer(mockManufacturer);
+    service.goToNextStep();
+    service.goToNextStep();
+    service.generateFile();
 
     expect(router.navigate).toHaveBeenCalledWith(['/file-generation/dashboard']);
     expect(service.currentStepIndex).toBe(0);
     expect(service.stepperConfig[0].customClass).toBe('active');
     expect(service.isNextButtonDisabled()).toBe(true);
+    expect(service.isGenerateButtonDisabled()).toBe(true);
+  });
+
+  it('should return true for isShowGenerateButton on the last step', () => {
+    service.updatePublicationType(mockPublicationType);
+    service.goToNextStep();
+    service.updateManufacturer(mockManufacturer);
+    service.goToNextStep();
+
+    expect(service.currentStepIndex).toBe(2);
+    expect(service.isShowGenerateButton()).toBe(true);
+  });
+
+  it('should return false for isShowGenerateButton when not on the last step', () => {
+    expect(service.currentStepIndex).toBe(0);
+    expect(service.isShowGenerateButton()).toBe(false);
   });
 
   it('should reset state and navigate to dashboard when canceled', () => {
-    service.updatePublicationTypes(mockPublicationTypes);
+    service.updatePublicationType(mockPublicationType);
     service.goToNextStep();
     service.updateManufacturer(mockManufacturer);
-
     service.cancelWizard();
 
     expect(router.navigate).toHaveBeenCalledWith(['/file-generation/dashboard']);
