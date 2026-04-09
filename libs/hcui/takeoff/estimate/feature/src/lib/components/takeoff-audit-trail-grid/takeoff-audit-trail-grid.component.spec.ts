@@ -37,7 +37,7 @@ import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-flags';
-import { ContentViewTypeService } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { featureScopeName } from '../../transloco.scope';
 import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';

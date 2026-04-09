@@ -1,8 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
-import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { CalculationBaseType, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -19,6 +20,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
       ],
       providers: [
         TakeoffAuditTrailAssemblyDetailGridColumnDefinition,
+        { provide: FeatureFlagsApi, useFactory: () => ({ isUkLicense: signal(false) }) },
       ],
     });
   });
@@ -145,23 +147,6 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
         propertyName: 'source',
         expected: {
           dataField: 'catalog',
-          customCellTemplate: {
-            templateName: 'sourceTemplate',
-            component: SourceCellTemplateComponent,
-          },
-          allowSorting: false,
-          allowFiltering: false,
-          width: 150,
-        },
-      },
-      {
-        propertyName: 'source',
-        expected: {
-          dataField: 'catalog',
-          customCellTemplate: {
-            templateName: 'sourceTemplate',
-            component: SourceCellTemplateComponent,
-          },
           allowSorting: false,
           allowFiltering: false,
           width: 150,
@@ -243,6 +228,34 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
       });
 
       expect(result).toBeNull();
+    });
+  });
+
+  describe('source calculateCellValue', () => {
+    type SourceLineItem = { catalog: Catalog; isAssembly: boolean; assemblyCategory?: string };
+
+    function getCalculateCellValue(
+      definitions: TakeoffAuditTrailAssemblyDetailGridColumnDefinition
+    ): (lineItem: SourceLineItem) => string {
+      return definitions.source.calculateCellValue as (lineItem: SourceLineItem) => string;
+    }
+
+    it('should return the TopazComponent key for a NA license item', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(false);
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
+
+      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.TopazComponent);
+    });
+
+    it('should return the Luckins key for a UK license TopazComponent item', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(true);
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
+
+      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.Luckins);
     });
   });
 });

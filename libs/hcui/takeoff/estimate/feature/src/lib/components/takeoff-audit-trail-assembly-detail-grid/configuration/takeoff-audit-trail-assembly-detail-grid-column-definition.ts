@@ -1,12 +1,17 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { getSourceKey } from '@hcworkspace/hcui/takeoff/shared/util';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
   constructor(private translocoService: TranslocoService) {}
 
   catalogNumber = createColumnOptions({
@@ -104,13 +109,14 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
   source = createColumnOptions({
     dataField: 'catalog',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.source'),
+    allowSorting: false,
+    allowFiltering: false,
+    width: 150,
+    calculateCellValue: (lineItem: EstimateLineItem) => getSourceKey(lineItem, this.featureFlagsApi.isUkLicense()),
     customCellTemplate: {
       templateName: 'sourceTemplate',
       component: SourceCellTemplateComponent,
     },
-    allowSorting: false,
-    allowFiltering: false,
-    width: 150,
   });
 
   quotedItem = createColumnOptions({
