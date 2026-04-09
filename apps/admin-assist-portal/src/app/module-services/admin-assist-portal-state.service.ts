@@ -18,6 +18,7 @@ import { DistributorErpRegistration } from '../models/erp-registration-service/r
 import { DistributorOnboardingFacade } from '../+state/distributor-onboarding/distributor-onboarding.facade';
 import { CreateIntegration } from '../models/distributor-onboarding-service/requests/create-integration.model';
 import { ReportResults } from '../models/admin-assist-service/responses/report-results.model';
+import { IntegratedDistributor } from '../models/admin-assist-service/responses/integrated-distributor.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminAssistPortalStateService {
@@ -38,7 +39,7 @@ export class AdminAssistPortalStateService {
     companySearchRequest$: Observable<SearchDistributorBranches>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
     reportResults$: Observable<ReportResults>;
-    formattedReportResult$: Observable<any[0]>;
+    integratedDistributorsResult$: Observable<IntegratedDistributor[]>;
     isExtractReportFailure$: Observable<void>;
 
     constructor(
@@ -60,7 +61,7 @@ export class AdminAssistPortalStateService {
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
         this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
         this.reportResults$ = this.adminAssistFacade.reportResults$;
-        this.formattedReportResult$ = this.adminAssistFacade.formattedReportResult$;
+        this.integratedDistributorsResult$ = this.adminAssistFacade.integratedDistributorsResult$;
         this.isExtractReportFailure$ = this.adminAssistFacade.isExtractReportFailure$;
         this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
         this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;

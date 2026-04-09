@@ -67,34 +67,34 @@ export class AdminAssistEffects {
   );
 
   extractReport$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AdminAssistActionTypes.ExtractReport),
-    switchMap((action: ExtractReport) => 
-      this.adminAssistService.extractReport(action.request).pipe(
-        expand((result, index) => {
-          if (result?.resultSets?.[0]?.rows?.length === action.request.pageSize) {
-            return this.adminAssistService.extractReport({
-              ...action.request,
-              pageNumber: action.request.pageNumber + index + 1
-            });
-          }
-          return EMPTY;
-        }),
-        reduce((acc, current) => {
-          return {
-            ...current,
-            resultSets: current.resultSets.map((set, i) => ({
-              ...set,
-              rows: [...(acc.resultSets[i]?.rows || []), ...set.rows]
-            }))
-          };
-        }),
-        map(fullReport => new ExtractReportSuccess(fullReport)),
-        catchError(err => of(new ExtractReportFailure(err)))
+    this.actions$.pipe(
+      ofType(AdminAssistActionTypes.ExtractReport),
+      switchMap((action: ExtractReport) => 
+        this.adminAssistService.extractReport(action.request).pipe(
+          expand((result, index) => {
+            if (result?.resultSets?.[0]?.rows?.length === action.request.pageSize) {
+              return this.adminAssistService.extractReport({
+                ...action.request,
+                pageNumber: action.request.pageNumber + index + 1
+              });
+            }
+            return EMPTY;
+          }),
+          reduce((acc, current) => {
+            return {
+              ...current,
+              resultSets: current.resultSets.map((set, i) => ({
+                ...set,
+                rows: [...(acc.resultSets[i]?.rows || []), ...set.rows]
+              }))
+            };
+          }),
+          map(fullReport => new ExtractReportSuccess(fullReport)),
+          catchError(err => of(new ExtractReportFailure(err)))
+        )
       )
     )
-  )
-);
+  );
 
   loadCompanyDetail$ = createEffect(() =>
     this.actions$.pipe(

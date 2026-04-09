@@ -14,7 +14,7 @@ export class AdminAssistFacade {
   companyDetail$ = this.store.select(adminAssistQuery.getCompanyDetail);
   distributorSummary$ = this.store.select(adminAssistQuery.getDistributorSummary);
   reportResults$ = this.store.select(adminAssistQuery.getReportResults);
-  formattedReportResult$ = this.store.select(adminAssistQuery.getFormattedReportResult);
+  integratedDistributorsResult$ = this.store.select(adminAssistQuery.getIntegratedDistributorsResult);
   companySearchRequest$ = this.store.select(adminAssistQuery.getCompanySearchRequest);
   companySearchResults$ = this.store.select(adminAssistQuery.getCompanySearchResults);
   isLoadCompanyDetailFailure$ = this.actions$.pipe(ofType(AdminAssistActionTypes.LoadCompanyDetailFailure));
