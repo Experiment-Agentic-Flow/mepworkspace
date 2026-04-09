@@ -724,10 +724,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     const patch: ViewCablePatch = {};
     
-    // Capture the ORIGINAL cable BEFORE any  update 
-    // This is the pre-edit ViewCable that the backend expects in the request body.
-    const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
-    const preEditViewCable = this.stripDisplayProperties(originalCable);
+    const fieldsToAvoidForBatchUpdate = ['name', 'description'];
+    const changedFieldToAvoidForBatchUpdate = fieldsToAvoidForBatchUpdate.some((f) => f in newData);
+
+    let preEditViewCable;
+    if (!changedFieldToAvoidForBatchUpdate) {
+      // Capture the ORIGINAL cable BEFORE any update 
+      // This is the pre-edit ViewCable that the backend expects in the request body.
+      const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
+      preEditViewCable = this.stripDisplayProperties(originalCable);
+    }
 
     // Cable Type
     if ('cableTypeId' in newData) {
@@ -824,9 +830,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Step 3. Collect all cable IDs and their pre-edit ViewCables for the batch update
     const allAffectedCableIds: string[] = [cableId];
     const allPreEditViewCables: ViewCable[] = preEditViewCable ? [preEditViewCable] : [];
-
-    const fieldsToAvoidForBatchUpdate = ['name', 'description'];
-    const changedFieldToAvoidForBatchUpdate = fieldsToAvoidForBatchUpdate.some((f) => f in newData);
 
     if (isMultiEdit) {
       const otherSelectedKeys = selectedKeys.filter((key) => key !== cableId);
@@ -1157,6 +1160,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       groupedCablesSettingsDisplayName,
       cpcDisplayName,
       lastVerifiedDateTimeUtcDisplayName,
+      isCableThermalInsulationAvailable,
+      cableThermalSettingsDisplayName,
       ...viewCable
     } = cable;
 
