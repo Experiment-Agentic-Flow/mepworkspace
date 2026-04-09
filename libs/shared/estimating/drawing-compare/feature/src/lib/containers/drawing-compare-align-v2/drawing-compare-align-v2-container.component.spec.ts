@@ -63,11 +63,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     manualAlignTransform$ = new Subject<any>();
 
     canvasManager = {
-      setCanvasBackgroundColor: jest.fn().mockResolvedValue(undefined),
-      setBackgroundImageColor: jest.fn(),
       setCanvasTextureSize: jest.fn(),
-      adjustViewportForPanel: jest.fn(),
-      fitAndCenterImage: jest.fn(),
     } as any;
 
     drawingCompareManager = {
@@ -78,6 +74,10 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       setManualAlignImageDimensions: jest.fn(),
       setManualAlignImageRotation: jest.fn(),
       setOverlayImage: jest.fn().mockResolvedValue(undefined),
+      setCanvasBackgroundColor: jest.fn().mockResolvedValue(undefined),
+      setBackgroundImageColor: jest.fn(),
+      adjustViewportForPanel: jest.fn(),
+      fitAndCenterImage: jest.fn(),
       manualAlignTransform$: manualAlignTransform$.asObservable(),
     } as any;
 
@@ -341,7 +341,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
         tick();
-        expect(canvasManager.setCanvasBackgroundColor).toHaveBeenCalledWith('white');
+        expect(drawingCompareManager.setCanvasBackgroundColor).toHaveBeenCalledWith('white');
       }));
 
       it('should emit toggleSpinner false after background color is set', fakeAsync(() => {
@@ -375,7 +375,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       it('should catch and suppress errors thrown by setOverlayImage', fakeAsync(() => {
         drawingCompareFacade.drawingCompareMatrix$ = of({}, {});
         drawingCompareFacade.isDrawingAlignError$ = of(false);
-        (canvasManager.setOverlayImage as jest.Mock).mockRejectedValue(new Error('canvas error'));
+        (drawingCompareManager.setOverlayImage as jest.Mock).mockRejectedValue(new Error('canvas error'));
         createComponent();
         component.drawingCompareMode = DrawingCompareMode.auto;
         component.ngOnInit();
@@ -393,8 +393,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         component.ngOnInit();
         tick();
 
-        expect(canvasManager.fitAndCenterImage).toHaveBeenCalled();
-        expect(canvasManager.adjustViewportForPanel).not.toHaveBeenCalled();
+        expect(drawingCompareManager.fitAndCenterImage).toHaveBeenCalled();
+        expect(drawingCompareManager.adjustViewportForPanel).not.toHaveBeenCalled();
       }));
 
       it('should adjust viewport for panel after setting overlay image when in manual align mode', fakeAsync(() => {
@@ -406,8 +406,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         component.ngOnInit();
         tick();
 
-        expect(canvasManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
-        expect(canvasManager.fitAndCenterImage).not.toHaveBeenCalled();
+        expect(drawingCompareManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
+        expect(drawingCompareManager.fitAndCenterImage).not.toHaveBeenCalled();
       }));
     });
 
@@ -1073,17 +1073,17 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
     it('should call setCanvasBackgroundColor with the manual align background color', async () => {
       createComponent();
-      (canvasManager.setCanvasBackgroundColor as jest.Mock).mockClear();
+      (drawingCompareManager.setCanvasBackgroundColor as jest.Mock).mockClear();
       await component.configureManualAlignView();
      
-      expect(canvasManager.setCanvasBackgroundColor).toHaveBeenCalledWith('#E0E1E9');
+      expect(drawingCompareManager.setCanvasBackgroundColor).toHaveBeenCalledWith('#E0E1E9');
     });
 
     it('should call setBackgroundImageColor with the active drawing color after background color is set', async () => {
       createComponent();
       await component.configureManualAlignView();
       
-      expect(canvasManager.setBackgroundImageColor).toHaveBeenCalledWith('#A10000');
+      expect(drawingCompareManager.setBackgroundImageColor).toHaveBeenCalledWith('#A10000');
     });
 
     it('should call addManualAlignImageToCanvas with revised drawing pngPath when imagePath is not set', async () => {
@@ -1123,7 +1123,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
       await component.configureManualAlignView();
 
-      expect(canvasManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
+      expect(drawingCompareManager.adjustViewportForPanel).toHaveBeenCalledWith(208);
     });
   });
 
