@@ -1,13 +1,10 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  computed,
-  AfterViewInit,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, computed, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcIconComponent,
+  ModusWcModalComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 const MODAL_ID = 'fabui-release-to-shop-modal';
@@ -17,19 +14,20 @@ const MODAL_ID = 'fabui-release-to-shop-modal';
   standalone: true,
   imports: [CommonModule, ModusWcButtonComponent, ModusWcIconComponent, ModusWcModalComponent],
   templateUrl: './release-to-shop-modal.component.html',
-  styleUrls: ['./release-to-shop-modal.component.scss']
+  styleUrls: ['./release-to-shop-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReleaseToShopModalComponent implements AfterViewInit {
-  @Input() workPackages: WorkPackage[] = [];
+  workPackages = input<WorkPackage[]>([]);
 
-  @Output() confirm = new EventEmitter<string[]>();
-  @Output() cancel = new EventEmitter<void>();
+  confirm = output<string[]>();
+  cancel = output<void>();
 
   readonly modalId = MODAL_ID;
 
-  eligiblePackages = computed(() => this.workPackages.filter((p) => p.status === 'Draft'));
+  eligiblePackages = computed(() => this.workPackages().filter((p) => p.status === 'Draft'));
 
-  skippedPackages = computed(() => this.workPackages.filter((p) => p.status !== 'Draft'));
+  skippedPackages = computed(() => this.workPackages().filter((p) => p.status !== 'Draft'));
 
   eligibleCount = computed(() => this.eligiblePackages().length);
 

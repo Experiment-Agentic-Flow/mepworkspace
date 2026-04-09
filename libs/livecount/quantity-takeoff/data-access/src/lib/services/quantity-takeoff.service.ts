@@ -4,7 +4,7 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
@@ -78,15 +78,26 @@ export class QuantityTakeoffService {
     return header;
   }
 
-  getPsetDefinitions(connectIds: string[]) {
+  /**
+   * Retrieves PSet definitions for the specified connect file versions.
+   * Sends both connectFileIds and versionIds as paired query parameters for version-specific lookups.
+   * @param connectFileVersions Array of ConnectFileVersion pairs
+   * @returns Observable of ConnectFilePsetDefinition[] with version-specific PSet definitions
+   */
+  getPsetDefinitions(connectFileVersions: ConnectFileVersion[]): Observable<ConnectFilePsetDefinition[]> {
     let params = new HttpParams();
 
-    // Add each connectId as an indexed parameter (connectIds0, connectIds1, etc.)
-    connectIds.forEach((id, index) => {
-      params = params.append(`connectIds`, id);
+    // Add each connectFileId and versionId as paired query parameters
+    // Backend receives: connectFileIds=abc&versionIds=v1&connectFileIds=def&versionIds=v2
+    connectFileVersions.forEach(({ connectFileId, versionId }) => {
+      params = params.append('connectFileIds', connectFileId);
+      params = params.append('versionIds', versionId);
     });
 
-    return this.httpClient.get<any>(`${this.quantityTakeoffBaseURI}/connect3DModel/Properties`, { params });
+    return this.httpClient.get<ConnectFilePsetDefinition[]>(
+      `${this.quantityTakeoffBaseURI}/connect3DModel/Properties`,
+      { params }
+    );
   }
 
   getActiveProperties(estimateId: string): Observable<any> {

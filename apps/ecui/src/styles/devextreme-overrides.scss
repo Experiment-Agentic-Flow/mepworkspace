@@ -263,7 +263,21 @@ dx-button.dx-button-default.t-button {
 .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {
   background-color: $col_trimble_brand_neutral_gray;
   border: 0;
-  height: 5px;
-  margin-right: 6px;
+}
+
+.dx-position-top .dx-popover-arrow,
+.dx-position-bottom .dx-popover-arrow {
+  &:after {
+    height: 5px;
+    margin-right: 6px;
+  }
+}
+
+.dx-position-left .dx-popover-arrow,
+.dx-position-right .dx-popover-arrow {
+  &:after {
+    width: 5px;
+    margin-bottom: 6px;
+  }
 }
 

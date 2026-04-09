@@ -9,19 +9,16 @@
             [class.expanded]="isMenuExpanded()(item.id)"
             (click)="toggleMenu(item.id)"
             [attr.aria-expanded]="isMenuExpanded()(item.id)"
-            [attr.aria-controls]="'submenu-' + item.id">
-            <modus-wc-icon
-              [name]="item.icon"
-              size="sm"
-              [decorative]="false"
-              class="nav-icon">
-            </modus-wc-icon>
+            [attr.aria-controls]="'submenu-' + item.id"
+          >
+            <modus-wc-icon [name]="item.icon" size="sm" [decorative]="false" class="nav-icon"> </modus-wc-icon>
             <span class="nav-label">{{ item.label }}</span>
             <modus-wc-icon
               [name]="isMenuExpanded()(item.id) ? 'caret_up' : 'caret_down'"
               size="sm"
               decorative
-              class="submenu-icon">
+              class="submenu-icon"
+            >
             </modus-wc-icon>
           </button>
 
@@ -33,7 +30,8 @@
                     type="button"
                     class="mini-nav-link mini-child"
                     [class.active]="activeSection() === child.id"
-                    (click)="setActiveSection(child.id)">
+                    (click)="setActiveSection(child.id)"
+                  >
                     <span class="nav-label">{{ child.label }}</span>
                   </button>
                 </li>
@@ -45,13 +43,9 @@
             type="button"
             class="mini-nav-link"
             [class.active]="activeSection() === item.id"
-            (click)="setActiveSection(item.id)">
-            <modus-wc-icon
-              [name]="item.icon"
-              size="sm"
-              [decorative]="false"
-              class="nav-icon">
-            </modus-wc-icon>
+            (click)="setActiveSection(item.id)"
+          >
+            <modus-wc-icon [name]="item.icon" size="sm" [decorative]="false" class="nav-icon"> </modus-wc-icon>
             <span class="nav-label">{{ item.label }}</span>
           </button>
         }

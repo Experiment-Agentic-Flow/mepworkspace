@@ -85,6 +85,8 @@ export enum CloseoutActionTypes {
   MaterialPricingUpdated = '[Closeout]  MaterialPricingUpdated',
   LaborPricingUpdated = '[Closeout] LaborPricingUpdated',
   ResetFinalPricing = '[Closeout] ResetFinalPricing',
+  CaptureQuotationSnapshot = '[Closeout] CaptureQuotationSnapshot',
+  DiscardQuotationSnapshot = '[Closeout] DiscardQuotationSnapshot',
   UpdateTotals = '[Closeout] UpdateTotals',
   FinalPricingTotalsUpdated = '[Closeout] FinalPricingTotalsUpdated',
   LoadTotalLabor = '[Closeout] LoadTotalLabor',
@@ -338,6 +340,14 @@ export class UpdateMaterialPricingModel implements Action {
 
 export class ResetFinalPricing implements Action {
   readonly type = CloseoutActionTypes.ResetFinalPricing;
+}
+
+export class CaptureQuotationSnapshot implements Action {
+  readonly type = CloseoutActionTypes.CaptureQuotationSnapshot;
+}
+
+export class DiscardQuotationSnapshot implements Action {
+  readonly type = CloseoutActionTypes.DiscardQuotationSnapshot;
 }
 
 export class UpdateTotals implements Action {
@@ -779,6 +789,8 @@ export type CloseoutAction =
   | UpdateSystemsBreakdownsModel
   | UpdateDrawingsBreakdownsModel
   | ResetFinalPricing
+  | CaptureQuotationSnapshot
+  | DiscardQuotationSnapshot
   | FinalPricingTotalsUpdated
   | UpdateLaborPricingModel
   | UpdateTotals
@@ -859,6 +871,8 @@ export const fromCloseoutActions = {
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
   FinalPricingTotalsUpdated,
+  CaptureQuotationSnapshot,
+  DiscardQuotationSnapshot,
   LoadLaborDetailFromLineItem,
   LoadLaborDetailFromLineItemSuccess,
   LoadLineItemError,

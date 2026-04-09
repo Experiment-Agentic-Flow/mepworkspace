@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AutocountAICategory,
   Count,
+  CreateAISymbolsRequest,
   Match,
   MatchExtended,
   MatchSelection,
@@ -507,6 +509,44 @@ describe('AutocountFacade', () => {
       autocountFacade.commitPendingMissedSymbols();
 
       expect(store.dispatch).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createAISymbols', () => {
+    it('should dispatch createAISymbols action', () => {
+      const createAISymbolsRequest: CreateAISymbolsRequest = {
+        category: AutocountAICategory.SwitchesAndSensors,
+        bBoxes: [
+          { centerX: 1, centerY: 2, width: 3, height: 4 },
+          { centerX: 5, centerY: 6, width: 7, height: 8 },
+        ],
+        className: 'symbolClassName',
+        drawingUrl: 'symbolDrawingUrl',
+      };
+
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.createAISymbols(createAISymbolsRequest);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.createAISymbols({ createAISymbolsRequest: createAISymbolsRequest })
+      );
+    });
+  });
+
+  describe('loadAISymbols', () => {
+    it('should dispatch loadAISymbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.loadAISymbols();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbols());
+    });
+  });
+
+  describe('deleteAISymbols', () => {
+    it('should dispatch deleteAISymbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const symbolIds = ['symbolId1', 'symbolId2'];
+      autocountFacade.deleteAISymbols(symbolIds);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deleteAISymbols({ symbolIds }));
     });
   });
 });

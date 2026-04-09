@@ -1,6 +1,16 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcRadioComponent, ModusWcInputLabelComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcTextInputComponent,
+  ModusWcSelectComponent,
+  ModusWcCheckboxComponent,
+  ModusWcSwitchComponent,
+  ModusWcRadioComponent,
+  ModusWcInputLabelComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue, extractModusBooleanValue } from '@hcworkspace/fabui-design/shared/util';
 
 interface SelectOption {
   value: string;
@@ -34,6 +44,7 @@ interface IntegrationData {
   ],
   templateUrl: './integrations-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IntegrationsSectionComponent {
   // Inputs from parent
@@ -59,30 +70,27 @@ export class IntegrationsSectionComponent {
   readonly projectSightCreateProject = output<void>();
 
   // Event handlers
-  onAutoSyncChange(event: any): void {
-    const checked = event.detail?.checked ?? event.detail ?? false;
+  onAutoSyncChange(event: CustomEvent<boolean> | Event): void {
+    const checked = extractModusBooleanValue(event);
     this.autoSyncChange.emit(checked);
   }
 
-  onProjectSightToggle(event: any): void {
-    const checked = event.detail?.checked ?? false;
-    // Only emit if the switch is being turned on (not off)
-    // The parent handles the disconnect warning logic
+  onProjectSightToggle(event: CustomEvent<boolean> | Event): void {
+    const checked = extractModusBooleanValue(event);
     if (checked) {
       this.projectSightToggle.emit();
     } else {
-      // If turning off, emit to show disconnect warning
       this.projectSightToggle.emit();
     }
   }
 
-  onProjectSightPortfolioChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
+  onProjectSightPortfolioChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.projectSightPortfolioChange.emit(value);
   }
 
-  onProjectSightSelectChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  onProjectSightSelectChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
     this.projectSightPortfolioChange.emit(value);
   }
 }

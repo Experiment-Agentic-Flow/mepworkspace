@@ -2,6 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 import { RowHoverInitDirective } from '../../../../directives/row-hover-init.directive';
+import { ModelActionsService } from '../../../../services/model-actions.service';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-version-cell-template',
@@ -12,6 +14,8 @@ import { RowHoverInitDirective } from '../../../../directives/row-hover-init.dir
 export class VersionCellTemplateComponent {
   private readonly hoveredRow = signal<Element | null>(null);
 
+  constructor(private readonly modelActionsService: ModelActionsService) {}
+
   public onRowHover(hovered: boolean, containerEl: HTMLElement): void {
     this.hoveredRow.set(hovered ? containerEl : null);
   }
@@ -19,5 +23,9 @@ export class VersionCellTemplateComponent {
   public isThisRowHovered(containerEl: HTMLElement): boolean {
     const hovered = this.hoveredRow();
     return !!hovered && hovered.contains(containerEl);
+  }
+
+  public onAddVersionClick(model: Model3D): void {
+    this.modelActionsService.triggerAddVersion(model);
   }
 }

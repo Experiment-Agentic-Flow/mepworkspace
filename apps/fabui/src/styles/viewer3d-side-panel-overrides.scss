@@ -3,6 +3,15 @@
 @import './variables.scss';
 
 .fabui-side-panel-resizable {
+  background: var(--fab-color-surface-primary);
+
+  .fabui-panel-shell,
+  .fabui-panel-chrome,
+  .fabui-panel-header,
+  .fabui-panel-body {
+    background: var(--fab-color-surface-primary);
+  }
+
   .dx-resizable-handle-left {
     transition: background-color 0.2s;
     background: transparent;
@@ -27,6 +36,7 @@
       right: 0;
       justify-content: center;
       color: var(--fab-color-text-secondary, #6a6e79);
+      padding: 4px 8px;
 
       &:hover {
         background-color: var(--fab-color-surface-secondary, #f1f1f6);

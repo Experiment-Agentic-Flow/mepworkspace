@@ -18,7 +18,10 @@ describe('ManagePropertyContainerComponent', () => {
 
   beforeEach(async () => {
     modelsFacadeMock = {
-      models$: of([{ id: '1', name: 'Model 1' } as Model3D, { id: '2', name: 'Model 2' } as Model3D]),
+      models$: of([
+        { id: '1', activeVersion: { name: 'Model 1' } } as Model3D,
+        { id: '2', activeVersion: { name: 'Model 2' } } as Model3D,
+      ]),
     };
     await TestBed.configureTestingModule({
       declarations: [

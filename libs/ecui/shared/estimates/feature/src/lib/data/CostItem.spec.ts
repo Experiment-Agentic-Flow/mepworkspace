@@ -15,6 +15,10 @@ describe('CostItem', () => {
     const mock = CostTypeTemplates.getMockCostTypes();
     const costTypeMaterial = new CostType("", "", "", "");
     Object.assign(costTypeMaterial, mock.find(ct => ct.costCategory === CostCategory.Material));
+    const costTypeLabor = new CostType("", "", "", "");
+    Object.assign(costTypeLabor, mock.find(ct => ct.costCategory === CostCategory.Labor));
+    const costTypeOther = new CostType("", "", "", "");
+    Object.assign(costTypeOther, mock.find(ct => ct.costCategory === CostCategory.Other));
 
 
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -205,6 +209,71 @@ describe('CostItem', () => {
 
         result = CostItem.calculateBaseFromAdjusted(100, 5, AdjustmentMethod.MarginPercent);
         expect(result).toBe(95);
+    });
+
+    describe ('recalcCostItemChanges', () => {
+      let ei: EstimateItem;
+      
+      beforeEach(() => {
+        subject = new CostItem('est-id', 'costitem-id');
+        ei = new EstimateItem('est-id', 'item-id');
+        subject = new CostItem('est-id', 'item-id');
+        subject.rate = 0;
+        subject.rateAdjusted = 0;
+        subject.costAdjustmentMethod = AdjustmentMethod.MarkupAmount;
+        subject.costAdjustment = 0;
+        });
+  
+      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+        subject.costType = costTypeLabor;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(4);
+      });
+
+      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+        subject.costType = costTypeMaterial;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(4);
+      });
+
+      it ('should not update rateAdjusted on costAdjustment change when costItem does not have rate or price', () => {
+        subject.costType = costTypeOther;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 4;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(0);
+      });      
+
+      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+        subject.costType = costTypeLabor;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(-2);
+      });
+
+      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+        subject.costType = costTypeMaterial;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(-2);
+      });
+
+      it ('should not update rateAdjusted on costAdjustmentMethod change when costItem does not have rate or price', () => {
+        subject.costType = costTypeOther;
+        ei.costItemsByCode[subject.costType.code] = subject;
+        subject.costAdjustment = 2;
+        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount
+        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);  
+        expect(subject.rateAdjusted).toBe(0);
+      });      
     });
 
     // It has MANY switch cases
@@ -1078,17 +1147,10 @@ describe('CostItem', () => {
       subject.costType = costType;
       subject.costCategory = costType.costCategory;
 
-      let name = subject.labEqDatabaseName;
+      let name = subject.rateTableDatabaseName;
       expect(name).toBe("");
-      name = subject.labEqTradeName;
+      name = subject.nameFromCode;
       expect(name).toBe("");
-      name = subject.labEqPieceName;
-      expect(name).toBe("");
-      name = subject.labEqCrewName;
-      expect(name).toBe("");
-      name = subject.labEqFleetName;
-      expect(name).toBe("");
-
 
       let result = subject.recalcOnLabEqChange("hello", "");
       expect(result).toBe(false);
@@ -1122,28 +1184,28 @@ describe('CostItem', () => {
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqRateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
 
-      subject.labEqDatabaseId = "db1";
-      subject.labEqRateTableName = "Seattle";
-      subject.labEqRateTableColumnName = "Base Rates";
+      subject.rateTableDatabaseId = "db1";
+      subject.rateTableName = "Seattle";
+      subject.rateTableColumnName = "Base Rates";
       subject.code = "CARP";
       
-      name = subject.labEqDatabaseName;
+      name = subject.rateTableDatabaseName;
       expect(name).toBeTruthy();
-      name = subject.labEqCrewName;
+      name = subject.nameFromCode;
       expect(name).toBeTruthy();
  
-      subject.labEqDatabaseName = laborDatabases.find(db => db.id == "db2").name;
-      expect(subject.labEqDatabaseId).toBe("db2");
+      subject.rateTableDatabaseName = laborDatabases.find(db => db.id == "db2").name;
+      expect(subject.rateTableDatabaseId).toBe("db2");
 
       subject.rate = 88;
       done = subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
@@ -1151,19 +1213,19 @@ describe('CostItem', () => {
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
       subject.rate = 88;
-      done = subject.recalcOnLabEqChangeFromLabEqData("labEqRateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      done = subject.recalcOnLabEqChangeFromLabEqData("rateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
       //expect(subject.rate).toBe(100);
       expect(done).toBeFalsy();
 
 
       costType.costCategory = CostCategory.Equipment;
-      subject.labEqDatabaseName = undefined;
-      expect(subject.labEqDatabaseId).toBeFalsy();
+      subject.rateTableDatabaseName = undefined;
+      expect(subject.rateTableDatabaseId).toBeFalsy();
 
     });
 
