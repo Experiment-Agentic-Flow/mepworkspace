@@ -447,6 +447,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       showScrollbar: 'onHover',
     },
     width: '100%',
+    height: 'auto',
     onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditingStart: (event) => this.onEditingStart(event),
