@@ -280,7 +280,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
     }
 
-    // FR-07: For soft-deleted WBS tags in partial-assignment multi-select, only save against
+    // For soft-deleted WBS tags in partial-assignment multi-select, only save against
     // costs that already carry a non-zero allocation to the deleted tag.
     const tagId = updatedWbsAllocation.tagId;
     const activeWbsNodeIds = new Set(this.wbsApi.wbsNodesList().map((n) => n.id));
@@ -294,7 +294,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
         )
       );
       // Only restrict to subset when partial assignment (some have it, some don't).
-      // When all have the tag (different values = FR-04 case), update ALL.
+      // When all have the tag (different values), update ALL.
       if (costsWithExistingAllocation.length < selectedAllocations.length) {
         targetAllocations = costsWithExistingAllocation;
       }
