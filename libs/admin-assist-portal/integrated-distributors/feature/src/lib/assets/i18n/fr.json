@@ -1,0 +1,9 @@
+{
+  "title": "Integrated Distributors",
+  "subtitle": "Monitor distributor integration status and configurations",
+  "exportBtn": "Export",
+  "filterBtn": "Filters",
+  "companyLabel": "Company or Parent Company",
+  "companyPlaceholder": "Search by Name or ID",
+  "failToastMessage": "Fail to return integrated distributors data"
+}
