@@ -1,5 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
@@ -17,7 +16,8 @@ import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user
 import { TranslocoService } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { skip, take, withLatestFrom } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
 @Component({
@@ -26,7 +26,7 @@ import { DrawingCompareSnackbarService } from '../../services/drawing-compare-sn
   styleUrls: ['./drawing-compare-align-v2-container.component.scss'],
   standalone: false,
 })
-export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterViewInit {
+export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
 
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
@@ -44,7 +44,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterVie
   canCopyAllAnnotations = false;
 
   currentMatrix: TransformMatrix = null;
-  private readonly destroyRef = inject(DestroyRef);
+  unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
@@ -72,7 +72,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterVie
     this.drawingCompareFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
 
-    this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selectedEstimateId: string) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
     });
   }
@@ -85,12 +85,12 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterVie
     this.snackbarService.hideAllSnackbars();
 
     // Subscribe to manual align transform to cache current values
-    this.manualAlignTransform$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((transform) => {
+    this.manualAlignTransform$.pipe(takeUntil(this.unsubscribe$)).subscribe((transform) => {
       this.currentManualAlignTransform = transform;
     });
 
     this.drawingCompareFacade.drawingCompareMatrix$
-      .pipe(takeUntilDestroyed(this.destroyRef), skip(1), withLatestFrom(this.drawingCompareFacade.isDrawingAlignError$))
+      .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.drawingCompareFacade.isDrawingAlignError$))
       .subscribe(([matrix, isDrawingAlignError]) => {
         let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
@@ -141,7 +141,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterVie
         }
       });
 
-    this.versionDrawingsApi.requestsInProgress$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((requestsInProgress) => {
+    this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
       if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
         if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
           this.drawingsApi.refreshDrawings(this.estimateId);
@@ -154,7 +154,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterVie
       }
     });
 
-    this.drawingsApi.allActiveDrawings$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.refreshDrawingsInProgress) {
         //wait for drawings to refresh before deactivating drawing compare mode
         this.refreshDrawingsInProgress = false;
@@ -163,7 +163,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterVie
       }
     });
     
-    this.drawingCompareFacade.manualAlignmentInProgress$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((inProgress) => {
+    this.drawingCompareFacade.manualAlignmentInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((inProgress) => {
       if (inProgress) {
         this.toggleSpinner.emit(true);   
         this.configureManualAlignView();
@@ -438,4 +438,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, AfterVie
     this.drawingCompareManager.setManualAlignImageRotation(newRotation);
   }
 
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
 }

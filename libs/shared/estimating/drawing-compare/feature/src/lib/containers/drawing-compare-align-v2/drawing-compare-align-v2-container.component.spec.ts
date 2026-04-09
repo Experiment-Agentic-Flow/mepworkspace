@@ -15,6 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasComponent,
@@ -47,7 +48,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
   let drawingCompareServiceConfig: DrawingCompareServiceConfig;
   let annotationsFacade: AnnotationsFacade;
-  let canvasManager: DrawingCompareManager;
+  let canvasManager: CanvasManager;
+  let drawingCompareManager: DrawingCompareManager;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
   let drawingCompareFacade: DrawingCompareFacade;
@@ -61,18 +63,21 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     manualAlignTransform$ = new Subject<any>();
 
     canvasManager = {
-      removeOverlayImage: jest.fn(),
-      removeManualAlignImage: jest.fn(),
       setCanvasBackgroundColor: jest.fn().mockResolvedValue(undefined),
-      setOverlayImage: jest.fn().mockResolvedValue(undefined),
       setBackgroundImageColor: jest.fn(),
       setCanvasTextureSize: jest.fn(),
-      addManualAlignImageToCanvas: jest.fn().mockResolvedValue(undefined),
-      computeManualAlignTransformMatrix: jest.fn().mockReturnValue({}),
       adjustViewportForPanel: jest.fn(),
       fitAndCenterImage: jest.fn(),
+    } as any;
+
+    drawingCompareManager = {
+      removeManualAlignImage: jest.fn(),
+      removeOverlayImage: jest.fn(),
+      addManualAlignImageToCanvas: jest.fn().mockResolvedValue(undefined),
+      computeManualAlignTransformMatrix: jest.fn().mockReturnValue({}),
       setManualAlignImageDimensions: jest.fn(),
       setManualAlignImageRotation: jest.fn(),
+      setOverlayImage: jest.fn().mockResolvedValue(undefined),
       manualAlignTransform$: manualAlignTransform$.asObservable(),
     } as any;
 
@@ -151,7 +156,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         DrawingCompareSnackbarService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingCompareServiceConfig, useValue: drawingCompareServiceConfig },
-        { provide: DrawingCompareManager, useValue: canvasManager },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareManager, useValue: drawingCompareManager },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -639,7 +645,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       component.onManualAlignCancel();
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
       expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
-      expect(canvasManager.removeManualAlignImage).toHaveBeenCalled();
+      expect(drawingCompareManager.removeManualAlignImage).toHaveBeenCalled();
       expect(component.isInManualAlignMode).toBe(false);
     });
 
@@ -938,7 +944,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     const matrix = { a: 2, b: 0, c: 0, d: 2, tx: 10, ty: 20 };
 
     beforeEach(() => {
-      (canvasManager.computeManualAlignTransformMatrix as jest.Mock).mockReturnValue(matrix);
+      (drawingCompareManager.computeManualAlignTransformMatrix as jest.Mock).mockReturnValue(matrix);
     });
 
     it('should emit toggleSpinner with true', () => {
@@ -953,7 +959,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
       component.onManualAlignComplete();
-      expect(canvasManager.computeManualAlignTransformMatrix).toHaveBeenCalled();
+      expect(drawingCompareManager.computeManualAlignTransformMatrix).toHaveBeenCalled();
     });
 
     describe('when realignMode is true', () => {
@@ -984,7 +990,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         createComponent();
         jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
         component.onManualAlignComplete();
-        expect(canvasManager.removeManualAlignImage).not.toHaveBeenCalled();
+        expect(drawingCompareManager.removeManualAlignImage).not.toHaveBeenCalled();
       });
 
       it('should NOT set isInManualAlignMode to false', () => {
@@ -1008,7 +1014,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       it('should call removeManualAlignImage', () => {
         createComponent();
         component.onManualAlignComplete();
-        expect(canvasManager.removeManualAlignImage).toHaveBeenCalled();
+        expect(drawingCompareManager.removeManualAlignImage).toHaveBeenCalled();
       });
 
       it('should set isInManualAlignMode to false', () => {
@@ -1038,7 +1044,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     it('should call removeOverlayImage on the canvas manager', () => {
       createComponent();
       component.configureManualAlignView();
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+      expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
     });
 
     it('should hide all snackbars', () => {
@@ -1089,7 +1095,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       await component.configureManualAlignView();
      
-      expect(canvasManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised.png', '#012394', '#A10000');
+      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised.png', '#012394', '#A10000');
     });
 
     it('should call addManualAlignImageToCanvas with imagePath when it is available', async () => {
@@ -1101,7 +1107,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       await component.configureManualAlignView();
      
-      expect(canvasManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised-image.png', '#012394', '#A10000');
+      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised-image.png', '#012394', '#A10000');
     });
 
     it('should emit toggleSpinner false after addManualAlignImageToCanvas resolves', async () => {
@@ -1129,7 +1135,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       manualAlignTransform$.next({ width: 50, height: 100, rotation: 0, offsetX: 0, offsetY: 0 });
       component.onOverlayWidthChange(120);
 
-      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 100);
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 100);
     });
 
     it('should update manual align image width using zero height when no transform exists', () => {
@@ -1138,7 +1144,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
       component.onOverlayWidthChange(120);
 
-      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 0);
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(120, 0);
     });
 
     it('should update manual align image height preserving current width', () => {
@@ -1148,7 +1154,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       manualAlignTransform$.next({ width: 70, height: 40, rotation: 0, offsetX: 0, offsetY: 0 });
       component.onOverlayHeightChange(200);
 
-      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(70, 200);
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(70, 200);
     });
 
     it('should update manual align image height using zero width when no transform exists', () => {
@@ -1157,7 +1163,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
       component.onOverlayHeightChange(200);
 
-      expect(canvasManager.setManualAlignImageDimensions).toHaveBeenCalledWith(0, 200);
+      expect(drawingCompareManager.setManualAlignImageDimensions).toHaveBeenCalledWith(0, 200);
     });
 
     it('should update manual align image rotation', () => {
@@ -1165,8 +1171,16 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
 
       component.onOverlayRotationChange(33);
 
-      expect(canvasManager.setManualAlignImageRotation).toHaveBeenCalledWith(33);
+      expect(drawingCompareManager.setManualAlignImageRotation).toHaveBeenCalledWith(33);
     });
   });
 
+  describe('ngOnDestroy()', () => {
+    it('should complete the unsubscribe$ subject on destroy', () => {
+      createComponent();
+      const nextSpy = jest.spyOn(component.unsubscribe$, 'next');
+      component.ngOnDestroy();
+      expect(nextSpy).toHaveBeenCalled();
+    });
+  });
 });
