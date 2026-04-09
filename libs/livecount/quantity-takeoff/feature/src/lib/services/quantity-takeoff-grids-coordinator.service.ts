@@ -1,6 +1,7 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { AddTakeoffWorkflow } from '../models/add-takeoff-workflow.enum';
 import { CellPreparedEvent, EditingStartEvent } from 'devextreme/ui/data_grid';
+import { ItemSelection } from '../models/item-selection.model';
 
 /**
  * Manages the workflow state and coordination between master (item) and detail (element) grids.
@@ -18,6 +19,9 @@ export class QuantityTakeoffGridsCoordinatorService {
   private addElementToGridSubject = new Subject<string>();
   addElementToGrid$ = this.addElementToGridSubject.asObservable();
 
+  private itemsSelectedSubject = new Subject<Array<ItemSelection>>();
+  itemsSelected$ = this.itemsSelectedSubject.asObservable();
+
   addElementToGrid(parentId: string) {
     this.addElementToGridSubject.next(parentId);
     this.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.AddElement);
@@ -25,6 +29,10 @@ export class QuantityTakeoffGridsCoordinatorService {
 
   setActiveAddTakeoffWorkflow(workflow: AddTakeoffWorkflow) {
     this.activeAddTakeoffWorkflowSubject.next(workflow);
+  }
+
+  itemsSelected(items: Array<ItemSelection>) {
+    this.itemsSelectedSubject.next(items);
   }
 
   preventGridsEditingCellIfAnnotated(event: EditingStartEvent) {

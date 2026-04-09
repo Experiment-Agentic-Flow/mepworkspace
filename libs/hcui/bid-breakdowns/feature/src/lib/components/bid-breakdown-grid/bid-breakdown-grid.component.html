@@ -1,0 +1,73 @@
+<mep-grid id="bidBreakdownGrid" [gridOptions]="gridOptions">
+  <ng-template #noDataMessageTemplate>
+    <div *transloco="let t; read: 'bidBreakdownFeature.bidBreakdownGrid'">
+      <div class="infographic-message">
+        {{ t('noDataMessagePart1') }}
+        <a class="infographic-link" [routerLink]="['/estimate-takeoff']">{{ t('links.takeoff') }}</a>
+        {{ t('noDataMessagePart2') }}
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/labor']">{{ t('links.indirectLabor') }}</a
+        >,
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/rental-equipment']">{{
+          t('links.rentalEquipment')
+        }}</a
+        >,
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/general-expenses']">{{
+          t('links.generalExpenses')
+        }}</a
+        >,
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/sub-contractors']">{{
+          t('links.subContractors')
+        }}</a>
+        {{ t('noDataMessagePart3') }}
+        <a class="infographic-link" [routerLink]="['/estimate-closeout/quotes']">{{ t('links.quotes') }}</a
+        >{{ t('noDataMessagePart4') }}
+      </div>
+    </div>
+  </ng-template>
+  <ng-template #viewSelectorTemplate>
+    <mep-view-selector></mep-view-selector>
+  </ng-template>
+  <ng-template #viewOptionsTemplate>
+    <mep-view-options
+      (saveViewChanges)="onSaveViewChanges()"
+      (discardViewChanges)="onDiscardViewChanges()"
+    ></mep-view-options>
+  </ng-template>
+  <ng-template #downloadBidBreakdownTemplate>
+    <div class="dropdown" *transloco="let t; read: 'bidBreakdownFeature'">
+      <button
+        class="theme-download-outlined-button"
+        type="button"
+        id="downloadBidBreakdownButton"
+        data-product-id="downloadBidBreakdownButton"
+        data-bs-toggle="dropdown"
+        data-toggle="dropdown"
+        aria-expanded="false"
+      ></button>
+      <ul class="dropdown-menu" aria-labelledby="downloadBidBreakdownButton">
+        <li>
+          <button
+            class="dropdown-item"
+            type="button"
+            data-product-id="bidBreakdownExportToExcelButton"
+            (click)="onExportClick()"
+          >
+            {{ t('export.exportToExcel') }}
+          </button>
+        </li>
+        <li>
+          <button
+            class="dropdown-item"
+            type="button"
+            data-product-id="bidBreakdownGenerateReportButton"
+            (click)="onGenerateReportClick()"
+          >
+            {{ t('export.generateReport') }}
+          </button>
+        </li>
+      </ul>
+    </div>
+  </ng-template>
+</mep-grid>
+
+<mep-manage-view [gridState]="currentGridState()" [inactiveColumnsInfo]="[]"></mep-manage-view>

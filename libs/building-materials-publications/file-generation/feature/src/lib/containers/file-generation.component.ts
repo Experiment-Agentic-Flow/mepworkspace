@@ -1,17 +1,13 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 @Component({
   selector: 'mep-file-generation',
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, RouterModule],
   templateUrl: './file-generation.component.html',
   styleUrl: './file-generation.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class FileGenerationComponent {
-  protected showNoFilesMessage = true;
-
-  openGenerateNewFileWizard(): void {}
-}
+export class FileGenerationComponent {}

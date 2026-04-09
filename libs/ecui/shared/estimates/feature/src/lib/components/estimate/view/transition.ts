@@ -73,8 +73,6 @@ export class Transition {
         public viewInfoLoader: ViewInfoLoader,
         public takeoffCalculatorService: TakeoffCalculatorService) {
 
-        this.viewInfoLoader.upgradeOnLoad = (vi) => this.upgradeViewInfo(vi);
-    
         this.undoRedoStack = new UndoRedoStack();
 
         this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.takeoffCalculatorService, this.undoRedoStack);
@@ -88,83 +86,6 @@ export class Transition {
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
         this.initialize();
     }
-
-    private upgradeViewInfoFieldName(viewInfo: ViewInfo, fieldName: string): string {
-      const parts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
-      if (parts) {
-          let wbsCode = parts[1];
-          if (wbsCode.includes("#")) {
-            let wbsCodeParts = wbsCode.split("#");
-            if (wbsCodeParts[1].length == 1 && wbsCodeParts[1] >= "1" && wbsCodeParts[1] <= "9"){
-              // new style, leave alone
-            } else {
-              let levelIndex = 1;
-              const lowerCode = wbsCodeParts[0].toLocaleLowerCase();
-              if (lowerCode.startsWith("level_") || lowerCode.startsWith("masterformat_") || lowerCode.startsWith("uniformat_")) {
-                let levelParts = wbsCodeParts[0].split("_");
-                levelIndex = parseInt(levelParts[1]); 
-              } else if (lowerCode.startsWith("code1")) {
-                levelIndex = 1; 
-              } else if (lowerCode.startsWith("code2")) {
-                levelIndex = 2; 
-              } else if (lowerCode.startsWith("code3")) {
-                levelIndex = 3; 
-              } else if (lowerCode.startsWith("division")) {
-                levelIndex = 1; 
-              } else if (lowerCode.startsWith("major_section")) {
-                levelIndex = 2; 
-              } else if (lowerCode.startsWith("minor_section")) {
-                levelIndex = 3; 
-              } 
-
-              wbsCode = wbsCodeParts[1] + "#" + levelIndex.toString();
-              fieldName = EstimateItem.composeWbsItemFieldName(wbsCode, parts[2] as keyof WbsItem);
-            }
-          } 
-      }
-      return fieldName;
-    }
-
-    private upgradeViewInfo(viewInfo: ViewInfo): boolean {
-        let wasChanged = false;
-        if ( ! viewInfo.version) {
-            let newFieldName: string;
-            viewInfo.conditions.forEach(entry => {
-                if (EstimateItem.isWbsItemFieldName(entry.fieldName)) {
-                    newFieldName = this.upgradeViewInfoFieldName(viewInfo, entry.fieldName);
-                    if (entry.fieldName != newFieldName) {
-                      entry.fieldName = newFieldName;
-                      wasChanged = true;
-                    }
-                }
-            });
-
-            viewInfo.sorts.forEach(entry => {
-                if (EstimateItem.isWbsItemFieldName(entry.fieldName)) {
-                  newFieldName = this.upgradeViewInfoFieldName(viewInfo, entry.fieldName);
-                    if (entry.fieldName != newFieldName) {
-                      entry.fieldName = newFieldName;
-                      wasChanged = true;
-                    }
-                }
-            });
-
-            viewInfo.columns.forEach(entry => {
-                if (EstimateItem.isWbsItemFieldName(entry.fieldName)) {
-                  newFieldName = this.upgradeViewInfoFieldName(viewInfo, entry.fieldName);
-                    if (entry.fieldName != newFieldName) {
-                      entry.fieldName = newFieldName;
-                      wasChanged = true;
-                    }
-                }
-            });
-
-            viewInfo.version = "1.0.0";
-        }
-
-        return wasChanged;
-    }
-
 
     private setupProdUnit() {
       this.estimateViewRecManager.prodUnitTimeOverQuantity = this.translation.translate("productivityUnit.timeOverQuantity");
@@ -409,20 +330,26 @@ export class Transition {
     }
 
     public loadNewWbsHierarchy(wbsHierachy: WbsHierarchyVM, viewRecTypeId: TypeId) {
+      this.loadNewWbsHierarchies(this.estimate, [wbsHierachy], viewRecTypeId);
+    }
+
+    public loadNewWbsHierarchies(estimate: Estimate, wbsHierachies: WbsHierarchyVM[], viewRecTypeId: TypeId) {
       try {
-          const estimate = this.estimate;
           const estimateDataSourceParts = new EstimateDataSourceParts(); 
-          estimateDataSourceParts.wbsHierarchies = [wbsHierachy];
-          this.estimateLoader.loadMongo(estimate, estimateDataSourceParts);
-          let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
-          let wbsTypeCodeBottom = wbsTypeBottom.code;
+          estimateDataSourceParts.wbsHierarchies = wbsHierachies;
+          EstimateDataSource.connectEstimatePartsMongo(estimate, estimateDataSourceParts)
           
-          estimate.estimateItems.forEach(ei => {
-              let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
-              if ( ! wbsItem) {
-                  ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
-              }
-          });
+          for (const wbsHierachy of wbsHierachies) {
+            let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
+            let wbsTypeCodeBottom = wbsTypeBottom.code;
+            
+            estimate.estimateItems.forEach(ei => {
+                let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
+                if (!wbsItem) {
+                    ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
+                }
+            });
+          }
 
           this.setupFieldInfos(estimate);
           const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);

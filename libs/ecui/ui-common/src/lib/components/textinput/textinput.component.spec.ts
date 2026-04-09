@@ -726,6 +726,52 @@ describe(TextInputComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  describe('emit editingComplete', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {      
+      jest.useRealTimers();
+    });
+      
+    it('should emit editingComplete only once when both methods onInput and onFocusOut are called', () => {
+
+      comp.textInput.setInitialValue('5');
+      comp.textInput.value = '10';
+      comp.textInput.completeEditAfterMillisecondDelay = 750;
+
+      const spy = jest.spyOn(comp.editingComplete, 'emit');
+
+      comp.onInput();
+      // onFocusOut should cancel the timer started on onInput method
+      comp.onFocusOut();
+
+      jest.advanceTimersByTime(750);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit editingComplete twice when timer expires first and then onFocusOut is called', () => {
+      comp.textInput.setInitialValue('5');
+      comp.textInput.completeEditAfterMillisecondDelay = 750;
+
+      const spy = jest.spyOn(comp.editingComplete, 'emit');
+
+      comp.onInput();
+
+      jest.advanceTimersByTime(750);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      comp.textInput.value = '20';
+
+      comp.onFocusOut();
+
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('To cover Text Input Error Component', () => {
     const translation = TestBed.inject(TranslocoService);
     const textInputError = new TextInputErrorComponent(translation);

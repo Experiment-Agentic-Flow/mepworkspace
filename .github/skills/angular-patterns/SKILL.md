@@ -1,9 +1,9 @@
 ---
 name: angular-patterns
-description: Angular 20+ modern patterns including standalone components, signals, control flow, RxJS best practices, and dependency injection. Use when building components, managing state, implementing reactive patterns, or refactoring legacy code.
+description: Angular 21+ modern patterns including standalone components, signals, control flow, RxJS best practices, and dependency injection. Use when building components, managing state, implementing reactive patterns, or refactoring legacy code.
 ---
 
-# Angular 20+ Patterns & Best Practices
+# Angular 21+ Patterns & Best Practices
 
 Modern Angular development guidance for the MEP workspace.
 

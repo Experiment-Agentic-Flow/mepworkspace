@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Inject, Injectable, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
@@ -82,7 +82,7 @@ export class EstimateLineItemSummaryService {
     return { store: customStore, dataSource };
   }
 
-  getSummaryDataSource(estimateId: string) {
+  getSummaryDataSource(estimateId: string, groupKeys: Signal<string[]>): DataSource {
     if (!estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
@@ -91,6 +91,10 @@ export class EstimateLineItemSummaryService {
       key: 'id',
       onBeforeSend: async (method: any, options: any) => {
         options.cache = true;
+
+        if (method === 'load' && groupKeys().length > 0) {
+          options.url = `${options.url}?rollUpKeys=${groupKeys().join(',')}`;
+        }
 
         if (method === 'update' && options.data?.values) {
           options.data.estimateId = estimateId;
@@ -169,8 +173,8 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  getReplacedItemDetail(replacedId: string): Observable<ReplacedItemDetail> {
-    return this.httpClient.get<ReplacedItemDetail>(`${this.estimateLineItemBaseURI}/ReplacedItemDetail/${replacedId}`);
+  getReplacedItemDetail(estimateId: string, replacedId: string): Observable<ReplacedItemDetail> {
+    return this.httpClient.get<ReplacedItemDetail>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/components/replacement/${replacedId}`);
   }
 
   quoteExists(estimateId: string, quoteName: string): Observable<boolean> {

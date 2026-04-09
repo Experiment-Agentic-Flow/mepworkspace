@@ -31,3 +31,20 @@ export const selectSelectedId = createSelector(
 export const selectEntity = createSelector(selectFileGenerationEntities, selectSelectedId, (entities, selectedId) =>
   selectedId ? entities[selectedId] : undefined
 );
+
+export const selectPublicationTypes = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.publicationTypes
+);
+
+export const selectManufacturers = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.manufacturers
+);
+
+export const selectFormats = createSelector(selectFileGenerationState, (state: FileGenerationState) => state.formats);
+
+export const selectFieldSets = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.fieldSets
+);

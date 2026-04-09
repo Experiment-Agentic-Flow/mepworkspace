@@ -5,6 +5,7 @@ import { PassValueModel } from "./pass-value.model";
 
 export interface PassModel {
   passNumber: number;
+  formulaId: string;
   type: string;
   remark: string;
   values: PassValueModel[];

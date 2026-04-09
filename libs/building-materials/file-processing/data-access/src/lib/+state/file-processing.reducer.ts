@@ -4,8 +4,13 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
+  FileJob,
   Manufacturer,
   UploadFileStatus,
+  TargetField,
+  FileMappingResponse,
+  SuggestedTargetField,
+  MappingStatusCounts,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
@@ -15,7 +20,15 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   loaded: boolean;
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
+  uploadFileError: string | null;
+  uploadedFileId: string | null;
   manufacturers: Manufacturer[];
+  fileProcessingJobs: FileJob[] | null;
+  fileProcessingJob: FileJob | null;
+  targetFields: TargetField[];
+  suggestedTargetFields: SuggestedTargetField[];
+  fileMapping: FileMappingResponse | null;
+  mappingStatusCounts: MappingStatusCounts;
 }
 
 export interface FileProcessingPartialState {
@@ -27,7 +40,15 @@ export const fileProcessingAdapter: EntityAdapter<FileProcessingEntity> = create
 export const initialFileProcessingState: FileProcessingState = fileProcessingAdapter.getInitialState({
   loaded: false,
   uploadFileStatus: null,
+  uploadFileError: null,
+  uploadedFileId: null,
   manufacturers: [],
+  fileProcessingJobs: null,
+  fileProcessingJob: null,
+  targetFields: [],
+  suggestedTargetFields: [],
+  fileMapping: null,
+  mappingStatusCounts: { mapped: 0, unmapped: 0, ignored: 0 },
 });
 
 const reducer = createReducer(
@@ -45,14 +66,23 @@ const reducer = createReducer(
   on(FileProcessingActions.uploadFile, (state) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Uploading,
+    uploadedFileId: null,
   })),
-  on(FileProcessingActions.uploadFileSuccess, (state) => ({
+  on(FileProcessingActions.uploadFileSuccess, (state, { response }) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Done,
+    uploadedFileId: response.fileId,
   })),
-  on(FileProcessingActions.uploadFileFailure, (state) => ({
+  on(FileProcessingActions.uploadFileFailure, (state, { error }) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Failed,
+    uploadedFileId: null,
+    uploadFileError: error,
+  })),
+  on(FileProcessingActions.cancelUpload, (state) => ({
+    ...state,
+    uploadFileStatus: null,
+    uploadedFileId: null,
   })),
 
   on(FileProcessingActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
@@ -64,13 +94,72 @@ const reducer = createReducer(
     manufacturers: [],
     error,
   })),
-  on(FileProcessingActions.saveFileMetadataSuccess, (state) => ({
+
+  on(FileProcessingActions.saveFileMetadataSuccess, (state, { response }) => ({
     ...state,
     uploadFileStatus: null,
+    fileProcessingJobs: [...(state.fileProcessingJobs ?? []), response],
   })),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
     error,
+  })),
+
+  on(FileProcessingActions.getFilesSuccess, (state, { files }) => ({
+    ...state,
+    fileProcessingJobs: files,
+  })),
+  on(FileProcessingActions.getFilesFailure, (state, { error }) => ({
+    ...state,
+    fileProcessingJobs: [],
+    error,
+  })),
+
+  on(FileProcessingActions.getFileSuccess, (state, { file }) => ({
+    ...state,
+    fileProcessingJob: file,
+  })),
+  on(FileProcessingActions.getFileFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getTargetFields, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.getTargetFieldsSuccess, (state, { targetFields }) => ({
+    ...state,
+    targetFields: targetFields,
+  })),
+  on(FileProcessingActions.getTargetFieldsFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getSuggestedTargetFields, (state) => ({
+    ...state,
+  })),
+  on(FileProcessingActions.getSuggestedTargetFieldsSuccess, (state, { suggestedTargetFields }) => ({
+    ...state,
+    suggestedTargetFields: suggestedTargetFields,
+  })),
+  on(FileProcessingActions.getSuggestedTargetFieldsFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
+  on(FileProcessingActions.getFileMappingSuccess, (state, { fileMapping }) => ({
+    ...state,
+    fileMapping: fileMapping,
+  })),
+  on(FileProcessingActions.getFileMappingFailure, (state, { error }) => ({
+    ...state,
+    fileMapping: null,
+    error,
+  })),
+  on(FileProcessingActions.updateMappingStatusCounts, (state, { counts }) => ({
+    ...state,
+    mappingStatusCounts: counts,
   }))
 );
 

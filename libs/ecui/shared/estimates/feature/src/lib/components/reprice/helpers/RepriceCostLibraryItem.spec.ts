@@ -308,6 +308,50 @@ describe('RepriceCostLibraryItem', () => {
     expect(subject.itemRepriced).toBeFalsy();
   });
 
+  it('filters out assembly headers before repricing cost library items', () => {
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.quantityAdjustmentMethod = 1;
+    ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+    const localCostTypes: CostTypeDto[] = [ctMat];
+
+    const regularEstimateItem = new EstimateItem(new Estimate('', ''), '1');
+    regularEstimateItem.costLibraryItemId = 'CLItemId';
+    regularEstimateItem.costLibraryId = 'LibraryID';
+    regularEstimateItem.costItemsByCode['Labor'] = new CostItem('EstimateID', 'CostId');
+    regularEstimateItem.costItemsByCode['Labor'].code = 'Labor';
+
+    const assemblyHeaderEstimateItem = new EstimateItem(new Estimate('', ''), '2');
+    assemblyHeaderEstimateItem.costLibraryItemId = 'AssemblyHeaderClItemId';
+    assemblyHeaderEstimateItem.costLibraryId = 'LibraryID';
+    assemblyHeaderEstimateItem.isAssemblyHeader = true;
+
+    const data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'OriginalCLID';
+    data.estimateItems = [regularEstimateItem, assemblyHeaderEstimateItem];
+    data.fieldNames = [
+      'costItemsByCode.Labor.conversionByUnit',
+      'costItemsByCode.Labor.rate',
+    ];
+
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
+    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+
+    const ctSvc = TestBed.inject(CosttypeService);
+    spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(localCostTypes) as any);
+
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
+    subject.repriceCostLibraryItem(data);
+
+    expect(subject.estimateItems).toEqual([regularEstimateItem]);
+    expect(subject.selectedItemIds).toEqual(['CLItemId']);
+    expect(getItemByIds).toHaveBeenCalledWith(['CLItemId']);
+  });
+
   it("get Next EstimateItem",()=>{
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);

@@ -1,0 +1,204 @@
+/* MODUS OVERRIDES*/
+
+@import 'trimbleThemes/theme.scss';
+
+.modus-wc-btn {
+  &.modus-wc-btn-primary {
+    &.modus-wc-btn-filled {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_blue;
+      color: $col_neutral_white;
+      border-color: $col_blue;
+
+      &:disabled {
+        opacity: 0.3;
+      }
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+
+  &.modus-wc-btn-error {
+    &.modus-wc-btn-filled {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_red_dark;
+      border-color: $col_red_dark;
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+
+  &.modus-wc-btn-neutral {
+    &.modus-wc-btn-filled {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_neutral_gray_light;
+      border-color: $col_neutral_gray_light;
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+modus-wc-card .modus-wc-card {
+  background-color: $col_neutral_white;
+  border-color: transparent;
+  box-shadow: 0px 4px 20px 0px #0000001a;
+
+  .modus-wc-card-body {
+    padding: 24px;
+  }
+}
+
+.modus-wc-navbar {
+  z-index: 100;
+  border-bottom: 1px solid $col_neutral_gray_0;
+}
+
+.modus-wc-text-input,
+.modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
+.modus-wc-date-input,
+.modus-wc-select {
+  border-color: $col_neutral_gray_6;
+  border-radius: 4px;
+
+  input::placeholder {
+    color: $col_neutral_gray_6;
+  }
+
+  &:focus-within {
+    border-color: $col_blue_light;
+    outline: none;
+  }
+}
+
+.modus-wc-text-input {
+  input {
+    font-size: $font-size-16;
+    font-weight: $font-weight-regular;
+    color: $col_neutral_gray_10;
+    line-height: 24px;
+    border-radius: 0;
+    min-width: 0;
+  }
+}
+
+modus-wc-input-label {
+  .modus-wc-input-label {
+    &.modus-wc-input-label-size-md {
+      font-size: $font-size-16;
+      font-weight: $font-weight-bold;
+    }
+  }
+}
+
+modus-wc-select {
+  .modus-wc-select {
+    font-size: $font-size-16;
+    font-weight: $font-weight-regular;
+    line-height: 24px;
+
+    &:disabled {
+      color: $col_neutral_gray_10;
+    }
+  }
+}
+
+modus-wc-stepper {
+  width: 100%;
+
+  .modus-wc-steps {
+    width: 100%;
+
+    .modus-wc-step {
+      font-size: $font-size-16;
+      font-weight: $font-weight-bold;
+
+      &::after {
+        font-size: $font-size-16;
+        font-weight: $font-weight-regular;
+      }
+
+      &.active {
+        &::after {
+          background-color: $col_blue;
+          color: $col_neutral_white;
+        }
+
+        & ~ .modus-wc-step::after,
+        & ~ .modus-wc-step::before {
+          background-color: $col_neutral_gray_0;
+          color: $col_neutral_gray_10;
+        }
+
+        & + .modus-wc-step::before {
+          background-color: $col_blue;
+        }
+      }
+
+      &.completed::after {
+        font-family: 'modus-icons';
+        content: 'check';
+      }
+    }
+  }
+}
+
+modus-wc-radio {
+  input:focus {
+    outline: none !important;
+  }
+
+  .modus-wc-input-label {
+    color: $col_neutral_gray_10;
+    margin: 0;
+  }
+
+  .modus-wc-radio:checked {
+    background-color: $col_blue;
+  }
+}

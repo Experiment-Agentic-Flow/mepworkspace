@@ -197,6 +197,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.errorRowEnabled = false;
 
     this.gridOptions.noDataText = '';
+    this.gridOptions.showContextMenu = true;
 
     this.gridOptions.showColumnLines = false;
     this.gridOptions.wordWrapEnabled = false;
@@ -307,6 +308,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   clearSearchResults() {
     if (this.gridDataSource) {
       this.resultsGrid.dxGrid.instance.option('noDataText', '');
+      this.resultsGrid?.dxGrid?.instance?.clearFilter();
       this.gridDataSource.pageIndex(0);
       this.results$.next({ data: [], pageNumber: 0, totalCount: 0 });
       this.gridDataSource.reload();
@@ -334,8 +336,11 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
     // Need to clear the current page index when receiving data for first page and we are not currently on the first page
     // e.g. a new search was performed
-    if (pageNumber === 1 && this.gridDataSource.pageIndex() >= 1) {
-      this.gridDataSource.pageIndex(0);
+    if (pageNumber === 1) {
+      if (this.gridDataSource.pageIndex() >= 1) {
+        this.gridDataSource.pageIndex(0);
+      }
+      this.resultsGrid?.dxGrid?.instance?.clearFilter();
     }
 
     // Publish the latest page data, the datasource load function is awaiting it.

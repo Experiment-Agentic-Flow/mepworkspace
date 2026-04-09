@@ -77,7 +77,8 @@ export class Pass {
       } 
 
       pass.result = new PassValue(cloneFrom.result.name, cloneFrom.result.unit, cloneFrom.result.value, cloneFrom.result.valueName, cloneFrom.result.drawingId, cloneFrom.result.annotationId);
-
+      pass.formulaId = cloneFrom.formulaId;
+      
       return pass;
     }
 }

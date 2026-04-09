@@ -48,7 +48,8 @@
             "name": "",
             "unit": "each",
             "value": 4
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_2": {
           "passNumber": 2,
@@ -67,7 +68,8 @@
             "name": "",
             "unit": "each",
             "value": 4
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_3": {
           "passNumber": 3,
@@ -86,7 +88,8 @@
             "name": "",
             "unit": "each",
             "value": 4
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_4": {
           "passNumber": 4,
@@ -105,7 +108,8 @@
             "name": "",
             "unit": "each",
             "value": 6
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_5": {
           "passNumber": 5,
@@ -124,7 +128,8 @@
             "name": "",
             "unit": "each",
             "value": 2
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_6": {
           "passNumber": 6,
@@ -143,7 +148,8 @@
             "name": "",
             "unit": "each",
             "value": 3
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_7": {
           "passNumber": 7,
@@ -162,7 +168,8 @@
             "name": "",
             "unit": "each",
             "value": 5
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_8": {
           "passNumber": 8,
@@ -181,7 +188,8 @@
             "name": "",
             "unit": "each",
             "value": 3
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_9": {
           "passNumber": 9,
@@ -200,7 +208,8 @@
             "name": "",
             "unit": "each",
             "value": 2
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_10": {
           "passNumber": 10,
@@ -219,7 +228,8 @@
             "name": "",
             "unit": "each",
             "value": 5
-          }
+          },
+          "formulaId": "~autoformula:each"
         },
         "passNumber_11": {
           "passNumber": 11,
@@ -235,7 +245,7 @@
       },
       "costItemsByCode": {
         "Equipment": {
-          "id": "@1618ad53-712a-6d74-6a5b-8d6004463d44",
+          "id": "@f0185fbd-b3bb-8ea9-6b54-1056b9a85685",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -243,9 +253,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "equipment",
           "conversion": 1,
           "conversionAdjusted": 1,
@@ -267,7 +277,7 @@
           "flags": 0
         },
         "Labor": {
-          "id": "@88bdb683-33e7-43da-0bbd-8434026c53fe",
+          "id": "@984a7a37-d81e-f08b-b6c3-b6a37ae64328",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -275,9 +285,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "labor",
           "conversion": 1,
           "conversionAdjusted": 1,
@@ -299,7 +309,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@b46de60a-134e-7456-ccf5-8b92cbb31461",
+          "id": "@cb0b6b75-0379-b039-e728-6731b3a41299",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -307,9 +317,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "material",
           "conversion": 0,
           "conversionAdjusted": 0,
@@ -496,7 +506,7 @@
       },
       "costItemsByCode": {
         "Labor": {
-          "id": "@3af8a0ad-080a-ab91-f258-9e44585d5bbb",
+          "id": "@a4e70271-ceef-46c4-8162-b61262c47d04",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -504,9 +514,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "CLAB2",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "labor",
           "conversion": 0.290148,
           "conversionAdjusted": 0.290148,
@@ -528,7 +538,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@1970458f-4c7b-5b87-8002-9fbcaaa6be92",
+          "id": "@631fe12b-6b15-6cb1-5f0d-1a00326f87ac",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -536,9 +546,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "material",
           "conversion": 0,
           "conversionAdjusted": 1,
@@ -599,7 +609,7 @@
       "passesByNumber": {},
       "costItemsByCode": {
         "Equipment": {
-          "id": "@a4a7886c-d963-b38c-6d0f-1213bfa268a8",
+          "id": "@124ccf83-0e17-252e-0e87-bb2ead775b19",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -607,9 +617,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "equipment",
           "conversion": 1,
           "conversionAdjusted": 1,
@@ -670,7 +680,7 @@
       "passesByNumber": {},
       "costItemsByCode": {
         "Equipment": {
-          "id": "@1c5109b4-445c-5b7e-57e7-63144eef3810",
+          "id": "@3667a573-ea50-08e8-d959-ae40dd20a9d2",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -678,9 +688,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "equipment",
           "conversion": 1,
           "conversionAdjusted": 1,
@@ -741,7 +751,7 @@
       "passesByNumber": {},
       "costItemsByCode": {
         "Equipment": {
-          "id": "@f130f9c7-00ca-2ae7-47ec-a8d4aab6a27c",
+          "id": "@ce58bcd6-c33b-1125-54f9-f43bd6fc59a3",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -749,9 +759,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "equipment",
           "conversion": 1,
           "conversionAdjusted": 1,
@@ -827,12 +837,13 @@
             "name": "",
             "unit": "EA",
             "value": 5
-          }
+          },
+          "formulaId": "~autoformula:EA"
         }
       },
       "costItemsByCode": {
         "Labor": {
-          "id": "@289b8a35-6759-825d-d26d-2a3e0a0c80de",
+          "id": "@af7303cd-ea0c-cc9a-0a44-2e52141bc6c9",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -840,9 +851,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "C25",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "labor",
           "conversion": 0.246839,
           "conversionAdjusted": 0.246839,
@@ -864,7 +875,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@20da3166-6933-f077-239d-1d25b058b120",
+          "id": "@363622bc-76a7-d1ff-0ada-308a727f6d35",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -872,9 +883,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "material",
           "conversion": 0,
           "conversionAdjusted": 1,
@@ -950,7 +961,8 @@
             "name": "",
             "unit": "LF",
             "value": 62.99
-          }
+          },
+          "formulaId": "~autoformula:LF"
         },
         "passNumber_2": {
           "passNumber": 2,
@@ -966,7 +978,7 @@
       },
       "costItemsByCode": {
         "Labor": {
-          "id": "@df9fdf35-aece-f49a-4dbe-cf117e042ced",
+          "id": "@05751d05-7374-10aa-9fe2-349d2c6bd725",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -974,9 +986,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "E2",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "labor",
           "conversion": 0.071868,
           "conversionAdjusted": 0.071868,
@@ -998,7 +1010,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@e831c466-b881-32b1-56e8-07a95af74dce",
+          "id": "@3a65c07a-e803-dba8-627d-885b451362ea",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1006,9 +1018,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "material",
           "conversion": 0,
           "conversionAdjusted": 1,
@@ -1030,7 +1042,7 @@
           "flags": 0
         },
         "Equipment": {
-          "id": "@309acf00-0a79-618b-39d1-cbe5ee0fa120",
+          "id": "@ba56175e-42b0-0fad-fbb3-7dc22676b80c",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1038,9 +1050,9 @@
           "costCenterId": "",
           "jobCostCategoryId": "",
           "code": "E2",
-          "labEqDatabaseId": "",
-          "labEqRateTableName": "",
-          "labEqRateTableColumnName": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
           "costCategory": "equipment",
           "conversion": 0.010259,
           "conversionAdjusted": 0.010259,
@@ -1097,7 +1109,7 @@
     }
   ],
   "footer": {
-    "id": "@d61a0f8b-8b45-00b8-0b99-047ac828611a",
+    "id": "@d7af7b5d-2c20-bf59-168c-69dd2124df8c",
     "isDeleted": false,
     "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
     "order": 0,
@@ -1113,10 +1125,10 @@
     "passesByNumber": {},
     "costItemsByCode": {
       "Labor": {
-        "id": "@8d1e0fad-c7a2-c8d1-1233-6021c7e45833",
+        "id": "@dc1d2d0c-d785-26e4-9ae9-f434cf04499d",
         "isDeleted": false,
         "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-        "itemId": "@d61a0f8b-8b45-00b8-0b99-047ac828611a",
+        "itemId": "@d7af7b5d-2c20-bf59-168c-69dd2124df8c",
         "costTypeId": "1d757a5f-c9d6-4625-a90d-a864b907f94a",
         "costCategory": "labor",
         "conversion": 0,
@@ -1137,10 +1149,10 @@
         "grossUnitCost": 0
       },
       "Equipment": {
-        "id": "@ef594f2c-ca8f-6342-5742-bd15afa81205",
+        "id": "@6f9b3622-3d61-3810-964a-f2a8c0f6d044",
         "isDeleted": false,
         "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-        "itemId": "@d61a0f8b-8b45-00b8-0b99-047ac828611a",
+        "itemId": "@d7af7b5d-2c20-bf59-168c-69dd2124df8c",
         "costTypeId": "7956514e-81a7-464b-aa69-1843e2d17e47",
         "costCategory": "equipment",
         "conversion": 0,

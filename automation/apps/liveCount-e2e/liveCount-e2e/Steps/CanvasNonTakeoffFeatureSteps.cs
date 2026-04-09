@@ -112,7 +112,7 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
     [Then(@"the estimator deletes the existing created layers")]
     public void ThenTheEstimatorDeletesTheExistingCreatedLayers()
     {
-      _canvasLayerPage.ClickOnLayerStyleByName("Wiring Devices");
+      _canvasLayerPage.ClickOnLayerStyleByName("Demolition");
       _canvasLayerPage.ClickDeleteLayerButton();
       _canvasLayerPage.ClickConfirmLayerDelete();
       Assert.Equal(2, _canvasLayerPage.ReturnCountOfLayersDisplayed());
@@ -139,11 +139,12 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       _canvasLayerPage.ClearNewLayerNameField();
       _canvasLayerPage.SendKeysNewLayerNameField("EDITED - LCN Auto Layer");
       _canvasLayerPage.ClickDefaultStyleDropdown();
-      _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("Wiring Devices");
+      _actionsHelper.PressDownArrowKey();
+      _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("Demolition");
       _canvasLayerPage.ClickCreateLayerButton();
       _canvasLayerPage.WaitUntilEditedCustomLayerIsVisible();
       Assert.Equal("EDITED - LCN Auto Layer", _canvasLayerPage.ReturnTextFromLayerList(1));
-      Assert.Equal("Wiring Devices", _canvasLayerPage.ReturnTextFromAssociatedLayerStyle(1));
+      Assert.Equal("Demolition", _canvasLayerPage.ReturnTextFromAssociatedLayerStyle(1));
     }
 
     #endregion Scenario: Create new layer with and without default style

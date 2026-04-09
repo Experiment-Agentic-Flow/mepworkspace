@@ -3,7 +3,7 @@
     <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions">
       <div *mepTemplate="let itemData of 'takeoffElementGridTemplate'">
         <mep-quantity-takeoff-element-grid
-          [id]="itemData.key"
+          [parentId]="itemData.key"
           [columns]="gridOptions?.columns"
           [gridState]="currentGridStateInfo"
           [selectedEstimateId]="selectedEstimateId"
@@ -12,6 +12,7 @@
           (elementUpdated)="onElementUpdated($event)"
           (selectedTakeoffId)="selectedElementTakeoffId($event)"
           (isOnlyRemainingElement)="updateIsOnlyRemainingElement($event)"
+          (parentSelected)="onItemSelected($event)"
         ></mep-quantity-takeoff-element-grid>
       </div>
     </mep-grid>

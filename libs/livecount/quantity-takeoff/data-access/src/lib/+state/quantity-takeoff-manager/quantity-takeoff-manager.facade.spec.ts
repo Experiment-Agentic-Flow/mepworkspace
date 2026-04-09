@@ -41,46 +41,41 @@ describe('QuantityTakeoffManagerFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('selectedRowItem$', () => {
-    it('should provide the selected row from state', () => {
-      const expectedResult = {
-        id: '1',
-        itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.objectType,
-      } as QuantityTakeoffItem;
+  describe('selectedRows$', () => {
+    it('should provide the selected rows from state', () => {
+      const expectedResult = [
+        {
+          id: '1',
+          itemDescription: 'item',
+          itemType: ArchitecturalItemTypes.objectType,
+        } as QuantityTakeoffItem,
+      ];
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
+      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRows, expectedResult);
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       let actualResult;
-      subject.selectedRowItem$.subscribe((row) => (actualResult = row));
+      subject.selectedRows$.subscribe((rows) => (actualResult = rows));
 
       expect(actualResult).toEqual(expectedResult);
     });
   });
 
-  describe('rowSelected', () => {
-    it('should update Selected row', () => {
+  describe('selectedRows (signal)', () => {
+    it('should provide the selected rows as a signal from state', () => {
+      const expectedResult = [
+        {
+          id: '1',
+          itemDescription: 'item',
+          itemType: ArchitecturalItemTypes.objectType,
+        } as QuantityTakeoffItem,
+      ];
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
+      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRows, expectedResult);
+      storeMock.refreshState();
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.rowSelected(row);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowSelected({ value: row }));
-    });
-  });
-
-  describe('clearRowSelection', () => {
-    it('should dispatch clearRowSelection action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.clearRowSelection();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearRowSelection());
+      expect(subject.selectedRows()).toEqual(expectedResult);
     });
   });
 
@@ -161,47 +156,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.setCurrentGridState(gridState);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setCurrentGridState({ gridState }));
-    });
-  });
-
-  describe('setGridEdited', () => {
-    it('should dispatch setGridEdited action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const edited = true;
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.setGridEdited(edited);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setGridEdited({ edited }));
-    });
-  });
-
-  describe('set3DObjectsToHighlight', () => {
-    it('should dispatch set3DObjectsToHighlight action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const value: Objects3DIdentifier = {
-        referenceId: 'test-reference-id',
-        modelIndices: [1, 2, 3],
-      };
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.set3DObjectsToHighlight(value);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
-    });
-  });
-
-  describe('clear3DObjectsToHighlight', () => {
-    it('should dispatch clear3DObjectsToHighlight action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.clear3DObjectsToHighlight();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
     });
   });
 
@@ -639,5 +593,53 @@ describe('QuantityTakeoffManagerFacade', () => {
       // Dispatch the action
       actions$.next(action);
     });
+  });
+
+  describe('rowsSelected', () => {
+      it('should dispatch rowsSelected action with items, parentId, and multiselectEnabled', () => {
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+        const items: QuantityTakeoffItem[] = [
+          {
+            id: 'item-1',
+            itemDescription: 'Item 1',
+            itemType: ArchitecturalItemTypes.objectType,
+            origin: OriginType.model3D,
+          } as QuantityTakeoffItem,
+        ];
+        const parentId = 'parent-1';
+        const multiselectEnabled = true;
+
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+        subject.rowsSelected(items, parentId, multiselectEnabled);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          QuantityTakeoffManagerAction.rowsSelected({ items, parentId, multiselectEnabled })
+        );
+      });
+
+      it('should dispatch rowsSelected action with empty items array', () => {
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+        subject.rowsSelected([], null, false);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null, multiselectEnabled: false })
+        );
+      });
+  });
+
+  describe('clearRowsSelection', () => {
+      it('should dispatch clearRowsSelection action', () => {
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+        subject.clearRowsSelection();
+
+        expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearRowsSelection());
+      });
   });
 });

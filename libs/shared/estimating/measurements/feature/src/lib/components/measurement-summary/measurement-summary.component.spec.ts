@@ -25,6 +25,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import {
   MeasurementRowData,
+  measurementSummary_grid_settingsKey,
   measurementSummary_hiddenColumns_settingsKey,
   measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
   MeasurementSummaryComponent,
@@ -67,6 +68,8 @@ describe('MeasurementSummaryComponent', () => {
 
     userSettingsApi = MockService(UserSettingsApi, {
       linkedSetting: (_key, defaultValue) => signal(defaultValue),
+      userSettings: jest.fn().mockReturnValue({}),
+      updateUserSettings: jest.fn(),
     });
 
     mepToastService = MockService(MepToastService);
@@ -172,9 +175,60 @@ describe('MeasurementSummaryComponent', () => {
         allowDropInsideItem: false,
         showDragIcons: false,
       });
-      expect(gridOptions.stateStoring.storageKey).toEqual('mep-measurement-summary_grid');
+      expect(gridOptions.stateStoring.enabled).toEqual(true);
+      expect(gridOptions.stateStoring.type).toEqual('custom');
       expect(gridOptions.filterRow.visible).toEqual(true);
       expect(gridOptions.filterRow.showOperationChooser).toEqual(true);
+      expect(gridOptions.showContextMenu).toEqual(true);
+      expect(gridOptions.showSortMenuItems).toEqual(true);
+    });
+
+    describe('stateStoring', () => {
+      it('should save grid state to user settings using the measurement summary storage key and the configured stateParts', () => {
+        createComponent();
+
+        const state = {
+          columns: [{ dataField: 'layerId', visibleIndex: 0, visible: true, width: 100 }],
+          filterValues: [[['layerId', '=', 'test-layer']]],
+          filterPanel: { filterEnabled: true },
+          selectedRowKeys: ['key1'],
+          searchText: 'text',
+          pageIndex: 5,
+        };
+
+        component.gridOptions().stateStoring.customSave(state);
+
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(measurementSummary_grid_settingsKey, {
+          columns: [{ dataField: 'layerId', visibleIndex: 0, visible: true, width: 100 }],
+          filterValues: [[['layerId', '=', 'test-layer']]],
+          filterPanel: { filterEnabled: true },
+        });
+      });
+
+      it('should load grid state from user settings using the measurement summary storage key when column count matches', () => {
+        const storedColumns = Array.from({ length: 13 }, (_, i) => ({ dataField: `col${i}` }));
+        const storedState = { columns: storedColumns, filterValues: null };
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({
+          [measurementSummary_grid_settingsKey]: storedState,
+        });
+
+        createComponent();
+
+        const loaded = component.gridOptions().stateStoring.customLoad();
+
+        expect(userSettingsApi.userSettings).toHaveBeenCalled();
+        expect(loaded).toEqual(storedState);
+      });
+
+      it('should return undefined from custom load when no state is stored for the grid', () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockReturnValue({});
+
+        createComponent();
+
+        const loaded = component.gridOptions().stateStoring.customLoad();
+
+        expect(loaded).toBeUndefined();
+      });
     });
 
     it('should use the same reference to sorting options even if data source changes so that mep-grid does not flicker (scenario of HON-33255)', () => {
@@ -894,7 +948,7 @@ describe('MeasurementSummaryComponent', () => {
       jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
         const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
         capturedWorksheet = worksheet;
-        worksheet.addRow(['42', '0', 'text']);
+        worksheet.addRow(['42', '0']);
         return Promise.resolve(true);
       });
 
@@ -905,8 +959,58 @@ describe('MeasurementSummaryComponent', () => {
       expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(42);
       // '0' must NOT be skipped
       expect(capturedWorksheet.getRow(1).getCell(2).value).toBe(0);
-      // non-numeric strings stay as strings
-      expect(capturedWorksheet.getRow(1).getCell(3).value).toBe('text');
+    });
+
+    it('should not convert numeric string cell values to numbers when the string contains letters', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['1/2" EMT ON STL 2 #10']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe('1/2" EMT ON STL 2 #10');
+    });
+
+    it('should retain numbers as numbers', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow([6]);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(6);
+    });
+
+    it('should keep empty and whitespace-only strings as empty strings', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['', '   ']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe('');
+      expect(capturedWorksheet.getRow(1).getCell(2).value).toBe('');
     });
   });
 

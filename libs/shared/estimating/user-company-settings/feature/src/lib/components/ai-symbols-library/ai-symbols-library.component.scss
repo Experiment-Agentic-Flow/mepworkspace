@@ -1,15 +1,81 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.ai-symbols-library-container {
-  padding: 0 $spacing-04;
-  border-right: 1px solid $col_neutral_gray_2;
+:host {
+  display: flex;
+  flex: 1 1 100%;
+}
+
+.ai-symbols-search {
+  padding: 10px $spacing-04 11px;
   border-bottom: 1px solid $col_neutral_gray_2;
-  overflow: auto;
-  scroll-behavior: smooth;
+
+  .ai-symbols-search-field {
+    position: relative;
+
+    .theme-input-icon {
+      top: 7px;
+      left: 8px;
+      color: $col_neutral_gray_10;
+      font-size: 16px;
+    }
+
+    input {
+      height: 32px;
+      width: 100%;
+      border-radius: 4px;
+    }
+
+    .ai-symbols-search-clear {
+      position: absolute;
+      top: 25%;
+      right: 8px;
+      color: $col_neutral_gray_10;
+      font-size: 16px;
+
+      &:hover {
+        color: $col_neutral_gray_10;
+      }
+    }
+  }
+}
+
+.ai-symbols-library-container {
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  flex: 1;
+  overflow: hidden;
+}
+
+.ai-symbols-library-left-panel {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid $col_neutral_gray_2;
+  overflow: hidden;
+
+  .ai-symbols-library {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    padding: 0 $spacing-04 $spacing-04;
+
+    &::-webkit-scrollbar {
+      width: 0;
+    }
+  }
+}
+
+.ai-symbols-library-right-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: hidden;
+  overflow-x: hidden;
 }
 
 .ai-symbol-category {
-  padding: $spacing-03 0;
+  padding: $spacing-02 0;
 
   .ai-symbol-category-header {
     padding: $spacing-02 0;
@@ -24,7 +90,6 @@
   min-height: 56px;
   border: 1px solid $col_neutral_gray_2;
   border-bottom: 0;
-  min-width: 432px;
 
   &:last-child {
     border-bottom: 1px solid $col_neutral_gray_2;
@@ -42,6 +107,12 @@
 
   &:hover {
     background: #f8fbff;
+
+    .edit-symbols-btn {
+      display: inline-flex;
+      align-items: center;
+      pointer-events: auto;
+    }
   }
 
   &.is-checked {
@@ -55,6 +126,10 @@
     .ai-symbol-cell-icon {
       border-right: 1px solid $col_blue_light;
     }
+  }
+
+  &.is-editing-row {
+    border-color: $col_blue_light;
   }
 }
 
@@ -91,16 +166,184 @@
 
   &.ai-symbol-cell-name {
     flex: 1;
-    padding-left: 10px;
+    min-width: 0;
+    padding: 0 $spacing-02;
+
+    .ai-symbol-name-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $spacing-02;
+      min-width: 0;
+    }
 
     .ai-symbol-name {
+      flex: 1;
+      min-width: 0;
       font-family: $primary-font;
       font-weight: $font-weight-semi-bold;
       font-size: $font-size-12;
       line-height: 18px;
-      letter-spacing: 0.15%;
-      vertical-align: middle;
       color: $col_neutral_gray_10;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
+}
+
+.edit-symbols-btn {
+  border: 0;
+  background: transparent;
+  color: $col_trimble_brand_blue;
+  font-family: $primary-font;
+  font-weight: $font-weight-semi-bold;
+  font-size: $font-size-12;
+  line-height: 16px;
+  letter-spacing: 0.25%;
+  vertical-align: middle;
+  padding-right: $spacing-02;
+  cursor: pointer;
+  display: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.editing-state-label {
+  color: $col_neutral_gray_6;
+  font-family: $primary-font;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  font-style: italic;
+  line-height: 16px;
+  letter-spacing: 0.25%;
+  padding-right: $spacing-02;
+  vertical-align: middle;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.editing-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-02;
+  min-height: 48px;
+  padding: 8px 20px 8px 32px;
+  border-bottom: 1px solid $col_neutral_gray_2;
+  background-color: $col_neutral_white;
+
+  .editing-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: $spacing-02;
+    min-width: 0;
+  }
+
+  .editing-panel-title {
+    margin: 0;
+    font-family: $primary-font;
+    color: $col_trimble_brand_neutral_gray;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: $spacing-04;
+    @include h5text;
+  }
+
+  .divider {
+    width: 1px;
+    height: 24px;
+    border: 1px solid $col_neutral_gray_2;
+    flex-shrink: 0;
+  }
+
+  .editing-panel-count {
+    margin: 0;
+    font-family: $primary-font;
+    color: $col_neutral_gray_6;
+    padding-left: $spacing-03;
+    white-space: nowrap;
+    @include h6text;
+  }
+}
+
+.editing-panel-actions {
+  display: flex;
+  gap: $spacing-04;
+}
+
+.editing-panel-symbols-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 136px));
+  align-content: start;
+  justify-content: start;
+  gap: $spacing-03;
+  padding: $spacing-04;
+  background-color: $col_neutral_gray_light;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+
+  &::-webkit-scrollbar {
+    width: 0px;
+  }
+}
+
+.editing-panel-symbol-card {
+  position: relative;
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 4px;
+  background: $col_neutral_white;
+  width: 136px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  .delete-symbol-btn {
+    position: absolute;
+    top: $spacing-02;
+    right: $spacing-02;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    background: transparent;
+    color: $col_trimble_brand_neutral_gray;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  &:hover {
+    .delete-symbol-btn:not(:disabled) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &.is-deleted {
+    border-color: $col-yellow-dark;
+    background: rgba(156, 156, 156, 0.1);
+
+    .editing-panel-symbol-icon {
+      opacity: 0.3;
+    }
+  }
+}
+
+.editing-panel-symbol-icon {
+  width: 96px;
+  height: 96px;
 }

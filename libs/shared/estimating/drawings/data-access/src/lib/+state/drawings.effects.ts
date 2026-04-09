@@ -1,7 +1,7 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -114,22 +114,20 @@ import { DrawingsFacade } from './drawings.facade';
   providedIn: 'root',
 })
 export class DrawingsEffects implements OnInitEffects {
-  constructor(
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
-    private actions$: Actions,
-    private annotationsApi: AnnotationsApi,
-    private drawingsConfigService: DrawingsConfigService,
-    private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
-    private estimatesApi: EstimatesApi,
-    private logger: Logger,
-    private mepToastService: MepToastService,
-    private notificationsDotnetCoreService: NotificationsDotnetCoreService,
-    private store: Store<any>,
-    private translocoService: TranslocoService,
-    private trimbleConversionPageReviewer: TrimbleConversionPageReviewer,
-    private trimbleConversionService: TrimbleConversionService
-  ) {}
+  private config = inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
+  private actions$ = inject(Actions);
+  private annotationsApi = inject(AnnotationsApi);
+  private drawingsConfigService = inject(DrawingsConfigService);
+  private drawingsFacade = inject(DrawingsFacade);
+  private drawingsService = inject(DrawingsService);
+  private estimatesApi = inject(EstimatesApi);
+  private logger = inject(Logger);
+  private mepToastService = inject(MepToastService);
+  private notificationsDotnetCoreService = inject(NotificationsDotnetCoreService);
+  private store = inject(Store) as Store<any>;
+  private translocoService = inject(TranslocoService);
+  private trimbleConversionPageReviewer = inject(TrimbleConversionPageReviewer);
+  private trimbleConversionService = inject(TrimbleConversionService);
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
@@ -588,7 +586,7 @@ export class DrawingsEffects implements OnInitEffects {
       switchMap((action) => {
         return this.drawingsService.patchDrawingOverlay(action.overlay, action.overlay.id).pipe(
           map((data) => {
-            this.mepToastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            this.mepToastService.success(this.translocoService.translate('drawingsDataAccess.effects.realignDrawingOverlaySuccess'));
             return realignDrawingOverlaySuccess({ overlay: data });
           }),
           catchError((error) => {
@@ -750,32 +748,33 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  scaleChange$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(scaleChange),
-        mergeMap((action) => {
-          const { newScale, drawing, scaleMultiplier } = action;
-          if (!newScale || !drawing) {
-            return EMPTY;
-          }
-          if (this.drawingsConfigService.handleScaleChange) {
-            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, drawing.estimateId, scaleMultiplier);
-            return EMPTY;
-          }
-          this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
-          const isUpdateAnnotationValid =
-            newScale?.scaleType !== ScaleType.NoScale &&
-            drawing?.scale?.scaleType !== ScaleType.NoScale &&
-            scaleMultiplier !== 1 &&
-            scaleMultiplier !== Infinity;
-          if (isUpdateAnnotationValid) {
-            this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
-          }
+  scaleChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(scaleChange),
+      mergeMap((action) => {
+        const { newScale, drawing, scaleMultiplier } = action;
+        if (!newScale || !drawing) {
           return EMPTY;
-        })
-      ),
-    { dispatch: false }
+        }
+
+        if (this.drawingsConfigService.delegateScaleChangeHandling) {
+          return of(
+            DrawingsEvents.externalScaleChangeRequested({ newScale, drawing, scaleMultiplierRatio: scaleMultiplier })
+          );
+        }
+
+        this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
+        const isUpdateAnnotationValid =
+          newScale?.scaleType !== ScaleType.NoScale &&
+          drawing?.scale?.scaleType !== ScaleType.NoScale &&
+          scaleMultiplier !== 1 &&
+          scaleMultiplier !== Infinity;
+        if (isUpdateAnnotationValid) {
+          this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
+        }
+        return EMPTY;
+      })
+    )
   );
 
   ngrxOnInitEffects() {

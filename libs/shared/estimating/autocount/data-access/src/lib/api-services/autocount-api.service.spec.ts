@@ -1,5 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  AISymbol,
+  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
@@ -18,6 +21,7 @@ describe('AutocountApiService', () => {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       pendingAIDetections$: of([{ drawingUrl: 'drawingUrl_1', categories: ['category1', 'category2'] }]),
       doneAIDetections$: of([{ drawingUrl: 'drawingUrl_2', categories: ['category3', 'category4'] }]),
+      AISymbols: signal<AISymbol[]>([]),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -161,6 +165,37 @@ describe('AutocountApiService', () => {
       api.defineSecondarySearch(area);
 
       expect(autocountFacade.defineSecondarySearch).toHaveBeenCalledWith(area);
+    });
+  });
+
+  describe('AISymbols', () => {
+    it('should be AISymbols from AutocountFacade', () => {
+      const AISymbols: AISymbol[] = [
+        { id: 'symbol1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
+        { id: 'symbol2', name: 'symbol2', category: AutocountAICategory.FireAlarm, iconUrl: 'iconUrl2' },
+      ];
+
+      jest.spyOn(autocountFacade, 'AISymbols').mockImplementation(signal(AISymbols));
+
+      const api = TestBed.inject(AutocountApiService);
+      expect(api.AISymbols()).toBe(autocountFacade.AISymbols());
+    });
+  });
+
+  describe('loadAISymbols', () => {
+    it('should call loadAISymbols on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      api.loadAISymbols();
+      expect(autocountFacade.loadAISymbols).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteAISymbols', () => {
+    it('should call deleteAISymbols on AutocountFacade with symbolIds', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const symbolIds = ['symbolId1', 'symbolId2'];
+      api.deleteAISymbols(symbolIds);
+      expect(autocountFacade.deleteAISymbols).toHaveBeenCalledWith(symbolIds);
     });
   });
 });
