@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { StateService } from "../application-services/state.service";
-import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { Subject, takeUntil, tap } from "rxjs";
 import { TranslocoService } from "@jsverse/transloco";
 
@@ -16,7 +16,7 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
   
   isLoading: boolean = false;
   searchFormGroup: FormGroup;
-  integratedDistributors: any[] = [];
+  integratedDistributors: IntegratedDistributor[] = [];
   readonly translationBaseSelector = 'integratedDistributors';
 
   get companyControl() {
@@ -38,11 +38,10 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.stateService.extractReport(request);
 
-    this.stateService.formattedReportResult$
+    this.stateService.integratedDistributorsResult$
     .pipe(takeUntil(this.unsubscribe$), tap(() => this.stateService.showSpinner()))
-    .subscribe((data) => {
+    .subscribe((data: IntegratedDistributor[]) => {
       if (data && data.length > 0) {
-        console.log('Received report data:', data);
         this.integratedDistributors = data;
         this.isLoading = false;
         this.stateService.hideSpinner();

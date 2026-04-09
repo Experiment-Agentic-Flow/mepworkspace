@@ -1,8 +1,8 @@
 import { Observable } from 'rxjs';
-import { ExtractReport, ReportResults } from '@hcworkspace/admin-assist-portal/app';
+import { ExtractReport, IntegratedDistributor } from '@hcworkspace/admin-assist-portal/app';
 
 export abstract class StateService {
-  abstract formattedReportResult$: Observable<any[0]>;
+  abstract integratedDistributorsResult$: Observable<IntegratedDistributor[]>;
   abstract isExtractReportFailure$: Observable<void>;
 
   abstract showSpinner();
