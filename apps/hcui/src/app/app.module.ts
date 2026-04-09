@@ -102,6 +102,8 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/d
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { SharedEstimatingGridViewsDataAccessModule, GRID_VIEWS_CONFIG, GridViewsConfig } from '@hcworkspace/shared/estimating/grid-views/data-access';
+import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
@@ -449,6 +451,8 @@ const providers: EnvironmentProviders | Provider = [
     };
   }),
   provideAssembliesListDeletionHandler(),
+  { provide: GRID_VIEWS_CONFIG, useValue: { saveScope: 'user' } as GridViewsConfig },
+  { provide: ENVIRONMENT_APPLICATION_ID, useFactory: () => env.environment.applicationId },
 ];
 if (env.environment.type === 'dev') {
   providers.push(
@@ -493,6 +497,7 @@ if (env.environment.type === 'dev') {
     SharedEstimatingContentTopazDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
     HcuiBidBreakdownDataAccessModule,
+    SharedEstimatingGridViewsDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiEstimatesDataAccessModule,
