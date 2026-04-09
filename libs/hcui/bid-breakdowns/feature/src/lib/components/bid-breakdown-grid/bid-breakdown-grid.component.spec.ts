@@ -32,7 +32,7 @@ class MockBidBreakdownGridConfig {
           visible: true,
           showColumnGrouping: true,
           showColumnPicker: true,
-          reorderItems: { isDisabled: () => false },
+          reorderItems: { isVisible: signal(true), isDisabled: signal(false) },
           items: [],
         },
         noDataInfoGraphic: {
@@ -64,6 +64,12 @@ describe('BidBreakdownGridComponent', () => {
       materialCost: 100,
       laborCost: 50,
       laborHrs: 2.5,
+      totalLaborCost: 100,
+      totalLaborHrs: 2.5,
+      indLaborCost: 0,
+      indLaborHrs: 0,
+      laborFactCost: 0,
+      laborFactHrs: 0,
     },
     {
       description: 'Test Item 2',
@@ -71,6 +77,12 @@ describe('BidBreakdownGridComponent', () => {
       materialCost: 200,
       laborCost: 75,
       laborHrs: 3.75,
+      totalLaborCost: 150,
+      totalLaborHrs: 3.75,
+      indLaborCost: 0,
+      indLaborHrs: 0,
+      laborFactCost: 0,
+      laborFactHrs: 0,
     },
   ];
 
@@ -90,7 +102,6 @@ describe('BidBreakdownGridComponent', () => {
     mockBidBreakdownFacade = MockService(BidBreakdownFacade, {
       selectedBidBreakdownDefinition: signal({ name: 'Test Breakdown' } as BidBreakdownDefinition),
     });
-
 
     mockRouter = MockService(Router, {
       navigate: jest.fn(),
@@ -156,13 +167,13 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 100,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 2.5,
+          totalLaborCost: 100,
           laborCost: 50,
           laborHrs: 2.5,
-          laborFact: 0,
+          laborFactCost: 0,
           laborFactHrs: 0,
-          indLabor: 0,
+          indLaborCost: 0,
           indLaborHrs: 0,
           equipment: 0,
           genExp: 0,
@@ -189,13 +200,13 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 200,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 3.75,
+          totalLaborCost: 150,
           laborCost: 75,
           laborHrs: 3.75,
-          laborFact: 0,
+          laborFactCost: 0,
           laborFactHrs: 0,
-          indLabor: 0,
+          indLaborCost: 0,
           indLaborHrs: 0,
           equipment: 0,
           genExp: 0,
@@ -224,7 +235,7 @@ describe('BidBreakdownGridComponent', () => {
         component.downloadBidBreakdownTemplate
       );
       expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
+      expect(component.gridOptions.stateStoring?.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
     });
 
     it('should setup description to "noSystem" for each item when the description is empty', () => {
@@ -235,6 +246,12 @@ describe('BidBreakdownGridComponent', () => {
           materialCost: 10,
           laborCost: 5,
           laborHrs: 1,
+          totalLaborCost: 5,
+          totalLaborHrs: 1,
+          laborFactCost: 40,
+          laborFactHrs: 40,
+          indLaborCost: 50,
+          indLaborHrs: 50,
         },
         {
           description: '',
@@ -242,6 +259,12 @@ describe('BidBreakdownGridComponent', () => {
           materialCost: 20,
           laborCost: 10,
           laborHrs: 2,
+          totalLaborCost: 10,
+          totalLaborHrs: 2,
+          laborFactCost: 400,
+          laborFactHrs: 400,
+          indLaborCost: 500,
+          indLaborHrs: 500,
         },
       ] as BidBreakdown[];
       fixture.componentRef.setInput('bidBreakdowns', mockData);
@@ -256,14 +279,14 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 10,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 1,
+          totalLaborCost: 5,
           laborCost: 5,
           laborHrs: 1,
-          laborFact: 0,
-          laborFactHrs: 0,
-          indLabor: 0,
-          indLaborHrs: 0,
+          laborFactCost: 40,
+          laborFactHrs: 40,
+          indLaborCost: 50,
+          indLaborHrs: 50,
           equipment: 0,
           genExp: 0,
           subcontractors: 0,
@@ -289,14 +312,14 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 20,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 2,
+          totalLaborCost: 10,
           laborCost: 10,
           laborHrs: 2,
-          laborFact: 0,
-          laborFactHrs: 0,
-          indLabor: 0,
-          indLaborHrs: 0,
+          laborFactCost: 400,
+          laborFactHrs: 400,
+          indLaborCost: 500,
+          indLaborHrs: 500,
           equipment: 0,
           genExp: 0,
           subcontractors: 0,
@@ -324,7 +347,7 @@ describe('BidBreakdownGridComponent', () => {
         component.downloadBidBreakdownTemplate
       );
       expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
+      expect(component.gridOptions.stateStoring?.storageKey).toBe('bid-breakdown-grid-user-state-test-user-123');
     });
 
     it('should pass download template to grid config', () => {
@@ -373,13 +396,13 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 100,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 2.5,
+          totalLaborCost: 100,
           laborCost: 50,
           laborHrs: 2.5,
-          laborFact: 0,
+          laborFactCost: 0,
           laborFactHrs: 0,
-          indLabor: 0,
+          indLaborCost: 0,
           indLaborHrs: 0,
           equipment: 0,
           genExp: 0,
@@ -406,13 +429,13 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 200,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 3.75,
+          totalLaborCost: 150,
           laborCost: 75,
           laborHrs: 3.75,
-          laborFact: 0,
+          laborFactCost: 0,
           laborFactHrs: 0,
-          indLabor: 0,
+          indLaborCost: 0,
           indLaborHrs: 0,
           equipment: 0,
           genExp: 0,
@@ -442,6 +465,12 @@ describe('BidBreakdownGridComponent', () => {
           materialCost: 200,
           laborCost: 100,
           laborHrs: 5,
+          totalLaborHrs: 5,
+          totalLaborCost: 100,
+          indLaborCost: 0,
+          indLaborHrs: 0,
+          laborFactCost: 0,
+          laborFactHrs: 0,
         },
       ];
       const newExpectedDataSource = [
@@ -452,13 +481,13 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 200,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 5,
+          totalLaborCost: 100,
           laborCost: 100,
           laborHrs: 5,
-          laborFact: 0,
+          laborFactCost: 0,
           laborFactHrs: 0,
-          indLabor: 0,
+          indLaborCost: 0,
           indLaborHrs: 0,
           equipment: 0,
           genExp: 0,
@@ -498,13 +527,13 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 100,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 2.5,
+          totalLaborCost: 100,
           laborCost: 50,
           laborHrs: 2.5,
-          laborFact: 0,
+          laborFactCost: 0,
           laborFactHrs: 0,
-          indLabor: 0,
+          indLaborCost: 0,
           indLaborHrs: 0,
           equipment: 0,
           genExp: 0,
@@ -531,13 +560,13 @@ describe('BidBreakdownGridComponent', () => {
           quantity: 0,
           totalMaterialAndLabor: 0,
           materialCost: 200,
-          totalLaborHrs: 0,
-          totalLabor: 0,
+          totalLaborHrs: 3.75,
+          totalLaborCost: 150,
           laborCost: 75,
           laborHrs: 3.75,
-          laborFact: 0,
+          laborFactCost: 0,
           laborFactHrs: 0,
-          indLabor: 0,
+          indLaborCost: 0,
           indLaborHrs: 0,
           equipment: 0,
           genExp: 0,
@@ -559,12 +588,12 @@ describe('BidBreakdownGridComponent', () => {
         },
       ] as BidBreakdownView[];
       expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
-      expect(component.gridOptions.stateStoring.enabled).toBe(true);
-      expect(component.gridOptions.stateStoring.type).toBe('localStorage');
+      expect(component.gridOptions.stateStoring?.enabled).toBe(true);
+      expect(component.gridOptions.stateStoring?.type).toBe('localStorage');
       expect(component.gridOptions.keyExpr).toBe('description');
       expect(component.gridOptions.toolbarOptions).toBeDefined();
-      expect(component.gridOptions.toolbarOptions.visible).toBe(true);
-      expect(component.gridOptions.toolbarOptions.showColumnPicker).toBe(true);
+      expect(component.gridOptions.toolbarOptions?.visible).toBe(true);
+      expect(component.gridOptions.toolbarOptions?.showColumnPicker).toBe(true);
     });
   });
 
@@ -590,7 +619,7 @@ describe('BidBreakdownGridComponent', () => {
         jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue(userId);
         fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
         component.ngOnInit();
-        expect(component.gridOptions.stateStoring.storageKey).toBe(`bid-breakdown-grid-user-state-${userId}`);
+        expect(component.gridOptions.stateStoring?.storageKey).toBe(`bid-breakdown-grid-user-state-${userId}`);
       });
     });
 
@@ -598,14 +627,14 @@ describe('BidBreakdownGridComponent', () => {
       jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('user@example.com');
       fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-user@example.com');
+      expect(component.gridOptions.stateStoring?.storageKey).toBe('bid-breakdown-grid-user-state-user@example.com');
     });
 
     it('should handle empty userId gracefully', () => {
       jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('');
       fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
+      expect(component.gridOptions.stateStoring?.storageKey).toBe('bid-breakdown-grid-user-state-');
     });
   });
 
@@ -642,7 +671,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should not call export service if dxGrid is not available', () => {
-      component.mepGrid = { dxGrid: null } as Partial<MEPGridComponent> as MEPGridComponent;
+      component.mepGrid = { dxGrid: undefined } as Partial<MEPGridComponent> as MEPGridComponent;
 
       component.onExportClick();
 
@@ -651,7 +680,7 @@ describe('BidBreakdownGridComponent', () => {
 
     it('should not call export service if dxGrid instance is not available', () => {
       component.mepGrid = {
-        dxGrid: { instance: null } as Partial<DxDataGridComponent>,
+        dxGrid: { instance: undefined } as Partial<DxDataGridComponent>,
       } as Partial<MEPGridComponent> as MEPGridComponent;
 
       component.onExportClick();
@@ -746,7 +775,7 @@ describe('BidBreakdownGridComponent', () => {
       it('should pass template to grid options', () => {
         fixture.componentRef.setInput('bidBreakdowns', []);
         component.ngOnInit();
-        expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(component.noDataMessageTemplate);
+        expect(component.gridOptions.noDataInfoGraphic?.messageTemplate).toBe(component.noDataMessageTemplate);
       });
     });
   });
