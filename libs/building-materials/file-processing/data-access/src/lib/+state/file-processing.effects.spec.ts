@@ -8,13 +8,14 @@ import { FileProcessingEffects } from './file-processing.effects';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
+import { MapingsService } from '../services/mappings/mapings.service';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileJob,
   FileMappingResponse,
   FileMetadata,
   ManufacturerResponse,
-  MappingSource,
+  MappingOrigin,
   SuggestedTargetField,
   TargetField,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -25,6 +26,7 @@ describe('FileProcessingEffects', () => {
   let filesService: jest.Mocked<FilesService>;
   let manufacturersService: jest.Mocked<ManufacturersService>;
   let targetFieldsService: jest.Mocked<TargetFieldsService>;
+  let mapingsService: jest.Mocked<MapingsService>;
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
@@ -35,6 +37,9 @@ describe('FileProcessingEffects', () => {
       saveFileMetadata: jest.fn(),
       getFiles: jest.fn(),
       getFile: jest.fn(),
+    };
+
+    const mapingsServiceStub = {
       getFileMapping: jest.fn(),
     };
 
@@ -53,6 +58,7 @@ describe('FileProcessingEffects', () => {
         { provide: FilesService, useValue: filesServiceStub },
         { provide: ManufacturersService, useValue: manufacturersServiceStub },
         { provide: TargetFieldsService, useValue: targetFieldsServiceStub },
+        { provide: MapingsService, useValue: mapingsServiceStub },
         provideMockActions(() => actions$),
         provideMockStore(),
       ],
@@ -62,6 +68,7 @@ describe('FileProcessingEffects', () => {
     filesService = TestBed.inject(FilesService) as jest.Mocked<FilesService>;
     manufacturersService = TestBed.inject(ManufacturersService) as jest.Mocked<ManufacturersService>;
     targetFieldsService = TestBed.inject(TargetFieldsService) as jest.Mocked<TargetFieldsService>;
+    mapingsService = TestBed.inject(MapingsService) as jest.Mocked<MapingsService>;
   });
 
   afterEach(() => {
@@ -486,31 +493,31 @@ describe('FileProcessingEffects', () => {
     const fileId = 'file-abc';
     const fileMapping: FileMappingResponse = {
       fieldId: 'f1',
-      fieldMappings: [
+      mappings: [
         {
           sourceField: 'Field1',
           sampleValues: ['v1'],
           targetFields: [],
           ignored: false,
-          source: MappingSource.Manual,
+          origin: MappingOrigin.Manual,
           suggestedTargetFields: [],
         },
       ],
     };
 
     it('should dispatch getFileMappingSuccess with the returned file mapping', async () => {
-      filesService.getFileMapping.mockReturnValue(of(fileMapping));
+      mapingsService.getFileMapping.mockReturnValue(of(fileMapping));
 
       const resultPromise = firstValueFrom(effects.getMappingFiles$);
       actions$.next(FileProcessingActions.getFileMapping({ fileId }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getFileMappingSuccess({ fileMapping }));
-      expect(filesService.getFileMapping).toHaveBeenCalledWith(fileId);
+      expect(mapingsService.getFileMapping).toHaveBeenCalledWith(fileId);
     });
 
     it('should dispatch getFileMappingFailure with the error message when an Error is thrown', async () => {
-      filesService.getFileMapping.mockReturnValue(throwError(() => new Error('Mapping error')));
+      mapingsService.getFileMapping.mockReturnValue(throwError(() => new Error('Mapping error')));
 
       const resultPromise = firstValueFrom(effects.getMappingFiles$);
       actions$.next(FileProcessingActions.getFileMapping({ fileId }));
@@ -520,7 +527,7 @@ describe('FileProcessingEffects', () => {
     });
 
     it('should dispatch getFileMappingFailure with the fallback message when null is thrown', async () => {
-      filesService.getFileMapping.mockReturnValue(throwError(() => null));
+      mapingsService.getFileMapping.mockReturnValue(throwError(() => null));
 
       const resultPromise = firstValueFrom(effects.getMappingFiles$);
       actions$.next(FileProcessingActions.getFileMapping({ fileId }));

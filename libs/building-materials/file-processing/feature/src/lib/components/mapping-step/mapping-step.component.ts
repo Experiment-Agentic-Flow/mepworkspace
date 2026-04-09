@@ -1,32 +1,35 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, linkedSignal, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DxDataGridModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
   IGNORE_TARGET_FIELD,
-  MAPPING_STEP_SOURCE_ICON,
-  MappingSource,
+  MAPPING_STEP_ORIGIN_ICON,
+  MappingOrigin,
   MappingStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DecimalPipe, DxDataGridModule, DxTagBoxModule, DxTooltipModule],
+  imports: [DecimalPipe, DxDataGridModule, DxTagBoxModule, DxTooltipModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MappingStepComponent implements OnInit {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
+  private readonly route = inject(ActivatedRoute);
 
   private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
-  readonly mappingRows = linkedSignal(() => this.fileMapping()?.fieldMappings ?? []);
+  readonly mappingRows = linkedSignal(() => this.fileMapping()?.mappings ?? []);
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
   readonly suggestedTargetFields = toSignal(this.fileProcessingFacade.suggestedTargetFields$, { initialValue: [] });
 
-  readonly mappingSource = MappingSource;
-  readonly MAPPING_STEP_SOURCE_ICON = MAPPING_STEP_SOURCE_ICON;
+  readonly mappingOrigin = MappingOrigin;
+  readonly MAPPING_STEP_ORIGIN_ICON = MAPPING_STEP_ORIGIN_ICON;
   readonly mappingStepStatus = MappingStepStatus;
   readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
@@ -50,9 +53,10 @@ export class MappingStepComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
     this.fileProcessingFacade.getTargetFields();
     this.fileProcessingFacade.getSuggestedTargetFields();
-    this.fileProcessingFacade.getFileMapping('sampleFileId');
+    this.fileProcessingFacade.getFileMapping(fileId);
   }
 
   getStatus = (rowData: { ignored: boolean; targetFields: string[] }): string => {
@@ -81,7 +85,7 @@ export class MappingStepComponent implements OnInit {
       const newTargetFields = rows[rowIndex].targetFields.filter((f) => f !== tagValue);
       return this.updateRowAt(rows, rowIndex, {
         targetFields: newTargetFields,
-        source: this.getMappedBySource(newTargetFields),
+        origin: this.getMappedByOrigin(newTargetFields),
       });
     });
   }
@@ -91,7 +95,7 @@ export class MappingStepComponent implements OnInit {
       const newTargetFields = this.resolveTargetFields(rows[rowIndex].targetFields, value);
       return this.updateRowAt(rows, rowIndex, {
         targetFields: newTargetFields,
-        source: this.getMappedBySource(newTargetFields),
+        origin: this.getMappedByOrigin(newTargetFields),
       });
     });
   }
@@ -115,25 +119,25 @@ export class MappingStepComponent implements OnInit {
     return [...newValue];
   }
 
-  private getMappedBySource(newTargetFields: string[]): MappingSource | null {
+  private getMappedByOrigin(newTargetFields: string[]): MappingOrigin | null {
     if (newTargetFields.length === 0) {
       return null;
     }
 
     if (newTargetFields.includes(IGNORE_TARGET_FIELD.name)) {
-      return MappingSource.Manual;
+      return MappingOrigin.Manual;
     }
 
     const allAi = newTargetFields.every((field) => this.suggestedTargetFields().some((a) => a.name === field));
     if (allAi) {
-      return MappingSource.Ai;
+      return MappingOrigin.Ai;
     }
 
     const allDefault = newTargetFields.every((field) => this.defaultTargetFields().some((d) => d.name === field));
     if (allDefault) {
-      return MappingSource.Dictionary;
+      return MappingOrigin.Dictionary;
     }
 
-    return MappingSource.Manual;
+    return MappingOrigin.Manual;
   }
 }

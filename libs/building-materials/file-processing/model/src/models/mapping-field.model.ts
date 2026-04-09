@@ -1,4 +1,4 @@
-import { MappingSource } from '../enums/mapping-source.enum';
+import { MappingOrigin } from '../enums/mapping-origin.enum';
 import { SuggestedTargetField } from './suggested-target-field.model';
 
 export interface MappingField {
@@ -6,6 +6,6 @@ export interface MappingField {
   sampleValues: string[];
   targetFields: string[];
   ignored: boolean;
-  source: MappingSource | null;
+  origin: MappingOrigin | null;
   suggestedTargetFields: SuggestedTargetField[];
 }

@@ -112,17 +112,4 @@ describe('FilesService', () => {
       expect(result).toEqual(mockFile);
     });
   });
-
-  describe('getFileMapping', () => {
-    it('should return the mocked FileMappingResponse without making an HTTP call', () => {
-      const fileId = 'file-123';
-      let result: any;
-
-      service.getFileMapping(fileId).subscribe((res) => (result = res));
-
-      expect(result).toBeDefined();
-      expect(result.fieldId).toBe('sampleFieldId');
-      expect(result.fieldMappings).toHaveLength(3);
-    });
-  });
 });

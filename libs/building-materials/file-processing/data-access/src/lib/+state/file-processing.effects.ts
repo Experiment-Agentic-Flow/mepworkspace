@@ -5,6 +5,7 @@ import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
+import { MapingsService } from '../services/mappings/mapings.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -12,6 +13,7 @@ export class FileProcessingEffects {
   private filesService = inject(FilesService);
   private manufacturersService = inject(ManufacturersService);
   private targetFieldsService = inject(TargetFieldsService);
+  private mapingsService = inject(MapingsService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -163,7 +165,7 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.getFileMapping),
       switchMap(({ fileId }) =>
-        this.filesService.getFileMapping(fileId).pipe(
+        this.mapingsService.getFileMapping(fileId).pipe(
           map((fileMapping) => FileProcessingActions.getFileMappingSuccess({ fileMapping })),
           catchError((error) =>
             of(
