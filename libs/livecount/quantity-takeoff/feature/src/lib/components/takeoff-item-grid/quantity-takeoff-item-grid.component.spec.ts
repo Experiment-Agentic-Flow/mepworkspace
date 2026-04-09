@@ -12,7 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
-import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject, take, combineLatest} from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
@@ -4414,6 +4414,57 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(gridConfig.updateActivePropertiesInModelsList).not.toHaveBeenCalled();
       expect(modelsApi.updateModels).not.toHaveBeenCalled();
       expect(component.areManagePropertyChangesPending).toBe(false);
+    });
+  });
+
+  describe('Toolbar configuration - Delete Button', () => {
+    let mockSelectedRowsSubject: Subject<any[]>;
+
+    beforeEach(() => {
+      mockSelectedRowsSubject = new Subject<any[]>();
+
+      // Directly assign the mock observable instead of using spyOn
+      quantityTakeoffManagerFacade.selectedRows$ = mockSelectedRowsSubject.asObservable() as any;
+
+      // Ensure transloco returns the key so we can easily assert it
+      translocoService.translate.mockImplementation((key: string) => key);
+
+      // Re-trigger grid initialization to rebuild toolbar options with the new subject
+      (component as any).setUpGridOptions();
+    });
+
+    it('should disable the delete button and show disabled tooltip when no rows are selected', (done) => {
+      const deleteToolbarItem = component.gridOptions.toolbarOptions.items.find(
+        (item: any) => item.id === 'deleteItemButton'
+      ) as any;
+
+      combineLatest([deleteToolbarItem.disableItem$, deleteToolbarItem.tooltipText$]).subscribe(
+        ([isDisabled, tooltipText]) => {
+          expect(isDisabled).toBeTrue();
+          expect((tooltipText as string).includes('.deleteTakeoff.deleteDisabled')).toBeTrue();
+          done();
+        }
+      );
+
+      // Act: Emit empty array (no rows selected)
+      mockSelectedRowsSubject.next([]);
+    });
+
+    it('should enable the delete button and show enabled tooltip when one or more rows are selected', (done) => {
+      const deleteToolbarItem = component.gridOptions.toolbarOptions.items.find(
+        (item: any) => item.id === 'deleteItemButton'
+      ) as any;
+
+      combineLatest([deleteToolbarItem.disableItem$, deleteToolbarItem.tooltipText$]).subscribe(
+        ([isDisabled, tooltipText]) => {
+          expect(isDisabled).toBeFalse();
+          expect((tooltipText as string).includes('.deleteTakeoff.deleteEnabled')).toBeTrue();
+          done();
+        }
+      );
+
+      // Act: Emit an array with one selected row
+      mockSelectedRowsSubject.next([{ id: 'takeoff-item-1' }]);
     });
   });
 

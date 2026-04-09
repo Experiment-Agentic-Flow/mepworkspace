@@ -1234,11 +1234,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'deleteItemButton',
         disableItem$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(map((rows) => rows.length === 0)),
         tooltipText$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(
-          map((rows) =>
-            rows.length > 0
-              ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteEnabled')
-              : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteDisabled')
-          )
+          map((rows) => {
+            const key = rows.length > 0 ? '.deleteEnabled' : '.deleteDisabled';
+            return this.translocoService.translate(featureScopeName + '.deleteTakeoff' + key);
+          })
         ),
         itemClicked: () => {
           this.deleteTakeoffItem();
