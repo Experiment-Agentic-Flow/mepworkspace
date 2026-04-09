@@ -234,7 +234,6 @@
       "@hcworkspace/fabui/shared/api-messages/model": ["libs/fabui/shared/api-messages/model/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/data-access": ["libs/fabui/shared/picklist/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/picklist/model": ["libs/fabui/shared/picklist/model/src/index.ts"],
-      "@hcworkspace/fabui/shared/side-panel-header": ["libs/fabui/shared/side-panel-header/ui/src/index.ts"],
       "@hcworkspace/fabui/shared/filter-panel": ["libs/fabui/shared/filter-panel/ui/src/index.ts"],
       "@hcworkspace/fabui/shared/tags/data-access": ["libs/fabui/shared/tags/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/tags/model": ["libs/fabui/shared/tags/model/src/index.ts"],

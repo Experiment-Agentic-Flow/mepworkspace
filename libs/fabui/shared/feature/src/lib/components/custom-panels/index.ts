@@ -4,11 +4,5 @@
 // Interfaces
 export * from './component-interfaces';
 
-// Side Panel
-export * from './side-panel/side-panel.component';
-
 // Floating Toolbar
 export * from './floating-toolbar/floating-toolbar.component';
-
-// Static Toolbar
-export * from './static-toolbar/static-toolbar.component';
