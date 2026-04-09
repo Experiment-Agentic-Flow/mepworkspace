@@ -37,6 +37,7 @@ import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui'
 import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { DrawingCompareAlignV2ContainerComponent } from './containers/drawing-compare-align-v2/drawing-compare-align-v2-container.component';
 import { OverlayCanvasControlsComponent } from './components/overlay-canvas-controls/overlay-canvas-controls.component';
+import { ColorPickerInputComponent } from './components/color-picker-input/color-picker-input.component';
 
 @NgModule({
   imports: [
@@ -74,6 +75,7 @@ import { OverlayCanvasControlsComponent } from './components/overlay-canvas-cont
     DrawingFullNamePipe,
     DrawingFullNameCellTemplateComponent,
     OverlayCanvasControlsComponent,
+    ColorPickerInputComponent,
   ],
   declarations: [
     ExportOverlayPopupComponent,

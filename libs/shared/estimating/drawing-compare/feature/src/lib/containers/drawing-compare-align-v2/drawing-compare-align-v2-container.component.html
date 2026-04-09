@@ -21,9 +21,15 @@
         [overlayWidth]="(manualAlignTransform$ | async)?.width ?? 0"
         [overlayHeight]="(manualAlignTransform$ | async)?.height ?? 0"
         [overlayRotation]="(manualAlignTransform$ | async)?.rotation ?? 0"
+        [activeDrawingName]="drawingCompareConfig().originalDrawing.name"
+        [activeDrawingColor]="activeDrawingColor"
+        [overlayDrawingName]="drawingCompareConfig().revisedDrawing.name"
+        [overlayDrawingColor]="overlayImageColor"
         (widthChange)="onOverlayWidthChange($event)"
         (heightChange)="onOverlayHeightChange($event)"
-      (rotationChange)="onOverlayRotationChange($event)"
+        (rotationChange)="onOverlayRotationChange($event)"
+        (color1Change)="onActiveDrawingColorChange($event)"
+        (color2Change)="onOverlayImageColorChange($event)"
       ></mep-overlay-canvas-controls>
     }
     </mep-canvas-layout>

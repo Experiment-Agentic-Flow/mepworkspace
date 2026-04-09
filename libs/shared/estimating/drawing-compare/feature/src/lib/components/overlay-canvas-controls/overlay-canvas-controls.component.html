@@ -13,7 +13,20 @@
 
     @if (isOverlayColorsExpanded) {
       <div class="overlay-colors-content">
-        <ng-content></ng-content>
+        <div class="color-picker-item">
+          <span class="color-picker-label">{{ activeDrawingName }}</span>
+          <mep-color-picker-input
+            [color]="activeDrawingColor"
+            (colorChange)="onColor1Change($event)"
+          ></mep-color-picker-input>
+        </div>
+        <div class="color-picker-item">
+          <span class="color-picker-label">{{ overlayDrawingName }}</span>
+          <mep-color-picker-input
+            [color]="overlayDrawingColor"
+            (colorChange)="onColor2Change($event)"
+          ></mep-color-picker-input>
+        </div>
       </div>
     }
   </div>
