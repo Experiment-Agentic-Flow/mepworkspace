@@ -354,18 +354,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   private handleCtrlCellClick(rowIndex: number, gridInstance: any, event: any): void {
-    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
-    if (!clickedRowKey) {
+    const clickContext = this.resolveClickContext(rowIndex, gridInstance, event);
+    if (!clickContext) {
       return;
     }
-
-    event?.preventDefault?.();
-    event?.stopPropagation?.();
-    event?.stopImmediatePropagation?.();
-
-    const selectedRowKeys = this.lastSelectedRowKeys.length
-      ? this.lastSelectedRowKeys
-      : gridInstance.getSelectedRowKeys() || [];
+    const { clickedRowKey, selectedRowKeys } = clickContext;
     const isRowSelected = selectedRowKeys.includes(clickedRowKey);
 
     if (isRowSelected) {
@@ -378,18 +371,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   private handleShiftCellClick(rowIndex: number, gridInstance: any, event: any): void {
-    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
-    if (!clickedRowKey) {
+    const clickContext = this.resolveClickContext(rowIndex, gridInstance, event);
+    if (!clickContext) {
       return;
     }
-
-    event?.preventDefault?.();
-    event?.stopPropagation?.();
-    event?.stopImmediatePropagation?.();
-
-    const selectedRowKeys = this.lastSelectedRowKeys.length
-      ? this.lastSelectedRowKeys
-      : gridInstance.getSelectedRowKeys() || [];
+    const { clickedRowKey, selectedRowKeys } = clickContext;
 
     let anchorRowIndex: number | null = this.lastClickedRowIndex;
     if (selectedRowKeys.length === 1) {
@@ -425,17 +411,11 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   private handleNormalCellClick(rowIndex: number, gridInstance: any, event: any): void {
-    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
-    if (!clickedRowKey) {
+    const clickContext = this.resolveClickContext(rowIndex, gridInstance, event);
+    if (!clickContext) {
       return;
     }
-    event?.preventDefault?.();
-    event?.stopPropagation?.();
-    event?.stopImmediatePropagation?.();
-
-    const selectedRowKeys = this.lastSelectedRowKeys.length
-      ? this.lastSelectedRowKeys
-      : gridInstance.getSelectedRowKeys() || [];
+    const { clickedRowKey, selectedRowKeys } = clickContext;
     const isRowSelected = selectedRowKeys.includes(clickedRowKey);
 
     if (isRowSelected) {
@@ -447,6 +427,25 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     }
 
     this.lastClickedRowIndex = rowIndex;
+  }
+
+  private resolveClickContext(
+    rowIndex: number,
+    gridInstance: any,
+    event: any
+  ): { clickedRowKey: string; selectedRowKeys: string[] } | null {
+    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
+    if (!clickedRowKey) return null;
+
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    event?.stopImmediatePropagation?.();
+
+    const selectedRowKeys = this.lastSelectedRowKeys.length
+      ? this.lastSelectedRowKeys
+      : gridInstance.getSelectedRowKeys() || [];
+
+    return { clickedRowKey, selectedRowKeys };
   }
 
   /**
