@@ -17,14 +17,16 @@
           <span class="color-picker-label">{{ activeDrawingName }}</span>
           <mep-color-picker-input
             [color]="activeDrawingColor"
-            (colorChange)="onColor1Change($event)"
+            (colorChange)="onActiveDrawingChange($event)"
+            [cpPosition]="'bottom-right'"
           ></mep-color-picker-input>
         </div>
         <div class="color-picker-item">
           <span class="color-picker-label">{{ overlayDrawingName }}</span>
           <mep-color-picker-input
             [color]="overlayDrawingColor"
-            (colorChange)="onColor2Change($event)"
+            (colorChange)="onOverlayDrawingColorChange($event)"
+            [cpPosition]="'bottom-right'"
           ></mep-color-picker-input>
         </div>
       </div>

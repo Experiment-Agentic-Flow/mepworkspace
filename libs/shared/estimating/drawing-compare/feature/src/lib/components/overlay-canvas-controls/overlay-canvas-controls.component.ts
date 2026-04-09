@@ -22,15 +22,13 @@ export class OverlayCanvasControlsComponent implements OnChanges {
   @Output() readonly widthChange = new EventEmitter<number>();
   @Output() readonly heightChange = new EventEmitter<number>();
   @Output() readonly rotationChange = new EventEmitter<number>();
-  @Output() readonly color1Change = new EventEmitter<string>();
-  @Output() readonly color2Change = new EventEmitter<string>();
+  @Output() readonly activeDrawingColorChange = new EventEmitter<string>();
+  @Output() readonly overlayDrawingColorChange = new EventEmitter<string>();
 
   localWidth: number = 0;
   localHeight: number = 0;
   localRotation: number = 0;
-  localRotationInput: string = '0';
-  localColor1: string = '#A10000';
-  localColor2: string = '#012394';
+  localRotationInput: string = '0'; 
   isOverlayColorsExpanded = false;
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -43,27 +41,21 @@ export class OverlayCanvasControlsComponent implements OnChanges {
     if (changes['overlayRotation'] && !changes['overlayRotation'].firstChange) {
       this.localRotation = this.normalizeRotation(this.overlayRotation);
       this.localRotationInput = this.localRotation.toString();
-    }
-    if (changes['drawingColor1']) {
-      this.localColor1 = this.activeDrawingColor;
-    }
-    if (changes['drawingColor2']) {
-      this.localColor2 = this.overlayDrawingColor;
-    }
+    }    
   }
 
   toggleOverlayColors(): void {
     this.isOverlayColorsExpanded = !this.isOverlayColorsExpanded;
   }
 
-  onColor1Change(color: string): void {
-    this.localColor1 = color;
-    this.color1Change.emit(color);
+  onActiveDrawingChange(color: string): void {
+    this.activeDrawingColor = color;
+    this.activeDrawingColorChange.emit(color);
   }
 
-  onColor2Change(color: string): void {
-    this.localColor2 = color;
-    this.color2Change.emit(color);
+  onOverlayDrawingColorChange(color: string): void {
+    this.overlayDrawingColor = color;
+    this.overlayDrawingColorChange.emit(color);
   }
 
   onInputFocus(event: FocusEvent): void {
