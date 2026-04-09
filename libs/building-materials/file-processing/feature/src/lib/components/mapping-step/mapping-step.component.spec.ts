@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import {
   IGNORE_TARGET_FIELD,
   MappingField,
-  MappingSource,
+  MappingOrigin,
   MappingStepStatus,
   SuggestedTargetField,
   TargetField,
@@ -20,7 +21,7 @@ function makeRow(overrides?: Partial<MappingField>): MappingField {
     sampleValues: [],
     targetFields: [],
     ignored: false,
-    source: MappingSource.Manual,
+    origin: MappingOrigin.Manual,
     suggestedTargetFields: [],
     ...overrides,
   };
@@ -33,6 +34,14 @@ describe('MappingStepComponent', () => {
   let targetFields$: BehaviorSubject<TargetField[]>;
   let suggestedTargetFields$: BehaviorSubject<SuggestedTargetField[]>;
   let mockFacade: Partial<FileProcessingFacade>;
+
+  const mockActivatedRoute = {
+    parent: {
+      snapshot: {
+        paramMap: { get: (key: string) => (key === 'fileId' ? 'sampleFileId' : null) },
+      },
+    },
+  };
 
   beforeEach(async () => {
     fileMapping$ = new BehaviorSubject<any>(null);
@@ -51,7 +60,10 @@ describe('MappingStepComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [MappingStepComponent],
-      providers: [{ provide: FileProcessingFacade, useValue: mockFacade }],
+      providers: [
+        { provide: FileProcessingFacade, useValue: mockFacade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MappingStepComponent);
@@ -72,8 +84,40 @@ describe('MappingStepComponent', () => {
       expect(mockFacade.getSuggestedTargetFields).toHaveBeenCalled();
     });
 
-    it('should call getFileMapping with sampleFileId', () => {
+    it('should call getFileMapping with fileId from route', () => {
       expect(mockFacade.getFileMapping).toHaveBeenCalledWith('sampleFileId');
+    });
+  });
+
+  describe('ngOnInit() when parent route has no fileId', () => {
+    let noParentFacade: Partial<FileProcessingFacade>;
+
+    beforeEach(async () => {
+      noParentFacade = {
+        fileMapping$: new BehaviorSubject<any>(null).asObservable(),
+        targetFields$: new BehaviorSubject<TargetField[]>([]).asObservable(),
+        suggestedTargetFields$: new BehaviorSubject<SuggestedTargetField[]>([]).asObservable(),
+        getTargetFields: jest.fn(),
+        getSuggestedTargetFields: jest.fn(),
+        getFileMapping: jest.fn(),
+        updateMappingStatusCounts: jest.fn(),
+      };
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [MappingStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: noParentFacade },
+          { provide: ActivatedRoute, useValue: { parent: null } },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(MappingStepComponent);
+      f.detectChanges();
+    });
+
+    it('should call getFileMapping with empty string when parent route has no fileId', () => {
+      expect(noParentFacade.getFileMapping).toHaveBeenCalledWith('');
     });
   });
 
@@ -88,13 +132,13 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()).toEqual([]);
     });
 
-    it('should reflect fieldMappings when fileMapping$ emits a value', () => {
-      const fieldMappings = [makeRow({ sourceField: 'Field1' })];
+    it('should reflect mappings when fileMapping$ emits a value', () => {
+      const mappings = [makeRow({ sourceField: 'Field1' })];
 
-      fileMapping$.next({ fieldId: 'f1', fieldMappings });
+      fileMapping$.next({ fieldId: 'f1', mappings });
       fixture.detectChanges();
 
-      expect(component.mappingRows()).toEqual(fieldMappings);
+      expect(component.mappingRows()).toEqual(mappings);
     });
   });
 
@@ -208,14 +252,14 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagB']);
     });
 
-    it('should set source to null when the last tag is removed', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['TagA'], source: MappingSource.Dictionary })]);
+    it('should set origin to null when the last tag is removed', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Dictionary })]);
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
       component.removeTag(0, 'TagA', event);
 
       expect(component.mappingRows()[0].targetFields).toEqual([]);
-      expect(component.mappingRows()[0].source).toBeNull();
+      expect(component.mappingRows()[0].origin).toBeNull();
     });
   });
 
@@ -236,13 +280,13 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[1].targetFields).toEqual(['Row1Field']);
     });
 
-    it('should replace targetFields with an empty array and set source to null', () => {
-      component.mappingRows.set([makeRow({ targetFields: ['ExistingField'], source: MappingSource.Dictionary })]);
+    it('should replace targetFields with an empty array and set origin to null', () => {
+      component.mappingRows.set([makeRow({ targetFields: ['ExistingField'], origin: MappingOrigin.Dictionary })]);
 
       component.onTargetFieldsChanged(0, []);
 
       expect(component.mappingRows()[0].targetFields).toEqual([]);
-      expect(component.mappingRows()[0].source).toBeNull();
+      expect(component.mappingRows()[0].origin).toBeNull();
     });
 
     it('should set only IGNORE when IGNORE is selected from a non-ignored state', () => {
@@ -261,43 +305,43 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[0].targetFields).toEqual(['NewField']);
     });
 
-    describe('source detection', () => {
+    describe('origin detection', () => {
       beforeEach(() => {
         targetFields$.next([{ name: DEFAULT_FIELD, required: false }]);
         suggestedTargetFields$.next([{ name: AI_FIELD, confidence: 0.9 }]);
         fixture.detectChanges();
       });
 
-      it('should set source to Ai when all selected fields are AI-suggested', () => {
+      it('should set origin to Ai when all selected fields are AI-suggested', () => {
         component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD]);
 
-        expect(component.mappingRows()[0].source).toBe(MappingSource.Ai);
+        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Ai);
       });
 
-      it('should set source to Dictionary when all selected fields are default target fields', () => {
+      it('should set origin to Dictionary when all selected fields are default target fields', () => {
         component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
 
-        expect(component.mappingRows()[0].source).toBe(MappingSource.Dictionary);
+        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Dictionary);
       });
 
-      it('should set source to Manual when selected fields mix AI and default', () => {
+      it('should set origin to Manual when selected fields mix AI and default', () => {
         component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD, DEFAULT_FIELD]);
 
-        expect(component.mappingRows()[0].source).toBe(MappingSource.Manual);
+        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
       });
 
-      it('should set source to Manual when IGNORE field is selected', () => {
+      it('should set origin to Manual when IGNORE field is selected', () => {
         component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
 
-        expect(component.mappingRows()[0].source).toBe(MappingSource.Manual);
+        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
       });
     });
   });
