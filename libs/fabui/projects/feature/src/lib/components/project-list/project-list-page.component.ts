@@ -45,7 +45,7 @@ import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 export class ProjectListPageComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = ['name', 'number'];
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly projectsService = inject(ProjectsService);
   private readonly syncingFromUrl = signal(false);

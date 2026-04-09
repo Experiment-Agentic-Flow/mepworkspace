@@ -1,6 +1,6 @@
 import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { DxDataGridModule, DxListModule } from 'devextreme-angular';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -68,6 +68,9 @@ type ApiFilterField =
 })
 export class ProjectListComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
+  public readonly router = inject(Router);
+  private inFlightRequestKey: string | null = null;
+  private inFlightPromise: Promise<{ data: unknown[]; totalCount: number }> | null = null;
   public readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
   public readonly searchTerm: InputSignal<string> = input('');
   public readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>([
@@ -108,60 +111,79 @@ export class ProjectListComponent {
     return new CustomStore({
       key: 'id',
       load: async (loadOptions: LoadOptions) => {
-        this.loading.set(true);
-        this.error.set(null);
+        const request = this.buildSearchRequest(loadOptions, {
+          searchTerm,
+          searchFields,
+          searchTags,
+          sortField,
+          sortOrder,
+          filterState,
+        });
+        const requestKey = this.buildRequestKey(request);
 
-        try {
-          const request = this.buildSearchRequest(loadOptions, {
-            searchTerm,
-            searchFields,
-            searchTags,
-            sortField,
-            sortOrder,
-            filterState,
-          });
-          this.projectsFacade.getProjects(request, 'projects.project-list');
+        if (this.inFlightPromise && this.inFlightRequestKey === requestKey) {
+          return this.inFlightPromise;
+        }
 
-          const { projects, pagination, error } = await firstValueFrom(
-            this.projectsFacade.loading$.pipe(
-              skipWhile((loading) => !loading),
-              filter((loading) => !loading),
-              withLatestFrom(
-                this.projectsFacade.projects$,
-                this.projectsFacade.pagination$,
-                this.projectsFacade.error$
-              ),
-              map(([, projects, pagination, error]) => ({ projects, pagination, error }))
-            )
-          );
+        const loadPromise = (async () => {
+          this.loading.set(true);
+          this.error.set(null);
 
-          if (error) {
+          try {
+            this.projectsFacade.getProjects(request, 'projects.project-list');
+
+            const { projects, pagination, error } = await firstValueFrom(
+              this.projectsFacade.loading$.pipe(
+                skipWhile((loading) => !loading),
+                filter((loading) => !loading),
+                withLatestFrom(
+                  this.projectsFacade.projects$,
+                  this.projectsFacade.pagination$,
+                  this.projectsFacade.error$
+                ),
+                map(([, projects, pagination, error]) => ({ projects, pagination, error }))
+              )
+            );
+
+            if (error) {
+              this.error.set(error);
+              throw error;
+            }
+
+            const skip = typeof loadOptions.skip === 'number' ? loadOptions.skip : 0;
+            const take = typeof loadOptions.take === 'number' ? loadOptions.take : this.projectListPageSize();
+            //--- projects contains the full list of projects loaded so far in the facade,
+            //--- slice it according to the skip/take for the current page
+            const pageData = (projects ?? []).slice(skip, skip + take);
+
+            this.paginationLoadedChange.emit(skip + pageData.length);
+            this.paginationTotalChange.emit(pagination?.totalItems ?? 0);
+
+            return {
+              data: pageData,
+              totalCount: pagination?.totalItems ?? 0,
+            };
+          } catch (error) {
             this.error.set(error);
             throw error;
+          } finally {
+            this.loading.set(false);
+            this.inFlightRequestKey = null;
+            this.inFlightPromise = null;
           }
+        })();
 
-          const skip = typeof loadOptions.skip === 'number' ? loadOptions.skip : 0;
-          const take = typeof loadOptions.take === 'number' ? loadOptions.take : this.projectListPageSize();
-          //--- projects contains the full list of projects loaded so far in the facade,
-          //--- slice it according to the skip/take for the current page
-          const pageData = (projects ?? []).slice(skip, skip + take);
+        this.inFlightRequestKey = requestKey;
+        this.inFlightPromise = loadPromise;
 
-          this.paginationLoadedChange.emit(skip + pageData.length);
-          this.paginationTotalChange.emit(pagination?.totalItems ?? 0);
-
-          return {
-            data: pageData,
-            totalCount: pagination?.totalItems ?? 0,
-          };
-        } catch (error) {
-          this.error.set(error);
-          throw error;
-        } finally {
-          this.loading.set(false);
-        }
+        return loadPromise;
       },
     });
   });
+
+  private buildRequestKey(request: SearchProjectsRequest): string {
+    return JSON.stringify(request);
+  }
 
   private buildSearchRequest(
     loadOptions: LoadOptions,

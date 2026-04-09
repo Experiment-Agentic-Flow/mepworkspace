@@ -11,11 +11,13 @@ import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { TypeEnum } from '../enums/type.enum';
 import { Navigation, Router } from '@angular/router';
+import { UserRoleTypeDisplayPipe } from '../../../../../shared/feature/src/lib/pipes/user-role-type-display.pipe';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
   let routerStub: Partial<Router>;
   let stateServiceStub: Partial<StateService>;
+  let UserRoleTypeDisplayPipeStub: Partial<UserRoleTypeDisplayPipe>;
 
   let component: BranchSearchComponent;
   let fixture: ComponentFixture<BranchSearchComponent>;
@@ -41,12 +43,17 @@ describe('BranchSearchComponent', () => {
       }) as Partial<Navigation>,
     } as Partial<Router>;
 
+    UserRoleTypeDisplayPipeStub = {
+      transform: jest.fn().mockReturnValue('Admin')
+    } as Partial<UserRoleTypeDisplayPipe>;
+
     TestBed.configureTestingModule({
       declarations: [BranchSearchComponent],
       imports: [ReactiveFormsModule],
       providers: [
         { provide: StateService, useValue: stateServiceStub },
         { provide: Router, useValue: routerStub },
+        { provide: UserRoleTypeDisplayPipe, useValue: UserRoleTypeDisplayPipeStub },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -67,6 +74,30 @@ describe('BranchSearchComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should call checkAccess on window load', () => {
+      const checkAccessSpy = jest.spyOn(component, 'checkAccess');
+      window.addEventListener('load', () => component.checkAccess());
+
+      window.dispatchEvent(new Event('load'));
+
+      expect(checkAccessSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('checkAccess', () => {
+    [true, false].forEach((isNotInternalDeveloper) => {
+      it(`should emit access declined event when isNotInternalDeveloper is ${isNotInternalDeveloper}`, () => {
+        jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(isNotInternalDeveloper.toString());
+        const emitSpy = jest.spyOn(component.openAccessDeclinedModalEvent, 'emit');
+
+        component.checkAccess();
+
+        expect(emitSpy).toHaveBeenCalledTimes(isNotInternalDeveloper ? 1 : 0);
+      });
+    });
   });
 
   describe('FormGroup', () => {

@@ -196,6 +196,12 @@
     "saving": "Saving...",
     "delete": "Delete",
     "deleting": "Deleting...",
+    "deleteConfirm": {
+      "title": "Delete project?",
+      "message": "This will permanently delete the project and its data. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
     "loadError": "Unable to load project data",
     "menu": {
       "title": "Project Details",
@@ -213,16 +219,35 @@
     "next": "Next",
     "progressLabel": "{{ completed }} of {{ total }} steps completed",
     "reset": "Reset",
-    "save": "Create Project",
-    "saving": "Creating...",
+    "cancel": "Cancel",
+    "saveAndContinue": "Save & Continue",
+    "save": "Save",
+    "saving": "Saving...",
+    "finish": "Finish",
+    "cancelCreateConfirm": {
+      "title": "New Project",
+      "subtitle": "Your project is not saved yet",
+      "message": "Are you sure you want to cancel? All the data you've filled in will be lost.",
+      "cancel": "Continue Editing",
+      "confirm": "Discard Changes"
+    },
+    "cancelUpdateConfirm": {
+      "title": "Existing Project",
+      "subtitle": "Your project was already created",
+      "message": "Are you sure you want to discard the latest changes? All unsaved changes you've made will be lost.",
+      "cancel": "Continue Editing",
+      "confirm": "Discard Changes"
+    },
     "steps": {
       "basics": {
+        "projectPhoto": "Project Photo",
         "selectPlaceholder": "Select an option...",
         "classification": "Classification",
         "description": "Description",
-        "estimatedCompletion": "Estimated Completion",
-        "generatedNumber": "Generated Number",
-        "generatedNumberPlaceholder": "Add a prefix, sequence, or suffix to generate",
+        "descriptionPlaceholder": "Add any relevant details or notes about the project",
+        "estimatedCompletion": "End Date",
+        "projectNumber": "Project Number",
+        "projectNumberPlaceholder": "Add a prefix, sequence, or suffix to generate",
         "label": "Basics",
         "overview": "Overview",
         "overviewPlaceholder": "Summarize the project scope",
@@ -305,6 +330,11 @@
       "tags": {
         "add": "Add",
         "addTag": "Add Tag",
+        "create": "Create",
+        "createTag": "Create Tag",
+        "availableTags": "Available Tags",
+        "noAvailableTags": "No available tags",
+        "loadingTags": "Loading tags...",
         "addTagPlaceholder": "Example: healthcare, prefabrication, east-region",
         "description": "Categorize the project for search and filtering.",
         "label": "Tags",

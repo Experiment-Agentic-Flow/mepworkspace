@@ -21,3 +21,10 @@ export { SearchProjectsRequest } from './lib/models/search-projects-request.mode
 export { SearchProjectsResponse } from './lib/models/search-projects-response.model';
 export { CreateProjectRequest } from './lib/models/create-project-request.model';
 export { UpdateProjectRequest } from './lib/models/update-project-request.model';
+export {
+	ProjectColor,
+	getProjectColorById,
+	getProjectColorByHex,
+	getProjectColors,
+	isLightColor,
+} from './lib/models/project-colors.model';
