@@ -115,7 +115,8 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     {
       PointCoords[] deSelectArrowCoords = { new(150, 150) };
       PointCoords[] selectArrowCoords = { new(448, 275) };
-
+      _updatedStyleData.fillColor = "#009AD9";
+      _updatedStyleData.outlineColor = "#009AD9";
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 250, "paste");
@@ -123,6 +124,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
@@ -175,7 +177,8 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     {
       PointCoords[] deSelectArrowCoords = { new(100, 100) };
       PointCoords[] selectArrowCoords = { new(325, 228) };
-
+      _customStyleData.fillColor = "#009AD9";
+      _customStyleData.outlineColor = "#009AD9";
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
@@ -262,10 +265,12 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void WhenTheEstimatorDrawsAnArrowAnnotationOnCustomLayerWithCustomStyleUsingPolarMode()
     {
       PointCoords[] selectArrowCoords = { new(85, 85) };
-
+      _customStyleData.fillColor = "#0000ff";
+      _customStyleData.outlineColor = "#ff9900";
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _arrowHelper.DrawArrowAnnotationWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }

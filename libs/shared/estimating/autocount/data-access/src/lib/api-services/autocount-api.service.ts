@@ -81,4 +81,8 @@ export class AutocountApiService implements AutocountApi {
   loadAISymbols(): void {
     this.autocountFacade.loadAISymbols();
   }
+
+  deleteAISymbols(symbolIds: string[]): void {
+    this.autocountFacade.deleteAISymbols(symbolIds);
+  }
 }
