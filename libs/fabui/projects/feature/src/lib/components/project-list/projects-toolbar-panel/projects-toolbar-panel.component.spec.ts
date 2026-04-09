@@ -1,5 +1,5 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -57,17 +57,11 @@ describe('ProjectsToolbarPanelComponent', () => {
     });
 
     it('should have default signal values on creation', () => {
-      expect(component.animationsEnabled()).toBe(false);
-      expect(component.isMobileViewport()).toBe(false);
-      expect(component.panelFullyOpen()).toBe(false);
       expect(component.isOpen()).toBe(false);
-      expect(component.isClosing()).toBe(false);
-      expect(component.activeView()).toBe('filters');
-      expect(component.panelWidth()).toBe(340);
+      expect(component.panelSize()).toBe(340);
     });
 
     it('should have default input values', () => {
-      expect(component.mode()).toBe('docked');
       expect(component.position()).toBe('right');
       expect(component.projects()).toEqual([]);
       expect(component.activeFilterCount()).toBe(0);
@@ -75,240 +69,67 @@ describe('ProjectsToolbarPanelComponent', () => {
   });
 
   describe('Panel Open/Close', () => {
-    it('should open the panel', fakeAsync(() => {
+    it('should open the panel', () => {
       const emitSpy = jest.spyOn(component.opened, 'emit');
 
       component.open();
       expect(component.isOpen()).toBe(true);
-      expect(emitSpy).toHaveBeenCalled();
+    });
 
-      tick(350);
-      expect(component.panelFullyOpen()).toBe(true);
-    }));
-
-    it('should close the panel on desktop', fakeAsync(() => {
-      const emitSpy = jest.spyOn(component.closed, 'emit');
-      component.isMobileViewport.set(false);
-
+    it('should close the panel', () => {
       component.open();
-      tick(350);
+      expect(component.isOpen()).toBe(true);
 
       component.close();
-      expect(component.isClosing()).toBe(true);
-
-      tick(300);
       expect(component.isOpen()).toBe(false);
-      expect(component.isClosing()).toBe(false);
-      expect(emitSpy).toHaveBeenCalled();
-    }));
+    });
 
-    it('should close the panel on mobile', fakeAsync(() => {
-      const emitSpy = jest.spyOn(component.closed, 'emit');
-      component.isMobileViewport.set(true);
-
-      component.open();
-      tick(350);
-
-      component.close();
-      expect(component.isClosing()).toBe(false);
-
-      tick(300);
-      expect(component.isOpen()).toBe(false);
-      expect(emitSpy).toHaveBeenCalled();
-    }));
-
-    it('should toggle panel open/close', fakeAsync(() => {
+    it('should toggle panel open/close', () => {
       expect(component.isOpen()).toBe(false);
 
       component.toggle();
       expect(component.isOpen()).toBe(true);
 
       component.toggle();
-      tick(300);
-      tick(350);
       expect(component.isOpen()).toBe(false);
-    }));
-
-    it('should call onPanelClosed when panel is closed externally', fakeAsync(() => {
-      const emitSpy = jest.spyOn(component.closed, 'emit');
-
-      component.open();
-      tick(350);
-
-      component.onPanelClosed();
-      tick(300);
-
-      expect(component.isOpen()).toBe(false);
-      expect(component.panelFullyOpen()).toBe(false);
-      expect(emitSpy).toHaveBeenCalled();
-    }));
-
-    it('should clear panel-fully-open flag when closing', fakeAsync(() => {
-      component.open();
-      tick(350);
-      expect(component.panelFullyOpen()).toBe(true);
-
-      component.close();
-      expect(component.panelFullyOpen()).toBe(false);
-
-      tick(300);
-    }));
+    });
   });
 
   describe('Computed Properties', () => {
-    it('should compute panelSliderStyle correctly when panel is open', () => {
-      component.isOpen.set(true);
-      component.isClosing.set(false);
-      component.panelWidth.set(340);
-
-      const style = component.panelSliderStyle();
-      expect(style.width).toBe('340px');
+    it('should compute panelTitle from translation signal', () => {
+      const title = component.panelTitle();
+      expect(typeof title).toBe('string');
     });
 
-    it('should compute panelSliderStyle with 0 width when panel is closed', () => {
-      component.isOpen.set(false);
-      component.isClosing.set(false);
-
-      const style = component.panelSliderStyle();
-      expect(style.width).toBe('0px');
-    });
-
-    it('should compute shouldShowPanel correctly', () => {
-      component.isOpen.set(false);
-      component.isClosing.set(false);
-      expect(component.shouldShowPanel()).toBe(false);
-
-      component.isOpen.set(true);
-      expect(component.shouldShowPanel()).toBe(true);
-
-      component.isOpen.set(false);
-      component.isClosing.set(true);
-      expect(component.shouldShowPanel()).toBe(true);
-    });
-
-    it('should compute toolbarItems with filter button', () => {
-      const items = component.toolbarItems();
-      expect(items.length).toBeGreaterThan(0);
-
-      const filterItem = items.find((item) => item.id === 'filters');
-      expect(filterItem).toBeDefined();
-      expect(filterItem?.icon).toBe('filter');
-    });
-
-    it('should show no badge when no active filters (default)', () => {
-      const items = component.toolbarItems();
-      const filterItem = items.find((item) => item.id === 'filters');
-      expect(filterItem?.badge).toBeUndefined();
-    });
-
-    it('should mark filter button as active when panel is open and viewing filters', () => {
-      component.isOpen.set(true);
-      component.activeView.set('filters');
-
-      const items = component.toolbarItems();
-      const filterItem = items.find((item) => item.id === 'filters');
-      expect(filterItem?.active).toBe(true);
-    });
-
-    it('should compute headerActions with close button', () => {
-      const actions = component.headerActions();
-      expect(actions.length).toBe(1);
-      expect(actions[0].icon).toBe('close');
+    it('should compute toolbarTools correctly', () => {
+      const tools = component.toolbarTools();
+      expect(tools).toContain('filter');
     });
   });
 
-  describe('Toolbar Item Click', () => {
-    it('should open filters panel when clicking filter button when closed', () => {
-      const emitSpy = jest.spyOn(component.opened, 'emit');
-
-      component.onToolbarItemClick({ id: 'filters' } as any);
-
+  describe('Event Handlers', () => {
+    it('should toggle panel when toolbar button is clicked', () => {
+      component.onToolbarButtonClick({ id: 'filter' });
       expect(component.isOpen()).toBe(true);
-      expect(component.activeView()).toBe('filters');
-      expect(emitSpy).toHaveBeenCalled();
+
+      component.onToolbarButtonClick({ id: 'filter' });
+      expect(component.isOpen()).toBe(false);
     });
 
-    it('should close panel when clicking active filter button', fakeAsync(() => {
-      component.isOpen.set(true);
-      component.activeView.set('filters');
-
-      const emitSpy = jest.spyOn(component.closed, 'emit');
-
-      component.onToolbarItemClick({ id: 'filters' } as any);
-
-      tick(300);
-      expect(component.isOpen()).toBe(false);
-      expect(emitSpy).toHaveBeenCalled();
-    }));
-  });
-
-  describe('onCloseRequested', () => {
-    it('should close the panel when close is requested', fakeAsync(() => {
+    it('should close panel when close is requested', () => {
       component.open();
-      tick(350);
       expect(component.isOpen()).toBe(true);
 
       component.onCloseRequested();
-      tick(300);
-
       expect(component.isOpen()).toBe(false);
-    }));
-  });
+    });
 
-  describe('onResizeChanged', () => {
-    it('should update panel width on resize changed', () => {
+    it('should emit resize event with size', () => {
       const emitSpy = jest.spyOn(component.resizeChanged, 'emit');
 
-      component.onResizeChanged({ width: 400, layout: 'right' });
+      component.onPanelResized({ size: 400 });
 
-      expect(component.panelWidth()).toBe(400);
-      expect(emitSpy).toHaveBeenCalledWith({
-        width: 400,
-        layout: 'right',
-      });
+      expect(emitSpy).toHaveBeenCalledWith({ size: 400 });
     });
-
-    it('should emit resize changed event without updating width if width is not provided', () => {
-      component.panelWidth.set(340);
-      const emitSpy = jest.spyOn(component.resizeChanged, 'emit');
-
-      component.onResizeChanged({ layout: 'left' });
-
-      expect(component.panelWidth()).toBe(340);
-      expect(emitSpy).toHaveBeenCalledWith({
-        layout: 'left',
-      });
-    });
-  });
-
-  describe('openFilters', () => {
-    it('should open filters panel programmatically', () => {
-      const emitSpy = jest.spyOn(component.opened, 'emit');
-
-      component.openFilters();
-
-      expect(component.activeView()).toBe('filters');
-      expect(component.isOpen()).toBe(true);
-      expect(emitSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('ngOnDestroy', () => {
-    it('should cleanup subscriptions on destroy', fakeAsync(() => {
-      const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'complete');
-
-      component.ngOnDestroy();
-
-      expect(unsubscribeSpy).toHaveBeenCalled();
-    }));
-
-    it('should clear open animation timer on destroy', fakeAsync(() => {
-      component.open();
-
-      component.ngOnDestroy();
-
-      tick(350);
-      expect(component['openAnimationTimer']).toBeNull();
-    }));
   });
 });

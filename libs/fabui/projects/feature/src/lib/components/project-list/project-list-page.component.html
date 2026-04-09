@@ -1,5 +1,4 @@
 <div class="project-list__layout">
-<div class="project-list__layout">
   <div class="project-list__layout--header">
     <div class="project-list__layout--header-top">
       <h1>{{ 'projects.title' | transloco }}</h1>
@@ -52,7 +51,6 @@
       ></fabui-project-list>
     </div>
   </div>
-</div>
   <fabui-projects-toolbar-panel
     class="project-list__side-panel"
     [projects]="filterPanelProjects()"
@@ -64,3 +62,4 @@
     (retryRequested)="onFilterPanelRetry()"
   ></fabui-projects-toolbar-panel>
 </div>
+
