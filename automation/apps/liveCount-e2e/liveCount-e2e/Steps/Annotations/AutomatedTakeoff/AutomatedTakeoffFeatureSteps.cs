@@ -1,11 +1,10 @@
 using liveCount_e2e.Helper;
-using MEP.automation.core.Helpers;
+using liveCount_e2e.Pages.AutomaticTakeoff;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -18,6 +17,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
 
     private LC_AssertHelper _assertHelper;
     private AutomatedTakeoffHelper _automatedTakeoffHelper;
+    private AutomaticTakeoffPage _automaticTakeoffPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -27,7 +27,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private Spinners _spinner;
-    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -36,6 +35,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     public AutomatedTakeoffFeatureSteps
       (
       AutomatedTakeoffHelper automatedTakeoffHelper,
+      AutomaticTakeoffPage automaticTakeoffPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
@@ -45,12 +45,12 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       LC_AssertHelper assertHelper,
-      Spinners spinner,
-      WaitHelper waitHelper
+      Spinners spinner
       )
     {
       _assertHelper = assertHelper;
       _automatedTakeoffHelper = automatedTakeoffHelper;
+      _automaticTakeoffPage = automaticTakeoffPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
@@ -61,7 +61,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _spinner = spinner;
-      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -106,6 +105,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _drawingsPage.ClickAutomatedTakeoffButton();
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
@@ -115,5 +115,50 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }
+
+
+    [When(@"the estimator runs an automated takeoff scan schedules and verifies the results on the side panel")]
+    public void WhenTheEstimatorRunsAnAutomatedTakeoffScanSchedulesAndVerifiesTheResultsOnTheSidePanel()
+    {
+      RectangleCoords scanScheadulesSearchxyCoords = new(785, 300, 1050, 505);
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutomatedTakeoffScanSchedules");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _automatedTakeoffHelper.PreparationAutomatedTakeoffFromScanSchedules(scanScheadulesSearchxyCoords);
+      //Assert.Equal(toasterMessaging.deleteExistingAutoCountToaster, _canvasToasterPage.ReturnTextToasterMessageBox());
+      //Assert.Equal("47 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
+      _automaticTakeoffPage.ClickDoneProcessSchedulesButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      // o medota sa deselectezi toate check box-urile de la Generic symbol recognition
+      _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _spinner.WaitForMepMiniBlueSpinnerToBeInvisible();
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("AA-2", "1/1", 0);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("CC", "2/2", 3);
+      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
+      Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
+    }
+
+    [When(@"the estimator adds missed symbols for the first result to the automated takeoff scan schedules")]
+    public void WhenTheEstimatorAddsMissedSymbolsForTheFirstResultToTheAutomatedTakeoffScanSchedules()
+    {
+      throw new PendingStepException();
+    }
+
+    [Then(@"the estimator performs a secondary search of the automated takeoff scan schedules")]
+    public void ThenTheEstimatorPerformsASecondarySearchOfTheAutomatedTakeoffScanSchedules()
+    {
+      throw new PendingStepException();
+    }
+
+    [Then(@"the estimator draws the primary automated takeoff search scan schedules results then verifies count")]
+    public void ThenTheEstimatorDrawsThePrimaryAutomatedTakeoffSearchScanSchedulesResultsThenVerifiesCount()
+    {
+      throw new PendingStepException();
+    }
+
   }
 }
