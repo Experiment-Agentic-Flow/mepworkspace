@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
 import {
   GetSession,
@@ -17,6 +17,11 @@ import { FabuiSessionRestoreService } from '../module-services/fabui-session-res
  */
 @Injectable({ providedIn: 'root' })
 export class FabuiSessionPersistenceEffects {
+  
+  private actions$ = inject(Actions);
+  private sessionRestore = inject(FabuiSessionRestoreService);
+  private mepAuthenticateFacade = inject(MepAuthenticateFacade);
+  
   private isDetachedPopupWindow(): boolean {
     return window.location.pathname.includes('/detached-bom') && Boolean(window.opener);
   }
@@ -112,10 +117,4 @@ export class FabuiSessionPersistenceEffects {
     ),
     { dispatch: false }
   );
-
-  constructor(
-    private actions$: Actions,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private sessionRestore: FabuiSessionRestoreService
-  ) {}
 }
