@@ -8,6 +8,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
   let component: TakeoffAuditTrailAssemblyDetailGridComponent;
@@ -39,6 +40,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
       providers: [
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: TakeoffAuditTrailAssemblyDetailGridConfig, useValue: takeoffAuditTrailAssemblyDetailGridConfig },
+        { provide: FeatureFlagsApi, useValue: MockService(FeatureFlagsApi) },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
