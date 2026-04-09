@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-grid-views-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/grid-views/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:estimating", "type:data-access"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/grid-views/data-access/**/*.ts",
+          "libs/shared/estimating/grid-views/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-grid-views-data-access"],
+      "options": {
+        "jestConfig": "libs/shared/estimating/grid-views/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/grid-views/data-access/tsconfig.spec.json"
+      }
+    }
+  }
+}

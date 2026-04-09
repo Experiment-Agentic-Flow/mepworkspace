@@ -13,7 +13,7 @@ export function validateEstimateCalculations(
   ignoreEstimateItemIds: boolean = false,
 ): void {
 
-  const { keysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
+  const { metadataKeys, nonCalculationKeys, transientKeys, output } = getEstimateFieldsToExport(estimateComponent);
   const keysToIgnore = [
     // These ids are generated at runtime
     '**.costItemsByCode.*.id',
@@ -24,9 +24,24 @@ export function validateEstimateCalculations(
     '**.wbsItemsByCode.*.parentWbsItemId',
     '$.footer.id'
   ];
+  const keysToRemove = new Set<string>();
+
+  metadataKeys.forEach((key) => {
+    keysToRemove.add(key);
+  });
+
+  nonCalculationKeys.forEach((key) => {
+    keysToRemove.add(key);
+  });
+
   if (ignoreEstimateItemIds) {
     keysToIgnore.push('**.items.*.id');
   }
+
+  transientKeys.forEach((key) => {
+    keysToIgnore.push('**.' + key);
+  });
+
 
   const expectedRaw = require(`./${expectedDataScenarioId}.json`);
   const differences: string[] = collectDeepDifferences(
