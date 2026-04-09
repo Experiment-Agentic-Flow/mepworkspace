@@ -255,9 +255,8 @@ describe('transition', () => {
         estimate = new Estimate("", "");
         //settingsServiceFacade = Inject(SettingsServiceFacade);
         const trans:TranslocoService = TestBed.inject(TranslocoService);
-        const settings:StateService = TestBed.inject(StateService);
-        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-        const vil = new ViewInfoLoader(trans, service, settings);
+        const userAppSettingManager: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+        const vil = new ViewInfoLoader(trans, userAppSettingManager);
         const el = new EstimateLoader();
         transition = new Transition(new ViewState(), el, undefined, trans, vil, undefined);
     });

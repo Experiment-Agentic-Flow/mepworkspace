@@ -8,7 +8,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { FindCommandNames, SelectionCellRange, StateService, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
+import { FindCommandNames, SelectionCellRange, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -65,17 +65,16 @@ class TestItem {
 describe(SpreadsheetComponent.name, () => {
   let component: SpreadsheetComponent;
   let fixture: ComponentFixture<SpreadsheetComponent>;
+  let userAppSettingManager: UserAppSettingManager;
   let view: ViewInfo;
   let viewColumns: ViewColumnInfo[];
+  let settingsData = {};
   const rectTypeId = 'typeId';
 
   beforeEach(async() => {
-    const stateServiceStub = <any>{
-      get userSettings$() {
-        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
-      },
-      saveUserSettings: () => {},
-      updateUserSettings: () => {},
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys: () => { return of(settingsData); },
+      setSettingByKeys: () => {},
     };
 
     await TestBed.configureTestingModule({
@@ -108,7 +107,7 @@ describe(SpreadsheetComponent.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
@@ -119,6 +118,8 @@ describe(SpreadsheetComponent.name, () => {
     component = fixture.componentInstance;
     component.viewState = new ViewState();
     component.customUnitEditor = { showingDropdown: false } as UnitCustomEditor;
+
+    userAppSettingManager = TestBed.inject(UserAppSettingManager);
 
     fixture.detectChanges();
     
@@ -696,19 +697,6 @@ describe(SpreadsheetComponent.name, () => {
     fixture.detectChanges();
   }
 
-  it('should setGridOptions', () => {
-    const gridOptions = new GridOptions();
-
-    gridOptions.rowHeight = RowHeight.tall;     
-    component.setGridOptions(gridOptions);
-    gridOptions.rowHeight = RowHeight.medium;     
-    component.setGridOptions(gridOptions);
-    gridOptions.rowHeight = RowHeight.thin;     
-    component.setGridOptions(gridOptions);
-
-    expect(component.gridOptions.rowHeight).toBe(RowHeight.thin);
-  });
-  
   it('unhideColumnLeft', () => {
     component.onMoreClicked({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
     expect(component.unhideColumnLeft(1)).toEqual(-1);
@@ -1006,9 +994,27 @@ describe(SpreadsheetComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should getSelectedSingleCellIndexes', ()=> {
+  it('should setGridOptions', ()=> {
+    const serviceSpyOn = jest.spyOn(component.viewState, 'setRowHeight');  
     let gridOptions = new GridOptions();
+
+    gridOptions.rowHeight = RowHeight.thin;    
+    component.setGridOptions(gridOptions);
+    expect(ViewRow.rowHeight).toBe(23);
+
     gridOptions.rowHeight = RowHeight.medium;    
+    component.setGridOptions(gridOptions);
+    expect(ViewRow.rowHeight).toBe(30);
+
+    gridOptions.rowHeight = RowHeight.tall;    
+    component.setGridOptions(gridOptions);
+    expect(ViewRow.rowHeight).toBe(38);
+
+    expect(serviceSpyOn).toHaveBeenCalledTimes(3);
+  }); 
+
+  it('should getSelectedSingleCellIndexes', ()=> {
+
     const selection = new ViewSelection(1, 3);
     const range1 = SelectionCellRange.createCellSelection(1,2,1,2);
     const range2 = SelectionCellRange.createCellSelection(1,2,3,2);
@@ -1077,6 +1083,16 @@ describe(SpreadsheetComponent.name, () => {
         expect(item).not.toBeDefined();
       });
     });    
+  });
+
+  describe('handleClipboard', () => {
+    it('should work w/ banner', () => {
+      const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const serviceSpyOn = jest.spyOn(service, 'getSettingByKeys');  
+      serviceSpyOn.mockReturnValue(of(true));
+      component.handleClipboard();
+      expect(serviceSpyOn).toHaveBeenCalled();
+    });
   });
 
   afterAll(() => {
