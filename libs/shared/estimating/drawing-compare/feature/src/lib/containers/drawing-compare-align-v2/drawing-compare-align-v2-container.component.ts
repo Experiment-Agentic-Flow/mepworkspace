@@ -192,6 +192,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     
     this.snackbarService.hideAllSnackbars();
     this.drawingCompareMode = DrawingCompareMode.manual;
+    this.activeDrawingColor = this.userCompanySettings().overlaySettings.initialDrawingColor || this.activeDrawingColor;
+    this.overlayImageColor = this.userCompanySettings().overlaySettings.revisedDrawingColor || this.overlayImageColor;
 
     this.drawingCompareManager.setBackgroundImageColor(this.activeDrawingColor);
     await this.drawingCompareManager.addManualAlignImageToCanvas(
@@ -361,6 +363,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   }
 
   private getOverlay(name: string) {
+    this.activeDrawingColor = this.userCompanySettings().overlaySettings.initialDrawingColor || this.activeDrawingColor;
+    this.overlayImageColor = this.userCompanySettings().overlaySettings.revisedDrawingColor || this.overlayImageColor;
     const overlay: DrawingOverlay = {
       id: null,
       name: name,
