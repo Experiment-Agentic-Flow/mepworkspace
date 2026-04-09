@@ -31,6 +31,7 @@ describe('SearchTextPopupComponent', () => {
                 canvas: {
                   close: 'Close',
                   nextResult: 'Next result',
+                  of: 'of',
                   previousResult: 'Previous result',
                   searchAllDrawings: 'Search all drawings',
                   searchText: 'Text search',
@@ -199,5 +200,175 @@ describe('SearchTextPopupComponent', () => {
 
     expect(closeButton).toBeTruthy();
     expect(closeButton.getAttribute('title')).toBe('Close');
+  });
+
+  describe('performSearch', () => {
+    it('should not perform search when search text is empty', () => {
+      showPopup();
+      component.searchText.set('');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      expect(component.searchResultsTotal()).toBeNull();
+      expect(component.hasSearchBeenPerformed()).toBe(false);
+    });
+
+    it('should set search results and current index when search text is non-empty', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(component.searchResultsTotal()).toBeGreaterThan(0);
+      expect(component.currentResultIndex()).toBe(1);
+      expect(component.hasSearchBeenPerformed()).toBe(true);
+      expect(component.hasSearchResults()).toBe(true);
+    });
+
+    it('should display the result count after a search', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+
+      expect(resultCount).toBeTruthy();
+      expect(resultCount.textContent.trim()).toContain('of');
+    });
+
+    it('should not display the result count before a search is performed', () => {
+      showPopup();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+
+      expect(resultCount).toBeNull();
+    });
+
+    it('should enable navigation buttons after a successful search', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(buttonElements[0].disabled).toBe(false);
+      expect(buttonElements[1].disabled).toBe(false);
+    });
+
+    it('should enable the search all drawings button after a search', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+      fixture.detectChanges();
+
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(buttonElements[2].disabled).toBe(false);
+    });
+
+    it('should disable navigation buttons and show "0 of 0" when there are no results', () => {
+      showPopup();
+      component.searchResultsTotal.set(0);
+      component.currentResultIndex.set(0);
+      fixture.detectChanges();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(resultCount.textContent.trim()).toBe('0 of 0');
+      expect(buttonElements[0].disabled).toBe(true);
+      expect(buttonElements[1].disabled).toBe(true);
+    });
+
+    it('should enable search all drawings when there are no results', () => {
+      showPopup();
+      component.searchResultsTotal.set(0);
+      component.currentResultIndex.set(0);
+      fixture.detectChanges();
+
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(buttonElements[2].disabled).toBe(false);
+    });
+  });
+
+  describe('navigatePrevious', () => {
+    it('should decrement current result index when index is greater than 1', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(5);
+
+      component.navigatePrevious();
+
+      expect(component.currentResultIndex()).toBe(4);
+    });
+
+    it('should not decrement current result index when index is 1', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(1);
+
+      component.navigatePrevious();
+
+      expect(component.currentResultIndex()).toBe(1);
+    });
+  });
+
+  describe('navigateNext', () => {
+    it('should increment current result index when index is less than total', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(5);
+
+      component.navigateNext();
+
+      expect(component.currentResultIndex()).toBe(6);
+    });
+
+    it('should not increment current result index when index equals total', () => {
+      component.searchResultsTotal.set(12);
+      component.currentResultIndex.set(12);
+
+      component.navigateNext();
+
+      expect(component.currentResultIndex()).toBe(12);
+    });
+  });
+
+  describe('clearSearch', () => {
+    it('should reset search results and index when clearing the search', () => {
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+
+      component.clearSearch();
+      fixture.detectChanges();
+
+      expect(component.searchResultsTotal()).toBeNull();
+      expect(component.currentResultIndex()).toBe(1);
+      expect(component.hasSearchBeenPerformed()).toBe(false);
+    });
+
+    it('should hide result count and disable all buttons after clearing the search', () => {
+      showPopup();
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+
+      component.clearSearch();
+      fixture.detectChanges();
+
+      const resultCount = fixture.nativeElement.querySelector('.search-result-count');
+      const buttonElements = fixture.nativeElement.querySelectorAll('.search-text-nav-btn');
+
+      expect(resultCount).toBeNull();
+      expect(buttonElements[0].disabled).toBe(true);
+      expect(buttonElements[1].disabled).toBe(true);
+      expect(buttonElements[2].disabled).toBe(true);
+    });
   });
 });
