@@ -261,6 +261,33 @@ describe('MappingStepComponent', () => {
       expect(component.mappingRows()[0].targetFields).toEqual([]);
       expect(component.mappingRows()[0].origin).toBeNull();
     });
+
+    it('should set origin to Manual when remaining fields after removal differ from original BE fields', () => {
+      fileMapping$.next({
+        fieldId: 'f1',
+        mappings: [makeRow({ targetFields: ['TagA', 'TagC'], origin: MappingOrigin.Ai })],
+      });
+      fixture.detectChanges();
+      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'TagB', 'TagC'] })]);
+      const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
+
+      component.removeTag(0, 'TagC', event);
+
+      expect(component.mappingRows()[0].targetFields).toEqual(['TagA', 'TagB']);
+      expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+    });
+
+    it('should restore original origin when remaining fields match original BE fields after removing an extra tag', () => {
+      fileMapping$.next({ fieldId: 'f1', mappings: [makeRow({ targetFields: ['TagA'], origin: MappingOrigin.Ai })] });
+      fixture.detectChanges();
+      component.mappingRows.set([makeRow({ targetFields: ['TagA', 'ExtraTag'] })]);
+      const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
+
+      component.removeTag(0, 'ExtraTag', event);
+
+      expect(component.mappingRows()[0].targetFields).toEqual(['TagA']);
+      expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Ai);
+    });
   });
 
   describe('onTargetFieldsChanged()', () => {
@@ -306,13 +333,12 @@ describe('MappingStepComponent', () => {
     });
 
     describe('origin detection', () => {
-      beforeEach(() => {
-        targetFields$.next([{ name: DEFAULT_FIELD, required: false }]);
-        suggestedTargetFields$.next([{ name: AI_FIELD, confidence: 0.9 }]);
+      it('should set origin to Ai when new fields match original BE fields and original origin is Ai', () => {
+        fileMapping$.next({
+          fieldId: 'f1',
+          mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
+        });
         fixture.detectChanges();
-      });
-
-      it('should set origin to Ai when all selected fields are AI-suggested', () => {
         component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [AI_FIELD]);
@@ -320,7 +346,12 @@ describe('MappingStepComponent', () => {
         expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Ai);
       });
 
-      it('should set origin to Dictionary when all selected fields are default target fields', () => {
+      it('should set origin to Dictionary when new fields match original BE fields and original origin is Dictionary', () => {
+        fileMapping$.next({
+          fieldId: 'f1',
+          mappings: [makeRow({ targetFields: [DEFAULT_FIELD], origin: MappingOrigin.Dictionary })],
+        });
+        fixture.detectChanges();
         component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
@@ -328,18 +359,61 @@ describe('MappingStepComponent', () => {
         expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Dictionary);
       });
 
-      it('should set origin to Manual when selected fields mix AI and default', () => {
+      it('should set origin to Manual when new fields differ from original BE fields even if they exist in suggestions', () => {
+        fileMapping$.next({
+          fieldId: 'f1',
+          mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
+        });
+        fixture.detectChanges();
         component.mappingRows.set([makeRow()]);
 
-        component.onTargetFieldsChanged(0, [AI_FIELD, DEFAULT_FIELD]);
+        component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
+
+        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+      });
+
+      it('should set origin to Manual when new fields are a subset of original BE fields', () => {
+        fileMapping$.next({
+          fieldId: 'f1',
+          mappings: [makeRow({ targetFields: [AI_FIELD, DEFAULT_FIELD], origin: MappingOrigin.Ai })],
+        });
+        fixture.detectChanges();
+        component.mappingRows.set([makeRow()]);
+
+        component.onTargetFieldsChanged(0, [AI_FIELD]);
 
         expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
       });
 
       it('should set origin to Manual when IGNORE field is selected', () => {
+        fileMapping$.next({ fieldId: 'f1', mappings: [makeRow()] });
+        fixture.detectChanges();
         component.mappingRows.set([makeRow()]);
 
         component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
+
+        expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
+      });
+
+      it('should set origin to null when new target fields are empty', () => {
+        fileMapping$.next({
+          fieldId: 'f1',
+          mappings: [makeRow({ targetFields: [AI_FIELD], origin: MappingOrigin.Ai })],
+        });
+        fixture.detectChanges();
+        component.mappingRows.set([makeRow({ targetFields: [AI_FIELD] })]);
+
+        component.onTargetFieldsChanged(0, []);
+
+        expect(component.mappingRows()[0].origin).toBeNull();
+      });
+
+      it('should set origin to Manual when fileMapping has no row for the given index', () => {
+        fileMapping$.next(null);
+        fixture.detectChanges();
+        component.mappingRows.set([makeRow()]);
+
+        component.onTargetFieldsChanged(0, [AI_FIELD]);
 
         expect(component.mappingRows()[0].origin).toBe(MappingOrigin.Manual);
       });
