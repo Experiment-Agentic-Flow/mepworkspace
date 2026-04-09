@@ -476,8 +476,7 @@ describe('BidBreakdownGridComponent', () => {
       });
     });
 
-    it('should update grid options when data input changes', () => {
-      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+    it('should update grid options when data input changes', () => {      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
       const expectedDataSource = [
         {
@@ -604,6 +603,29 @@ describe('BidBreakdownGridComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual(newExpectedDataSource);
     });
+
+    it('should call getAllGridViews when application settings group exists', () => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      component.ngOnInit();
+
+      appSettingsGroupExists$.next(true);
+
+      expect(mockGridViewsApi.getAllGridViews).toHaveBeenCalled();
+    });
+
+    it('should set selected view to default when application settings group does not exist', () => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      component.ngOnInit();
+
+      appSettingsGroupExists$.next(false);
+
+      expect(mockGridViewsApi.setSelectedView).toHaveBeenCalledWith({
+        id: 'bid-breakdown-default',
+        name: 'All Columns',
+        gridConfig: null,
+        isDefaultView: true,
+      });
+    });
   });
 
   describe('grid options', () => {
@@ -710,6 +732,71 @@ describe('BidBreakdownGridComponent', () => {
       expect(component.gridOptions.stateStoring?.type).toBe('custom');
       expect(component.gridOptions.stateStoring?.customLoad).toBeInstanceOf(Function);
       expect(component.gridOptions.stateStoring?.customSave).toBeInstanceOf(Function);
+    });
+
+    it('should invoke loadSelectedViewGridConfig when customLoad is called', async () => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      component.ngOnInit();
+
+      await component.gridOptions.stateStoring!.customLoad!();
+
+      expect(mockGridViewsApi.loadSelectedViewGridConfig).toHaveBeenCalled();
+    });
+
+    it('should update currentGridState when customSave is called', () => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      component.ngOnInit();
+      const state = { columns: ['description'] };
+
+      component.gridOptions.stateStoring!.customSave!(state);
+
+      expect(component.currentGridState()).toEqual(state);
+    });
+  });
+
+  describe('grid event callbacks', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      component.ngOnInit();
+    });
+
+    it('should reset isApplyingView to false when onContentReady is called', () => {
+      // Drive isApplyingView to true via the apply-view effect
+      const mockGrid = createMockGrid();
+      setMepGridSignalValue(mockGrid.grid);
+      selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: {} });
+      fixture.detectChanges(); // triggers applyViewToGrid → isApplyingView = true
+
+      (component.gridOptions as any).onContentReady(); // resets isApplyingView to false
+
+      // Verify: onOptionChanged with 'columns' now triggers setGridEdited(true) since isApplyingView is false
+      jest.clearAllMocks();
+      (component.gridOptions as any).onOptionChanged({ name: 'columns' });
+      expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(true);
+    });
+
+    it('should call setGridEdited(true) when columns change and not applying view', () => {
+      (component.gridOptions as any).onOptionChanged({ name: 'columns' });
+
+      expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(true);
+    });
+
+    it('should not call setGridEdited(true) when a non-column option changes', () => {
+      (component.gridOptions as any).onOptionChanged({ name: 'filter' });
+
+      expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalledWith(true);
+    });
+
+    it('should not call setGridEdited(true) when columns change while applying view', () => {
+      const mockGrid = createMockGrid();
+      setMepGridSignalValue(mockGrid.grid);
+      selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: {} });
+      fixture.detectChanges(); // triggers applyViewToGrid → isApplyingView = true
+
+      jest.clearAllMocks();
+      (component.gridOptions as any).onOptionChanged({ name: 'columns' });
+
+      expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalledWith(true);
     });
   });
 
