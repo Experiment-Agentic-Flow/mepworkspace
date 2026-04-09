@@ -24,28 +24,30 @@
     </div>
 
     <!-- Date Inputs -->
-    <div class="date-inputs">
+    <div class="date-inputs" [formGroup]="dateRangeForm">
       <!-- From Date -->
       <div class="date-field">
-        <modus-wc-input-label [labelText]="dateFromLabel() || t('from')" size="md"></modus-wc-input-label>
-          <input
-            type="date"
-            class="filter-panel__date-input"
-            [value]="currentDateFrom() || ''"
-            (input)="onDateFromChange($event)"
-          />
+        @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
+          <fab-date-picker
+            [label]="dateFromLabel() || t('from')"
+            [format]="pickerDateFormat()"
+            formControlName="dateFrom"
+            (valueChange)="onDateFromChange($event)"
+          ></fab-date-picker>
+        }
       </div>
 
       <!-- To Date -->
       <div class="date-field">
-        <modus-wc-input-label [labelText]="dateToLabel() || t('to')" size="md"></modus-wc-input-label>
-          <input
-            type="date"
-            class="filter-panel__date-input"
-            [value]="currentDateTo() || ''"
-            [min]="minDateTo() || null"
-            (input)="onDateToChange($event)"
-          />
+        @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
+          <fab-date-picker
+            [label]="dateToLabel() || t('to')"
+            [format]="pickerDateFormat()"
+            formControlName="dateTo"
+            [minDate]="minDateTo()"
+            (valueChange)="onDateToChange($event)"
+          ></fab-date-picker>
+        }
       </div>
     </div>
 
