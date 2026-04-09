@@ -188,7 +188,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       connectionTypeDisplay: cable.connectionTypeDisplayName ?? '',
 
       length: cable.cableLength?.length ?? null,
-      temperature: cable.cableThermalSettings?.temperature ?? null,
+      
+      isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
+      isInGroundDisplay: (cable.cableThermalSettingsDisplayName?.available ?? false)
+        ? (cable.cableThermalSettingsDisplayName?.isInGround === true ? 'Ground' : 'Air')
+        : null,
+      temperature: (cable.cableThermalSettingsDisplayName?.available ?? false)
+        ? cable.cableThermalSettings?.temperature ?? null 
+        : null,
+
       configuration: cable.configurationDisplayName ?? '',
 
       // Composite size value for the dropdown: "auto" or "id:{sizeId}"
@@ -240,7 +248,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       { dataField: 'description',
         caption: 'Description',
         allowEditing: true,
-        width: 120,
+        width: 130,
         minWidth: 100
       },
       {
@@ -285,13 +293,43 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         minWidth: 100,
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
       },
+
+      // {
+      //   caption: 'Ambient Temperature',
+      //   cssClass: 'group-column-header',
+      //   columns: [
+          {
+            dataField: 'isInGroundDisplay',
+            caption: 'Temp Mode',
+            allowEditing: false,
+            width: 90,
+            minWidth: 50,
+            calculateDisplayValue: (rowData: any) => {
+              if (!rowData?.isThermalSettingsAvailable) return '';
+              return rowData.isInGroundDisplay != null ? rowData.isInGroundDisplay : '';
+            },
+          },
+          { 
+            dataField: 'temperature', 
+            caption: 'Temp (°C)',
+            allowEditing: true,
+            width: 110,
+            minWidth: 50,
+            calculateDisplayValue: (rowData: any) => {
+              if (!rowData?.isThermalSettingsAvailable) return '';
+              return rowData.temperature != null ? rowData.temperature : '';
+            },
+          },
+      //   ]
+      // },
+
       {
         dataField: 'earthFaultValue',
         caption: 'Earth Fault Disconnection Limit',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
-        width: 160,
+        width: 180,
         minWidth: 120,
         lookup: {
           dataSource: [],
@@ -300,49 +338,57 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         calculateDisplayValue: (rowData: any) => this.resolveEarthFaultDisplayText(rowData),
       },
-      {
-        dataField: 'distance',
-        caption: 'Distance (mm)',
-        allowEditing: true,
-        allowFiltering: true,
-        allowHeaderFiltering: true,
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.isThermalInsulationAvailable) return '';
-          return rowData.distance != null ? rowData.distance : '';
-        },
-      },
-      {
-        dataField: 'ciMode',
-        caption: 'Ci Mode',
-        allowEditing: true,
-        width: 100,
-        minWidth: 80,
-        lookup: {
-          dataSource: [
-            { value: 'Auto', description: 'Auto' },
-            { value: 'Manual', description: 'Manual' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.isThermalInsulationAvailable) return '';
-          return rowData.ciMode ?? '';
-        },
-      },
-      {
-        dataField: 'ciOverride',
-        caption: 'Ci',
-        allowEditing: true,
-        width: 80,
-        minWidth: 60,
-        dataType: 'number',
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.isThermalInsulationAvailable) return '';
-          if (rowData.ciMode !== 'Manual') return '';  // Auto → blank for now
-          return rowData.ciOverride != null ? rowData.ciOverride : '';
-        },
-      },
+
+      // {
+      //   caption: 'Distance through insulation',
+      //   cssClass: 'group-column-header',
+      //   columns: [
+          {
+            dataField: 'distance',
+            caption: 'Distance (mm)',
+            allowEditing: true,
+            width: 110,
+            minWidth: 80,
+            calculateDisplayValue: (rowData: any) => {
+              if (!rowData?.isThermalInsulationAvailable) return '';
+              return rowData.distance != null ? rowData.distance : '';
+            },
+          },
+          {
+            dataField: 'ciMode',
+            caption: 'Ci Mode',
+            allowEditing: true,
+            width: 100,
+            minWidth: 80,
+            lookup: {
+              dataSource: [
+                { value: 'Auto', description: 'Auto' },
+                { value: 'Manual', description: 'Manual' },
+              ],
+              valueExpr: 'value',
+              displayExpr: 'description',
+            },
+            calculateDisplayValue: (rowData: any) => {
+              if (!rowData?.isThermalInsulationAvailable) return '';
+              return rowData.ciMode ?? '';
+            },
+          },
+          {
+            dataField: 'ciOverride',
+            caption: 'Ci',
+            allowEditing: true,
+            width: 80,
+            minWidth: 60,
+            dataType: 'number',
+            calculateDisplayValue: (rowData: any) => {
+              if (!rowData?.isThermalInsulationAvailable) return '';
+              if (rowData.ciMode !== 'Manual') return '';  // Auto → blank for now
+              return rowData.ciOverride != null ? rowData.ciOverride : '';
+            },
+          },
+      //   ]
+      // },
+
       {
         dataField: 'cableNeutralSettingValue',
         caption: 'Neutral Conductor Sizing',
@@ -373,9 +419,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         calculateDisplayValue: (rowData: any) => this.resolveConnectionTypeDisplayText(rowData),
       },
-      { dataField: 'length', caption: 'Length', allowEditing: true },
-      { dataField: 'temperature', caption: 'Temperature', allowEditing: true },
-      { dataField: 'configuration', caption: 'Configuration', allowEditing: false },
+
+      { dataField: 'length', 
+        caption: 'Length (m)', 
+        allowEditing: true,
+        width: 100,
+        minWidth: 50,
+      },
+      { dataField: 'configuration', 
+        caption: 'Configuration', 
+        allowEditing: false,
+        width: 150,
+        minWidth: 100,
+      },
     ],
     paging: {
       enabled: true,
@@ -570,8 +626,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }
 
     if (event.dataField === 'cableNeutralSettingValue') {
-      const available = this.isCableNeutralAvailable(cableId, event.row?.data?.cableNeutralSettingAvailable);
-      if (!available) {
+      if (!event.row?.data?.cableNeutralSettingAvailable) {
         event.cancel = true;
         return;
       }
@@ -588,19 +643,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if (event.dataField === 'distance' || event.dataField === 'ciMode' || event.dataField === 'ciOverride') {
-      const available = this.isThermalInsulationAvailable(cableId, event.row?.data?.isThermalInsulationAvailable);
-      if (!available) {
-        event.cancel = true;
-        return;
-      }
+    if (event.dataField === 'temperature' && !event.row?.data?.isThermalSettingsAvailable) {
+      event.cancel = true;
+      return;
+    }
+
+    if ((event.dataField === 'distance' || event.dataField === 'ciMode' || event.dataField === 'ciOverride')
+      && !event.row?.data?.isThermalInsulationAvailable) {
+      event.cancel = true;
+      return;
     }
     
-    if (event.dataField === 'ciOverride') {
-      if (event.row?.data?.ciMode !== 'Manual') {
-        event.cancel = true;
-        return;
-      }
+    if (event.dataField === 'ciOverride' && event.row?.data?.ciMode !== 'Manual') {
+      event.cancel = true;
+      return;
     }
 
     if (event.dataField === 'sizeValue') {
@@ -693,11 +749,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.cableLength = { length: newData.length };
     }
 
-    // Temperature
-    if ('temperature' in newData) {
-      patch.cableThermalSettings = { temperature: newData.temperature };
-    }
-
     // Cable Neutral Setting
     if ('cableNeutralSettingValue' in newData) {
       const compositeValue = newData.cableNeutralSettingValue as string;
@@ -707,6 +758,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         reducedNeutral: decoded.reducedNeutral,
         reducedNeutralSizeId: decoded.reducedNeutralSizeId,
       };
+    }
+
+    // Temperature
+    if ('temperature' in newData) {
+      patch.cableThermalSettings = { temperature: newData.temperature };
     }
 
     // Distance
@@ -780,23 +836,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           const otherCable = this.bulkCablesSignal().find((c) => c.id === otherKey);
           if (!otherCable) continue;
 
-          // Skip rows where neutral setting is not available
-          if ('cableNeutralSettingValue' in newData) {
-            const otherAvailable = this.isCableNeutralAvailable(
-              otherKey,
-              (otherCable as any).cableNeutralSettingDisplayName?.available ?? false
-            );
-            if (!otherAvailable) continue;
-          }
+          // Skip rows where Neutral Setting is not available
+          if ('cableNeutralSettingValue' in newData && !otherCable.cableNeutralSettingDisplayName?.available) continue;
+
+          // Skip rows where Thermal Settings is not available
+          if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName.available) continue;
 
           // Skip rows where Thermal Insulation is not available
-          if ('distance' in newData || 'ciMode' in newData || 'ciOverride' in newData) {
-            const otherAvailable = this.isThermalInsulationAvailable(
-              otherKey,
-              (otherCable as any).isCableThermalInsulationAvailable ?? false
-            );
-            if (!otherAvailable) continue;
-          }
+          if (('distance' in newData || 'ciMode' in newData || 'ciOverride' in newData) && !otherCable.isCableThermalInsulationAvailable) continue;
 
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherCable);
@@ -979,18 +1026,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Returns whether cableNeutralSetting is available for a given cable,
-   * checking fetched options if available, otherwise falling back to the display model.
-   */
-  private isCableNeutralAvailable(cableId: string, fallbackAvailable: boolean): boolean {
-    const opts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.cableNeutralSetting;
-    if (opts) {
-      return opts.showReducedNeutralSizeSettings ?? false;
-    }
-    return fallbackAvailable;
-  }
-
-  /**
    * Decodes a composite neutral dropdown value back into CableNeutral fields.
    * "type:0"  → { reducedNeutral: Auto, reducedNeutralSizeId: null }
    * "type:1"  → { reducedNeutral: Double, reducedNeutralSizeId: null }
@@ -1152,15 +1187,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (proposedStates.length === 0) return;
 
     this.bulkEditFacade.batchApplyCables(projectId, proposedStates);
-  }
-
-  private isThermalInsulationAvailable(cableId: string, fallbackAvailable: boolean): boolean {
-    const opts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.thermalInsulation;
-    if (opts) {
-      return opts.distance?.available ?? false;
-    }
-    
-    return fallbackAvailable;
   }
 
   //

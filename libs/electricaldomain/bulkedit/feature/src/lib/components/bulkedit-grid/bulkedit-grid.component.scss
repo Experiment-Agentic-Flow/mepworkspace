@@ -62,7 +62,7 @@
 			margin: 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
-			white-space: nowrap;
+			white-space: normal; // Allow header text to wrap to multiple lines if necessary
 		}
 
 		.dx-header-row .dx-column-indicators {
@@ -132,20 +132,6 @@
 
 		.dx-sort-up::after {
 			transform: none;
-		}
-
-		.dx-header-row .dx-datagrid-text-content {
-			display: flex;
-			align-items: center;
-			height: 100%;
-			margin: 0;
-		}
-
-		.dx-header-row .dx-column-indicators {
-			display: inline-flex;
-			align-items: center;
-			margin: 0;
-			padding: 0;
 		}
 
 		.dx-datagrid-content .dx-data-row > td {
@@ -220,5 +206,20 @@
 			border-top: 1px solid #B7B9C3;
 			border-bottom: 1px solid #B7B9C3;
 		}
+
+    // Shared utility class forcolumn groups
+    .group-column-header {
+      // Targets the pseudo-element used by the global grid styles to inject sort icons.
+      // We use &::after to specifically hide the SVG icon injected by the base grid rules.
+      &::after {
+        content: none !important;
+      }
+  
+      .dx-datagrid-text-content {
+        justify-content: center !important;
+      }
+      
+      padding: 12px 20px !important; 
+    }
 	}
 }
