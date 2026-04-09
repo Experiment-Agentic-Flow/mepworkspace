@@ -1,0 +1,60 @@
+@mixin filter-section-host {
+  :host {
+    display: block;
+    width: 100%;
+  }
+}
+
+@mixin filter-section-header {
+  .filter-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .filter-section-title {
+    font-size: var(--modus-wc-font-size-sm, 13px);
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+    line-height: 1.4;
+  }
+
+  .filter-section-indicator {
+    color: var(--fab-color-status-success);
+    font-size: 0.75rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+}
+
+@mixin filter-section-dark-header {
+  .filter-section-title {
+    color: var(--fab-color-text-primary);
+  }
+
+  .filter-section-indicator {
+    color: var(--fab-color-status-success);
+  }
+}
+
+@mixin filter-section-badge($selector) {
+  #{$selector} {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--fab-color-text-secondary);
+    background-color: var(--fab-color-surface-secondary);
+    padding: 0.125rem 0.5rem;
+    border-radius: 1rem;
+    line-height: 1.4;
+  }
+}
+
+@mixin filter-section-dark-badge($selector) {
+  #{$selector} {
+    color: var(--fab-color-text-secondary);
+    background-color: var(--fab-color-surface-secondary);
+  }
+}
