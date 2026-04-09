@@ -21,7 +21,7 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 
 describe('DrawingCompareSidePanelComponent', () => {
   let drawingsApiStub: DrawingsApi;
-  let canvasManager: DrawingCompareManager;
+  let drawingCompareManager: DrawingCompareManager;
   let drawingCompareFacade: DrawingCompareFacade;
   let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let userSettingsApi: UserSettingsApi;
@@ -31,9 +31,8 @@ describe('DrawingCompareSidePanelComponent', () => {
   });
 
   beforeEach(async () => {
-    canvasManager = MockService(DrawingCompareManager);
-    jest.spyOn(canvasManager, 'setOverlayImage').mockReturnValue(Promise.resolve());
-    jest.spyOn(canvasManager, 'removeOverlayImage');
+    drawingCompareManager = MockService(DrawingCompareManager);
+    jest.spyOn(drawingCompareManager, 'removeOverlayImage');
 
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
@@ -77,7 +76,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       ],
       providers: [
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
-        { provide: DrawingCompareManager, useValue: canvasManager },
+        { provide: DrawingCompareManager, useValue: drawingCompareManager },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: SharedUserCompanySettingsApi, useFactory: () => sharedUserCompanySettingsApi },
         { provide: UserSettingsApi, useFactory: () => userSettingsApi },
@@ -518,7 +517,7 @@ describe('DrawingCompareSidePanelComponent', () => {
             activeOpacity: 1,
             overlayRotation: -90,
           });
-          expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+          expect(drawingCompareManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
           expect(component.activeDrawingName).toEqual('A-001 - active-drawing');
           expect(component.overlayDrawingName).toEqual('A-002 - overlay-drawing');
@@ -569,7 +568,7 @@ describe('DrawingCompareSidePanelComponent', () => {
             overlayOpacity: 1,
             activeOpacity: 0.65,
           });
-          expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+          expect(drawingCompareManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
           expect(component.activeDrawingName).toEqual('B-200 - revised-drawing');
           expect(component.overlayDrawingName).toEqual('B-100 - initial-drawing');
@@ -611,7 +610,7 @@ describe('DrawingCompareSidePanelComponent', () => {
             overlayOpacity: 1,
             activeOpacity: 0.65,
           });
-          expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+          expect(drawingCompareManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
         });
       });
@@ -630,7 +629,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       component.onShowOverlayClicked({ show: false, overlayId: '456' });
 
       expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalledWith();
+      expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalledWith();
       expect(component.currentOverlay).toBeNull();
     });
 
@@ -647,7 +646,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       component.onShowOverlayClicked({ show: true, overlayId: '789' });
 
       expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+      expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
       expect(component.currentOverlay).toBeNull();
     });
   });
@@ -658,12 +657,12 @@ describe('DrawingCompareSidePanelComponent', () => {
       const component = fixture.componentInstance;
       component.currentOverlay = null;
       component.selectedItem = <any>{ id: '456' };
-      jest.spyOn(canvasManager, 'removeOverlayImage');
+      jest.spyOn(drawingCompareManager, 'removeOverlayImage');
       jest.spyOn(drawingsApiStub, 'deleteDrawingOverlay');
 
       component.onDeleteClicked();
 
-      expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+      expect(drawingCompareManager.removeOverlayImage).not.toHaveBeenCalled();
       expect(drawingsApiStub.deleteDrawingOverlay).toHaveBeenCalledWith('456');
     });
 
@@ -676,7 +675,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
       component.onDeleteClicked();
 
-      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+      expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
       expect(drawingsApiStub.deleteDrawingOverlay).toHaveBeenCalledWith('456');
     });
   });

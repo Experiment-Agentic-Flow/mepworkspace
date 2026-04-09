@@ -79,6 +79,7 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { RequestUtils } from './utils/request-utils';
+import { DrawingCompareManager } from './drawing-compare/drawing-compare.manager';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 @Injectable({
@@ -116,6 +117,7 @@ export class CanvasManager {
   private readonly translocoService = inject(TranslocoService);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
+  private readonly drawingCompareManager = inject(DrawingCompareManager);
 
   private nextViewport: Viewport;
   private unsubscribe$ = new Subject<void>();
@@ -301,10 +303,12 @@ export class CanvasManager {
 
     this.canvasBackgroundManager.preferredRenderingMode$ = combineLatest([
       ActiveCanvas.zoom$,
+      this.drawingCompareManager.activeOverlayColor$,
       this.drawingsApi.isReviewingPages$,
     ]).pipe(
-      map(([zoom, reviewingPages]) => {
-        return zoom > 1 && !reviewingPages ? 'pdf' : 'default';
+      map(([zoom, overlay, reviewingPages]) => {
+        // for now, we don't use PDF rendering when showing drawing overlays
+        return zoom > 1 && !overlay && !reviewingPages ? 'pdf' : 'default';
       }),
       distinctUntilChanged<'pdf' | 'default'>()
     );
@@ -321,6 +325,8 @@ export class CanvasManager {
         yOrientation: 'bottom-to-top',
       }))
     );
+    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.drawingCompareManager.backgroundFilterFunc$;
+
     this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(true);
 
     return true;
@@ -344,10 +350,13 @@ export class CanvasManager {
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
 
+    this.drawingCompareManager.removeManualAlignImage();
+
     this.cancelRun(false);
     ActiveCanvas.canvas?.discardActiveObject();
 
     this.canvasBackgroundManager.reset();
+    this.drawingCompareManager.setActiveOverlayColor(null);
 
     ActiveCanvas.dispose();
 
