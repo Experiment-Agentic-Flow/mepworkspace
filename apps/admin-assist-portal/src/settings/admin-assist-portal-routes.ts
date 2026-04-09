@@ -4,5 +4,6 @@ export const AdminAssistPortalRoutes = {
   Transition: 'transition',
   BranchSearch: 'branch-search',
   BranchConfig: 'branch-config',
-  DistributorIntegrations: 'distributor-integrations'
+  DistributorIntegrations: 'distributor-integrations',
+  IntegratedDistributors: 'integrated-distributors'
 };

@@ -8,6 +8,8 @@ import { SearchDistributorBranches } from "../models/admin-assist-service/reques
 import { CompanySummary } from "../models/admin-assist-service/responses/company-summary.model";
 import { CompanySearchResults } from "../models/admin-assist-service/responses/company-search-results.model";
 import { CompanyDetail } from "../models/admin-assist-service/responses/company-detail.model";
+import { ReportResults } from "../models/admin-assist-service/responses/report-results.model";
+import { ExtractReport } from "../models/admin-assist-service/requests/extract-report.model";
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +27,16 @@ export class AdminAssistService {
 
   getDistributorSummary(): Observable<DistributorSummary> {
     return this.httpClient.get<DistributorSummary>(`${this.baseUri}/Distributors/Summary`);
+  }
+
+  extractReport(request: ExtractReport): Observable<ReportResults> {
+    const body = {
+      ExtractType: request.extractType.toString(),
+      PageNumber: request.pageNumber.toString(),
+      PageSize: request.pageSize.toString()
+    };
+
+    return this.httpClient.post<ReportResults>(`${this.baseUri}/Reports/Extract`, body);
   }
 
   searchDistributorBranches(request: SearchDistributorBranches) {

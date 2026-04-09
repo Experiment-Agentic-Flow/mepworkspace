@@ -220,9 +220,9 @@
           <span id="viewIntegratedDistributorsMessage">{{ t('seeAllDistributors') }}</span>
 
           <div class="modus-wc-justify-end margin-top-10">
-            <modus-wc-badge id="viewIntegratedDistributorsBadge" color="secondary" size="md" variant="counter">{{
-              t('comingSoon')
-            }}</modus-wc-badge>
+            <modus-wc-button id="viewIntegrations" aria-label="View Integrations" (click)="onViewIntegrationsClick()" size="sm">{{
+              t('integrationsBtn')
+            }}</modus-wc-button>
           </div>
         } @else {
           <div class="flex-column gap-15">

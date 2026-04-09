@@ -4,6 +4,8 @@ import { SearchDistributorBranches as SearchDistributorBranchesRequest } from ".
 import { CompanySearchResults } from "../../models/admin-assist-service/responses/company-search-results.model";
 import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
 import { CompanyDetail } from "../../models/admin-assist-service/responses/company-detail.model";
+import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
+import { ExtractReport as ExtractReportRequest } from "../../models/admin-assist-service/requests/extract-report.model";
 
 export enum AdminAssistActionTypes {
   ResetDistributorSummaryCache = '[Admin Assist] Reset Distributor Summary Cache',
@@ -13,6 +15,10 @@ export enum AdminAssistActionTypes {
   LoadDistributorSummary = '[Admin Assist] Load Distributor Summary',
   LoadDistributorSummarySuccess = '[Admin Assist] Load Distributor Summary Success',
   LoadDistributorSummaryFailure = '[Admin Assist] Load Distributor Summary Failure',
+
+  ExtractReport = '[Admin Assist] Extract Report',
+  ExtractReportSuccess = '[Admin Assist] Extract Report Success',
+  ExtractReportFailure = '[Admin Assist] Extract Report Failure',
 
   LoadCompanyDetail = '[Admin Assist] Load Company Detail',
   LoadCompanyDetailSuccess = '[Admin Assist] Load Company Detail Success',
@@ -46,6 +52,21 @@ export class LoadDistributorSummarySuccess implements Action {
 
 export class LoadDistributorSummaryFailure implements Action {
   readonly type = AdminAssistActionTypes.LoadDistributorSummaryFailure;
+  constructor(public error: any) {}
+}
+
+export class ExtractReport implements Action {
+  readonly type = AdminAssistActionTypes.ExtractReport;
+  constructor(public request: ExtractReportRequest) {}
+}
+
+export class ExtractReportSuccess implements Action {
+  readonly type = AdminAssistActionTypes.ExtractReportSuccess;
+  constructor(public reportResults: ReportResults) {}
+}
+
+export class ExtractReportFailure implements Action {
+  readonly type = AdminAssistActionTypes.ExtractReportFailure;
   constructor(public error: any) {}
 }
 
@@ -86,6 +107,9 @@ export type AdminAssistActionsUnion =
   | LoadDistributorSummary
   | LoadDistributorSummarySuccess
   | LoadDistributorSummaryFailure
+  | ExtractReport
+  | ExtractReportSuccess
+  | ExtractReportFailure
   | LoadCompanyDetail
   | LoadCompanyDetailSuccess
   | LoadCompanyDetailFailure

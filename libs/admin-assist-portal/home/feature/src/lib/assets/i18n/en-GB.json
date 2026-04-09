@@ -10,6 +10,7 @@
   "viewAndEdit": "View and Edit Distributor Branch Configuration",
   "searchFor": "Search for the distributor branch and then make changes to an existing ERP record, ensuring all information is accurate and current",
   "searchBtn": "Search for Distributor Branch",
+  "integrationsBtn": "View Integrations",
   "trackDistributor": "Track Distributor Integrations in Progress",
   "monitorStatus": "Monitor the status of all distributor integrations that are currently in progress. Update the status of the integration if needed",
   "viewIntegrated": "View Integrated Distributors",

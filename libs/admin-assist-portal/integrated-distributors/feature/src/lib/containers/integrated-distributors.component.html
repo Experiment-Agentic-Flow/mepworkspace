@@ -1,0 +1,40 @@
+<div *transloco="let t; read: 'integratedDistributors'">
+  <div *ngIf="!isLoading" class="page-container">
+    <div class="flex-row space-between">
+      <div class="flex-column">
+        <span id="title" class="title">{{ t('title') }}</span>
+        <span id="subtitle" class="normal-text">{{ t('subtitle') }}</span>
+      </div>
+
+      <modus-wc-button id="export" aria-label="Export" (click)="onExportClick()" size="sm">
+        <modus-wc-icon decorative="" name="export_outline" size="xs"></modus-wc-icon>
+        {{t('exportBtn')}}
+      </modus-wc-button>
+    </div>
+
+    <modus-wc-card layout="vertical" padding="normal">
+      <form [formGroup]="searchFormGroup" class="flex-row gap-10">
+        <modus-wc-text-input
+          input-id="company"
+          name="company"
+          [label]="t('companyLabel')"
+          [placeholder]="t('companyPlaceholder')"
+          bordered="true"
+          inputmode="text"
+          size="md"
+          type="text"
+          class="company-input"
+          [value]="companyControl?.value"
+          (inputChange)="companyControl?.setValue($event.target.value)">
+            <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+        </modus-wc-text-input>
+
+        <modus-wc-button id="filters" aria-label="Filters" (click)="onFilterClick()" size="sm" class="filter-button" color="tertiary" variant="outlined">
+          <modus-wc-icon decorative="" name="filter" size="xs"></modus-wc-icon>
+          {{t('filterBtn')}}
+          <modus-wc-icon decorative="" name="modus-solid-icon-toggle-right-panel" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      </form>
+    </modus-wc-card>
+  </div>
+</div>

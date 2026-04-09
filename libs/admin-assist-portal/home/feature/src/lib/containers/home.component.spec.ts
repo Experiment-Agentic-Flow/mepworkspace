@@ -126,6 +126,11 @@ describe('HomeComponent', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'branch-search']); // AdminAssistPortalRoutes mocked
   });
 
+  it('should navigate on onViewIntegrationsClick', () => {
+    component.onViewIntegrationsClick();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'integrated-distributors']); // AdminAssistPortalRoutes mocked
+  });
+
   it('should open sourcing url on onGoToSourcingClick', () => {
     window.open = jest.fn();
     component.onGoToSourcingClick();

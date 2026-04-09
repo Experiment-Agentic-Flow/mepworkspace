@@ -83,6 +83,10 @@ export class HomeComponent implements OnInit {
     this.router.navigate(['/', AdminAssistPortalRoutes.BranchSearch]);
   }
 
+  onViewIntegrationsClick() {
+    this.router.navigate(['/', AdminAssistPortalRoutes.IntegratedDistributors]);
+  }
+
   onGoToSourcingClick() {
     window.open(this.stateService.sourcingReportsUrl, '_blank');
   }
