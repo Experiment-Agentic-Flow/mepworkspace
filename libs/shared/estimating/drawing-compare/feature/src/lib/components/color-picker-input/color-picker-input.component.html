@@ -1,0 +1,12 @@
+  <input
+    type="text"
+    class="colorPicker color-picker-box"
+    readonly
+    [disabled]="disabled"
+    [cpPosition]="cpPosition"
+    [cpPresetColors]="presetColors"
+    [colorPicker]="displayColor"
+    [value]="displayColor"
+    [style.background]="displayColor"
+    (colorPickerChange)="onColorPickerChange($event)"
+  />

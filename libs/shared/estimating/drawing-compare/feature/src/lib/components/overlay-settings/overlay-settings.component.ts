@@ -36,29 +36,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
     { transparency: this.overlayTransparencyDefault, color: this.overlayColorDefault, isDisabled: false }
   ];
 
-  presetColors = [
-    '#000',
-    '#434343',
-    '#666',
-    '#999',
-    '#b7b7b7',
-    '#ccc',
-    '#d9d9d9',
-    '#efefef',
-    '#f3f3f3',
-    '#fff',
-    '#980000',
-    '#f00',
-    '#f90',
-    '#ff0',
-    '#0f0',
-    '#0ff',
-    '#4a86e8',
-    '#00f',
-    '#90f',
-    '#f0f',
-  ];
-
+  
   unsubscribe$ = new Subject<void>();
 
   constructor(private overlaySettingsService: OverlaySettingsService) {}

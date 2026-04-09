@@ -105,19 +105,6 @@
   }
 }
 
-.color-picker-box {
-  width: 35px;
-  height: 35px;
-  border: 1px solid $col_neutral_gray_2;
-  color: transparent;
-  cursor: pointer;
-}
-
-:host ::ng-deep .color-picker .preset-area .preset-color {
-  margin: 0.5px !important;
-  border-radius: 0 !important;
-}
-
 .transparency {
   padding: 0;
 }
