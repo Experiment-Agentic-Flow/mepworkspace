@@ -1,16 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  NetPriceCellTemplateComponent,
-} from '@hcworkspace/takeoff/shared/ui';
+import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { SourceCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
@@ -21,14 +17,16 @@ import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
-import { TotalLaborHoursCellTemplateComponent, LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import {
+  TotalLaborHoursCellTemplateComponent,
+  LaborHoursCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
   let hcuiWbsApi: HcuiWbsApi;
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let drawingsApi: DrawingsApi;
-  let featureFlagsApi: FeatureFlagsApi;
   const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
   };
@@ -52,11 +50,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     drawingsApi = MockService(DrawingsApi, {
       allActiveDrawings: signal([]),
     });
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      isUkLicense: signal(false),
-    });
-
     const wbsColumnFactory = MockService(WbsColumnFactory, {
       createColumns: () => [],
     });
@@ -83,7 +76,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: WbsColumnFactory, useFactory: () => wbsColumnFactory },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     });
   });
@@ -730,32 +722,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const item = { id: '4', name: 'Drawing Undefined' };
       const displayExprFunc = definitions.drawing.lookup!.displayExpr as (data: any) => string;
       expect(displayExprFunc(item)).toBe('Drawing Undefined');
-    });
-  });
-
-  describe('source calculateCellValue', () => {
-    type SourceLineItem = Pick<EstimateLineItem, 'catalog' | 'isAssembly' | 'assemblyCategory'>;
-
-    function getCalculateCellValue(
-      definitions: TakeoffAuditTrailGridColumnDefinition
-    ): (lineItem: SourceLineItem) => string {
-      return definitions.source.calculateCellValue as (lineItem: SourceLineItem) => string;
-    }
-
-    it('should delegate to getSourceKey passing isUkLicense=false when UK license is not active', () => {
-      featureFlagsApi.isUkLicense = signal(false);
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
-
-      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.TopazComponent);
-    });
-
-    it('should delegate to getSourceKey passing isUkLicense=true when UK license is active', () => {
-      featureFlagsApi.isUkLicense = signal(true);
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
-
-      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.Luckins);
     });
   });
 });

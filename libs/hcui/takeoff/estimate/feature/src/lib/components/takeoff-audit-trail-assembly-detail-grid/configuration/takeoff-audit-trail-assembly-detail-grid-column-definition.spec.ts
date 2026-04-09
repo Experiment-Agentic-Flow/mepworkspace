@@ -3,11 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
 import { CalculationBaseType, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -18,10 +16,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [
-        TakeoffAuditTrailAssemblyDetailGridColumnDefinition,
-        { provide: FeatureFlagsApi, useFactory: () => ({ isUkLicense: signal(false) }) },
-      ],
+      providers: [TakeoffAuditTrailAssemblyDetailGridColumnDefinition],
     });
   });
 
@@ -228,34 +223,6 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
       });
 
       expect(result).toBeNull();
-    });
-  });
-
-  describe('source calculateCellValue', () => {
-    type SourceLineItem = { catalog: Catalog; isAssembly: boolean; assemblyCategory?: string };
-
-    function getCalculateCellValue(
-      definitions: TakeoffAuditTrailAssemblyDetailGridColumnDefinition
-    ): (lineItem: SourceLineItem) => string {
-      return definitions.source.calculateCellValue as (lineItem: SourceLineItem) => string;
-    }
-
-    it('should return the TopazComponent key for a NA license item', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.isUkLicense = signal(false);
-      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
-      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
-
-      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.TopazComponent);
-    });
-
-    it('should return the Luckins key for a UK license TopazComponent item', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.isUkLicense = signal(true);
-      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
-      const lineItem: SourceLineItem = { catalog: Catalog.TopazComponent, isAssembly: false };
-
-      expect(getCalculateCellValue(definitions)(lineItem)).toBe(Catalog.Luckins);
     });
   });
 });
