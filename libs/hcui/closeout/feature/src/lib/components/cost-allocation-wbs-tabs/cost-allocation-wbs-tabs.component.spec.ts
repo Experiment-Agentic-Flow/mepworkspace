@@ -630,7 +630,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('onRowUpdating', () => {
     const mockEvent = {
-      oldData: { tagId: 'tag-1', tagName: 'Floor 1', allocatedPercentage: 10, allocatedCost: 100 },
+      oldData: { tagId: 'node-1', tagName: 'First Floor', allocatedPercentage: 10, allocatedCost: 100 },
       newData: { allocatedPercentage: 20 },
     };
 
@@ -2079,6 +2079,89 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       const display = component.costTotalDisplay();
       expect(display).toBe('$150.00');
+    });
+  });
+
+  // 'deletedTagId' is intentionally absent from mockWbsNodes, so wbsApi.wbsNodesList() treats it as soft-deleted.
+  // 'node-1' is in mockWbsNodes with treeId '1' (area tab), so it is always treated as active.
+  describe('onRowUpdating — soft-deleted WBS', () => {
+    it('should update ALL costs when all selected costs have pre-existing allocation to deleted tag', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+      } as any;
+      const cost2: CostAllocation = {
+        id: 'cost-2',
+        cost: 1000,
+        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 20, allocatedCost: 200, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
+
+      component['onRowUpdating']({ oldData: { tagId: 'deletedTagId', allocatedPercentage: 25 }, newData: { allocatedPercentage: 50 } });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(2);
+      expect(updates.some((u: any) => u.costAllocationId === 'cost-1')).toBe(true);
+      expect(updates.some((u: any) => u.costAllocationId === 'cost-2')).toBe(true);
+    });
+
+    it('should update ONLY costs with pre-existing allocation when partial assignment to deleted tag', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+      } as any;
+      const cost2: CostAllocation = {
+        id: 'cost-2',
+        cost: 1000,
+        wbsCostAllocations: [{ tagId: 'node-1', allocatedPercentage: 50, allocatedCost: 500, tagName: 'Floor 1', categoryId: '1', containsTakeoffs: false }],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
+
+      component['onRowUpdating']({ oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 }, newData: { allocatedPercentage: 50 } });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(1);
+      expect(updates[0].costAllocationId).toBe('cost-1');
+    });
+
+    it('should NOT apply partial filter for active (non-deleted) tags', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [{ tagId: 'node-1', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Floor 1', categoryId: '1', containsTakeoffs: false }],
+      } as any;
+      const cost2: CostAllocation = {
+        id: 'cost-2',
+        cost: 1000,
+        wbsCostAllocations: [],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1, cost2]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1, cost2]);
+
+      component['onRowUpdating']({ oldData: { tagId: 'node-1', allocatedPercentage: 30 }, newData: { allocatedPercentage: 50 } });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(2);
+    });
+
+    it('should update single-select cost with deleted WBS tag', () => {
+      const cost1: CostAllocation = {
+        id: 'cost-1',
+        cost: 1000,
+        wbsCostAllocations: [{ tagId: 'deletedTagId', allocatedPercentage: 30, allocatedCost: 300, tagName: 'Deleted', categoryId: '1', containsTakeoffs: false }],
+      } as any;
+      fixture.componentRef.setInput('selectedCostAllocations', [cost1]);
+      mockCloseoutFacade.costAllocations.mockReturnValue([cost1]);
+
+      component['onRowUpdating']({ oldData: { tagId: 'deletedTagId', allocatedPercentage: 30 }, newData: { allocatedPercentage: 50 } });
+
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      expect(updates.length).toBe(1);
+      expect(updates[0].costAllocationId).toBe('cost-1');
     });
   });
 });
