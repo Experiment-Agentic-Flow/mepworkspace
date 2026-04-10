@@ -267,4 +267,8 @@
   font-size: $font-size-12;
   font-weight: $font-weight-bold;
   color: $col_trimble_brand_neutral_gray;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
