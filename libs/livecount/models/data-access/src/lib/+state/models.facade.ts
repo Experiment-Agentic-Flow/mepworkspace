@@ -6,6 +6,7 @@ import { ModelsQuery } from './models.selectors';
 import {
   AddModelDetails,
   Update3DModelRequest,
+  UpdateModelActiveVersionRequest,
 } from '@hcworkspace/livecount/models/model';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -45,6 +46,10 @@ export class ModelsFacade {
 
   updateModels(update3DModelsRequest: Update3DModelRequest[]) {
     this.store.dispatch(ModelsActions.updateModels({ update3DModelsRequest: update3DModelsRequest }));
+  }
+
+  updateModelActiveVersion(request: UpdateModelActiveVersionRequest) {
+    this.store.dispatch(ModelsActions.updateModelActiveVersion({ request }));
   }
 
   selectedModel(connectFileId: string) {

@@ -4,7 +4,7 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest, UpdateModelActiveVersionRequest } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -184,14 +184,27 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    let updateModelRequest: Update3DModelRequest[] = [
-      {
-        id: event.key,
-        fieldName: updatePropertyName,
-        updatedValue: event.newData[updatePropertyName],
-      },
-    ];
-    this.modelsFacade.updateModels(updateModelRequest);
+    const modelId = event.key;
+    const updatedValue = event.newData[updatePropertyName];
+
+    // Check if updating activeVersion - use dedicated method
+    if (updatePropertyName === 'activeVersion') {
+      const request: UpdateModelActiveVersionRequest = {
+        modelId,
+        versionId: updatedValue,
+      };
+      this.modelsFacade.updateModelActiveVersion(request);
+    } else {
+      // For all other fields, use bulk update method
+      const updateModelRequest: Update3DModelRequest[] = [
+        {
+          id: modelId,
+          fieldName: updatePropertyName,
+          updatedValue: updatedValue,
+        },
+      ];
+      this.modelsFacade.updateModels(updateModelRequest);
+    }
   };
 
   //Emits when the header checkbox's value is changed.

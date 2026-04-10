@@ -10,6 +10,7 @@ import {
   PropertyType,
   ReferenceObjectPsetProperties,
   Update3DModelRequest,
+  UpdateModelActiveVersionRequest,
   Update3DModelRequestCollection,
 } from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -65,12 +66,24 @@ export class ModelsService {
       transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
     };
 
-    return this.httpClient.post<Model3D>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
-      request
+    return this.httpClient.post<Model3D>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, request);
+  }
+
+  /**
+   * Updates the active version for a single model.
+   * Used when switching model versions in the UI.
+   */
+  updateModelActiveVersion(request: UpdateModelActiveVersionRequest): Observable<boolean> {
+    return this.httpClient.patch<boolean>(
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel/${request.modelId}/ActiveVersion`,
+      { versionId: request.versionId }
     );
   }
 
+  /**
+   * Bulk update for multiple model fields (typically activeProperties).
+   * Used by manage properties dialog when activating/deactivating columns.
+   */
   updateModels(updateModelsRequest: Update3DModelRequest[]): Observable<boolean> {
     const updateModelsRequestCollection: Update3DModelRequestCollection = {
       updates: updateModelsRequest,
@@ -93,7 +106,6 @@ export class ModelsService {
       )
       .toPromise();
   }
-
 }
 
 export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): PropertyInfo[] {
