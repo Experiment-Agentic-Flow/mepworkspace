@@ -1,5 +1,6 @@
 import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 export default jestConfigBuilder('fabui/shared/common/ui', {
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@preact)'],
   coverageThreshold: {
     global: {
       statements: 85,
