@@ -70,6 +70,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlags } from '@hcworkspace/shared/estimating/drawings/flags';
 
 @Injectable({
   providedIn: 'root',
@@ -102,6 +103,10 @@ export class DrawingsFacade {
   private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
   private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus(
     'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut'
+  );
+
+  private readonly runClassifyDrawing: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_DrawingClassification
   );
 
   readonly runTitleBlockExtraction = computed(() => {
@@ -225,6 +230,7 @@ export class DrawingsFacade {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
         runTitleBlockExtraction: autoRenameDrawings,
+        runClassifyDrawing: this.runClassifyDrawing(),
       });
     });
   }
