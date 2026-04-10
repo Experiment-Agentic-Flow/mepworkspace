@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LayoutMenuFacade } from '../+state/layout-menu.facade';
-import { NavigationFacade } from '../../../../../libs/shared/application/navigation/data-access/src';
-import { MepAuthenticateFacade } from '../../../../../libs/shared/platform/mep-authenticate/data-access/src';
 import { environment } from '../../environments/environment';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { FabuiLayoutComponent } from './fabui-layout.component';
