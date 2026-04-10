@@ -3689,9 +3689,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
-    const estItem = row.dataItem as EstimateItem;
 
-    if (row && columnInfo && estItem) {
+    if (ViewRow.isDataItemRow(row) && columnInfo && row.dataItem instanceof EstimateItem) {
+      const estItem = row.dataItem as EstimateItem;
       const isCostCodeField = EstimateItem.isCostItemFieldName(
         columnInfo.fieldName,
         FieldPath.nameof<CostItem>("code")

@@ -301,7 +301,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
   public checkAndPasteValueToCell(laborRateTable: LabEqRateTable, entryOrString: SpreadsheetClipboardCell | string): boolean {
     const selection = this.viewState.getSelection();
     const row = this.viewState.getRowAtIndex(selection.ranges[0].row1);
-    const entity = row ? row.dataItem as LabEqRateTableMemberRow : undefined;
+    const entity = ViewRow.isDataItemRow(row) ? row.dataItem as LabEqRateTableMemberRow : undefined;
     const columnInfo = this.viewState.columns[selection.ranges[0].column1];
     let entry: SpreadsheetClipboardCell;
 
