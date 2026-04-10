@@ -627,6 +627,7 @@
       ],
       "@hcworkspace/shared/estimating/drawing-views/model": ["libs/shared/estimating/drawing-views/model/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/api": ["libs/shared/estimating/drawings/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawings/flags": ["libs/shared/estimating/drawings/drawings-flags.ts"],
       "@hcworkspace/shared/estimating/drawings/data-access": [
         "libs/shared/estimating/drawings/data-access/src/index.ts"
       ],

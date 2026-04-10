@@ -69,6 +69,7 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlags } from '@hcworkspace/shared/estimating/drawings/flags';
 
 describe('DrawingsFacade', () => {
   let actions$: Subject<any>;
@@ -478,6 +479,7 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
         runTitleBlockExtraction: true,
+        runClassifyDrawing: false,
       });
     });
 
@@ -506,6 +508,7 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
         runTitleBlockExtraction: true,
+        runClassifyDrawing: false,
       });
     });
 
@@ -534,7 +537,65 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
         runTitleBlockExtraction: true,
+        runClassifyDrawing: false,
       });
+    });
+
+    it('should pass runClassifyDrawing: true when TruEst_LC_2DCanvas_DrawingClassification feature flag is enabled', async () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag: string) => {
+          if (flag === FeatureFlags.TruEst_LC_2DCanvas_DrawingClassification) {
+            return signal(true);
+          }
+          return signal(false);
+        }),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      estimatesApi.selectedEstimate$ = of({
+        id: '1111',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], 'estimate-id', true);
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
+        'file-name',
+        expect.objectContaining({ runClassifyDrawing: true })
+      );
+    });
+
+    it('should pass runClassifyDrawing: false when TruEst_LC_2DCanvas_DrawingClassification feature flag is disabled', async () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      estimatesApi.selectedEstimate$ = of({
+        id: '1111',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], 'estimate-id', true);
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
+        'file-name',
+        expect.objectContaining({ runClassifyDrawing: false })
+      );
     });
   });
 
