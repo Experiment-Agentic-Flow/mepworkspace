@@ -480,6 +480,9 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     changeMethod: ChangeMethod,
     isSettingsChanged?: boolean,
   ): boolean {
+    if (!(entity instanceof LabEqRateTableMemberRow))
+      return false;
+
     let trackableChangeUpdate: TrackableChangeUpdate;
     let saveChanges = true;
 

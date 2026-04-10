@@ -153,7 +153,6 @@ describe('EstimateItemCommandExecuter', () => {
     itemService = TestBed.inject(CostLibraryItemService);
     ctSvc = TestBed.inject(CosttypeService);
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
-    stateServiceStub = TestBed.inject(StateService);
 
     TestBed.runInInjectionContext(() => {
       subject = new EstimateItemCommandExecuter(
