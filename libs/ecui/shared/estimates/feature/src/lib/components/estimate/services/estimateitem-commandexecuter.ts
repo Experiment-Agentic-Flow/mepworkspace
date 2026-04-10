@@ -54,9 +54,7 @@ import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { map, take } from 'rxjs/operators';
-import { isArray } from 'jquery';
 import { Observable } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -593,9 +591,10 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     getUserSettingsRepriceFields(): Observable<string[]> {
       return this.userAppSettingManager
       .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("reprice"), FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"))
-      .pipe(take(1), map((fields: string[]) => Array.isArray(fields) ? [...fields] : []));
+      .pipe(take(1), map((fields: string[]) => {
+        return Array.isArray(fields) ? [...fields] : [];
+      }));
     }
-
 
   //callbacks from choose box
   private isChoosable(item: object, fieldName: string): { isChoosableColumn: boolean; canOpenChooser: boolean; isReadOnly: boolean } {
