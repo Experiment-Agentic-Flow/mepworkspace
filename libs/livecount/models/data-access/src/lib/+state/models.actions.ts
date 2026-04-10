@@ -2,6 +2,7 @@ import {
   AddModelDetails,
   Model3D,
   Update3DModelRequest,
+  UpdateModelActiveVersionRequest,
 } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -15,6 +16,9 @@ export enum ModelsActionTypes {
   updateModels = '[Models] Update Models',
   updateModelsSuccess = '[Models] Update Models Success',
   updateModelsError = '[Models] Update Models Error',
+  updateModelActiveVersion = '[Models] Update Model Active Version',
+  updateModelActiveVersionSuccess = '[Models] Update Model Active Version Success',
+  updateModelActiveVersionError = '[Models] Update Model Active Version Error',
   selectedModel = '[Models] Selected Model',
   resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
   handleModelConversionFailure = '[Models] Handle Model Conversion Failure',
@@ -51,6 +55,18 @@ export const updateJobModelFileDownloadUrl = createAction(
   props<{ jobModelId: string; downloadUrl: string }>()
 );
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
+export const updateModelActiveVersion = createAction(
+  ModelsActionTypes.updateModelActiveVersion,
+  props<{ request: UpdateModelActiveVersionRequest }>()
+);
+export const updateModelActiveVersionSuccess = createAction(
+  ModelsActionTypes.updateModelActiveVersionSuccess,
+  props<{ request: UpdateModelActiveVersionRequest }>()
+);
+export const updateModelActiveVersionError = createAction(
+  ModelsActionTypes.updateModelActiveVersionError,
+  props<{ error: any }>()
+);
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);
 export const deleteModels = createAction(ModelsActionTypes.deleteModels, props<{ modelIds: string[] }>());
