@@ -5,7 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { BulkEditFacade, BulkEditGridOptions, ViewCablePatch, BulkEditApplyService, DisplayableViewCable, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access'
-import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewCable, ReducedNeutral, NeutralSizeConductorOptions, CableSizeOptions, euroClassification } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { firstValueFrom } from 'rxjs';
@@ -54,7 +54,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Columns that support multi-edit propagation to other selected rows.
    */
-  private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'connectionType', 'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue'] as const;
+  private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType', 'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -187,6 +187,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // Keep the display-only description for initial render
       connectionTypeDisplay: cable.connectionTypeDisplayName ?? '',
 
+      //Euro Classification
+      euroClassification: cable.euroClassification ?? null,
+      euroClassificationDisplay: `${cable.euroClassificationDisplayName?.euroClassDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.smokeProductionDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.flamingDropletsDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.acidityDisplayName ?? ''}`,
+
       length: cable.cableLength?.length ?? null,
       
       isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
@@ -282,6 +286,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           displayExpr: 'description',
         },
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
+      },
+      {
+        dataField: 'euroClassificationDisplay',
+        caption: 'Euro Classification',
+        allowEditing: false,
+        width: 200,
+        minWidth: 150,
+        calculateDisplayValue: (rowData: any) => rowData.euroClassificationDisplay ?? '',
       },
       {
         dataField: 'sizeValue',
