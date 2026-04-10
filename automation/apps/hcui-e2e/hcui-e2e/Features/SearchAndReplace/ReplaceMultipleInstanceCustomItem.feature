@@ -46,7 +46,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @quantum
 Scenario: Replace Multiple Instance Count based and Length based Custom item with another Count based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates two count based custom items

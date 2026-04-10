@@ -20,11 +20,13 @@ describe('ProjectEditorComponent', () => {
 	let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 	let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 	let updateProjectSuccess$: Subject<{ project: Project | null }>;
+	let deleteProjectSuccess$: Subject<{ id: string | null }>;
 
 	beforeEach(async () => {
 		paramMap$ = new BehaviorSubject(convertToParamMap({ projectId: 'proj-1' }));
 		queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
 		updateProjectSuccess$ = new Subject<{ project: Project | null }>();
+		deleteProjectSuccess$ = new Subject<{ id: string | null }>();
 		const picklist$ = new BehaviorSubject([]);
 
 		await TestBed.configureTestingModule({
@@ -63,6 +65,7 @@ describe('ProjectEditorComponent', () => {
 						error$: of(null),
 						selectedProject$: of({ id: 'proj-1' } as Project),
 						updateProjectSuccess$: updateProjectSuccess$.asObservable(),
+						deleteProjectSuccess$: deleteProjectSuccess$.asObservable(),
 					},
 				},
 			],
