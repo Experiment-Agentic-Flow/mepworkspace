@@ -11,12 +11,6 @@
   width: 100% !important;
 }
 
-// :host ::ng-deep {
-//   .dx-accordion-item-opened {
-//     overflow: visible !important;
-//   }
-// }
-
 // Container layout
 .specialized-takeoff-container {
   height: 100%;
@@ -29,7 +23,7 @@
   .right-panel {
     @include contentStack;
     padding: 8px 16px;
-    flex: 1
+    flex: 1;
   }
 }
 

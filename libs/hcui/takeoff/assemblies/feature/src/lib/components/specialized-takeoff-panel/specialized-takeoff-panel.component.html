@@ -2,7 +2,7 @@
   id="specializedTakeoffPanel"
   data-test="specializedTakeoffPanel"
   data-product-id="specializedTakeoffPanel"
-  [title]="`${feactureScope}.specializedTakeoffPanel.panelTitle` | transloco"
+  [title]="`${featureScope}.specializedTakeoffPanel.panelTitle` | transloco"
   [showCloseBtn]="false"
   [confirmCancelEnabled]="true"
   (committed)="onTakeoffCommitted()"
@@ -39,7 +39,7 @@
                           (click)="onAddBaseAssemblyClicked()"
                           [disabled]="!form.controls.takeoffMeasure?.valid"
                         >
-                          {{ `${feactureScope}.specializedTakeoffPanel.add` | transloco }}
+                          {{ `${featureScope}.specializedTakeoffPanel.add` | transloco }}
                         </button>
                       </div>
                     }
@@ -83,7 +83,7 @@
                 <!-- Pull content back up because the wbs dropdown component is too tall when expanded (due to size ng-select wrapper) -->
                 <div id="itemPreview" [style.margin-top.px]="selectedWbsAccordianIndex == 0 ? -25 : 0">
                   <label class="theme-input-label" data-test-label="includedItems">
-                    {{ `${feactureScope}.specializedTakeoffPanel.includedItems` | transloco }}
+                    {{ `${featureScope}.specializedTakeoffPanel.includedItems` | transloco }}
                   </label>
                   <mep-item-preview-grid></mep-item-preview-grid>
                 </div>
@@ -99,13 +99,13 @@
     <div class="footer-summary">
       <div class="footer-summary-item">
         <span class="footer-summary-label">
-          {{ `${feactureScope}.specializedTakeoffPanel.footerLabor` | transloco }}
+          {{ `${featureScope}.specializedTakeoffPanel.footerLabor` | transloco }}
         </span>
         <span class="footer-summary-value">{{ footerLaborValue() | number: '1.3-3' }}</span>
       </div>
       <div class="footer-summary-item">
         <span class="footer-summary-label">
-          {{ `${feactureScope}.specializedTakeoffPanel.footerMaterial` | transloco }}({{ currencySymbol() }})
+          {{ `${featureScope}.specializedTakeoffPanel.footerMaterial` | transloco }}({{ currencySymbol() }})
         </span>
         <span class="footer-summary-value">{{ footerMaterialValue() | number: '1.2-2' }}</span>
       </div>
