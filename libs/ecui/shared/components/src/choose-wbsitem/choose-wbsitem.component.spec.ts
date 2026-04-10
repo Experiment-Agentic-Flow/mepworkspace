@@ -27,14 +27,10 @@ describe("ChooseWbsItemComponent", () => {
   beforeEach(async() => {
     const userAppSettingManagerStub = <any>{
       getSettingByKeys(key) {
-        return of({});
+        return of({ search: { recentTexts: ["concrete"], matchCase: false, matchWholeWord: false }});
       },
 
       setSettingByKeys(value, key) {},
-
-      getSettings() {
-        return of({ chooseWbsItem: { search: { recentTexts: ["concrete"], matchCase: false, matchWholeWord: false }}});
-      },
     };
 
     await TestBed.configureTestingModule({
@@ -269,7 +265,7 @@ describe("ChooseWbsItemComponent", () => {
 
 
   it("should write AppData Settings", () => {
-    component.loadAppDataSettings({} as UserDataModelValue);
+    component.loadAppDataSettings({} as UserAppChooseWbsItem);
     component.writeAppDataSettings();
   });
 
