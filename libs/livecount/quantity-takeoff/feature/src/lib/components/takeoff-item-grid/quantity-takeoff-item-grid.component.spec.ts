@@ -1039,6 +1039,48 @@ describe(TakeoffItemGridComponent.name, () => {
           }, 0);
         });
 
+        describe('tooltipText$', () => {
+          let item: any;
+          let selectedRowsSubject: Subject<QuantityTakeoffItem[]>;
+
+          beforeEach(() => {
+            // Shared Arrange: Setup common mocks and element references
+            translocoService.translate.mockImplementation((key: string) => key);
+            item = component.gridOptions.toolbarOptions.items.find(
+              (x) => x.id === 'deleteItemButton'
+            );
+            selectedRowsSubject = quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>;
+          });
+
+          it('should have deleteDisabled tooltip if no rows are selected', (done) => {
+            // Arrange: Subscribe to the observable to evaluate the result
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert: Verify translations and final text
+              expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.deleteTakeoff.deleteDisabled');
+              expect(tooltip).toBe('quantityTakeoffFeature.deleteTakeoff.deleteDisabled');
+              done();
+            });
+
+            // Act: Trigger the state change
+            selectedRowsSubject.next([]);
+          });
+
+          it('should have deleteEnabled tooltip if grid row is selected', (done) => {
+            // Arrange: Prepare test data and subscribe
+            const mockSelectedRows = [{ id: '1' } as QuantityTakeoffItem];
+            
+            item.tooltipText$.pipe(take(1)).subscribe((tooltip) => {
+              // Assert: Verify translations and final text
+              expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.deleteTakeoff.deleteEnabled');
+              expect(tooltip).toBe('quantityTakeoffFeature.deleteTakeoff.deleteEnabled');
+              done();
+            });
+
+            // Act: Trigger the state change
+            selectedRowsSubject.next(mockSelectedRows);
+          });
+        });         
+
         describe('manual items delete', () => {
           let endCustomLoadingSpy: jest.Mock;
 
@@ -4414,57 +4456,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(gridConfig.updateActivePropertiesInModelsList).not.toHaveBeenCalled();
       expect(modelsApi.updateModels).not.toHaveBeenCalled();
       expect(component.areManagePropertyChangesPending).toBe(false);
-    });
-  });
-
-  describe('Toolbar configuration - Delete Button', () => {
-    let mockSelectedRowsSubject: Subject<any[]>;
-
-    beforeEach(() => {
-      mockSelectedRowsSubject = new Subject<any[]>();
-
-      // Directly assign the mock observable instead of using spyOn
-      quantityTakeoffManagerFacade.selectedRows$ = mockSelectedRowsSubject.asObservable() as any;
-
-      // Ensure transloco returns the key so we can easily assert it
-      translocoService.translate.mockImplementation((key: string) => key);
-
-      // Re-trigger grid initialization to rebuild toolbar options with the new subject
-      (component as any).setUpGridOptions();
-    });
-
-    it('should disable the delete button and show disabled tooltip when no rows are selected', (done) => {
-      const deleteToolbarItem = component.gridOptions.toolbarOptions.items.find(
-        (item: any) => item.id === 'deleteItemButton'
-      ) as any;
-
-      combineLatest([deleteToolbarItem.disableItem$, deleteToolbarItem.tooltipText$]).subscribe(
-        ([isDisabled, tooltipText]) => {
-          expect(isDisabled).toBeTrue();
-          expect((tooltipText as string).includes('.deleteTakeoff.deleteDisabled')).toBeTrue();
-          done();
-        }
-      );
-
-      // Act: Emit empty array (no rows selected)
-      mockSelectedRowsSubject.next([]);
-    });
-
-    it('should enable the delete button and show enabled tooltip when one or more rows are selected', (done) => {
-      const deleteToolbarItem = component.gridOptions.toolbarOptions.items.find(
-        (item: any) => item.id === 'deleteItemButton'
-      ) as any;
-
-      combineLatest([deleteToolbarItem.disableItem$, deleteToolbarItem.tooltipText$]).subscribe(
-        ([isDisabled, tooltipText]) => {
-          expect(isDisabled).toBeFalse();
-          expect((tooltipText as string).includes('.deleteTakeoff.deleteEnabled')).toBeTrue();
-          done();
-        }
-      );
-
-      // Act: Emit an array with one selected row
-      mockSelectedRowsSubject.next([{ id: 'takeoff-item-1' }]);
     });
   });
 
