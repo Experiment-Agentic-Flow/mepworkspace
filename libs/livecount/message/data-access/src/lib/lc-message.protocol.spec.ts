@@ -218,7 +218,7 @@ describe('LcMessageProtocolProvider', () => {
     listener({
       data: {
         api: livecountMessage_api_value,
-        message: JSON.stringify(receivedMessage),
+        message: receivedMessage,
       },
     } as MessageEvent);
 
@@ -311,7 +311,7 @@ describe('LcMessageProtocolProvider', () => {
     listener({
       data: {
         api: livecountMessage_api_value,
-        message: JSON.stringify(receivedMessage),
+        message: receivedMessage,
       },
     } as MessageEvent);
 

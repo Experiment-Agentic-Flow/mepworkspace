@@ -103,3 +103,31 @@ body {
 .mat-mdc-standard-chip .mat-mdc-chip-action-label {
   overflow: hidden;
 }
+
+// Scrollbar style
+.bulkedit-content::-webkit-scrollbar,
+.common-contentarea::-webkit-scrollbar {
+  width: 8px !important;
+  height: 6px !important;
+  display: block !important;
+}
+
+.bulkedit-content::-webkit-scrollbar-track,
+.common-contentarea::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 8px;
+  margin: 0 5px;
+}
+
+.bulkedit-content::-webkit-scrollbar-thumb,
+.common-contentarea::-webkit-scrollbar-thumb {
+  background-color: #B7B9C3 !important;
+  border-radius: 8px !important;
+  opacity: 0.6;
+  transition: background-color 0.2s ease;
+}
+
+.bulkedit-content::-webkit-scrollbar-thumb:hover,
+.common-contentarea::-webkit-scrollbar-thumb:hover {
+  cursor: pointer;
+}
