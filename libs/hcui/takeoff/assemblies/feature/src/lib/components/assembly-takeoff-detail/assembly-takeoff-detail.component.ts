@@ -49,6 +49,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
+  isClearButtonDisabled$ =  this.coreTakeoffFacade.takeoffContext$.pipe(map(takeoffContext => takeoffContext.isLinkedMeasureCommitted));
   private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
 
   constructor(
@@ -84,6 +85,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       .subscribe((takeoff) => {
         this.initialItemId = takeoff?.itemId;
       });
+
+      
   }
 
   private handleAllAbsoluteChange() {

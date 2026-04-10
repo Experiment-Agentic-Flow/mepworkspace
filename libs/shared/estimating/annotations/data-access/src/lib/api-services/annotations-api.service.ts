@@ -157,10 +157,6 @@ export class AnnotationsApiService implements AnnotationsApi {
     });
   }
 
-  discardAnnotationGroupsBeingSaved(): void {
-    this.annotationsFacade.discardAnnotationGroupsBeingSaved();
-  }
-
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {
     this.annotationsFacade.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport);
   }

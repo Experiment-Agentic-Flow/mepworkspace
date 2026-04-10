@@ -18,3 +18,8 @@ export const getTakeoffMeasureDetails = createSelector(getTakeoffMeasureState, (
   const { ...measureDetail } = state;
   return measureDetail as TakeoffMeasure;
 });
+
+export const getIsLinkedMeasureCommitted = createSelector(
+  getCoreTakeoffState,
+  (state: CoreTakeoffState) => state.context.isLinkedMeasureCommitted
+);

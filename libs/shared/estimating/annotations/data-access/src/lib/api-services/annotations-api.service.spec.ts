@@ -537,17 +537,6 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('discardAnnotationGroupsBeingSaved', () => {
-    it('should delegate to the facade', () => {
-      const annotationsApi = TestBed.inject(AnnotationsApiService);
-      const discardSpy = jest.spyOn(annotationsFacade, 'discardAnnotationGroupsBeingSaved');
-
-      annotationsApi.discardAnnotationGroupsBeingSaved();
-
-      expect(discardSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('linkAnnotationGroup', () => {
     it('should link the annotation group based on group id and takeoff id', () => {
       jest.spyOn(annotationsFacade, 'linkAnnotationGroup').mockImplementation();
