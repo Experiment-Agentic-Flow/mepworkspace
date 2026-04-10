@@ -131,9 +131,10 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = true;
         fixture.detectChanges();
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.measure-type-div'));
+        const measureTypeSelect = fixture.debugElement
+            .query(By.css(`[data-test-select='measureType']`));
 
-        expect(measureTypeDiv).not.toBeNull();
+        expect(measureTypeSelect).not.toBeNull();
       });
 
       it('should hide the Measure Type selector when isMeasureTypeVisible is false', () => {
@@ -143,9 +144,10 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = false;
         fixture.detectChanges();
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.measure-type-div'));
+        const measureTypeSelect = fixture.debugElement
+            .query(By.css(`[data-test-select='measureType']`));
 
-        expect(measureTypeDiv).toBeNull();
+        expect(measureTypeSelect).toBeNull();
       });
     });
 
@@ -434,10 +436,11 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = false;
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
         fixture.detectChanges();
+        
+        const countInput = fixture.debugElement
+          .query(By.css(`[data-test-input='count']`))
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.count-div'));
-
-        expect(measureTypeDiv).not.toBeNull();
+        expect(countInput).not.toBeNull();
       });
     });
 
@@ -757,9 +760,10 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
         fixture.detectChanges();
 
-        const measureTypeDiv = fixture.debugElement.query(By.css('.length-div'));
+        const lengthInput = fixture.debugElement
+          .query(By.css(`[data-test-input='length']`))
 
-        expect(measureTypeDiv).not.toBeNull();
+        expect(lengthInput).not.toBeNull();
       });
     });
 
