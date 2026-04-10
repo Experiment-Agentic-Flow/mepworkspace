@@ -22,7 +22,7 @@ Scenario: Unlink a length only Assembly Item
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Unlink a length and count Assembly Item 
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
@@ -33,7 +33,7 @@ Scenario: Unlink a length and count Assembly Item
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Unlink a length based Trade Service Item 
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length based Trade Service item in Graphical Takeoff

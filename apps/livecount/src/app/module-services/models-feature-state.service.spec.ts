@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -15,7 +13,6 @@ describe('ModelsFeatureStateService', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let projectsFacade: ProjectsFacade;
   let estimatesFacade: EstimatesFacade;
-  let modelsFacade: ModelsFacade;
 
   beforeEach(() => {
     customerFacade = MockService(CustomerFacade, {
@@ -39,11 +36,6 @@ describe('ModelsFeatureStateService', () => {
     });
     spyOnAllFunctions(estimatesFacade);
 
-    modelsFacade = MockService(ModelsFacade, {
-      model3DProperties$: EMPTY,
-    });
-    spyOnAllFunctions(modelsFacade);
-
     TestBed.configureTestingModule({
       providers: [
         ModelsFeatureStateService,
@@ -51,7 +43,6 @@ describe('ModelsFeatureStateService', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
-        { provide: ModelsFacade, useValue: modelsFacade },
       ],
     });
   });
@@ -83,16 +74,6 @@ describe('ModelsFeatureStateService', () => {
     const subject = TestBed.inject(ModelsFeatureStateService);
 
     subject.selectedProject$.subscribe((project) => expect(project).toEqual(<any>{ id: 'project-id' }));
-  });
-
-  it('model3DProperties should provide value from ModelsFacade', () => {
-    const propInfo: PropertyInfo[] = [
-      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue },
-    ];
-    modelsFacade.model3DProperties$ = of(propInfo);
-    const subject = TestBed.inject(ModelsFeatureStateService);
-
-    subject.model3DProperties$.subscribe((project) => expect(project).toEqual(propInfo));
   });
 
   it('filesAndFolders$ should provide value from ProjectsFacade', () => {

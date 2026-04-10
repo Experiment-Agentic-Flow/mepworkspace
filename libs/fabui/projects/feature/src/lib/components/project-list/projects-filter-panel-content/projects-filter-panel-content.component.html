@@ -1,0 +1,14 @@
+<div class="filter-panel-content" *transloco="let t; read: 'projects'">
+  <fabui-filter-panel
+    [config]="filterConfig()"
+    [activeChips]="allActiveChips()"
+    [searchTerm]="mainSearchTerm()"
+    (searchTermChange)="mainSearchTerm.set($event)"
+    (filterChanged)="onFilterChange($event)"
+    (selectAllChanged)="onSelectAll($event)"
+    (dateChanged)="onDateSectionChanged($event)"
+    (chipRemoved)="onChipRemovedCustom($event)"
+    (clearAll)="onClearAllCustom()"
+  >
+  </fabui-filter-panel>
+</div>

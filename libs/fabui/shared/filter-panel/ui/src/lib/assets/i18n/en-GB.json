@@ -1,0 +1,33 @@
+{
+  "activeFilters": "Active Filters",
+  "allSelected": "All selected",
+  "clear": "Clear",
+  "clearAll": "Clear All",
+  "collapsePanel": "Collapse panel",
+  "deselectAll": "Deselect All",
+  "dragToResize": "Drag to resize",
+  "dueDate": "Due Date",
+  "expandPanel": "Expand panel",
+  "from": "From",
+  "max": "Max",
+  "min": "Min",
+  "no": "No",
+  "noneSelected": "None selected",
+  "openInNewWindow": "Open in new window",
+  "resizePanel": "Resize panel",
+  "returnToPage": "Return to page",
+  "search": "Search",
+  "selectAll": "Select All",
+  "to": "To",
+  "uiWarnings": {
+    "fromDateAfterTo": "\"From\" date cannot be after \"To\" date",
+    "minValGreaterThanMaxVal": "Minimum value cannot be greater than maximum value",
+    "noFilterApplied": "No filter applied"
+  },
+  "lowerCase": {
+    "foundMatching": "found matching",
+    "of": "of",
+    "selected": "selected",
+    "to": "to"
+  }
+}

@@ -24,6 +24,7 @@
 	font-size: 1.1rem;
   width: auto;
   padding: 0 0.5rem;
+  display: none;
 }
 
 .wizard-step-form__grid {
@@ -53,7 +54,6 @@
         overflow: hidden;
       }
       & input[type="text"],
-      & input[type="date"],
       & select, & textarea {
         width: 100%;
       }

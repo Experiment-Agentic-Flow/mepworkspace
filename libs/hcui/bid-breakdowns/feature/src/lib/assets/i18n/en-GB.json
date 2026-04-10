@@ -73,6 +73,9 @@
     },
     "noSystem": "< No system >"
   },
+  "views": {
+    "allActiveProperties": "All active properties"
+  },
   "export": {
     "downloadTooltip": "Download bid breakdown",
     "failed": "Failed to download the bid breakdown",

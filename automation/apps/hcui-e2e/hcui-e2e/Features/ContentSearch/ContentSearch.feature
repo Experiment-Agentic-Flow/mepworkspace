@@ -112,7 +112,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Search and Takeoff a count based NECA Normal Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created a project and NECA Normal estimate without drawings
@@ -124,7 +124,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Search and Takeoff a count based NECA Difficult Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created a project and NECA Difficult estimate without drawings
@@ -136,7 +136,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Search and Takeoff a count based NECA Very Difficult Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created a project and NECA Very Difficult estimate without drawings
