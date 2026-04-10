@@ -15,7 +15,6 @@ export enum QuantityTakeoffManagerActionTypes {
   TakeoffEntryDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entry Success',
   TakeoffEntryDeleteFailure = '[Quantity Takeoff Manager] Delete Takeoff Entry Failure',
   SetCurrentGridState = '[Quantity Takeoff Manager] Set Current Grid State',
-  SetGridEdited = '[Quantity Takeoff Manager] Set Grid Edited',
   SetObjects3DIdentifiers = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
   ClearObjects3DIdentifiers = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
   ResetProperty = '[Quantity Takeoff] Property Reset',
@@ -85,10 +84,6 @@ export const takeoffEntryDeleteFailure = createAction(
 export const setCurrentGridState = createAction(
   QuantityTakeoffManagerActionTypes.SetCurrentGridState,
   props<{ gridState: any }>()
-);
-export const setGridEdited = createAction(
-  QuantityTakeoffManagerActionTypes.SetGridEdited,
-  props<{ edited: boolean }>()
 );
 
 export const setObjects3DIdentifiers = createAction(

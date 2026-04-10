@@ -1,0 +1,21 @@
+<div *transloco="let t; read: 'gridViewsFeature.manageView'">
+  @if (isPopupVisible$ | async) {
+    <dx-popup
+      [width]="420"
+      [height]="180"
+      [showTitle]="true"
+      title="{{ t('saveNewView') }}"
+      [dragEnabled]="false"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="false"
+      (onHiding)="onSaveViewCanceled()"
+      [visible]="isPopupVisible$ | async"
+      [wrapperAttr]="{ class: 'create-view-dialog' }"
+    >
+      <mep-create-view
+        [gridState]="gridState"
+        [inactiveColumnsInfo]="inactiveColumnsInfo"
+      ></mep-create-view>
+    </dx-popup>
+  }
+</div>

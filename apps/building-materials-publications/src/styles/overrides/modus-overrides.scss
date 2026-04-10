@@ -101,9 +101,10 @@ modus-wc-card .modus-wc-card {
 
 .modus-wc-text-input,
 .modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
-.modus-wc-date-input {
+.modus-wc-date-input,
+.modus-wc-select {
   border-color: $col_neutral_gray_6;
-  border-radius: 8px;
+  border-radius: 4px;
 
   input::placeholder {
     color: $col_neutral_gray_6;
@@ -112,6 +113,38 @@ modus-wc-card .modus-wc-card {
   &:focus-within {
     border-color: $col_blue_light;
     outline: none;
+  }
+}
+
+.modus-wc-text-input {
+  input {
+    font-size: $font-size-16;
+    font-weight: $font-weight-regular;
+    color: $col_neutral_gray_10;
+    line-height: 24px;
+    border-radius: 0;
+    min-width: 0;
+  }
+}
+
+modus-wc-input-label {
+  .modus-wc-input-label {
+    &.modus-wc-input-label-size-md {
+      font-size: $font-size-16;
+      font-weight: $font-weight-bold;
+    }
+  }
+}
+
+modus-wc-select {
+  .modus-wc-select {
+    font-size: $font-size-16;
+    font-weight: $font-weight-regular;
+    line-height: 24px;
+
+    &:disabled {
+      color: $col_neutral_gray_10;
+    }
   }
 }
 

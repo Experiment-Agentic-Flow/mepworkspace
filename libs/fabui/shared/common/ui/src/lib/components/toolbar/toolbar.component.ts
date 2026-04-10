@@ -1,0 +1,109 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, output, signal } from '@angular/core';
+
+export type ToolbarOrientation = 'horizontal' | 'vertical';
+export type ToolbarDock = 'viewport' | 'host';
+export type ToolbarPositionX = 'start' | 'center' | 'end';
+export type ToolbarPositionY = 'top' | 'center' | 'bottom';
+export type ToolbarButtonSize = 'sm' | 'md' | 'lg';
+export type ToolbarButtonColor = 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
+
+export type ToolbarToolId =
+  | 'filter'
+  | 'settings'
+  | 'zoom-in'
+  | 'zoom-out'
+  | 'pan'
+  | 'select'
+  | 'delete'
+  | 'refresh'
+  | 'close'
+  | 'detach'
+  | 'attach'
+  | 'bill-of-materials';
+
+interface ToolbarToolConfig {
+  readonly id: ToolbarToolId;
+  readonly icon: string;
+  readonly label: string;
+  readonly tooltip?: string;
+}
+
+const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
+  filter: { id: 'filter', icon: 'filter', label: 'Filter' },
+  settings: { id: 'settings', icon: 'tune', label: 'Settings' },
+  'zoom-in': { id: 'zoom-in', icon: 'zoom_in', label: 'Zoom In' },
+  'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
+  pan: { id: 'pan', icon: 'open_with', label: 'Pan' },
+  select: { id: 'select', icon: 'near_me', label: 'Select' },
+  delete: { id: 'delete', icon: 'delete', label: 'Delete' },
+  refresh: { id: 'refresh', icon: 'refresh', label: 'Refresh' },
+  close: { id: 'close', icon: 'close', label: 'Close' },
+  detach: { id: 'detach', icon: 'window_dock_undock', label: 'Detach' },
+  attach: { id: 'attach', icon: 'close_fullscreen', label: 'Attach' },
+  'bill-of-materials': { id: 'bill-of-materials', icon: 'clipboard_planning', label: 'Bill of Materials' },
+};
+
+@Component({
+  selector: 'fabui-toolbar',
+  standalone: true,
+  imports: [CommonModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  templateUrl: './toolbar.component.html',
+  styleUrls: ['./toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FabuiToolbarComponent {
+  readonly orientation = input<ToolbarOrientation>('horizontal');
+  readonly fullWidth = input<boolean>(false);
+  readonly fullHeight = input<boolean>(false);
+  readonly dock = input<ToolbarDock>('host');
+  readonly positionX = input<ToolbarPositionX>('start');
+  readonly positionY = input<ToolbarPositionY>('top');
+  readonly tools = input<readonly ToolbarToolId[]>([]);
+  readonly buttonSize = input<ToolbarButtonSize>('sm');
+  readonly buttonColor = input<ToolbarButtonColor>('tertiary');
+  readonly buttonHasBackground = input<boolean>(false);
+  readonly showActiveState = input<boolean>(false);
+  readonly activeTool = input<ToolbarToolId | null | undefined>(undefined);
+
+  readonly toolSelected = output<{ id: ToolbarToolId }>();
+
+  readonly activeToolIdInternal = signal<ToolbarToolId | null>(null);
+  readonly activeToolId = computed(() => {
+    const controlledActiveId = this.activeTool();
+    return controlledActiveId !== undefined ? controlledActiveId : this.activeToolIdInternal();
+  });
+
+  readonly renderedTools = computed(() => {
+    const uniqueIds = Array.from(new Set(this.tools()));
+    return uniqueIds
+      .map((id) => TOOL_REGISTRY[id])
+      .filter((tool): tool is ToolbarToolConfig => Boolean(tool));
+  });
+
+  readonly hostClass = computed(() => {
+    const classes = [
+      'fabui-toolbar',
+      `fabui-toolbar--${this.orientation()}`,
+      `fabui-toolbar--dock-${this.dock()}`,
+      `fabui-toolbar--x-${this.positionX()}`,
+      `fabui-toolbar--y-${this.positionY()}`,
+    ];
+
+    if (this.fullWidth()) {
+      classes.push('fabui-toolbar--full-width');
+    }
+
+    if (this.fullHeight()) {
+      classes.push('fabui-toolbar--full-height');
+    }
+
+    return classes.join(' ');
+  });
+
+  onToolClick(id: ToolbarToolId): void {
+    this.activeToolIdInternal.set(id);
+    this.toolSelected.emit({ id });
+  }
+}

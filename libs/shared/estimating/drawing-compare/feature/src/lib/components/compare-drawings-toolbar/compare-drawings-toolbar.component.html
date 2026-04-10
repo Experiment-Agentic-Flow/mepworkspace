@@ -109,7 +109,7 @@
       </button>
     }
 
-    @if (!isInManualAlignMode && drawingCompareConfig().realignMode) {
+    @if (!isInManualAlignMode && drawingCompareConfig().realignMode && !newManualDrawingAlignmentEnabled()) {
       <button
         id="realignDrawingsButton"
         data-product-id="realignDrawingsButton"

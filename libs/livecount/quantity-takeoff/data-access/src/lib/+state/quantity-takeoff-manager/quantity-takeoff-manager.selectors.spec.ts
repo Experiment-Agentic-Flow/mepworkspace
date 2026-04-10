@@ -66,14 +66,6 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getIsGridEdited', () => {
-    it('should return is grid edited from state', () => {
-      const result = quantityTakeoffManagerQuery.getIsGridEdited(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.isGridEdited);
-    });
-  });
-
   describe('getObjects3DIdentifiers', () => {
     it('should return 3D objects identifiers from state', () => {
       const result = quantityTakeoffManagerQuery.getObjects3DIdentifiers(storeState);

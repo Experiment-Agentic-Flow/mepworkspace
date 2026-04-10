@@ -1756,6 +1756,22 @@ describe('DrawingsEffects', () => {
       });
     });
 
+    it('should show a success toast on success', async () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: Partial<DrawingOverlay> = <Partial<DrawingOverlay>>{
+        initialDrawingMatrix: {},
+        revisedDrawingMatrix: {},
+        id: 'abc123',
+      };
+      jest.spyOn(drawingService, 'patchDrawingOverlay').mockReturnValue(of(mockOverlay as DrawingOverlay));
+      actions$ = of(realignDrawingOverlay({ overlay: mockOverlay }));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      await firstValueFrom(subject.realignDrawingOverlay$);
+
+      expect(mepToastService.success).toHaveBeenCalledWith('drawingsDataAccess.effects.realignDrawingOverlaySuccess');
+    });
+
     it('should handle errors by returning a realignDrawingOverlayError action and notify the user', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
