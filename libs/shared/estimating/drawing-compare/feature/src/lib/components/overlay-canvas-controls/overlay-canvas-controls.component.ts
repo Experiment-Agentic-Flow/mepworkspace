@@ -15,15 +15,15 @@ export class OverlayCanvasControlsComponent implements OnChanges {
   @Input() overlayHeight: number = 0;
   @Input() overlayRotation: number = 0;
   @Input() activeDrawingName: string = '';
-  @Input() activeDrawingColor: string = '#A10000';
+  @Input() initialDrawingColor: string = '#A10000';
   @Input() overlayDrawingName: string = '';
-  @Input() overlayDrawingColor: string = '#012394';
+  @Input() revisedDrawingColor: string = '#012394';
 
   @Output() readonly widthChange = new EventEmitter<number>();
   @Output() readonly heightChange = new EventEmitter<number>();
   @Output() readonly rotationChange = new EventEmitter<number>();
-  @Output() readonly activeDrawingColorChange = new EventEmitter<string>();
-  @Output() readonly overlayDrawingColorChange = new EventEmitter<string>();
+  @Output() readonly initialDrawingColorChange = new EventEmitter<string>();
+  @Output() readonly revisedDrawingColorChange = new EventEmitter<string>();
 
   localWidth: number = 0;
   localHeight: number = 0;
@@ -48,14 +48,14 @@ export class OverlayCanvasControlsComponent implements OnChanges {
     this.isOverlayColorsExpanded = !this.isOverlayColorsExpanded;
   }
 
-  onActiveDrawingChange(color: string): void {
-    this.activeDrawingColor = color;
-    this.activeDrawingColorChange.emit(color);
+  onInitialDrawingColorChange(color: string): void {
+    this.initialDrawingColor = color;
+    this.initialDrawingColorChange.emit(color);
   }
 
-  onOverlayDrawingColorChange(color: string): void {
-    this.overlayDrawingColor = color;
-    this.overlayDrawingColorChange.emit(color);
+  onRevisedDrawingColorChange(color: string): void {
+    this.revisedDrawingColor = color;
+    this.revisedDrawingColorChange.emit(color);
   }
 
   onInputFocus(event: FocusEvent): void {

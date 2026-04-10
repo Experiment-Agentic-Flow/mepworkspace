@@ -14,18 +14,18 @@
     @if (isOverlayColorsExpanded) {
       <div class="overlay-colors-content">
         <div class="color-picker-item">
-          <span class="color-picker-label">{{ activeDrawingName }}</span>
+          <span class="color-picker-label" [title]="activeDrawingName">{{ activeDrawingName }}</span>
           <mep-color-picker-input
-            [color]="activeDrawingColor"
-            (colorChange)="onActiveDrawingChange($event)"
+            [color]="initialDrawingColor"
+            (colorChange)="onInitialDrawingColorChange($event)"
             [cpPosition]="'bottom-right'"
           ></mep-color-picker-input>
         </div>
         <div class="color-picker-item">
-          <span class="color-picker-label">{{ overlayDrawingName }}</span>
+          <span class="color-picker-label" [title]="overlayDrawingName">{{ overlayDrawingName }}</span>
           <mep-color-picker-input
-            [color]="overlayDrawingColor"
-            (colorChange)="onOverlayDrawingColorChange($event)"
+            [color]="revisedDrawingColor"
+            (colorChange)="onRevisedDrawingColorChange($event)"
             [cpPosition]="'bottom-right'"
           ></mep-color-picker-input>
         </div>
