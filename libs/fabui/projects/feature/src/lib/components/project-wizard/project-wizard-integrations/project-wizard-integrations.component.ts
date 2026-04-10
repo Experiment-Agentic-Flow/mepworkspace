@@ -24,7 +24,7 @@ type IntegrationsFormGroup = FormGroup<{
 	projectSightPortfolio: FormControl<string | null>;
 	trimbleConnectMode: FormControl<TrimbleConnectMode>;
 	autoSyncAccess: FormControl<boolean>;
-	trimbleConnectLinkedWorkspaceId: FormControl<string | null>;
+	trimbleConnectLinkedProjectId: FormControl<string | null>;
 	projectSightLinkedProjectId: FormControl<string | null>;
 }>;
 @Component({
@@ -59,8 +59,8 @@ export class ProjectWizardIntegrationsComponent {
 	readonly projectSightModes: ReadonlyArray<ProjectSightMode> = ['none', 'create', 'link'];
 	readonly trimbleConnectModes: ReadonlyArray<TrimbleConnectMode> = ['create', 'link'];
 	readonly trimbleConnectLinkCandidates: ReadonlyArray<IntegrationLinkCandidate> = [
-		{ id: 'tc-workspace-100', displayName: 'Main Fabrication Workspace' },
-		{ id: 'tc-workspace-208', displayName: 'Prefabrication West Workspace' },
+		{ id: 'tc-project-100', displayName: 'Main Fabrication Project' },
+		{ id: 'tc-project-208', displayName: 'Prefabrication West Project' },
 	];
 	readonly projectSightLinkCandidates: ReadonlyArray<IntegrationLinkCandidate> = [
 		{ id: 'ps-project-500', displayName: 'ProjectSight Retrofit Downtown' },
@@ -80,7 +80,7 @@ export class ProjectWizardIntegrationsComponent {
 		autoSyncAccess: this.formBuilder.control<boolean>(false, {
 			nonNullable: true,
 		}),
-		trimbleConnectLinkedWorkspaceId: this.formBuilder.control<string | null>(null),
+		trimbleConnectLinkedProjectId: this.formBuilder.control<string | null>(null),
 		projectSightLinkedProjectId: this.formBuilder.control<string | null>(null),
 	});
 
@@ -98,7 +98,7 @@ export class ProjectWizardIntegrationsComponent {
 					projectSightPortfolio: draft.projectSightPortfolio ?? null,
 					trimbleConnectMode: draft.trimbleConnectMode ?? 'create',
 					autoSyncAccess: draft.autoSyncAccess ?? false,
-					trimbleConnectLinkedWorkspaceId: draft.trimbleConnectLinkedWorkspaceId ?? null,
+					trimbleConnectLinkedProjectId: draft.trimbleConnectLinkedProjectId ?? null,
 					projectSightLinkedProjectId: draft.projectSightLinkedProjectId ?? null,
 				},
 				{ emitEvent: false }
@@ -154,11 +154,11 @@ export class ProjectWizardIntegrationsComponent {
 		this.form.controls.projectSightPortfolio.markAsTouched();
 	}
 
-	onTrimbleConnectLinkedWorkspaceChange(event: CustomEvent<InputEvent>): void {
-		const value = this.extractSelectValue(event, this.form.controls.trimbleConnectLinkedWorkspaceId.value);
-		this.form.controls.trimbleConnectLinkedWorkspaceId.setValue(value);
-		this.form.controls.trimbleConnectLinkedWorkspaceId.markAsDirty();
-		this.form.controls.trimbleConnectLinkedWorkspaceId.markAsTouched();
+	onTrimbleConnectLinkedProjectChange(event: CustomEvent<InputEvent>): void {
+		const value = this.extractSelectValue(event, this.form.controls.trimbleConnectLinkedProjectId.value);
+		this.form.controls.trimbleConnectLinkedProjectId.setValue(value);
+		this.form.controls.trimbleConnectLinkedProjectId.markAsDirty();
+		this.form.controls.trimbleConnectLinkedProjectId.markAsTouched();
 	}
 
 	onProjectSightLinkedProjectChange(event: CustomEvent<InputEvent>): void {
@@ -194,14 +194,14 @@ export class ProjectWizardIntegrationsComponent {
 	}
 
 	private syncTrimbleConnectLinkingState(mode: TrimbleConnectMode, emitEvent = true): void {
-		const linkedWorkspaceControl = this.form.controls.trimbleConnectLinkedWorkspaceId;
+		const linkedProjectControl = this.form.controls.trimbleConnectLinkedProjectId;
 		if (mode === 'link') {
-			linkedWorkspaceControl.setValidators([Validators.required]);
+			linkedProjectControl.setValidators([Validators.required]);
 		} else {
-			linkedWorkspaceControl.reset(null, { emitEvent });
-			linkedWorkspaceControl.setValidators(null);
+			linkedProjectControl.reset(null, { emitEvent });
+			linkedProjectControl.setValidators(null);
 		}
-		linkedWorkspaceControl.updateValueAndValidity({ emitEvent });
+		linkedProjectControl.updateValueAndValidity({ emitEvent });
 	}
 
 	private syncProjectSightLinkingState(mode: ProjectSightMode, emitEvent = true): void {
@@ -234,7 +234,7 @@ export class ProjectWizardIntegrationsComponent {
 			projectSightPortfolio: value.projectSightPortfolio ?? null,
 			trimbleConnectMode: value.trimbleConnectMode ?? 'create',
 			autoSyncAccess: !!value.autoSyncAccess,
-			trimbleConnectLinkedWorkspaceId: value.trimbleConnectLinkedWorkspaceId ?? null,
+			trimbleConnectLinkedProjectId: value.trimbleConnectLinkedProjectId ?? null,
 			projectSightLinkedProjectId: value.projectSightLinkedProjectId ?? null,
 		};
 	}
