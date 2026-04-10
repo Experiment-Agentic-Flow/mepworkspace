@@ -50,7 +50,7 @@ export class SpecializedTakeoffPanelComponent {
   private translocoService = inject(TranslocoService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffFacade.activeTakeoff().description || '');
 
-  feactureScope = featureScopeName;
+  featureScope = featureScopeName;
   visible = model<boolean>(true);
   currencySymbol = computed(() => {
     const currency = this.estimatesApi.currency();
