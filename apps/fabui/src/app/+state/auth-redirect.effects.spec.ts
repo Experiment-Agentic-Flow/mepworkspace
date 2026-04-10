@@ -3,12 +3,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
-import { FeatureFlagsActions } from '../../../../../libs/shared/feature-flags/data-access/src';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import {
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
-} from '../../../../../libs/shared/platform/mep-authenticate/data-access/src';
-import { LicenseActions } from '../../../../../libs/shared/platform/mep-license/data-access/src';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { AuthRedirectEffects } from './auth-redirect.effects';
 
 describe('AuthRedirectEffects', () => {
