@@ -1,4 +1,4 @@
-import { Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AddModelVersionDetails, Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -252,7 +252,7 @@ describe('Models Reducer', () => {
       const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(<any>state, action);
 
-      expect(result.modelsList[0].name).toBe('updated Name');
+      expect((result.modelsList[0] as any).name).toBe('updated Name');
     });
 
     it('should update multiple fields on a model with multiple update requests', () => {
@@ -283,9 +283,9 @@ describe('Models Reducer', () => {
       const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(<any>state, action);
 
-      expect(result.modelsList[0].name).toBe('updated Name');
+      expect((result.modelsList[0] as any).name).toBe('updated Name');
       expect(result.modelsList[0].status).toBe('published');
-      expect(result.modelsList[0].thumbnailPath).toBe('old-path.png');
+      expect((result.modelsList[0] as any).thumbnailPath).toBe('old-path.png');
     });
 
     it('should update multiple models when update requests contain different model IDs', () => {
@@ -312,9 +312,9 @@ describe('Models Reducer', () => {
       const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(<any>state, action);
 
-      expect(result.modelsList[0].name).toBe('updated model 1');
+      expect((result.modelsList[0] as any).name).toBe('updated model 1');
       expect(result.modelsList[0].status).toBe('draft');
-      expect(result.modelsList[1].name).toBe('model 2');
+      expect((result.modelsList[1] as any).name).toBe('model 2');
       expect(result.modelsList[1].status).toBe('published');
     });
     it('should clear Model3DTakeoffItemsAdded', () => {
@@ -356,14 +356,165 @@ describe('Models Reducer', () => {
       expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.modelConversionInProgress).toBeUndefined();
     });
+
+    it('should clear versioningModelId when download URL is updated for the versioning model', () => {
+      const state = {
+        ...initialState,
+        modelsList: [
+          { id: '123', activeVersion: { name: 'model 1', fileDownloadUrl: 'old-url' } },
+        ],
+        versioningModelId: '123',
+      };
+      const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '123', downloadUrl: 'new-url' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.versioningModelId).toBeUndefined();
+      expect(result.modelsList[0].activeVersion.fileDownloadUrl).toBe('new-url');
+      expect(result.modelsList[0].activeVersion.isModelConverted).toBe(true);
+    });
+
+    it('should preserve versioningModelId when download URL is for a different model', () => {
+      const state = {
+        ...initialState,
+        modelsList: [
+          { id: '123', activeVersion: { name: 'model 1', fileDownloadUrl: 'old-url' } },
+        ],
+        versioningModelId: '456',
+      };
+      const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '123', downloadUrl: 'new-url' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.versioningModelId).toBe('456');
+    });
+  });
+
+  describe('addModelVersion', () => {
+    const versionDetails: AddModelVersionDetails = {
+      modelId: 'existing-model-id',
+      connectFileId: 'new-connect-file-id',
+      versionId: 'new-version-id',
+      name: 'updated_model.rvt',
+      thumbnailPath: 'data:image/png;base64,abc123',
+    };
+
+    it('should set versioningModelId and reset takeoff items status', () => {
+      const state = {
+        ...initialState,
+        model3DTakeoffItemsAdded: true,
+        modelConversionInProgress: 50,
+      };
+      const action = ModelsActions.addModelVersion({ details: versionDetails });
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.versioningModelId).toBe('existing-model-id');
+      expect(result.model3DTakeoffItemsAdded).toBeUndefined();
+      expect(result.modelConversionInProgress).toBe(0);
+    });
+
+    it('should replace existing model on addModelVersionSuccess', () => {
+      const existingModel: Model3D = {
+        id: 'existing-model-id',
+        estimateId: 'est1',
+        status: '1',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectFileId: 'old-cf',
+          connectVersionId: 'old-cv',
+          name: 'old_model.rvt',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '2025-01-01',
+        },
+        versions: [],
+      };
+      const updatedModel: Model3D = {
+        ...existingModel,
+        activeVersion: {
+          connectFileId: 'new-cf',
+          connectVersionId: 'new-cv',
+          name: 'updated_model.rvt',
+          versionNumber: 2,
+          isModelConverted: false,
+          uploadedAt: '2025-06-01',
+        },
+        versions: [
+          {
+            connectFileId: 'old-cf',
+            connectVersionId: 'old-cv',
+            name: 'old_model.rvt',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2025-01-01',
+          },
+        ],
+      };
+      const state = {
+        ...initialState,
+        modelsList: [existingModel, { id: 'other-model' }],
+        modelConversionInProgress: 0,
+      };
+      const action = ModelsActions.addModelVersionSuccess({ model: updatedModel });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList.length).toBe(2);
+      expect(result.modelsList[0]).toEqual(updatedModel);
+      expect(result.modelsList[1].id).toBe('other-model');
+      expect(result.model3DTakeoffItemsAdded).toBeUndefined();
+    });
+
+    it('should set model3DTakeoffItemsAdded to true when version is already converted', () => {
+      const updatedModel: Model3D = {
+        id: 'existing-model-id',
+        estimateId: 'est1',
+        status: '1',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectFileId: 'new-cf',
+          connectVersionId: 'new-cv',
+          name: 'updated_model.rvt',
+          versionNumber: 2,
+          isModelConverted: true,
+          uploadedAt: '2025-06-01',
+        },
+        versions: [],
+      };
+      const state = {
+        ...initialState,
+        modelsList: [{ id: 'existing-model-id' }],
+      };
+      const action = ModelsActions.addModelVersionSuccess({ model: updatedModel });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.model3DTakeoffItemsAdded).toBe(true);
+      expect(result.modelConversionInProgress).toBe(100);
+    });
+
+    it('should reset versioningModelId and set failure state on addModelVersionError', () => {
+      const state = {
+        ...initialState,
+        versioningModelId: 'existing-model-id',
+        model3DTakeoffItemsAdded: undefined,
+        modelConversionInProgress: 30,
+      };
+      const action = ModelsActions.addModelVersionError({ error: 'version error' });
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.versioningModelId).toBeUndefined();
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+      expect(result.modelConversionInProgress).toBeUndefined();
+    });
   });
 
   describe('handleModelConversionFailure', () => {
     it('should remove the failed model from modelsList and reset spinner states', () => {
       const state = {
         modelsList: [
-          { id: '123', name: 'failed-model' },
-          { id: '456', name: 'good-model' },
+          { id: '123', activeVersion: { name: 'failed-model' } },
+          { id: '456', activeVersion: { name: 'good-model' } },
         ],
         modelConversionInProgress: 50,
       };
@@ -383,8 +534,8 @@ describe('Models Reducer', () => {
     it('should only reset spinner states if model ID is not found', () => {
       const state = {
         modelsList: [
-          { id: '123', name: 'model 1' },
-          { id: '456', name: 'model 2' },
+          { id: '123', activeVersion: { name: 'model 1' } },
+          { id: '456', activeVersion: { name: 'model 2' } },
         ],
         isModelsOperationInProgress: true,
         model3DTakeoffItemsAdded: undefined,
@@ -400,6 +551,52 @@ describe('Models Reducer', () => {
       expect(result.isModelsOperationInProgress).toBe(false);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
       expect(result.modelConversionInProgress).toBeUndefined();
+    });
+
+    it('should keep the model in the list when versioningModelId matches the failed jobModelId', () => {
+      const state = {
+        ...initialState,
+        modelsList: [
+          { id: '123', activeVersion: { name: 'versioning-model' } },
+          { id: '456', activeVersion: { name: 'other-model' } },
+        ],
+        versioningModelId: '123',
+        modelConversionInProgress: 50,
+      };
+      const action = ModelsActions.handleModelConversionFailure({ jobModelId: '123' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      // Should NOT remove the model (version-add failure)
+      expect(result.modelsList.length).toBe(2);
+      expect(result.modelsList[0].id).toBe('123');
+
+      // Should clear versioningModelId and reset spinner states
+      expect(result.versioningModelId).toBeUndefined();
+      expect(result.isModelsOperationInProgress).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+      expect(result.modelConversionInProgress).toBeUndefined();
+    });
+
+    it('should remove the model when versioningModelId does not match the failed jobModelId', () => {
+      const state = {
+        ...initialState,
+        modelsList: [
+          { id: '123', activeVersion: { name: 'new-model-failure' } },
+          { id: '456', activeVersion: { name: 'other-model' } },
+        ],
+        versioningModelId: '456',
+        modelConversionInProgress: 50,
+      };
+      const action = ModelsActions.handleModelConversionFailure({ jobModelId: '123' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      // Should remove the non-versioning model
+      expect(result.modelsList.length).toBe(1);
+      expect(result.modelsList[0].id).toBe('456');
+
+      // Should keep versioningModelId since it's a different model
+      expect(result.versioningModelId).toBe('456');
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
     });
   });
 

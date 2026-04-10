@@ -18,6 +18,8 @@ export interface ModelsState {
   model3DTakeoffItemsAdded?: boolean;
   modelsOrchestratorState: ModelsOrchestratorState;
   modelConversionInProgress?: number;
+  /** Tracks the model ID being versioned for failure-handling differentiation. */
+  versioningModelId?: string;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -27,6 +29,7 @@ export const initialState: ModelsState = {
   isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
   modelConversionInProgress: undefined,
+  versioningModelId: undefined,
   modelsOrchestratorState: modelsOrchestratorInitialState,
 };
 
@@ -125,14 +128,43 @@ export const partialModelsReducer = createReducer<ModelsState>(
     model3DTakeoffItemsAdded: true,
     isModelsOperationInProgress: false,
     modelConversionInProgress: undefined,
+    versioningModelId: state.versioningModelId === action.jobModelId ? undefined : state.versioningModelId,
   })),
-  on(ModelsActions.handleModelConversionFailure, (state, action) => ({
+  on(ModelsActions.addModelVersion, (state, action) => ({
     ...state,
-    isModelsOperationInProgress: false,
-    modelsList: state.modelsList.filter((model) => model.id !== action.jobModelId),
+    model3DTakeoffItemsAdded: undefined,
+    modelConversionInProgress: 0,
+    versioningModelId: action.details.modelId,
+  })),
+  on(ModelsActions.addModelVersionSuccess, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.map((model) =>
+      model.id === action.model.id ? action.model : model
+    ),
+    model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
+    modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
+  })),
+  on(ModelsActions.addModelVersionError, (state) => ({
+    ...state,
     model3DTakeoffItemsAdded: false,
     modelConversionInProgress: undefined,
+    versioningModelId: undefined,
   })),
+  on(ModelsActions.handleModelConversionFailure, (state, action) => {
+    const isVersioning = state.versioningModelId === action.jobModelId;
+    return {
+      ...state,
+      isModelsOperationInProgress: false,
+      // For version-add failures, keep the model (backend reverts the failed version).
+      // For new model failures, remove it from the list.
+      modelsList: isVersioning
+        ? state.modelsList
+        : state.modelsList.filter((model) => model.id !== action.jobModelId),
+      model3DTakeoffItemsAdded: false,
+      modelConversionInProgress: undefined,
+      versioningModelId: isVersioning ? undefined : state.versioningModelId,
+    };
+  }),
   on(ModelsActions.updateModelConversionInProgress, (state, action) => ({
     ...state,
     modelConversionInProgress: action.percentage,
