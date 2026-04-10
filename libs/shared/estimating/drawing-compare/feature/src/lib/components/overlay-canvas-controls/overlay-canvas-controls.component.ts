@@ -14,10 +14,11 @@ export class OverlayCanvasControlsComponent implements OnChanges {
   @Input() overlayWidth: number = 0;
   @Input() overlayHeight: number = 0;
   @Input() overlayRotation: number = 0;
-  @Input() activeDrawingName: string = '';
+  @Input() initialDrawingName: string = '';
   @Input() initialDrawingColor: string = '#A10000';
-  @Input() overlayDrawingName: string = '';
+  @Input() revisedDrawingName: string = '';
   @Input() revisedDrawingColor: string = '#012394';
+  @Input() inManualAlignMode: boolean = false;
 
   @Output() readonly widthChange = new EventEmitter<number>();
   @Output() readonly heightChange = new EventEmitter<number>();
