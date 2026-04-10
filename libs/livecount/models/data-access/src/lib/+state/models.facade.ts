@@ -5,6 +5,7 @@ import * as ModelsOrchestratorActions from './models-orchestrator/models-orchest
 import { ModelsQuery } from './models.selectors';
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -35,12 +36,16 @@ export class ModelsFacade {
     this.store.dispatch(ModelsOrchestratorActions.createHubConnection());
   }
 
-  CancelAddModel() {
+  cancelAddModel() {
     this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection());
   }
 
   addModel(model: AddModelDetails) {
     this.store.dispatch(ModelsActions.addModel({ model }));
+  }
+
+  addModelVersion(details: AddModelVersionDetails) {
+    this.store.dispatch(ModelsActions.addModelVersion({ details }));
   }
 
   updateModels(update3DModelsRequest: Update3DModelRequest[]) {

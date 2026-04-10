@@ -1,5 +1,6 @@
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   Model3D,
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
@@ -25,6 +26,9 @@ export enum ModelsActionTypes {
   disconnectDeleteModelsSignalR = '[Models] Disconnect Delete Models SignalR',
   updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
   updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
+  addModelVersion = '[Models] Add Model Version',
+  addModelVersionSuccess = '[Models] Add Model Version Success',
+  addModelVersionError = '[Models] Add Model Version Error',
 }
 export const loadModels = createAction(
   ModelsActionTypes.LoadModels,
@@ -67,6 +71,18 @@ export const updateModelConversionInProgress = createAction(
   props<{ percentage: number }>()
 );
 
+export const addModelVersion = createAction(
+  ModelsActionTypes.addModelVersion,
+  props<{ details: AddModelVersionDetails }>()
+);
+export const addModelVersionSuccess = createAction(
+  ModelsActionTypes.addModelVersionSuccess,
+  props<{ model: Model3D }>()
+);
+export const addModelVersionError = createAction(
+  ModelsActionTypes.addModelVersionError,
+  props<{ error: any }>()
+);
 
 export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
 

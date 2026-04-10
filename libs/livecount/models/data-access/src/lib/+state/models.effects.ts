@@ -4,7 +4,7 @@ import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, delay, filter, map, switchMap } from 'rxjs/operators';
 import { concat, merge, of } from 'rxjs';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelVersionDetails, Model3D } from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -147,6 +147,32 @@ export class ModelsEffects {
           }),
           catchError((error) => {
             return of(ModelsActions.addModelError(error));
+          })
+        );
+      })
+    )
+  );
+
+  addModelVersion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.addModelVersion),
+      concatMap((_action) => {
+        return this.modelsService.addModelVersion(_action.details).pipe(
+          concatMap((response) => {
+            const successAction = ModelsActions.addModelVersionSuccess({ model: response });
+
+            // If model already converted, clear progress after showing 100%
+            if (response?.activeVersion?.isModelConverted === true) {
+              return concat(
+                of(successAction),
+                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+              );
+            }
+
+            return of(successAction);
+          }),
+          catchError((error) => {
+            return of(ModelsActions.addModelVersionError(error));
           })
         );
       })

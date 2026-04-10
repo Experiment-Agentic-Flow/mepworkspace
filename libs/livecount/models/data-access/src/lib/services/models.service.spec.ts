@@ -3,7 +3,7 @@ import { getPropertiesForAdditionalPSet, ModelsService } from './models.service'
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
-import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, AddModelDetails, AddModelVersionDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { MockService } from 'ng-mocks';
@@ -168,6 +168,36 @@ describe('ModelsService', () => {
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  describe('addModelVersion', () => {
+    it('should POST to Connect3DModel/{modelId}/version with correct body', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const details: AddModelVersionDetails = {
+        modelId: 'existing-model-id',
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+      };
+
+      subject.addModelVersion(details).subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/existing-model-id/version`
+      );
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toMatchObject({
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
+        name: 'updated_model.rvt',
+        thumbnailPath: 'data:image/png;base64,abc123',
+        notificationGroupId: '',
+        transactionId: '',
+      });
     });
   });
 

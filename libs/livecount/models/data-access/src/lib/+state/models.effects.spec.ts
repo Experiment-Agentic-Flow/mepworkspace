@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, AddModelVersionDetails, Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
@@ -376,6 +376,80 @@ describe(ModelsEffects.name, () => {
 
       // Assert
       expect(emits[0]).toEqual(expected);
+    });
+  });
+
+  describe('addModelVersion$', () => {
+    const versionDetails: AddModelVersionDetails = {
+      modelId: 'existing-model-id',
+      connectFileId: 'new-connect-file-id',
+      versionId: 'new-version-id',
+      name: 'updated_model.rvt',
+      thumbnailPath: 'data:image/png;base64,abc123',
+    };
+
+    it('should dispatch addModelVersionSuccess when service returns a response', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const addModelVersionResponse: Model3D = {
+        ...model,
+        activeVersion: {
+          ...model.activeVersion,
+          versionNumber: 2,
+          isModelConverted: false,
+        },
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+      const expected = ModelsActions.addModelVersionSuccess({ model: addModelVersionResponse });
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.addModelVersion$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(expected);
+      expect(emits.length).toBe(1);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch addModelVersionSuccess and updateModelConversionInProgress when model is already converted', (done) => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const addModelVersionResponse: Model3D = {
+        ...model,
+        activeVersion: {
+          ...model.activeVersion,
+          versionNumber: 2,
+          isModelConverted: true,
+        },
+      };
+      jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.addModelVersion$.subscribe((result) => {
+        emits.push(result);
+
+        if (emits.length === 2) {
+          expect(emits[0]).toEqual(ModelsActions.addModelVersionSuccess({ model: addModelVersionResponse }));
+          expect(emits[1]).toEqual(ModelsActions.updateModelConversionInProgress({ percentage: undefined }));
+          done();
+        }
+      });
+    });
+
+    it('should dispatch addModelVersionError when service throws an error', () => {
+      actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
+
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(throwError('version-error'));
+
+      const effects = TestBed.inject(ModelsEffects);
+
+      effects.addModelVersion$.subscribe((result) =>
+        expect(result.type).toEqual(ModelsActions.addModelVersionError.type)
+      );
     });
   });
 
