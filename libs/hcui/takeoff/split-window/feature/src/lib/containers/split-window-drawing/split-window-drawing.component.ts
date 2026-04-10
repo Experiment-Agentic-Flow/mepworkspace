@@ -268,12 +268,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
     this.splitWindowDrawingFacade.takeoffQuantityCleared$
       .pipe(
         takeUntilDestroyed(),
-        withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$, this.splitWindowDrawingFacade.isTwoStageCommit$)
+        withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$)
       )
-      .subscribe(([_, takeoff, isTwoStageCommit]) => {
-        if (isTwoStageCommit) {
-          this.annotationsApi.discardAnnotationGroupsBeingSaved();
-        }
+      .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
         this.takeoffAutomaticFittingService.clearSolutions();
       });

@@ -1491,18 +1491,7 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('discardAnnotationGroupsBeingSaved', () => {
-    it('should dispatch discardAnnotationGroupsBeingSaved action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.discardAnnotationGroupsBeingSaved();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.discardAnnotationGroupsBeingSaved());
-    });
-  });
-
+ 
   function expectObservableNotToEmit<T>(observable: Observable<T>) {
     observable.subscribe((result) => {
       throw `Expected observable not to emit, but it emitted ${JSON.stringify(result)}`;

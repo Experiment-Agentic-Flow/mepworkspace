@@ -158,7 +158,6 @@ describe('SplitWindowDrawingComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
-      discardAnnotationGroupsBeingSaved: jest.fn(),
       linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
@@ -799,69 +798,6 @@ describe('SplitWindowDrawingComponent', () => {
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       });
-
-      it('should call discardAnnotationGroupsBeingSaved when isTwoStageCommit is true', () => {
-        (splitWindowDrawingFacade.isTwoStageCommit$ as BehaviorSubject<boolean>).next(true);
-        initComponent();
-
-        const activeTakeOff = {
-          estimateLineItemId: '1',
-          measureType: ItemMeasureType.Count,
-          itemDescription: 'test',
-          isAssembly: true,
-          mode: TakeoffMode.Add,
-        };
-
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-          id: '1',
-          isDigitalDrawing: true,
-        } as Drawing);
-        (
-          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
-            estimateLineItemId: string;
-            measureType: ItemMeasureType;
-            itemDescription: string;
-            isAssembly: boolean;
-            mode: TakeoffMode;
-          }>
-        ).next(activeTakeOff);
-
-        (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
-
-        expect(annotationsApi.discardAnnotationGroupsBeingSaved).toHaveBeenCalled();
-      });
-
-      it('should NOT call discardAnnotationGroupsBeingSaved when isTwoStageCommit is false', () => {
-        (splitWindowDrawingFacade.isTwoStageCommit$ as BehaviorSubject<boolean>).next(false);
-        initComponent();
-
-        const activeTakeOff = {
-          estimateLineItemId: '1',
-          measureType: ItemMeasureType.Count,
-          itemDescription: 'test',
-          isAssembly: true,
-          mode: TakeoffMode.Add,
-        };
-
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-          id: '1',
-          isDigitalDrawing: true,
-        } as Drawing);
-        (
-          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
-            estimateLineItemId: string;
-            measureType: ItemMeasureType;
-            itemDescription: string;
-            isAssembly: boolean;
-            mode: TakeoffMode;
-          }>
-        ).next(activeTakeOff);
-
-        (splitWindowDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
-
-        expect(annotationsApi.discardAnnotationGroupsBeingSaved).not.toHaveBeenCalled();
-      });
-    });
 
     describe('handleCancelRunSuccess', () => {
       it('should cancel takeoff when cancel from context menu', () => {

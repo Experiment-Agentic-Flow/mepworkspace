@@ -72,7 +72,6 @@ export const discardPendingAnnotationGroupsByMultiPageId = createAction(
   (multiPageId: string) => ({ multiPageId })
 );
 
-export const discardAnnotationGroupsBeingSaved = createAction('[Annotations] Discard Annotation Groups Being Saved');
 
 export const annotationsError = createAction('[Annotations] Annotations Error');
 
@@ -373,7 +372,6 @@ const allAnnotationActions = union({
   commitPendingAnnotationGroupsError,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
-  discardAnnotationGroupsBeingSaved,
   splitSaveAnnotationGroups,
   splitSaveAnnotationGroupsSuccess,
   mergeSaveAnnotationGroups,
