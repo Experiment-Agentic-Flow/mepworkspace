@@ -246,8 +246,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   }
 
   writeAppDataSettings() {
-    const userDataModelValue = {} as UserDataModelValue; // this variable is here for convenience, to access the properties. 
-    userDataModelValue.chooseWbsItem = {
+    let userAppChooseWbsItem: UserAppChooseWbsItem = {
       search: {
         matchCase: this.searchState.matchCase,
         matchWholeWord: this.searchState.matchWholeWord,
@@ -257,7 +256,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
 
     // we are sending only the addItemsToEstimateBrowser part for updating.
     this.userAppSettingManager.setSettingByKeys(
-      userDataModelValue.chooseWbsItem,
+      userAppChooseWbsItem,
       FieldPath.nameof<UserDataModelValue>("chooseWbsItem")
     );
   }
