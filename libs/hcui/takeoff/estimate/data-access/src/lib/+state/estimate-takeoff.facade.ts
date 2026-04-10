@@ -21,10 +21,9 @@ export class EstimateTakeoffFacade {
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isWbsUpdatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsWbsUpdatedSuccessfully);
   isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
-  isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
+  isLineItemReplaced = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemReplaced);
   auditTrailExpandedRowDetails$ = this.store.select(estimateTakeoffQuery.getAuditTrailExpandedRowDetails);
   isAssemblyReplaced = this.store.selectSignal(estimateTakeoffQuery.getIsAssemblyReplaced);
-  isAssemblyReplaced$ = this.store.select(estimateTakeoffQuery.getIsAssemblyReplaced);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);

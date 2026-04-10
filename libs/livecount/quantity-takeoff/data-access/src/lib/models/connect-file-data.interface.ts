@@ -6,7 +6,7 @@ export interface ConnectFileItem {
   itemDescription?: string;
   itemType?: string;
   ifcClassName?: string;
-  referenceId?: string; // connectFileId
+  connectFileId?: string;
   jobModelId?: string; // modelId
   sourceFileId?: string; // consolidated source file ID for parent rows only.
   origin: string;

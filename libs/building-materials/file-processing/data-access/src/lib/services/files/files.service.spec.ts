@@ -1,11 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  FileJob,
-  FileMetadata,
-  FileUploadResponse,
-} from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, FileMetadata, FileUploadResponse } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 
 import { FilesService } from './files.service';

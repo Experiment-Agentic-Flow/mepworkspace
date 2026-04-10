@@ -10,7 +10,6 @@ import { canActivateDetachedBom } from './guards/detached-bom-auth.guard';
 import { canDeactivateDetachedBomStay } from './guards/detached-bom-stay.guard';
 import { canActivateDetachedLoginRedirect } from './guards/detached-login-redirect.guard';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
-import { canActivateAfterSessionValidation } from './guards/session-validation.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
@@ -51,7 +50,7 @@ export const appRoutes: Route[] = [
   {
     path: 'customers',
     component: MepCustomerComponent,
-    canActivate: [canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canActivateWithValidAuthentication],
     resolve: { CustomerResolverService },
     data: {
       breadcrumb: { skip: true },
@@ -125,7 +124,7 @@ export const appRoutes: Route[] = [
   {
     path: 'home',
     loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -140,7 +139,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () => ProjectListPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -155,7 +154,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:projectId',
     loadComponent: () => ProjectDetailsPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -170,7 +169,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/new/wizard',
     loadComponent: () => ProjectWizardPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -185,7 +184,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:projectId/editor',
     loadComponent: () => ProjectEditorPageComponent,
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -200,7 +199,7 @@ export const appRoutes: Route[] = [
   {
     path: '3Dviewer',
     loadComponent: () => Viewer3DComponent,
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -240,7 +239,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
         (m) => m.Viewer3dPageComponent
       ),
-    canActivate: [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

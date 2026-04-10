@@ -26,6 +26,7 @@ export class DataAccessFacade {
   public readonly materialTypePicklist$: Observable<KeyValue<string, string>[]>;
   public readonly countryPicklist$: Observable<KeyValue<string, string>[]>;
   public readonly contractTypePicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly priorityPicklist$: Observable<KeyValue<string, string>[]>;
 
   constructor(
     private store: Store,
@@ -43,6 +44,7 @@ export class DataAccessFacade {
     this.materialTypePicklist$ = this.store.pipe(select(fabQuery.getMaterialTypePicklist));
     this.countryPicklist$ = this.store.pipe(select(fabQuery.getCountryPicklist));
     this.contractTypePicklist$ = this.store.pipe(select(fabQuery.getContractTypePicklist));
+    this.priorityPicklist$ = this.store.pipe(select(fabQuery.getPriorityPicklist));
   }
 
   public getPicklists(listNames: string[]): void {

@@ -1,20 +1,25 @@
-import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectListStatsComponent } from './project-list-stats/project-list-stats.component';
 import { ProjectListControlsComponent } from './project-list-controls/project-list-controls.component';
 import { ProjectListComponent } from './project-list/project-list.component';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
+import { ProjectsFilterState } from './project-list-filter/project-list-filter.component';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { combineLatest, debounceTime, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
 import {
   KeywordSearchField,
+  Project,
+  SearchCriteria,
+  SearchProjectsRequest,
   SortFieldKey,
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
+import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 
 @Component({
   selector: 'fabui-project-list-page',
@@ -25,6 +30,7 @@ import {
     ProjectListStatsComponent,
     ProjectListControlsComponent,
     ProjectListComponent,
+    ProjectsToolbarPanelComponent,
   ],
   providers: [
     {
@@ -39,9 +45,11 @@ import {
 export class ProjectListPageComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = ['name', 'number'];
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly projectsService = inject(ProjectsService);
   private readonly syncingFromUrl = signal(false);
+  private readonly filterProjectsLoadId = signal(0);
 
   readonly viewMode = signal<'grid' | 'list' | 'table'>('grid');
   readonly searchTerm = signal('');
@@ -54,6 +62,42 @@ export class ProjectListPageComponent {
 
   readonly paginationLoaded = signal(0);
   readonly paginationTotal = signal(0);
+
+  readonly filterPanelProjects = signal<Project[]>([]);
+  readonly filterPanelLoading = signal(true);
+  readonly filterPanelError = signal<string | null>(null);
+  readonly currentFilterState = signal<ProjectsFilterState>({
+    searchTerm: '',
+    selectedStatus: 'all',
+    selectedPriority: 'all',
+    selectedProjectType: 'all',
+    selectedDueDate: 'all',
+    selectedAssignedShop: 'all',
+    selectedCompany: 'all',
+    selectedTags: [],
+    sortBy: 'number',
+  });
+
+  readonly activeFilterCount = computed(() => {
+    const state = this.currentFilterState();
+    let count = 0;
+    if (state.searchTerm && state.searchTerm.trim().length > 0) count++;
+    if (Array.isArray(state.selectedStatus)) {
+      if (state.selectedStatus.length > 0 && state.selectedStatus.length < 4) count++;
+    } else if (state.selectedStatus !== 'all') {
+      count++;
+    }
+    if (Array.isArray(state.selectedPriority)) {
+      if (state.selectedPriority.length > 0 && state.selectedPriority.length < 4) count++;
+    } else if (state.selectedPriority !== 'all') {
+      count++;
+    }
+    if (state.selectedProjectType !== 'all') count++;
+    if (state.selectedDueDate !== 'all') count++;
+    if (state.selectedAssignedShop !== 'all') count++;
+    if (state.selectedCompany !== 'all') count++;
+    return count;
+  });
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -120,6 +164,37 @@ export class ProjectListPageComponent {
       )
       .subscribe((tags) => this.debouncedSearchTags.set(tags));
 
+    combineLatest([
+      toObservable(this.debouncedSearchTerm),
+      toObservable(this.debouncedSearchTags),
+      toObservable(this.searchFields),
+    ])
+      .pipe(
+        map(([term, tags, fields]) => ({
+          term,
+          tags: this.normalizeSearchTags(tags),
+          fields,
+        })),
+        distinctUntilChanged(
+          (prev, next) =>
+            prev.term === next.term &&
+            prev.fields.length === next.fields.length &&
+            prev.fields.every((value, index) => value === next.fields[index]) &&
+            prev.tags.length === next.tags.length &&
+            prev.tags.every((value, index) => value === next.tags[index])
+        ),
+        debounceTime(200),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(({ term, tags, fields }) => {
+        this.loadFilterPanelProjects(term, tags, fields);
+      });
+
+    const term = this.debouncedSearchTerm();
+    const tags = this.normalizeSearchTags(this.debouncedSearchTags());
+    const fields = this.searchFields();
+    this.loadFilterPanelProjects(term, tags, fields);
+
     effect(() => {
       if (this.syncingFromUrl()) {
         return;
@@ -161,6 +236,101 @@ export class ProjectListPageComponent {
     // Triggering the effect to re-sync with the URL and refresh the data
     this.syncingFromUrl.set(true);
     queueMicrotask(() => this.syncingFromUrl.set(false));
+  }
+
+  onFilterPanelChange(filterState: ProjectsFilterState): void {
+    this.currentFilterState.set(filterState);
+  }
+
+  onFilterPanelRetry(): void {
+    this.loadFilterPanelProjects(
+      this.debouncedSearchTerm(),
+      this.debouncedSearchTags(),
+      this.searchFields()
+    );
+  }
+
+  private async loadFilterPanelProjects(
+    searchTerm: string,
+    searchTags: string[],
+    searchFields: KeywordSearchField[]
+  ): Promise<void> {
+    const loadId = this.filterProjectsLoadId() + 1;
+    this.filterProjectsLoadId.set(loadId);
+    this.filterPanelLoading.set(true);
+    this.filterPanelError.set(null);
+
+    try {
+      const search = this.buildFilterPanelSearch(searchTerm, searchFields, searchTags);
+      const pageSize = 500;
+      let pageIndex = 0;
+      let totalItems = 0;
+      let allProjects: Project[] = [];
+
+      do {
+        const request: SearchProjectsRequest = {
+          search,
+          sort: [{ field: 'name', order: 'asc' }],
+          pagination: {
+            type: 'offset',
+            pageIndex,
+            pageSize,
+          },
+        };
+
+        const response = await firstValueFrom(
+          this.projectsService.searchProjects(request, 'projects.filter-panel')
+        );
+
+        if (loadId !== this.filterProjectsLoadId()) {
+          return;
+        }
+
+        const data = response.data ?? [];
+        allProjects = allProjects.concat(data);
+        totalItems = response.pagination?.totalItems ?? allProjects.length;
+        pageIndex += 1;
+      } while (allProjects.length < totalItems);
+
+      if (loadId === this.filterProjectsLoadId()) {
+        this.filterPanelProjects.set(allProjects);
+        this.filterPanelError.set(null);
+      }
+    } catch {
+      if (loadId === this.filterProjectsLoadId()) {
+        this.filterPanelProjects.set([]);
+        this.filterPanelError.set('Failed to load filter counts.');
+      }
+    } finally {
+      if (loadId === this.filterProjectsLoadId()) {
+        this.filterPanelLoading.set(false);
+      }
+    }
+  }
+
+  private buildFilterPanelSearch(
+    searchTerm: string,
+    searchFields: KeywordSearchField[],
+    searchTags: string[]
+  ): SearchCriteria | undefined {
+    const normalizedTerm = searchTerm.trim();
+    const normalizedFields = searchFields.length > 0 ? searchFields : this.defaultSearchFields;
+    void searchTags;
+    const filters = undefined;
+
+    if (!normalizedTerm && !filters) {
+      return undefined;
+    }
+
+    return {
+      keyword: normalizedTerm
+        ? {
+            value: normalizedTerm,
+            fields: normalizedFields,
+          }
+        : undefined,
+      filters,
+    };
   }
 
   private isViewMode(value: string | null): value is 'grid' | 'list' | 'table' {

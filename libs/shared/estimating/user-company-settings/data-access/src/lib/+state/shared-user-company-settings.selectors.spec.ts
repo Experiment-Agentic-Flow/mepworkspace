@@ -80,6 +80,10 @@ describe('UserCompanySettings Selectors', () => {
           performanceLevel: defaultData.performanceSettings.performanceLevel,
           useCaching: defaultData.performanceSettings.useCaching,
         },
+        overlaySettings: {
+          initialDrawingColor: defaultData.overlaySettings.initialDrawingColor,
+          revisedDrawingColor: defaultData.overlaySettings.revisedDrawingColor,
+        },
       });
     });
 
@@ -119,6 +123,10 @@ describe('UserCompanySettings Selectors', () => {
           performanceLevel: 'high',
           useCaching: true,
         },
+        overlaySettings: {
+          initialDrawingColor: defaultData.overlaySettings.initialDrawingColor,
+          revisedDrawingColor: defaultData.overlaySettings.revisedDrawingColor,
+        },
       });
     });
 
@@ -132,6 +140,46 @@ describe('UserCompanySettings Selectors', () => {
       expect(result.keyboardShortcuts.pan.key).toBe('p');
 
       expect(result.keyboardShortcuts.pan.triggerOption).toBe(defaultKeyboardShortcuts.pan.triggerOption);
+    });
+
+    describe('overlaySettings', () => {
+      it('should use default initialDrawingColor when overlaySettings is undefined', () => {
+        storeState[USER_SETTINGS_FEATURE_KEY].settings = {};
+
+        const result = sharedUserCompanySettingsQuery.getUserCompanySettings(storeState);
+
+        expect(result.overlaySettings.initialDrawingColor).toEqual(defaultData.overlaySettings.initialDrawingColor);
+      });
+
+      it('should use default revisedDrawingColor when overlaySettings is undefined', () => {
+        storeState[USER_SETTINGS_FEATURE_KEY].settings = {};
+
+        const result = sharedUserCompanySettingsQuery.getUserCompanySettings(storeState);
+
+        expect(result.overlaySettings.revisedDrawingColor).toEqual(defaultData.overlaySettings.revisedDrawingColor);
+      });
+
+      it('should use stored initialDrawingColor from settings when present', () => {
+        storeState[USER_SETTINGS_FEATURE_KEY].settings.overlaySettings = {
+          initialDrawingColor: '#CCCCCC',
+          revisedDrawingColor: '#DDDDDD',
+        };
+
+        const result = sharedUserCompanySettingsQuery.getUserCompanySettings(storeState);
+
+        expect(result.overlaySettings.initialDrawingColor).toEqual('#CCCCCC');
+      });
+
+      it('should use stored revisedDrawingColor from settings when present', () => {
+        storeState[USER_SETTINGS_FEATURE_KEY].settings.overlaySettings = {
+          initialDrawingColor: '#CCCCCC',
+          revisedDrawingColor: '#DDDDDD',
+        };
+
+        const result = sharedUserCompanySettingsQuery.getUserCompanySettings(storeState);
+
+        expect(result.overlaySettings.revisedDrawingColor).toEqual('#DDDDDD');
+      });
     });
   });
 
