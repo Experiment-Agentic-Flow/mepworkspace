@@ -34,7 +34,7 @@ export type BulkEditFilterOperation =
   | 'noneof';
 
 export interface BulkEditColumnOptions {
-  dataField: string;
+  dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
   dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
   width?: number | string;
@@ -59,10 +59,13 @@ export interface BulkEditColumnOptions {
     search?: { enabled?: boolean };
   };
   validationRules?: any[];
+  columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
+  cssClass?: string;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
+  alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
 }
 
 export interface BulkEditGridOptions {
@@ -177,6 +180,7 @@ export interface DisplayableViewCable extends ViewCable {
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
   isCableThermalInsulationAvailable?: boolean | null;
+  cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
 }
 
 export interface DisplayableCableType {
@@ -213,6 +217,11 @@ export interface DisplayableGroupedCablesSettings {
 
 export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string | null;
+}
+
+export interface DisplayableCableThermalSettings {
+  available?: boolean | null;
+  isInGround?: boolean | null;
 }
 
 /**

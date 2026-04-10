@@ -12,38 +12,16 @@
   <div class="side-panel-header" panel-header>
     <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
     <div class="header-actions">
-      @if (!detachedWindowOpen()) {
-        <modus-wc-button
-          color="primary"
-          shape="rectangle"
-          size="sm"
-          variant="borderless"
-          title="{{ 'viewer3D.detach' | transloco }}"
-          (buttonClick)="detach()"
-        >
-          <i class="modus-icons">window_dock_undock</i>
-        </modus-wc-button>
-      }
-      <modus-wc-button
-        color="primary"
-        shape="rectangle"
-        size="sm"
-        variant="borderless"
-        title="{{ 'viewer3D.refresh' | transloco }}"
-        (buttonClick)="refreshData()"
-      >
-        <i class="modus-icons">refresh</i>
-      </modus-wc-button>
-      <modus-wc-button
-        color="primary"
-        shape="rectangle"
-        size="sm"
-        variant="borderless"
-        title="{{ 'viewer3D.close' | transloco }}"
-        (buttonClick)="close()"
-      >
-        <i class="modus-icons">close</i>
-      </modus-wc-button>
+      <fabui-toolbar
+        [orientation]="'horizontal'"
+        [dock]="'host'"
+        [positionX]="'end'"
+        [positionY]="'center'"
+        [buttonSize]="'sm'"
+        [buttonColor]="'primary'"
+        [tools]="headerTools()"
+        (toolSelected)="onHeaderToolSelected($event)"
+      ></fabui-toolbar>
     </div>
   </div>
 
