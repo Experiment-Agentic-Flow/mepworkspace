@@ -81,8 +81,9 @@ describe('EstimateDataSource Coverage', () => {
         costItemBase.unitCost = 4;
         costItemBase.costTypeId = costType.id;
 
-        let costItem = EstimateDataSource.copyAttachCostItem(estimate, estimateItem, costItemBase, costType.code);
+        let costItem = EstimateDataSource.copyAttachCostItem(estimate, estimateItem, costItemBase, costType);
 
+        expect(costItem.costType).toBe(costType);
         expect(costItem.estimateItem).toBe(estimateItem);
         Object.keys(CostItem.defaultRecord()).forEach((key) => {
             if (costItemBase[key] != undefined && key !== "id") {
