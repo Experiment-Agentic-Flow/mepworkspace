@@ -169,6 +169,18 @@ export class TotalsPageEngine {
         return costitem ? costitem.unitCostAdjusted !== 0 : false;
     }
 
+    private itemHasCostTypeWithHours(estimateItem: EstimateItem, costTypeCode: string) {
+      if (estimateItem?.costItemsByCode) {
+        const costItem = estimateItem.costItemsByCode[costTypeCode];
+        
+        if (costItem?.costType) {
+          return costItem.quantityAdjusted && costItem.costType.hasHours;
+        }
+      }
+      
+      return false;
+    }    
+
     private calculate() {
       
         if (!this.running) {
@@ -254,7 +266,7 @@ export class TotalsPageEngine {
                     this.costTypeCodes.forEach(costtype => {
                         const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
                         this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
-                        if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
+                        if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostTypeWithHours(item, costtype)) {
                             const costitem = item.costItemsByCode ? item.costItemsByCode[costtype] : null;
                             const hours = costitem ? costitem.quantityAdjusted : 0;
                             //const unit = costitem ? costitem.unit : "";

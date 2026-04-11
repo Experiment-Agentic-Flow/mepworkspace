@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { CostItem } from '../../../data/CostItem';
 import { AdjustmentMethod } from '@hcworkspace/ecui/shared/cost-types/model';
+import { TotalsPageItem } from '../../../data/totalspageitem';
 
 /**
  * High level integration test for the estimate calculations, comparing the actual output of the calculations with expected values defined in JSON fixtures.
@@ -678,4 +679,139 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     validateEstimateCalculations(component, 'scenarios/estimate2-scenario18-estitem-unitcost-expected');
   }));  
+
+  it('estimate3-scenario20-totalspageitem-filter: activate markup with filter', fakeAsync(() => {
+    const estimateId = '82ddf3e1-4f82-4891-9f01-5b5bf5aebd9d';
+
+    loadEstimateFixture(estimateId, 'scenarios/estimate3', component);
+
+    tick(1000); // wait for the totals to complete to have a better "before" snapshot of the calculations
+
+    //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
+
+    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    component.totalsPageItemFieldChanged({id: items[1].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    
+    tick(1000); // wait for the totals to complete
+
+    //exportEstimateOutputToTestReportsFile('estimate3-scenario1-after', component);
+
+    validateEstimateCalculations(component, 'scenarios/estimate3-scenario20-totalspageitem-filter-expected');
+  }));  
+
+  it('estimate3-scenario21-totalspageitem-costtype: activate markup with cost type restriction', fakeAsync(() => {
+    const estimateId = '82ddf3e1-4f82-4891-9f01-5b5bf5aebd9d';
+
+    loadEstimateFixture(estimateId, 'scenarios/estimate3', component);
+
+    tick(1000); // wait for the totals to complete to have a better "before" snapshot of the calculations
+
+    //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
+
+    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    component.totalsPageItemFieldChanged({id: items[2].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    
+    tick(1000); // wait for the totals to complete
+
+    //exportEstimateOutputToTestReportsFile('estimate3-scenario1-after', component);
+
+    validateEstimateCalculations(component, 'scenarios/estimate3-scenario21-totalspageitem-costtype-expected');
+  }));  
+
+  it('estimate3-scenario22-totalspageitem-ref: activate markup that references another (activated) markup', fakeAsync(() => {
+    const estimateId = '82ddf3e1-4f82-4891-9f01-5b5bf5aebd9d';
+
+    loadEstimateFixture(estimateId, 'scenarios/estimate3', component);
+
+    tick(1000); // wait for the totals to complete to have a better "before" snapshot of the calculations
+
+    exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
+
+    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    component.totalsPageItemFieldChanged({id: items[2].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    component.totalsPageItemFieldChanged({id: items[3].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    
+    tick(1000); // wait for the totals to complete
+
+    //exportEstimateOutputToTestReportsFile('estimate3-scenario1-after', component);
+
+    validateEstimateCalculations(component, 'scenarios/estimate3-scenario22-totalspageitem-ref-expected');
+  }));  
+
+  it('estimate3-scenario23-totalspageitem-taxable: activate markup that applies to only taxable items', fakeAsync(() => {
+    const estimateId = '82ddf3e1-4f82-4891-9f01-5b5bf5aebd9d';
+
+    loadEstimateFixture(estimateId, 'scenarios/estimate3', component);
+
+    tick(1000); // wait for the totals to complete to have a better "before" snapshot of the calculations
+
+    //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
+
+    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    component.totalsPageItemFieldChanged({id: items[4].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    
+    tick(1000); // wait for the totals to complete
+
+    //exportEstimateOutputToTestReportsFile('estimate3-scenario1-after', component);
+
+    validateEstimateCalculations(component, 'scenarios/estimate3-scenario23-totalspageitem-taxable-expected');
+  }));
+
+  it('estimate3-scenario24-totalspageitem-perhour: activate per-hour markup', fakeAsync(() => {
+    const estimateId = '82ddf3e1-4f82-4891-9f01-5b5bf5aebd9d';
+
+    loadEstimateFixture(estimateId, 'scenarios/estimate3', component);
+
+    tick(1000); // wait for the totals to complete to have a better "before" snapshot of the calculations
+
+    exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
+
+    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    component.totalsPageItemFieldChanged({id: items[5].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    
+    tick(1000); // wait for the totals to complete
+
+    exportEstimateOutputToTestReportsFile('estimate3-scenario1-after', component);
+
+    validateEstimateCalculations(component, 'scenarios/estimate3-scenario24-totalspageitem-perhour-expected');
+  }));
+
+  it('estimate3-scenario25-totalspageitem-lumpsum: activate lump sum markup', fakeAsync(() => {
+    const estimateId = '82ddf3e1-4f82-4891-9f01-5b5bf5aebd9d';
+
+    loadEstimateFixture(estimateId, 'scenarios/estimate3', component);
+
+    tick(1000); // wait for the totals to complete to have a better "before" snapshot of the calculations
+
+    exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
+
+    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    component.totalsPageItemFieldChanged({id: items[6].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    
+    tick(1000); // wait for the totals to complete
+
+    exportEstimateOutputToTestReportsFile('estimate3-scenario1-after', component);
+
+    validateEstimateCalculations(component, 'scenarios/estimate3-scenario25-totalspageitem-lumpsum-expected');
+  }));  
+
+  it('estimate3-scenario26-totalspageitem-margin-percent: activate lump sum markup', fakeAsync(() => {
+    const estimateId = '82ddf3e1-4f82-4891-9f01-5b5bf5aebd9d';
+
+    loadEstimateFixture(estimateId, 'scenarios/estimate3', component);
+
+    tick(1000); // wait for the totals to complete to have a better "before" snapshot of the calculations
+
+    exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
+
+    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    component.totalsPageItemFieldChanged({id: items[7].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    
+    tick(1000); // wait for the totals to complete
+
+    exportEstimateOutputToTestReportsFile('estimate3-scenario1-after', component);
+
+    validateEstimateCalculations(component, 'scenarios/estimate3-scenario26-totalspageitem-margin-percent-expected');
+  }));  
+
 });
