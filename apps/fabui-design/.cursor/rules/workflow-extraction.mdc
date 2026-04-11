@@ -511,17 +511,25 @@ not the "how". Describe the user experience and key behavior.]
 
 - **Priority & Effort at TOP** - Key info first for scannability
 - **Functional Summary** - Keep to 2-4 sentences; focus on WHAT, not HOW
-- **Acceptance Criteria** - Use bullet format with named scenarios (NOT Gherkin code blocks)
+- **Acceptance Criteria** - Use bullet format with named scenarios (NOT Gherkin code blocks). Each AC must capture video-level detail: UI positioning, field formatting, toast feedback, state transitions, specific data fields displayed. See AC Detail Checklist in `docs/templates/USER_STORIES_TEMPLATE.md` Section 7.
 - **DoR/DoD** - Use "N/A – no story-specific..." unless there are story-specific requirements
 
 ### User Story Generation Process
 
 1. **Group related scenarios** - Combine 1-7 related scenarios into a single user story
-2. **Identify the persona** - Who is performing these actions? (e.g., Project Manager, VDC Designer)
+2. **Identify the persona** - Who is performing these actions? Use exact names from `docs/DOMAIN_GLOSSARY.md` (e.g., Site Superintendent, VDC Coordinator)
 3. **Define the goal** - What does the user want to accomplish?
 4. **State the benefit** - Why is this valuable to the user?
 5. **Write functional summary** - 2-4 sentences explaining what the story delivers
-6. **Extract acceptance criteria** - Convert GIVEN/WHEN/THEN to named scenarios with bullet format
+6. **Extract acceptance criteria** - Convert GIVEN/WHEN/THEN to named scenarios with bullet format. For each AC, ensure video-level detail by checking:
+   - **UI positioning** — where elements appear (e.g. "bottom left of the 3D Model Viewer")
+   - **Field defaults and formatting** — padding, auto-population, default values
+   - **Validation and constraints** — what is disabled and when, uniqueness rules, manual overrides
+   - **Feedback mechanisms** — toast messages (color, position, content), error messages
+   - **State transitions** — what happens on enter/exit of a mode, what persists vs resets
+   - **Data displayed** — specific fields shown in lists, panels, cards
+   - **Viewer interactions** — zoom-to-fit, colorization changes, ghosting behaviour
+   - When a video reference exists, the AC must capture every user-visible interaction shown in the timestamp range. Do not assume the prototype will infer these details.
 7. **Identify constraints** - Technical limitations, performance requirements
 8. **Document dependencies** - What must exist before this story can be built
 9. **Define DoR/DoD** - Story-specific requirements or mark as N/A
@@ -548,45 +556,37 @@ not the "how". Describe the user experience and key behavior.]
 - If a story is >8 points → consider splitting
 - If a story can't be completed in 1 sprint → SPLIT IT
 
-### Layered Grouping Strategy
+### Epic Grouping Strategy
 
-Group stories by implementation layer for clear dependencies:
+Group stories under epics and order epics by implementation dependency — epics whose stories are prerequisites for other epics come first. Within each epic, order stories by dependency (stories with fewer dependencies first).
 
-**Layer 1: Foundation (Build First)**
-- Shell/container components
-- Core infrastructure (state management, events)
-- Must be in place before other features
+**Epic header format:**
+- `### FAB-XXX: Epic name` — when a Jira epic already exists
+- `### Epic name *(proposed epic)*` — when proposing a new epic not yet in Jira
 
-**Layer 2: Core Features (Build After Foundation)**
-- Primary feature types (e.g., filter types, main interactions)
-- Features users will use most frequently
+**Propose new epics** when stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate, or when an FRD epic is too broad and should be split for cleaner tracking.
 
-**Layer 3: Productivity Features (Build After Core)**
-- Search and discovery features
-- Bulk actions and shortcuts
-- Features that improve efficiency
-
-**Layer 4: Advanced Features (Build Last)**
-- Power user features (presets, batch mode)
-- Customization options
-- Nice-to-have enhancements
-
-**Example - Filter Panel:**
+**Example — Assembly Creation:**
 ```
-Layer 1: Filter Panel Shell, Active Filters Bar
-Layer 2: Checkbox Sections, Range Sections
-Layer 3: Section Search, Category Search, Select All/Deselect All
-Layer 4: Batch Mode, Filter Summary, Quick Filters, Presets
+FAB-112: Defining assemblies (spooling)          → US-1 – US-6
+Assembly list and management UI (proposed epic)   → US-7 – US-12
+Advanced 3D selection mechanics (proposed epic)   → US-13 – US-14
+FAB-113: Assembly 3D viewer interaction           → US-15 – US-18
+FAB-115: Bidirectional Revit Sync                 → US-19 – US-21
 ```
 
 ### Personas
 
-Define personas based on the feature context:
+Use the exact persona names from `docs/DOMAIN_GLOSSARY.md`. Do not invent ad-hoc names.
 
-- **Project Manager** - Reviews data, manages workflows, exports information
-- **VDC Designer** - Works with 3D models, verifies spatial relationships
-- **Shop Floor Worker** - Executes tasks, tracks progress
-- **Field Installer** - Views installation data, reports issues
+- **Site Superintendent (SS)** — Determines how assemblies are grouped and work packages are structured; plans fabrication delivery. May also perform 3D model spooling directly.
+- **VDC Coordinator (VDC)** — Translates 2D designs into 3D models, manages design changes. Executes assembly definition and spooling in the 3D viewer, often under Site Superintendent direction.
+- **Workshop Superintendent (WS)** — Organizes fabrication schedule across projects and shops. Reviews assembly composition and material groups; consumes work packages on the shop floor.
+- **Project Manager (PM)** — Oversees project timeline, budget, changes, and cross-system coordination.
+- **Quality Control Inspector (QC)** — Verifies fabrication quality and compliance.
+- **Shop Worker (SW)** — Records completed work and time, understands priorities on the shop floor.
+
+When a story's action can be performed by multiple personas (e.g. both Site Superintendent and VDC Coordinator define assemblies), use the persona who most commonly initiates the action.
 
 ### Priority Assignment
 
@@ -620,18 +620,23 @@ Use story points based on complexity:
 ---
 
 ## Table of Contents
-[List of layers/categories with links]
+
+### FAB-XXX: Epic name
+[Numbered list of story links]
+
+### Another epic name *(proposed epic)*
+[Numbered list of story links]
 
 ---
 
-## Layer 1: Foundation
+## FAB-XXX: Epic name
 
 ### US-1: [Story Title]
 [Story content following format above...]
 
 ---
 
-## Layer 2: Core Features
+## Another epic name *(proposed epic)*
 
 ### US-2: [Story Title]
 [Story content...]
@@ -640,9 +645,9 @@ Use story points based on complexity:
 
 ## Summary
 
-| # | User Story | Persona | Priority | Effort | Scenarios |
-|---|------------|---------|----------|--------|-----------|
-| US-1 | Story Title | Persona | High | 3 pts | X.Y, X.Z |
+| # | User Story | Persona | Priority | Epic | Scenarios |
+|---|------------|---------|----------|------|-----------|
+| US-1 | Story Title | Persona | High | FAB-XXX | X.Y, X.Z |
 ...
 
 ---

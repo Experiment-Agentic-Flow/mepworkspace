@@ -12,168 +12,35 @@
 
 ## Table of Contents
 
-1. [View Assembly List & Search](#1-view-assembly-list--search)
-2. [Assembly Selection & Display Settings](#2-assembly-selection--display-settings)
+> Categories are ordered by implementation dependency (Foundation → Core → Enhanced → Display → Sync). Scenario numbers are unchanged from the original extraction.
+
+### Foundation
+
 3. [Assembly Creation Mode](#3-assembly-creation-mode)
-4. [Advanced 3D Selection Mechanics](#4-advanced-3d-selection-mechanics)
-5. [Assembly Information Display](#5-assembly-information-display)
 6. [Color Assignment & Material Groups](#6-color-assignment--material-groups)
+
+### Core
+
+1. [View Assembly List & Search](#1-view-assembly-list--search)
 7. [Edit Existing Assembly](#7-edit-existing-assembly)
 8. [Delete Assembly](#8-delete-assembly)
+
+### Enhanced Selection
+
+4. [Advanced 3D Selection Mechanics](#4-advanced-3d-selection-mechanics)
+
+### Display
+
+2. [Assembly Selection & Display Settings](#2-assembly-selection--display-settings)
+5. [Assembly Information Display](#5-assembly-information-display)
+
+### Sync
+
 9. [External Assembly Import & Bidirectional Sync](#9-external-assembly-import--bidirectional-sync)
 
 ---
 
-## 1. VIEW ASSEMBLY LIST & SEARCH
-
-### Flow Diagram
-
-```mermaid
-flowchart LR
-    Viewer3D["3D Model Viewer"] -->|"Click assemblies icon"| SidePanel["Assemblies Side Panel"]
-    SidePanel -->|"View assembly cards"| Cards["Assembly Cards (name, parts, status, color)"]
-    SidePanel -->|"Type in search bar"| FilteredList["Filtered Assembly List"]
-    FilteredList -->|"Clear search"| Cards
-```
-
-### 1.1 Open Assembly Side Panel
-<!-- REQ-09 -->
-
-```gherkin
-GIVEN I am viewing the 3D Model Viewer with at least one model turned on
-WHEN I click the "Assemblies" icon on the right-hand menu
-THEN the Assemblies side panel opens on the right side of the screen
-AND the panel displays any existing Assemblies for the active model(s) as cards
-```
-
-### 1.2 View Assembly Card Information
-
-```gherkin
-GIVEN the Assemblies side panel is open with existing Assemblies
-WHEN I view an Assembly card
-THEN I can see the Assembly name
-AND I can see how many parts belong to the Assembly
-AND I can see the Assembly status as a badge or chip
-AND I can see chips for the material group(s) the Assembly is comprised of
-AND I can see a color bar on the left side of the card corresponding to the Assembly's color in the 3D model
-```
-
-### 1.3 Search Assemblies by Text
-<!-- REQ-09 -->
-
-```gherkin
-GIVEN the Assemblies side panel is open with Assemblies loaded
-WHEN I type text into the search bar at the top of the Assemblies panel (e.g., "MP")
-THEN the list of Assembly cards filters to show only Assemblies matching the search text (partial text match)
-AND the search is a generic text search across Assembly names and prefixes
-AND the search does NOT affect the visibility of elements in the 3D model
-```
-
-### 1.4 Clear Assembly Search
-<!-- REQ-09 -->
-
-```gherkin
-GIVEN I have entered search text and the Assembly list is showing filtered results
-WHEN I clear the search bar
-THEN the full list of Assembly cards is displayed again
-```
-
-### 1.5 View Empty State
-
-```gherkin
-GIVEN the Assemblies side panel is open
-AND no Assemblies exist for the active model(s)
-WHEN I view the panel
-THEN an empty state is displayed
-AND the "New Assembly" button is available to create the first Assembly
-```
-
----
-
-## 2. ASSEMBLY SELECTION & DISPLAY SETTINGS
-
-### Flow Diagram
-
-```mermaid
-flowchart LR
-    SidePanel["Assemblies Side Panel"] -->|"Click assembly card"| Selected["Assembly selected in 3D + zoom to fit"]
-    SidePanel -->|"Click settings cog"| ModeSettings["Mode Settings"]
-    ModeSettings -->|"Toggle colorize"| Colorized["Parts colored by Assembly"]
-    ModeSettings -->|"Toggle assembly tags"| Tagged["Tags shown in 3D"]
-    ModeSettings -->|"Change selection mode"| SelectionMode["Assemblies / Parts / Work Packages"]
-```
-
-### 2.1 Select Assembly in Side Panel
-
-```gherkin
-GIVEN the Assemblies side panel is open with existing Assemblies
-WHEN I click on an Assembly card in the side panel
-THEN the entire Assembly is selected in the 3D Viewer
-AND the 3D Viewer automatically zooms to fit the selected Assembly
-AND the user can see the Assembly's location within the model
-```
-
-### 2.2 Open Mode Settings
-
-```gherkin
-GIVEN the Assemblies side panel is open
-WHEN I click the settings cog icon on the side panel
-THEN the "Mode Settings" options are displayed
-AND I can see settings for display and selection behaviors
-```
-
-### 2.3 Toggle Colorize Setting
-
-```gherkin
-GIVEN the Mode Settings panel is open
-WHEN I toggle the "Colorize" setting on
-THEN all model parts belonging to Assemblies are color-coded to match their Assembly's assigned color in the 3D Viewer
-AND parts not belonging to any Assembly retain their default appearance
-
-GIVEN the Mode Settings panel is open
-WHEN I toggle the "Colorize" setting off
-THEN all model parts return to their default appearance regardless of Assembly membership
-```
-
-### 2.4 Toggle Assembly Tags
-
-```gherkin
-GIVEN the Mode Settings panel is open
-WHEN I toggle the "Assembly Tags" setting on
-THEN labels showing the position and identification of each Assembly are displayed in the 3D Viewer
-
-GIVEN the Mode Settings panel is open
-WHEN I toggle the "Assembly Tags" setting off
-THEN the Assembly identification labels are hidden from the 3D Viewer
-```
-
-### 2.5 Change Selection Mode to Assemblies (Default)
-<!-- REQ-07 -->
-
-```gherkin
-GIVEN the Mode Settings panel is open
-WHEN I set the selection mode to "Assemblies" (the default)
-THEN clicking any single part in the 3D Viewer automatically selects all elements belonging to that part's Assembly
-AND the selection mode persists between user sessions
-```
-
-### 2.6 Change Selection Mode to Parts
-
-```gherkin
-GIVEN the Mode Settings panel is open
-WHEN I set the selection mode to "Parts"
-THEN clicking a part in the 3D Viewer selects only that individual element
-AND the selection mode persists between user sessions
-```
-
-### 2.7 Work Package Selection Mode (Out of Scope)
-
-```gherkin
-GIVEN the Mode Settings panel is open
-WHEN I view the selection mode options
-THEN I can see a "Work Package" selection mode option
-BUT this functionality is out of scope for the current phase
-```
+# Foundation
 
 ---
 
@@ -186,7 +53,7 @@ flowchart LR
     SidePanel["Assemblies Side Panel"] -->|"Click 'New Assembly'"| CreationMode["Creation Mode"]
     CreationMode -->|"Existing assembly parts lowlighted"| SelectParts["Select parts in 3D"]
     SelectParts -->|"Min 1 part selected"| Dialog["Creation Dialog (prefix, number)"]
-    Dialog -->|"'Create and Continue'"| Created["Assembly created, parts removed from view"]
+    Dialog -->|"'Create and Continue'"| Created["Assembly created, parts ghosted with assembly color"]
     Created -->|"Next number auto-incremented"| SelectParts
     Dialog -->|"'Cancel'"| SidePanel
 ```
@@ -277,7 +144,7 @@ AND I have entered a valid prefix and number
 WHEN I click the "Create and Continue" button
 THEN the new Assembly is created with the specified prefix, number, and selected parts
 AND the Assembly is assigned the next color from the predefined ASSEMBLY_COLORS palette
-AND the newly created parts are removed from the 3D Viewer (lowlighted/hidden)
+AND the newly created parts transition to a transparent ghost state in the 3D Viewer (visible at 25% opacity in the Assembly's assigned color, unselectable)
 AND the Number field auto-increments to the next sequential number for the current prefix
 AND I remain in Assembly creation mode to create the next Assembly
 ```
@@ -291,162 +158,6 @@ THEN the current Assembly creation is cancelled
 AND no Assembly is created
 AND the system exits creation mode
 AND the default Assemblies side panel view is restored showing all Assembly cards
-```
-
----
-
-## 4. ADVANCED 3D SELECTION MECHANICS
-
-### Flow Diagram
-
-```mermaid
-flowchart LR
-    CreationMode["Assembly Creation Mode"] -->|"Single click"| SingleSelect["Single part selected"]
-    CreationMode -->|"Window select"| WindowSelect["Multiple parts selected"]
-    SingleSelect -->|"Shift + click last part"| EndToEnd["End-to-end: all adjoining parts selected"]
-    EndToEnd -->|"No path found"| OnlyTwoSelected["Only first and last selected"]
-    SingleSelect -->|"Tab key"| Sequential["Next adjoining part added"]
-    Sequential -->|"Tab again"| Sequential
-    Sequential -->|"End of run"| EndOfRun["'End of run' displayed"]
-    Sequential -->|"Shift+Tab"| ReverseDeselect["Last selected part removed"]
-```
-
-### 4.1 Single Click Selection
-
-```gherkin
-GIVEN I am in Assembly creation mode
-WHEN I click on a single unassigned part in the 3D Viewer
-THEN that part is selected and visually highlighted
-AND the creation panel updates to show 1 selected part
-```
-
-### 4.2 Window Selection
-
-```gherkin
-GIVEN I am in Assembly creation mode
-WHEN I draw a selection window around multiple unassigned parts in the 3D Viewer
-THEN all parts within the selection window are selected and highlighted
-AND the creation panel updates to reflect the total number of selected parts
-```
-
-### 4.3 End-to-End Selection (Shift Key) — Path Found
-<!-- REQ-01 -->
-
-```gherkin
-GIVEN I am in Assembly creation mode
-AND I have selected one part as the starting point
-WHEN I hold the Shift key and click a second part further along the same run
-THEN the system selects all adjoining parts between the first and last selected parts
-AND the selection follows the connectivity defined in the Revit model
-AND the creation panel updates to reflect the total number of selected parts
-```
-
-### 4.4 End-to-End Selection (Shift Key) — No Path Found
-<!-- REQ-01 -->
-
-```gherkin
-GIVEN I am in Assembly creation mode
-AND I have selected one part as the starting point
-WHEN I hold the Shift key and click a second part that has no connected path to the first part
-THEN only the first and last parts are selected (no intermediate parts)
-AND the system does not display an error — the two-part selection is valid
-```
-
-### 4.5 Sequential Part Selection (Tab Key)
-<!-- REQ-02 -->
-
-```gherkin
-GIVEN I am in Assembly creation mode
-AND I have selected one part
-WHEN I press the Tab key
-THEN the next adjoining part in the run is added to the selection
-AND the creation panel updates to reflect the growing selection count
-AND the dialog in the bottom right shows how many parts have been selected
-```
-
-### 4.6 Sequential Selection Continues Along Run
-<!-- REQ-02 -->
-
-```gherkin
-GIVEN I am in Assembly creation mode
-AND I have started sequential selection with the Tab key
-WHEN I press the Tab key repeatedly
-THEN each press adds the next adjoining part to the selection
-AND the selection continues to grow along the connected run
-```
-
-### 4.7 Sequential Selection — End of Run
-<!-- REQ-02 -->
-
-```gherkin
-GIVEN I am sequentially selecting parts using the Tab key
-AND the selection has reached the end of the connected run
-WHEN I press the Tab key again
-THEN the dialog displays "End of run"
-AND no further parts are added to the selection
-```
-
-### 4.8 Reverse Deselect (Shift+Tab)
-<!-- REQ-02 -->
-
-```gherkin
-GIVEN I have sequentially selected multiple parts using the Tab key
-WHEN I press Shift+Tab
-THEN the last sequentially-selected part is removed from the selection
-AND the selection shrinks in reverse order of how parts were added
-AND I can continue pressing Shift+Tab to progressively deselect parts
-```
-
----
-
-## 5. ASSEMBLY INFORMATION DISPLAY
-
-### Flow Diagram
-
-```mermaid
-flowchart LR
-    Selection["Parts selected in creation mode"] -->|"Panel updates"| InfoDisplay["Info: part count, weight, bounding box"]
-    InfoDisplay -->|"Toggle bounding box"| BBoxOn["Visual bounding box shown in 3D"]
-    BBoxOn -->|"Toggle off"| BBoxOff["Bounding box hidden, dims in panel only"]
-```
-
-### 5.1 View Selected Parts Information
-
-```gherkin
-GIVEN I am in Assembly creation mode
-AND I have selected one or more parts
-WHEN I view the Assembly creation side panel
-THEN I can see the number of selected parts
-AND I can see the estimated weight of the selection (if weight data is available)
-AND I can see the overall bounding box dimensions (length, width, height) of the selected parts
-```
-
-### 5.2 View Visual Bounding Box (Default On)
-
-```gherkin
-GIVEN I am in Assembly creation mode
-AND I have selected one or more parts
-WHEN I view the 3D Viewer
-THEN a ghosted (semi-transparent) bounding box is displayed around the selected elements by default
-AND the bounding box shows the overall boundary and corresponding metric dimensions of the selection
-```
-
-### 5.3 Turn Off Visual Bounding Box
-
-```gherkin
-GIVEN the visual bounding box is displayed around the selected parts
-WHEN I toggle the bounding box display off
-THEN the ghosted bounding box is hidden from the 3D Viewer
-AND I can still see the dimensions in the Assembly creation side panel
-```
-
-### 5.4 Turn On Visual Bounding Box
-
-```gherkin
-GIVEN the visual bounding box is currently hidden
-WHEN I toggle the bounding box display on
-THEN the ghosted bounding box reappears around the selected elements in the 3D Viewer
-AND the corresponding metric dimensions are shown on the bounding box
 ```
 
 ---
@@ -504,6 +215,76 @@ WHEN the system processes the import
 THEN each material is mapped to a standard set of material groups
 AND the material group(s) are automatically assigned to the Assembly
 BUT the detailed definition of material-to-material group mappings is a separate user story
+```
+
+---
+
+# Core
+
+---
+
+## 1. VIEW ASSEMBLY LIST & SEARCH
+
+### Flow Diagram
+
+```mermaid
+flowchart LR
+    Viewer3D["3D Model Viewer"] -->|"Click assemblies icon"| SidePanel["Assemblies Side Panel"]
+    SidePanel -->|"View assembly cards"| Cards["Assembly Cards (name, parts, status, color)"]
+    SidePanel -->|"Type in search bar"| FilteredList["Filtered Assembly List"]
+    FilteredList -->|"Clear search"| Cards
+```
+
+### 1.1 Open Assembly Side Panel
+<!-- REQ-09 -->
+
+```gherkin
+GIVEN I am viewing the 3D Model Viewer with at least one model turned on
+WHEN I click the "Assemblies" icon on the right-hand menu
+THEN the Assemblies side panel opens on the right side of the screen
+AND the panel displays any existing Assemblies for the active model(s) as cards
+```
+
+### 1.2 View Assembly Card Information
+
+```gherkin
+GIVEN the Assemblies side panel is open with existing Assemblies
+WHEN I view an Assembly card
+THEN I can see the Assembly name
+AND I can see how many parts belong to the Assembly
+AND I can see the Assembly status as a badge or chip
+AND I can see chips for the material group(s) the Assembly is comprised of
+AND I can see a color bar on the left side of the card corresponding to the Assembly's color in the 3D model
+```
+
+### 1.3 Search Assemblies by Text
+<!-- REQ-09 -->
+
+```gherkin
+GIVEN the Assemblies side panel is open with Assemblies loaded
+WHEN I type text into the search bar at the top of the Assemblies panel (e.g., "MP")
+THEN the list of Assembly cards filters to show only Assemblies matching the search text (partial text match)
+AND the search is a generic text search across Assembly names and prefixes
+AND the search does NOT affect the visibility of elements in the 3D model
+```
+
+### 1.4 Clear Assembly Search
+<!-- REQ-09 -->
+
+```gherkin
+GIVEN I have entered search text and the Assembly list is showing filtered results
+WHEN I clear the search bar
+THEN the full list of Assembly cards is displayed again
+```
+
+### 1.5 View Empty State
+
+```gherkin
+GIVEN the Assemblies side panel is open
+AND no Assemblies exist for the active model(s)
+WHEN I view the panel
+THEN an empty state is displayed
+AND the "New Assembly" button is available to create the first Assembly
 ```
 
 ---
@@ -647,6 +428,261 @@ AND the system does NOT prevent deletion of externally defined Assemblies (unlik
 
 ---
 
+# Enhanced Selection
+
+---
+
+## 4. ADVANCED 3D SELECTION MECHANICS
+
+### Flow Diagram
+
+```mermaid
+flowchart LR
+    CreationMode["Assembly Creation Mode"] -->|"Single click"| SingleSelect["Single part selected"]
+    CreationMode -->|"Window select"| WindowSelect["Multiple parts selected"]
+    SingleSelect -->|"Shift + click last part"| EndToEnd["End-to-end: all adjoining parts selected"]
+    EndToEnd -->|"No path found"| OnlyTwoSelected["Only first and last selected"]
+    SingleSelect -->|"Tab key"| Sequential["Next adjoining part added"]
+    Sequential -->|"Tab again"| Sequential
+    Sequential -->|"End of run"| EndOfRun["'End of run' displayed"]
+    Sequential -->|"Shift+Tab"| ReverseDeselect["Last selected part removed"]
+```
+
+### 4.1 Single Click Selection
+
+```gherkin
+GIVEN I am in Assembly creation mode
+WHEN I click on a single unassigned part in the 3D Viewer
+THEN that part is selected and visually highlighted
+AND the creation panel updates to show 1 selected part
+```
+
+### 4.2 Window Selection
+
+```gherkin
+GIVEN I am in Assembly creation mode
+WHEN I draw a selection window around multiple unassigned parts in the 3D Viewer
+THEN all parts within the selection window are selected and highlighted
+AND the creation panel updates to reflect the total number of selected parts
+```
+
+### 4.3 End-to-End Selection (Shift Key) — Path Found
+<!-- REQ-01 -->
+
+```gherkin
+GIVEN I am in Assembly creation mode
+AND I have selected one part as the starting point
+WHEN I hold the Shift key and click a second part further along the same run
+THEN the system selects all adjoining parts between the first and last selected parts
+AND the selection follows the connectivity defined in the Revit model
+AND the creation panel updates to reflect the total number of selected parts
+```
+
+### 4.4 End-to-End Selection (Shift Key) — No Path Found
+<!-- REQ-01 -->
+
+```gherkin
+GIVEN I am in Assembly creation mode
+AND I have selected one part as the starting point
+WHEN I hold the Shift key and click a second part that has no connected path to the first part
+THEN only the first and last parts are selected (no intermediate parts)
+AND the system does not display an error — the two-part selection is valid
+```
+
+### 4.5 Sequential Part Selection (Tab Key)
+<!-- REQ-02 -->
+
+```gherkin
+GIVEN I am in Assembly creation mode
+AND I have selected one part
+WHEN I press the Tab key
+THEN the next adjoining part in the run is added to the selection
+AND the creation panel updates to reflect the growing selection count
+AND the dialog in the bottom right shows how many parts have been selected
+```
+
+### 4.6 Sequential Selection Continues Along Run
+<!-- REQ-02 -->
+
+```gherkin
+GIVEN I am in Assembly creation mode
+AND I have started sequential selection with the Tab key
+WHEN I press the Tab key repeatedly
+THEN each press adds the next adjoining part to the selection
+AND the selection continues to grow along the connected run
+```
+
+### 4.7 Sequential Selection — End of Run
+<!-- REQ-02 -->
+
+```gherkin
+GIVEN I am sequentially selecting parts using the Tab key
+AND the selection has reached the end of the connected run
+WHEN I press the Tab key again
+THEN the dialog displays "End of run"
+AND no further parts are added to the selection
+```
+
+### 4.8 Reverse Deselect (Shift+Tab)
+<!-- REQ-02 -->
+
+```gherkin
+GIVEN I have sequentially selected multiple parts using the Tab key
+WHEN I press Shift+Tab
+THEN the last sequentially-selected part is removed from the selection
+AND the selection shrinks in reverse order of how parts were added
+AND I can continue pressing Shift+Tab to progressively deselect parts
+```
+
+---
+
+# Display
+
+---
+
+## 2. ASSEMBLY SELECTION & DISPLAY SETTINGS
+
+### Flow Diagram
+
+```mermaid
+flowchart LR
+    SidePanel["Assemblies Side Panel"] -->|"Click assembly card"| Selected["Assembly selected in 3D + zoom to fit"]
+    SidePanel -->|"Click settings cog"| ModeSettings["Mode Settings"]
+    ModeSettings -->|"Toggle colorize"| Colorized["Parts colored by Assembly"]
+    ModeSettings -->|"Toggle assembly tags"| Tagged["Tags shown in 3D"]
+    ModeSettings -->|"Change selection mode"| SelectionMode["Assemblies / Parts / Work Packages"]
+```
+
+### 2.1 Select Assembly in Side Panel
+
+```gherkin
+GIVEN the Assemblies side panel is open with existing Assemblies
+WHEN I click on an Assembly card in the side panel
+THEN the entire Assembly is selected in the 3D Viewer
+AND the 3D Viewer automatically zooms to fit the selected Assembly
+AND the user can see the Assembly's location within the model
+```
+
+### 2.2 Open Mode Settings
+
+```gherkin
+GIVEN the Assemblies side panel is open
+WHEN I click the settings cog icon on the side panel
+THEN the "Mode Settings" options are displayed
+AND I can see settings for display and selection behaviors
+```
+
+### 2.3 Toggle Colorize Setting
+
+```gherkin
+GIVEN the Mode Settings panel is open
+WHEN I toggle the "Colorize" setting on
+THEN all model parts belonging to Assemblies are color-coded to match their Assembly's assigned color in the 3D Viewer
+AND parts not belonging to any Assembly retain their default appearance
+
+GIVEN the Mode Settings panel is open
+WHEN I toggle the "Colorize" setting off
+THEN all model parts return to their default appearance regardless of Assembly membership
+```
+
+### 2.4 Toggle Assembly Tags
+
+```gherkin
+GIVEN the Mode Settings panel is open
+WHEN I toggle the "Assembly Tags" setting on
+THEN labels showing the position and identification of each Assembly are displayed in the 3D Viewer
+
+GIVEN the Mode Settings panel is open
+WHEN I toggle the "Assembly Tags" setting off
+THEN the Assembly identification labels are hidden from the 3D Viewer
+```
+
+### 2.5 Change Selection Mode to Assemblies (Default)
+<!-- REQ-07 -->
+
+```gherkin
+GIVEN the Mode Settings panel is open
+WHEN I set the selection mode to "Assemblies" (the default)
+THEN clicking any single part in the 3D Viewer automatically selects all elements belonging to that part's Assembly
+AND the selection mode persists between user sessions
+```
+
+### 2.6 Change Selection Mode to Parts
+
+```gherkin
+GIVEN the Mode Settings panel is open
+WHEN I set the selection mode to "Parts"
+THEN clicking a part in the 3D Viewer selects only that individual element
+AND the selection mode persists between user sessions
+```
+
+### 2.7 Work Package Selection Mode (Out of Scope)
+
+```gherkin
+GIVEN the Mode Settings panel is open
+WHEN I view the selection mode options
+THEN I can see a "Work Package" selection mode option
+BUT this functionality is out of scope for the current phase
+```
+
+---
+
+## 5. ASSEMBLY INFORMATION DISPLAY
+
+### Flow Diagram
+
+```mermaid
+flowchart LR
+    Selection["Parts selected in creation mode"] -->|"Panel updates"| InfoDisplay["Info: part count, weight, bounding box"]
+    InfoDisplay -->|"Toggle bounding box"| BBoxOn["Visual bounding box shown in 3D"]
+    BBoxOn -->|"Toggle off"| BBoxOff["Bounding box hidden, dims in panel only"]
+```
+
+### 5.1 View Selected Parts Information
+
+```gherkin
+GIVEN I am in Assembly creation mode
+AND I have selected one or more parts
+WHEN I view the Assembly creation side panel
+THEN I can see the number of selected parts
+AND I can see the estimated weight of the selection (if weight data is available)
+AND I can see the overall bounding box dimensions (length, width, height) of the selected parts
+```
+
+### 5.2 View Visual Bounding Box (Default On)
+
+```gherkin
+GIVEN I am in Assembly creation mode
+AND I have selected one or more parts
+WHEN I view the 3D Viewer
+THEN a ghosted (semi-transparent) bounding box is displayed around the selected elements by default
+AND the bounding box shows the overall boundary and corresponding metric dimensions of the selection
+```
+
+### 5.3 Turn Off Visual Bounding Box
+
+```gherkin
+GIVEN the visual bounding box is displayed around the selected parts
+WHEN I toggle the bounding box display off
+THEN the ghosted bounding box is hidden from the 3D Viewer
+AND I can still see the dimensions in the Assembly creation side panel
+```
+
+### 5.4 Turn On Visual Bounding Box
+
+```gherkin
+GIVEN the visual bounding box is currently hidden
+WHEN I toggle the bounding box display on
+THEN the ghosted bounding box reappears around the selected elements in the 3D Viewer
+AND the corresponding metric dimensions are shown on the bounding box
+```
+
+---
+
+# Sync
+
+---
+
 ## 9. EXTERNAL ASSEMBLY IMPORT & BIDIRECTIONAL SYNC
 
 ### Flow Diagram
@@ -717,18 +753,20 @@ AND the previously assigned elements in Revit return to an unassigned state
 
 ## Summary
 
-| #         | Workflow                                       | Scenarios | REQ-XX Coverage |
-| --------- | ---------------------------------------------- | --------- | --------------- |
-| 1         | View Assembly List & Search                    | 5         | REQ-09 |
-| 2         | Assembly Selection & Display Settings          | 7         | REQ-07 |
-| 3         | Assembly Creation Mode                         | 9         | REQ-03, REQ-04, REQ-05 |
-| 4         | Advanced 3D Selection Mechanics                | 8         | REQ-01, REQ-02 |
-| 5         | Assembly Information Display                   | 4         | — |
-| 6         | Color Assignment & Material Groups             | 4         | REQ-05 |
-| 7         | Edit Existing Assembly                         | 5         | REQ-06, REQ-07 |
-| 8         | Delete Assembly                                | 5         | REQ-08 |
-| 9         | External Assembly Import & Bidirectional Sync  | 5         | REQ-12, REQ-13 |
-| **Total** |                                                | **52 scenarios** | |
+> Categories ordered by implementation layer. Scenario numbers unchanged.
+
+| Layer | # | Workflow | Scenarios | REQ-XX Coverage |
+| ----- | - | -------- | --------- | --------------- |
+| Foundation | 3 | Assembly Creation Mode | 9 | REQ-03, REQ-04, REQ-05 |
+| Foundation | 6 | Color Assignment & Material Groups | 4 | REQ-05 |
+| Core | 1 | View Assembly List & Search | 5 | REQ-09 |
+| Core | 7 | Edit Existing Assembly | 5 | REQ-06, REQ-07 |
+| Core | 8 | Delete Assembly | 5 | REQ-08 |
+| Enhanced | 4 | Advanced 3D Selection Mechanics | 8 | REQ-01, REQ-02 |
+| Display | 2 | Assembly Selection & Display Settings | 7 | REQ-07 |
+| Display | 5 | Assembly Information Display | 4 | — |
+| Sync | 9 | External Assembly Import & Bidirectional Sync | 5 | REQ-12, REQ-13 |
+| | **Total** | | **52 scenarios** | |
 
 ---
 
@@ -736,37 +774,38 @@ AND the previously assigned elements in Revit return to an unassigned state
 
 ```mermaid
 flowchart TD
-    subgraph viewing ["Assembly Viewing & Search"]
-        V1["Open Assemblies Side Panel"] -->|"View cards"| V2["Assembly Cards (name, parts, status, color, material)"]
-        V2 -->|"Search"| V3["Filtered List"]
-    end
-    subgraph settings ["Display & Selection Settings"]
-        S1["Mode Settings (cog)"] -->|"Toggle"| S2["Colorize / Assembly Tags"]
-        S1 -->|"Selection mode"| S3["Assemblies / Parts"]
-    end
-    subgraph creation ["Assembly Creation"]
+    subgraph foundation ["Foundation: Assembly Creation"]
         C1["'New Assembly' button"] -->|"Enter creation mode"| C2["Select Parts (click, Ctrl+click, window, end-to-end, Tab)"]
         C2 -->|"Enter prefix + number"| C3["Creation Dialog"]
         C3 -->|"'Create and Continue'"| C4["Assembly Created → auto-increment → continue"]
         C3 -->|"'Cancel'"| C5["Exit to panel"]
+        C4 -->|"System assigns color"| C6["Color from palette + color bar on card"]
     end
-    subgraph info ["Information Display"]
-        I1["Selected Parts"] -->|"Panel shows"| I2["Count, Weight, Dimensions"]
-        I1 -->|"3D shows"| I3["Bounding Box (optional)"]
-    end
-    subgraph management ["Assembly Management"]
+    subgraph core ["Core: Assembly List & Management"]
+        V1["Open Assemblies Side Panel"] -->|"View cards"| V2["Assembly Cards (name, parts, status, color, material)"]
+        V2 -->|"Search"| V3["Filtered List"]
         M1["Edit (pencil icon)"] -->|"Modify parts"| M2["Save / Cancel"]
         M3["Delete (trash icon)"] -->|"Confirm"| M4["Parts return to unassembled"]
     end
-    subgraph sync ["External Import & Sync"]
+    subgraph enhanced ["Enhanced: Advanced 3D Selection"]
+        E1["Shift+click end-to-end"] --> E2["All adjoining parts selected"]
+        E3["Tab sequential"] --> E4["Grow selection one part at a time"]
+    end
+    subgraph display ["Display: Settings & Information"]
+        S1["Mode Settings (cog)"] -->|"Toggle"| S2["Colorize / Assembly Tags"]
+        S1 -->|"Selection mode"| S3["Assemblies / Parts"]
+        I1["Selected Parts"] -->|"Panel shows"| I2["Count, Weight, Dimensions"]
+        I1 -->|"3D shows"| I3["Bounding Box (optional)"]
+    end
+    subgraph sync ["Sync: External Import & Revit"]
         X1["Revit model ingested"] -->|"Auto-create Assemblies"| X2["Fully editable in Corsa"]
         X2 -->|"Changes pushed back"| X3["Revit model updated"]
     end
-    viewing --> settings
-    settings --> creation
-    creation --> info
-    creation --> management
-    management --> sync
+    foundation --> core
+    foundation --> enhanced
+    core --> display
+    enhanced --> display
+    core --> sync
 ```
 
 ---
@@ -897,17 +936,26 @@ A predefined list of hex color values with a specific assignment sequence design
 
 ### In Scope
 
-- Assembly side panel with card display (1.1–1.5)
-- Text search filtering of Assembly list (1.3–1.4)
-- Assembly selection in 3D with zoom-to-fit (2.1)
-- Display settings: colorize, Assembly tags, selection modes (2.2–2.7)
+**Foundation:**
 - Full Assembly creation mode with prefix/number naming (3.1–3.9)
-- Advanced 3D selection: end-to-end, sequential Tab, reverse Shift+Tab (4.1–4.8)
-- Information display: part count, weight, bounding box (5.1–5.4)
 - Color assignment from predefined palette with sequence logic (6.1–6.2)
 - Material group display on Assembly cards (6.3)
+
+**Core:**
+- Assembly side panel with card display (1.1–1.5)
+- Text search filtering of Assembly list (1.3–1.4)
 - Edit existing Assemblies including externally defined (7.1–7.5)
 - Delete Assemblies including externally defined (8.1–8.5)
+
+**Enhanced Selection:**
+- Advanced 3D selection: end-to-end, sequential Tab, reverse Shift+Tab (4.1–4.8)
+
+**Display:**
+- Assembly selection in 3D with zoom-to-fit (2.1)
+- Display settings: colorize, Assembly tags, selection modes (2.2–2.7)
+- Information display: part count, weight, bounding box (5.1–5.4)
+
+**Sync:**
 - External Assembly import from Revit with full edit/delete capability (9.1–9.3)
 - Bidirectional sync of Assembly assignments to Revit (9.4–9.5)
 

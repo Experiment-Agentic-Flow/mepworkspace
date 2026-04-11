@@ -35,19 +35,30 @@
 
 ## Table of Contents
 
-<!-- One entry per epic from FRD section 3d, plus any proposed epics -->
+<!-- Epics ordered by implementation dependency (Foundation → Core → Enhanced → Display → Sync). -->
+<!-- Use layer labels matching the actual feature's scope. Not every feature needs all five layers. -->
 
-1. [Epic 1: [Epic Name]](#epic-1-epic-name)
-2. [Epic 2: [Epic Name]](#epic-2-epic-name)
-3. [Epic 3: [Epic Name]](#epic-3-epic-name)
-4. [Epic 4: [Epic Name] [Proposed]](#epic-4-epic-name-proposed)
-<!-- Add more epics as needed — FRD-defined or proposed -->
+### Foundation — [Jira Epic Key]: [Epic Name]
+
+1. [US-1: [Story Title]](#us-1-story-title)
+2. [US-2: [Story Title]](#us-2-story-title)
+
+### Core — [Epic Name]
+
+3. [US-3: [Story Title]](#us-3-story-title)
+4. [US-4: [Story Title]](#us-4-story-title)
+
+### Enhanced — [Epic Name]
+
+5. [US-5: [Story Title]](#us-5-story-title)
+
+<!-- Add more layers as needed: Display, Sync, etc. -->
 
 ---
 
-## Epic 1: [Epic Name]
+## Foundation — [Jira Epic Key]: [Epic Name]
 
-> [Epic description from FRD section 3d]
+> [Epic description — scoped to the Foundation layer: core entity creation flow]
 > **Goals supported:** [From FRD section 3d]
 > **Related use cases:** [From FRD section 3d]
 > **Jira Epic:** [FAB-XXX | `New`]
@@ -110,9 +121,9 @@
 
 ---
 
-## Epic 2: [Epic Name]
+## Core — [Epic Name]
 
-> [Epic description from FRD section 3d]
+> [Epic description — scoped to viewing, listing, searching, editing, deleting]
 > **Goals supported:** [From FRD]
 > **Related use cases:** [From FRD]
 > **Jira Epic:** [FAB-XXX | `New`]
@@ -143,9 +154,9 @@
 
 ---
 
-## Epic 3: [Epic Name]
+## Enhanced — [Epic Name]
 
-> [Epic description from FRD section 3d]
+> [Epic description — scoped to advanced interaction mechanics]
 > **Goals supported:** [From FRD]
 > **Related use cases:** [From FRD]
 > **Jira Epic:** [FAB-XXX | `New`]
@@ -176,12 +187,12 @@
 
 ---
 
-## Epic 4: [Epic Name] [Proposed]
+## [Layer] — [Epic Name]
 
-> [Description of the proposed epic — what it covers and why it was created]
+> [Description — add more layers as needed: Display, Sync, etc.]
 > **Goals supported:** [Which FRD goals this supports, if any]
-> **Origin:** Proposed — not defined in FRD. Covers [describe the source: extraction scenarios, cross-cutting concerns, etc.]
-> **Jira Epic:** `New`
+> **Related use cases:** [From FRD or extraction]
+> **Jira Epic:** [FAB-XXX | `New`]
 
 ### US-5: [Story Title]
 
@@ -222,14 +233,13 @@
 
 ### Epic Coverage
 
-| Epic | Source | Jira Epic | Stories | Total Scenarios | Priority Breakdown |
-| --- | --- | --- | --- | --- | --- |
-| [Epic 1 Name] | FRD | FAB-XXX | US-1, US-2 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 2 Name] | FRD | FAB-XXX | US-3 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 3 Name] | FRD | FAB-XXX | US-4 | [count] | [X High, Y Medium, Z Low] |
-| [Epic 4 Name] | Proposed | New | US-5 | [count] | [X High, Y Medium, Z Low] |
+| Epic | Layer | Source | Jira Epic | Stories | Total Scenarios | Priority Breakdown |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Epic 1 Name] | Foundation | FRD | FAB-XXX | US-1, US-2 | [count] | [X High, Y Medium, Z Low] |
+| [Epic 2 Name] | Core | Proposed | New | US-3, US-4 | [count] | [X High, Y Medium, Z Low] |
+| [Epic 3 Name] | Enhanced | FRD | FAB-XXX | US-5 | [count] | [X High, Y Medium, Z Low] |
 
-> **Proposed epics** are not defined in the FRD. They were created to capture stories that don't fit existing FRD epics. Review with the product owner to confirm, merge, or discard.
+> **Proposed epics** were created to separate implementation layers that the FRD grouped under a single capability area, or to capture stories that don't fit existing FRD epics. Review with the product owner to confirm the Jira epic split.
 
 ### Requirements Traceability
 
@@ -297,27 +307,48 @@ If the workflow extraction has a **Source Reference Mapping** table, populate th
 
 If no source recording or Source Reference Mapping exists (e.g., code-based extractions), omit the `**Video Reference:**` field entirely.
 
-### 3. Use FRD Epics for Grouping (with flexibility)
+### 3. Use FRD Epics for Grouping — Reordered by Implementation Dependency
 
-When an FRD is provided:
-- Each **Epic** from section 3d becomes a top-level section
-- Stories are organized under the epic they contribute to
-- The epic header includes its description, supported goals, and related use cases
+When an FRD is provided, use epics from section 3d as **input** for identifying story groupings, but do **not** reproduce the FRD ordering verbatim. FRDs organize by capability area (appropriate for a product doc), but user stories must follow **implementation-dependency order** so a developer knows what to build first.
 
-**When stories don't fit any FRD epic**, propose a new epic:
-- Mark it with `[Proposed]` in the title to distinguish it from FRD-defined epics
-- Describe its origin (e.g., "cross-cutting UX concerns from extraction", "infrastructure stories not covered by FRD")
-- Set `Source: Proposed` in the Epic Coverage table
-- These should be reviewed with the product owner before implementation
+**Order epics into implementation-dependency layers:**
+- **Foundation** — stories that create the core entity and its minimum viable creation flow (data model, state, creation UI). Must be built first.
+- **Core** — stories that view, list, search, edit, and delete the entity. Depend on Foundation.
+- **Enhanced** — stories that add advanced interaction mechanics on top of Foundation and Core.
+- **Display/Visualization** — cross-cutting display settings and visual features.
+- **Integration/Sync** — external system integration (import, export, sync).
 
-Common reasons to propose a new epic:
-- Cross-cutting concerns (accessibility, error handling patterns, performance)
-- Infrastructure or scaffolding work not captured in the FRD
-- Scenarios discovered during workflow extraction that span multiple FRD epics
-- UX polish or edge cases that don't belong to any single functional area
+Not every feature needs all five layers — use the layers that fit the feature's scope. The key principle is: **stories that other stories depend on come first.**
+
+**When a workflow extraction is provided**, use its category ordering as the guide for the actual user journey and implementation dependencies.
+
+**Label each layer** in the Table of Contents and section headers:
+
+```markdown
+### Foundation — FAB-112: Defining assemblies (spooling)
+1. [US-1: Create Assembly with Prefix and Number](#us-1-...)
+2. [US-2: Assembly Creation Mode Part Isolation](#us-2-...)
+
+### Core — Assembly list and management UI
+3. [US-3: View Assembly List and Cards](#us-3-...)
+```
+
+**Each layer should map to its own Jira epic** where possible (e.g., Work Packages: Foundation=FAB-116, Core=FAB-118). When an FRD groups multiple layers under one epic, propose splitting them.
+
+**Propose new epics when:**
+- Stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate
+- An FRD epic needs to be split into separate implementation layers
+- Scenarios discovered during workflow extraction span multiple FRD epics
+- UX polish or edge cases don't belong to any single functional area
+
+Mark proposed epics so reviewers can distinguish them. Set `Source: Proposed` in the Epic Coverage table. These should be reviewed with the product owner before implementation.
+
+**Reference implementations:**
+- `WORK_PACKAGE_CREATION_USER_STORIES.md` — Foundation / Core / Productivity
+- `ASSEMBLY_CREATION_AND_MANAGEMENT_USER_STORIES.md` — Foundation / Core / Enhanced / Display / Sync
 
 When no FRD is provided:
-- Group stories by functional category
+- Group stories by functional category using the layering pattern above
 - Ask the user for epic names or infer from the workflow extraction
 
 ### 4. Group Scenarios into Stories
@@ -386,6 +417,40 @@ THEN all connected elements between the two clicks are highlighted
 - [ ] The selection visually distinguishes selected elements from non-selected
 - [ ] The Create Assembly button becomes enabled when elements are selected
 
+#### AC Detail Checklist
+
+When writing acceptance criteria, ensure each story captures these categories where applicable:
+
+- **UI positioning and layout** — where elements appear (e.g. "Selection Dialog appears in the bottom left of the 3D Model Viewer")
+- **Field defaults and formatting** — default values, auto-population, padding (e.g. "number padded with zeros to 3 digits: 001, 002")
+- **Validation and constraints** — what is disabled and when, uniqueness rules, manual overrides
+- **Feedback mechanisms** — toast messages (color, position, content), status indicators, error messages
+- **State transitions** — what happens on enter/exit of a mode, what persists vs resets
+- **Data displayed** — specific fields shown in lists, panels, cards (e.g. "Product Description, Length, Material")
+- **Cross-reference to selection methods** — which selection methods are available and how they combine
+- **Viewer interactions** — zoom-to-fit, colorization changes, ghosting behaviour on specific actions
+
+#### Good vs Bad AC Examples
+
+Bad (too abstract):
+
+```
+- [ ] The user can create an assembly
+- [ ] A message is shown on success
+```
+
+Good (video-level detail):
+
+```
+- [ ] The number field is padded with zeros to create a 3 digit number, eg. 001, 002 etc.
+- [ ] When successful, a temporary green toast appears on the Assemblies side panel to confirm the creation
+- [ ] When unsuccessful, a temporary red toast appears to inform the user why (eg. duplicate prefix + number)
+```
+
+#### Video-First Extraction Rule
+
+When a video reference exists for a story, the AC must capture every user-visible interaction shown in the video timestamp range. If the video shows a toast message, field padding, dialog positioning, or specific data fields — these must appear as ACs. Do not assume the prototype will infer these details; they must be explicit.
+
 ### 8. Populate Jira Fields
 
 When the `mcp-atlassian` MCP server is available, populate Jira reference fields for each story and epic:
@@ -418,19 +483,21 @@ If the MCP server is not available, set all `Jira Ref` fields to `New` and `Jira
 
 ### 10. Define Personas
 
-When an FRD is provided, use personas from section 2a mapped to `@domain-glossary` names.
+When an FRD is provided, use personas from section 2a mapped to `@domain-glossary` names. Always use the exact persona names from `docs/DOMAIN_GLOSSARY.md`.
 
 Common personas for fabrication management:
 
-- **VDC Team Member** - Prepares models and documentation in the office
-- **Shop Foreman** - Manages fabrication on the shop floor
-- **Field Superintendent** - Oversees installation on the job site
-- **Project Manager** - Oversees planning, reviews data, manages workflows
-- **Quality Control Inspector** - Verifies quality, approves work
+- **Site Superintendent (SS)** — Determines how assemblies are grouped and work packages are structured; plans fabrication delivery for optimal field installation. May also perform 3D model spooling directly.
+- **VDC Coordinator (VDC)** — Translates 2D designs into 3D models, manages design changes. Executes assembly definition and spooling in the 3D viewer, often under Site Superintendent direction.
+- **Workshop Superintendent (WS)** — Organizes fabrication schedule across projects and shops. Reviews assembly composition and material groups; consumes work packages on the shop floor.
+- **Project Manager (PM)** — Oversees project timeline, budget, changes, and cross-system coordination.
+- **Quality Control Inspector (QC)** — Verifies fabrication quality and compliance.
+
+> **Multi-persona stories:** When a story's action can be performed by multiple personas (e.g. both Site Superintendent and VDC Coordinator define assemblies), use the persona who most commonly initiates the action. Note the alternative in a comment if needed.
 
 ---
 
-**Template Version:** 3.0
-**Last Updated:** March 2026
+**Template Version:** 3.1
+**Last Updated:** April 2026
 **Reference:** See `docs/guides/WORKFLOW_EXTRACTION_PROCESS.md` for detailed guidance
 **Jira Integration:** See `docs/JIRA_EPIC_MAP.md` for epic-to-Jira mappings. Use `/publish` to push accepted stories to Jira.

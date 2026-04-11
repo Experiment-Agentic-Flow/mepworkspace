@@ -163,9 +163,12 @@ export class AssembliesTabComponent implements OnInit {
         // Show success feedback
         this.showCreateSuccess(result.assembly.name, result.assembly.id);
 
-        // Hide the newly created assembly's elements so they can't be re-selected
+        // Ghost the newly created assembly's elements with its color so they can't be re-selected
         if (result.assembly.itemIds?.length) {
-          this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
+          this.viewerIntegration.addToCreationModeHiddenElements(
+            result.assembly.itemIds,
+            result.assembly.assemblyColor
+          );
         }
 
         // Auto-assign to WP if the assembly's parts were loose elements in a WP
@@ -258,9 +261,14 @@ export class AssembliesTabComponent implements OnInit {
       this.allWorkPackages()
     );
 
-    if (preExistingSelection.length > 0 && this.selectedElementIds().length === 0) {
-      this.assemblyFacade.setSelectedElements(preExistingSelection);
-      await this.viewerIntegration.selectElementsInViewer(preExistingSelection);
+    const unassignedPreSelection = preExistingSelection.filter((id) => !assignedIds.has(id));
+    if (unassignedPreSelection.length > 0) {
+      this.assemblyFacade.setSelectedElements(unassignedPreSelection);
+      await this.viewerIntegration.selectElementsInViewer(unassignedPreSelection);
+      this.generatePreview();
+    } else if (preExistingSelection.length > 0) {
+      this.assemblyFacade.clearSelectedElements();
+      this.viewerIntegration.clearViewerSelection();
       this.generatePreview();
     }
   }
