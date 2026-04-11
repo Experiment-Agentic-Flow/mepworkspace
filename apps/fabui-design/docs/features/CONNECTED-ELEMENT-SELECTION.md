@@ -148,8 +148,8 @@ If it stops:
 
 ## Related Documentation
 
-- [3D Viewer Integration](./3d-viewer-service-refactor-summary.md)
-- [IFC Model Loading Investigation](./ifc-model-loading-investigation.md)
+- [3D Viewer Integration](../architecture/3d-viewer-service-refactor-summary.md)
+- [IFC Model Loading Investigation](../troubleshooting/ifc-model-loading-investigation.md)
 
 ---
 

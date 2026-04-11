@@ -393,6 +393,6 @@ When using these templates, replace:
 ## 🔗 Related Documentation
 
 - [Component Generation Checklist](./component-generation-checklist.md)
-- [Feature Flag Workflow](./feature-flag-workflow.mdc)
-- [FAB UI Architecture](./fabui-architecture.mdc)
+- [Feature Flag Workflow](../product/feature-flag-workflow.mdc)
+- [FAB UI Architecture](../architecture/fabui-architecture.mdc)
 - [Page Header Standards](../../src/styles/_page-header.scss)

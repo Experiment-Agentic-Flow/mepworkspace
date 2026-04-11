@@ -542,9 +542,9 @@ FAB_6_view_toggle   // Wrong case
 ## 📚 References
 
 - Feature Flag Workflow Guide: `docs/workflows/FEATURE-FLAG-WORKFLOW.md`
-- FAB UI Architecture: `apps/fabui-design/.cursor/rules/fabui-architecture.mdc`
-- NgRx State Management: `apps/fabui-design/.cursor/rules/ngrx-state-management.mdc`
-- Testing Standards: `apps/fabui-design/.cursor/rules/testing-standards.mdc`
+- FAB UI Architecture: `apps/fabui-design/.cursor/rules/architecture/fabui-architecture.mdc`
+- NgRx State Management: `apps/fabui-design/.cursor/rules/code-standards/ngrx-state-management.mdc`
+- Testing Standards: `apps/fabui-design/.cursor/rules/testing/testing-standards.mdc`
 
 ---
 

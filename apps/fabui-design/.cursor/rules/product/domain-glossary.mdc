@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Domain Glossary
 
-When writing Gherkin scenarios, user stories, component documentation, or any domain-related text, use the approved terminology from the glossary at `apps/fabui-design/docs/DOMAIN_GLOSSARY.md`.
+When writing Gherkin scenarios, user stories, component documentation, or any domain-related text, use the approved terminology from the glossary at `apps/fabui-design/docs/reference/DOMAIN_GLOSSARY.md`.
 
 ## Key Rules
 
@@ -40,4 +40,4 @@ When writing Gherkin scenarios, user stories, component documentation, or any do
 | Element | Part, Piece |
 | Checkpoint | Step, Task, Stage |
 
-For the full glossary including statuses, materials, domain types, abbreviations, and ecosystem terms, see `apps/fabui-design/docs/DOMAIN_GLOSSARY.md`.
+For the full glossary including statuses, materials, domain types, abbreviations, and ecosystem terms, see `apps/fabui-design/docs/reference/DOMAIN_GLOSSARY.md`.

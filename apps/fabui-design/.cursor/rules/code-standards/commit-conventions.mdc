@@ -475,7 +475,7 @@ git rebase -i HEAD~3
 
 - Conventional Commits: https://www.conventionalcommits.org/
 - Angular Commit Guidelines: https://github.com/angular/angular/blob/main/CONTRIBUTING.md#commit
-- Feature Flag Workflow: `apps/fabui-design/.cursor/rules/feature-flag-workflow.mdc`
+- Feature Flag Workflow: `apps/fabui-design/.cursor/rules/product/feature-flag-workflow.mdc`
 
 ---
 

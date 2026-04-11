@@ -197,7 +197,7 @@ onHamburgerClick(): void {
 - **[🎨 Diagrams](./responsive-layout-diagrams.md)** - Visual layouts (ASCII art)
 - **[📄 Headers](./mobile-responsive-page-headers.md)** - Page header patterns
 - **[📝 Forms](./modal-form-alignment-guide.md)** - Form & modal guidelines
-- **[📋 Index](./README.md)** - Documentation directory
+- **[📋 Index](../README.md)** - Documentation directory
 
 ### Reading Path
 
@@ -342,7 +342,7 @@ onHamburgerClick(): void {
 
 **Questions?**
 
-- Check [Documentation Index](./README.md)
+- Check [Documentation Index](../README.md)
 - Review [Full Guide](./responsive-design-guide.md)
 - Ask the FAB UI team
 

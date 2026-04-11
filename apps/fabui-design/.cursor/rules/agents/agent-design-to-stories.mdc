@@ -49,7 +49,7 @@ When an FRD is provided alongside a workflow extraction, the FRD supplies the ep
 6. **Map REQ-XX references** from the FRD to each user story. A story's `Requirements` field lists which FRD requirements it satisfies.
 
 7. **Query Jira for existing tickets.** If the `mcp-atlassian` MCP server is available (`jira_search` tool), cross-reference against the FAB project:
-   - **Epic mapping:** For each epic in the stories document, check `docs/JIRA_EPIC_MAP.md` for an existing mapping. If none exists, search: `issuetype = Epic AND project = FAB AND summary ~ "{epic name keywords}"`. Set the epic header's `**Jira Epic:**` field to `FAB-XXX` or `New`. Update `JIRA_EPIC_MAP.md` with any new mappings.
+   - **Epic mapping:** For each epic in the stories document, check `docs/reference/JIRA_EPIC_MAP.md` for an existing mapping. If none exists, search: `issuetype = Epic AND project = FAB AND summary ~ "{epic name keywords}"`. Set the epic header's `**Jira Epic:**` field to `FAB-XXX` or `New`. Update `docs/reference/JIRA_EPIC_MAP.md` with any new mappings.
    - **Story matching:** For each mapped Jira epic, query its children: `"Epic Link" = {epicKey}`. Also search by keyword: `project = FAB AND summary ~ "{story title keywords}"`. Compare each generated story against results by title similarity and scope overlap.
    - **Set `Jira Ref`** on each story:
      - `New` — no matching Jira ticket found
@@ -91,7 +91,7 @@ When an FRD is provided, use epics from section 3d as input but **re-sequence by
 - Epic description (from FRD, adapted to the epic's scope)
 - Goals supported (from FRD)
 - Related use cases (from FRD)
-- Jira Epic key (from `docs/JIRA_EPIC_MAP.md` or Jira search)
+- Jira Epic key (from `docs/reference/JIRA_EPIC_MAP.md` or Jira search)
 
 **Proposed epics:** Create new epics when:
 1. Stories cover cross-cutting concerns, infrastructure, or areas the FRD didn't anticipate

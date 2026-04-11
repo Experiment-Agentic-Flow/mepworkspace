@@ -500,9 +500,9 @@ constructor(private facade: DataAccessFacade) {
 
 ## 🔗 Related Patterns
 
-- **Angular Patterns** → See `.cursor/rules/angular-patterns.mdc`
-- **FAB UI Architecture** → See `.cursor/rules/fabui-architecture.mdc`
-- **Testing Standards** → See `.cursor/rules/testing-standards.mdc`
+- **Angular Patterns** → See `.cursor/rules/angular/angular-patterns.mdc`
+- **FAB UI Architecture** → See `.cursor/rules/architecture/fabui-architecture.mdc`
+- **Testing Standards** → See `.cursor/rules/testing/testing-standards.mdc`
 
 ---
 

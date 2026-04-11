@@ -206,6 +206,6 @@ modus-wc-side-panel { position: relative; }
 
 ## References
 
-- [Component Styling Principles](./component-styling-principles.mdc)
+- [Component Styling Principles](../styling/component-styling-principles.mdc)
 - [Angular Deprecations](https://angular.io/guide/deprecations#deepcomponentstyling)
 - [Refactoring Guide](../../docs/refactoring-ng-deep-alternatives.md)

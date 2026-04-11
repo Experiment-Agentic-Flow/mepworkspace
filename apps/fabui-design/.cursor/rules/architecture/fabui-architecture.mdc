@@ -88,9 +88,9 @@ mepworkspace/
 | **Pages** | `<domain>/feature/src/lib/components/` | `projects/feature/src/lib/components/projects/` |
 | **Shared State** | `shared/data-access/src/lib/+state/` | Cross-domain state |
 
-**⭐ NgRx State Management:** See `.cursor/rules/ngrx-state-management.mdc` for the complete pattern
+**⭐ NgRx State Management:** See `.cursor/rules/code-standards/ngrx-state-management.mdc` for the complete pattern
 
-**⭐ API Data Patterns:** See `.cursor/rules/api-data-patterns.mdc` for the standard `SearchResponse<T>` contract, mock data toggle, and filter operators. ADR reference docs live in `apps/fabui-design/docs/adr/`. Shared search/pagination models are in `@hcworkspace/fabui-design/shared/util` (`SearchRequest`, `SearchResponse`, `PaginationMetadata`, `mockSearchResponse`).
+**⭐ API Data Patterns:** See `.cursor/rules/architecture/api-data-patterns.mdc` for the standard `SearchResponse<T>` contract, mock data toggle, and filter operators. ADR reference docs live in `apps/fabui-design/docs/adr/`. Shared search/pagination models are in `@hcworkspace/fabui-design/shared/util` (`SearchRequest`, `SearchResponse`, `PaginationMetadata`, `mockSearchResponse`).
 
 ---
 

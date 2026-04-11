@@ -186,9 +186,9 @@ But prefer removing them entirely unless they provide documentation value.
 
 ## 📚 Related Standards
 
-- **Code Quality**: See `.cursor/rules/code-quality.mdc`
-- **Angular Patterns**: See `.cursor/rules/angular-patterns.mdc`
-- **Testing Standards**: See `.cursor/rules/testing-standards.mdc`
+- **Code Quality**: See `.cursor/rules/code-standards/code-quality.mdc`
+- **Angular Patterns**: See `.cursor/rules/angular/angular-patterns.mdc`
+- **Testing Standards**: See `.cursor/rules/testing/testing-standards.mdc`
 
 ---
 
