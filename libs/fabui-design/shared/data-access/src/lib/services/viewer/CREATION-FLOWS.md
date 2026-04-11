@@ -42,8 +42,8 @@ User fills form → clicks "Create & Continue"
        [Backend responds → createAssemblySuccess$]
        ├─ creationError → null
        ├─ showCreateSuccess(name, id)                    [3.5s toast]
-       ├─ viewerIntegration.addToCreationModeHiddenElements(assembly.itemIds)
-       │    └─ Newly created assembly's parts become transparent
+       ├─ viewerIntegration.addToCreationModeHiddenElements(assembly.itemIds, assemblyColor)
+       │    └─ Newly created assembly's parts become transparent ghosts (25% opacity, assembly color)
        ├─ IF pendingAssemblyWpId is set:
        │    ├─ assemblyFacade.assignAssemblyToWorkPackage(id, wpId)
        │    └─ sm.clearPendingAssemblyWpId()

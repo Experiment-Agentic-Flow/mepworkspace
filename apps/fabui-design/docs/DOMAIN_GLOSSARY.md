@@ -83,9 +83,9 @@ Use these exact persona names in user stories, Gherkin scenarios, and documentat
 |---|---|---|---|
 | Project Manager | Oversees project timeline, budget, changes, and cross-system coordination | PM | 3.1 |
 | Material Manager | Ensures material availability, purchasing, and stock control | MM | 3.1 |
-| Workshop Superintendent | Organizes fabrication schedule across projects and shops | WS | 3.1 |
-| VDC Coordinator | Translates 2D designs into 3D models, manages design changes | VDC | 3.1 |
-| Site Superintendent | Plans fabrication delivery for optimal field installation | SS | 3.1 |
+| Workshop Superintendent | Organizes fabrication schedule across projects and shops. Reviews assembly composition and material groups; consumes work packages on the shop floor | WS | 3.1 |
+| VDC Coordinator | Translates 2D designs into 3D models, manages design changes. Executes assembly definition and spooling in the 3D viewer, often under Site Superintendent direction | VDC | 3.1 |
+| Site Superintendent | Determines how assemblies are grouped and work packages are structured; plans fabrication delivery for optimal field installation. May also perform 3D model spooling directly | SS | 3.1 |
 | Shop Worker | Records completed work and time, understands priorities on the shop floor | SW | 3.1 |
 | Quality Control Inspector | Verifies fabrication quality and compliance | QC | 3.1 |
 | Production Manager | Monitors overall production performance and resource allocation | ProdM | 3.1 |

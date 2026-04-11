@@ -2235,16 +2235,22 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Add newly created assembly elements to the hidden set during creation mode.
-   * ("Create & Continue" flow). Hides the new elements so they can't be re-selected.
+   * Add newly created assembly elements to the assigned (ghosted) set during creation mode.
+   * ("Create & Continue" flow). Elements become transparent and non-selectable,
+   * but remain visible with their assembly color at reduced opacity.
    */
-  async addToCreationModeHiddenElements(elementIds: string[]): Promise<void> {
+  async addToCreationModeHiddenElements(elementIds: string[], assemblyColor?: string): Promise<void> {
     if (!this.stateMachine.isCreationMode()) return;
 
     this.stateMachine.addAssignedElementIds(elementIds);
 
     if (elementIds.length > 0) {
-      await this.colorizeElements(elementIds, '#000000', 0);
+      const GHOST_OPACITY = 0.25;
+      if (assemblyColor) {
+        await this.colorizeElements(elementIds, assemblyColor, GHOST_OPACITY);
+      } else {
+        await this.setElementsGhosted(elementIds);
+      }
     }
   }
 

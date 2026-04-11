@@ -134,7 +134,7 @@ export const VIEWER_STATE_CONFIGS: Record<ViewerState, ViewerStateConfig> = {
     autoZoom: true,
   },
   [ViewerState.AssemblyCreation]: {
-    colorByMode: 'default',
+    colorByMode: 'assemblies',
     selectionMode: 'part',
     silentFilter: false,
     transparencyRule: true,

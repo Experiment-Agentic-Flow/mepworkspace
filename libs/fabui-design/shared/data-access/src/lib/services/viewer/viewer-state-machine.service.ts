@@ -706,18 +706,25 @@ export class ViewerStateMachineService {
       : allElementIds;
 
     const effectiveColor = subFocusActive ? config.colorByMode : this.effectiveColorByMode();
-    switch (effectiveColor) {
-      case 'assemblies':
-        await viewer.colorizeByAssemblies(assemblies, colorableIds);
-        break;
-      case 'workPackages':
-        await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds);
-        break;
-      case 'status':
-        await viewer.colorizeByStatus(assemblies, colorableIds);
-        break;
-      default:
-        break;
+
+    // Skip standard colorization when the transparency rule will apply colored ghosts,
+    // because colorizeByAssemblies ghosts unassigned parts (which must stay full brightness
+    // in creation mode).
+    const colorHandledByTransparencyRule = config.transparencyRule && effectiveColor !== 'default';
+    if (!colorHandledByTransparencyRule) {
+      switch (effectiveColor) {
+        case 'assemblies':
+          await viewer.colorizeByAssemblies(assemblies, colorableIds);
+          break;
+        case 'workPackages':
+          await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds);
+          break;
+        case 'status':
+          await viewer.colorizeByStatus(assemblies, colorableIds);
+          break;
+        default:
+          break;
+      }
     }
 
     // --- Silent Filter (after colorization so opacity-0 overrides colors) ---
@@ -732,7 +739,28 @@ export class ViewerStateMachineService {
     if (config.transparencyRule && this.assignedElementIds.size > 0) {
       const ghostIds = Array.from(this.assignedElementIds).filter((id) => allElementIds.includes(id));
       if (ghostIds.length > 0) {
-        await viewer.setElementsGhosted(ghostIds);
+        if (effectiveColor !== 'default') {
+          // Colored ghost: apply each assembly's color at reduced opacity
+          const GHOST_OPACITY = 0.25;
+          const coloredIds = new Set<string>();
+          for (const assembly of assemblies) {
+            if (assembly.assemblyColor && assembly.itemIds?.length) {
+              const ids = assembly.itemIds.filter(
+                (id) => this.assignedElementIds.has(id) && allElementIds.includes(id)
+              );
+              if (ids.length > 0) {
+                await viewer.colorizeElements(ids, assembly.assemblyColor, GHOST_OPACITY);
+                ids.forEach((id) => coloredIds.add(id));
+              }
+            }
+          }
+          const remaining = ghostIds.filter((id) => !coloredIds.has(id));
+          if (remaining.length > 0) {
+            await viewer.setElementsGhosted(remaining);
+          }
+        } else {
+          await viewer.setElementsGhosted(ghostIds);
+        }
       }
     }
 

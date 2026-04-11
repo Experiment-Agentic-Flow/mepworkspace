@@ -171,6 +171,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track selection chain order for grow selection feature
   // This preserves the order in which elements were added via Tab/Shift+Tab keys
   private selectionChain: string[] = [];
+  private growthStack: Array<{ direction: 'forward' | 'backward'; elements: string[] }> = [];
 
   // Stable reference to the last non-empty selection.
   private lastNonEmptySelection: string[] = [];
@@ -673,7 +674,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Grow the current selection by adding the next connected element
+   * Grow the current selection by adding the next connected element, with
+   * undo-before-reverse behaviour: when the user presses the opposite direction
+   * key, previously grown elements are removed one step at a time before the
+   * selection starts expanding in the new direction.
+   *
    * @param direction 'forward' expands from the end of the chain, 'backward' from the start
    */
   async growSelection(direction: 'forward' | 'backward'): Promise<void> {
@@ -682,19 +687,40 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // Initialize or sync the selection chain
-    // Reset if chain is empty, out of sync, or selection was changed externally
     const selectedSet = new Set(selected);
     const chainsMatch =
       this.selectionChain.length === selected.length && this.selectionChain.every((id) => selectedSet.has(id));
 
     if (!chainsMatch) {
-      // Reset chain - user made a new selection or selection changed externally
       this.selectionChain = [...selected];
+      this.growthStack = [];
     }
 
     try {
-      // Find the next connected element using the ordered chain
+      const lastGrowth = this.growthStack.at(-1);
+
+      if (lastGrowth && lastGrowth.direction !== direction) {
+        // Undo: remove the most recent growth step in the opposite direction
+        this.growthStack.pop();
+        const toRemove = new Set(lastGrowth.elements);
+
+        if (lastGrowth.direction === 'forward') {
+          this.selectionChain = this.selectionChain.filter(
+            (id, i) => !(toRemove.has(id) && i >= this.selectionChain.length - lastGrowth.elements.length)
+          );
+        } else {
+          this.selectionChain = this.selectionChain.filter(
+            (id, i) => !(toRemove.has(id) && i < lastGrowth.elements.length)
+          );
+        }
+
+        this.assemblyFacade.setSelectedElements([...this.selectionChain]);
+        await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
+
+        this.setOverlayStatus(`-${lastGrowth.elements.length} element (${this.selectionChain.length} total)`, 'info', 2000);
+        return;
+      }
+
       const nextElements = await this.viewerIntegration.getNextConnectedElements(this.selectionChain, direction);
 
       if (nextElements.length === 0) {
@@ -702,14 +728,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      // Add new elements to the appropriate end of the chain
       if (direction === 'forward') {
         this.selectionChain.push(...nextElements);
       } else {
         this.selectionChain.unshift(...nextElements);
       }
 
-      // Update facade and viewer with the new chain
+      this.growthStack.push({ direction, elements: [...nextElements] });
+
       this.assemblyFacade.setSelectedElements([...this.selectionChain]);
       await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
 

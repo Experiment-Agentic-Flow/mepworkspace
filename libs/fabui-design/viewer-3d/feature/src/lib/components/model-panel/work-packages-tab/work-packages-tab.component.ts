@@ -183,9 +183,12 @@ export class WorkPackagesTabComponent {
       // Auto-assign the new assembly to the focused WP
       this.assemblyFacade.assignAssemblyToWorkPackage(result.assembly.id, targetWpId);
 
-      // Hide newly created assembly's elements so they can't be re-selected
+      // Ghost newly created assembly's elements with its color so they can't be re-selected
       if (result.assembly.itemIds?.length) {
-        this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
+        this.viewerIntegration.addToCreationModeHiddenElements(
+          result.assembly.itemIds,
+          result.assembly.assemblyColor
+        );
       }
 
       // Clear selection and stay in creation mode for next assembly
@@ -364,10 +367,15 @@ export class WorkPackagesTabComponent {
     this.showForm.set(true);
     await this.enterWpFormMode();
 
-    // Restore selection if it was cleared by the mode transition
-    if (preExistingSelection.length > 0 && this.selectedElementIds().length === 0) {
-      this.assemblyFacade.setSelectedElements(preExistingSelection);
-      await this.viewerIntegration.selectElementsInViewer(preExistingSelection);
+    // Restore only unassigned parts; deselect any that belong to existing assemblies/WPs
+    const assignedIds = this.viewerStateMachine.getAssignedElementIds();
+    const unassignedPreSelection = preExistingSelection.filter((id) => !assignedIds.has(id));
+    if (unassignedPreSelection.length > 0) {
+      this.assemblyFacade.setSelectedElements(unassignedPreSelection);
+      await this.viewerIntegration.selectElementsInViewer(unassignedPreSelection);
+    } else if (preExistingSelection.length > 0) {
+      this.assemblyFacade.clearSelectedElements();
+      this.viewerIntegration.clearViewerSelection();
     }
 
     this.createRequested.emit();

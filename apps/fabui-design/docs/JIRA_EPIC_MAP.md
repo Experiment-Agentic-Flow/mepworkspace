@@ -4,18 +4,19 @@ Maps user story document epics/categories to Jira epic keys in the FAB project (
 
 The `/story` agent populates and updates this file during generation. The `/publish` agent reads it to link stories to the correct Jira epic.
 
-**Last Updated:** March 2026
+**Last Updated:** April 2026
 
 ---
 
 ## Assembly Creation & Management
 
-| Doc Epic | Jira Epic | Jira Key | Notes |
-|----------|-----------|----------|-------|
-| Advanced 3D Selection Mechanics | Defining assemblies (spooling) | FAB-112 | Selection is part of the spooling workflow |
-| Assembly CRUD & State Management UI | Defining assemblies (spooling) | FAB-112 | CRUD operations for assembly definition |
-| Bidirectional Revit Sync | Bi-Directional Assembly Synchronization & Data Integrity | FAB-115 | |
-| Assembly Display & Visualization [Proposed] | — | `New` | No matching Jira epic; create on publish |
+| Doc Epic | Jira Epic | Jira Key | Notes | Workflows |
+|----------|-----------|----------|-------|-----------|
+| Defining assemblies (spooling) | Defining assemblies (spooling) | FAB-112 | Core creation flow, material group assignment, info display (US-1 – US-6) | WF 3, 6, 5.1 (14 scenarios) — published to epic |
+| Assembly list and management UI | Assembly list and management UI | FAB-314 | List, search, edit, delete, zoom, material groups on cards (US-7 – US-12); split from FAB-112 | WF 1, 7, 8 (15 scenarios) — published to epic |
+| Advanced 3D selection mechanics | Advanced 3D selection mechanics | FAB-315 | Shift-click, Tab selection (US-13 – US-14); split from FAB-112 | WF 4 (8 scenarios) — published to epic |
+| Assembly 3D viewer interaction | Assembly 3D viewer interaction | FAB-113 | Colorize, tags, selection mode, bounding box (US-15 – US-18) | WF 2, 5.2–5.4 (10 scenarios) — published to epic |
+| Bidirectional Revit Sync | Bi-Directional Assembly Synchronization & Data Integrity | FAB-115 | Import, write-back spike, and push to Revit (US-19 – US-21) | WF 9 (5 scenarios) — published to epic |
 
 ## Bill of Materials
 
@@ -33,11 +34,10 @@ The `/story` agent populates and updates this file during generation. The `/publ
 
 ## Work Package Creation & Management
 
-| Doc Category | Jira Epic | Jira Key | Notes |
-|--------------|-----------|----------|-------|
-| Foundation | Defining work packages | FAB-116 | Work package CRUD |
-| Core Features | Defining work packages | FAB-116 | List, search, sort, filter, edit, delete |
-| Productivity | Defining work packages | FAB-116 | Column configuration |
+| Doc Epic | Jira Epic | Jira Key | Notes | Workflows |
+|----------|-----------|----------|-------|-----------|
+| Defining work packages | Defining work packages | FAB-116 | Work package creation (US-1 – US-3) | WF 1–3 (20 scenarios) — published to epic |
+| Manage work packages (project & master lists) | Manage work packages (project & master lists) | FAB-118 | List, search, sort, filter, edit, delete, column config (US-4 – US-11) | WF 4–10 (28 scenarios) — published to epic |
 
 ---
 
@@ -59,7 +59,9 @@ Reference table of all known Jira epics for quick lookup:
 | FAB-72 | Sync Corsa data with Revit | Backlog | Data/Sync |
 | FAB-107 | Project UI Refactor | In Progress | Project Mgmt |
 | FAB-112 | Defining assemblies (spooling) | Backlog | Assembly |
-| FAB-113 | Assembly tagging & dimensions | Backlog | Assembly |
+| FAB-113 | Assembly 3D viewer interaction | Backlog | Assembly |
+| FAB-314 | Assembly list and management UI | Backlog | Assembly |
+| FAB-315 | Advanced 3D selection mechanics | Backlog | Assembly |
 | FAB-115 | Bi-Directional Assembly Synchronization & Data Integrity | Backlog | Assembly |
 | FAB-116 | Defining work packages | Backlog | Work Packages |
 | FAB-117 | Import work packages from Revit | Backlog | Work Packages |

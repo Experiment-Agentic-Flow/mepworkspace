@@ -4,15 +4,23 @@
 **Detail Level:** Granular (step-by-step UI interactions)  
 **Format:** Gherkin-style scenarios  
 **Source:** Derived from requirements recording by Ian Struthers (2026-03-18)  
-**Recording:** `Work Package Creation Requirements demo.mp4`
+**Recording:** `Work Package Creation Requirements demo.mp4`  
+**Jira Epics:**  
+- **FAB-116** — Defining work packages (Workflows 1–3, 20 scenarios)  
+- **FAB-118** — Manage work packages: project & master lists (Workflows 4–10, 25 scenarios)
 
 ---
 
 ## Table of Contents
 
+### FAB-116: Defining work packages
+
 1. [Create Work Package from Project List](#1-create-work-package-from-project-list)
 2. [Create Work Package from Master List](#2-create-work-package-from-master-list)
 3. [Create Work Package from 3D Viewer](#3-create-work-package-from-3d-viewer)
+
+### FAB-118: Manage work packages (project & master lists)
+
 4. [View Project Work Package List](#4-view-project-work-package-list)
 5. [View Master Work Package List](#5-view-master-work-package-list)
 6. [Search Work Packages](#6-search-work-packages)
@@ -22,6 +30,8 @@
 10. [Bulk Status Actions](#10-bulk-status-actions)
 
 ---
+
+## FAB-116: Defining work packages
 
 ## 1. CREATE WORK PACKAGE FROM PROJECT LIST
 
@@ -274,6 +284,8 @@ BUT this functionality is out of scope for the current set of user stories
 ```
 
 ---
+
+## FAB-118: Manage work packages (project & master lists)
 
 ## 4. VIEW PROJECT WORK PACKAGE LIST
 
@@ -620,19 +632,19 @@ THEN the following logic determines which actions are visible:
 
 ## Summary
 
-| #         | Workflow                                 | Scenarios |
-| --------- | ---------------------------------------- | --------- |
-| 1         | Create Work Package from Project List    | 11        |
-| 2         | Create Work Package from Master List     | 3         |
-| 3         | Create Work Package from 3D Viewer       | 6         |
-| 4         | View Project Work Package List           | 3         |
-| 5         | View Master Work Package List            | 3         |
-| 6         | Search Work Packages                     | 2         |
-| 7         | Sort Work Packages                       | 3         |
-| 8         | Filter Work Packages                     | 5         |
-| 9         | Column Configuration                     | 3         |
-| 10        | Bulk Status Actions                      | 6         |
-| **Total** |                                          | **45 scenarios** |
+| #         | Workflow                                 | Epic    | Scenarios |
+| --------- | ---------------------------------------- | ------- | --------- |
+| 1         | Create Work Package from Project List    | FAB-116 | 11        |
+| 2         | Create Work Package from Master List     | FAB-116 | 3         |
+| 3         | Create Work Package from 3D Viewer       | FAB-116 | 6         |
+| 4         | View Project Work Package List           | FAB-118 | 3         |
+| 5         | View Master Work Package List            | FAB-118 | 3         |
+| 6         | Search Work Packages                     | FAB-118 | 2         |
+| 7         | Sort Work Packages                       | FAB-118 | 3         |
+| 8         | Filter Work Packages                     | FAB-118 | 5         |
+| 9         | Column Configuration                     | FAB-118 | 3         |
+| 10        | Bulk Status Actions                      | FAB-118 | 6         |
+| **Total** |                                          |         | **45 scenarios** |
 
 ---
 
