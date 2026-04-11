@@ -197,7 +197,7 @@ modus-wc-button {
 - Will be removed in future Angular versions
 - Makes styles unpredictable and hard to debug
 
-**See:** [no-ng-deep.mdc](./no-ng-deep.mdc) for complete guide
+**See:** [no-ng-deep.mdc](../code-standards/no-ng-deep.mdc) for complete guide
 
 ---
 

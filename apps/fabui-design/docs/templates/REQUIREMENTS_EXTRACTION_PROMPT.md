@@ -121,7 +121,7 @@ FRD ─────────────────────────�
 ## Tips for Better Results
 
 - **Be specific about scope boundaries.** The clearest extractions come from knowing what's in vs. out of scope upfront. Items mentioned in the recording but deferred should be listed under "Out of scope."
-- **Name the personas.** Use the approved names from the [Domain Glossary](../DOMAIN_GLOSSARY.md): Project Manager, Material Manager, Workshop Superintendent, VDC Coordinator, Site Superintendent, Shop Worker, Quality Control Inspector, Production Manager.
+- **Name the personas.** Use the approved names from the [Domain Glossary](../reference/DOMAIN_GLOSSARY.md): Project Manager, Material Manager, Workshop Superintendent, VDC Coordinator, Site Superintendent, Shop Worker, Quality Control Inspector, Production Manager.
 - **Provide the transcript if available.** Even if you attach the video, a `.docx` transcript gives the agent searchable text and faster processing.
 - **List dependencies explicitly.** If the feature depends on another feature being built first (e.g., "workshop configuration must exist"), call it out so it appears in the user story Dependencies section.
 - **Include the FRD when available.** The FRD provides epic structure (section 3d), REQ-XX traceability (section 3a), and pre-populated scope boundaries (section 1e). This ensures stories are grouped under epics and every requirement is traceable through the pipeline. FRDs live in `docs/frds/`.

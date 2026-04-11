@@ -318,9 +318,9 @@ h1 {
 
 ## 🔗 Related Documentation
 
-- **Angular Patterns**: `.cursor/rules/angular-patterns.mdc`
-- **FAB UI Architecture**: `.cursor/rules/fabui-architecture.mdc`
-- **Modus 2.0 Components**: `.cursor/rules/modus-2.0-components.mdc`
+- **Angular Patterns**: `.cursor/rules/angular/angular-patterns.mdc`
+- **FAB UI Architecture**: `.cursor/rules/architecture/fabui-architecture.mdc`
+- **Modus 2.0 Components**: `.cursor/rules/styling/modus-components.mdc`
 - **Modus Design System**: [Trimble Modus](https://modus.trimble.com/)
 
 ---

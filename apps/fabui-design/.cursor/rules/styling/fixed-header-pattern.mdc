@@ -389,9 +389,9 @@ When implementing a fixed header on a new page:
 
 ## 📖 Related Documentation
 
-- **Page Layout Standards:** `.cursor/rules/page-layout-standards.mdc`
-- **FAB UI Architecture:** `.cursor/rules/fabui-architecture.mdc`
-- **Angular Patterns:** `.cursor/rules/angular-patterns.mdc`
+- **Page Layout Standards:** `.cursor/rules/styling/page-layout-standards.mdc`
+- **FAB UI Architecture:** `.cursor/rules/architecture/fabui-architecture.mdc`
+- **Angular Patterns:** `.cursor/rules/angular/angular-patterns.mdc`
 
 ---
 

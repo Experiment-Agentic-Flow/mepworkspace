@@ -680,8 +680,8 @@ The Create Project modal demonstrates the pattern with:
 ## 🔗 Related Documentation
 
 - **Complete Guide:** `apps/fabui-design/docs/modal-form-alignment-guide.md`
-- **Modus Components:** `.cursor/rules/modus-2.0-components.mdc`
-- **FAB UI Architecture:** `.cursor/rules/fabui-architecture.mdc`
+- **Modus Components:** `.cursor/rules/styling/modus-components.mdc`
+- **FAB UI Architecture:** `.cursor/rules/architecture/fabui-architecture.mdc`
 
 ---
 

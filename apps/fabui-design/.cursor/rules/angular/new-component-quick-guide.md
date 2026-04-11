@@ -116,7 +116,7 @@ For detailed documentation, see:
 
 - **[Component Generation Checklist](./component-generation-checklist.md)** - Complete step-by-step guide
 - **[Component Template Snippets](./component-template-snippet.md)** - Copy-paste code templates
-- **[Feature Flag Workflow](./feature-flag-workflow.mdc)** - How feature flags work in the project
+- **[Feature Flag Workflow](../product/feature-flag-workflow.mdc)** - How feature flags work in the project
 
 ---
 

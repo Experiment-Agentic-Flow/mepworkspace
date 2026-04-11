@@ -456,10 +456,10 @@ When a video reference exists for a story, the AC must capture every user-visibl
 When the `mcp-atlassian` MCP server is available, populate Jira reference fields for each story and epic:
 
 **Epic headers (`Jira Epic`):**
-1. Check `docs/JIRA_EPIC_MAP.md` for an existing mapping from the doc epic name to a Jira epic key
+1. Check `docs/reference/JIRA_EPIC_MAP.md` for an existing mapping from the doc epic name to a Jira epic key
 2. If no mapping exists, search Jira: `issuetype = Epic AND project = FAB AND summary ~ "{epic name keywords}"`
 3. Set `**Jira Epic:** FAB-XXX` if a match is found, or `**Jira Epic:** \`New\`` if not
-4. Update `JIRA_EPIC_MAP.md` with any new mappings discovered
+4. Update `reference/JIRA_EPIC_MAP.md` with any new mappings discovered
 
 **Story fields (`Jira Ref`, `Jira Status`):**
 1. For each Jira epic found above, query its children: `"Epic Link" = {epicKey}`
@@ -483,7 +483,7 @@ If the MCP server is not available, set all `Jira Ref` fields to `New` and `Jira
 
 ### 10. Define Personas
 
-When an FRD is provided, use personas from section 2a mapped to `@domain-glossary` names. Always use the exact persona names from `docs/DOMAIN_GLOSSARY.md`.
+When an FRD is provided, use personas from section 2a mapped to `@domain-glossary` names. Always use the exact persona names from `docs/reference/DOMAIN_GLOSSARY.md`.
 
 Common personas for fabrication management:
 
@@ -500,4 +500,4 @@ Common personas for fabrication management:
 **Template Version:** 3.1
 **Last Updated:** April 2026
 **Reference:** See `docs/guides/WORKFLOW_EXTRACTION_PROCESS.md` for detailed guidance
-**Jira Integration:** See `docs/JIRA_EPIC_MAP.md` for epic-to-Jira mappings. Use `/publish` to push accepted stories to Jira.
+**Jira Integration:** See `docs/reference/JIRA_EPIC_MAP.md` for epic-to-Jira mappings. Use `/publish` to push accepted stories to Jira.

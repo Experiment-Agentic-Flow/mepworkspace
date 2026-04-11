@@ -12,7 +12,7 @@ Publish reviewed and accepted user stories to the FAB Jira project (`jira.trimbl
 
 - An existing `_USER_STORIES.md` file from `docs/workflow-extractions/`
 - The matching `_WORKFLOW_EXTRACTION.md` file (same feature prefix, e.g., `WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md` for `WORK_PACKAGE_CREATION_USER_STORIES.md`)
-- The epic mapping at `docs/JIRA_EPIC_MAP.md`
+- The epic mapping at `docs/reference/JIRA_EPIC_MAP.md`
 - Optionally, an FRD file from `docs/frds/` for enriched epic descriptions
 
 ## Prerequisites
@@ -73,11 +73,11 @@ On `jira.trimble.tools`, the following custom fields are relevant:
 2. **Filter to publishable stories.** Only process stories where `**Jira Status:** Accepted`. Skip stories with status `Draft` or `Published: FAB-XXX`. Report the count: "Found N accepted stories out of M total."
 
 3. **Resolve epic mappings.** For each unique epic in the accepted stories:
-   - Read `docs/JIRA_EPIC_MAP.md` for the Jira epic key
+   - Read `docs/reference/JIRA_EPIC_MAP.md` for the Jira epic key
    - If the mapping says `New` (no Jira epic exists), create one:
      - Call `jira_create_issue` with `project_key: "FAB"`, `issue_type: "Epic"`, `summary: "{Epic Name}"`, `description: "{Epic description from doc}"`, `components: "Corsa UI"`, `additional_fields: {"customfield_10107": "{Epic Name}"}` (Epic Name custom field is **required** for Epics on this instance)
      - Record the new Jira key (e.g., `FAB-250`)
-     - Update `docs/JIRA_EPIC_MAP.md` with the new mapping
+     - Update `docs/reference/JIRA_EPIC_MAP.md` with the new mapping
    - If the mapping has a Jira key, verify it still exists via `jira_search`
 
 4. **Publish workflows to epic descriptions.** For each epic resolved in step 3:
