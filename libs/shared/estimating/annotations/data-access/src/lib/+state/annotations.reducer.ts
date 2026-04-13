@@ -284,7 +284,7 @@ export function annotationsReducer(
       };
       break;
     }
-    
+
     case updateAnnotationGroupsUpdateTakeoffSagaSuccess.type:
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:

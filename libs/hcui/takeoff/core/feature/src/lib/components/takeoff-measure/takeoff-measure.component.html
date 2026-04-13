@@ -51,7 +51,7 @@
             data-test-input="length"
             [format]="measureForm.controls.length.disabled ? disabledFormatter : '#,##0.##'"
             mepClearButton
-            [readOnly]="(isMeasureLinked$ | async)"
+            [readOnly]="measureForm.controls.length.disabled || (isMeasureLinked$ | async)"
             [min]="minLengthValue"
           >
           </dx-number-box>

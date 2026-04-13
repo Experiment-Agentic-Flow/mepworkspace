@@ -130,15 +130,15 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
         take(1)
       )
       .subscribe((isLinkedFromLoad) => {
-        this.disableMeasureFields(isLinkedFromLoad);
+        this.toggleMeasureFields(isLinkedFromLoad);
       });
 
     this.takeoffMeasureFacade.isLinkedMeasureCommitted$.pipe(filter((isCommitted) => isCommitted)).subscribe(() => {
-      this.disableMeasureFields(true);
+      this.toggleMeasureFields(true);
     });
   }
 
-  private disableMeasureFields(isDisabled: boolean) {
+  private toggleMeasureFields(isDisabled: boolean) {
     this.showClearButton.set(!isDisabled);
     this.isMeasureDisabled.set(isDisabled);
     if (isDisabled) {

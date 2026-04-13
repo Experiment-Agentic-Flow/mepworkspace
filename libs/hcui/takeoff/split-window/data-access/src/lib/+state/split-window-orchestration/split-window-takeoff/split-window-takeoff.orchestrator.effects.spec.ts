@@ -67,6 +67,9 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         id: expectedTakeoffIdValue,
         mode: TakeoffMode.Add,
       } as ActiveTakeoff);
+      (coreTakeoffFacade.takeoffContext$ as BehaviorSubject<TakeoffContext>).next({
+        isLinkedMeasureCommitted: false,
+      } as any);
 
       actions$ = hot('a', {
         a: TakeoffActions.CoreTakeoffAction.detailsLoaded({

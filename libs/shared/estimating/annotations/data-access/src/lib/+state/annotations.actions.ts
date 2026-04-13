@@ -72,7 +72,6 @@ export const discardPendingAnnotationGroupsByMultiPageId = createAction(
   (multiPageId: string) => ({ multiPageId })
 );
 
-
 export const annotationsError = createAction('[Annotations] Annotations Error');
 
 export const loadDrawingAnnotations = createAction('[Annotations] Load Drawing Annotations', (drawingId: string) => ({
