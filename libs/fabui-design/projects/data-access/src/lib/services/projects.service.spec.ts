@@ -100,6 +100,20 @@ describe('ProjectsService', () => {
       req.flush(mockResponse);
     });
 
+    it('should return totalPages of 0 when pageSize is 0', () => {
+      const mockResponse = {
+        projects: [],
+        pagination: { totalCount: 10 },
+      };
+
+      service.getProjects(1, 0).subscribe((result) => {
+        expect(result.pagination.totalPages).toBe(0);
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUri}/project/search`);
+      req.flush(mockResponse);
+    });
+
     it('should handle missing stats in response', () => {
       const mockResponse = {
         projects: [mockProject],
