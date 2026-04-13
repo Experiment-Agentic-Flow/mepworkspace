@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, signal, provideZoneChangeDetectio
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
-import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListOptions, ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -302,9 +302,10 @@ describe('ItemLibraryContainerComponent', () => {
     it('should open the import items popup when the openPopup method is called', () => {
       initComponent();
 
-      component.openPopup();
+      component.openPopup(ImportOption.csvImport);
 
       expect(component.isImportItemsPopupVisible).toBeTruthy();
+      expect(component.importOptionSelected).toBe(ImportOption.csvImport);
     });
 
     it('should close the import items popup when cancel import is clicked', () => {

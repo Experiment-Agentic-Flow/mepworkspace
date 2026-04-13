@@ -7,11 +7,11 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ImportOption, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DropDownButtonItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTreeListComponent } from 'devextreme-angular';
 import { DxiColumnComponent, DxoRowDraggingComponent, DxoSelectionComponent } from 'devextreme-angular/ui/nested';
@@ -309,7 +309,7 @@ describe('ContentListTreeComponent', () => {
           const importItemsButton = queryImportItemsButton();
           importItemsButton.itemClicked('test');
 
-          expect(component.importItemsClicked.emit).toHaveBeenCalled();
+          expect(component.importItemsClicked.emit).toHaveBeenCalledWith(ImportOption.accubidClassicImport);
         });
 
         it('should be disabled when list management is disabled', () => {
@@ -366,7 +366,7 @@ describe('ContentListTreeComponent', () => {
           const items = component.importDropdownItems();
 
           expect(items.length).toBe(1);
-          expect(items[0].id).toBe('csvImport');
+          expect(items[0].id).toBe(ImportOption.csvImport);
         });
 
         it('should contain accubidClassicImport first when isImportAccubidClassicEnabled is true', () => {
@@ -376,16 +376,24 @@ describe('ContentListTreeComponent', () => {
           const items = component.importDropdownItems();
 
           expect(items.length).toBe(2);
-          expect(items[0].id).toBe('accubidClassicImport');
-          expect(items[1].id).toBe('csvImport');
+          expect(items[0].id).toBe(ImportOption.accubidClassicImport);
+          expect(items[1].id).toBe(ImportOption.csvImport);
         });
 
-        it('should emit importItemsClicked when an item is clicked', () => {
+        it('should emit importItemsClicked with the selected data when csv import item is clicked', () => {
           jest.spyOn(component.importItemsClicked, 'emit');
 
-          component.onImportOptionClicked();
+          component.onImportOptionClicked({ id: 'csvImport' } as DropDownButtonItem);
 
-          expect(component.importItemsClicked.emit).toHaveBeenCalled();
+          expect(component.importItemsClicked.emit).toHaveBeenCalledWith(ImportOption.csvImport);
+        });
+
+        it('should emit importItemsClicked with corresponding data when other import is clicked', () => {
+          jest.spyOn(component.importItemsClicked, 'emit');
+
+          component.onImportOptionClicked({ id: 'accubidClassicImport' } as DropDownButtonItem);
+
+          expect(component.importItemsClicked.emit).toHaveBeenCalledWith(ImportOption.accubidClassicImport);
         });
       });
 
