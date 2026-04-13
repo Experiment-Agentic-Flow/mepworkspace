@@ -1,3 +1,4 @@
+export { TCProjectListMember } from './lib/models/tc-project-list-member.model';
 export { Project } from './lib/models/project.model';
 export { ProjectStatus } from './lib/models/project-status.model';
 export { ProjectPriority } from './lib/models/project-priority.model';
