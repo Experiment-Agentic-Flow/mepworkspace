@@ -283,22 +283,6 @@ fabui-fab-viewer-iframe {
   }
 }
 
-// Feature disabled message
-.feature-disabled-message {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 2rem;
-  background-color: var(--fab-color-surface-page);
-
-  p {
-    font-size: 1.125rem;
-    color: var(--fab-color-text-secondary);
-    text-align: center;
-  }
-}
-
 // Empty state overlay for 3D viewer when no model is loaded
 .viewer-empty-state {
   position: absolute;
