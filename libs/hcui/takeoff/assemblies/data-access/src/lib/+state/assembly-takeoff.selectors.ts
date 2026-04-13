@@ -68,6 +68,11 @@ export const getSpecializedAssemblyDescription = createSelector(
   (state: AssemblyTakeoffState) => state.specializedAssemblyDescription
 );
 
+export const getAssemblyKey = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.key
+);
+
 export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
   var result =
     !!state.assemblyChanges &&
