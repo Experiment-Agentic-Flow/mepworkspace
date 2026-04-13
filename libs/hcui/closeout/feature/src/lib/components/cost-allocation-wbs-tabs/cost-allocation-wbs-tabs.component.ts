@@ -276,16 +276,36 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       ...e.newData,
     };
 
-    // When $ amount is edited, calculate and store the % (as per AC: "the % value is stored")
+    const resolvedAllocations = this.resolveSelectedAllocations(selectedAllocations);
+
+    // When $ amount is edited, calculate and store the %
     if ('allocatedCost' in e.newData) {
-      const resolvedAllocation = this.resolveSelectedAllocations(selectedAllocations)[0];
-      const costAmount = resolvedAllocation.cost ?? 0;
+      const costAmount = resolvedAllocations[0].cost ?? 0;
       const allocatedCost = e.newData.allocatedCost ?? 0;
       updatedWbsAllocation.allocatedPercentage = costAmount > 0 ? (allocatedCost / costAmount) * 100 : 0;
     }
 
-    // Create a list of UpdateWbsCostAllocation with the selected cost allocation IDs
-    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((costAllocation) => ({
+    // For soft-deleted WBS tags in partial-assignment multi-select, only save against
+    // costs that already carry a non-zero allocation to the deleted tag.
+    const tagId = updatedWbsAllocation.tagId;
+    const activeWbsNodeIds = new Set(this.wbsApi.wbsNodesList().map((n) => n.id));
+    const isDeletedTag = tagId != null && !activeWbsNodeIds.has(tagId);
+
+    let targetAllocations = selectedAllocations;
+    if (isDeletedTag && selectedAllocations.length > 1) {
+      const costsWithExistingAllocation = selectedAllocations.filter((ca, i) =>
+        resolvedAllocations[i]?.wbsCostAllocations?.some(
+          (w) => w.tagId === tagId && (w.allocatedPercentage !== 0 || w.allocatedCost !== 0)
+        )
+      );
+      // Only restrict to subset when partial assignment (some have it, some don't).
+      // When all have the tag (different values), update ALL.
+      if (costsWithExistingAllocation.length < selectedAllocations.length) {
+        targetAllocations = costsWithExistingAllocation;
+      }
+    }
+
+    const updates: UpdateWbsCostAllocation[] = targetAllocations.map((costAllocation) => ({
       costAllocationId: costAllocation.id,
       wbsCostAllocations: [updatedWbsAllocation],
     }));
@@ -303,6 +323,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.refreshGrid(this.wbsCostItems());
+    this.applyColumnVisibility();
   }
 
   onTabClick(tabId: string): void {
