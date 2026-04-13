@@ -284,8 +284,8 @@ describe(ModelsEffects.name, () => {
 
       // Assert
       effects.createDeleteModelsConnection$.subscribe((result) => {
-        expect(result.type).toContain('createSignalRHub');
-        expect(result.hubUrl).toBe(expectedHubUrl);
+        expect(result.type).toContain('createHub');
+        expect(result.url).toBe(expectedHubUrl);
         expect(result.hubName).toBe('DeleteModelsHub');
         expect(result.automaticReconnect).toBe(true);
       });
@@ -489,6 +489,24 @@ describe(ModelsEffects.name, () => {
       effects.updateModels$.subscribe((result) => {
         expect(result.type).toEqual(ModelsActions.updateModelsError.type);
       });
+    });
+
+    it('should return undefined when updateModel endPoint returns false', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'updateModels').mockReturnValue(of(false));
+      actions$.next(
+        ModelsActions.updateModels({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
+        })
+      );
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toBeUndefined();
     });
   });
 });
