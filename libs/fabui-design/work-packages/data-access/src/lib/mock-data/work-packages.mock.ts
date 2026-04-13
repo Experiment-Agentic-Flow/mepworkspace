@@ -30,6 +30,12 @@ export const MOCK_PROJECTS: Project[] = SHARED_PROJECTS.filter((p) => WORK_PACKA
     description: p.description,
     trimbleConnectProjectId: p.trimbleConnectProjectId,
     trimbleConnectProjectName: p.trimbleConnectProjectName,
+    status: p.status,
+    projectType: p.projectType,
+    generalContractor: p.generalContractor,
+    projectManager: p.projectManager,
+    foreman: p.foreman,
+    superintendent: p.superintendent,
   })
 );
 

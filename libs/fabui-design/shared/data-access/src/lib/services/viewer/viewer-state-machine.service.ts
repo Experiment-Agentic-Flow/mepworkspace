@@ -71,6 +71,12 @@ export class ViewerStateMachineService {
    */
   readonly modeOverrides = signal<Map<ViewerState, ModeSettingsOverride>>(new Map());
 
+  private static readonly MODE_OVERRIDES_STORAGE_KEY = 'fabui-viewer-mode-overrides-v1';
+
+  constructor() {
+    this.hydrateModeOverridesFromStorage();
+  }
+
   /** Effective colorByMode: respects per-state override when present. */
   readonly effectiveColorByMode = computed<ColorByMode>(() => {
     const override = this.modeOverrides().get(this.currentState());
@@ -113,8 +119,49 @@ export class ViewerStateMachineService {
     this.modeOverrides.update((map) => {
       const next = new Map(map);
       next.set(state, override);
+      this.persistModeOverridesToStorage(next);
       return next;
     });
+  }
+
+  private hydrateModeOverridesFromStorage(): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(ViewerStateMachineService.MODE_OVERRIDES_STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const parsed = JSON.parse(raw) as Record<string, ModeSettingsOverride>;
+      const next = new Map<ViewerState, ModeSettingsOverride>();
+      const validStates = new Set<string>(Object.values(ViewerState));
+      for (const key of Object.keys(parsed)) {
+        if (validStates.has(key) && parsed[key]) {
+          next.set(key as ViewerState, parsed[key]);
+        }
+      }
+      if (next.size > 0) {
+        this.modeOverrides.set(next);
+      }
+    } catch {
+      /* ignore corrupt storage */
+    }
+  }
+
+  private persistModeOverridesToStorage(map: Map<ViewerState, ModeSettingsOverride>): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      const obj: Record<string, ModeSettingsOverride> = {};
+      map.forEach((v, k) => {
+        obj[k] = v;
+      });
+      localStorage.setItem(ViewerStateMachineService.MODE_OVERRIDES_STORAGE_KEY, JSON.stringify(obj));
+    } catch {
+      /* ignore quota / private mode */
+    }
   }
 
   readonly bomGroupingMode = computed<BomGroupingMode>(() => {

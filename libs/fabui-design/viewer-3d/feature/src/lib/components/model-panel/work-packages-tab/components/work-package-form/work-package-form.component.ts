@@ -390,7 +390,7 @@ export class WorkPackageFormComponent implements OnInit {
     if (!this.editingWorkPackage()) {
       // Default prefix for work packages
       const lastPrefix = getMostRecentWorkPackagePrefix(this.allWorkPackages());
-      this.prefix.set(lastPrefix || 'WP');
+      this.prefix.set(lastPrefix || '');
       // Auto-increment will set the number via the effect
     }
   }

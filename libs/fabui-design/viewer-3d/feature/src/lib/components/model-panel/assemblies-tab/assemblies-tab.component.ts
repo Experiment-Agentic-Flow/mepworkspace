@@ -16,6 +16,8 @@ import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
   ModusWcAlertComponent,
+  ModusWcSwitchComponent,
+  ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   IFabItem,
@@ -27,6 +29,8 @@ import {
   ViewerIntegrationService,
   ViewerStateMachineService,
   getNextAssemblyColor,
+  BoundingBoxOverlayService,
+  AssemblyViewerOverlayStateService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 // Child components
 import { SelectionSectionComponent } from './components/selection-section/selection-section.component';
@@ -47,6 +51,8 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ModusWcAlertComponent,
+    ModusWcSwitchComponent,
+    ModusWcInputLabelComponent,
     SelectionSectionComponent,
     AssemblyFormComponent,
     AssemblyListComponent,
@@ -59,6 +65,11 @@ export class AssembliesTabComponent implements OnInit {
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
   private viewerStateMachine = inject(ViewerStateMachineService);
+  private readonly bboxOverlay = inject(BoundingBoxOverlayService);
+  protected readonly assemblyOverlayUi = inject(AssemblyViewerOverlayStateService);
+
+  /** Snapshot of viewer selection before entering edit mode (US-10.8). */
+  private selectionBeforeEdit: string[] | null = null;
 
   // Inputs (from parent model-panel component)
   readonly allAssemblies = input<IFabItem[]>([]);
@@ -143,6 +154,20 @@ export class AssembliesTabComponent implements OnInit {
           this.wpConflictWarning.set(null);
           this.dismissSuccessToast();
           this.setShowCreateForm(false);
+        }
+      },
+      { allowSignalWrites: true }
+    );
+
+    // US-18: preview bounding box in 3D overlay
+    effect(
+      () => {
+        const open = this.showCreateForm();
+        const dims = this.currentPreview()?.dimensions ?? null;
+        if (open && dims) {
+          this.bboxOverlay.updatePreviewBoundingBox(dims);
+        } else {
+          this.bboxOverlay.clear();
         }
       },
       { allowSignalWrites: true }
@@ -241,6 +266,7 @@ export class AssembliesTabComponent implements OnInit {
 
   async onShowCreateForm(): Promise<void> {
     this.editingAssembly.set(null);
+    this.selectionBeforeEdit = null;
 
     const preExistingSelection = [...this.selectedElementIds()];
 
@@ -274,6 +300,9 @@ export class AssembliesTabComponent implements OnInit {
   }
 
   onCancelCreate(): void {
+    const restoreSelection = this.selectionBeforeEdit;
+    this.selectionBeforeEdit = null;
+
     this.editingAssembly.set(null);
     this.creationError.set(null);
     this.wpConflictWarning.set(null);
@@ -285,7 +314,22 @@ export class AssembliesTabComponent implements OnInit {
     this.viewerStateMachine.exitAssemblyCreation();
     this.viewerStateMachine.setAssignedElementIds(new Set());
 
-    this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.allWorkPackages());
+    void this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
+
+    // US-10.8: restore selection from before edit
+    if (restoreSelection !== null) {
+      if (restoreSelection.length > 0) {
+        this.assemblyFacade.setSelectedElements(restoreSelection);
+        void this.viewerIntegration.selectElementsInViewer(restoreSelection);
+      } else {
+        this.assemblyFacade.clearSelectedElements();
+        void this.viewerIntegration.clearViewerSelection();
+      }
+    }
   }
 
   onFormSubmitted(formData: AssemblyFormData): void {
@@ -309,6 +353,7 @@ export class AssembliesTabComponent implements OnInit {
       this.assemblyFacade.updateAssembly(updateRequest);
 
       this.editingAssembly.set(null);
+      this.selectionBeforeEdit = null;
       this.setShowCreateForm(false);
 
       this.viewerStateMachine.exitAssemblyCreation();
@@ -345,6 +390,8 @@ export class AssembliesTabComponent implements OnInit {
   }
 
   async onAssemblyEdit(assembly: IFabItem): Promise<void> {
+    this.selectionBeforeEdit = [...this.selectedElementIds()];
+
     this.assemblyFacade.setActiveAssembly(assembly.id);
     this.editingAssembly.set(assembly);
 
@@ -363,11 +410,10 @@ export class AssembliesTabComponent implements OnInit {
       this.allWorkPackages()
     );
 
-    // 3. Set the assembly's elements as the current selection — both in
-    //    NgRx state and in the 3D viewer so they appear highlighted.
+    // 3. Set the assembly's elements as the current selection and zoom (US-10.3).
     if (assembly.itemIds?.length) {
       this.assemblyFacade.setSelectedElements(assembly.itemIds);
-      await this.viewerIntegration.selectElementsInViewer(assembly.itemIds);
+      await this.viewerIntegration.selectAndZoomToElements(assembly.itemIds);
     }
 
     // 4. Show the creation form so the user can add/remove elements.
@@ -393,6 +439,10 @@ export class AssembliesTabComponent implements OnInit {
   onColorizeAllAssemblies(): void {
     const assemblies = this.allAssemblies();
     this.viewerIntegration.colorizeAllAssemblies(assemblies);
+  }
+
+  onBoundingBoxWireframeToggle(): void {
+    this.assemblyOverlayUi.showBoundingBoxWireframe.update((v) => !v);
   }
 
   // ============================================

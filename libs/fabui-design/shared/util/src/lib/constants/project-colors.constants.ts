@@ -68,7 +68,10 @@ function relativeLuminance(r: number, g: number, b: number): number {
  * Returns '#FFFFFF' (white) for dark backgrounds, '#1A1A1A' (near-black) for light ones.
  * Picks whichever yields the higher WCAG contrast ratio.
  */
-export function getTextColor(hex: string): string {
+export function getTextColor(hex: string | undefined | null): string {
+  if (!hex || hex.length < 7) {
+    return '#1A1A1A';
+  }
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);

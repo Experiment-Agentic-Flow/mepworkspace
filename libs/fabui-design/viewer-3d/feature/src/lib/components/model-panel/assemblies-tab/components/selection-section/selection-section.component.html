@@ -63,10 +63,26 @@
           @for (element of elements(); track element.id) {
             <div class="element-item">
               <div class="element-info">
-                <span class="element-id">{{ element.externalId || element.id }}</span>
-                @if (element.type) {
-                  <span class="element-type">{{ element.type }}</span>
+                <div class="element-line-primary">
+                  <span class="element-part-type">{{ element.partTypeLabel }}</span>
+                  <span class="element-sep">·</span>
+                  <span class="element-id">{{ element.externalId || element.id }}</span>
+                </div>
+                @if (element.description) {
+                  <div class="element-description">{{ element.description }}</div>
                 }
+                <div class="element-line-secondary">
+                  @if (element.corsaMaterial) {
+                    <modus-wc-badge variant="outline" color="secondary" size="sm">
+                      {{ element.corsaMaterial }}
+                    </modus-wc-badge>
+                  } @else if (element.rawMaterial) {
+                    <span class="element-raw-material">{{ element.rawMaterial }}</span>
+                  }
+                  @if (element.lengthLabel) {
+                    <span class="element-length">{{ element.lengthLabel }}</span>
+                  }
+                </div>
               </div>
               <modus-wc-button
                 variant="borderless"

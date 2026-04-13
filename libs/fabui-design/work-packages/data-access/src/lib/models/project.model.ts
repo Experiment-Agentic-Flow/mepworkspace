@@ -22,6 +22,24 @@ export interface Project {
 
   /** Linked Trimble Connect project name */
   trimbleConnectProjectName?: string;
+
+  /** Project status (e.g. 'Active', 'On Hold', 'Completed') */
+  status?: string;
+
+  /** Project type (e.g. 'Mechanical', 'HVAC', 'Plumbing') */
+  projectType?: string;
+
+  /** General contractor company name */
+  generalContractor?: string;
+
+  /** Project manager name */
+  projectManager?: string;
+
+  /** Shop foreman name */
+  foreman?: string;
+
+  /** Site superintendent name */
+  superintendent?: string;
 }
 
 /**

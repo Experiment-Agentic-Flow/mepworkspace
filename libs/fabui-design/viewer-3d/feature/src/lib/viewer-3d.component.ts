@@ -23,6 +23,8 @@ import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ViewerShortcutsOverlayComponent } from './components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component';
+import { AssemblyTagsOverlayComponent } from './components/overlays/assembly-tags-overlay/assembly-tags-overlay.component';
+import { AssemblyBoundingBoxOverlayComponent } from './components/overlays/assembly-bounding-box-overlay/assembly-bounding-box-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
@@ -70,6 +72,8 @@ import { FSObject } from 'trimble-connect-sdk';
     ModusWcIconComponent,
     ElementSuggestionOverlayComponent,
     ViewerShortcutsOverlayComponent,
+    AssemblyTagsOverlayComponent,
+    AssemblyBoundingBoxOverlayComponent,
   ],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

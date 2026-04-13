@@ -33,6 +33,8 @@
 .creation-mode-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 10px 12px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--fab-color-border-default);
@@ -43,6 +45,13 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--fab-color-text-primary);
+}
+
+.creation-mode-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .inline-alert {

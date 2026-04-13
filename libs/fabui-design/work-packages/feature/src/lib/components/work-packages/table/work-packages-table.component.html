@@ -87,15 +87,6 @@
     cellTemplate="projectTemplate"
   />
 
-  <!-- Description — no fixed width; fills remaining space -->
-  <dxi-column
-    dataField="description"
-    caption="Description"
-    [minWidth]="150"
-    [visible]="false"
-    cellTemplate="descriptionTemplate"
-  />
-
   <!-- Status -->
   <dxi-column
     dataField="status"
@@ -112,7 +103,6 @@
     [width]="140"
     [minWidth]="100"
     [allowSorting]="false"
-    [visible]="false"
     cellTemplate="workshopTemplate"
   />
 
@@ -175,13 +165,12 @@
     cellTemplate="materialsTemplate"
   />
 
-  <!-- Qty Assemblies (hidden by default, discoverable via column chooser) -->
+  <!-- Qty Assemblies -->
   <dxi-column
     dataField="assemblyCount"
     caption="Qty Assemblies"
     [width]="100"
     [minWidth]="80"
-    [visible]="false"
     alignment="center"
   />
 
@@ -192,6 +181,15 @@
     [minWidth]="120"
     [allowSorting]="false"
     cellTemplate="tagsTemplate"
+  />
+
+  <!-- Description (hidden by default, discoverable via column chooser) -->
+  <dxi-column
+    dataField="description"
+    caption="Description"
+    [minWidth]="150"
+    [visible]="false"
+    cellTemplate="descriptionTemplate"
   />
 
   <!-- Actions -->
