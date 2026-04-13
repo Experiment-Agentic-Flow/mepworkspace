@@ -104,3 +104,26 @@ export const CORSA_ALL_MATERIAL_ENTRIES: readonly CorsaMaterialEntry[] = [
   ...CORSA_DUCT_MATERIALS,
   ...CORSA_PIPE_MATERIALS,
 ];
+
+/** Single row for Hangers: product rule — always show Corsa tag “Hanger”. */
+export const CORSA_HANGER_ENTRY: CorsaMaterialEntry = {
+  parentMaterial: 'Hanger',
+  corsaAbbreviation: 'Hanger',
+  domain: 'Duct',
+  matchKeywords: ['hanger'],
+};
+
+/**
+ * Accordion sections for the material-chip mockup (DUCT / PIPE / HANGERS), aligned with the Corsa spreadsheet.
+ */
+export interface CorsaMaterialGroupSection {
+  id: 'duct' | 'pipe' | 'hangers';
+  header: string;
+  entries: readonly CorsaMaterialEntry[];
+}
+
+export const CORSA_MATERIAL_GROUP_SECTIONS: readonly CorsaMaterialGroupSection[] = [
+  { id: 'duct', header: 'Duct', entries: CORSA_DUCT_MATERIALS },
+  { id: 'pipe', header: 'Pipe', entries: CORSA_PIPE_MATERIALS },
+  { id: 'hangers', header: 'Hangers', entries: [CORSA_HANGER_ENTRY] },
+];

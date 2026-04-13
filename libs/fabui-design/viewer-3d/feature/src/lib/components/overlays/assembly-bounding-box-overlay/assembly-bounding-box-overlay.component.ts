@@ -59,7 +59,6 @@ export class AssemblyBoundingBoxOverlayComponent implements OnInit, OnDestroy {
   );
 
   readonly segments = signal<Segment[]>([]);
-  readonly dimensionLabel = signal<string>('');
 
   private rafId: number | null = null;
 
@@ -83,7 +82,6 @@ export class AssemblyBoundingBoxOverlayComponent implements OnInit, OnDestroy {
   private tick(): void {
     if (!this.visible()) {
       this.segments.set([]);
-      this.dimensionLabel.set('');
       return;
     }
 
@@ -108,11 +106,6 @@ export class AssemblyBoundingBoxOverlayComponent implements OnInit, OnDestroy {
       }
     }
     this.segments.set(segs);
-
-    const dx = Math.abs(box.max.x - box.min.x);
-    const dy = Math.abs(box.max.y - box.min.y);
-    const dz = Math.abs(box.max.z - box.min.z);
-    this.dimensionLabel.set(`${dx.toFixed(2)} × ${dy.toFixed(2)} × ${dz.toFixed(2)} m`);
   }
 }
 

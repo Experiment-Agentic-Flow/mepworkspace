@@ -48,6 +48,7 @@ import {
   ViewerModelLoadingService,
   ViewerFocusNavigationService,
 } from './services';
+import { AssemblyBboxSceneService } from './services/assembly-bbox-scene.service';
 import {
   ErrorLike,
   TcFabViewerElement,
@@ -101,6 +102,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerKeyboard = inject(ViewerKeyboardService);
   private modelLoading = inject(ViewerModelLoadingService);
   private focusNav = inject(ViewerFocusNavigationService);
+  // Instantiating this service here ensures its effect() runs while the viewer is alive
+  private _assemblyBboxScene = inject(AssemblyBboxSceneService);
 
   /** When true, renders only the 3D canvas without model panel, breadcrumb, or empty state chrome. */
   embedded = input<boolean>(false);

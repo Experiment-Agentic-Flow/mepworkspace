@@ -1,0 +1,159 @@
+:host {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+modus-wc-collapse {
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.materials-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+
+    .materials-icon {
+      font-size: 18px;
+      color: var(--modus-primary, #0063a3);
+    }
+
+    .materials-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+}
+
+.materials-content {
+  padding: 0 12px 12px 12px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.materials-sub {
+  margin: 0 0 10px 0;
+  font-size: 12px;
+  color: var(--fab-color-text-secondary);
+  line-height: 1.35;
+}
+
+.empty-materials {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #f5f7fa 0%, #f0f7ff 100%);
+  border-radius: var(--fab-radius-md);
+  border: 1px dashed var(--fab-color-border-default);
+  color: var(--modus-gray-7, #6a6e79);
+
+  modus-wc-icon {
+    margin-bottom: 8px;
+    opacity: 0.85;
+  }
+
+  p {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--fab-color-text-secondary);
+  }
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  min-height: 32px;
+}
+
+.chip-list-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.no-materials {
+  font-size: 12px;
+  color: var(--fab-color-text-secondary);
+  font-style: italic;
+}
+
+.add-row {
+  margin-bottom: 4px;
+}
+
+.picker-panel {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+  background: var(--fab-color-surface-page);
+}
+
+.picker-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6a6e79;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.picker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip-hit {
+  cursor: pointer;
+  border-radius: 4px;
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-highlight-blue-color, #217cbb);
+    outline-offset: 2px;
+  }
+}
