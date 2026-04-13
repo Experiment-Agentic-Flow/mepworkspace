@@ -123,21 +123,9 @@ describe('TotalsPageEngine', () => {
       item.costItemsByCode['Material'] = cost;
       engine.costTypeCodes = ['Material'];
 
-      expect(engine).toBeDefined();
-
       engine.start();
 
-      let fin = false;
       engine.done$.subscribe(() => {
-          fin = true;
-      // });
-
-      // engine.start();
-
-      // expect(fin).toBe(false);
-
-      // setTimeout(() => {
-          expect(fin).toBe(true);
           expect(engine.gross.length).toBe(6); //totals page items
           expect(engine.gross[5].length).toBe(1); //items
           expect(engine.gross[5][0].length).toBe(1); //costs of first item
@@ -157,7 +145,7 @@ describe('TotalsPageEngine', () => {
           expect(gross).toBe(grossTotal);
 
           done();
-      });//, 400);
+      });
   })
 
     xit('calculate with a compounding subtotal', (done: DoneFn) => {
