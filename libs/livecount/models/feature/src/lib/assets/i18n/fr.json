@@ -7,6 +7,7 @@
     "name": "Nom",
     "version": "Version",
     "addNewVersionTooltip": "Ajouter une nouvelle version",
+    "newVersionAvailableTooltip": "Nouvelle version disponible",
     "status": "Statut",
     "selectNewVersion": {
       "title": "Sélectionner une nouvelle version",

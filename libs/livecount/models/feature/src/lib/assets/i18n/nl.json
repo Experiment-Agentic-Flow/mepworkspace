@@ -7,6 +7,7 @@
     "name": "Naam",
     "version": "Versie",
     "addNewVersionTooltip": "Nieuwe versie toevoegen",
+    "newVersionAvailableTooltip": "Nieuwe versie beschikbaar",
     "status": "Status",
     "selectNewVersion": {
       "title": "Nieuwe versie selecteren",

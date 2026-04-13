@@ -3,6 +3,7 @@ import { Observable, of } from 'rxjs';
 import {
   AddModelDetails,
   AdditionalPsets,
+  ConnectFileVersion,
   Model3D,
   PresentationLayersPsetProperties,
   ProductPsetProperties,
@@ -12,6 +13,7 @@ import {
   Update3DModelRequest,
   Update3DModelRequestCollection,
 } from '@hcworkspace/livecount/models/model';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
@@ -26,7 +28,8 @@ export class ModelsService {
     @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
     private httpClient: HttpClient,
     @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
-    private modelsOrchestratorApi: ModelsOrchestratorApi
+    private modelsOrchestratorApi: ModelsOrchestratorApi,
+    @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig
   ) {}
 
   loadModels(estimateId: string, includeFileDownloadURL: boolean): Observable<Model3D[]> {
@@ -79,6 +82,10 @@ export class ModelsService {
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
       updateModelsRequestCollection
     );
+  }
+
+  getFileVersions(fileId: string): Observable<ConnectFileVersion[]> {
+    return this.httpClient.get<ConnectFileVersion[]>(`${this.projectsConfig.connectURI}/files/${fileId}/versions`);
   }
 
   loadConnectFileThumbnail(fileId: string): Promise<Blob> {
