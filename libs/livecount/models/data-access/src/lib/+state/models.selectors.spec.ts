@@ -107,4 +107,10 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModelConversionInProgress(storeState);
     expect(results).toBe(80);
   });
+
+  it('getVersioningModelId() should return the versioningModelId', () => {
+    modelsState.versioningModelId = 'version-model-123';
+    const results = ModelsQuery.getVersioningModelId(storeState);
+    expect(results).toBe('version-model-123');
+  });
 });

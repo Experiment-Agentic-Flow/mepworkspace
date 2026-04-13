@@ -1,9 +1,33 @@
-import { AddModelVersionDetails, Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { ActiveModelVersion, AddModelVersionDetails, Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
+/** Creates a type-safe Model3D test fixture with sensible defaults. */
+function createTestModel(overrides: Partial<Omit<Model3D, 'activeVersion'>> & { id: string; activeVersion?: Partial<ActiveModelVersion> }): Model3D {
+  return {
+    estimateId: '',
+    status: '',
+    groupingDefinition: [],
+    selectedItemTypes: [],
+    activeProperties: [],
+    versions: [],
+    ...overrides,
+    activeVersion: {
+      connectFileId: '',
+      connectVersionId: '',
+      name: '',
+      versionNumber: 1,
+      isModelConverted: false,
+      uploadedAt: '',
+      ...overrides.activeVersion,
+    },
+  };
+}
+
 describe('Models Reducer', () => {
-  const models = <any>[{ id: '123', activeVersion: { name: 'model' }, estimateId: 'estimateId' }];
+  const models: Model3D[] = [
+    createTestModel({ id: '123', estimateId: 'estimateId', activeVersion: { name: 'model' } }),
+  ];
 
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
@@ -256,14 +280,13 @@ describe('Models Reducer', () => {
     });
 
     it('should update multiple fields on a model with multiple update requests', () => {
-      const state = {
+      const state: Pick<ModelsState, 'modelsList'> = {
         modelsList: [
-          {
+          createTestModel({
             id: '123',
-            name: 'original name',
             status: 'draft',
-            thumbnailPath: 'old-path.png',
-          },
+            activeVersion: { name: 'original name', thumbnailPath: 'old-path.png' },
+          }),
         ],
       };
 
@@ -283,16 +306,19 @@ describe('Models Reducer', () => {
       const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(<any>state, action);
 
+      // NOTE: Current reducer spreads fieldName at the model's top level.
+      // Once the activeVersion update endpoint ticket is implemented,
+      // these assertions should use result.modelsList[0].activeVersion.name instead.
       expect((result.modelsList[0] as any).name).toBe('updated Name');
       expect(result.modelsList[0].status).toBe('published');
-      expect((result.modelsList[0] as any).thumbnailPath).toBe('old-path.png');
+      expect(result.modelsList[0].activeVersion.thumbnailPath).toBe('old-path.png');
     });
 
     it('should update multiple models when update requests contain different model IDs', () => {
-      const state = {
+      const state: Pick<ModelsState, 'modelsList'> = {
         modelsList: [
-          { id: '123', name: 'model 1', status: 'draft' },
-          { id: '456', name: 'model 2', status: 'draft' },
+          createTestModel({ id: '123', status: 'draft', activeVersion: { name: 'model 1' } }),
+          createTestModel({ id: '456', status: 'draft', activeVersion: { name: 'model 2' } }),
         ],
       };
 
@@ -312,9 +338,10 @@ describe('Models Reducer', () => {
       const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(<any>state, action);
 
+      // NOTE: see comment above — fieldName spreads at model top level for now.
       expect((result.modelsList[0] as any).name).toBe('updated model 1');
       expect(result.modelsList[0].status).toBe('draft');
-      expect((result.modelsList[1] as any).name).toBe('model 2');
+      expect(result.modelsList[1].activeVersion.name).toBe('model 2');
       expect(result.modelsList[1].status).toBe('published');
     });
     it('should clear Model3DTakeoffItemsAdded', () => {
@@ -622,16 +649,16 @@ describe('Models Reducer', () => {
     });
 
     it('should update modelConversionInProgress to 100 when complete', () => {
-      const state = {
+      const state: ModelsState = {
         ...initialState,
         modelsList: [
-          { id: '123', name: 'model-1' },
-          { id: '456', name: 'model-2' },
+          createTestModel({ id: '123', activeVersion: { name: 'model-1' } }),
+          createTestModel({ id: '456', activeVersion: { name: 'model-2' } }),
         ],
         modelConversionInProgress: 95,
       };
       const action = ModelsActions.updateModelConversionInProgress({ percentage: 100 });
-      const result: ModelsState = modelsReducer(<any>state, action);
+      const result: ModelsState = modelsReducer(state, action);
 
       expect(result.modelConversionInProgress).toBe(100);
 
@@ -653,11 +680,11 @@ describe('Models Reducer', () => {
 
   describe('deleteModelsSuccess', () => {
     it('should remove deleted models from modelsList', () => {
-      const state = {
+      const state: Pick<ModelsState, 'modelsList'> = {
         modelsList: [
-          { id: 'id1', name: 'model 1' },
-          { id: 'id2', name: 'model 2' },
-          { id: 'id3', name: 'model 3' },
+          createTestModel({ id: 'id1', activeVersion: { name: 'model 1' } }),
+          createTestModel({ id: 'id2', activeVersion: { name: 'model 2' } }),
+          createTestModel({ id: 'id3', activeVersion: { name: 'model 3' } }),
         ],
       };
       const action = ModelsActions.deleteModelsSuccess({ modelIds: ['id1', 'id3'] });
@@ -669,9 +696,9 @@ describe('Models Reducer', () => {
     it('should set isModelsOperationInProgress as true on deleteModelsSuccess', () => {
       const state = {
         modelsList: [
-          { id: 'id1', name: 'model 1' },
-          { id: 'id2', name: 'model 2' },
-          { id: 'id3', name: 'model 3' },
+          createTestModel({ id: 'id1', activeVersion: { name: 'model 1' } }),
+          createTestModel({ id: 'id2', activeVersion: { name: 'model 2' } }),
+          createTestModel({ id: 'id3', activeVersion: { name: 'model 3' } }),
         ],
         isModelsOperationInProgress: false,
       };
