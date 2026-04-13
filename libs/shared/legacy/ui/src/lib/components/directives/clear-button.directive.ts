@@ -49,7 +49,6 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit, OnChanges
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    console.log(changes);
     if (changes['alwaysShowClearButton'] && !changes['alwaysShowClearButton'].firstChange) {
       if (changes['alwaysShowClearButton'].currentValue) {
         if (this.ngControl && this.ngControl.value) {

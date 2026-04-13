@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 import * as TakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from './takeoff-measure.actions';
 import * as TakeoffMeasureQuery from './takeoff-measure.selectors';
+import * as TakeoffContextQuery from '../takeoff-context/takeoff-context.selectors';
 
 /**
  * Ngrx facade for the TakeoffMeasureComponent
@@ -26,7 +27,7 @@ export class TakeoffMeasureFacade {
 
     this.updateTakeoffCount$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffCount));
     this.updateTakeoffLength$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffLength));
-    this.isLinkedMeasureCommitted$ = this.store.select(TakeoffMeasureQuery.getIsLinkedMeasureCommitted);
+    this.isLinkedMeasureCommitted$ = this.store.select(TakeoffContextQuery.getIsLinkedMeasureCommitted);
   }
 
   countUpdated(count: number) {

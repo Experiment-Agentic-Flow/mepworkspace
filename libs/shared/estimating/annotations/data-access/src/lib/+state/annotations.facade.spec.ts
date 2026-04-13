@@ -1491,7 +1491,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
- 
   function expectObservableNotToEmit<T>(observable: Observable<T>) {
     observable.subscribe((result) => {
       throw `Expected observable not to emit, but it emitted ${JSON.stringify(result)}`;

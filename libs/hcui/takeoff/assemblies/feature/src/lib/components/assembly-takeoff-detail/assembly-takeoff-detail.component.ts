@@ -49,7 +49,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
-  isClearButtonDisabled$ =  this.coreTakeoffFacade.takeoffContext$.pipe(map(takeoffContext => takeoffContext.isLinkedMeasureCommitted));
   private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
 
   constructor(
