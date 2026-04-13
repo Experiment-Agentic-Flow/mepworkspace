@@ -70,7 +70,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlags } from '@hcworkspace/shared/estimating/drawings/flags';
+import { FeatureFlags } from '../../../../drawings-flags';
 
 @Injectable({
   providedIn: 'root',

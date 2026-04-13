@@ -69,7 +69,7 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlags } from '@hcworkspace/shared/estimating/drawings/flags';
+import { FeatureFlags } from '../../../../drawings-flags';
 
 describe('DrawingsFacade', () => {
   let actions$: Subject<any>;
