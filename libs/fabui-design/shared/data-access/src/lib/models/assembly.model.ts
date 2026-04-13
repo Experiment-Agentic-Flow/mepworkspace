@@ -260,6 +260,12 @@ export interface WorkPackageCreateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
+  tags?: string[];
+  workshopSlug?: string;
+  workAreaSlug?: string;
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
 }
 
 /**

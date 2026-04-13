@@ -4,6 +4,15 @@
     <!-- Creation/Edit mode header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">{{ editingAssembly() ? 'Editing Assembly' : 'Creating Assemblies' }}</span>
+      <div class="creation-mode-tools">
+        <modus-wc-input-label label-text="Box in 3D" size="sm"></modus-wc-input-label>
+        <modus-wc-switch
+          size="sm"
+          [value]="assemblyOverlayUi.showBoundingBoxWireframe()"
+          (inputChange)="onBoundingBoxWireframeToggle($event)"
+        >
+        </modus-wc-switch>
+      </div>
     </div>
 
     @if (showSuccessToast() && lastCreatedName()) {

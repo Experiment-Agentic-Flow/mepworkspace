@@ -125,8 +125,15 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   readonly filteredProjects = computed(() => {
     const term = this.projectSearchTerm().toLowerCase();
     const projects = this.tcProjects();
-    if (!term) return projects;
-    return projects.filter((p) => p.name.toLowerCase().includes(term));
+    const wpProjects = this.wpService.projects();
+
+    return projects.filter((p) => {
+      const wpProject = wpProjects.find((wp) => wp.id === p.id);
+      const isOpen = !wpProject?.status || wpProject.status === 'in-progress' || wpProject.status === 'pending';
+      if (!isOpen) return false;
+      if (!term) return true;
+      return p.name.toLowerCase().includes(term);
+    });
   });
   readonly selectedProjectName = computed(() => {
     const pid = this.selectedProjectId();
@@ -136,7 +143,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   readonly showProjectSelector = computed(() => !this.projectId() && !this.isEditMode());
 
   // Prefix + Number
-  readonly prefix = signal('WP');
+  readonly prefix = signal('');
   readonly numberSuffix = signal('001');
   readonly name = computed(() => {
     const p = this.prefix().trim();

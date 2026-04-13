@@ -520,6 +520,11 @@ export class WorkPackagesTabComponent {
       endDate: formData.endDate ? new Date(formData.endDate) : undefined,
       color: formData.color,
       description: formData.description || undefined,
+      status: formData.status,
+      tags: formData.tags?.length ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
     };
     this.pendingFormData = formData;
     this.assemblyFacade.createWorkPackage(request);

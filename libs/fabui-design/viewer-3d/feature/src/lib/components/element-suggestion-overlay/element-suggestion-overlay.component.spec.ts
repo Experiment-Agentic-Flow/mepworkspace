@@ -89,6 +89,8 @@ describe('ElementSuggestionOverlayComponent', () => {
     beforeEach(() => {
       fixture.componentRef.setInput('selectedCount', 2);
       fixture.componentRef.setInput('isMobileViewport', true);
+      // Touch actions vs keyboard shortcuts follow isCompact (see viewer-3d: isOverlayCompact is true on mobile)
+      fixture.componentRef.setInput('isCompact', true);
       fixture.detectChanges();
     });
 

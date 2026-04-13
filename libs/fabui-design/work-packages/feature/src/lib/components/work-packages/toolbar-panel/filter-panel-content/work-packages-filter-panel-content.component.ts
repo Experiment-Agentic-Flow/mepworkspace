@@ -101,6 +101,11 @@ export class WorkPackagesFilterPanelContentComponent {
           initialState['workshop'] = filter.workshopSlugs || [];
           initialState['workArea'] = filter.workAreaSlugs || [];
           initialState['tags'] = filter.tags || [];
+          initialState['projectType'] = filter.projectTypes || [];
+          initialState['generalContractor'] = filter.generalContractors || [];
+          initialState['projectManager'] = filter.projectManagers || [];
+          initialState['foreman'] = filter.foremen || [];
+          initialState['superintendent'] = filter.superintendents || [];
 
           this.filterState.set(initialState);
 
@@ -248,7 +253,64 @@ export class WorkPackagesFilterPanelContentComponent {
         })),
         selectedValues: state['tags'] || [],
         expanded: false,
-        showSearch: allTags.length > 8, // Show search if more than 8 tags
+        showSearch: allTags.length > 8,
+      });
+    }
+
+    // Project Metadata Filters (master list context)
+    const uniqueProjectTypes = [...new Set(MOCK_PROJECTS.map((p) => p.projectType).filter(Boolean))] as string[];
+    if (uniqueProjectTypes.length > 0) {
+      sections.push({
+        id: 'projectType',
+        title: 'Project Type',
+        options: uniqueProjectTypes.sort().map((t) => ({ value: t, label: t })),
+        selectedValues: state['projectType'] || [],
+        expanded: false,
+      });
+    }
+
+    const uniqueGCs = [...new Set(MOCK_PROJECTS.map((p) => p.generalContractor).filter(Boolean))] as string[];
+    if (uniqueGCs.length > 0) {
+      sections.push({
+        id: 'generalContractor',
+        title: 'General Contractor',
+        options: uniqueGCs.sort().map((gc) => ({ value: gc, label: gc })),
+        selectedValues: state['generalContractor'] || [],
+        expanded: false,
+        showSearch: uniqueGCs.length > 8,
+      });
+    }
+
+    const uniquePMs = [...new Set(MOCK_PROJECTS.map((p) => p.projectManager).filter(Boolean))] as string[];
+    if (uniquePMs.length > 0) {
+      sections.push({
+        id: 'projectManager',
+        title: 'Project Manager',
+        options: uniquePMs.sort().map((pm) => ({ value: pm, label: pm })),
+        selectedValues: state['projectManager'] || [],
+        expanded: false,
+      });
+    }
+
+    const uniqueForemen = [...new Set(MOCK_PROJECTS.map((p) => p.foreman).filter(Boolean))] as string[];
+    if (uniqueForemen.length > 0) {
+      sections.push({
+        id: 'foreman',
+        title: 'Shop Foreman',
+        options: uniqueForemen.sort().map((f) => ({ value: f, label: f })),
+        selectedValues: state['foreman'] || [],
+        expanded: false,
+      });
+    }
+
+    const uniqueSupers = [...new Set(MOCK_PROJECTS.map((p) => p.superintendent).filter(Boolean))] as string[];
+    if (uniqueSupers.length > 0) {
+      sections.push({
+        id: 'superintendent',
+        title: 'Site Superintendent',
+        options: uniqueSupers.sort().map((s) => ({ value: s, label: s })),
+        selectedValues: state['superintendent'] || [],
+        expanded: false,
       });
     }
 
@@ -499,6 +561,32 @@ export class WorkPackagesFilterPanelContentComponent {
     return section?.visible !== false ? section : null;
   });
 
+  // Computed: Project metadata sections (respects search filter)
+  readonly projectTypeSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'projectType');
+    return section?.visible !== false ? section : null;
+  });
+
+  readonly generalContractorSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'generalContractor');
+    return section?.visible !== false ? section : null;
+  });
+
+  readonly projectManagerSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'projectManager');
+    return section?.visible !== false ? section : null;
+  });
+
+  readonly foremanSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'foreman');
+    return section?.visible !== false ? section : null;
+  });
+
+  readonly superintendentSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'superintendent');
+    return section?.visible !== false ? section : null;
+  });
+
   // Computed: Should show Due Date section based on search
   readonly showNeedByDateSection = computed(() => {
     const search = this.mainSearchTerm().toLowerCase().trim();
@@ -736,6 +824,11 @@ export class WorkPackagesFilterPanelContentComponent {
       fabricationStartDateTo: this.fabStartDateTo(),
       isReleasedToShop,
       isAssigned,
+      projectTypes: state['projectType']?.length ? state['projectType'] : undefined,
+      generalContractors: state['generalContractor']?.length ? state['generalContractor'] : undefined,
+      projectManagers: state['projectManager']?.length ? state['projectManager'] : undefined,
+      foremen: state['foreman']?.length ? state['foreman'] : undefined,
+      superintendents: state['superintendent']?.length ? state['superintendent'] : undefined,
     };
 
     this.filterChange.emit(filter);

@@ -56,6 +56,11 @@
             </tc-fab-viewer-3d>
           }
 
+          @if (!embedded() && hasLoadedModel() && !useIframeMode()) {
+            <fabui-assembly-tags-overlay [active]="true" />
+            <fabui-assembly-bounding-box-overlay [active]="true" />
+          }
+
           @if (isModelLoading()) {
             <div class="viewer-loading-toast">
               <div class="loading-spinner loading-spinner--small"></div>

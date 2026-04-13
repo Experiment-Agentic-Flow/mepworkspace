@@ -48,6 +48,12 @@ export interface WorkPackageFilter {
   isReleasedToShop?: boolean;
   /** Filter by assignment status: true = assigned to workshop, false = unassigned, undefined = all */
   isAssigned?: boolean;
+  /** Project metadata filters (master list only) */
+  projectTypes?: string[];
+  generalContractors?: string[];
+  projectManagers?: string[];
+  foremen?: string[];
+  superintendents?: string[];
 }
 
 /**
@@ -141,11 +147,11 @@ export class WorkPackagesService {
       .filter((wp) => wp.projectId === projectId)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
-    if (projectWps.length === 0) return 'WP';
+    if (projectWps.length === 0) return '';
 
     const latestId = projectWps[0].packageId;
     const dashIndex = latestId.lastIndexOf('-');
-    return dashIndex > 0 ? latestId.substring(0, dashIndex) : 'WP';
+    return dashIndex > 0 ? latestId.substring(0, dashIndex) : '';
   }
 
   /**
@@ -1062,6 +1068,38 @@ export class WorkPackagesService {
       result = result.filter((wp) => filter.projectIds!.includes(wp.projectId));
     }
 
+    // Project metadata filters (resolve via projectId → Project)
+    if (filter.projectTypes?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.projectType && filter.projectTypes!.includes(proj.projectType);
+      });
+    }
+    if (filter.generalContractors?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.generalContractor && filter.generalContractors!.includes(proj.generalContractor);
+      });
+    }
+    if (filter.projectManagers?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.projectManager && filter.projectManagers!.includes(proj.projectManager);
+      });
+    }
+    if (filter.foremen?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.foreman && filter.foremen!.includes(proj.foreman);
+      });
+    }
+    if (filter.superintendents?.length) {
+      result = result.filter((wp) => {
+        const proj = this.getProjectById(wp.projectId);
+        return proj?.superintendent && filter.superintendents!.includes(proj.superintendent);
+      });
+    }
+
     // Workshop filter (single or array)
     if (filter.workshopSlug) {
       result = result.filter((wp) => wp.workshopAssignments.some((a) => a.workshopSlug === filter.workshopSlug));
@@ -1095,7 +1133,16 @@ export class WorkPackagesService {
           wp.name.toLowerCase().includes(term) ||
           wp.packageId.toLowerCase().includes(term) ||
           this.getProjectById(wp.projectId)?.name.toLowerCase().includes(term) ||
-          wp.tags.some((t) => t.toLowerCase().includes(term))
+          wp.tags.some((t) => t.toLowerCase().includes(term)) ||
+          wp.description?.toLowerCase().includes(term) ||
+          wp.status.toLowerCase().includes(term) ||
+          wp.workshopAssignments.some((a) =>
+            this.shopStructure.getWorkshopName(a.workshopSlug).toLowerCase().includes(term)
+          ) ||
+          wp.workAreaSlugs?.some((slug) =>
+            this.shopStructure.getWorkAreaName(slug).toLowerCase().includes(term)
+          ) ||
+          wp.materials.some((m) => m.toLowerCase().includes(term))
       );
     }
 
