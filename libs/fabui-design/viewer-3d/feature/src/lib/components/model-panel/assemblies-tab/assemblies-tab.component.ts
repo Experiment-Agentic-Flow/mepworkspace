@@ -34,6 +34,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 // Child components
 import { SelectionSectionComponent } from './components/selection-section/selection-section.component';
+import { MaterialsSectionComponent } from './components/materials-section/materials-section.component';
 import { AssemblyFormComponent, AssemblyFormData } from './components/assembly-form/assembly-form.component';
 import { AssemblyListComponent } from './components/assembly-list/assembly-list.component';
 
@@ -54,6 +55,7 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
     ModusWcSwitchComponent,
     ModusWcInputLabelComponent,
     SelectionSectionComponent,
+    MaterialsSectionComponent,
     AssemblyFormComponent,
     AssemblyListComponent,
   ],

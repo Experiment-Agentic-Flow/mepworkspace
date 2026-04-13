@@ -55,43 +55,45 @@
       <div class="element-list">
         <div class="list-header">
           <span class="list-title">Selected Elements</span>
-          <modus-wc-button variant="borderless" color="secondary" size="xs" (buttonClick)="onClearAll()">
-            Clear All
-          </modus-wc-button>
         </div>
         <div class="element-items" [style.max-height]="elementListMaxHeight()" [attr.data-count]="selectedCount()">
           @for (element of elements(); track element.id) {
             <div class="element-item">
               <div class="element-info">
+                <!-- Primary: description when available, otherwise part type -->
                 <div class="element-line-primary">
-                  <span class="element-part-type">{{ element.partTypeLabel }}</span>
-                  <span class="element-sep">·</span>
-                  <span class="element-id">{{ element.externalId || element.id }}</span>
+                  @if (element.description) {
+                    <span class="element-description">{{ element.description }}</span>
+                  } @else {
+                    <span class="element-description element-description--fallback">{{ element.partTypeLabel }}</span>
+                  }
                 </div>
-                @if (element.description) {
-                  <div class="element-description">{{ element.description }}</div>
-                }
+                <!-- Secondary: type tag + short id -->
+                <div class="element-line-meta">
+                  <span class="element-type-tag">{{ element.partTypeLabel }}</span>
+                  <span class="element-sep">·</span>
+                  <span class="element-id">{{ shortId(element.externalId || element.id) }}</span>
+                </div>
+                <!-- Tertiary: material chip + length -->
                 <div class="element-line-secondary">
                   @if (element.corsaMaterial) {
-                    <modus-wc-badge variant="outline" color="secondary" size="sm">
-                      {{ element.corsaMaterial }}
-                    </modus-wc-badge>
+                    <span class="element-material-chip">{{ element.corsaMaterial }}</span>
                   } @else if (element.rawMaterial) {
-                    <span class="element-raw-material">{{ element.rawMaterial }}</span>
+                    <span class="element-material-chip element-material-chip--raw">{{ element.rawMaterial }}</span>
                   }
                   @if (element.lengthLabel) {
                     <span class="element-length">{{ element.lengthLabel }}</span>
                   }
                 </div>
               </div>
-              <modus-wc-button
-                variant="borderless"
-                color="secondary"
-                size="xs"
-                (buttonClick)="onRemoveElement(element)"
+              <button
+                class="element-remove-btn"
+                type="button"
+                aria-label="Remove element"
+                (click)="onRemoveElement(element)"
               >
                 <modus-wc-icon name="close" decorative size="xs"></modus-wc-icon>
-              </modus-wc-button>
+              </button>
             </div>
           }
         </div>

@@ -7,6 +7,9 @@
   >
     <modus-wc-icon name="keyboard" decorative size="sm"></modus-wc-icon>
   </button>
+  @if (bboxDimensionLabel()) {
+    <span class="bbox-dim-chip">{{ bboxDimensionLabel() }}</span>
+  }
 </div>
 
 @if (isOpen()) {

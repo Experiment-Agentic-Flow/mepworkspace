@@ -114,7 +114,7 @@ export class SelectionSectionComponent {
     const count = this.selectedCount();
     if (count === 0) return '180px';
 
-    const heightPerElement = 72;
+    const heightPerElement = 76;
     const maxVisibleElements = 4;
     const calculatedHeight = count * heightPerElement;
     const maxHeight = maxVisibleElements * heightPerElement;
@@ -135,6 +135,10 @@ export class SelectionSectionComponent {
 
   onClearAll(): void {
     this.clearAllRequested.emit();
+  }
+
+  shortId(id: string): string {
+    return shortElementId(id);
   }
 
   formatWeight(weight: number | undefined): string {
@@ -183,4 +187,15 @@ function formatPartTypeLabel(partType: PartType): string {
   // e.g. channelcabletrayelbow → human-ish label
   const withSpaces = partType.replace(/([a-z])([A-Z])/g, '$1 $2');
   return withSpaces.charAt(0).toUpperCase() + withSpaces.slice(1);
+}
+
+/**
+ * Returns a short display ID from a full viewer element ID.
+ * "vTCSBht6P4s.trb-600" → "#600"
+ * Falls back to the last 8 chars if no trailing number is found.
+ */
+export function shortElementId(id: string): string {
+  const match = id.match(/-(\d+)$/);
+  if (match) return `#${match[1]}`;
+  return id.length > 10 ? `…${id.slice(-8)}` : id;
 }
