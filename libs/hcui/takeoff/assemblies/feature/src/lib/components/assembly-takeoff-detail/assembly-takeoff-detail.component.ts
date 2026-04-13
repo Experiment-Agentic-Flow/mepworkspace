@@ -49,6 +49,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
+  assemblyKey$ = this.assemblyFacade.assemblyKey$;
+
   private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
 
   constructor(

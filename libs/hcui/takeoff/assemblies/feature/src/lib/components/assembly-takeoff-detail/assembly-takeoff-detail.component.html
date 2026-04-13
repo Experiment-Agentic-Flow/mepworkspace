@@ -1,6 +1,14 @@
 <form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'assembliesTakeoffFeature.takeoffPanel'">
   <div class="theme-form-group">
     @if (showDescription) {
+      @if (assemblyCategory === 'Designation') {
+        <label class="theme-input-label" data-test-label="key">{{
+          'key' | transloco
+        }}</label>
+        <div class="theme-input-value">
+          {{ assemblyKey$ | async }}
+        </div>
+      }
       <mep-item-description
         formControlName="description"
         [isEditable]="assemblyCategory !== 'Designation'"
