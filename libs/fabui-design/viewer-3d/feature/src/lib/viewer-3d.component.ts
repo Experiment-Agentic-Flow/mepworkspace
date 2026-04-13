@@ -10,7 +10,6 @@ import {
   OnInit,
   OnDestroy,
   inject,
-  Signal,
   DestroyRef,
   input,
   HostListener,
@@ -19,7 +18,6 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
@@ -27,7 +25,7 @@ import { ElementSuggestionOverlayComponent } from './components/element-suggesti
 import { ViewerShortcutsOverlayComponent } from './components/viewer-shortcuts-overlay/viewer-shortcuts-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { FEATURE_FLAGS, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import {
   FabUi3DViewerService,
   AssemblyFacade,
@@ -80,7 +78,6 @@ import { FSObject } from 'trimble-connect-sdk';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private modelCache = inject(ModelCacheService);
   private assemblyFacade = inject(AssemblyFacade);
@@ -104,8 +101,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   /** When true, renders only the 3D canvas without model panel, breadcrumb, or empty state chrome. */
   embedded = input<boolean>(false);
 
-  // Feature flag for 3D viewer
-  show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
@@ -212,8 +207,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly currentTheme = this.viewerTheme.currentTheme;
 
   constructor() {
-    this.show3DViewer = this.featureFlagsApi.getFlagStatus(FEATURE_FLAGS.corsaProjectDetails3DViewer);
-
     this.viewerReadyPromise = new Promise<void>((resolve) => {
       this.resolveViewerReady = resolve;
     });
@@ -234,8 +227,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.initMobileDetection();
-
-    if (!this.show3DViewer()) return;
 
     this.viewerKeyboard.setContext({
       selectedElements: () => this.selectedElements(),
@@ -467,11 +458,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    // Check feature flag before initializing viewer
-    if (!this.show3DViewer()) {
-      return;
-    }
-
     // Enable animations after initial render to prevent animation on page load
     requestAnimationFrame(() => {
       this.viewerAnimationsEnabled.set(true);
