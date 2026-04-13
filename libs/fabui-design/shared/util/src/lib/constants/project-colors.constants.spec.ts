@@ -47,6 +47,13 @@ describe('getTextColor', () => {
     expect(getTextColor('#AAFFC3')).toBe('#1A1A1A');
   });
 
+  it('should return dark color for null, undefined, or short hex', () => {
+    expect(getTextColor(null)).toBe('#1A1A1A');
+    expect(getTextColor(undefined)).toBe('#1A1A1A');
+    expect(getTextColor('')).toBe('#1A1A1A');
+    expect(getTextColor('#FFF')).toBe('#1A1A1A');
+  });
+
   it('should return a valid text color for every palette color', () => {
     PROJECT_COLOR_PALETTE.forEach((color) => {
       const textColor = getTextColor(color);

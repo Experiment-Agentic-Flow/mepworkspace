@@ -76,6 +76,21 @@ describe('projectsReducer', () => {
     expect(state.projects[1]).toEqual(newProject);
   });
 
+  it('should set stats to null on getProjectsSuccess when meta is undefined', () => {
+    const state = projectsReducer(
+      initialState,
+      ProjectsActions.getProjectsSuccess({
+        response: {
+          data: [],
+          pagination: { pageIndex: 0, pageSize: 10, totalItems: 0, totalPages: 0, hasPrevious: false, hasNext: false },
+          meta: undefined,
+        },
+        append: false,
+      })
+    );
+    expect(state.stats).toBeNull();
+  });
+
   it('should capture error on getProjectsFailure', () => {
     const error = { message: 'load failed' };
     const state = projectsReducer(initialState, ProjectsActions.getProjectsFailure({ error }));
@@ -93,6 +108,17 @@ describe('projectsReducer', () => {
     const state = projectsReducer(initialState, ProjectsActions.createProjectSuccess({ project }));
     expect(state.projects).toEqual([project]);
     expect(state.loading).toBe(false);
+  });
+
+  it('should increment pagination totalItems when pagination exists on createProjectSuccess', () => {
+    const stateWithPagination: ProjectsState = {
+      ...initialState,
+      pagination: { pageIndex: 0, pageSize: 10, totalItems: 3, totalPages: 1, hasPrevious: false, hasNext: false },
+    };
+    const project = createProject({ id: 'new-with-pagination' });
+    const state = projectsReducer(stateWithPagination, ProjectsActions.createProjectSuccess({ project }));
+    expect(state.pagination?.totalItems).toBe(4);
+    expect(state.projects).toContainEqual(project);
   });
 
   it('should capture error on createProjectFailure', () => {
@@ -116,6 +142,14 @@ describe('projectsReducer', () => {
     const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
     expect(state.projects[0].name).toBe('New Name');
     expect(state.loading).toBe(false);
+  });
+
+  it('should leave non-matching projects unchanged on updateProjectSuccess', () => {
+    const otherProject = createProject({ id: 'other', name: 'Other' });
+    const populated: ProjectsState = { ...initialState, projects: [otherProject] };
+    const updated = createProject({ id: 'different-id', name: 'Different' });
+    const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+    expect(state.projects[0]).toEqual(otherProject);
   });
 
   it('should capture error on updateProjectFailure', () => {

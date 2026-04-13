@@ -39,6 +39,12 @@ describe('extractModusValue', () => {
     const event = new Event('input');
     expect(extractModusValue(event)).toBe('');
   });
+
+  it('should return empty string when detail is an Event instance without target.value', () => {
+    const innerEvent = new Event('inner');
+    const customEvent = new CustomEvent('outer', { detail: innerEvent });
+    expect(extractModusValue(customEvent as CustomEvent<string>)).toBe('');
+  });
 });
 
 describe('extractModusNumberValue', () => {
