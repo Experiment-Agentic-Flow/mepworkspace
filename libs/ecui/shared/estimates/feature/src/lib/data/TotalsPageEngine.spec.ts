@@ -4,6 +4,8 @@ import { EstimateItem } from './EstimateItem';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from "./totalspageitem";
 import { TotalsPageRowItemType } from './totalspagerowitem';
+import { CostType } from './CostType';
+import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('TotalsPageEngine', () => {
     const eid = 'eid';
@@ -44,6 +46,11 @@ describe('TotalsPageEngine', () => {
 
         let item = new EstimateItem(eid, 'i1');
         let cost = new CostItem(eid, '3');
+
+        let costType = new CostType(eid, '4', 'Labor', 'Labor', CostTypeFlags.HasRate);
+        costType.costCategory = CostCategory.Labor;
+        cost.costType = costType;
+                
         cost.rate = 20;
         cost.conversion = 0.1;
         cost.unitCost = 2;
