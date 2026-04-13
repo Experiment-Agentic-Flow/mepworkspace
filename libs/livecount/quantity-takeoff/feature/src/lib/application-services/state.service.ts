@@ -1,4 +1,4 @@
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';

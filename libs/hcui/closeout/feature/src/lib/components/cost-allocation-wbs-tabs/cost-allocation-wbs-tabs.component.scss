@@ -27,6 +27,15 @@
     }
   }
 
+  .cost-allocation-header-text {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 12px;
+    height: 16px;
+    color: $col_trimble_brand_neutral_gray;
+    font-weight: 600;
+  }
+
   .tab-content {
     flex: 1;
     min-height: 0;
@@ -48,6 +57,13 @@
 
 ::ng-deep #wbsCostAllocationGrid {
   position: relative;
+
+  .dx-datagrid-header-panel .dx-toolbar-after {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 4px;
+  }
 
   &:has(#noDataInfographic) {
     height: 300px;
@@ -101,7 +117,9 @@
     }
   }
 
-  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover):not(.dx-edit-row) td.read-only-cell:not(:first-child) {
+  .dx-datagrid-content
+    .dx-data-row:not(.dx-selection):not(.dx-state-hover):not(.dx-edit-row)
+    td.read-only-cell:not(:first-child) {
     background-color: $col_neutral_gray_light;
 
     *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
@@ -210,8 +228,7 @@
       max-height: 32px;
       min-height: 32px;
       line-height: 32px;
-      padding-top: 0;
-      padding-bottom: 0;
+      padding: 0 !important;
       vertical-align: middle;
 
       * {
@@ -219,8 +236,7 @@
         max-height: 32px;
         min-height: 32px;
         line-height: 32px;
-        padding-top: 0;
-        padding-bottom: 0;
+        padding: 0 !important;
       }
 
       div,
@@ -239,17 +255,15 @@
       line-height: 32px;
       height: 32px;
       max-height: 32px;
-      padding-top: 0;
-      padding-bottom: 0;
+      font-weight: 600 !important;
+      padding: 0 !important;
 
       &.overall-total {
-        padding-right: 0;
         margin-top: 0;
       }
     }
 
     .allocation-summary-text {
-      font-weight: 600;
       right: 16px;
       line-height: 32px;
       height: 32px;
@@ -304,7 +318,7 @@
     }
   }
 
-   .dx-datagrid-header-panel {
+  .dx-datagrid-header-panel {
     .dx-toolbar {
       height: 32px;
       margin-bottom: 0;
@@ -326,19 +340,14 @@
     }
   }
 
-  #wbs-clearContainer {
-    height: 32px;
+  #wbs-clear, #wbs-fill-balance {
+    height: 24px;
     display: flex;
     align-items: center;
+    justify-content: center;
+  }
 
-    #wbs-clear {
-      height: 24px;
-      line-height: 16px;
-      font-size: 12px;
-      padding-block: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+  .dx-toolbar-label>div {
+    padding-right: 12px;
   }
 }

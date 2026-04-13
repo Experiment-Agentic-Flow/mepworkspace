@@ -22,7 +22,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@p1
+@p1 @willow
 Scenario: Link a Length and Count Assembly Item with length Annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff without Annotations
@@ -33,7 +33,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
- @p1
+ @p1 @willow
  Scenario: Link a Length based Trade Service Item with length Annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length based Trade Service item in Graphical Takeoff without Annotations

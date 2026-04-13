@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -6,30 +6,18 @@ import {
   FileJob,
   ProcessingStep,
   PROCESSING_STEP_LABELS,
-  PROCESSING_STEP_ICONS,
-  FileJobStepName,
+  STEP_ROUTE_MAP,
+  WORKFLOW_STEPS_SEQUENCE,
+  WORKFLOW_STEPS_METADATA,
 } from '@hcworkspace/building-materials/file-processing/model';
-import { FilesService } from '@hcworkspace/building-materials/file-processing/data-access';
+import { FilesService, FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { catchError, EMPTY, finalize, switchMap } from 'rxjs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
 
-const STEP_ROUTE_MAP: Record<FileJobStepName, ProcessingStep> = {
-  [FileJobStepName.Ingestion]: ProcessingStep.Mapping,
-  [FileJobStepName.Mapping]: ProcessingStep.Mapping,
-  [FileJobStepName.BusinessRulesConfiguration]: ProcessingStep.BusinessRules,
-  [FileJobStepName.RawDataTransformation]: ProcessingStep.RawDataTransformation,
-  [FileJobStepName.MatchingAndComparison]: ProcessingStep.MatchingComparison,
-};
-
 @Component({
   selector: 'mep-file-processing-step-header',
-  imports: [
-    DatePipe,
-    RouterOutlet,
-    SharedUserInterfaceMepSpinnerModule,
-    FileStatusPopupContentComponent,
-  ],
+  imports: [DatePipe, RouterOutlet, SharedUserInterfaceMepSpinnerModule, FileStatusPopupContentComponent],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -39,19 +27,21 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly filesService = inject(FilesService);
+  private readonly fileProcessingFacade = inject(FileProcessingFacade);
+
+  readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$);
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
   readonly isFileLoading = signal(false);
-  readonly activeStep = signal<string>('');
+  readonly currentStep = signal<ProcessingStep>(ProcessingStep.Mapping);
   readonly isRequiredFieldsPopupOpen = signal(false);
+  readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
+  readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
+  readonly processingStepLabels = PROCESSING_STEP_LABELS;
 
-  readonly steps = [
-    { value: ProcessingStep.Mapping, label: PROCESSING_STEP_LABELS[ProcessingStep.Mapping], icon: PROCESSING_STEP_ICONS[ProcessingStep.Mapping], enabled: true },
-    { value: ProcessingStep.BusinessRules, label: PROCESSING_STEP_LABELS[ProcessingStep.BusinessRules], icon: PROCESSING_STEP_ICONS[ProcessingStep.BusinessRules], enabled: false },
-    { value: ProcessingStep.RawDataTransformation, label: PROCESSING_STEP_LABELS[ProcessingStep.RawDataTransformation], icon: PROCESSING_STEP_ICONS[ProcessingStep.RawDataTransformation], enabled: false },
-    { value: ProcessingStep.MatchingComparison, label: PROCESSING_STEP_LABELS[ProcessingStep.MatchingComparison], icon: PROCESSING_STEP_ICONS[ProcessingStep.MatchingComparison], enabled: false },
-  ];
+  private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
+  readonly steps = WORKFLOW_STEPS_METADATA;
 
   ngOnInit(): void {
     this.route.params
@@ -73,13 +63,30 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       .subscribe((file) => {
         this.file.set(file);
         const step = file.activeStep ? STEP_ROUTE_MAP[file.activeStep] : ProcessingStep.Mapping;
-        this.activeStep.set(step);
-        this.router.navigate([step], { relativeTo: this.route });
+        this.navigateToStep(step);
       });
   }
 
-  selectStep(step: string): void {
-    this.activeStep.set(step);
+  selectStep(step: ProcessingStep): void {
+    this.navigateToStep(step);
+  }
+
+  onBack(): void {
+    const currentIndex = this.workflowSteps.indexOf(this.currentStep());
+    if (currentIndex <= 0) {
+      return;
+    }
+
+    this.navigateToStep(this.workflowSteps[currentIndex - 1]);
+  }
+
+  onContinue(): void {
+    const currentIndex = this.workflowSteps.indexOf(this.currentStep());
+    if (currentIndex < 0 || currentIndex >= this.workflowSteps.length - 1) {
+      return;
+    }
+
+    this.navigateToStep(this.workflowSteps[currentIndex + 1]);
   }
 
   showRequiredFieldsPopup(): void {
@@ -92,5 +99,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   onCancel(): void {
     this.router.navigate(['/file-processing/dashboard']);
+  }
+
+  private navigateToStep(step: ProcessingStep): void {
+    this.currentStep.set(step);
+    this.router.navigate([step], { relativeTo: this.route });
   }
 }

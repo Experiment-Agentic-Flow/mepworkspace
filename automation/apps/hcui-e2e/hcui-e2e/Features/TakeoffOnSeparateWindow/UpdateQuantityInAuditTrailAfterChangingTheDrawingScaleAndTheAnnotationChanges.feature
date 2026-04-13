@@ -2,7 +2,7 @@ Feature: UpdateQuantityInAuditTrailAfterChangingTheDrawingScaleAndTheAnnotationC
 
 Change drawing scale and change annotation and check updated quantity in Audit Trail
 
-@p1
+@p1 @phoenix
 Scenario: Estimator changes the drawing scale and move a point of linked length annotation 
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with length based annotation within workspace and Separates Windows
@@ -15,7 +15,7 @@ Scenario: Estimator changes the drawing scale and move a point of linked length 
 		  | regionIndustry |
 		  | USElec         |
       
-@p1
+@p1 @phoenix
 Scenario: Estimator changes the drawing scale and deletes a point of linked length annotation 
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with a two segment length based annotation within workspace and Separates Windows
@@ -27,7 +27,7 @@ Scenario: Estimator changes the drawing scale and deletes a point of linked leng
 		  | regionIndustry |
 		  | USElec         |
 
-@p1
+@p1 @phoenix
 Scenario: Estimator changes the drawing scale and uses Add to Run to add a point to a Length based Trade Service
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with length based annotation within workspace and Separates Windows
@@ -38,8 +38,8 @@ Scenario: Estimator changes the drawing scale and uses Add to Run to add a point
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
-@p1
+       
+@p1 @phoenix
 Scenario: Estimator changes the drawing scale and uses Add Point to insert a point in a Length based Trade Service
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with length based annotation within workspace and Separates Windows
@@ -51,7 +51,7 @@ Scenario: Estimator changes the drawing scale and uses Add Point to insert a poi
 		  | regionIndustry |
 		  | USElec         |
 
-@p1
+@p1 @phoenix
 Scenario: Estimator changes the drawing scale and excludes a segment of a Length based Trade Service
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with a two segment length based annotation within workspace and Separates Windows
@@ -63,7 +63,7 @@ Scenario: Estimator changes the drawing scale and excludes a segment of a Length
 		  | regionIndustry |
 		  | USElec         |
 
-@p1
+@p1 @phoenix
 Scenario: Estimator changes the drawing scale and includes a segment of a Length based Trade Service
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with a two segment length based annotation within workspace and Separates Windows

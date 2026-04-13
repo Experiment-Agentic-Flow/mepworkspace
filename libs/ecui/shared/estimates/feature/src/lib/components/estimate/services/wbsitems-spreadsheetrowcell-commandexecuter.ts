@@ -315,7 +315,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         rows = rows.filter(row => ! ViewRow.isDummyRow(row));
         if (rows.length) {
             try {
-              this.clipboard.startClipboardChange();
+              this.clipboard.startClipboardChange(WbsItem.typeId);
               rows.forEach((row,index) => {
                   // don't copy any grouping rows
                   let copyThisRow = ! ((row instanceof ViewGroupRow) || (row instanceof ViewGroupEndRow));
@@ -356,7 +356,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         clipboard.clear();
         if (cells.length) {
           try {
-            this.clipboard.startClipboardChange();
+            this.clipboard.startClipboardChange(WbsItem.typeId);
 
             cells.forEach(cell => {
                 const row = viewState.getRowAtIndex(cell.rowIndex);

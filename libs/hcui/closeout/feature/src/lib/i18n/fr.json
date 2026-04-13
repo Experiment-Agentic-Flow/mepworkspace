@@ -68,7 +68,6 @@
       "subContractors": "Sous-traitants"
     },
     "filters": {
-      "all": "Tout",
       "allocated": "Alloué",
       "partlyAllocated": "Partiellement alloué",
       "notAllocated": "Non alloué"
@@ -95,9 +94,16 @@
       "containsTakeoffs": "Contient des saisies"
     },
     "validationPercent": "La valeur doit être comprise entre 0.000 et 100.000",
-    "validationCostAmount": "La valeur doit être comprise entre 0,00 et {{max}}",    "validationTotalExceeds100": "La part totale allouée doit être de 100 % ou moins",    "clear": "Supprimer",
+    "validationCostAmount": "La valeur doit être comprise entre 0,00 et {{max}}",
+    "validationTotalExceeds100": "La part totale allouée doit être de 100 % ou moins",
+    "clear": "Supprimer",
     "clearValuesTooltip": "Effacer les valeurs des ventilations sélectionnées",
     "clearValuesTooltipDisabled": "Pour effacer les valeurs, sélectionnez une ou plusieurs ventilations",
-    "multipleValues": "< Valeurs multiples >"
+    "multipleValues": "< Valeurs multiples >",
+    "costAllocationHeader": "Allocation des coûts",
+    "amountDistributed": "Montant distribué",
+    "fillBalance": "Solde de remplissage",
+    "fillBalanceTooltipEnabled": "Répartir le coût restant de manière égale entre les éléments sélectionnés",
+    "fillBalanceTooltipDisabled": "Sélectionnez les lignes pour répartir le coût restant de manière égale"
   }
 }

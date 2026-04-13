@@ -1,3 +1,4 @@
+import { WbsHierarchyDto } from "../dto/wbshierarchy";
 import { WbsItemDto } from "../dto/wbsitem";
 import { WbsTypeClients, WbsTypeDto } from "../dto/wbstype";
 import { WbsHierarchy, WbsItem, WbsType } from "./wbs-hierarchy-type-item";
@@ -252,6 +253,75 @@ describe('WbsHierarchy ', () => {
     expect(wbsHierarchy.wbsTypeClient).toBe(WbsTypeClients.estimate);
     wbsHierarchy.clientId = "c1"
     expect(wbsHierarchy.clientId).toBe("c1");
+  });
+
+  describe('move WbsHierarchy from and to dto', () => {
+    it('should fromDto', () => {
+      const wbsHierarchyDto = new WbsHierarchyDto();
+
+      wbsHierarchyDto.id = 'wbsHierarchy.id';
+      wbsHierarchyDto.isOnline = true;
+      wbsHierarchyDto.code = 'wbsHierarchy.code';
+      wbsHierarchyDto.name = 'wbsHierarchy.name';
+      wbsHierarchyDto.order = 2;
+      wbsHierarchyDto.wbsTypeClient = WbsTypeClients.estimate;
+      wbsHierarchyDto.clientId = 'wbsHierarchy.clientId';
+      wbsHierarchyDto.isJobCostCategory = false;
+      wbsHierarchyDto.createdBy = 'wbsHierarchy.createdBy';
+      wbsHierarchyDto.lastModified = new Date();
+      wbsHierarchyDto.wbsTypes = [{ id: 'wbsType.id', code: 'wbsType.code', name: 'wbsType.name'}];    
+
+      const wbsHierarchy = WbsHierarchy.fromDto(wbsHierarchyDto);
+
+      expect(wbsHierarchy.id).toBe(wbsHierarchyDto.id);
+      expect(wbsHierarchy.isOnline).toBe(wbsHierarchyDto.isOnline);
+      expect(wbsHierarchy.code).toBe(wbsHierarchyDto.code);
+      expect(wbsHierarchy.name).toBe(wbsHierarchyDto.name);
+      expect(wbsHierarchy.order).toBe(wbsHierarchyDto.order);
+      expect(wbsHierarchy.wbsTypeClient).toBe(wbsHierarchyDto.wbsTypeClient);
+      expect(wbsHierarchy.clientId).toBe(wbsHierarchyDto.clientId);
+      expect(wbsHierarchy.isJobCostCategory).toBe(wbsHierarchyDto.isJobCostCategory);
+      expect(wbsHierarchy.createdBy).toBe(wbsHierarchyDto.createdBy);
+      expect(wbsHierarchy.lastModified).toBe(wbsHierarchyDto.lastModified);
+      expect(wbsHierarchy.wbsTypes[0].id).toBe(wbsHierarchyDto.wbsTypes[0].id);
+      expect(wbsHierarchy.wbsTypes[0].name).toBe(wbsHierarchyDto.wbsTypes[0].name);
+      expect(wbsHierarchy.wbsTypes[0].code).toBe(wbsHierarchyDto.wbsTypes[0].code);
+    });
+
+    it('should toDto', () => {
+      const wbsHierarchy = new WbsHierarchy();
+
+      wbsHierarchy.id = 'wbsHierarchy.id';
+      wbsHierarchy.isOnline = true;
+      wbsHierarchy.code = 'wbsHierarchy.code';
+      wbsHierarchy.name = 'wbsHierarchy.name';
+      wbsHierarchy.order = 2;
+      wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
+      wbsHierarchy.clientId = 'wbsHierarchy.clientId';
+      wbsHierarchy.isJobCostCategory = false;
+      wbsHierarchy.createdBy = 'wbsHierarchy.createdBy';
+      wbsHierarchy.lastModified = new Date();
+      wbsHierarchy.wbsTypes = [new WbsType()];    
+      wbsHierarchy.wbsTypes[0].id = 'wbsType.id';
+      wbsHierarchy.wbsTypes[0].name = 'wbsType.name';
+      wbsHierarchy.wbsTypes[0].code = 'wbsType.code';
+      
+      const wbsHierarchyDto = WbsHierarchy.toDto(wbsHierarchy);
+
+      expect(wbsHierarchyDto.id).toBe(wbsHierarchy.id);
+      expect(wbsHierarchyDto.isOnline).toBe(wbsHierarchy.isOnline);
+      expect(wbsHierarchyDto.code).toBe(wbsHierarchy.code);
+      expect(wbsHierarchyDto.name).toBe(wbsHierarchy.name);
+      expect(wbsHierarchyDto.order).toBe(wbsHierarchy.order);
+      expect(wbsHierarchyDto.wbsTypeClient).toBe(wbsHierarchy.wbsTypeClient);
+      expect(wbsHierarchyDto.clientId).toBe(wbsHierarchy.clientId);
+      expect(wbsHierarchyDto.isJobCostCategory).toBe(wbsHierarchy.isJobCostCategory);
+      expect(wbsHierarchyDto.createdBy).toBe(wbsHierarchy.createdBy);
+      expect(wbsHierarchyDto.lastModified).toBe(wbsHierarchy.lastModified);
+      expect(wbsHierarchyDto.wbsTypes[0].id).toBe(wbsHierarchy.wbsTypes[0].id);
+      expect(wbsHierarchyDto.wbsTypes[0].name).toBe(wbsHierarchy.wbsTypes[0].name);
+      expect(wbsHierarchyDto.wbsTypes[0].code).toBe(wbsHierarchy.wbsTypes[0].code);
+    });
   });
 
   it('should matchesAnyId', () => {

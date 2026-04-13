@@ -1,4 +1,5 @@
 import { take } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import {
     SnackbarService,
     ViewState,
@@ -40,26 +41,34 @@ import {
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { Estimate, LabEqRateTable } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
-import { TranslocoService } from '@jsverse/transloco';
+import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ModifyCellsCommand } from './modify-cells-command';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Transition } from '../view/transition';
+import { EstimateItemsClipboard } from './estimateitems-clipboard';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
-  parentItemId: string;
   private modifyCellsCommand: ModifyCellsCommand;
   private combineLikeItemCommand: CombineLikeItemsCommand;
   private unitRepository: UnitRepository;
+  private wbsLoadSave: WbsLoadSaveService;
+  private transition: Transition;
+  
+  estimateItemsClipboard: EstimateItemsClipboard;
 
   constructor(
     viewState: ViewState,
     clipboard: SpreadsheetClipboard,
     undoRedoStack: UndoRedoStack,
     unitRepository: UnitRepository,
+    transition: Transition,
+    wbsLoadSave: WbsLoadSaveService,
     snackbarService: SnackbarService,
     translation: TranslocoService,
     modalAdapters: ModalAdapter[],
@@ -75,7 +84,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       translation,
       userAppSettingManager
     );
-
+    
+    this.transition = transition;
+    this.wbsLoadSave = wbsLoadSave;
     this.unitRepository = unitRepository;
     this.viewState = viewState;
     this.clipboard = clipboard;
@@ -84,6 +95,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     this._modalAdapters = modalAdapters;
 
     this.combineLikeItemCommand = new CombineLikeItemsCommand(this.viewState, this.userAppSettingManager);
+    this.estimateItemsClipboard = new EstimateItemsClipboard(this.wbsLoadSave, this.transition, this.viewState, this.undoRedoStack, this.translation, this.snackbarService, this._modalAdapters);
+
   }
 
   public executeFilldown(arg?: any): boolean {
@@ -335,12 +348,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (this.doClipboardCopyRows(this.clipboard, rows, true)) {
         const ids = [];
         rows = this.viewState.getSelectedRows();
-        const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
         this.clipboard.isRowCut = true;
-        const estimate = vrm.viewRecParent as Estimate;
-        //take a backup of items list before removing records, to use them while pasting
-        this.clipboard.estimateItems = [...estimate.estimateItems.getAll()];
-
         const repository = this.deleteRows(rows);
         actionCompleted = true;
         try {
@@ -408,7 +416,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     rows = rows.filter((row) => ViewRow.isDataItemRow(row));
     if (rows.length) {
       try {
-        this.clipboard.startClipboardChange();
+        this.clipboard.startClipboardChange(EstimateItem.typeId);
 
         rows.forEach((row, index) => {
           // don't copy any grouping rows
@@ -454,14 +462,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     clipboard.clear();
     if (cells.length) {
       try {
-        this.clipboard.startClipboardChange();
+        this.clipboard.startClipboardChange(EstimateItem.typeId);
 
         cells.forEach((cell) => {
           const row = viewState.getRowAtIndex(cell.rowIndex);
           if (row && ViewRow.isDataItemRow(row) && cell.colIndex < viewState.columns.length) {
             //If it is a formula name cell, copy formula Id, since Formula Name value is populated based on the Id selected.
             const columnInfo = viewState.columns[cell.colIndex];
-            const dataType = columnInfo.dataType;
+            let dataType = columnInfo.dataType;
             let fieldName = columnInfo.fieldName;
             let value = viewState.getFieldValue(row.dataItem as object, fieldName);
             //let valueToStoreOnBrowser = value;
@@ -473,6 +481,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
                 // If it is a WBS column, copy the bottom level wbs because that is the only one that is actually assigned to the item.
                 value = wbsItem;
                 fieldName = item.getLowestWbsItemsByCodeFieldName(fieldName);
+                dataType = DataType.Object;
               }
             }
 
@@ -552,170 +561,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return canCopy;
   }
 
-  private static addItemToList(item: EstimateItem, list: EstimateItem[], estimate: Estimate, isRowCut = false) {
-    if (!isRowCut) {
-      item.id = estimate.getNewRecordId();
-    }
-
-    item.order = estimate.getNextEstimateItemOrder();
-    list.push(item);
-  }
-
-  // UT in estimate.component
-  private prepareItemsToPaste(estimate: Estimate, clipboardEstimateItems: EstimateItem[], copyAssemblyIds?: boolean): EstimateItem[] {
-    const createdOn = new Date();
-    const estimateItems: EstimateItem[] = [];
-    // Entries are EstimateItem or EstimateItemParentHeader only
-    //let clipboardEstimateItems = this.clipboard.entries.map(e => e.rowData.entity as EstimateItem);
-    const allItems = this.clipboard.isRowCut ? this.clipboard.estimateItems : estimate.estimateItems.getAll();
-    const headerMembers: { [id: string]: [EstimateItem, boolean][] } = {};
-
-    // MEPTW-2606: Clone assembly full or partial
-    // 1. Find assembly headers and members
-    const headers = clipboardEstimateItems.filter((ei) => ei.isAssemblyHeader) as EstimateItemParentHeader[];
-    const members = clipboardEstimateItems.filter((ei) => ei.isAssemblyMember);
-
-    // 2. Find headers' members from estimate, but keep headers in clipboard
-    headers.forEach((header) => {
-      const array: [EstimateItem, boolean][] = [];
-      allItems
-        .filter((ei) => ei.isAssemblyMember && ei.parentItemId === header.id)
-        .forEach((ei) => array.push([ei, false]));
-      headerMembers[header.id] = array;
-    });
-
-    // 3. Mark headers' members and remove them from clipboard
-    members.forEach((member) => {
-      const array = headerMembers[member.parentItemId];
-      if (array) {
-        const pair = array.find((item) => item[0].id === member.id);
-        if (pair) {
-          pair[1] = true;
-        }
-        clipboardEstimateItems.remove(member);
-      }
-    });
-
-    // 4. Add headers and the rest, but sort them by order first
-    clipboardEstimateItems
-      .sort((a, b) => a.order - b.order)
-      .forEach((entity: EstimateItem) => {
-        if (entity.isAssemblyMember) {
-          const member = entity.clone();
-          if (!this.clipboard.isRowCut) {
-            member.createdOn = createdOn;
-            member.lastModifiedOn = createdOn;
-          }
-
-          // MEPTW-2606: Detach assembly member
-          const parent = estimate.estimateItems.getById(member.parentItemId);
-          if (parent) {
-            if (parent.childItems) {
-              parent.childItems.remove(member);
-            }
-            member.parentItems.remove(parent);
-          }
-          if (copyAssemblyIds === true) {
-            member.assemblyHeaderId = entity.assemblyHeaderId;
-            member.assemblyMemberId = entity.assemblyMemberId;
-            member.parentItemId = this.parentItemId;
-          }
-          else {
-            member.assemblyHeaderId = undefined;
-            member.assemblyMemberId = undefined;
-            member.parentItemId = undefined;
-          }
-
-          member.afterIdsLoaded();
-
-          EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(
-            member,
-            estimateItems,
-            estimate,
-            this.clipboard.isRowCut
-          );
-        } else if (entity.isAssemblyHeader) {
-          const array = headerMembers[entity.id];
-
-          // Add header if it has any members
-          if (array.length) {
-            const header = headers.mustFind((hdr) => hdr.id === entity.id);
-            const assemblyHeaderId = header.assemblyHeaderId;
-            const newHeader = header.clone();
-            newHeader.id = estimate.getNewRecordId();
-            if (!this.clipboard.isRowCut) {
-              newHeader.createdOn = createdOn;
-              newHeader.lastModifiedOn = createdOn;
-            }
-
-            newHeader.assemblyHeaderId = assemblyHeaderId;
-
-            newHeader.afterIdsLoaded();
-
-            EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(
-              newHeader,
-              estimateItems,
-              estimate,
-              this.clipboard.isRowCut
-            );
-
-            // Get its marked members; use all if none selected
-            let marked = array.filter((item) => item[1] === true).map((item) => item[0]);
-            if (marked.length === 0) {
-              marked = array.map((item) => item[0]);
-            }
-
-            // Add them
-            marked.forEach((item) => {
-              const newItem = item.clone();
-              newItem.id = estimate.getNewRecordId();
-              if (!this.clipboard.isRowCut) {
-                newItem.createdOn = createdOn;
-                newItem.lastModifiedOn = createdOn;
-              }
-
-              newItem.assemblyMemberId = item.assemblyMemberId;
-              newItem.assemblyHeaderId = assemblyHeaderId;
-              newItem.parentItemId = newHeader.id;
-              newItem.afterIdsLoaded();
-
-              EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(
-                newItem,
-                estimateItems,
-                estimate,
-                this.clipboard.isRowCut
-              );
-            });
-
-            // Add its footer
-            const footer = allItems.find(
-              (ei) => ei.isAssemblyFooter && ei.assemblyHeaderId === header.assemblyHeaderId
-            );
-            if (footer) {
-              const newFooter = new EstimateItemParentFooter(estimate, '');
-              newHeader.estimateItemParentFooter = newFooter;
-              newFooter.estimateItemParentHeader = newHeader;
-
-              newFooter.description = footer.description;
-              newFooter.assemblyHeaderId = assemblyHeaderId;
-              newFooter.parentItemId = newHeader.id;
-              newFooter.afterIdsLoaded();              
-              EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(newFooter, estimateItems, estimate);
-            }
-          }
-        } else {
-          const item = entity.clone();
-          if (!this.clipboard.isRowCut) {
-            item.createdOn = createdOn;
-            item.lastModifiedOn = createdOn;
-          }
-
-          EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(item, estimateItems, estimate);
-        }
-      });
-    return estimateItems;
-  }
-
   public executeClipboardPaste(arg?: any): boolean {
     if ( ! this.queryClipboardPaste(undefined))
       return false;
@@ -724,73 +569,18 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
     let pasteCompleted = false;
     let calculateTotalsPage = false;
-    let firstId: string;
-    let estimate: Estimate;
-    //let clipboardEntryValue : any;//can be a string or an object at times
-
     const estimateDest = vrm.viewRecParent as Estimate;
-    //const estimateSource = this.clipboard.viewRecParent as Estimate;
-
-    // MEPTW-3183
-    estimate = estimateDest;
-    // if (estimateDest.id !== estimateSource.id) {
-    //   // pasting item to the different estimate
-    //    estimate = estimateDest;
-    // } else {
-    //   // pasting item to the same estimate
-    //    estimate = estimateSource;
-    // }
+    const estimateSource = this.clipboard.viewRecParent as Estimate;
 
     if (this.clipboard.containsRowData) {
-      let itemsWereAdded = false;
       const clipRows = this.clipboard.getRows();
 
       if (clipRows[0].entity instanceof EstimateItem) {
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
-        const estimateItems = this.prepareItemsToPaste(estimate, clipboardEstimateItems);
 
-        if (true) {
-          if (estimateItems.length) {
-            firstId = estimateItems[0].id;
-            EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
-            itemsWereAdded = true;
-            pasteCompleted = true;
-
-            if (vrm.estimateDataAccess) {
-              try {
-                vrm.estimateDataAccess.batchAddBegin();
-                this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Add, ChangeMethod.RowPaste);
-                estimateItems.forEach((estimateItem) => {
-                  if (!estimateItem.isAssemblyFooter) {
-                    vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
-                    const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowPaste);
-                    vrm.trackableChangeHappened(trackableChangeAdd);
-
-                    this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
-                  }
-                });
-              } finally {
-                this.undoRedoStack.endBlock();
-                vrm.estimateDataAccess.batchAddEnd((count: number) => this.batchAddCompleted(count));
-              }
-            }
-          }
-
-          if (itemsWereAdded) {
-            viewState.gridDataHasChanged();
-
-            // This will cause the new view to be built according to whatever the viewInfo says
-            viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
-              viewState.setSelectionByRowIdAndFieldName(firstId, EstimateItem.nameof('takeoffQuantity'));
-              viewState.gridSelectedItemChangedHandler();
-            });
-          }
-        }
+        this.estimateItemsClipboard.pasteEstimateItems(estimateDest, estimateSource, clipboardEstimateItems, this.clipboard.isRowCut);
+        pasteCompleted = true;
       }
-
-      if (pasteCompleted) 
-        calculateTotalsPage = true;
-
     } else if (this.clipboard.containsCellData) {
       const cells = this.clipboard.getCells();
       if (cells.length === 1) {
@@ -798,14 +588,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         const selection = this.viewState.getSelection();
 
         if (selection.isSingleCell) {
-          pasteCompleted = this.checkAndPasteValueToCell(estimate, entry);
+          pasteCompleted = this.checkAndPasteValueToCell(estimateDest, entry);
         }
       }
     } else if (this.clipboard.containsRawText) {
       const selection = this.viewState.getSelection();
 
       if (selection.isSingleCell) {
-        pasteCompleted = this.checkAndPasteValueToCell(estimate, this.clipboard.clipboardRawTextEntry);
+        pasteCompleted = this.checkAndPasteValueToCell(estimateDest, this.clipboard.clipboardRawTextEntry);
       }
     }
 
@@ -829,13 +619,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       }
       if (this.snackbarService && !deleteWasCut) {
           const message = this.translation.translate<string>("estimates.snackbar.estimateItemDeletedSuccess", { value: count });
-          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
-      }
-  }
-
-  batchAddCompleted(count: number) {
-      if (this.snackbarService) {
-          const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });        
           this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
       }
   }
@@ -907,10 +690,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
         if (EstimateItem.isWbsItemFieldName(destFieldName) || EstimateItem.isWbsItemFieldName(copiedCell.fieldName)) {
           const wbsItemfieldName = item.getLowestWbsItemsByCodeFieldName(destFieldName);
-          if (wbsItemfieldName) {
-            allowPaste = wbsItemfieldName === copiedCell.fieldName;
-          } else {
+          if (!wbsItemfieldName) {
             allowPaste = false;
+          } else {
+            allowPaste = wbsItemfieldName === copiedCell.fieldName;
+            if (allowPaste && copiedCell.value instanceof WbsItem) {
+              // do not allow a user to paste wbsItem cells between estimates
+              allowPaste = copiedCell.value.estimateId === entity.estimateId;
+            }
           }
         } else if (this.fieldNameIsUnit(entity, destFieldName)) {
           allowPaste = false;
@@ -1069,8 +856,16 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
       if (cells.length === 1) {
         const copiedCell = cells[0];
-        let fieldName = col.fieldName;
-        let dataType = col.dataType;
+        let fieldName: string;
+        let dataType: DataType;
+        
+        if (col) {
+          fieldName = col.fieldName;
+          dataType = col.dataType;
+        } else {
+          fieldName = copiedCell.fieldName;
+          dataType = copiedCell.dataType;
+        }
 
         if (row.dataItem instanceof EstimateItem && EstimateItem.isWbsItemFieldName(fieldName)) {
           fieldName = row.dataItem.getLowestWbsItemsByCodeFieldName(fieldName);
@@ -1082,7 +877,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
           ViewRow.isDataItemRow(row) &&
           selection.isSingleCell &&
           range.column1 !== -1 &&
-          col.dataType === copiedCell.dataType &&
+          dataType === copiedCell.dataType &&
           row.dataItem instanceof EstimateItem && 
           !(row.dataItem instanceof EstimateItemParentFooter) &&
           row.dataItem.fieldChangeAllowed(fieldName, ChangeMethod.CellPaste);
@@ -1242,8 +1037,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (clipRows[0].entity instanceof EstimateItem) {
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
         const assemblyHeaderId = row1?.dataItem?.assemblyHeaderId;
-        this.parentItemId = row1?.dataItem?.parentItemId;
-        let estimateItems = this.prepareItemsToPaste(estimate, clipboardEstimateItems, this.insideAssembly(range.row1, assemblyHeaderId));
+        const pasteInsertParentItemId = row1?.dataItem?.parentItemId;
+        let estimateItems = this.estimateItemsClipboard.prepareItemsToPaste(estimate, estimate, clipboardEstimateItems, [], this.clipboard.isRowCut, pasteInsertParentItemId, this.insideAssembly(range.row1, assemblyHeaderId));
         estimateItems = estimateItems.sort((a, b) => a.order - b.order);
         const incrementOrder = diff / (estimateItems.length + 1);
         const newEstimateItems: EstimateItem[] = [];
@@ -1342,6 +1137,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     if (this.isReadOnlyEstimate())
       return false;
+
+    const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    const estimateDest = vrm.viewRecParent as Estimate;
+    const estimateSource = this.clipboard.viewRecParent as Estimate;
+    const copyFromOtherEstimate = (estimateSource && estimateSource.id !== estimateDest.id);
+    
+    if (copyFromOtherEstimate) 
+      return false; // if you want to pasteInsert, you need to bring the estimateItem over into the estimate first
 
     // Must be Takeoff view
     const viewInfo = this.viewState.getViewInfo();

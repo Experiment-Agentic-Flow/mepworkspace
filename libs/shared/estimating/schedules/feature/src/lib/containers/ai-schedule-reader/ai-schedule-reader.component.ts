@@ -136,6 +136,7 @@ export class AiScheduleReaderComponent {
   onCancelButtonClicked(e) {
     this.resetReader();
     this.onClosePopUp();
+    this.schedulesFacade.cancelAllScannedSchedules();
   }
 
   resetReader() {
@@ -160,7 +161,7 @@ export class AiScheduleReaderComponent {
   }
 
   onSelectionRectangleCancel(itemId: string) {
-    this.schedulesFacade.createAiDesignationCancelled(this.selectedDrawing()?.id, itemId);
+    this.schedulesFacade.deleteScannedSchedule(this.selectedDrawing()?.id, itemId);
   }
 
   onProcessSchedulesButtonClicked(e) {

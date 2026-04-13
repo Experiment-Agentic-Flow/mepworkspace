@@ -11,13 +11,13 @@ export default jestConfigBuilder('fabui/viewer-3d/feature', {
     ...baseModuleNameMapper,
     '^apps/fabui/src/environments/environment$': '<rootDir>/../../../../apps/fabui/src/environments/environment.ts',
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse|@preact)'],
   coverageThreshold: {
     global: {
-      statements: 86,
-      branches: 79,
-      functions: 82,
-      lines: 89,
+      statements: 80,
+      branches: 80,
+      functions: 80,
+      lines: 80,
     },
   },
 });

@@ -186,29 +186,33 @@ describe('QuantityTakeoffService', () => {
 
   describe('getPsetDefinitions', () => {
     it('should make a GET request with the correct query parameters', () => {
-      const mockConnectIds = ['id1', 'id2', 'id3'];
+      const mockConnectFileVersions = [
+        { connectFileId: 'id1', versionId: 'v1' },
+        { connectFileId: 'id2', versionId: 'v2' },
+        { connectFileId: 'id3', versionId: 'v3' },
+      ];
       const mockResponse = { data: 'mockData' };
       const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+      service.getPsetDefinitions(mockConnectFileVersions).subscribe((response) => {
         expect(response).toEqual(mockResponse);
       });
 
       const req = httpTestingController.expectOne(
-        `${quantityTakeoffURI}/connect3DModel/Properties?connectIds=id1&connectIds=id2&connectIds=id3`
+        `${quantityTakeoffURI}/connect3DModel/Properties?connectFileIds=id1&connectFileIds=id2&connectFileIds=id3&versionIds=v1&versionIds=v2&versionIds=v3`
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse); // Respond with mock data
     });
 
-    it('should handle an empty connectIds array', () => {
-      const mockConnectIds: string[] = [];
+    it('should handle an empty connectFileVersions array', () => {
+      const mockConnectFileVersions: { connectFileId: string; versionId: string }[] = [];
       const mockResponse = { data: 'mockData' };
       const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+      service.getPsetDefinitions(mockConnectFileVersions).subscribe((response) => {
         expect(response).toEqual(mockResponse);
       });
 

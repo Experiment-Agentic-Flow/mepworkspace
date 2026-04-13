@@ -1,11 +1,14 @@
 <div *transloco="let t">
+  @if(isWaitingForFilterSignal()) {
+    <p>Waiting for filter...</p>
+  } @else {  
   @defer (when bulkCablesLoadedSignal()) {
     @if (bulkCablesSignal().length === 0) {
     <p>No cables found for this project.</p>
     } @else {
       <bulkedit-grid
         [dataSource]="gridDataSource()"
-        [gridOptions]="gridOptions"
+        [gridOptions]="gridOptions()"
         [loading]="gridLoadingMessage()"
         >
       </bulkedit-grid>
@@ -17,4 +20,5 @@
   } @placeholder {
     <p>Fetching data...</p>
   }
+}
 </div>
