@@ -1,0 +1,50 @@
+<div class="active-filters-bar" *transloco="let t; read: 'sharedFilterPanelUI'">
+  <!-- Accordion Header - Always visible -->
+  <div class="accordion-header" (click)="toggleExpanded()">
+    <div class="filters-label">
+      <modus-wc-icon name="filter" decorative size="sm"></modus-wc-icon>
+      <span>{{ t('activeFilters') }} ({{ activeChips().length }})</span>
+      @if (activeChips().length > 0) {
+        <span class="filter-section-indicator">●</span>
+      }
+    </div>
+
+    <div class="header-actions" [class.has-actions]="activeChips().length > 0">
+      <modus-wc-button
+        variant="text"
+        color="primary"
+        size="sm"
+        [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'"
+        (buttonClick)="onClearAll(); $event.stopPropagation()"
+      >
+        {{ t('clearAll') }}
+      </modus-wc-button>
+
+      <modus-wc-icon
+        [name]="isExpanded() ? 'expand_less' : 'expand_more'"
+        decorative
+        size="sm"
+        class="expand-icon"
+        [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'"
+      ></modus-wc-icon>
+    </div>
+  </div>
+
+  <!-- Accordion Content - Expandable -->
+  @if (isExpanded() && activeChips().length > 0) {
+    <div class="accordion-content">
+      <div class="filter-chips">
+        @for (chip of activeChips(); track chip.id) {
+          <modus-wc-chip
+            [label]="chip.displayLabel"
+            [showRemove]="true"
+            size="sm"
+            variant="filled"
+            (chipRemove)="onChipRemove(chip)"
+          >
+          </modus-wc-chip>
+        }
+      </div>
+    </div>
+  }
+</div>

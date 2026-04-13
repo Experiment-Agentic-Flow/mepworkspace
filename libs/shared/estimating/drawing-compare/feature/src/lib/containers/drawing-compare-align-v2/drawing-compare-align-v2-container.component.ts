@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -37,6 +37,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   private MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR = '#E0E1E9';
   private DEFAULT_CANVAS_BACKGROUND_COLOR = 'white';
 
+  
   estimateId = null;
   isInManualAlignMode = false;
   drawingCompareMode: DrawingCompareMode = null;
@@ -55,8 +56,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   userId: string;
 
   constructor(
-    private annotationsConfig: AnnotationsConfig,
-    private annotationsFacade: AnnotationsFacade,
+    private drawingCompareServiceConfig: DrawingCompareServiceConfig,
     private canvasManager: CanvasManager,
     private dialogService: MepDialogService,
     private drawingCompareFacade: DrawingCompareFacade,
@@ -67,7 +67,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     private versionDrawingsApi: VersionDrawingsApi,
     public snackbarService: DrawingCompareSnackbarService
   ) {
-    this.annotationsFacade.resetDrawingCompareMatrix();
+    this.drawingCompareFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
@@ -82,19 +82,14 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
 
     this.snackbarService.hideAllSnackbars();
 
-    this.annotationsFacade.drawingCompareMatrix$
-      .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.annotationsFacade.isDrawingAlignError$))
+    this.drawingCompareFacade.drawingCompareMatrix$
+      .pipe(takeUntil(this.unsubscribe$), skip(1), withLatestFrom(this.drawingCompareFacade.isDrawingAlignError$))
       .subscribe(([matrix, isDrawingAlignError]) => {
         let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
         }
-
-        //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
-        if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
-          returnedMatrix.b = -returnedMatrix.b;
-          returnedMatrix.c = -returnedMatrix.c;
-        }
+       
         this.canvasManager.setCanvasBackgroundColor(this.DEFAULT_CANVAS_BACKGROUND_COLOR).then(() => {
           this.canvasManager.setOverlayImage({
             overlayDrawingPath: this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
@@ -109,7 +104,11 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
           .catch(() => {
             console.error('Setting overlay image on canvas failed.');
           });
-          this.toggleSpinner.emit(false);
+           //The spinner will be turned off in the case of realign mode in the onDrawingsRealigned method after the overlay is saved
+          if (!this.drawingCompareConfig()?.realignMode){
+            this.toggleSpinner.emit(false);
+          }
+        
         });
 
         this.currentMatrix = returnedMatrix;
@@ -167,15 +166,20 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.canvasManager.removeOverlayImage();
     //stop expression changed error 
     setTimeout(() => (this.isInManualAlignMode = true));
+    
     this.snackbarService.hideAllSnackbars();
     this.drawingCompareMode = DrawingCompareMode.manual;
 
-    setTimeout(async () => {
-      await this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR);
-      this.canvasManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-      this.canvasManager.setCanvasTextureSize()
-      this.toggleSpinner.emit(false);    
-    }, 1000);
+    this.canvasManager.setBackgroundImageColor(this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    await this.canvasManager.addManualAlignImageToCanvas(
+      this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
+      this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+      this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
+    );
+    // Set background color last so it is not overridden by background re-renders
+    // triggered by the overlay color changes above (via afterDefaultImageLoadedCallback$).
+    await this.canvasManager.setCanvasBackgroundColor(this.MANUAL_ALIGN_CANVAS_BACKGROUND_COLOR);
+    this.toggleSpinner.emit(false);
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
@@ -187,11 +191,11 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   }
 
   automaticallyAlignDrawings() {
-    this.annotationsFacade.automaticallyAlignDrawings(
+    this.drawingCompareFacade.automaticallyAlignDrawings(
       this.drawingCompareConfig().originalDrawing.pngPath,
       this.drawingCompareConfig().revisedDrawing.pngPath,
-      this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
-      this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
+      this.drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeatureCount,
+      this.drawingCompareServiceConfig.drawingCompareSettings.drawingCompareFeaturePercent,
       this.getBaseMatrix(this.drawingCompareConfig().originalDrawing.transformMatrix),
       -this.drawingCompareConfig().originalDrawing.rotation
     );
@@ -235,8 +239,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     }
   }
 
-  onManualAlignComplete() {    
-  }
+ 
 
   onSaveOverlay() {
     this.modalParameters = {
@@ -258,7 +261,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     return `${getFullname(originalDrawing)} ${this.versus} ${getFullname(revisedDrawing)}`;
   }
 
-  onRealignDrawingOverlay() {
+  onDrawingsRealigned() {
     this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
       const existingOverlay = drawingOverlays.find((overlay) => {
         return (
@@ -280,6 +283,7 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
           if (drawingsRealigned) {
             this.deactivateDrawingCompareMode(null);
             this.drawingCompareFacade.realignDrawingDeactivated();
+            this.toggleSpinner.emit(false); 
           }
         });
       }
@@ -371,7 +375,8 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.toggleSpinner.emit(true);
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.removeManualAlignImage();
-    this.resetManualAlignValues();
+    this.isInManualAlignMode = false;
+    
     this.drawingCompareFacade.cancelManualAlignment();
 
     if (this.drawingCompareConfig()?.realignMode) {
@@ -383,8 +388,20 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     this.automaticallyAlignDrawings();
   }
 
-  private resetManualAlignValues() {
+   onManualAlignComplete() {   
+    this.toggleSpinner.emit(true); 
+    const matrix = this.canvasManager.computeManualAlignTransformMatrix();
+
+    if (this.drawingCompareConfig()?.realignMode) {
+      this.drawingCompareFacade.completeManualAlignment(matrix);
+      this.onDrawingsRealigned();
+      return;
+    }
+  
+    this.canvasManager.removeManualAlignImage(); 
     this.isInManualAlignMode = false;
+
+    this.drawingCompareFacade.completeManualAlignment(matrix);
   }
 
   ngOnDestroy() {

@@ -45,8 +45,8 @@
     "modelConversion": {
       "processingModel": "Traitement du modèle 3D"
     },
-      "addModelSuccessMessage":"Les éléments de relevé ont été créés avec succès",
-      "addModelFailureMessage":"Échec de la création des éléments de relevé"
+      "addModelSuccessMessage":"Modèle ajouté avec succès",
+      "addModelFailureMessage":"Échec de l'ajout du modèle"
     },
     "validations": {
       "modelNameRequiredMessage": "Le nom du modèle est requis"

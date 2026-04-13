@@ -229,6 +229,19 @@ When working with Copilot, use these comment triggers:
 // @copilot suggest-facade - Generate facade pattern
 ```
 
+#### Slash Prompt Commands
+
+Use repository prompt commands for guided workflows:
+
+| Command | Purpose |
+| --- | --- |
+| `/create-impact-map <JIRA-EPIC-KEY>` | Build architecture impact map from Jira Epic requirements and child issues |
+| `/create-high-level-design <JIRA-EPIC-KEY>` | Create high-level design and ADRs aligned with existing impact map |
+| `/create-specs <JIRA-KEY>` | Generate Story/Epic/Spike specs via multi-agent workflow |
+| `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
+| `/review pr <ID>` | Run PR review workflow |
+| `/fix pr <ID>` | Apply PR review fixes workflow |
+
 #### Customization
 
 To extend Copilot configurations:

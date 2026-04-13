@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 const SESSION_STORAGE_KEY = 'fabui_session_token';
+const SESSION_TOKEN_HANDOFF_STORAGE_KEY = 'fabui_session_token_handoff';
+const SESSION_TOKEN_HANDOFF_TTL_MS = 30000;
+
+export type RestoredSessionValidationStatus = 'not-required' | 'pending' | 'valid' | 'invalid';
 
 /**
  * Service for managing secure session token persistence.
@@ -21,22 +26,14 @@ const SESSION_STORAGE_KEY = 'fabui_session_token';
   providedIn: 'root',
 })
 export class FabuiSessionRestoreService {
-  constructor() {
-    this.initializeSessionCleanup();
-  }
+  private readonly restoredSessionValidationStatusSubject = new BehaviorSubject<RestoredSessionValidationStatus>(
+    'not-required'
+  );
 
-  /**
-   * Initialize session cleanup on app startup.
-   * Clears tokens that survived browser session-restore (Ctrl+Shift+T).
-   * Allows tokens to survive on normal refresh (F5).
-   */
-  private initializeSessionCleanup(): void {
-    const nav = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
-    // Clear token only on new session (not on refresh)
-    if (!nav || nav.type !== 'reload') {
-      this.clearSessionToken();
-    }
-  }
+  readonly restoredSessionValidationStatus$: Observable<RestoredSessionValidationStatus> =
+    this.restoredSessionValidationStatusSubject.asObservable();
+
+  constructor() {}
 
   /**
    * Save session token to sessionStorage (SPA page refresh survival)
@@ -69,6 +66,14 @@ export class FabuiSessionRestoreService {
       }
 
       if (!stored) {
+        stored = this.consumeSessionTokenHandoff();
+        if (stored) {
+          sessionStorage.setItem(SESSION_STORAGE_KEY, stored);
+        }
+      }
+
+      if (!stored) {
+        this.setRestoredSessionValidationStatus('not-required');
         return null;
       }
 
@@ -80,9 +85,12 @@ export class FabuiSessionRestoreService {
         return null;
       }
 
+      this.setRestoredSessionValidationStatus('pending');
+
       return token;
     } catch (e) {
       console.warn('Failed to restore session token from sessionStorage:', e);
+      this.setRestoredSessionValidationStatus('not-required');
       return null;
     }
   }
@@ -93,9 +101,26 @@ export class FabuiSessionRestoreService {
   clearSessionToken(): void {
     try {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      this.setRestoredSessionValidationStatus('not-required');
     } catch (e) {
       console.warn('Failed to clear session token from sessionStorage:', e);
     }
+  }
+
+  getRestoredSessionValidationStatus(): RestoredSessionValidationStatus {
+    return this.restoredSessionValidationStatusSubject.value;
+  }
+
+  markRestoredSessionValidationValid(): void {
+    this.setRestoredSessionValidationStatus('valid');
+  }
+
+  markRestoredSessionValidationInvalid(): void {
+    this.setRestoredSessionValidationStatus('invalid');
+  }
+
+  private setRestoredSessionValidationStatus(status: RestoredSessionValidationStatus): void {
+    this.restoredSessionValidationStatusSubject.next(status);
   }
 
   /**
@@ -109,5 +134,30 @@ export class FabuiSessionRestoreService {
     const expiresAt = new Date(token.expires);
     const now = new Date();
     return expiresAt <= now;
+  }
+
+  private consumeSessionTokenHandoff(): string | null {
+    try {
+      const rawHandoff = localStorage.getItem(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+      if (!rawHandoff) {
+        return null;
+      }
+
+      localStorage.removeItem(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+
+      const parsed = JSON.parse(rawHandoff) as { token?: string; createdAt?: number };
+      if (!parsed?.token || typeof parsed.createdAt !== 'number') {
+        return null;
+      }
+
+      if (Date.now() - parsed.createdAt > SESSION_TOKEN_HANDOFF_TTL_MS) {
+        return null;
+      }
+
+      return parsed.token;
+    } catch {
+      localStorage.removeItem(SESSION_TOKEN_HANDOFF_STORAGE_KEY);
+      return null;
+    }
   }
 }

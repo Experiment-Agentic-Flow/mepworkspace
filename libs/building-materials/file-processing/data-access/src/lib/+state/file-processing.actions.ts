@@ -6,6 +6,10 @@ import {
   FileUploadResponse,
   Manufacturer,
   FileMetadata,
+  TargetField,
+  FileMappingResponse,
+  SuggestedTargetField,
+  MappingStatusCounts,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 export const updateFileProcessingState = createAction(
@@ -71,3 +75,41 @@ export const getFilesFailure = createAction('[FileProcessing Page] Get Files Fai
 export const getFile = createAction('[FileProcessing Page] Get File', props<{ fileId: string }>());
 export const getFileSuccess = createAction('[FileProcessing Page] Get File Success', props<{ file: FileJob }>());
 export const getFileFailure = createAction('[FileProcessing Page] Get File Failure', props<{ error: string }>());
+
+export const getTargetFields = createAction('[FileProcessing Mapping Step Page] Get Target Fields');
+export const getTargetFieldsSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields Success',
+  props<{ targetFields: TargetField[] }>()
+);
+export const getTargetFieldsFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields Failure',
+  props<{ error: string }>()
+);
+
+export const getSuggestedTargetFields = createAction('[FileProcessing Mapping Step Page] Get Suggested Target Fields');
+export const getSuggestedTargetFieldsSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get Suggested Target Fields Success',
+  props<{ suggestedTargetFields: SuggestedTargetField[] }>()
+);
+export const getSuggestedTargetFieldsFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get Suggested Target Fields Failure',
+  props<{ error: string }>()
+);
+
+export const getFileMapping = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping',
+  props<{ fileId: string }>()
+);
+export const getFileMappingSuccess = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Success',
+  props<{ fileMapping: FileMappingResponse }>()
+);
+export const getFileMappingFailure = createAction(
+  '[FileProcessing Mapping Step Page] Get File Mapping Failure',
+  props<{ error: string }>()
+);
+
+export const updateMappingStatusCounts = createAction(
+  '[FileProcessing Mapping Step Page] Update Mapping Status Counts',
+  props<{ counts: MappingStatusCounts }>()
+);

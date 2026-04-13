@@ -6,3 +6,7 @@ export * from './lib/models/labor-origin.enum';
 export * from './lib/models/origin-translated';
 export * from './lib/models/takeoff-container-type.enum';
 export * from './lib/models/replace-assembly-request.model';
+export * from './lib/models/component-definition.model';
+export * from './lib/models/create-component-line-item-context.model';
+export * from './lib/models/create-component-line-item-request.model';
+

@@ -18,6 +18,8 @@ export class BulkEditFacade {
   allBulkEdit$ = this.store.pipe(select(BulkEditSelectors.selectAllBulkEdit));
   selectedBulkEdit$ = this.store.pipe(select(BulkEditSelectors.selectEntity));
 
+  isWaitingForFilterSignal = this.store.selectSignal(BulkEditSelectors.selectWaitForFilter);
+
   // Bulk cables
   bulkCablesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkCables);
   bulkCablesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkCablesLoaded);
@@ -42,8 +44,8 @@ export class BulkEditFacade {
     this.store.dispatch(BulkEditActions.initBulkEdit());
   }
 
-  getBulkCables(projectId: string) {
-    this.store.dispatch(BulkEditActions.getBulkCables({ projectId }));
+  getBulkCables(projectId: string, cableIds?: string[] | undefined) {
+    this.store.dispatch(BulkEditActions.getBulkCables({ projectId, cableIds }));
   }
 
   /**
@@ -57,6 +59,10 @@ export class BulkEditFacade {
   getRowOptionsForCable(cableId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForCable(cableId));
   }
+
+  waitForFilter() { this.store.dispatch(BulkEditActions.waitForFilter()); }
+
+  waitForFilterCompleted() { this.store.dispatch(BulkEditActions.waitForFilterCompleted()); }
 
   /**
    * Updates a single cable row in the NgRx state after a cell edit.

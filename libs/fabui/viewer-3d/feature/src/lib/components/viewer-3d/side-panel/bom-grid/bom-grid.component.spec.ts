@@ -623,7 +623,7 @@ describe('BomGridComponent', () => {
 				deselectRows: jest.fn(),
 			},
 		};
-		const groupClickSpy = jest.spyOn(component, 'onGroupRowCheckboxClick');
+		const groupClickSpy = jest.spyOn(component, 'onGroupRowCheckboxClick').mockImplementation(() => undefined);
 
 		component.onRowPrepared({
 			rowType: 'group',
@@ -974,5 +974,138 @@ describe('BomGridComponent', () => {
 		];
 
 		expect((component as any).matchesGroupPath(item, groupedColumns, ['Pipe', '2"'], 1)).toBe(true);
+	});
+
+	it('should no-op ungroup when grid instance is unavailable', () => {
+		(component as any).dataGrid = undefined;
+		const scopeRoot = document.createElement('div');
+		const item = document.createElement('div');
+
+		expect(() => (component as any).ungroupColumnForItem(item, scopeRoot)).not.toThrow();
+	});
+
+	it('should route group checkbox clicks to group-row handler', () => {
+		const gridInstance = {
+			...createGridInstanceMock(),
+			selectRows: jest.fn(),
+			deselectRows: jest.fn(),
+		};
+		(component as any).dataGrid = { instance: gridInstance };
+		const groupClickSpy = jest.spyOn(component, 'onGroupRowCheckboxClick').mockImplementation(() => undefined);
+
+		const selectionCell = document.createElement('td');
+		selectionCell.className = 'dx-command-select';
+		const checkbox = document.createElement('div');
+		checkbox.className = 'dx-select-checkbox';
+		selectionCell.appendChild(checkbox);
+
+		component.onRowClick({
+			rowType: 'group',
+			key: 'grp',
+			event: {
+				target: checkbox,
+				stopPropagation: jest.fn(),
+				preventDefault: jest.fn(),
+			} as unknown as Event,
+		} as unknown as DxDataGridTypes.RowClickEvent);
+
+		expect(groupClickSpy).toHaveBeenCalled();
+	});
+
+	it('should return for group row clicks outside checkbox', () => {
+		const gridInstance = {
+			...createGridInstanceMock(),
+			selectRows: jest.fn(),
+			deselectRows: jest.fn(),
+		};
+		(component as any).dataGrid = { instance: gridInstance };
+
+		const target = document.createElement('div');
+		component.onRowClick({ rowType: 'group', key: 'grp', event: { target } } as unknown as DxDataGridTypes.RowClickEvent);
+
+		expect(gridInstance.selectRows).not.toHaveBeenCalled();
+		expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+	});
+
+	it('should handle selection change when selectedRowKeys is undefined', () => {
+		const gridInstance = {
+			...createGridInstanceMock(),
+			getVisibleRows: jest.fn().mockReturnValue([]),
+			getSelectedRowsData: jest.fn().mockReturnValue([]),
+			getRowElement: jest.fn(),
+			deselectRows: jest.fn(),
+			selectRows: jest.fn(),
+		};
+		(component as any).dataGrid = { instance: gridInstance };
+
+		expect(() => component.onSelectionChanged({} as unknown as DxDataGridTypes.SelectionChangedEvent)).not.toThrow();
+	});
+
+	it('should skip selecting children when selected group has no children', () => {
+		const gridInstance = {
+			...createGridInstanceMock(),
+			getVisibleRows: jest.fn().mockReturnValue([{ rowType: 'group', key: 'Pipe', groupIndex: 0 }]),
+			getSelectedRowsData: jest.fn().mockReturnValue([]),
+			getRowElement: jest.fn(),
+			deselectRows: jest.fn(),
+			selectRows: jest.fn(),
+		};
+		(component as any).dataGrid = { instance: gridInstance };
+		jest.spyOn(component as any, 'getGroupChildrenKeys').mockReturnValue([]);
+
+		component.onSelectionChanged({ selectedRowKeys: ['Pipe'] } as unknown as DxDataGridTypes.SelectionChangedEvent);
+
+		expect(gridInstance.deselectRows).toHaveBeenCalledWith(['Pipe']);
+		expect(gridInstance.selectRows).not.toHaveBeenCalled();
+	});
+
+	it('should return from group checkbox click when grid instance is missing', () => {
+		(component as any).dataGrid = undefined;
+
+		expect(() => component.onGroupRowCheckboxClick({ row: { rowType: 'group', key: 'Pipe' } })).not.toThrow();
+	});
+
+	it('should return false for isGroupPartiallySelected when no grid instance exists', () => {
+		(component as any).dataGrid = undefined;
+
+		expect((component as any).isGroupPartiallySelected('Pipe', 0)).toBe(false);
+	});
+
+	it('should return empty children when no grid instance exists', () => {
+		(component as any).dataGrid = undefined;
+
+		expect((component as any).getGroupChildrenKeys('Pipe', 0)).toEqual([]);
+	});
+
+	it('should support array group key paths when finding children', () => {
+		component.items = [
+			{ id: '1', category: 'Pipe', size: '2"' } as any,
+			{ id: '2', category: 'Pipe', size: '4"' } as any,
+		];
+		const gridInstance = {
+			...createGridInstanceMock(),
+			getVisibleColumns: jest.fn().mockReturnValue([
+				{ dataField: 'category', groupIndex: 0 },
+				{ dataField: 'size', groupIndex: 1 },
+			]),
+			keyOf: jest.fn((item: { id: string }) => item.id),
+		};
+		(component as any).dataGrid = { instance: gridInstance };
+
+		const keys = (component as any).getGroupChildrenKeys(['Pipe', '2"'], 1);
+		expect(keys).toEqual(['1']);
+	});
+
+	it('should return empty grouped columns when no grid instance exists', () => {
+		(component as any).dataGrid = undefined;
+
+		expect((component as any).getGroupedColumns()).toEqual([]);
+	});
+
+	it('should format numeric group summaries when values are nullish', () => {
+		expect(component.formatGroupQuantity({ value: undefined })).toBe('0');
+		expect(component.formatGroupWeight({ value: null })).toBe('0.00 lb');
+		expect(component.formatGroupLength({ value: undefined })).toBe('0.00 ft');
+		expect(component.formatGroupCount({ value: undefined })).toBe('Count: 0');
 	});
 });

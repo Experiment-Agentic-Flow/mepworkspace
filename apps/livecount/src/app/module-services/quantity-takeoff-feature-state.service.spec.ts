@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, StatusType } from '@hcworkspace/livecount/models/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -19,7 +19,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   let mepAuthenticateFacadeStub: MepAuthenticateFacade;
   let estimatesFacadeStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
-  let mepGridViewsFacadeStub: MepGridViewsFacade;
+  let mepGridViewsFacadeStub: GridViewsFacade;
   let customerFacade: CustomerFacade;
   let modelsFacade: ModelsFacade;
 
@@ -45,7 +45,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       allActiveDrawings$: EMPTY,
     });
 
-    mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
+    mepGridViewsFacadeStub = MockService(GridViewsFacade, {
       views$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
     });
@@ -76,7 +76,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
           useFactory: () => drawingsFacadeStub,
         },
         {
-          provide: MepGridViewsFacade,
+          provide: GridViewsFacade,
           useValue: mepGridViewsFacadeStub,
         },
         {
@@ -237,17 +237,21 @@ describe('QuantityTakeoffFeatureStateService', () => {
     let model3D: Model3D = {
       id: 'modelID',
       estimateId: '',
-      connectFileId: '',
-      name: '3D Model File Name',
-      thumbnailPath: '',
-      createdDate: '',
-      status: '',
-      groupProperties: [],
-      itemTypes: [],
-      modelProperties: [],
       customerId: 'CustomerId',
-      projectId: 'ProjectId',
-      versionId: '1',
+      status: '',
+      groupingDefinition: [],
+      selectedItemTypes: [],
+      activeProperties: [],
+      activeVersion: {
+        connectVersionId: '1',
+        connectFileId: '',
+        name: '3D Model File Name',
+        versionNumber: 1,
+        isModelConverted: false,
+        uploadedAt: '',
+        thumbnailPath: '',
+      },
+      versions: [],
     };
     it('should set activeDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
       drawingsFacadeStub.selectedDrawing$ = of(drawing);

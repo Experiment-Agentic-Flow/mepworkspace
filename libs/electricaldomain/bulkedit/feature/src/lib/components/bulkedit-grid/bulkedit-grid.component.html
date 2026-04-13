@@ -1,5 +1,6 @@
 <div class="bulkedit-grid">
   <dx-data-grid
+  bulkeditFilterHeaderBtn
   [dataSource]="dataSource()"
   [keyExpr]="gridOptions().keyExpr ?? 'id'"
   [columns]="columns()"
@@ -9,10 +10,11 @@
   [rowAlternationEnabled]="gridOptions().rowAlternationEnabled ?? false"
   [allowColumnResizing]="gridOptions().allowColumnResizing ?? true"
   [allowColumnReordering]="gridOptions().allowColumnReordering ?? true"
+  [columnMinWidth]="gridOptions().columnMinWidth ?? 130"
 
   [columnAutoWidth]="gridOptions().columnAutoWidth ?? true"
   [wordWrapEnabled]="gridOptions().wordWrapEnabled ?? false"
-  [height]="gridOptions().height ?? '100%'"
+  [height]="gridOptions().height ?? 'auto'"
   [width]="gridOptions().width ?? '100%'"
   (onEditingStart)="handleEditingStart($event)"
   (onEditorPreparing)="handleEditorPreparing($event)"
@@ -24,7 +26,7 @@
   (onSaved)="handleSaved($event)"
 >
   <dxo-editing
-    [mode]="gridOptions().editing?.mode ?? 'batch'"
+    [mode]="gridOptions().editing?.mode ?? 'cell'"
     [allowUpdating]="gridOptions().editing?.allowUpdating ?? true"
     [allowAdding]="gridOptions().editing?.allowAdding ?? false"
     [allowDeleting]="gridOptions().editing?.allowDeleting ?? false"
@@ -37,9 +39,9 @@
   ></dxo-selection>
 
   <dxo-scrolling
-    [mode]="gridOptions().scrolling?.mode ?? (gridOptions().paging?.enabled ? 'standard' : 'virtual')"
+    [mode]="gridOptions().scrolling?.mode ?? 'standard'"
     [showScrollbar]="gridOptions().scrolling?.showScrollbar ?? 'onHover'"
-    [rowRenderingMode]="gridOptions().scrolling?.rowRenderingMode ?? (gridOptions().paging?.enabled ? 'standard' : 'virtual')"
+    [rowRenderingMode]="gridOptions().scrolling?.rowRenderingMode ?? 'standard'"
   ></dxo-scrolling>
 
   <dxo-filter-row
@@ -49,15 +51,17 @@
 
   <dxo-header-filter
     [visible]="gridOptions().headerFilter?.visible ?? true"
-  ></dxo-header-filter>
+  >
+    <dxo-search [enabled]="true"></dxo-search>
+  </dxo-header-filter>
 
   <dxo-paging
-    [enabled]="gridOptions().paging?.enabled ?? false"
+    [enabled]="false"
     [pageSize]="gridOptions().paging?.pageSize ?? 50"
   ></dxo-paging>
 
   <dxo-pager
-    [visible]="gridOptions().pager?.visible ?? (gridOptions().paging?.enabled ?? false)"
+    [visible]="false"
     [showPageSizeSelector]="gridOptions().pager?.showPageSizeSelector ?? true"
     [allowedPageSizes]="gridOptions().pager?.allowedPageSizes ?? [5, 10, 25]"
     [showNavigationButtons]="gridOptions().pager?.showNavigationButtons ?? true"

@@ -5,6 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
 
 describe('CostAllocationGridConfig', () => {
   let service: CostAllocationGridConfig;
@@ -12,6 +13,16 @@ describe('CostAllocationGridConfig', () => {
   let mockTranslocoService: Partial<TranslocoService>;
   let mockColumnDefinition: Partial<CostAllocationGridColumnDefinition>;
   let mockUserSettingsApi: UserSettingsApi;
+  let translateSpy: jest.Mock;
+  let updateUserSettingsSpy: jest.Mock;
+
+  const setUserSettingsSignal = (value: Record<string, any>) => {
+    Object.defineProperty(mockUserSettingsApi, 'userSettings', {
+      value: signal(value),
+      writable: true,
+      configurable: true,
+    });
+  };
 
   beforeEach(() => {
     mockColumnDefinition = {
@@ -21,18 +32,23 @@ describe('CostAllocationGridConfig', () => {
       ]),
     };
 
+    translateSpy = jest.fn((key: any) => {
+      const translations: Record<string, string> = {
+        'closeoutFeature.costAllocationGrid.noDataTitle': 'No Costs Added',
+      };
+      return translations[String(key)] || key;
+    });
+
     mockTranslocoService = {
-      translate: jest.fn((key: string) => {
-        const translations: Record<string, string> = {
-          'closeoutFeature.costAllocationGrid.noDataTitle': 'No Costs Added',
-        };
-        return translations[key] || key;
-      }),
+      translate: translateSpy as unknown as TranslocoService['translate'],
     };
 
+    updateUserSettingsSpy = jest.fn();
+
     mockUserSettingsApi = MockService(UserSettingsApi, {
-      userSettings: jest.fn().mockReturnValue({}),
-      updateUserSettings: jest.fn(),
+      userSettings: signal({}),
+      updateUserSettings: updateUserSettingsSpy,
+      linkedSetting: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -71,36 +87,42 @@ describe('CostAllocationGridConfig', () => {
       const options = service.getGridOptions(mockDataSource);
 
       expect(options.editing).toBeDefined();
-      expect(options.editing.allowUpdating).toBe(false);
+      expect(options.editing!.allowUpdating).toBe(false);
     });
 
     it('should configure multiple selection', () => {
       const options = service.getGridOptions(mockDataSource);
 
       expect(options.selection).toBeDefined();
-      expect(options.selection.mode).toBe('multiple');
+      expect(options.selection!.mode).toBe('multiple');
     });
 
     it('should configure virtual scrolling', () => {
       const options = service.getGridOptions(mockDataSource);
 
       expect(options.scrolling).toBeDefined();
-      expect(options.scrolling.mode).toBe('virtual');
+      expect(options.scrolling!.mode).toBe('virtual');
+    });
+
+    it('should disable lookup filter value synchronization', () => {
+      const options = service.getGridOptions(mockDataSource);
+
+      expect(options.syncLookupFilterValues).toBe(false);
     });
 
     it('should configure state storing with custom type', () => {
       const options = service.getGridOptions(mockDataSource);
 
       expect(options.stateStoring).toBeDefined();
-      expect(options.stateStoring.enabled).toBe(true);
-      expect(options.stateStoring.type).toBe('custom');
+      expect(options.stateStoring!.enabled).toBe(true);
+      expect(options.stateStoring!.type).toBe('custom');
     });
 
     it('should configure stateStoring with customSave and customLoad functions', () => {
       const options = service.getGridOptions(mockDataSource);
 
-      expect(typeof options.stateStoring.customSave).toBe('function');
-      expect(typeof options.stateStoring.customLoad).toBe('function');
+      expect(typeof options.stateStoring!.customSave).toBe('function');
+      expect(typeof options.stateStoring!.customLoad).toBe('function');
     });
 
     it('should call userSettingsApi.updateUserSettings on customSave', () => {
@@ -114,9 +136,9 @@ describe('CostAllocationGridConfig', () => {
         filterPanel: null,
       };
 
-      options.stateStoring.customSave(mockState);
+      options.stateStoring!.customSave!(mockState);
 
-      expect(mockUserSettingsApi.updateUserSettings).toHaveBeenCalledWith(
+      expect(updateUserSettingsSpy).toHaveBeenCalledWith(
         service.costAllocationGrid_settingsKey,
         expect.objectContaining({
           columns: [
@@ -139,9 +161,9 @@ describe('CostAllocationGridConfig', () => {
         filterPanel: null,
       };
 
-      options.stateStoring.customSave(mockState);
+      options.stateStoring!.customSave!(mockState);
 
-      const savedArg = (mockUserSettingsApi.updateUserSettings as jest.Mock).mock.calls[0][1];
+      const savedArg = updateUserSettingsSpy.mock.calls[0][1];
       expect(savedArg.columns).toHaveLength(2);
       expect(savedArg.columns.every((c: any) => !!c.dataField)).toBe(true);
     });
@@ -156,16 +178,16 @@ describe('CostAllocationGridConfig', () => {
         filterPanel: null,
       };
 
-      options.stateStoring.customSave(mockState);
+      options.stateStoring!.customSave!(mockState);
 
-      const savedArg = (mockUserSettingsApi.updateUserSettings as jest.Mock).mock.calls[0][1];
+      const savedArg = updateUserSettingsSpy.mock.calls[0][1];
       expect(savedArg.columns[0]).toEqual({ dataField: 'description', visibleIndex: 0, visible: true, width: 200 });
     });
 
     it('should return undefined from customLoad when settings are empty', () => {
       const options = service.getGridOptions(mockDataSource);
 
-      const result = options.stateStoring.customLoad();
+      const result = options.stateStoring!.customLoad!();
 
       expect(result).toBeUndefined();
     });
@@ -177,12 +199,12 @@ describe('CostAllocationGridConfig', () => {
           { dataField: 'costGroupName', visibleIndex: 1, visible: true, width: 140 },
         ],
       };
-      (mockUserSettingsApi.userSettings as jest.Mock).mockReturnValue({
+      setUserSettingsSignal({
         [service.costAllocationGrid_settingsKey]: savedState,
       });
 
       const options = service.getGridOptions(mockDataSource);
-      const result = options.stateStoring.customLoad();
+      const result = options.stateStoring!.customLoad!();
 
       expect(result).toEqual(savedState);
     });
@@ -196,12 +218,12 @@ describe('CostAllocationGridConfig', () => {
           { dataField: 'costGroupName', visibleIndex: 2, visible: true, width: 140 },
         ],
       };
-      (mockUserSettingsApi.userSettings as jest.Mock).mockReturnValue({
+      setUserSettingsSignal({
         [service.costAllocationGrid_settingsKey]: savedState,
       });
 
       const options = service.getGridOptions(mockDataSource);
-      const result = options.stateStoring.customLoad();
+      const result = options.stateStoring!.customLoad!();
 
       expect(result).toEqual(savedState);
     });
@@ -209,16 +231,14 @@ describe('CostAllocationGridConfig', () => {
     it('should return undefined from customLoad when saved data column count differs from defined columns', () => {
       // Only 1 data column saved, but definition has 2
       const mismatchedState = {
-        columns: [
-          { dataField: 'description', visibleIndex: 0, visible: true, width: 200 },
-        ],
+        columns: [{ dataField: 'description', visibleIndex: 0, visible: true, width: 200 }],
       };
-      (mockUserSettingsApi.userSettings as jest.Mock).mockReturnValue({
+      setUserSettingsSignal({
         [service.costAllocationGrid_settingsKey]: mismatchedState,
       });
 
       const options = service.getGridOptions(mockDataSource);
-      const result = options.stateStoring.customLoad();
+      const result = options.stateStoring!.customLoad!();
 
       expect(result).toBeUndefined();
     });
@@ -227,24 +247,24 @@ describe('CostAllocationGridConfig', () => {
       const options = service.getGridOptions(mockDataSource);
 
       expect(options.noDataInfoGraphic).toBeDefined();
-      expect(options.noDataInfoGraphic.title).toBe('No Costs Added');
-      expect(options.noDataInfoGraphic.message).toBe(' ');
-      expect(options.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.noDataTitle');
+      expect(options.noDataInfoGraphic!.title).toBe('No Costs Added');
+      expect(options.noDataInfoGraphic!.message).toBe(' ');
+      expect(options.noDataInfoGraphic!.showOnlyOnInitialLoad).toBe(false);
+      expect(translateSpy).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.noDataTitle');
     });
 
     it('should configure noDataInfoGraphic with empty image source', () => {
       const options = service.getGridOptions(mockDataSource);
 
-      expect(options.noDataInfoGraphic.imageSrc).toBe('');
+      expect(options.noDataInfoGraphic!.imageSrc).toBe('');
     });
 
     it('should configure summary with a count totalItem on the id column', () => {
       const options = service.getGridOptions(mockDataSource);
 
       expect(options.summary).toBeDefined();
-      expect(options.summary.totalItems).toBeDefined();
-      expect(options.summary.totalItems).toContainEqual({
+      expect(options.summary!.totalItems).toBeDefined();
+      expect(options.summary!.totalItems).toContainEqual({
         column: 'id',
         summaryType: 'count',
       });
@@ -257,11 +277,11 @@ describe('CostAllocationGridConfig', () => {
           description: 'Test item',
           costGroupName: 'IndirectLabor',
           cost: 1000,
-          workBreakdown1: 'All',
-          workBreakdown2: 'All',
-          workBreakdown3: 'All',
-          workBreakdown4: 'All',
-          workBreakdown5: 'All',
+          workBreakdown1: 'NotAllocated',
+          workBreakdown2: 'NotAllocated',
+          workBreakdown3: 'NotAllocated',
+          workBreakdown4: 'NotAllocated',
+          workBreakdown5: 'NotAllocated',
         } as CostAllocationSource,
       ];
 

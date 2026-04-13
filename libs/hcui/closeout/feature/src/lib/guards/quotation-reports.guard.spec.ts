@@ -4,11 +4,10 @@ import { QuotationReportsGuard } from '@hcworkspace/hcui/closeout/feature';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { cold } from 'jest-marbles';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 
 describe('QuotationReportsGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>
@@ -17,6 +16,8 @@ describe('QuotationReportsGuard', () => {
   let closeoutFacade: CloseoutFacade;
   let router: Router;
   let estimatesApi: EstimatesApi;
+  let quotationReportSignal: WritableSignal<number | null>;
+  let selectedEstimateSignal: WritableSignal<Estimate | null>;
 
   const mockRoute = {
     data: {
@@ -27,12 +28,15 @@ describe('QuotationReportsGuard', () => {
   } as unknown as ActivatedRouteSnapshot;
 
   beforeEach(() => {
+    quotationReportSignal = signal(null);
+    selectedEstimateSignal = signal(null);
+
     closeoutFacade = MockService(CloseoutFacade, {
-      quotationReportFinalPricingTotal: signal(null),
+      quotationReportFinalPricingTotal: quotationReportSignal,
     });
     router = MockService(Router);
     estimatesApi = MockService(EstimatesApi, {
-      selectedEstimate$: of(null),
+      selectedEstimate: selectedEstimateSignal,
     });
 
     TestBed.configureTestingModule({
@@ -50,7 +54,7 @@ describe('QuotationReportsGuard', () => {
   });
 
   it('should activate when quotationReportFinalPricingTotal signal has a value', () => {
-    closeoutFacade.quotationReportFinalPricingTotal = signal(4500);
+    quotationReportSignal.set(4500);
 
     const expected$ = cold('(a|)', { a: true });
 
@@ -58,8 +62,7 @@ describe('QuotationReportsGuard', () => {
   });
 
   it('should redirect to redirectTo path when signal is null and selectedEstimate exists', () => {
-    closeoutFacade.quotationReportFinalPricingTotal = signal(null);
-    estimatesApi.selectedEstimate$ = of({ id: 'id1' } as Estimate);
+    selectedEstimateSignal.set({ id: 'id1' } as Estimate);
 
     const routerSpy = jest.spyOn(router, 'parseUrl');
 
@@ -69,9 +72,6 @@ describe('QuotationReportsGuard', () => {
   });
 
   it('should redirect to root when signal is null and no selectedEstimate', () => {
-    closeoutFacade.quotationReportFinalPricingTotal = signal(null);
-    estimatesApi.selectedEstimate$ = of(null);
-
     const routerSpy = jest.spyOn(router, 'parseUrl');
 
     executeGuard(mockRoute, {} as RouterStateSnapshot);

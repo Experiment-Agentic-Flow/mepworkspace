@@ -1,4 +1,182 @@
 <div class="export-parameters-container">
   <h2 class="export-parameters-title">{{ title }}</h2>
-  <div class="export-parameters-content"></div>
+  <div class="export-parameters-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+    @if (!loading()) {
+      <form class="export-parameters-form" autocomplete="off">
+        <div class="main-form-group">
+          <modus-wc-text-input
+            class="manufacturer-input"
+            size="md"
+            aria-label="Manufacturer Name input"
+            label="Manufacturer Name"
+            name="manufacturerName"
+            inputmode="text"
+            type="text"
+            max-length="60"
+            [value]="value()?.manufacturerName"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="subtitle-input"
+            size="md"
+            aria-label="Subtitle input"
+            label="Subtitle"
+            name="subtitle"
+            inputmode="text"
+            type="text"
+            max-length="256"
+            [value]="value()?.subtitle"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-select
+            class="publication-type-input"
+            size="md"
+            aria-label="Publication Type select"
+            label="Publication Type"
+            name="publicationType"
+            [required]="true"
+            [disabled]="true"
+            [options]="publicationTypeOptions()"
+            [value]="value()?.publicationType"
+          ></modus-wc-select>
+          <modus-wc-select
+            class="format-input"
+            size="md"
+            aria-label="Format select"
+            label="Format"
+            name="formatId"
+            [required]="true"
+            [value]="value()?.formatId"
+            [options]="formatsOptions()"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-select>
+          <modus-wc-select
+            class="field-set-input"
+            size="md"
+            aria-label="Field Set select"
+            label="Field Set"
+            name="fieldSetId"
+            [required]="true"
+            [value]="value()?.fieldSetId"
+            [options]="fieldSetsOptions()"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-select>
+        </div>
+
+        <div class="secondary-form-group">
+          <modus-wc-text-input
+            class="section-input"
+            size="md"
+            aria-label="Section input"
+            label="Section"
+            name="section"
+            inputmode="text"
+            type="text"
+            max-length="10"
+            [value]="value()?.section"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="page-input"
+            size="md"
+            aria-label="Page input"
+            label="Page"
+            name="page"
+            inputmode="text"
+            type="text"
+            max-length="10"
+            [value]="value()?.page"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="issue-date-input"
+            size="md"
+            aria-label="Issue Date input"
+            label="Issue Date"
+            name="issueDate"
+            inputmode="text"
+            type="text"
+            max-length="50"
+            [value]="value()?.issueDate"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="cancel-date-input"
+            size="md"
+            aria-label="Cancel Date input"
+            label="Cancel Date"
+            name="cancelDate"
+            inputmode="text"
+            type="text"
+            max-length="50"
+            [required]="true"
+            [value]="value()?.cancelDate"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="tsc-zone-input"
+            size="md"
+            aria-label="TSC Zone input"
+            label="TSC Zone"
+            name="tscZone"
+            inputmode="text"
+            type="text"
+            max-length="3"
+            [value]="value()?.tscZone"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="manufacturer-zone-input"
+            size="md"
+            aria-label="Manufacturer Zone input"
+            label="Manufacturer Zone"
+            name="manufacturerZone"
+            inputmode="text"
+            type="text"
+            max-length="3"
+            [value]="value()?.manufacturerZone"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="ucc-number-input"
+            size="md"
+            aria-label="UCC Number input"
+            label="UCC Number"
+            name="uccNumber"
+            inputmode="text"
+            type="text"
+            max-length="6"
+            [value]="value()?.manufacturerUCC"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+        </div>
+        <div class="notes-form-group">
+          <modus-wc-text-input
+            class="end-document-note-input"
+            size="md"
+            aria-label="End of Document Note input"
+            label="End of Document Note"
+            name="endDocumentNote"
+            inputmode="text"
+            type="text"
+            max-length="256"
+            [value]="value()?.endDocumentNote"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+          <modus-wc-text-input
+            class="end-page-note-input"
+            size="md"
+            aria-label="End of Page Note input"
+            label="End of Page Note"
+            name="endPageNote"
+            inputmode="text"
+            type="text"
+            max-length="256"
+            [value]="value()?.endPageNote"
+            (inputChange)="inputChanged($event)"
+          ></modus-wc-text-input>
+        </div>
+      </form>
+    }
+  </div>
 </div>

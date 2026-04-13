@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { MockService } from 'ng-mocks';
@@ -14,6 +14,11 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let mockCloseoutFacade: { costAllocations: jest.Mock };
   let mockCostAllocations: WritableSignal<CostAllocation[]>;
+
+  const translations: Record<string, string> = {
+    'closeoutFeature.wbsCostAllocation.columns.breakdown': 'Breakdown',
+    'closeoutFeature.wbsCostAllocation.columns.containsTakeoffs': 'Contains Takeoffs',
+  };
 
   const getColumns = () => service.getColumns(mockCostAllocations);
 
@@ -32,7 +37,12 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
     TestBed.configureTestingModule({
       providers: [
         CostAllocationWbsGridColumnDefinition,
-        { provide: TranslocoService, useValue: MockService(TranslocoService) },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: jest.fn((key: string) => translations[key] ?? key),
+          },
+        },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         { provide: CloseoutFacade, useValue: mockCloseoutFacade },
       ],
@@ -417,10 +427,9 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
 
           rule.validationCallback(options);
 
-          expect(translocoService.translate).toHaveBeenCalledWith(
-            expect.stringContaining('validationCostAmount'),
-            { max: '1234.56' }
-          );
+          expect(translocoService.translate).toHaveBeenCalledWith(expect.stringContaining('validationCostAmount'), {
+            max: '1234.56',
+          });
         });
       });
     });
@@ -524,7 +533,13 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         const columns = service.getColumns(mockCostAllocations);
         const dataFields = columns.map((c) => c.dataField ?? c.type);
 
-        expect(dataFields).toEqual(['selection', 'tagName', 'allocatedPercentage', 'allocatedCost', 'containsTakeoffs']);
+        expect(dataFields).toEqual([
+          'selection',
+          'tagName',
+          'allocatedPercentage',
+          'allocatedCost',
+          'containsTakeoffs',
+        ]);
       });
     });
   });
@@ -533,7 +548,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
     it('should subscribe to currencySymbol$ on construction', () => {
       currencySymbol$.next('£');
 
-      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!
+      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
 
       expect(col.caption).toBe('£');
     });
@@ -542,7 +557,7 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
       currencySymbol$.next('$');
       currencySymbol$.next('¥');
 
-      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!
+      const col = service.getColumns(mockCostAllocations).find((c) => c.dataField === 'allocatedCost')!;
 
       expect(col.caption).toBe('¥');
     });
@@ -596,6 +611,46 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         const result = customRule.validationCallback({ value: 40, data: baseWbsAlloc });
 
         expect(result).toBe(true);
+      });
+
+      it('should accept when total % exceeds 100 only within floating-point tolerance', () => {
+        const allocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Floor 1', categoryId: 'cat-1', allocatedPercentage: 0, allocatedCost: 0 },
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 99.999, allocatedCost: 600 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([allocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedPercentage')!;
+        const customRule = col.validationRules![1] as any;
+
+        const result = customRule.validationCallback({ value: 0.004, data: baseWbsAlloc });
+
+        expect(result).toBe(true);
+      });
+
+      it('should reject when total % exceeds floating-point tolerance', () => {
+        const allocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Floor 1', categoryId: 'cat-1', allocatedPercentage: 0, allocatedCost: 0 },
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 99.999, allocatedCost: 600 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([allocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedPercentage')!;
+        const customRule = col.validationRules![1] as any;
+
+        const result = customRule.validationCallback({ value: 0.007, data: baseWbsAlloc });
+
+        expect(result).toBe(false);
       });
 
       it('should reject for multi-cost when ANY cost would exceed 100%', () => {
@@ -788,6 +843,46 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         const result = customRule.validationCallback({ value: 400, data: baseWbsAlloc });
 
         expect(result).toBe(true);
+      });
+
+      it('should accept when total $ exceeds cost only within floating-point tolerance', () => {
+        const allocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Floor 1', categoryId: 'cat-1', allocatedPercentage: 0, allocatedCost: 0 },
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 0, allocatedCost: 999.999 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([allocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
+        const customRule = col.validationRules![1] as any;
+
+        const result = customRule.validationCallback({ value: 0.004, data: baseWbsAlloc });
+
+        expect(result).toBe(true);
+      });
+
+      it('should reject when total $ exceeds cost beyond floating-point tolerance', () => {
+        const allocation = {
+          id: 'ca-1',
+          cost: 1000,
+          wbsCostAllocations: [
+            { tagId: 'tag-1', tagName: 'Floor 1', categoryId: 'cat-1', allocatedPercentage: 0, allocatedCost: 0 },
+            { tagId: 'tag-2', tagName: 'Floor 2', categoryId: 'cat-1', allocatedPercentage: 0, allocatedCost: 999.999 },
+          ],
+        } as CostAllocation;
+        const selectedSignal = signal([allocation]);
+        mockCloseoutFacade.costAllocations.mockReturnValue([allocation]);
+
+        const col = service.getColumns(selectedSignal).find((c) => c.dataField === 'allocatedCost')!;
+        const customRule = col.validationRules![1] as any;
+
+        const result = customRule.validationCallback({ value: 0.007, data: baseWbsAlloc });
+
+        expect(result).toBe(false);
       });
 
       it('should prefer the resolved facade allocation for single-cost validation', () => {
