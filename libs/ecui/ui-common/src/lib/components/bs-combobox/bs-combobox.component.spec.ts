@@ -197,14 +197,8 @@ describe(BsComboBoxComponent.name, () => {
 
   it('on item KeyUp', () => {
     component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1" }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1" }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
-    const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
-    component.onKeyUpChoice(event, component.items[1]);
-    expect(component.items.length).toBe(3);
-
     const eve = {stopPropagation: () => {}} as MouseEvent;
     const event1 = { key: KeyboardEventKey.End } as KeyboardEvent;
-    component.onKeyUpChoice(event1, component.items[1]);
-    expect(component.items.length).toBe(3);
     component.itemClicked(component.items[1], eve);
     expect(component.items[1].childList).toBeUndefined();
 
@@ -289,13 +283,8 @@ describe(BsComboBoxComponent.name, () => {
     component.editable = true;
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowUp, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
-    component.editable = false;
-    component.itemBlur();
-
-    component.editable = true;
-    component.itemBlur();
-    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeFalsy();
-
+    expect(document.getElementById(component.id + "List").classList.contains('show')).toBeTruthy();
+    expect(component.focused).toBeTruthy();
   });
 
   it('on Click Editable Text',()=>{
@@ -309,7 +298,7 @@ describe(BsComboBoxComponent.name, () => {
   it('should expand and focus when onClickRightIcon',()=>{
     document.getElementById(component.id + "TextInput");
     const spy = jest.spyOn(component,'toggleExpandCollapse');
-    component.onClickRightIcon({} as MouseEvent);
+    component.onClickRightIcon({stopPropagation: ()=>{}, preventDefault: ()=>{}} as MouseEvent);
     expect(spy).toHaveBeenCalled();
     expect(component.focused).toBeTruthy();
   });

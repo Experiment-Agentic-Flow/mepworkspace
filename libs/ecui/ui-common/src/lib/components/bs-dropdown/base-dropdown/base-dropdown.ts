@@ -31,7 +31,6 @@ export class BsBaseItem {
     if (itemsSource.length > 0) {
       const first = itemsSource[0];
       const type = typeof first;
-      //console.log(`sourceToItems: type=${type}, textPath=${this.textPath}`);
 
       if (type === 'string' || type === 'number' || first instanceof Date) {
         itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item, item)));
@@ -59,7 +58,7 @@ export class BsBaseItem {
     // let is just shorter than const:)
     const bbi = creator(text);
     bbi.key = key;
-    //console.log(`createItem: ${text}`);
+
     return bbi;
   }
 }
@@ -154,7 +153,7 @@ export class HierarchicalItem extends BsBaseItem {
           bbi.key
         )
       : undefined;
-    //console.log(`createItem: ${text}`);
+    
     return bbi;
   }
 }
@@ -232,9 +231,6 @@ export class BaseDropdown {
           dropdownElement.classList.remove('show');
         }
       }
-      // TODO: This is for pressing Esc again on button after closing menu, to focus out
-      // Close dropdown
-      //$('.show').removeClass('show');
     }
   }
 
