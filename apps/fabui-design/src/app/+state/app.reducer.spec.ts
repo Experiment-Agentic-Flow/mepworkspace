@@ -1,4 +1,4 @@
-import { MEP_AUTHENTICATE_FEATURE_KEY } from '../../../../../libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.reducer';
+import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AppState, localStorageSyncReducer, metaReducers, reducers, State, Storage } from './app.reducer';
 
 describe('AppState', () => {
