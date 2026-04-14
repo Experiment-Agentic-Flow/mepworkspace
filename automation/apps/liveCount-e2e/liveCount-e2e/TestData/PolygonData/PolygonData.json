@@ -1,38 +1,38 @@
 [
   {
     // 0
-    "area": "53.97 ft",
+    "area": "53.97 ft²",
     "perimeter": "29.87 ft"
   },
   {
     // 1
-    "area": "136.02 m",
+    "area": "136.02 m²",
     "perimeter": "47.41 m"
   },
   {
     // 2
-    "area": "215.77 m",
+    "area": "215.77 m²",
     "perimeter": "62.47 m"
   },
   {
     // 3 Imperial Polygon Drawn with Polar Mode
-    "area": "54.61 ft",
+    "area": "54.61 ft²",
     "perimeter": "30.02 ft"
   },
   {
     // 4 Scale Change to 3/16" = 1"
-    "area": "218.43 ft",
+    "area": "218.43 ft²",
     "perimeter": "60.04 ft"
   },
 
   {
     // 5 Calibrated Drawing Scale
-    "area": "1,217.87 ft",
+    "area": "1,217.87 ft²",
     "perimeter": "141.76 ft"
   },
   {
     // 6 Scle Change on Drawing Page
-    "area": "24.27 ft",
+    "area": "24.27 ft²",
     "perimeter": "20.01 ft"
   }
 ]

@@ -13,7 +13,7 @@ describe('CostAllocationGridColumnDefinition', () => {
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService);
-    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: any) => key as any);
     Object.defineProperty(translocoService, 'langChanges$', {
       value: of('en-US'),
       writable: true,
@@ -58,7 +58,6 @@ describe('CostAllocationGridColumnDefinition', () => {
       expect(selectionColumn!.allowSorting).toBe(false);
       expect(selectionColumn!.allowResizing).toBe(false);
       expect(selectionColumn!.allowReordering).toBe(false);
-
     });
 
     it('should include description column', () => {
@@ -142,14 +141,13 @@ describe('CostAllocationGridColumnDefinition', () => {
       expect(wbsColumn).toBeDefined();
       expect(wbsColumn!.lookup).toBeDefined();
       expect(wbsColumn!.lookup!.dataSource).toEqual([
-        { value: 'All', text: 'closeoutFeature.costAllocationGrid.filters.all' },
         { value: 'Allocated', text: 'closeoutFeature.costAllocationGrid.filters.allocated' },
         { value: 'PartlyAllocated', text: 'closeoutFeature.costAllocationGrid.filters.partlyAllocated' },
         { value: 'NotAllocated', text: 'closeoutFeature.costAllocationGrid.filters.notAllocated' },
       ]);
     });
 
-    it('should ensure (All) is the first item in WBS filter picklist', () => {
+    it('should not include All in WBS filter lookup when using filter row showAllText', () => {
       hcuiEstimatesApi.estimateWbsTreeList = signal([
         { id: '1', name: 'Work Breakdown', sortOrder: 1, color: '#000000' },
       ]);
@@ -159,8 +157,35 @@ describe('CostAllocationGridColumnDefinition', () => {
 
       expect(wbsColumn).toBeDefined();
       expect(wbsColumn!.lookup).toBeDefined();
-      expect(wbsColumn!.lookup!.dataSource[0].value).toBe('All');
-      expect(wbsColumn!.lookup!.dataSource[0].text).toBe('closeoutFeature.costAllocationGrid.filters.all');
+      const lookupDataSource = wbsColumn!.lookup!.dataSource as Array<{ value: string; text: string }>;
+      const allEntry = lookupDataSource.find((item) => item.value === 'All');
+      expect(allEntry).toBeUndefined();
+    });
+
+    it('should not include All in cost category filter lookup when using filter row showAllText', () => {
+      const columns = service.getColumns();
+      const costCategoryColumn = columns.find((col) => col.dataField === 'costGroupName');
+
+      expect(costCategoryColumn).toBeDefined();
+      expect(costCategoryColumn!.lookup).toBeDefined();
+      const lookupDataSource = costCategoryColumn!.lookup!.dataSource as Array<{ value: string; text: string }>;
+      const allEntry = lookupDataSource.find((item) => item.value === 'All');
+      expect(allEntry).toBeUndefined();
+    });
+
+    it('should configure cost category lookup with all fixed options', () => {
+      const columns = service.getColumns();
+      const costCategoryColumn = columns.find((col) => col.dataField === 'costGroupName');
+
+      expect(costCategoryColumn).toBeDefined();
+      expect(costCategoryColumn!.lookup).toBeDefined();
+      expect(costCategoryColumn!.lookup!.dataSource).toEqual([
+        { value: 'IndirectLabor', text: 'closeoutFeature.costAllocationGrid.costCategories.indirectLabor' },
+        { value: 'Overhead', text: 'closeoutFeature.costAllocationGrid.costCategories.overhead' },
+        { value: 'Prelims', text: 'closeoutFeature.costAllocationGrid.costCategories.prelims' },
+        { value: 'Quotes', text: 'closeoutFeature.costAllocationGrid.costCategories.quotes' },
+        { value: 'Subcontractor', text: 'closeoutFeature.costAllocationGrid.costCategories.subContractors' },
+      ]);
     });
 
     it('should configure WBS columns with cellTemplate for allocation status chips', () => {

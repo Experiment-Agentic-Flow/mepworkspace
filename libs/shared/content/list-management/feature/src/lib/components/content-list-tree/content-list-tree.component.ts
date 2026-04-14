@@ -21,7 +21,7 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ImportOption, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -62,7 +62,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   entityId = input<string | undefined>(undefined);
   categories = input<string[]>([]);
 
-  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<ImportOption> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
   @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
   @ViewChild('importDropdownTemplate', { static: true }) importDropdownTemplate: TemplateRef<any>;
@@ -88,8 +88,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   importDropdownItems: Signal<DropDownButtonItem[]>;
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
-  private readonly csvImportId = 'csvImport';
-  private readonly accubidClassicImportId = 'accubidClassicImport';
 
   constructor(
     private toastService: MepToastService,
@@ -117,14 +115,14 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.importDropdownItems = computed(() => {
       const items: DropDownButtonItem[] = [
         {
-          id: this.csvImportId,
+          id: ImportOption.csvImport,
           text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.csv`),
         },
       ];
 
       if (this.isImportAccubidClassicEnabled()) {
         items.unshift({
-          id: this.accubidClassicImportId,
+          id: ImportOption.accubidClassicImport,
           text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.accubidClassic`),
         });
       }
@@ -390,8 +388,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
   }
 
-  onImportOptionClicked() {
-    this.importItemsClicked.emit();
+  onImportOptionClicked(importOptionSelected: DropDownButtonItem) {
+    this.importItemsClicked.emit(importOptionSelected.id as ImportOption);
   }
 
   private setupToolbarItems() {
@@ -454,7 +452,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
             isDisabled: this.isListManagementDisabledSignal,
             isVisible: this.isImportAccubidClassicEnabled,
             templateCssClass: 'ticons ticons-content_export',
-            itemClicked: () => this.importItemsClicked.emit(),
+            itemClicked: () => this.importItemsClicked.emit(ImportOption.accubidClassicImport),
           })
     );
 

@@ -1,7 +1,9 @@
 import {
+  FieldSet,
   FileGenerationEntity,
-  PublicationType,
+  Format,
   Manufacturer,
+  PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import {
   fileGenerationAdapter,
@@ -29,9 +31,11 @@ describe('FileGeneration Selectors', () => {
       id: '0',
       publicationType: 'ED',
       formatName: 'Format A',
+      formatId: 1,
       fieldSetName: 'Field Set A',
+      fieldSetId: 1,
       section: 'Section A',
-      page: 1,
+      page: '1',
       manufacturerName: 'Manufacturer A',
       subtitle: 'Subtitle A',
       manufacturerUCC: 'UCC-A',
@@ -43,15 +47,25 @@ describe('FileGeneration Selectors', () => {
       id: '1',
       publicationType: 'ES',
       formatName: 'Format B',
+      formatId: 2,
       fieldSetName: 'Field Set B',
+      fieldSetId: 2,
       section: 'Section B',
-      page: 2,
+      page: '2',
       manufacturerName: 'Manufacturer B',
       manufacturerUCC: 'UCC-B',
       tscZone: 'TSC-B',
       manufacturerZone: 'MFG-B',
       issueDate: '2026-03-24',
     },
+  ];
+  const formats: Format[] = [
+    { key: 1, name: 'ED General' },
+    { key: 2, name: 'ES General' },
+  ];
+  const fieldSets: FieldSet[] = [
+    { key: 1, name: 'ED General' },
+    { key: 2, name: 'ES General' },
   ];
   const getFileGenerationId = (it: FileGenerationEntity) => it.id;
   const createFileGenerationEntity = (id: string, name = '') =>
@@ -77,6 +91,8 @@ describe('FileGeneration Selectors', () => {
           loaded: true,
           publicationTypes: publicationTypes,
           manufacturers: manufacturers,
+          formats: formats,
+          fieldSets: fieldSets,
         }
       ),
     };
@@ -198,6 +214,44 @@ describe('FileGeneration Selectors', () => {
       };
 
       const result = FileGenerationSelectors.selectManufacturers(stateWithoutManufacturers);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectFormats() should return the formats list', () => {
+      const result = FileGenerationSelectors.selectFormats(state);
+
+      expect(result).toEqual(formats);
+    });
+
+    it('selectFormats() should return an empty list when none exist', () => {
+      const stateWithoutFormats: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          formats: [],
+        },
+      };
+
+      const result = FileGenerationSelectors.selectFormats(stateWithoutFormats);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectFieldSets() should return the field sets list', () => {
+      const result = FileGenerationSelectors.selectFieldSets(state);
+
+      expect(result).toEqual(fieldSets);
+    });
+
+    it('selectFieldSets() should return an empty list when none exist', () => {
+      const stateWithoutFieldSets: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          fieldSets: [],
+        },
+      };
+
+      const result = FileGenerationSelectors.selectFieldSets(stateWithoutFieldSets);
 
       expect(result).toEqual([]);
     });
