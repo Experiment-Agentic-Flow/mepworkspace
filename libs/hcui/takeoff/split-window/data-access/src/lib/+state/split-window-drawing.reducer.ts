@@ -14,6 +14,7 @@ export interface WindowDrawingState {
     itemDescription: string;
     isAssembly: boolean;
     mode: TakeoffMode;
+    isTwoStageCommit?: boolean;
   };
 }
 
