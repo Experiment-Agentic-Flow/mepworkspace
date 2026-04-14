@@ -1,0 +1,254 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  box-sizing: border-box;
+  width: 192px;
+  pointer-events: auto;
+}
+
+.input-image {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.overlay-canvas-controls {
+  display: flex;
+  flex-direction: column;
+  row-gap: 12px;
+}
+
+.panel-card {
+  background: $col_neutral_white;
+  border: 1px solid $col_neutral_gray_1;
+  border-radius: 4px;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.overlay-colors-card {
+  overflow: hidden;
+}
+
+.overlay-colors-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: $col_neutral_gray_light;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.overlay-colors-header-collapsed {
+  background: $col_neutral_white;
+}
+
+.header-title {
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: $col_neutral_gray_6;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  color: $col_neutral_white;
+  flex-shrink: 0;
+
+  .modus-icons {
+    font-size: 18px;
+    line-height: 1;
+  }
+}
+
+.overlay-colors-content {
+  padding: 12px 16px;
+}
+
+.dimensions-section {
+  padding: 12px 16px;
+}
+
+.dimensions-title {
+  display: block;
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  color: $col_trimble_brand_neutral_gray;
+  margin-bottom: 8px;
+}
+
+.dimension-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+  margin-bottom: 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.dimension-inputs--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.input-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid $col_neutral_gray_6;
+  border-radius: 4px;
+  padding: 6px 8px;
+  background: $col_neutral_white;
+  gap: 1px;
+  height: 32px;
+}
+
+.rotation-field {
+  width: 100%;
+  cursor: text;
+  justify-content: space-between;
+}
+
+.rotation-value-group {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.rotation-stepper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-in-out;
+}
+
+.rotation-field:hover .rotation-stepper,
+.rotation-field:focus-within .rotation-stepper {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rotation-stepper-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: $col_neutral_gray_8;
+  cursor: pointer;
+  line-height: 1;
+
+  &:hover {
+    filter: brightness(0.9);
+  }
+
+  .modus-icons {
+    font-size: 14px;
+    line-height: 1;
+  }
+}
+
+.rotation-stepper-icon {
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+
+.rotation-stepper-icon--up {
+  border-bottom: 6px solid $col_neutral_gray_8;
+}
+
+.rotation-stepper-icon--down {
+  border-top: 6px solid $col_neutral_gray_8;
+}
+
+.input-prefix {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: $col_neutral_gray_6;
+  flex-shrink: 0;
+}
+
+.input-value {
+  font-size: 14px;
+  color: $col_neutral_gray_8;
+}
+
+.editable-field {
+  padding: 6px 8px;
+
+  .input-prefix {
+    margin-right: 6px;
+  }
+
+  &.rotation-field .input-box {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 36px;
+    field-sizing: content; // shrink-wraps input to its value so ° stays adjacent
+  }
+
+  .input-box {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: $font-size-12;
+    color: $col_neutral_gray_8;
+    font-family: inherit;
+    min-width: 0; /* Prevent text overflow in flex container */
+
+    &:focus {
+      outline: none;
+      background: $col_neutral_white;
+    }
+
+    /* Remove number spinner buttons */
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &[type='number'] {
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+  }
+}
+
+.rotation-suffix {
+  font-size: 14px;
+  color: $col_neutral_gray_6;
+  flex-shrink: 0;
+}

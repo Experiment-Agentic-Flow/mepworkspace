@@ -25,7 +25,6 @@ import { TakeoffPanelComponent } from './takeoff-panel.component';
 import { featureScopeName } from '../../transloco.scope';
 
 describe('TakeoffPanelComponent', () => {
-  const commitTakeoffSubject = new Subject<void>();
   const cancelTakeoffSubject = new Subject<any>();
   const activeTakeoffSubject = new Subject<any>();
   const takeoffErrorSubject = new Subject<any>();
@@ -35,15 +34,16 @@ describe('TakeoffPanelComponent', () => {
   beforeEach(async () => {
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpen$: isTakeoffPanelOpenSubject.asObservable(),
-      commitTakeoff$: commitTakeoffSubject.asObservable(),
       cancelTakeoff$: cancelTakeoffSubject.asObservable(),
       activeTakeoff$: activeTakeoffSubject.asObservable(),
+      isLinkedMeasureCommitted: signal(false),
+      isTwoStageCommit: signal(false),
+      isMeasureLinked: signal(false),
     });
 
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       takeoffError$: takeoffErrorSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
-      graphicalTakeoff: signal(true),
     });
 
     const afterClosedSubject = new Subject<boolean>();
@@ -375,97 +375,116 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('Commit Takeoff', () => {
-    const commitActions = [
-      (component: TakeoffPanelComponent) => component.onCommitButtonClicked(),
-      (component) => commitTakeoffSubject.next(),
-    ];
-    commitActions.forEach((commitAction) => {
-      describe('Form valid', () => {
-        it('should not emit committed event when graphicalTakeoff signal is true', () => {
+    describe('onCommitButtonClicked', () => {
+      describe('when measure is linked and not yet committed', () => {
+        it('should call requestMeasureCommit', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
+          (takeoffPanelFacade.isMeasureLinked as any).set(true);
+          (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(false);
+          jest.spyOn(takeoffPanelFacade, 'requestMeasureCommit');
 
           const fixture = TestBed.createComponent(TakeoffPanelComponent);
-          const component = fixture.componentInstance;
-          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
-          jest.spyOn(component.committed, 'emit');
-
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.graphicalTakeoff.set(true);
           fixture.detectChanges();
 
-          component.onCommitButtonClicked();
+          fixture.componentInstance.onCommitButtonClicked();
 
-          expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
-          expect(component.committed.emit).not.toHaveBeenCalled();
-        });
-
-        it('should call takeoffPanelBusy when commitTakeoff$ emits and form is valid', () => {
-          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          jest.spyOn(takeoffPanelFacade, 'takeoffPanelBusy');
-
-          const fixture = TestBed.createComponent(TakeoffPanelComponent);
-          const component = fixture.componentInstance;
-          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
-          jest.spyOn(component.committed, 'emit');
-          fixture.detectChanges();
-
-          commitTakeoffSubject.next();
-
-          expect(takeoffPanelFacade.takeoffPanelBusy).toHaveBeenCalled();
-          expect(component.committed.emit).toHaveBeenCalled();
-        });
-
-        it('should emit committed event when graphicalTakeoff signal is false', () => {
-          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
-
-          const fixture = TestBed.createComponent(TakeoffPanelComponent);
-          const component = fixture.componentInstance;
-          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
-          jest.spyOn(component.committed, 'emit');
-
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.graphicalTakeoff.set(false);
-          fixture.detectChanges();
-
-          component.onCommitButtonClicked();
-
-          expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
-          expect(component.committed.emit).toHaveBeenCalled();
+          expect(takeoffPanelFacade.requestMeasureCommit).toHaveBeenCalled();
         });
       });
 
-      describe('Form invalid', () => {
-        it('should NOT notify that the panel has been committed', () => {
+      describe('when measure is not linked', () => {
+        it('should call takeoffPanelCommit and emit committed when form is valid', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
+          (takeoffPanelFacade.isMeasureLinked as any).set(false);
+          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
 
           const fixture = TestBed.createComponent(TakeoffPanelComponent);
           const component = fixture.componentInstance;
-          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(false);
-
+          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
           jest.spyOn(component.committed, 'emit');
+          fixture.detectChanges();
 
-          commitAction(component);
+          component.onCommitButtonClicked();
 
-          expect(component.committed.emit).not.toHaveBeenCalled();
-          expect(takeoffPanelFacade.takeoffPanelCommitted).not.toHaveBeenCalled();
+          expect(takeoffPanelFacade.takeoffPanelCommit).toHaveBeenCalled();
+          expect(component.committed.emit).toHaveBeenCalled();
         });
 
-        it('should revalidate the entire form so that any validation error messages will be displayed', () => {
+        it('should revalidate form when form is invalid', () => {
+          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+          (takeoffPanelFacade.isMeasureLinked as any).set(false);
+          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
+
           const { fixture, component, controls } = setupFixtureWithControls();
-          fixture.detectChanges();
           jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(false);
+          jest.spyOn(component.committed, 'emit');
+          fixture.detectChanges();
 
-          commitAction(component);
+          component.onCommitButtonClicked();
 
+          expect(takeoffPanelFacade.takeoffPanelCommit).not.toHaveBeenCalled();
+          expect(component.committed.emit).not.toHaveBeenCalled();
           controls.forEach((control) => {
             expect(control.markAsTouched).toHaveBeenCalled();
             expect(control.markAsDirty).toHaveBeenCalled();
             expect(control.updateValueAndValidity).toHaveBeenCalled();
           });
         });
+      });
+
+      describe('when linked measure is already committed', () => {
+        it('should call validateAndCommit directly', () => {
+          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+          (takeoffPanelFacade.isMeasureLinked as any).set(true);
+          (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(true);
+          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
+
+          const fixture = TestBed.createComponent(TakeoffPanelComponent);
+          const component = fixture.componentInstance;
+          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
+          jest.spyOn(component.committed, 'emit');
+          fixture.detectChanges();
+
+          component.onCommitButtonClicked();
+
+          expect(takeoffPanelFacade.takeoffPanelCommit).toHaveBeenCalled();
+          expect(component.committed.emit).toHaveBeenCalled();
+        });
+      });
+    });
+
+    describe('handleLinkedMeasureCommitted', () => {
+      it('should emit linkedMeasureCommitted when isTwoStageCommit is true', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        (takeoffPanelFacade.isTwoStageCommit as any).set(true);
+
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        jest.spyOn(component.linkedMeasureCommitted, 'emit');
+        fixture.detectChanges();
+
+        (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(true);
+        fixture.detectChanges();
+
+        expect(component.linkedMeasureCommitted.emit).toHaveBeenCalled();
+      });
+
+      it('should call validateAndCommit when isTwoStageCommit is false', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        (takeoffPanelFacade.isTwoStageCommit as any).set(false);
+        jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
+
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
+        jest.spyOn(component.committed, 'emit');
+        fixture.detectChanges();
+
+        (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(true);
+        fixture.detectChanges();
+
+        expect(takeoffPanelFacade.takeoffPanelCommit).toHaveBeenCalled();
+        expect(component.committed.emit).toHaveBeenCalled();
       });
     });
 
