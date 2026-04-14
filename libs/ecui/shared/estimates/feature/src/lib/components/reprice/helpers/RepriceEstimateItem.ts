@@ -3,7 +3,7 @@ import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { Observable, of, Subject } from 'rxjs';
+import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
@@ -47,11 +47,16 @@ export class RepriceEstimateItem {
     const itemIds: string[] = this.estimateItems.map((x) => {
       return x.costLibraryItemId;
     });
+
     this.repricedItemIds = [];
-    this.itemService.getItemsByIds(itemIds).subscribe((items) => {
-      this.costLibraryFacade.allCostlibraries$.pipe(take(1)).subscribe((costLibraries) => {
-        this.costLibraries = costLibraries;
-      });
+
+    this.costLibraryFacade.loadAll();
+        
+    forkJoin ({
+      items: this.itemService.getItemsByIds(itemIds), 
+      costLibraries:  this.costLibraryFacade.allCostlibraries$.pipe(take(1)) 
+    }).subscribe(({ items, costLibraries}) => {
+      this.costLibraries = costLibraries;
       this.items = items;
       const deletedClItems = items ? this.estimateItems.filter((estItemFields)=> 
       items.findIndex(fields=>fields.id === estItemFields.costLibraryItemId) === -1) : this.estimateItems;   
@@ -196,16 +201,24 @@ export class RepriceEstimateItem {
         const bottomWbsType = wbsType.wbsHierarchy.wbsTypes.last();
         if (bottomWbsType) {
           let wbsItemId = item.workBreakDownIds[bottomWbsType.code];
-          let oldValue = estimateItem.getFieldValue(fieldName);
-          if (oldValue.code === '') {
-            oldValue = undefined;
-          }
+          const oldWbsItem = estimateItem.getFieldValue(fieldName);
           const wbsItem = estimateItem.estimate.wbsItems.getById(wbsItemId);
-          if (wbsItem?.code !== oldValue?.code) {
+          const oldUnassigned = (!oldWbsItem || oldWbsItem.isUnassignedWbsItem);
+          const newUnassigned = (!wbsItem || wbsItem.isUnassignedWbsItem);
+      
+          let updateAssignment = false;
+          if (oldUnassigned || newUnassigned)
+            updateAssignment = oldUnassigned !== newUnassigned;
+          else if (oldWbsItem.code || wbsItem.code)
+            updateAssignment = oldWbsItem.code !== wbsItem.code;
+          else if (oldWbsItem.name || wbsItem.name)
+            updateAssignment = oldWbsItem.name !== wbsItem.name;
+
+          if (updateAssignment) {
             this.itemRepriced = true;
             const trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(
               bottomWbsType.code,
-              wbsItem ? wbsItem : undefined
+              wbsItem
             );
           }
         }
