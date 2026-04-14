@@ -87,7 +87,11 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
 
       // Update active state based on filter value
       if (gridInstance) {
-        const colIndex = parseInt(ariaColIndex, 10) - 2;
+
+        // aria-colindex is 1-based and includes the checkbox selection column (index 1) and DevExtreme's columnOption() is 0-based and counts only data columns, 
+        // So aria-colindex 2 = first data column = DevExtreme index 0, hence offset of 2.
+        const ARIA_TO_DXCOLUMN_OFFSET = 2;
+        const colIndex = parseInt(ariaColIndex, 10) - ARIA_TO_DXCOLUMN_OFFSET;
         const filterValue = gridInstance.columnOption(colIndex, 'filterValue');
         const filterValues = gridInstance.columnOption(colIndex, 'filterValues');
         const hasFilter = (filterValue != null && filterValue !== '') ||
