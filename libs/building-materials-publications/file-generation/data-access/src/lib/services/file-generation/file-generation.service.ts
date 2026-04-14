@@ -7,14 +7,14 @@ import {
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { CONTENT_BASE_URI } from '@hcworkspace/building-materials-publications/file-generation/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FileGenerationService {
   private readonly httpClient = inject(HttpClient);
-
-  private readonly baseUri = 'url';
+  private readonly baseUri = inject(CONTENT_BASE_URI);
 
   getPublicationTypes(mockResponse: boolean = true): Observable<PublicationType[]> {
     // TODO: Remove mock data when BE will be ready
