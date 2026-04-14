@@ -65,6 +65,7 @@ export interface BulkEditColumnOptions {
   calculateDisplayValue?: (rowData: any) => string;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
+  alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
 }
 
 export interface BulkEditGridOptions {
